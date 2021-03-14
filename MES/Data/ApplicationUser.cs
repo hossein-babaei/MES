@@ -1,0 +1,27 @@
+﻿using Microsoft.AspNetCore.Identity;
+using System;
+using System.ComponentModel.DataAnnotations;
+
+namespace MES.Data
+{
+    public class ApplicationUser : IdentityUser
+    {
+        [PersonalData]
+        [Display(Name = "First name")]
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string Firstname { get; set; }
+
+        [PersonalData]
+        [Display(Name = "Last name")]
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string Lastname { get; set; }
+
+        public DateTime RegisterDate { get; set; } = DateTime.Now;
+
+        [StringLength(256)]
+        public string LockoutReason { get; set; }
+
+        [StringLength(50)]
+        public string Avatar { get; set; }
+    }
+}
