@@ -31,7 +31,6 @@
   <ItemGroup>
     <Folder Include="Resources\Models\" />
     <Folder Include="wwwroot\img\" />
-    <Folder Include="wwwroot\core-ui\" />
   </ItemGroup>
 
   <ItemGroup>
