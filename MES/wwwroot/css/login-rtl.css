@@ -77,7 +77,7 @@ body {
 }
 
 .side-container {
-    background: url(/wwwroot/img/login-pattern.jpg) repeat rgba(255, 255, 255, 0.7);
+    background: url(/img/login-pattern.jpg) repeat rgba(255, 255, 255, 0.7);
     background-blend-mode: lighten;
 }
 

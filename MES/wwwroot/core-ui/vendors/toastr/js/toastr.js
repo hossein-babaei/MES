@@ -159,16 +159,16 @@
 
                     showMethod: 'fadeIn', //fadeIn, slideDown, and show are built into jQuery
                     showDuration: 300,
-                    showEasing: 'swing', //swing and linear are built into jQuery
+                    showEasing: 'linear', //swing and linear are built into jQuery
                     onShown: undefined,
                     hideMethod: 'fadeOut',
                     hideDuration: 1000,
-                    hideEasing: 'swing',
+                    hideEasing: 'linear',
                     onHidden: undefined,
                     closeMethod: false,
                     closeDuration: false,
                     closeEasing: false,
-                    closeOnHover: true,
+                    closeOnHover: false,
 
                     extendedTimeOut: 1000,
                     iconClasses: {
@@ -188,7 +188,7 @@
                     closeClass: 'toast-close-button',
                     newestOnTop: true,
                     preventDuplicates: false,
-                    progressBar: false,
+                    progressBar: true,
                     progressClass: 'toast-progress',
                     rtl: false
                 };

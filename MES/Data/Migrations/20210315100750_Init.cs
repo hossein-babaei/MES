@@ -45,26 +45,6 @@ namespace MES.Data.Migrations
                 newName: "AspNetRoleClaims",
                 newSchema: "dbo");
 
-            migrationBuilder.AlterColumn<string>(
-                name: "Name",
-                schema: "dbo",
-                table: "AspNetUserTokens",
-                type: "nvarchar(450)",
-                nullable: false,
-                oldClrType: typeof(string),
-                oldType: "nvarchar(128)",
-                oldMaxLength: 128);
-
-            migrationBuilder.AlterColumn<string>(
-                name: "LoginProvider",
-                schema: "dbo",
-                table: "AspNetUserTokens",
-                type: "nvarchar(450)",
-                nullable: false,
-                oldClrType: typeof(string),
-                oldType: "nvarchar(128)",
-                oldMaxLength: 128);
-
             migrationBuilder.AddColumn<string>(
                 name: "Avatar",
                 schema: "dbo",
@@ -105,35 +85,20 @@ namespace MES.Data.Migrations
                 nullable: false,
                 defaultValue: new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified));
 
-            migrationBuilder.AlterColumn<string>(
-                name: "ProviderKey",
-                schema: "dbo",
-                table: "AspNetUserLogins",
-                type: "nvarchar(450)",
-                nullable: false,
-                oldClrType: typeof(string),
-                oldType: "nvarchar(128)",
-                oldMaxLength: 128);
-
-            migrationBuilder.AlterColumn<string>(
-                name: "LoginProvider",
-                schema: "dbo",
-                table: "AspNetUserLogins",
-                type: "nvarchar(450)",
-                nullable: false,
-                oldClrType: typeof(string),
-                oldType: "nvarchar(128)",
-                oldMaxLength: 128);
-
             migrationBuilder.CreateTable(
                 name: "SystemLanguage",
                 schema: "dbo",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
+                    Id = table.Column<long>(type: "bigint", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    LanguageIsosign = table.Column<string>(type: "nvarchar(5)", maxLength: 5, nullable: false),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false)
+                    Name = table.Column<string>(type: "nvarchar(5)", maxLength: 5, nullable: false),
+                    DisplayName = table.Column<string>(type: "nvarchar(32)", maxLength: 32, nullable: false),
+                    NativeName = table.Column<string>(type: "nvarchar(32)", maxLength: 32, nullable: false),
+                    LanguageShortName = table.Column<string>(type: "nvarchar(2)", maxLength: 2, nullable: false),
+                    RegionShortName = table.Column<string>(type: "nvarchar(2)", maxLength: 2, nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -145,13 +110,14 @@ namespace MES.Data.Migrations
                 schema: "dbo",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
+                    Id = table.Column<long>(type: "bigint", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    LanguageIsosign = table.Column<string>(type: "nvarchar(5)", maxLength: 5, nullable: false),
                     Key = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Value = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Type = table.Column<byte>(type: "tinyint", nullable: false),
-                    LanguageId = table.Column<int>(type: "int", nullable: true)
+                    SystemType = table.Column<byte>(type: "tinyint", nullable: true),
+                    LanguageId = table.Column<long>(type: "bigint", nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -165,17 +131,62 @@ namespace MES.Data.Migrations
                         onDelete: ReferentialAction.Restrict);
                 });
 
-            migrationBuilder.InsertData(
+            migrationBuilder.CreateTable(
+                name: "SystemHelps",
                 schema: "dbo",
-                table: "SystemLanguage",
-                columns: new[] { "Id", "IsActive", "LanguageIsosign" },
-                values: new object[] { 1, true, "en" });
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Content = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    ValidFrom = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ValidTo = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    SystemTranslateId = table.Column<long>(type: "bigint", nullable: false),
+                    UserId = table.Column<string>(type: "nvarchar(450)", maxLength: 450, nullable: false),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SystemHelps", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_SystemHelps_AspNetUsers_UserId",
+                        column: x => x.UserId,
+                        principalSchema: "dbo",
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_SystemHelps_SystemTranslate_SystemTranslateId",
+                        column: x => x.SystemTranslateId,
+                        principalSchema: "dbo",
+                        principalTable: "SystemTranslate",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
 
             migrationBuilder.InsertData(
                 schema: "dbo",
                 table: "SystemLanguage",
-                columns: new[] { "Id", "IsActive", "LanguageIsosign" },
-                values: new object[] { 2, true, "fa" });
+                columns: new[] { "Id", "DisplayName", "IsActive", "LanguageShortName", "Name", "NativeName", "RegionShortName" },
+                values: new object[] { 1L, "English (United States)", true, "en", "en-US", "English (United States)", "US" });
+
+            migrationBuilder.InsertData(
+                schema: "dbo",
+                table: "SystemLanguage",
+                columns: new[] { "Id", "DisplayName", "IsActive", "LanguageShortName", "Name", "NativeName", "RegionShortName" },
+                values: new object[] { 2L, "Persian (Iran)", true, "fa", "fa-IR", "فارسی (ایران)", "IR" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SystemHelps_SystemTranslateId",
+                schema: "dbo",
+                table: "SystemHelps",
+                column: "SystemTranslateId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SystemHelps_UserId",
+                schema: "dbo",
+                table: "SystemHelps",
+                column: "UserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_SystemTranslate_LanguageId",
@@ -186,6 +197,10 @@ namespace MES.Data.Migrations
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropTable(
+                name: "SystemHelps",
+                schema: "dbo");
+
             migrationBuilder.DropTable(
                 name: "SystemTranslate",
                 schema: "dbo");
@@ -253,42 +268,6 @@ namespace MES.Data.Migrations
                 name: "AspNetRoleClaims",
                 schema: "dbo",
                 newName: "AspNetRoleClaims");
-
-            migrationBuilder.AlterColumn<string>(
-                name: "Name",
-                table: "AspNetUserTokens",
-                type: "nvarchar(128)",
-                maxLength: 128,
-                nullable: false,
-                oldClrType: typeof(string),
-                oldType: "nvarchar(450)");
-
-            migrationBuilder.AlterColumn<string>(
-                name: "LoginProvider",
-                table: "AspNetUserTokens",
-                type: "nvarchar(128)",
-                maxLength: 128,
-                nullable: false,
-                oldClrType: typeof(string),
-                oldType: "nvarchar(450)");
-
-            migrationBuilder.AlterColumn<string>(
-                name: "ProviderKey",
-                table: "AspNetUserLogins",
-                type: "nvarchar(128)",
-                maxLength: 128,
-                nullable: false,
-                oldClrType: typeof(string),
-                oldType: "nvarchar(450)");
-
-            migrationBuilder.AlterColumn<string>(
-                name: "LoginProvider",
-                table: "AspNetUserLogins",
-                type: "nvarchar(128)",
-                maxLength: 128,
-                nullable: false,
-                oldClrType: typeof(string),
-                oldType: "nvarchar(450)");
         }
     }
 }

@@ -1,0 +1,35 @@
+﻿using System;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace MES.Data
+{
+    public class SystemHelp
+    {
+        [Key]
+        public long Id { get; set; }
+
+        [Display(Name = "SystemHelp**Content")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string Content { get; set; }
+
+        [Display(Name = "SystemHelp**Valid From")]
+        public DateTime ValidFrom { get; set; } = DateTime.Now;
+
+        [Display(Name = "SystemHelp**Valid To")]
+        public DateTime? ValidTo { get; set; }
+
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public long SystemTranslateId { get; set; }
+        public SystemTranslate SystemTranslate { get; set; }
+
+        [StringLength(450)]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [ForeignKey("ApplicationUser")]
+        public string UserId { get; set; }
+        public ApplicationUser ApplicationUser { get; set; }
+
+        [Timestamp]
+        public byte[] RowVersion { get; set; }
+    }
+}

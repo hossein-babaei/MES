@@ -2,6 +2,10 @@
     background-color: #f7f7f7;
 }
 
+*[data-val-required]{
+    box-shadow: 0 0 10px red
+}
+
 .rad-ten {
     border-radius: 10px;
 }
@@ -77,7 +81,7 @@
 }
 
 .side-container {
-    background: url(/wwwroot/img/login-pattern.jpg) repeat rgba(255, 255, 255, 0.7);
+    background: url(/img/login-pattern.jpg) repeat rgba(255, 255, 255, 0.7);
     background-blend-mode: lighten;
 }
 

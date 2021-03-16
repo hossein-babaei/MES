@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace MES.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20210314073249_Init")]
+    [Migration("20210315100750_Init")]
     partial class Init
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -106,20 +106,84 @@ namespace MES.Data.Migrations
                     b.ToTable("AspNetUsers");
                 });
 
+            modelBuilder.Entity("MES.Data.SystemHelp", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<long>("SystemTranslateId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("ValidFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ValidTo")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SystemTranslateId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("SystemHelps");
+                });
+
             modelBuilder.Entity("MES.Data.SystemLanguage", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
+                        .HasColumnType("bigint")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
-                    b.Property<string>("LanguageIsosign")
+                    b.Property<string>("LanguageShortName")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
+
+                    b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(5)
                         .HasColumnType("nvarchar(5)");
+
+                    b.Property<string>("NativeName")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("RegionShortName")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
 
                     b.HasKey("Id");
 
@@ -128,36 +192,47 @@ namespace MES.Data.Migrations
                     b.HasData(
                         new
                         {
-                            Id = 1,
+                            Id = 1L,
+                            DisplayName = "English (United States)",
                             IsActive = true,
-                            LanguageIsosign = "en"
+                            LanguageShortName = "en",
+                            Name = "en-US",
+                            NativeName = "English (United States)",
+                            RegionShortName = "US"
                         },
                         new
                         {
-                            Id = 2,
+                            Id = 2L,
+                            DisplayName = "Persian (Iran)",
                             IsActive = true,
-                            LanguageIsosign = "fa"
+                            LanguageShortName = "fa",
+                            Name = "fa-IR",
+                            NativeName = "فارسی (ایران)",
+                            RegionShortName = "IR"
                         });
                 });
 
             modelBuilder.Entity("MES.Data.SystemTranslate", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
+                        .HasColumnType("bigint")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<string>("Key")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("LanguageId")
-                        .HasColumnType("int");
+                    b.Property<long?>("LanguageId")
+                        .HasColumnType("bigint");
 
-                    b.Property<string>("LanguageIsosign")
-                        .IsRequired()
-                        .HasMaxLength(5)
-                        .HasColumnType("nvarchar(5)");
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<byte?>("SystemType")
+                        .HasColumnType("tinyint");
 
                     b.Property<byte>("Type")
                         .HasColumnType("tinyint");
@@ -303,6 +378,25 @@ namespace MES.Data.Migrations
                     b.ToTable("AspNetUserTokens");
                 });
 
+            modelBuilder.Entity("MES.Data.SystemHelp", b =>
+                {
+                    b.HasOne("MES.Data.SystemTranslate", "SystemTranslate")
+                        .WithMany("SystemHelps")
+                        .HasForeignKey("SystemTranslateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MES.Data.ApplicationUser", "ApplicationUser")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ApplicationUser");
+
+                    b.Navigation("SystemTranslate");
+                });
+
             modelBuilder.Entity("MES.Data.SystemTranslate", b =>
                 {
                     b.HasOne("MES.Data.SystemLanguage", "SystemLanguage")
@@ -366,6 +460,11 @@ namespace MES.Data.Migrations
             modelBuilder.Entity("MES.Data.SystemLanguage", b =>
                 {
                     b.Navigation("SystemTranslates");
+                });
+
+            modelBuilder.Entity("MES.Data.SystemTranslate", b =>
+                {
+                    b.Navigation("SystemHelps");
                 });
 #pragma warning restore 612, 618
         }

@@ -10,7 +10,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using ReadDirectoryTag;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -72,6 +71,8 @@ namespace MES
 
             //services.AddSession();
             services.AddSingleton(HtmlEncoder.Create(allowedRanges: new[] { UnicodeRanges.BasicLatin, UnicodeRanges.Arabic }));
+            services.AddSingleton<GenerateViewNotification>();
+            services.AddScoped<ReadTranslates>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -93,18 +94,18 @@ namespace MES
 
             var supportedCultures = new List<CultureInfo>();
 
-            var langs = db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).Select(a => a.LanguageIsosign).ToList();
+            var langs = db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).Select(a => new { a.Id, a.Name, a.LanguageShortName }).ToList();
             if (langs.Any())
             {
                 foreach (var item in langs)
                 {
-                    supportedCultures.Add(new CultureInfo(item));
+                    supportedCultures.Add(new CultureInfo(item.Name));
                 }
             }
             else
             {
-                supportedCultures.Add(new CultureInfo("en"));
-                supportedCultures.Add(new CultureInfo("fa"));
+                supportedCultures.Add(new CultureInfo("en-US"));
+                supportedCultures.Add(new CultureInfo("fa-IR"));
             }
 
             app.UseRequestLocalization(new RequestLocalizationOptions()
@@ -127,78 +128,6 @@ namespace MES
             app.UseAuthorization();
 
             //app.UseSession();
-
-            if (env.IsDevelopment())
-            {
-                app.Use(async (context, next) =>
-                {
-                    if (!langs.Any())
-                    {
-                        langs.AddRange(new List<string> { "en", "fa" });
-                    }
-                    ReadAndInsertTag.TagList = new List<KeyValuePair<string, int>>();
-                    List<ReadAndInsertTag.InputData> inputList = new List<ReadAndInsertTag.InputData>();
-                    inputList.AddRange(new List<ReadAndInsertTag.InputData>
-                    {
-                new ReadAndInsertTag.InputData()
-            {
-                DirectoryPath = env.ContentRootPath,
-                FileSuffix = "cshtml",
-                TagName = "@Localizer",
-                OpenTag = "\"",
-                CloseTag = "\"",
-                PhraseType = (int)SystemTranslateTypes.ViewsAndContents
-            } ,
-                new ReadAndInsertTag.InputData()
-            {
-                DirectoryPath = env.ContentRootPath,
-                FileSuffix = "cshtml",
-                TagName = "Localizer",
-                OpenTag = "\"",
-                CloseTag = "\"",
-                PhraseType = (int)SystemTranslateTypes.ViewsAndContents
-            } ,
-                new ReadAndInsertTag.InputData()
-            {
-                DirectoryPath = env.ContentRootPath,
-                FileSuffix = "cs",
-                TagName = "Display(Name =",
-                OpenTag = "\"",
-                CloseTag = "\"",
-                PhraseType = (int)SystemTranslateTypes.DataAnnotations
-            } ,
-                new ReadAndInsertTag.InputData()
-            {
-                DirectoryPath = env.ContentRootPath,
-                FileSuffix = "cs",
-                TagName = "Required(ErrorMessage =",
-                OpenTag = "\"",
-                CloseTag = "\"",
-                PhraseType = (int)SystemTranslateTypes.DataAnnotations
-            } ,
-                new ReadAndInsertTag.InputData()
-                {
-                    DirectoryPath = env.ContentRootPath,
-                    FileSuffix = "cs",
-                    TagName = "[StringLength(%ErrorMessage =",
-                    OpenTag = "\"",
-                    CloseTag = "\"",
-                    PhraseType = (int)SystemTranslateTypes.DataAnnotations
-                } ,
-                new ReadAndInsertTag.InputData()
-            {
-                DirectoryPath = env.ContentRootPath,
-                FileSuffix = "cs",
-                TagName = "_localizer",
-                OpenTag = "\"",
-                CloseTag = "\"",
-                PhraseType = (int)SystemTranslateTypes.ControllerMessages
-            }});
-
-                    ReadAndInsertTag.ReadWrite(inputList, Configuration.GetConnectionString("DefaultConnection"), "SystemTranslate", "Key", "LanguageIsosign", "Type", langs);
-                    await next.Invoke();
-                });
-            }
 
             app.UseEndpoints(endpoints =>
             {

@@ -1,0 +1,23 @@
+﻿@model List<ChangeLanguageDropDownVM>
+
+@{
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+
+    string mg2 = "mr-2";
+    if (isRtl)
+    {
+        mg2 = "ml-2";
+    }
+}
+
+@foreach (var item in Model)
+{
+    <a class="dropdown-item" href="#">
+        <div class="row no-gutters">
+            <div class="col-auto">
+                <span class="@mg2 flag-icon flag-icon-@item.RegionName.ToLowerInvariant()"></span>
+            </div>
+            <div class="col">@item.NativeName</div>
+        </div>
+    </a>
+}

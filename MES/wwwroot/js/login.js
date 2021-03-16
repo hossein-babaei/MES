@@ -1,0 +1,41 @@
+$(document).ready(function () {
+  if ($(".custom-select").length > 0) {
+    $(".custom-select").select2({
+      width: "100%",
+    });
+  }
+
+  $.each($(".hb-input"), function () {
+    if ($(this).val() == "") {
+      $(this).parent().find(".label-hb-input").removeClass("active");
+    } else {
+      $(this).parent().find(".label-hb-input").addClass("active");
+    }
+  });
+});
+
+$("body").click(function (evt) {
+  if (evt.target.class == "hb-input") return;
+
+  if ($(evt.target).closest(".hb-input").length) return;
+
+  $(".focus-hb-input").removeClass("active");
+
+  $.each($(".hb-input"), function () {
+    if ($(this).val() == "") {
+      $(this).parent().find(".label-hb-input").removeClass("active");
+    }
+  });
+});
+
+$(".hb-input").on("click", function () {
+  $(".focus-hb-input").removeClass("active");
+  $.each($(".hb-input"), function () {
+    if ($(this).val() == "") {
+      $(this).parent().find(".label-hb-input").removeClass("active");
+    }
+  });
+
+  $(this).next().addClass("active");
+  $(this).parent().find(".label-hb-input").addClass("active");
+});

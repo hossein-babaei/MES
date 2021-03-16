@@ -7,12 +7,12 @@ namespace MES.Data
     public class ApplicationUser : IdentityUser
     {
         [PersonalData]
-        [Display(Name = "First name")]
+        [Display(Name = "ApplicationUser**First Name")]
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Firstname { get; set; }
 
         [PersonalData]
-        [Display(Name = "Last name")]
+        [Display(Name = "ApplicationUser**Last Name")]
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Lastname { get; set; }
 

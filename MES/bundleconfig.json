@@ -22,5 +22,29 @@
     "inputFiles": [
       "wwwroot/css/style.css"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/css/layout.min.css",
+    "inputFiles": [
+      "wwwroot/css/layout.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/settings/system-language.min.js",
+    "inputFiles": [
+      "wwwroot/js/settings/system-language.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/layout.min.js",
+    "inputFiles": [
+      "wwwroot/js/layout.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/core-ui/vendors/toastr/js/toastr.min.js",
+    "inputFiles": [
+      "wwwroot/core-ui/vendors/toastr/js/toastr.js"
+    ]
   }
 ]
