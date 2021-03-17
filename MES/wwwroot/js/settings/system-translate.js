@@ -1,0 +1,99 @@
+﻿function getCreate(action) {
+    preloader();
+    $.get(action, {}, function (r) {
+        $('#create-modal').html(r);
+        $('.select2-single').select2(
+            {
+                width: '100%',
+                theme: 'bootstrap',
+                dropdownParent: $('#create-modal')
+            }
+        );
+    }, 'html').then(function () {
+        preloader();
+        parseValidator('#create-form');
+        $('#create-modal').modal('show');
+    });
+}
+function getEdit(action, id) {
+    preloader();
+    $.get(action, { 'id': id }, function (r) {
+        $('#edit-modal').html(r);
+        $('.select2-single').select2(
+            {
+                width: '100%',
+                theme: 'bootstrap',
+                dropdownParent: $('#edit-modal')
+            }
+        );
+    }, 'html').then(function () {
+        preloader();
+        parseValidator('#edit-form');
+        $('#edit-modal').modal('show');
+    });
+}
+function updateResources() {
+    preloader();
+    $('#update-resoureces-form').submit();
+}
+function updateTranslateKeys() {
+    preloader();
+    $('#update-translate-form').submit();
+}
+function searchAnnotation(btn) {
+    const firstState = $(btn).html();
+    var value = $('#general-translation input[name=keyword]').val();
+
+    if (value == '' || value == ' ') {
+        notify('Please enter keyword...', 'error');
+    } else {
+        $.ajax({
+            type: 'POST',
+            url: $('#general-translation').attr('action'),
+            data: $('#general-translation').serialize(),
+            dataType: 'json',
+            beforeSend: function () {
+                preloader();
+                $(btn).attr('disabled', true).html('<span class="spinner-grow spinner-grow-sm" role="status" aria-hidden="true"></span>');
+            },
+            success: function (r) {
+                console.log(r);
+                if (r.data.length == 0) {
+                    notify($('#general-translation #null-msg').val(), 'error');
+                } else {
+                    var modal = $('#group-translation-modal');
+                    modal.find('#append-result').html('');
+                    $.each(r.data, function (i, v) {
+                        modal.find('#append-result').append('<li class="list-group-item">' + v.key + ' <strong>==</strong> ' + v.value + ' <strong>On</strong> ' + v.language + ' <strong>| Model:</strong> ' + v.model + '</li>');
+                    });
+                    modal.find('input[name=keyword]').val(r.keyword);
+                    modal.find('input[name=languageId]').val(r.languageId);
+                    $('#op-modal').modal('hide');
+                    modal.modal('show');
+                }
+            },
+            error: function (e) {
+                notify(e.responseText, 'error');
+            },
+            complete: function () {
+                preloader();
+                $(btn).attr('disabled', false).html(firstState);
+            }
+        });
+    }
+
+}
+
+function submitGroupTranslate() {
+    var form = $('#submit-general-translation');
+    if (form.find('input[name="newTranslate"]').val() == '') {
+        notify('Please enter keyword...', 'error');
+    } else {
+        preloader();
+        form.submit();
+    }
+}
+
+$('#group-translation-modal').on('hidden.bs.modal', function (event) {
+    $('#op-modal').modal('show');
+});

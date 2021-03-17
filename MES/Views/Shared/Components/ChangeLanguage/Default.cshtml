@@ -12,7 +12,7 @@
 
 @foreach (var item in Model)
 {
-    <a class="dropdown-item" href="#">
+    <a class="dropdown-item" asp-action="ChangeLanguage" asp-controller="Settings" asp-route-culture="@item.Name">
         <div class="row no-gutters">
             <div class="col-auto">
                 <span class="@mg2 flag-icon flag-icon-@item.RegionName.ToLowerInvariant()"></span>

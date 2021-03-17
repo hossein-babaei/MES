@@ -85,5 +85,37 @@ namespace Helpers
 
             return list;
         }
+
+        public List<ViewNotification> CustomError(string errorMessage)
+        {
+            var list = new List<ViewNotification>
+            {
+                new ViewNotification
+                {
+                    Title = _localizer["System message"].ToString(),
+                    Description = errorMessage,
+                    Type = (byte)ViewNotificationTypes.error
+                }
+            };
+
+            return list;
+        }
+
+        public List<ViewNotification> CustomErrorList(List<string> errorMessages)
+        {
+            var list = new List<ViewNotification>();
+
+            foreach (var error in errorMessages)
+            {
+                list.Add(new ViewNotification
+                {
+                    Title = _localizer["System message"].ToString(),
+                    Description = error,
+                    Type = (byte)ViewNotificationTypes.error
+                });
+            }
+
+            return list;
+        }
     }
 }

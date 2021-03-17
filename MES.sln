@@ -5,7 +5,7 @@ VisualStudioVersion = 16.0.31005.135
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MES", "MES\MES.csproj", "{34720CE6-E6F7-4122-8B23-2BAE3E0BBD57}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ReadDirectoryTag", "..\WebSite\ReadDirectoryTag\ReadDirectoryTag.csproj", "{E6E46AE8-3140-4F1D-A972-A488055C04EA}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ReadDirectoryTag", "ReadDirectoryTag\ReadDirectoryTag.csproj", "{5D4F1C61-4F2C-4F5F-9490-98BBD2B70F2B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -17,10 +17,10 @@ Global
 		{34720CE6-E6F7-4122-8B23-2BAE3E0BBD57}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{34720CE6-E6F7-4122-8B23-2BAE3E0BBD57}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{34720CE6-E6F7-4122-8B23-2BAE3E0BBD57}.Release|Any CPU.Build.0 = Release|Any CPU
-		{E6E46AE8-3140-4F1D-A972-A488055C04EA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{E6E46AE8-3140-4F1D-A972-A488055C04EA}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{E6E46AE8-3140-4F1D-A972-A488055C04EA}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{E6E46AE8-3140-4F1D-A972-A488055C04EA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5D4F1C61-4F2C-4F5F-9490-98BBD2B70F2B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5D4F1C61-4F2C-4F5F-9490-98BBD2B70F2B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5D4F1C61-4F2C-4F5F-9490-98BBD2B70F2B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5D4F1C61-4F2C-4F5F-9490-98BBD2B70F2B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -60,3 +60,12 @@
     left: 0;
     display: none;
 }
+
+.pagination {
+    margin: 0
+}
+
+.table th, .table td {
+    vertical-align: middle;
+    text-align: center
+}

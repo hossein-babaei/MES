@@ -70,7 +70,7 @@
     @if (TempData["Notification"] != null)
     {
         var notifications = TempData.Get<List<ViewNotification>>("Notification");
-        <script>
+<script>
             toastr.options = {
                 "closeButton": true,
                 "progressBar": true,
@@ -89,14 +89,14 @@
                     <text>toastr.success('@notification.Description', '@notification.Title');</text>
                     break;
                 case (byte)ViewNotificationTypes.error:
-                    <text>toastr.error(@notification.Description, @notification.Title);</text>
+                    <text>toastr.error('@notification.Description', '@notification.Title');</text>
                     break;
                 default:
                     <text>toastr.error('', '');</text>
                     break;
             }
         }
-        </script>
+</script>
     }
 
     @RenderSection("Scripts", required: false)

@@ -1,0 +1,236 @@
+﻿@model SystemTranslate
+
+@{
+    ViewData["Title"] = PgLocalizer["System Translage"];
+    var data = (IPagedList<SystemTranslate>)ViewData["Data"];
+    var languages = (List<SystemLanguage>)ViewData["Languages"];
+
+    int i = 1;
+    int p = data.PageNumber;
+    if (p > 1)
+    {
+        i = (data.PageSize * p) - (data.PageSize - 1);
+    }
+
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    string mAuto = "ml-auto";
+    if (isRtl)
+    {
+        mAuto = "mr-auto";
+    }
+}
+@section Links{
+    <link href="~/core-ui/vendors/select2/css/select2.min.css" rel="stylesheet" />
+}
+
+@section Scripts{
+    <script src="~/core-ui/vendors/select2/js/select2.min.js"></script>
+    <script src="~/js/settings/system-translate.min.js" asp-append-version="true"></script>
+}
+
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+</ol>
+
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-auto">
+                    <button class="btn btn-primary" onclick="getCreate('@Url.Action("CreateSystemTranslate")')">@Localizer["Create new"]</button>
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-secondary" data-toggle="modal" data-target="#op-modal">@Localizer["Operations"]</button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <table class="table table-responsive-sm table-bordered m-0">
+                <thead>
+                    <tr>
+                        <th width="50">#</th>
+                        <th width="70">@Html.DisplayNameFor(model => model.LanguageId)</th>
+                        <th>@Html.DisplayNameFor(model => model.Type)</th>
+                        <th>@Html.DisplayNameFor(model => model.Key)</th>
+                        <th>@Html.DisplayNameFor(model => model.Value)</th>
+                        <th width="60">@Localizer["Edit"]</th>
+                        <th width="60">@Localizer["Help"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in data)
+                    {
+                        string itemType;
+                        itemType = (item.Type) switch
+                        {
+                            (byte)SystemTranslateTypes.ControllerMessages => Localizer["System messages"],
+                            (byte)SystemTranslateTypes.DataAnnotations => Localizer["Data annotations"],
+                            (byte)SystemTranslateTypes.ViewsAndContents => Localizer["Contents"],
+                            (byte)SystemTranslateTypes.PageTitle => Localizer["Page title"],
+                            _ => "",
+                        };
+                        <tr>
+                            <td>@i</td>
+                            <td title="@item.SystemLanguage.Name"><i class="flag-icon flag-icon-@item.SystemLanguage.RegionShortName.ToLowerInvariant() h5 m-0"></i></td>
+                            <td>@itemType</td>
+                            <td class="h6">@item.Key</td>
+                            @if (string.IsNullOrWhiteSpace(item.Value))
+                            {
+                                <td class="h6">---</td>
+                            }
+                            else
+                            {
+                                <td class="h6">@item.Value</td>
+                            }
+                            <td>
+                                <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemTranslate")', @item.Id)">
+                                    <i class="fa fa-edit"></i>
+                                </button>
+                            </td>
+                            <td>
+                                <a asp-action="CreateSystemHelp" asp-route-translateId="@item.Id" class="btn btn-primary btn-sm">
+                                    <i class="fa fa-info"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        i++;
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer">
+
+            <div class="container">
+                <div class="row overflow-auto">
+                    <div class="col-auto text-md-center mb-2 mb-sm-0">
+                        @Html.PagedListPager(data, page => Url.Action("SystemTranslate", new { p = page, size = data.PageSize }), Bootstrap4PagedListRenderOptions.ClassicPlusFirstAndLast)
+                    </div>
+                    <div class="col-auto @mAuto text-center">
+                        <label>@Localizer["Page size"]: </label>
+                        <select class="form-control w-50 d-inline-block" data-action="@Url.Action("SystemTranslate")" data-page="@data.PageNumber" onchange="changePageSize(this)">
+                            @for (int s = 15; s <= 50; s += 5)
+                            {
+                                <!option value="@s" @if (data.PageSize.Equals(s)) { <text> selected="selected" </text> }>@s</!option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="create-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
+<div class="modal fade" id="edit-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
+<div class="modal fade" id="op-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">@Localizer["Translate opreations"]</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="container-fluid">
+
+                    <div class="row">
+                        <div class="alert alert-secondary w-100 m-0" role="alert">
+                            <h4>@Localizer["Group model translation"]</h4>
+                            <p>@Localizer["Enter your keyword to search in data annotaions."]</p>
+
+                            <form id="general-translation" asp-action="GetGroupAnnotationTranslate">
+                                <input type="hidden" id="null-msg" value="@Localizer["No results found."]" />
+                                <div class="form-group">
+                                    <label>@Localizer["Keyword"]</label>
+                                    <input class="form-control" name="keyword" />
+                                </div>
+                                <div class="form-group">
+                                    <select name="languageId" class="form-control">
+                                        @foreach (var item in languages)
+                                        {
+                                            <option value="@item.Id">@item.Name | @item.NativeName</option>
+                                        }
+                                    </select>
+                                </div>
+                            </form>
+                            <div class="text-center mt-3">
+                                <button class="btn btn-secondary" onclick="searchAnnotation(this)">Search</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="row">
+                        <div class="alert alert-info w-100 m-0" role="alert">
+                            <h4>@Localizer["Updating translation keys"]</h4>
+                            <p>@Localizer["Click the button below to read and insert new translation keys into the database."]</p>
+
+                            <form id="update-translate-form" asp-action="UpdateSystemTranslateKeys" method="post"></form>
+                            <div class="text-center mt-3">
+                                <button class="btn btn-secondary" onclick="updateTranslateKeys()">Submit</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="row">
+                        <div class="alert alert-info w-100" role="alert">
+                            <h4>@Localizer["Updating translation resources"]</h4>
+                            <p>@Localizer["Whenever you make changes to translations (insert a new translation or edit an existing translation), you must update the translations."]</p>
+                            <p>@Localizer["To do this, select your language and tap the submit button."]</p>
+                            <form id="update-resoureces-form" asp-action="UpdateResources" method="post">
+                                <select name="languageId" class="form-control">
+                                    <option value="0" selected="selected">@Localizer["All"]</option>
+                                    @foreach (var item in languages)
+                                    {
+                                        <option value="@item.Id">@item.Name | @item.NativeName</option>
+                                    }
+                                </select>
+                            </form>
+                            <div class="text-center mt-3">
+                                <button class="btn btn-secondary" onclick="updateResources()">Submit</button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="group-translation-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">@Localizer["Group model translation"]</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <h4>@Localizer["Search result"]</h4>
+                <ul class="list-group" id="append-result"></ul>
+                <hr />
+                <form id="submit-general-translation" asp-action="SaveGroupAnnotationTranslate" method="post">
+
+                    <input type="hidden" name="keyword" />
+                    <input type="hidden" name="languageId" />
+
+                    <div class="form-group">
+                        <label>@Localizer["Enter new translate"]</label>
+                        <input class="form-control" name="newTranslate" />
+                    </div>
+                </form>
+                <div class="text-center mt-3">
+                    <button class="btn btn-primary" onclick="submitGroupTranslate()">@Localizer["Submit"]</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

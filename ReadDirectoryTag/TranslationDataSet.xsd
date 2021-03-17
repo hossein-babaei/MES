@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<xs:schema id="TranslationDataSet" targetNamespace="http://tempuri.org/TranslationDataSet.xsd" xmlns:mstns="http://tempuri.org/TranslationDataSet.xsd" xmlns="http://tempuri.org/TranslationDataSet.xsd" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:msprop="urn:schemas-microsoft-com:xml-msprop" attributeFormDefault="qualified" elementFormDefault="qualified">
+  <xs:annotation>
+    <xs:appinfo source="urn:schemas-microsoft-com:xml-msdatasource">
+      <DataSource DefaultConnectionIndex="0" FunctionsComponentName="QueriesTableAdapter" Modifier="AutoLayout, AnsiClass, Class, Public" SchemaSerializationMode="IncludeSchema" xmlns="urn:schemas-microsoft-com:xml-msdatasource">
+        <Connections>
+          <Connection ConnectionStringObject="Data Source=.;Initial Catalog=WebSite;Integrated Security=True" IsAppSettingsProperty="false" Modifier="Assembly" Name="aws15.WebSite.dbo" ParameterPrefix="@" Provider="System.Data.SqlClient" />
+        </Connections>
+        <Tables />
+        <Sources />
+      </DataSource>
+    </xs:appinfo>
+  </xs:annotation>
+  <xs:element name="TranslationDataSet" msdata:IsDataSet="true" msdata:UseCurrentLocale="true" msprop:EnableTableAdapterManager="true" msprop:Generator_DataSetName="TranslationDataSet" msprop:Generator_UserDSName="TranslationDataSet">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="SystemTranslate" msprop:Generator_TableClassName="SystemTranslateDataTable" msprop:Generator_TableVarName="tableSystemTranslate" msprop:Generator_RowChangedName="SystemTranslateRowChanged" msprop:Generator_TablePropName="SystemTranslate" msprop:Generator_RowDeletingName="SystemTranslateRowDeleting" msprop:Generator_RowChangingName="SystemTranslateRowChanging" msprop:Generator_RowEvHandlerName="SystemTranslateRowChangeEventHandler" msprop:Generator_RowDeletedName="SystemTranslateRowDeleted" msprop:Generator_RowClassName="SystemTranslateRow" msprop:Generator_UserTableName="SystemTranslate" msprop:Generator_RowEvArgName="SystemTranslateRowChangeEvent">
+          <xs:complexType>
+          </xs:complexType>
+        </xs:element>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

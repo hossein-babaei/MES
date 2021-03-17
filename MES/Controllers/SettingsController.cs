@@ -3,14 +3,17 @@ using MES.Data;
 using MES.Models;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
+using ResourceGenerator.Resx;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using X.PagedList;
 
 namespace MES.Controllers
 {
@@ -23,9 +26,9 @@ namespace MES.Controllers
         private readonly IStringLocalizer<MessageResource> _localizer;
 
         public SettingsController(
-            ReadTranslates rt, 
-            ApplicationDbContext context, 
-            IWebHostEnvironment environment, 
+            ReadTranslates rt,
+            ApplicationDbContext context,
+            IWebHostEnvironment environment,
             GenerateViewNotification notification,
             IStringLocalizer<MessageResource> localizer)
         {
@@ -36,11 +39,33 @@ namespace MES.Controllers
             _localizer = localizer;
         }
 
+        /// <summary>
+        /// Changing culture cookie
+        /// </summary>
+        /// 
+        /// <remarks>
+        /// Used to change and store user preffered language to application cookie
+        /// </remarks>
+        public async Task<IActionResult> ChangeLanguage(string culture)
+        {
+            if (string.IsNullOrWhiteSpace(culture))
+            {
+                return BadRequest();
+            }
+
+            if (await db.SystemLanguage.AnyAsync(a => a.Name.Equals(culture)))
+            {
+                Response.Cookies.Append(CookieRequestCultureProvider.DefaultCookieName,
+                    CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture)),
+                    new CookieOptions() { Expires = DateTimeOffset.UtcNow.AddYears(1), SameSite = SameSiteMode.Strict });
+            }
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+
         #region SystemLanguage
         [HttpGet]
         public async Task<IActionResult> SystemLanguage()
         {
-            await _rt.ReadAsync();
             return View(await db.SystemLanguage.OrderBy(a => a.Id).ToListAsync());
         }
 
@@ -133,7 +158,243 @@ namespace MES.Controllers
         #endregion
 
         #region SystemTranslate
+        [HttpGet]
+        public async Task<IActionResult> SystemTranslate(int? p, int? size)
+        {
+            ViewData["Languages"] = await db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).ToListAsync();
+            int pageNum = p ?? 1;
+            int pageSize = size ?? 15;
 
+            ViewData["Data"] = await db.SystemTranslate.Include(a => a.SystemLanguage).OrderByDescending(a => a.Id).ToPagedListAsync(pageNum, pageSize);
+            return View();
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> CreateSystemTranslate()
+        {
+            ViewData["Languages"] = await db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).ToListAsync();
+            return PartialView("~/Views/Settings/Create/SystemTranslate.cshtml");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateSystemTranslate(SystemTranslate t)
+        {
+            if (ModelState.IsValid)
+            {
+                // checking duplicate
+                if (!await db.SystemTranslate.AnyAsync(a => a.Key.Equals(t.Key) && a.Type.Equals(t.Type) && a.LanguageId.Equals(t.LanguageId)))
+                {
+                    TempData.Put("Notification", _notification.CustomError(_localizer["This translation has already been inserted."].ToString()));
+                    return Redirect(Request.Headers["Referer"].ToString());
+                }
+
+                t.SystemType = t.Type;
+                db.Add(t);
+                try
+                {
+                    await db.SaveChangesAsync();
+                    TempData.Put("Notification", _notification.GlobalSuccess());
+                }
+                catch (Exception e)
+                {
+                    TempData.Put("Notification", _notification.GlobalException(e));
+                }
+            }
+            else
+                TempData.Put("Notification", _notification.GlobalFormInvalid());
+
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditSystemTranslate(long id)
+        {
+            ViewData["Languages"] = await db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).ToListAsync();
+            return PartialView("~/Views/Settings/Edit/SystemTranslate.cshtml", await db.SystemTranslate.FindAsync(id));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditSystemTranslate(SystemTranslate t)
+        {
+            if (ModelState.IsValid)
+            {
+                // checking duplicate
+                if (!await db.SystemTranslate.AnyAsync(a => a.Key.Equals(t.Key) && a.LanguageId.Equals(t.LanguageId) && a.Type.Equals(t.Type) && !a.Id.Equals(t.Id)))
+                {
+                    var i = await db.SystemTranslate.FindAsync(t.Id);
+                    i.LanguageId = t.LanguageId;
+                    i.Key = t.Key;
+                    i.Value = t.Value;
+                    i.Type = t.Type;
+                    db.Update(i);
+                    try
+                    {
+                        await db.SaveChangesAsync();
+                        TempData.Put("Notification", _notification.GlobalSuccess());
+                    }
+                    catch (Exception e)
+                    {
+                        TempData.Put("Notification", _notification.GlobalException(e));
+                    }
+                }
+                else
+                    TempData.Put("Notification", _notification.CustomError(_localizer["This translation has already been inserted."].ToString()));
+            }
+            else
+                TempData.Put("Notification", _notification.GlobalFormInvalid());
+
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+
+        /// <summary>
+        /// The task of this method is to read the keys inserted in the program and save them in the database.
+        /// </summary>
+        [HttpPost]
+        public async Task<IActionResult> UpdateSystemTranslateKeys()
+        {
+            await _rt.ReadAsync();
+            TempData.Put("Notification", _notification.GlobalSuccess());
+            return RedirectToAction(nameof(SystemTranslate));
+        }
+
+        /// <summary>
+        /// Generating .resx files from db
+        /// </summary>
+        /// <param name="languageId">0 for all</param>
+        [HttpPost]
+        public async Task<IActionResult> UpdateResources(int languageId)
+        {
+            //getting system translate as list
+            var query = db.SystemTranslate.Where(a => !string.IsNullOrWhiteSpace(a.Value)).AsQueryable();
+
+            if (languageId != 0)
+                query = query.Where(a => a.LanguageId.Equals(languageId));
+
+            var data = await query.AsNoTracking().ToListAsync();
+
+            //getting system languages as list
+            var languages = new List<SystemLanguage>();
+            if (languageId != 0)
+                languages.Add(await db.SystemLanguage.FindAsync(languageId));
+            else
+                languages.AddRange(await db.SystemLanguage.AsNoTracking().ToListAsync());
+
+            var controllerMessages = data.Where(a => a.Type.Equals((byte)SystemTranslateTypes.ControllerMessages)).ToList();
+            var dataAnnotations = data.Where(a => a.Type.Equals((byte)SystemTranslateTypes.DataAnnotations)).ToList();
+            var viewsAndContents = data.Where(a => a.Type.Equals((byte)SystemTranslateTypes.ViewsAndContents)).ToList();
+            var pageTitles = data.Where(a => a.Type.Equals((byte)SystemTranslateTypes.PageTitle)).ToList();
+
+            foreach (var lang in languages)
+            {
+                data = pageTitles.Where(a => a.LanguageId.Equals(lang.Id)).ToList();
+                if (data.Any())
+                {
+                    var ControllerMessagesResourceManager = new ResxWriter(Path.Combine(_environment.ContentRootPath, "Resources", "Models", $"PageTitleResource.{lang.Name.ToLower()}.resx"));
+                    var ControllerMessagesResourceDataList = new List<ResxElement>();
+
+                    foreach (var item in data)
+                    {
+                        ControllerMessagesResourceDataList.Add(new ResxElement
+                        {
+                            Key = item.Key,
+                            Value = item.Value,
+                            Comment = $"Type = {item.Type}"
+                        });
+                    }
+                    _ = await ControllerMessagesResourceManager.AddRangeAsync(ControllerMessagesResourceDataList, true);
+                    _ = await ControllerMessagesResourceManager.SaveAsync();
+                }
+
+                data = controllerMessages.Where(a => a.LanguageId.Equals(lang.Id)).ToList();
+                if (data.Any())
+                {
+                    var ControllerMessagesResourceManager = new ResxWriter(Path.Combine(_environment.ContentRootPath, "Resources", "Models", $"MessageResource.{lang.Name.ToLower()}.resx"));
+                    var ControllerMessagesResourceDataList = new List<ResxElement>();
+
+                    foreach (var item in data)
+                    {
+                        ControllerMessagesResourceDataList.Add(new ResxElement
+                        {
+                            Key = item.Key,
+                            Value = item.Value,
+                            Comment = $"Type = {item.Type}"
+                        });
+                    }
+                    _ = await ControllerMessagesResourceManager.AddRangeAsync(ControllerMessagesResourceDataList, true);
+                    _ = await ControllerMessagesResourceManager.SaveAsync();
+                }
+
+
+                data = dataAnnotations.Where(a => a.LanguageId.Equals(lang.Id)).ToList();
+                if (data.Any())
+                {
+                    var DataAnnotationsResourceManager = new ResxWriter(Path.Combine(_environment.ContentRootPath, "Resources", "Models", $"DataAnnotationResource.{lang.Name.ToLower()}.resx"));
+                    var DataAnnotationsResourceDataList = new List<ResxElement>();
+                    foreach (var item in data)
+                    {
+                        DataAnnotationsResourceDataList.Add(new ResxElement
+                        {
+                            Key = item.Key,
+                            Value = item.Value,
+                            Comment = $"Type = {item.Type}"
+                        });
+                    }
+                    _ = await DataAnnotationsResourceManager.AddRangeAsync(DataAnnotationsResourceDataList, true);
+                    _ = await DataAnnotationsResourceManager.SaveAsync();
+                }
+
+
+                data = viewsAndContents.Where(a => a.LanguageId.Equals(lang.Id)).ToList();
+                if (data.Any())
+                {
+                    var ViewsAndContentsResourceManager = new ResxWriter(Path.Combine(_environment.ContentRootPath, "Resources", "Models", $"ViewResource.{lang.Name.ToLower()}.resx"));
+                    var ViewsAndContentsResourceDataList = new List<ResxElement>();
+                    foreach (var item in data)
+                    {
+                        ViewsAndContentsResourceDataList.Add(new ResxElement
+                        {
+                            Key = item.Key,
+                            Value = item.Value,
+                            Comment = $"Type = {item.Type}"
+                        });
+                    }
+                    _ = await ViewsAndContentsResourceManager.AddRangeAsync(ViewsAndContentsResourceDataList, true);
+                    _ = await ViewsAndContentsResourceManager.SaveAsync();
+                }
+            }
+
+            TempData["msg"] = _localizer["Opration was successful. |success"].ToString();
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> GetGroupAnnotationTranslate(string keyword, int languageId)
+        {
+            if (string.IsNullOrWhiteSpace(keyword))
+                return BadRequest(_localizer["Keyword is null."].ToString());
+
+            var data = await db.SystemTranslate.Include(a => a.SystemLanguage)
+                .Where(a => a.Key.Contains("**") && a.SystemType.Value.Equals((byte)SystemTranslateSystemTypes.AnnotationDisplayName) && a.LanguageId.Value.Equals(languageId))
+                .Select(a => new GroupAnnotationTranslateVM
+                {
+                    Key = a.Key,
+                    Value = string.IsNullOrEmpty(a.Value) ? "---" : a.Value,
+                    Language = $"{a.SystemLanguage.Name}"
+                })
+                .ToListAsync();
+
+            foreach (var item in data)
+            {
+                var arr = item.Key.Split("**");
+                item.Model = arr[0];
+                item.Key = arr[1];
+            }
+
+            data = data.Where(a => a.Key.ToLowerInvariant().Equals(keyword.ToLowerInvariant())).ToList();
+
+            return Json(new { data, languageId, keyword });
+        }
         #endregion
     }
 }

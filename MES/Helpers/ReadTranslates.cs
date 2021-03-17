@@ -31,6 +31,26 @@ namespace Helpers
             {
                 DirectoryPath = _environment.ContentRootPath,
                 FileSuffix = "cshtml",
+                TagName = "@PgLocalizer",
+                OpenTag = "\"",
+                CloseTag = "\"",
+                PhraseType = (byte)SystemTranslateTypes.PageTitle,
+                SystemType = (byte)SystemTranslateSystemTypes.PageTitle
+            } ,
+                new ReadAndInsertTag.InputData()
+            {
+                DirectoryPath = _environment.ContentRootPath,
+                FileSuffix = "cshtml",
+                TagName = "PgLocalizer",
+                OpenTag = "\"",
+                CloseTag = "\"",
+                PhraseType = (byte)SystemTranslateTypes.PageTitle,
+                SystemType = (byte)SystemTranslateSystemTypes.PageTitle
+            } ,
+                new ReadAndInsertTag.InputData()
+            {
+                DirectoryPath = _environment.ContentRootPath,
+                FileSuffix = "cshtml",
                 TagName = "@Localizer",
                 OpenTag = "\"",
                 CloseTag = "\"",

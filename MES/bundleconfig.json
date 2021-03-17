@@ -46,5 +46,11 @@
     "inputFiles": [
       "wwwroot/core-ui/vendors/toastr/js/toastr.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/settings/system-translate.min.js",
+    "inputFiles": [
+      "wwwroot/js/settings/system-translate.js"
+    ]
   }
 ]
