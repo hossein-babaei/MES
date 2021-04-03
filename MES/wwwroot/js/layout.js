@@ -1,4 +1,6 @@
-﻿function preloader() {
+﻿const deleteForm = $('#delete-form');
+
+function preloader() {
     $('#preloader').fadeToggle();
 }
 function parseValidator(t) {
@@ -34,4 +36,13 @@ function notify(msg, type) {
     } else {
         toastr.success(msg);
     }
+}
+function remove(action, id) {
+    deleteForm.attr('action', action);
+    deleteForm.find('input[name=id]').val(id);
+    $('#delete-modal').modal('show');
+}
+function submitRemove() {
+    preloader();
+    deleteForm.submit();
 }

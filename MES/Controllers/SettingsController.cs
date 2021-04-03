@@ -3,6 +3,7 @@ using MES.Data;
 using MES.Models;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -23,6 +24,7 @@ namespace MES.Controllers
         private readonly ApplicationDbContext db;
         private readonly IWebHostEnvironment _environment;
         private readonly GenerateViewNotification _notification;
+        private readonly UserManager<ApplicationUser> _userManager;
         private readonly IStringLocalizer<MessageResource> _localizer;
 
         public SettingsController(
@@ -30,12 +32,14 @@ namespace MES.Controllers
             ApplicationDbContext context,
             IWebHostEnvironment environment,
             GenerateViewNotification notification,
+            UserManager<ApplicationUser> userManager,
             IStringLocalizer<MessageResource> localizer)
         {
             _rt = rt;
             db = context;
             _environment = environment;
             _notification = notification;
+            _userManager = userManager;
             _localizer = localizer;
         }
 
@@ -182,7 +186,7 @@ namespace MES.Controllers
             if (ModelState.IsValid)
             {
                 // checking duplicate
-                if (!await db.SystemTranslate.AnyAsync(a => a.Key.Equals(t.Key) && a.Type.Equals(t.Type) && a.LanguageId.Equals(t.LanguageId)))
+                if (await db.SystemTranslate.AnyAsync(a => a.Key.Equals(t.Key) && a.Type.Equals(t.Type) && a.LanguageId.Equals(t.LanguageId)))
                 {
                     TempData.Put("Notification", _notification.CustomError(_localizer["This translation has already been inserted."].ToString()));
                     return Redirect(Request.Headers["Referer"].ToString());
@@ -378,6 +382,7 @@ namespace MES.Controllers
                 .Where(a => a.Key.Contains("**") && a.SystemType.Value.Equals((byte)SystemTranslateSystemTypes.AnnotationDisplayName) && a.LanguageId.Value.Equals(languageId))
                 .Select(a => new GroupAnnotationTranslateVM
                 {
+                    Id = a.Id,
                     Key = a.Key,
                     Value = string.IsNullOrEmpty(a.Value) ? "---" : a.Value,
                     Language = $"{a.SystemLanguage.Name}"
@@ -393,7 +398,185 @@ namespace MES.Controllers
 
             data = data.Where(a => a.Key.ToLowerInvariant().Equals(keyword.ToLowerInvariant())).ToList();
 
-            return Json(new { data, languageId, keyword });
+            //return Json(new { data, languageId, keyword });
+            return Json(data);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SaveGroupAnnotationTranslate(string idList /*string keyword, long languageId*/, string newTranslate)
+        {
+            //var data = await db.SystemTranslate.Include(a => a.SystemLanguage)
+            //    .Where(a => a.Key.Contains("**") && a.SystemType.Value.Equals((byte)SystemTranslateSystemTypes.AnnotationDisplayName) && a.LanguageId.Value.Equals(languageId))
+            //    .ToListAsync();
+
+            ////new list of system translate created here to copy the items of data with new key on foreach loop
+            //var dataCopy = new List<SystemTranslate>();
+
+            //foreach (var item in data)
+            //{
+            //    var arr = item.Key.Split("**");
+
+            //    //copy of item
+            //    var itemCopy = item;
+            //    itemCopy.Key = arr[1];
+            //    dataCopy.Add(itemCopy);
+            //}
+
+            //List<long> itemIdList = dataCopy.Where(a => a.Key.ToLowerInvariant().Equals(keyword.ToLowerInvariant())).Select(a => a.Id).ToList();
+            //data = data.Where(a => itemIdList.Contains(a.Id)).ToList();
+
+            //foreach (var item in data)
+            //{
+            //    item.Value = newTranslate;
+            //}
+
+            var arr = idList.Split(',');
+            List<long> ids = new();
+            foreach (var item in arr)
+            {
+                ids.Add(Convert.ToInt64(item));
+            }
+
+            var data = await db.SystemTranslate.Where(a => ids.Contains(a.Id)).ToListAsync();
+            foreach (var item in data)
+            {
+                item.Value = newTranslate;
+            }
+
+            db.UpdateRange(data.AsEnumerable());
+
+            try
+            {
+                await db.SaveChangesAsync();
+                TempData.Put("Notification", _notification.GlobalSuccess());
+            }
+            catch (Exception e)
+            {
+                TempData.Put("Notification", _notification.GlobalException(e));
+            }
+
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+        #endregion
+
+        #region SystemHelp
+        public async Task<IActionResult> SystemHelp(int? p, int? size)
+        {
+            int pageNum = p ?? 1;
+            int pageSize = size ?? 15;
+
+            ViewData["Data"] = await db.SystemHelps.Where(a => !a.ValidTo.HasValue)
+                .Include(a => a.SystemTranslate).ThenInclude(a => a.SystemLanguage).Include(a => a.ApplicationUser)
+                .OrderByDescending(a => a.Id).ToPagedListAsync(pageNum, pageSize);
+            return View();
+        }
+
+        public async Task<IActionResult> GetHelpHistory(long id)
+        {
+            return PartialView("_SystemHelpHistory", await db.SystemHelps.Include(a => a.ApplicationUser).Where(a => a.SystemTranslateId.Equals(id)).OrderBy(a => a.ValidFrom).ToListAsync());
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> CreateSystemHelp(long? translateId)
+        {
+            if (!translateId.HasValue) return BadRequest();
+
+            var item = await db.SystemTranslate.Include(a => a.SystemLanguage).SingleOrDefaultAsync(a => a.Id.Equals(translateId.Value));
+            if (item == null) return NotFound();
+
+            ViewData["TranslateInfo"] = item;
+            ViewData["History"] = await db.SystemHelps.Include(a => a.ApplicationUser).Where(a => a.SystemTranslateId.Equals(translateId.Value)).OrderBy(a => a.ValidFrom).ToListAsync();
+            return View("~/Views/Settings/Create/SystemHelp.cshtml");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateSystemHelp(SystemHelp h)
+        {
+            if (ModelState.IsValid)
+            {
+                //h.UserId = _userManager.GetUserId(User);
+                h.UserId = await _userManager.GetUserIdAsync(await _userManager.FindByNameAsync("09101234567"));
+                db.Add(h);
+
+                var lastItem = await db.SystemHelps.SingleOrDefaultAsync(a => a.SystemTranslateId.Equals(h.SystemTranslateId) && !a.ValidTo.HasValue);
+                if (lastItem != null)
+                {
+                    lastItem.ValidTo = DateTime.Now;
+                    db.Update(lastItem);
+                }
+                try
+                {
+                    await db.SaveChangesAsync();
+                    TempData.Put("Notification", _notification.GlobalSuccess());
+                }
+                catch (Exception e)
+                {
+                    TempData.Put("Notification", _notification.GlobalException(e));
+                }
+            }
+            else
+                TempData.Put("Notification", _notification.GlobalFormInvalid());
+
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditSystemHelp(long? id)
+        {
+            if (!id.HasValue) return BadRequest();
+
+            var item = await db.SystemHelps.FindAsync(id.Value);
+            if (item == null) return NotFound();
+
+            return View("~/Views/Settings/Edit/SystemHelp.cshtml", item);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditSystemHelp(SystemHelp h)
+        {
+            if (ModelState.IsValid)
+            {
+                var item = await db.SystemHelps.FindAsync(h.Id);
+                item.Content = h.Content;
+                //item.UserId = _userManager.GetUserId(User);
+                item.UserId = await _userManager.GetUserIdAsync(await _userManager.FindByNameAsync("09101234567"));
+                db.Update(item);
+                try
+                {
+                    await db.SaveChangesAsync();
+                    TempData.Put("Notification", _notification.GlobalSuccess());
+                }
+                catch (Exception e)
+                {
+                    TempData.Put("Notification", _notification.GlobalException(e));
+                }
+            }
+            else
+                TempData.Put("Notification", _notification.GlobalFormInvalid());
+
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteSystemHelp(long? id)
+        {
+            if (!id.HasValue) return BadRequest();
+
+            var item = await db.SystemHelps.FindAsync(id.Value);
+            if (item == null) return NotFound();
+
+            db.Remove(item);
+            try
+            {
+                await db.SaveChangesAsync();
+                TempData.Put("Notification", _notification.GlobalSuccess());
+            }
+            catch (Exception e)
+            {
+                TempData.Put("Notification", _notification.GlobalException(e));
+            }
+
+            return Redirect(Request.Headers["Referer"].ToString());
         }
         #endregion
     }

@@ -52,5 +52,11 @@
     "inputFiles": [
       "wwwroot/js/settings/system-translate.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/settings/system-help.min.js",
+    "inputFiles": [
+      "wwwroot/js/settings/system-help.js"
+    ]
   }
 ]

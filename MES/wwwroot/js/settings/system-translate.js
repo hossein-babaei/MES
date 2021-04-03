@@ -32,14 +32,21 @@ function getEdit(action, id) {
         $('#edit-modal').modal('show');
     });
 }
+
 function updateResources() {
     preloader();
     $('#update-resoureces-form').submit();
 }
+
 function updateTranslateKeys() {
     preloader();
     $('#update-translate-form').submit();
 }
+
+$('#general-translation').submit(function () {
+    return false;
+});
+
 function searchAnnotation(btn) {
     const firstState = $(btn).html();
     var value = $('#general-translation input[name=keyword]').val();
@@ -57,17 +64,24 @@ function searchAnnotation(btn) {
                 $(btn).attr('disabled', true).html('<span class="spinner-grow spinner-grow-sm" role="status" aria-hidden="true"></span>');
             },
             success: function (r) {
-                console.log(r);
-                if (r.data.length == 0) {
+                if (r.length == 0) {
                     notify($('#general-translation #null-msg').val(), 'error');
                 } else {
                     var modal = $('#group-translation-modal');
                     modal.find('#append-result').html('');
-                    $.each(r.data, function (i, v) {
+
+                    //$.each(r.data, function (i, v) {
+                    //    modal.find('#append-result').append('<li class="list-group-item">' + v.key + ' <strong>==</strong> ' + v.value + ' <strong>On</strong> ' + v.language + ' <strong>| Model:</strong> ' + v.model + '</li>');
+                    //});
+                    //modal.find('input[name=keyword]').val(r.keyword);
+                    //modal.find('input[name=languageId]').val(r.languageId);
+
+                    var idArray = [];
+                    $.each(r, function (i, v) {
+                        idArray.push(v.id);
                         modal.find('#append-result').append('<li class="list-group-item">' + v.key + ' <strong>==</strong> ' + v.value + ' <strong>On</strong> ' + v.language + ' <strong>| Model:</strong> ' + v.model + '</li>');
                     });
-                    modal.find('input[name=keyword]').val(r.keyword);
-                    modal.find('input[name=languageId]').val(r.languageId);
+                    modal.find('#ids').val(idArray);
                     $('#op-modal').modal('hide');
                     modal.modal('show');
                 }
@@ -96,4 +110,8 @@ function submitGroupTranslate() {
 
 $('#group-translation-modal').on('hidden.bs.modal', function (event) {
     $('#op-modal').modal('show');
+});
+
+$('#op-modal').on('hidden.bs.modal', function (event) {
+    $('#op-modal input[name=keyword]').val('');
 });

@@ -1,7 +1,7 @@
 ﻿@model SystemTranslate
 
 @{
-    ViewData["Title"] = PgLocalizer["System Translage"];
+    ViewData["Title"] = PgLocalizer["System Translate"];
     var data = (IPagedList<SystemTranslate>)ViewData["Data"];
     var languages = (List<SystemLanguage>)ViewData["Languages"];
 
@@ -142,7 +142,7 @@
                             <h4>@Localizer["Group model translation"]</h4>
                             <p>@Localizer["Enter your keyword to search in data annotaions."]</p>
 
-                            <form id="general-translation" asp-action="GetGroupAnnotationTranslate">
+                            <form id="general-translation" asp-action="GetGroupAnnotationTranslate" autocomplete="off">
                                 <input type="hidden" id="null-msg" value="@Localizer["No results found."]" />
                                 <div class="form-group">
                                     <label>@Localizer["Keyword"]</label>
@@ -217,10 +217,11 @@
                 <h4>@Localizer["Search result"]</h4>
                 <ul class="list-group" id="append-result"></ul>
                 <hr />
-                <form id="submit-general-translation" asp-action="SaveGroupAnnotationTranslate" method="post">
+                <form id="submit-general-translation" asp-action="SaveGroupAnnotationTranslate" method="post" autocomplete="off">
 
-                    <input type="hidden" name="keyword" />
-                    <input type="hidden" name="languageId" />
+                    @*<input type="hidden" name="keyword" />
+                    <input type="hidden" name="languageId" />*@
+                    <input type="hidden" id="ids" name="idList" />
 
                     <div class="form-group">
                         <label>@Localizer["Enter new translate"]</label>
