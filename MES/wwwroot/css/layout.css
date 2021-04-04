@@ -69,3 +69,14 @@
     vertical-align: middle;
     text-align: center
 }
+
+.search-condition-close-btn {
+    position: absolute;
+    z-index: 2000;
+    top: 0;
+    right: 10px
+}
+
+.label-sm{
+    font-size: 0.75rem
+}

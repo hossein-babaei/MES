@@ -14,6 +14,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Web;
 using X.PagedList;
 
 namespace MES.Controllers
@@ -456,6 +457,85 @@ namespace MES.Controllers
             }
 
             return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        /// <summary>
+        /// Advanced search in system translates. this action called from ajax request in system-translate.js (submitSearch)
+        /// </summary>
+        /// <param name="input">User input commands</param>
+        /// <param name="languageId">LanguageId column on SystemTranslate table</param>
+        /// <param name="translateType">Type column on SystemTranslate table</param>
+        /// <param name="p">Page number</param>
+        /// <param name="size">Page size</param>
+        /// <returns>partial view of result</returns>
+        [HttpPost]
+        public async Task<IActionResult> SearchTranslate(string[] input, long languageId, byte translateType, int? p, int? size)
+        {
+            int pageNum = p ?? 1;
+            int pageSize = size ?? 15;
+
+            string query = "select * from SystemTranslate where ";
+
+            foreach (var item in input)
+            {
+                string decodedItem = HttpUtility.UrlDecode(item);
+                var itemArray = decodedItem.Split('&');
+
+                string glue = itemArray[0].Split('=')[1];
+                string tableColumn = itemArray[1].Split('=')[1];
+                int status = Convert.ToInt32(itemArray[2].Split('=')[1]);
+                string type = itemArray[3].Split('=')[1];
+                string keyword = itemArray[4].Split('=')[1];
+
+                if (!item.Equals(input[0]))
+                    query += $" {glue} ";
+
+                if (status == 0)
+                {
+                    query += type switch
+                    {
+                        "%a%" => $"{tableColumn} not like N'%{keyword}%'",
+                        "a%" => $"{tableColumn} not like N'{keyword}%'",
+                        "%a" => $"{tableColumn} not like N'%{keyword}'",
+                        "=" => $"{tableColumn}!='{keyword}'",
+                        ">" => $"not {tableColumn}>'{keyword}'",
+                        "<" => $"not {tableColumn}<'{keyword}'",
+                        ">=" => $"not {tableColumn}>='{keyword}'",
+                        "<=" => $"not {tableColumn}<='{keyword}'",
+                        _ => $"{tableColumn} not like N'%{keyword}%'",
+                    };
+                }
+                else
+                {
+                    query += type switch
+                    {
+                        "%a%" => $"{tableColumn} like N'%{keyword}%'",
+                        "a%" => $"{tableColumn} like N'{keyword}%'",
+                        "%a" => $"{tableColumn} like N'%{keyword}'",
+                        "=" => $"{tableColumn}='{keyword}'",
+                        ">" => $"{tableColumn}>'{keyword}'",
+                        "<" => $"{tableColumn}<'{keyword}'",
+                        ">=" => $"{tableColumn}>='{keyword}'",
+                        "<=" => $"{tableColumn}<='{keyword}'",
+                        _ => $"{tableColumn} like N'%{keyword}%'",
+                    };
+                }
+            }
+
+            if (translateType != 100)
+                query += $" and Type={translateType}";
+
+            if (languageId != -1)
+                query += $" and LanguageId={languageId}";
+
+            var data = await db.SystemTranslate.FromSqlRaw(query).Include(a => a.SystemLanguage).OrderByDescending(a => a.Id).ToPagedListAsync(pageNum, pageSize);
+
+            ViewData["Data"] = data;
+            ViewData["Input"] = input;
+            ViewData["LanguageId"] = languageId;
+            ViewData["TranslateType"] = translateType;
+
+            return PartialView("_SystemTranslateSearch");
         }
         #endregion
 

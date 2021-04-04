@@ -25,6 +25,7 @@
 
 @section Scripts{
     <script src="~/core-ui/vendors/select2/js/select2.min.js"></script>
+    <script src="~/lib/jquery-ajax-unobtrusive/dist/jquery.unobtrusive-ajax.min.js"></script>
     <script src="~/js/settings/system-translate.min.js" asp-append-version="true"></script>
 }
 
@@ -36,7 +37,7 @@
 </ol>
 
 <div class="container-fluid">
-    <div class="card">
+    <div class="card" id="append">
         <div class="card-header">
             <div class="row">
                 <div class="col-auto">
@@ -44,6 +45,9 @@
                 </div>
                 <div class="col-auto">
                     <button class="btn btn-secondary" data-toggle="modal" data-target="#op-modal">@Localizer["Operations"]</button>
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-dark" data-toggle="modal" data-target="#search-modal">@Localizer["Search"]</button>
                 </div>
             </div>
         </div>
@@ -220,7 +224,7 @@
                 <form id="submit-general-translation" asp-action="SaveGroupAnnotationTranslate" method="post" autocomplete="off">
 
                     @*<input type="hidden" name="keyword" />
-                    <input type="hidden" name="languageId" />*@
+                        <input type="hidden" name="languageId" />*@
                     <input type="hidden" id="ids" name="idList" />
 
                     <div class="form-group">
@@ -233,5 +237,163 @@
                 </div>
             </div>
         </div>
+    </div>
+</div>
+<div class="modal fade" id="search-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">@Localizer["Search translates"]</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col">
+                        <div class="input-group input-group-sm">
+                            <div class="input-group-prepend">
+                                <div class="input-group-text">@Localizer["Language"]</div>
+                            </div>
+                            <select name="languageId" class="form-control form-control-sm">
+                                <option value="-1" selected="selected">@Localizer["All"]</option>
+                                @foreach (var item in languages)
+                                {
+                                    <option value="@item.Id">@item.Name | @item.NativeName</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="input-group input-group-sm">
+                            <div class="input-group-prepend">
+                                <div class="input-group-text">@Localizer["Translate type"]</div>
+                            </div>
+                            <select name="translateType" class="form-control form-control-sm">
+                                <option value="100" selected="selected">@Localizer["All"]</option>
+                                <option value="@((byte)SystemTranslateTypes.ViewsAndContents)">@Localizer["Contents"]</option>
+                                <option value="@((byte)SystemTranslateTypes.ControllerMessages)">@Localizer["System messages"]</option>
+                                <option value="@((byte)SystemTranslateTypes.DataAnnotations)">@Localizer["Data annotations"]</option>
+                                <option value="@((byte)SystemTranslateTypes.PageTitle)">@Localizer["Page title"]</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <button class="btn btn-primary btn-sm" onclick="addSearchCondition()">@Localizer["Add condition"]</button>
+                    </div>
+                </div>
+                <hr />
+                <form class="form-row mt-3">
+                    <div class="col-12">
+                        <div class="form-row">
+                            <div class="col-4">
+                                <div class="form-group">
+                                    <input name="Glue" value="initial" type="hidden" />
+                                    <label class="label-sm">@Localizer["Table column"]</label>
+                                    <select name="Column" class="form-control form-control-sm">
+                                        <option value="[Key]" selected="selected">@Localizer["Key"]</option>
+                                        <option value="Value">@Localizer["Value"]</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="form-group">
+                                    <label class="label-sm">@Localizer["Status"]</label>
+                                    <select name="Status" class="form-control form-control-sm">
+                                        <option value="1" selected="selected">@Localizer["Normal"]</option>
+                                        <option value="0">@Localizer["Antonym (!)"]</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="form-group">
+                                    <label class="label-sm">@Localizer["Type"]</label>
+                                    <select name="Type" class="form-control form-control-sm">
+                                        <option value="%a%" selected="selected">@Localizer["Contains"]</option>
+                                        <option value="a%">@Localizer["Start with"]</option>
+                                        <option value="%a">@Localizer["End with"]</option>
+                                        <option value="=">@Localizer["Equals to"]</option>
+                                        <option value=">">></option>
+                                        <option value="<"><</option>
+                                        <option value=">=">>=</option>
+                                        <option value="<="><=</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <input name="Keyword" class="form-control form-control-sm" type="text" placeholder="@Localizer["Type here..."]">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+                <button class="btn btn-primary" type="button" onclick="submitSearch()">@Localizer["Submit"]</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="new-condition" style="display: none">
+    <div class="new-row">
+        <hr />
+        <form class="form-row position-relative">
+
+            <div class="search-condition-close-btn text-danger" onclick="deleteFormRow(this)">
+                <button type="button" class="close" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="col-12">
+                <div class="form-row">
+                    <div class="col-2">
+                        <div class="form-group">
+                            <label class="label-sm">@Localizer["Query glue"]</label>
+                            <select name="Glue" class="form-control form-control-sm">
+                                <option value="and" selected="selected">@Localizer["And"]</option>
+                                <option value="or">@Localizer["Or"]</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="form-group">
+                            <label class="label-sm">@Localizer["Table column"]</label>
+                            <select name="Column" class="form-control form-control-sm">
+                                <option value="[Key]" selected="selected">@Localizer["Key"]</option>
+                                <option value="Value">@Localizer["Value"]</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="form-group">
+                            <label class="label-sm">@Localizer["Status"]</label>
+                            <select name="Status" class="form-control form-control-sm">
+                                <option value="1" selected="selected">@Localizer["Normal"]</option>
+                                <option value="0">@Localizer["Antonym (!)"]</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="form-group">
+                            <label class="label-sm">@Localizer["Type"]</label>
+                            <select name="Type" class="form-control form-control-sm">
+                                <option value="%a%" selected="selected">@Localizer["Contains"]</option>
+                                <option value="a%">@Localizer["Start with"]</option>
+                                <option value="%a">@Localizer["End with"]</option>
+                                <option value="=">@Localizer["Equals to"]</option>
+                                <option value=">">></option>
+                                <option value="<"><</option>
+                                <option value=">=">>=</option>
+                                <option value="<="><=</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12">
+                <input name="Keyword" class="form-control form-control-sm" type="text" placeholder="@Localizer["Type here..."]">
+            </div>
+        </form>
     </div>
 </div>
