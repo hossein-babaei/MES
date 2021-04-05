@@ -80,3 +80,7 @@
 .label-sm{
     font-size: 0.75rem
 }
+
+.modal-header.ui-draggable-handle {
+    cursor: move;
+}

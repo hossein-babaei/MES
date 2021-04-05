@@ -1,5 +1,7 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using MES.Data.System;
+using Microsoft.AspNetCore.Identity;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace MES.Data
@@ -23,5 +25,8 @@ namespace MES.Data
 
         [StringLength(50)]
         public string Avatar { get; set; }
+
+        public ICollection<SystemHelp> SystemHelps { get; set; }
+        public ICollection<SystemFunction> SystemFunctions { get; set; }
     }
 }

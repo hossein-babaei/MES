@@ -46,3 +46,16 @@ function submitRemove() {
     preloader();
     deleteForm.submit();
 }
+//make bootstrap modal draggable by jquery.ui
+$('.modal-dialog').draggable({
+    'handle': '.modal-header'
+});
+//reset bootstrap modal position golobally after hidden
+$(document).on('hidden.bs.modal', function () {
+    if (!($('.modal.in').length)) {
+        $('.modal-dialog').css({
+            top: 0,
+            left: 0
+        });
+    }
+});

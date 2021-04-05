@@ -1,4 +1,5 @@
 ﻿using Helpers;
+using MES.Data.System;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,8 +17,13 @@ namespace MES.Data
         }
 
         public DbSet<ApplicationUser> ApplicationUser { get; set; }
-        public DbSet<SystemHelp> SystemHelps { get; set; }
+        public DbSet<NavigationMap> NavigationMap { get; set; }
+        public DbSet<NavigationMapType> NavigationMapType { get; set; }
+        public DbSet<SystemHelp> SystemHelp { get; set; }
         public DbSet<SystemLanguage> SystemLanguage { get; set; }
+        public DbSet<SystemModule> SystemModule { get; set; }
+        public DbSet<SystemSubModule> SystemSubModule { get; set; }
+        public DbSet<SystemFunction> SystemFunction { get; set; }
         public DbSet<SystemTranslate> SystemTranslate { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -28,9 +34,27 @@ namespace MES.Data
 
             modelBuilder.Entity<SystemLanguage>().HasData(new SystemLanguage[]
             {
-                new SystemLanguage{ Id = 1, IsActive = true, Name = "en-US", DisplayName = "English (United States)", NativeName = "English (United States)", LanguageShortName = "en", RegionShortName = "US"},
-                new SystemLanguage{ Id = 2, IsActive = true, Name = "fa-IR", DisplayName = "Persian (Iran)", NativeName = "فارسی (ایران)", LanguageShortName = "fa", RegionShortName = "IR"}
+                new SystemLanguage{ Id = 1, IsActive = true, Name = "en-US", DisplayName = "English (United States)", NativeName = "English (United States)", LanguageShortName = "en", RegionShortName = "US", IsSystemic = true},
+                new SystemLanguage{ Id = 2, IsActive = true, Name = "fa-IR", DisplayName = "Persian (Iran)", NativeName = "فارسی (ایران)", LanguageShortName = "fa", RegionShortName = "IR", IsSystemic = true}
             });
+
+            modelBuilder.Entity<NavigationMapType>().HasData(new NavigationMapType[]
+            {
+                new NavigationMapType{ Id = 1, Title = "Default", IsSystemic = true}
+            });
+
+            modelBuilder.Entity<SystemFunction>().HasOne(i => i.ApplicationUser).WithMany(a => a.SystemFunctions).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemFunction>().HasOne(i => i.SystemSubModule).WithMany(a => a.SystemFunctions).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<SystemSubModule>().HasOne(i => i.SystemModule).WithMany(a => a.SubModules).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<SystemHelp>().HasOne(i => i.SystemTranslate).WithMany(a => a.SystemHelps).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemHelp>().HasOne(i => i.ApplicationUser).WithMany(a => a.SystemHelps).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<SystemTranslate>().HasOne(i => i.SystemLanguage).WithMany(a => a.SystemTranslates).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<NavigationMap>().HasOne(i => i.NavigationMapType).WithMany(a => a.Navigations).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<NavigationMap>().HasOne(i => i.SystemFunction).WithMany(a => a.NavigationMaps).OnDelete(DeleteBehavior.NoAction);
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder builder)

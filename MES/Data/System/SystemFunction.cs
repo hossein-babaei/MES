@@ -1,0 +1,59 @@
+﻿using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace MES.Data.System
+{
+    [Index(nameof(RowId))]
+    public class SystemFunction
+    {
+        [Key]
+        public long Id { get; set; }
+
+        [Display(Name = "SystemFunction**Name")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string Name { get; set; }
+
+        [Display(Name = "SystemFunction**Table Name")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string TableName { get; set; }
+
+        [Display(Name = "SystemFunction**Table Id")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public long TableId { get; set; }
+
+        [Display(Name = "SystemFunction**Code")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [StringLength(8, MinimumLength = 4, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string Code { get; set; }
+
+        public int Predecessor { get; set; }
+
+        public DateTime CreateDate { get; set; } = DateTime.Now;
+
+        public DateTime? LastModifiedDate { get; set; }
+
+        [ForeignKey(nameof(ApplicationUser))]
+        [StringLength(450)]
+        public string CreatorId { get; set; }
+        public ApplicationUser ApplicationUser { get; set; }
+
+        [ForeignKey(nameof(SystemSubModule))]
+        public long SubModuleId { get; set; }
+        public SystemSubModule SystemSubModule { get; set; }
+
+        public ICollection<NavigationMap> NavigationMaps { get; set; }
+
+        [StringLength(36)]
+        public string RowId { get; set; } = Guid.NewGuid().ToString();
+
+        [Timestamp]
+        public byte[] RowVersion { get; set; }
+    }
+}

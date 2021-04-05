@@ -1,10 +1,13 @@
 ﻿using MES.Models;
+using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace MES.Data
+namespace MES.Data.System
 {
+    [Index(nameof(RowId))]
     public class SystemTranslate
     {
         [Key]
@@ -29,6 +32,9 @@ namespace MES.Data
         public SystemLanguage SystemLanguage { get; set; }
 
         public ICollection<SystemHelp> SystemHelps { get; set; }
+
+        [StringLength(36)]
+        public string RowId { get; set; } = Guid.NewGuid().ToString();
 
         [Timestamp]
         public byte[] RowVersion { get; set; }

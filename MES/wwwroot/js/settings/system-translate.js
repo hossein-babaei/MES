@@ -51,7 +51,7 @@ function searchAnnotation(btn) {
     const firstState = $(btn).html();
     var value = $('#general-translation input[name=keyword]').val();
 
-    if (value == '' || value == ' ') {
+    if ($.trim(value) == '') {
         notify('Please enter keyword...', 'error');
     } else {
         $.ajax({
@@ -135,7 +135,6 @@ function deleteFormRow(tag) {
 }
 
 function submitSearch() {
-    var dataList = [];
     var forms = $('#search-modal form');
     var lastForm = forms[forms.length - 1];
     var lastKeyword = $(lastForm).find('input[name=Keyword]').val();
@@ -143,6 +142,7 @@ function submitSearch() {
         $(lastForm).find('input[name=Keyword]').focus();
         notify('The keyword is null.', 'error');
     } else {
+        var dataList = [];
         $.each(forms, function (i, v) {
             var data = $(v).serialize();
             dataList.push(data);
@@ -153,8 +153,8 @@ function submitSearch() {
             url: '/settings/SearchTranslate',
             data: {
                 'input': dataList,
-                'languageId': $('select[name=languageId]').val(),
-                'translateType': $('select[name=translateType]').val()
+                'languageId': $('#search-modal select[name=languageId]').val(),
+                'translateType': $('#search-modal select[name=translateType]').val()
             },
             dataType: 'html',
             beforeSend: function () {
@@ -172,6 +172,41 @@ function submitSearch() {
             }
         });
     }
+}
+
+function changeSearchPageSize(tag) {
+    var dataList = [];
+    $.each($('#search-modal form'), function (i, v) {
+        var data = $(v).serialize();
+        dataList.push(data);
+    });
+
+    $.ajax({
+        type: 'POST',
+        url: '/settings/SearchTranslate',
+        data: {
+            'p': $(tag).data('page'),
+            'size': $(tag).val(),
+            'input': dataList,
+            'languageId': $(tag).data('language-id'),
+            'translateType': $(tag).data('translate-type')
+        },
+        dataType: 'html',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            $('#append').html(r);
+            $('#search-modal').modal('hide');
+            goUp();
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            preloader();
+        }
+    });
 }
 
 //disable & key

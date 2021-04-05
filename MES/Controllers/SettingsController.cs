@@ -1,5 +1,6 @@
 ﻿using Helpers;
 using MES.Data;
+using MES.Data.System;
 using MES.Models;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -390,7 +391,7 @@ namespace MES.Controllers
                 })
                 .ToListAsync();
 
-            foreach (var item in data)
+            foreach (var item in data.AsParallel())
             {
                 var arr = item.Key.Split("**");
                 item.Model = arr[0];
@@ -404,33 +405,8 @@ namespace MES.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> SaveGroupAnnotationTranslate(string idList /*string keyword, long languageId*/, string newTranslate)
+        public async Task<IActionResult> SaveGroupAnnotationTranslate(string idList, string newTranslate)
         {
-            //var data = await db.SystemTranslate.Include(a => a.SystemLanguage)
-            //    .Where(a => a.Key.Contains("**") && a.SystemType.Value.Equals((byte)SystemTranslateSystemTypes.AnnotationDisplayName) && a.LanguageId.Value.Equals(languageId))
-            //    .ToListAsync();
-
-            ////new list of system translate created here to copy the items of data with new key on foreach loop
-            //var dataCopy = new List<SystemTranslate>();
-
-            //foreach (var item in data)
-            //{
-            //    var arr = item.Key.Split("**");
-
-            //    //copy of item
-            //    var itemCopy = item;
-            //    itemCopy.Key = arr[1];
-            //    dataCopy.Add(itemCopy);
-            //}
-
-            //List<long> itemIdList = dataCopy.Where(a => a.Key.ToLowerInvariant().Equals(keyword.ToLowerInvariant())).Select(a => a.Id).ToList();
-            //data = data.Where(a => itemIdList.Contains(a.Id)).ToList();
-
-            //foreach (var item in data)
-            //{
-            //    item.Value = newTranslate;
-            //}
-
             var arr = idList.Split(',');
             List<long> ids = new();
             foreach (var item in arr)
@@ -545,7 +521,7 @@ namespace MES.Controllers
             int pageNum = p ?? 1;
             int pageSize = size ?? 15;
 
-            ViewData["Data"] = await db.SystemHelps.Where(a => !a.ValidTo.HasValue)
+            ViewData["Data"] = await db.SystemHelp.Where(a => !a.ValidTo.HasValue)
                 .Include(a => a.SystemTranslate).ThenInclude(a => a.SystemLanguage).Include(a => a.ApplicationUser)
                 .OrderByDescending(a => a.Id).ToPagedListAsync(pageNum, pageSize);
             return View();
@@ -553,7 +529,7 @@ namespace MES.Controllers
 
         public async Task<IActionResult> GetHelpHistory(long id)
         {
-            return PartialView("_SystemHelpHistory", await db.SystemHelps.Include(a => a.ApplicationUser).Where(a => a.SystemTranslateId.Equals(id)).OrderBy(a => a.ValidFrom).ToListAsync());
+            return PartialView("_SystemHelpHistory", await db.SystemHelp.Include(a => a.ApplicationUser).Where(a => a.SystemTranslateId.Equals(id)).OrderBy(a => a.ValidFrom).ToListAsync());
         }
 
         [HttpGet]
@@ -565,7 +541,7 @@ namespace MES.Controllers
             if (item == null) return NotFound();
 
             ViewData["TranslateInfo"] = item;
-            ViewData["History"] = await db.SystemHelps.Include(a => a.ApplicationUser).Where(a => a.SystemTranslateId.Equals(translateId.Value)).OrderBy(a => a.ValidFrom).ToListAsync();
+            ViewData["History"] = await db.SystemHelp.Include(a => a.ApplicationUser).Where(a => a.SystemTranslateId.Equals(translateId.Value)).OrderBy(a => a.ValidFrom).ToListAsync();
             return View("~/Views/Settings/Create/SystemHelp.cshtml");
         }
 
@@ -578,7 +554,7 @@ namespace MES.Controllers
                 h.UserId = await _userManager.GetUserIdAsync(await _userManager.FindByNameAsync("09101234567"));
                 db.Add(h);
 
-                var lastItem = await db.SystemHelps.SingleOrDefaultAsync(a => a.SystemTranslateId.Equals(h.SystemTranslateId) && !a.ValidTo.HasValue);
+                var lastItem = await db.SystemHelp.SingleOrDefaultAsync(a => a.SystemTranslateId.Equals(h.SystemTranslateId) && !a.ValidTo.HasValue);
                 if (lastItem != null)
                 {
                     lastItem.ValidTo = DateTime.Now;
@@ -605,7 +581,7 @@ namespace MES.Controllers
         {
             if (!id.HasValue) return BadRequest();
 
-            var item = await db.SystemHelps.FindAsync(id.Value);
+            var item = await db.SystemHelp.FindAsync(id.Value);
             if (item == null) return NotFound();
 
             return View("~/Views/Settings/Edit/SystemHelp.cshtml", item);
@@ -616,7 +592,7 @@ namespace MES.Controllers
         {
             if (ModelState.IsValid)
             {
-                var item = await db.SystemHelps.FindAsync(h.Id);
+                var item = await db.SystemHelp.FindAsync(h.Id);
                 item.Content = h.Content;
                 //item.UserId = _userManager.GetUserId(User);
                 item.UserId = await _userManager.GetUserIdAsync(await _userManager.FindByNameAsync("09101234567"));
@@ -642,7 +618,7 @@ namespace MES.Controllers
         {
             if (!id.HasValue) return BadRequest();
 
-            var item = await db.SystemHelps.FindAsync(id.Value);
+            var item = await db.SystemHelp.FindAsync(id.Value);
             if (item == null) return NotFound();
 
             db.Remove(item);

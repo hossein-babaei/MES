@@ -14,9 +14,11 @@
 
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
     string mAuto = "ml-auto";
+    string footerAlign = "text-right";
     if (isRtl)
     {
         mAuto = "mr-auto";
+        footerAlign = "text-left";
     }
 }
 @section Links{
@@ -328,8 +330,17 @@
                 </form>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
-                <button class="btn btn-primary" type="button" onclick="submitSearch()">@Localizer["Submit"]</button>
+                <div class="w-100">
+                    <div class="row">
+                        <div class="col-auto">
+                            <a class="btn btn-dark" asp-action="SystemTranslate">@Localizer["Reset search"]</a>
+                        </div>
+                        <div class="col @footerAlign">
+                            <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+                            <button class="btn btn-primary" type="button" onclick="submitSearch()">@Localizer["Submit"]</button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

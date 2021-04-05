@@ -38,7 +38,10 @@ namespace MES
 
             services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlServer(
-                    Configuration.GetConnectionString("DefaultConnection")));
+                    Configuration.GetConnectionString("DefaultConnection"), opt =>
+                    {
+                        opt.UseHierarchyId();
+                    }));
 
             services.AddDatabaseDeveloperPageExceptionFilter();
 

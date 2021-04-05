@@ -1,8 +1,11 @@
-﻿using System.Collections.Generic;
+﻿using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
-namespace MES.Data
+namespace MES.Data.System
 {
+    [Index(nameof(RowId))]
     public class SystemLanguage
     {
         [Key]
@@ -38,6 +41,11 @@ namespace MES.Data
         public bool IsActive { get; set; }
 
         public ICollection<SystemTranslate> SystemTranslates { get; set; }
+
+        public bool IsSystemic { get; set; } = false;
+
+        [StringLength(36)]
+        public string RowId { get; set; } = Guid.NewGuid().ToString();
 
         [Timestamp]
         public byte[] RowVersion { get; set; }

@@ -1,9 +1,11 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace MES.Data
+namespace MES.Data.System
 {
+    [Index(nameof(RowId))]
     public class SystemHelp
     {
         [Key]
@@ -28,6 +30,9 @@ namespace MES.Data
         [ForeignKey("ApplicationUser")]
         public string UserId { get; set; }
         public ApplicationUser ApplicationUser { get; set; }
+
+        [StringLength(36)]
+        public string RowId { get; set; } = Guid.NewGuid().ToString();
 
         [Timestamp]
         public byte[] RowVersion { get; set; }

@@ -28,4 +28,11 @@
         PageTitle,
         AnnotationErrorMessage
     }
+
+    public enum NavigationMapTypes
+    {
+        Url,
+        Folder,
+        Function
+    }
 }
