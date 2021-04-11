@@ -58,4 +58,35 @@ $(document).on('hidden.bs.modal', function () {
             left: 0
         });
     }
+
 });
+
+$(document).ready(function () {
+    //getting all cookies with help of js-cookie lib to use or set sidebar style
+    var cookies = Cookies.get();
+    if (cookies['SidebarShow'] == null) {
+        Cookies.set('SidebarShow', '1', { sameSite: 'strict', expires: 365 });
+    }
+    if (cookies['SidebarMinimized'] == null) {
+        Cookies.set('SidebarMinimized', '0', { sameSite: 'strict', expires: 365 });
+    }
+    //
+});
+
+function changeSidebarShow() {
+    var cookie = Cookies.get('SidebarShow');
+    if (cookie == "1") {
+        Cookies.set('SidebarShow', '0', { sameSite: 'strict', expires: 365 });
+    } else {
+        Cookies.set('SidebarShow', '1', { sameSite: 'strict', expires: 365 });
+    }
+}
+
+function sidebarMinimizer() {
+    var cookie = Cookies.get('SidebarMinimized');
+    if (cookie == "1") {
+        Cookies.set('SidebarMinimized', '0', { sameSite: 'strict', expires: 365 });
+    } else {
+        Cookies.set('SidebarMinimized', '1', { sameSite: 'strict', expires: 365 });
+    }
+}

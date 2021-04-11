@@ -1,4 +1,7 @@
-﻿<header class="app-header navbar">
+﻿@{ 
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+<header class="app-header navbar">
 
     <!--Mobile menu toggle-->
     <button class="navbar-toggler sidebar-toggler d-lg-none mr-auto" type="button" data-toggle="sidebar-show">
@@ -12,7 +15,7 @@
     </a>
 
     @*desktop menu toggle*@
-    <button class="navbar-toggler sidebar-toggler d-md-down-none" type="button" data-toggle="sidebar-lg-show">
+    <button class="navbar-toggler sidebar-toggler d-md-down-none" type="button" data-toggle="sidebar-lg-show" onclick="changeSidebarShow()">
         <span class="navbar-toggler-icon"></span>
     </button>
 
