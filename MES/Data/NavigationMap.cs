@@ -35,7 +35,12 @@ namespace MES.Data
         [Display(Name = "NavigationMap**Icon")]
         public string Icon { get; set; }
 
-        public int ParentId { get; set; } = 0;
+        public long ParentId { get; set; } = 0;
+
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public bool IsChild { get; set; }
+
+        public HierarchyId TreeId { get; set; }
 
         [ForeignKey(nameof(NavigationMapType))]
         public long TypeId { get; set; }

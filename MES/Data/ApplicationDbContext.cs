@@ -2,6 +2,7 @@
 using MES.Data.System;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using System;
 
 namespace MES.Data
 {
@@ -34,13 +35,13 @@ namespace MES.Data
 
             modelBuilder.Entity<SystemLanguage>().HasData(new SystemLanguage[]
             {
-                new SystemLanguage{ Id = 1, IsActive = true, Name = "en-US", DisplayName = "English (United States)", NativeName = "English (United States)", LanguageShortName = "en", RegionShortName = "US", IsSystemic = true},
-                new SystemLanguage{ Id = 2, IsActive = true, Name = "fa-IR", DisplayName = "Persian (Iran)", NativeName = "فارسی (ایران)", LanguageShortName = "fa", RegionShortName = "IR", IsSystemic = true}
+                new SystemLanguage{ Id = 1, IsActive = true, Name = "en-US", DisplayName = "English (United States)", NativeName = "English (United States)", LanguageShortName = "en", RegionShortName = "US", IsSystemic = true, RowId = Guid.NewGuid().ToString()},
+                new SystemLanguage{ Id = 2, IsActive = true, Name = "fa-IR", DisplayName = "Persian (Iran)", NativeName = "فارسی (ایران)", LanguageShortName = "fa", RegionShortName = "IR", IsSystemic = true, RowId = Guid.NewGuid().ToString()}
             });
 
             modelBuilder.Entity<NavigationMapType>().HasData(new NavigationMapType[]
             {
-                new NavigationMapType{ Id = 1, Title = "Default", IsSystemic = true}
+                new NavigationMapType{ Id = 1, Title = "Default", IsSystemic = true, RowId = Guid.NewGuid().ToString()}
             });
 
             modelBuilder.Entity<SystemFunction>().HasOne(i => i.ApplicationUser).WithMany(a => a.SystemFunctions).OnDelete(DeleteBehavior.NoAction);

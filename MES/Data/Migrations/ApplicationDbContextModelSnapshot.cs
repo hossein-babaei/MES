@@ -117,6 +117,9 @@ namespace MES.Data.Migrations
                     b.Property<string>("Icon")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsChild")
+                        .HasColumnType("bit");
+
                     b.Property<int>("ParentId")
                         .HasColumnType("int");
 
@@ -136,6 +139,9 @@ namespace MES.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
+
+                    b.Property<HierarchyId>("TreeId")
+                        .HasColumnType("hierarchyid");
 
                     b.Property<byte>("Type")
                         .HasColumnType("tinyint");
@@ -192,7 +198,7 @@ namespace MES.Data.Migrations
                         {
                             Id = 1L,
                             IsSystemic = true,
-                            RowId = "52337fa0-131a-4030-a523-1059504cf859",
+                            RowId = "072256ca-ff84-4b8f-814e-c5c6f994f19a",
                             Title = "Default"
                         });
                 });
@@ -367,7 +373,7 @@ namespace MES.Data.Migrations
                             Name = "en-US",
                             NativeName = "English (United States)",
                             RegionShortName = "US",
-                            RowId = "2b8150b2-25c3-40d8-824e-b558271b036d"
+                            RowId = "409f398b-5efd-4ab2-bd0c-36106b069fa6"
                         },
                         new
                         {
@@ -379,7 +385,7 @@ namespace MES.Data.Migrations
                             Name = "fa-IR",
                             NativeName = "فارسی (ایران)",
                             RegionShortName = "IR",
-                            RowId = "714c8270-d8fb-42f4-ba08-f0700381bb6b"
+                            RowId = "3f41223e-8e23-4d04-b2f4-cd109acf7ae8"
                         });
                 });
 
