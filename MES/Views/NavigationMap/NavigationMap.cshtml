@@ -1,0 +1,53 @@
+﻿
+@{
+    ViewData["Title"] = PgLocalizer["Navigation Map"];
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+</ol>
+
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-auto">
+                    <button class="btn btn-primary" data-toggle="modal" data-target="#create-modal">@Localizer["Create new"]</button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div @if (isRtl) { <text> class="k-rtl" </text> }>
+                @(Html.Kendo().TreeList<NavigationMap>
+()
+.Name("NavigationMap")
+.Columns(columns =>
+{
+    columns.Add().Field(f => f.Sequence);
+    columns.Add().Field(f => f.Title);
+    columns.Add().Field(e => e.Type);
+    columns.Add().Field(f => f.Icon);
+})
+.DataSource(dataSource => dataSource
+.Read(read => read.Action("NavigationMap_Read", "NavigationMap"))
+.Model(m =>
+{
+    m.Id(f => f.Id);
+    m.ParentId(f => f.ParentId).Nullable(false).DefaultValue(0);
+    m.Field(f => f.Sequence);
+    m.Field(f => f.Title);
+    m.Field(f => f.Type);
+    m.Expanded(false);
+})
+)
+    //.Pageable(p => p.PageSize(15)
+    //.PageSizes(true))
+    )
+</div>
+        </div>
+    </div>
+</div>

@@ -58,5 +58,11 @@
     "inputFiles": [
       "wwwroot/js/settings/system-help.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/navigation-map/navigation-map-type.min.js",
+    "inputFiles": [
+      "wwwroot/js/navigation-map/navigation-map-type.js"
+    ]
   }
 ]

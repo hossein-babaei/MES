@@ -90,3 +90,37 @@ function sidebarMinimizer() {
         Cookies.set('SidebarMinimized', '1', { sameSite: 'strict', expires: 365 });
     }
 }
+
+
+function error_handler(e) {
+    if (e.errors) {
+        var message = "Errors:\n";
+        $.each(e.errors, function (key, value) {
+            if ('errors' in value) {
+                $.each(value.errors, function () {
+                    message += this + "\n";
+                });
+            }
+        });
+        alert(message);
+    }
+}
+
+function templateCell(data) {
+    var template = "";
+    if (data.dirtyFields.Category) {
+        template += "<span class='k-dirty'></span>"
+    }
+    template += data.Category.CategoryName;
+    return template;
+}
+
+// Prevent sorting when new record without Product Name is added
+function onSort(e) {
+    var gridData = e.sender.dataSource.data()
+    gridData.forEach(function (element) {
+        if (!element.ProductName) {
+            e.preventDefault()
+        }
+    });
+}

@@ -1,0 +1,100 @@
+﻿@model NavigationMapType
+
+@{
+    ViewData["Title"] = PgLocalizer["Navigation Map Type"];
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+@section Scripts{
+    <script src="~/js/navigation-map/navigation-map-type.min.js" asp-append-version="true"></script>
+}
+
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+</ol>
+
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-auto">
+                    <button class="btn btn-primary" data-toggle="modal" data-target="#create-modal">@Localizer["Create new"]</button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div @if (isRtl) { <text> class="k-rtl" </text> }>
+                @(Html.Kendo().Grid<NavigationMapType>()
+.Name("NavigationMapType")
+.Columns(columns =>
+{
+    columns.Bound(p => p.Title).ClientTemplate(@"<div class='text-center'>#: Title #</div>").Sortable(true);
+    columns.Bound(a => a.IsSystemic).ClientTemplate(@"<p class='text-center'>#if(IsSystemic == true) {#سیستمی#} else {#عادی#}#</p>");
+    columns.Bound(a => a.Id).ClientTemplate("<button class='btn btn-secondary' data-url='" + Url.Action("EditNavigationMapType") + "' onclick='getEdit(this, #: Id #)'>" + Localizer["Edit"] + "</button>").Title(Localizer["Edit"]);
+})
+.Pageable(pager => pager
+.Input(true)
+.Numeric(true)
+.Info(true)
+.PreviousNext(true)
+.Refresh(true)
+.PageSizes(true)
+)
+.Navigatable()
+.Events(events => events.Sort("onSort"))
+.Resizable(resize => resize.Columns(true))
+.DataSource(dataSource => dataSource
+.Ajax()
+.Batch(false)
+.PageSize(20)
+.Events(events => events.Error("error_handler"))
+.Model(model =>
+{
+    model.Id(p => p.Id);
+    model.Field(p => p.Id).Editable(false);
+    model.Field(p => p.RowId).Editable(false);
+    model.Field(p => p.RowVersion).Editable(false);
+    model.Field(p => p.IsSystemic).Editable(false);
+})
+.Read("NavigationMapType_Read", "NavigationMap")
+)
+        )
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="edit-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
+<div class="modal fade" id="create-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">@Localizer["Create navigation map type"]</h4>
+                <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="CreateNavigationMapType" data-valid="1" method="post" id="create-form" autocomplete="off">
+                    @*<input asp-for="IsSystemic" value="false" type="hidden" />*@
+                    <div class="container">
+                        <div class="row d-flex align-items-end">
+                            <div class="form-group col-12">
+                                <label asp-for="Title"></label>
+                                <input asp-for="Title" class="form-control">
+                                <span asp-validation-for="Title" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+                <button class="btn btn-primary" type="button" onclick="submitGeneral('#create-form')">@Localizer["Submit"]</button>
+            </div>
+        </div>
+    </div>
+</div>

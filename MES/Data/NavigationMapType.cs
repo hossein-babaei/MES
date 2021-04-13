@@ -18,6 +18,7 @@ namespace MES.Data
 
         public ICollection<NavigationMap> Navigations { get; set; }
 
+        [Display(Name = "NavigationMapType**IsSystemic")]
         public bool IsSystemic { get; set; } = false;
 
         [StringLength(36)]

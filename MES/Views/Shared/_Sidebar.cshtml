@@ -1,8 +1,5 @@
-﻿@{ 
-    var cookie = Context.Request.Cookies["SidebarMinimized"];
-}
-<div class="sidebar">
-    <nav class="sidebar-nav @(string.IsNullOrEmpty(cookie) ? "" : cookie == "1" ? "ps ps--active - y" : "")">
+﻿<div class="sidebar">
+    <nav class="sidebar-nav ">
         <ul class="nav">
             <li class="nav-item">
                 <a class="nav-link" href="index.html">
