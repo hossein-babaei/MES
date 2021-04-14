@@ -55,5 +55,27 @@ namespace MES.Data
 
         [Timestamp]
         public byte[] RowVersion { get; set; }
+
+        public NavigationMap ToEntity()
+        {
+            return new NavigationMap
+            {
+                FunctionId = FunctionId,
+                Icon = Icon,
+                Title = Title,
+                Sequence = Sequence,
+                ParentId = ParentId,
+                Id = Id,
+                Type = Type,
+                IsChild = IsChild,
+                NavigationMapType = NavigationMapType,
+                RowId = RowId,
+                RowVersion = RowVersion,
+                SystemFunction = SystemFunction,
+                TreeId = TreeId,
+                TypeId = TypeId,
+                Url = Url
+            };
+        }
     }
 }

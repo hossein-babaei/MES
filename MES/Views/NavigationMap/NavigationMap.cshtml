@@ -34,14 +34,17 @@
 })
 .DataSource(dataSource => dataSource
 .Read(read => read.Action("NavigationMap_Read", "NavigationMap"))
+.ServerOperation(false)
 .Model(m =>
 {
     m.Id(f => f.Id);
-    m.ParentId(f => f.ParentId).Nullable(false).DefaultValue(0);
+    m.ParentId(f => f.ParentId).Nullable(false).DefaultValue(0L).Editable(false);
     m.Field(f => f.Sequence);
     m.Field(f => f.Title);
     m.Field(f => f.Type);
-    m.Expanded(false);
+    m.Field(f => f.Icon);
+    
+    //m.Expanded(false);
 })
 )
     //.Pageable(p => p.PageSize(15)

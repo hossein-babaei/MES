@@ -46,6 +46,25 @@ namespace MES.Controllers
         {
             return View();
         }
+
+        public async Task<IActionResult> NavigationMap_Read([DataSourceRequest] DataSourceRequest request)
+        {
+            try
+            {
+                var result = await db.NavigationMap.ToTreeDataSourceResultAsync(request,
+                    e => e.Id,
+                    e => e.ParentId,
+                    e => e
+                );
+
+                return Json(result);
+            }
+            catch (Exception e)
+            {
+
+                throw;
+            }
+        }
         #endregion
 
         #region NavigationMapType
