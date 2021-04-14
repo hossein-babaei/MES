@@ -4,6 +4,78 @@
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
 }
 
+@section Scripts{
+    <script>
+        function getCreate(parentId) {
+            preloader();
+            function getCreate(action) {
+                preloader();
+                $.get($('#create-url').val(), { 'parentId': parentId }, function (r) {
+                    $('#create-modal').html(r);
+                }, 'html').then(function () {
+                    preloader();
+                    parseValidator('#create-form');
+                    $('#create-modal').modal('show');
+                });
+            }
+        }
+                function isUrlEditable(e) {
+                    if (e.Type == @((byte)NavigationMapTypes.Url)) {
+                        return true;
+                    } else {
+                        return false;
+                    }
+                }
+                function isEditable(e) {
+                    return false;
+        }
+        function createChild(e) {
+            e.preventDefault();
+            var tr = $(e.target).closest("tr");
+            var data = this.dataItem(tr);
+            getCreate(data.Id);
+        }
+                function deleteRow(e) {
+                    e.preventDefault();
+                    // e.target is the DOM element which represents the button
+                    var tr = $(e.target).closest("tr"); // get the current table row (tr)
+                    // get the data bound to the current table row
+                    var data = this.dataItem(tr);
+                    remove('@Url.Action("DeleteNavigationMap")', data.Id);
+                }
+                function typeEditor(container, options) {
+                    var id = options.model.Id;
+                    var value = options.model.Type;
+                    var template = '<select id="select-' + id + '" name="' + options.field + '">' +
+                        '<option value="@((byte)NavigationMapTypes.Url)">@Localizer["Url"]</option>' +
+                        '<option value="@((byte)NavigationMapTypes.Folder)">@Localizer["Folder"]</option>' +
+                        '<option value="@((byte)NavigationMapTypes.Function)">@Localizer["Function"]</option>' +
+                        '</select>';
+                    $(template).appendTo(container);
+                    $('select-' + id + ' option[value="' + value + '"]').attr("selected", "selected");
+                }
+                function textEditor(container, options) {
+                    $('<input type="text" name="' + options.field + '"/>')
+                        .appendTo(container);
+        }
+    </script>
+
+    <script type="text/x-kendo-template" id="NavType">
+                #switch (Type) {
+                    case @((byte)NavigationMapTypes.Url): #
+                    <div class="text-center">@Localizer["Url"]</div>
+                    # break; #
+
+                    # case @((byte)NavigationMapTypes.Folder): #
+                    <div class="text-center">@Localizer["Folder"]</div>
+                    # break;#
+
+                    # case @((byte)NavigationMapTypes.Function): #
+                    <div class="text-center">@Localizer["Function"]</div>
+                    # break; }#
+    </script>
+}
+
 <ol class="breadcrumb">
     <li class="breadcrumb-item">
         <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
@@ -16,24 +88,31 @@
         <div class="card-header">
             <div class="row">
                 <div class="col-auto">
-                    <button class="btn btn-primary" data-toggle="modal" data-target="#create-modal">@Localizer["Create new"]</button>
+                    <button class="btn btn-primary" onclick="getCreate(0)">@Localizer["Create new branch"]</button>
                 </div>
             </div>
         </div>
         <div class="card-body">
             <div @if (isRtl) { <text> class="k-rtl" </text> }>
-                @(Html.Kendo().TreeList<NavigationMap>
-()
+                @(Html.Kendo().TreeList<NavigationMap>()
 .Name("NavigationMap")
 .Columns(columns =>
 {
-    columns.Add().Field(f => f.Sequence);
-    columns.Add().Field(f => f.Title);
-    columns.Add().Field(e => e.Type);
-    columns.Add().Field(f => f.Icon);
+    columns.Add().Field(f => f.Sequence).Editable("isEditable");
+    columns.Add().Field(f => f.Title).Editor("textEditor");
+    columns.Add().Field(e => e.Type).TemplateId("NavType").Editor("typeEditor");
+    columns.Add().Field(f => f.Url).Editable("isUrlEditable").Template(@"<div class='text-center'>#if($.trim(Url) == '') {#---#} else {#<a class='btn btn-primary btn-small' target='_blank' href='#=Url#'>" + Localizer["Navigate to"] + "</a>#}#</div>");
+    columns.Add().Command(c =>
+    {
+        c.Custom().Name("create-child-btn").ImageClass("k-icon k-i-plus").Click("createChild").Text(Localizer["Create child"]);
+        c.Edit().Text(Localizer["Edit"]);
+        c.Custom().Name("delete-btn").ImageClass("k-icon k-i-close").Click("deleteRow").Text(Localizer["Delete"]);
+    }).HtmlAttributes(new { @class = "text-center" });
 })
+.Editable()
 .DataSource(dataSource => dataSource
 .Read(read => read.Action("NavigationMap_Read", "NavigationMap"))
+.Update(update => update.Action("NavigationMap_Edit", "NavigationMap"))
 .ServerOperation(false)
 .Model(m =>
 {
@@ -42,15 +121,19 @@
     m.Field(f => f.Sequence);
     m.Field(f => f.Title);
     m.Field(f => f.Type);
-    m.Field(f => f.Icon);
-    
-    //m.Expanded(false);
+    m.Field(f => f.Url);
+
+    m.Expanded(true);
 })
 )
     //.Pageable(p => p.PageSize(15)
     //.PageSizes(true))
     )
-</div>
+            </div>
+
         </div>
     </div>
 </div>
+<div class="modal fade" id="create-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
+<div class="modal fade" id="edit-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
+<input id="create-url" type="hidden" value="@Url.Action("CreateNavigationMap")" />

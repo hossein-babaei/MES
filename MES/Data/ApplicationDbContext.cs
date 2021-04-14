@@ -35,13 +35,13 @@ namespace MES.Data
 
             modelBuilder.Entity<SystemLanguage>().HasData(new SystemLanguage[]
             {
-                new SystemLanguage{ Id = 1, IsActive = true, Name = "en-US", DisplayName = "English (United States)", NativeName = "English (United States)", LanguageShortName = "en", RegionShortName = "US", IsSystemic = true, RowId = Guid.NewGuid().ToString()},
-                new SystemLanguage{ Id = 2, IsActive = true, Name = "fa-IR", DisplayName = "Persian (Iran)", NativeName = "فارسی (ایران)", LanguageShortName = "fa", RegionShortName = "IR", IsSystemic = true, RowId = Guid.NewGuid().ToString()}
+                new SystemLanguage{ Id = 1, IsActive = true, Name = "en-US", DisplayName = "English (United States)", NativeName = "English (United States)", LanguageShortName = "en", RegionShortName = "US", IsSystemic = true, RowId = "409f398b-5efd-4ab2-bd0c-36106b069fa6"},
+                new SystemLanguage{ Id = 2, IsActive = true, Name = "fa-IR", DisplayName = "Persian (Iran)", NativeName = "فارسی (ایران)", LanguageShortName = "fa", RegionShortName = "IR", IsSystemic = true, RowId = "3f41223e-8e23-4d04-b2f4-cd109acf7ae8"}
             });
 
             modelBuilder.Entity<NavigationMapType>().HasData(new NavigationMapType[]
             {
-                new NavigationMapType{ Id = 1, Title = "Default", IsSystemic = true, RowId = Guid.NewGuid().ToString()}
+                new NavigationMapType{ Id = 1, Title = "Default", IsSystemic = true, RowId = "072256ca-ff84-4b8f-814e-c5c6f994f19a"}
             });
 
             modelBuilder.Entity<SystemFunction>().HasOne(i => i.ApplicationUser).WithMany(a => a.SystemFunctions).OnDelete(DeleteBehavior.NoAction);

@@ -120,8 +120,8 @@ namespace MES.Data.Migrations
                     b.Property<bool>("IsChild")
                         .HasColumnType("bit");
 
-                    b.Property<int>("ParentId")
-                        .HasColumnType("int");
+                    b.Property<long>("ParentId")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("RowId")
                         .HasMaxLength(36)

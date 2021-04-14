@@ -16,26 +16,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Telerik.Core.Export" Version="2021.1.224" />
-    <PackageReference Include="Telerik.UI.for.AspNet.Core" Version="2021.1.224" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Telerik.Documents.Core" Version="2021.1.222" />
-    <PackageReference Include="Telerik.Documents.Fixed" Version="2021.1.222" />
-    <PackageReference Include="Telerik.Documents.Flow" Version="2021.1.222" />
-    <PackageReference Include="Telerik.Documents.Flow.FormatProviders.Pdf" Version="2021.1.222" />
-    <PackageReference Include="Telerik.Documents.Spreadsheet" Version="2021.1.222" />
-    <PackageReference Include="Telerik.Documents.Spreadsheet.FormatProviders.OpenXml" Version="2021.1.222" />
-    <PackageReference Include="Telerik.Documents.Spreadsheet.FormatProviders.Pdf" Version="2021.1.222" />
-    <PackageReference Include="Telerik.Documents.SpreadsheetStreaming" Version="2021.1.222" />
-    <PackageReference Include="Telerik.Zip" Version="2021.1.222" />
     
     <PackageReference Include="EntityFrameworkCore.SqlServer.HierarchyId" Version="2.1.1" />
     <PackageReference Include="MD.PersianDateTime.Standard" Version="2.2.0" />
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="5.0.4" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="5.0.4" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="5.0.4" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="5.0.5" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="5.0.4" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="5.0.4" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="5.0.4">
@@ -43,6 +30,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="5.0.2" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
     <PackageReference Include="System.Drawing.Common" Version="5.0.2" />
     <PackageReference Include="X.PagedList.Mvc.Bootstrap4" Version="8.0.7.1" />
     <PackageReference Include="X.PagedList.Mvc.Core" Version="8.0.7" />
@@ -50,6 +38,8 @@
 
   <ItemGroup>
     <Folder Include="Resources\Models\" />
+    <Folder Include="Views\NavigationMap\Create\" />
+    <Folder Include="Views\NavigationMap\Edit\" />
     <Folder Include="wwwroot\img\" />
     <Folder Include="wwwroot\lib\kendo\" />
   </ItemGroup>
@@ -64,8 +54,44 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Reference Include="Kendo.Core.Export">
+      <HintPath>WebAssembly\Kendo.Core.Export.dll</HintPath>
+    </Reference>
+    <Reference Include="Kendo.Mvc">
+      <HintPath>WebAssembly\Kendo.Mvc.dll</HintPath>
+    </Reference>
     <Reference Include="ResourceGenerator">
       <HintPath>WebAssembly\ResourceGenerator.dll</HintPath>
+    </Reference>
+    <Reference Include="Telerik.Documents.Core">
+      <HintPath>WebAssembly\Telerik.Documents.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Telerik.Documents.Fixed">
+      <HintPath>WebAssembly\Telerik.Documents.Fixed.dll</HintPath>
+    </Reference>
+    <Reference Include="Telerik.Documents.Flow">
+      <HintPath>WebAssembly\Telerik.Documents.Flow.dll</HintPath>
+    </Reference>
+    <Reference Include="Telerik.Documents.Flow.FormatProviders.Pdf">
+      <HintPath>WebAssembly\Telerik.Documents.Flow.FormatProviders.Pdf.dll</HintPath>
+    </Reference>
+    <Reference Include="Telerik.Documents.ImageUtils">
+      <HintPath>WebAssembly\Telerik.Documents.ImageUtils.dll</HintPath>
+    </Reference>
+    <Reference Include="Telerik.Documents.Spreadsheet">
+      <HintPath>WebAssembly\Telerik.Documents.Spreadsheet.dll</HintPath>
+    </Reference>
+    <Reference Include="Telerik.Documents.Spreadsheet.FormatProviders.OpenXml">
+      <HintPath>WebAssembly\Telerik.Documents.Spreadsheet.FormatProviders.OpenXml.dll</HintPath>
+    </Reference>
+    <Reference Include="Telerik.Documents.Spreadsheet.FormatProviders.Pdf">
+      <HintPath>WebAssembly\Telerik.Documents.Spreadsheet.FormatProviders.Pdf.dll</HintPath>
+    </Reference>
+    <Reference Include="Telerik.Documents.SpreadsheetStreaming">
+      <HintPath>WebAssembly\Telerik.Documents.SpreadsheetStreaming.dll</HintPath>
+    </Reference>
+    <Reference Include="Telerik.Zip">
+      <HintPath>WebAssembly\Telerik.Zip.dll</HintPath>
     </Reference>
   </ItemGroup>
 
