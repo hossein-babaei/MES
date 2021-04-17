@@ -1,0 +1,80 @@
+﻿@model NavigationMap
+
+@{
+    var types = (List<NavigationMapType>)ViewData["Types"];
+}
+<div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 class="modal-title">@Localizer["Edit navigation map type"]</h4>
+            <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form asp-action="EditNavigationMap" data-valid="1" method="post" id="edit-form" autocomplete="off">
+                <input asp-for="Id" type="hidden" />
+                <input asp-for="ParentId" type="hidden" />
+                <div class="container">
+                    <div class="row d-flex align-items-end">
+                        <div class="form-group col-3">
+                            <label asp-for="Sequence"></label>
+                            <input asp-for="Sequence" class="form-control">
+                            <span asp-validation-for="Sequence" class="text-danger"></span>
+                        </div>
+                        <div class="form-group col-9">
+                            <label asp-for="Title"></label>
+                            <input asp-for="Title" class="form-control">
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+                        <div class="form-group col-12">
+                            <label asp-for="Type"></label>
+                            <select asp-for="Type" class="form-control select2-single" onchange="formChangeHandler(this, 'edit-modal')">
+                                <!option value="@((byte)NavigationMapTypes.Folder)"
+                                         @if (Model.Type.Equals((byte)NavigationMapTypes.Folder)) { <text> selected="selected" </text> }>
+                                    @Localizer["Folder"]
+                                </!option>
+                                <!option value="@((byte)NavigationMapTypes.Url)"
+                                         @if (Model.Type.Equals((byte)NavigationMapTypes.Url)) { <text> selected="selected" </text> }>
+                                    @Localizer["Url"]
+                                </!option>
+                                <!option value="@((byte)NavigationMapTypes.Function)"
+                                         @if (Model.Type.Equals((byte)NavigationMapTypes.Function)) { <text> selected="selected" </text> }>
+                                    @Localizer["Function"]
+                                </!option>
+                            </select>
+                            <span asp-validation-for="Type" class="text-danger"></span>
+                        </div>
+                        <div id="append-row" class="form-group col-12">
+                            @if (Model.Type.Equals((byte)NavigationMapTypes.Function))
+                            {
+                                var functions = (List<SystemFunction>)ViewData["Functions"];
+                                <label asp-for="FunctionId"></label>
+                                <select asp-for="FunctionId" class="form-control select2-single">
+                                    @foreach (var item in functions)
+                                    {
+                                        <!option value="@item.Id"
+                                                 @if (Model.FunctionId.Equals(item.Id)) { <text> selected="selected" </text> }>
+                                            @item.Code - @item.Name
+                                        </!option>
+                                    }
+                                </select>
+                                <span asp-validation-for="FunctionId" class="text-danger"></span>
+                            }
+                            else if (Model.Type.Equals((byte)NavigationMapTypes.Url))
+                            {
+                                <label asp-for="Url"></label>
+                                <input asp-for="Url" class="form-control">
+                                <span asp-validation-for="Url" class="text-danger"></span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+            <button class="btn btn-primary" type="button" onclick="submitGeneral('#edit-form')">@Localizer["Submit"]</button>
+        </div>
+    </div>
+</div> 

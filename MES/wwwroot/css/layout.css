@@ -89,3 +89,7 @@
     margin-right: auto !important;
     margin-left: unset !important
 }
+
+.kendo-custom-col .k-button-icontext .k-icon {
+    margin: 0
+}

@@ -38,8 +38,6 @@
 
   <ItemGroup>
     <Folder Include="Resources\Models\" />
-    <Folder Include="Views\NavigationMap\Create\" />
-    <Folder Include="Views\NavigationMap\Edit\" />
     <Folder Include="wwwroot\img\" />
     <Folder Include="wwwroot\lib\kendo\" />
   </ItemGroup>

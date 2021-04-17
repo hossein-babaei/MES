@@ -60,6 +60,11 @@ $(document).on('hidden.bs.modal', function () {
     }
 
 });
+$(document).on('shown.bs.modal', function () {
+    $('.modal-dialog').draggable({
+        'handle': '.modal-header'
+    });
+});
 
 $(document).ready(function () {
     //getting all cookies with help of js-cookie lib to use or set sidebar style

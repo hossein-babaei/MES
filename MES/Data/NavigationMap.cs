@@ -47,6 +47,7 @@ namespace MES.Data
         public NavigationMapType NavigationMapType { get; set; }
 
         [ForeignKey(nameof(SystemFunction))]
+        [Display(Name = "NavigationMap**System Function")]
         public long? FunctionId { get; set; }
         public SystemFunction SystemFunction { get; set; }
 
