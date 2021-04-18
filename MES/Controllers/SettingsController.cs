@@ -108,6 +108,28 @@ namespace MES.Controllers
                 try
                 {
                     await db.SaveChangesAsync();
+
+                    var enLanguageId = await db.SystemLanguage.AsNoTracking().Where(a => a.Name.Equals("en-US")).Select(a => a.Id).SingleAsync();
+                    var enTranslateList = await db.SystemTranslate.AsNoTracking().Where(a => a.LanguageId.Equals(enLanguageId)).ToListAsync();
+
+                    List<SystemTranslate> listToAdd = new();
+
+                    foreach (var t in enTranslateList)
+                    {
+                        listToAdd.Add(new SystemTranslate
+                        {
+                            Key = t.Key,
+                            LanguageId = s.Id,
+                            SystemType = t.SystemType,
+                            Type = t.Type,
+                            Value = t.Value
+                        });
+                    }
+
+                    db.AddRange(listToAdd.AsEnumerable());
+
+                    await db.SaveChangesAsync();
+
                     TempData.Put("Notification", _notification.GlobalSuccess());
                 }
                 catch (Exception e)

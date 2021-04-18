@@ -3,6 +3,8 @@
 @{
     ViewData["Title"] = PgLocalizer["Navigation Map"];
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    var navigationMapTypes = (List<NavigationMapType>)ViewData["NavigaitonMapTypes"];
+    string typeRowId = ViewData["TypeRowId"].ToString();
 }
 
 @section Links{
@@ -35,7 +37,7 @@
 
         function getCreate(parentId) {
             preloader();
-            $.get($('#create-url').val(), { 'parentId': parentId }, function (r) {
+            $.get($('#create-url').val(), { 'parentId': parentId, 'typeRowId': $('#type-row-id').val() }, function (r) {
                 $('#create-modal').html(r);
                 $('.select2-single').select2(
                     {
@@ -153,6 +155,9 @@
     <li class="breadcrumb-item">
         <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
     </li>
+    <li class="breadcrumb-item">
+        <a asp-action="NavigationMapType">@Localizer["Navigation Map Type"]</a>
+    </li>
     <li class="breadcrumb-item active">@ViewData["Title"]</li>
 </ol>
 
@@ -163,20 +168,35 @@
                 <div class="col-auto">
                     <button class="btn btn-primary" onclick="getCreate(0)">@Localizer["Create new branch"]</button>
                 </div>
+                <div class="col-auto">
+                    <div class="dropdown">
+                        <a class="btn btn-secondary dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            @Localizer["Change type"]
+                        </a>
+
+                        <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+                            @foreach (var item in navigationMapTypes)
+                            {
+                                <a class="dropdown-item @(item.RowId == typeRowId ? "active" : "")" asp-action="NavigationMap" asp-route-typeRowId="@item.RowId">@Localizer[item.Title]</a>
+                            }
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
         <div class="card-body">
             <div @if (isRtl) { <text> class="k-rtl" </text> }>
-                @(Html.Kendo().TreeList<NavigationMap>()
+                @(Html.Kendo().TreeList<NavigationMapWithTranslateVM>()
 .Name("NavigationMap")
 .Columns(columns =>
 {
     columns.Add().Field(f => f.Sequence)/*.Editable("isEditable")*/;
     columns.Add().Field(f => f.Title).Editor("textEditor");
+    columns.Add().Field(f => f.TranslatedTitle).Editable("isEditable");
     columns.Add().Field(e => e.Type).TemplateId("NavType").Editor("typeEditor").Editable("isEditable");
     columns.Add().Field(f => f.Url).Editable("isUrlEditable")
-        .Template(@"<div class='text-center'>#if($.trim(Url) == '') {#---#} else {#<a class='btn btn-primary btn-small' target='_blank' href='#=Url#'>" + Localizer["Navigate to"] + "</a>#}#</div>");
-    //.Sortable(false).Filterable(false);
+        .Template(@"<div class='text-center'>#if($.trim(Url) == '') {#---#} else {#<a class='btn btn-primary btn-small' target='_blank' href='#=Url#'>" + Localizer["Navigate to"] + "</a>#}#</div>")
+        .Sortable(false);
     columns.Add().Command(c =>
     {
         c.Custom().Name("create-child-btn").ImageClass("k-icon k-i-plus").Click("createChild").Text(" ");
@@ -184,13 +204,14 @@
         c.Custom().Name("delete-btn").ImageClass("k-icon k-i-close").Click("deleteRow").Text(" ");
     }).HtmlAttributes(new { @class = "text-center kendo-custom-col" });
 })
+.Selectable(true)
 .Toolbar(a => a.Save())
 .Filterable()
 .Sortable()
 .Editable(editable => editable.Move(true).Mode(TreeListEditMode.InCell))
 .DataSource(dataSource => dataSource
 .Batch(true)
-.Read(read => read.Action("NavigationMap_Read", "NavigationMap"))
+.Read(read => read.Action("NavigationMap_Read", "NavigationMap", new { typeRowId = typeRowId }))
 .Update(update => update.Action("NavigationMap_Edit", "NavigationMap"))
 .ServerOperation(true)
 .Model(m =>
@@ -199,6 +220,7 @@
     m.ParentId(f => f.ParentId).Nullable(false).DefaultValue(0L).Editable(false);
     m.Field(f => f.Sequence);
     m.Field(f => f.Title);
+    m.Field(f => f.TranslatedTitle);
     m.Field(f => f.Type);
     m.Field(f => f.Url);
 
@@ -215,6 +237,8 @@
 </div>
 <div class="modal fade" id="create-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
 <div class="modal fade" id="edit-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
+
+<input id="type-row-id" type="hidden" value="@typeRowId" />
 <input id="create-url" type="hidden" value="@Url.Action("CreateNavigationMap")" />
 <input id="edit-url" type="hidden" value="@Url.Action("EditNavigationMap")" />
 <input id="get-functions-url" type="hidden" value="@Url.Action("GetFunctionsJson")" />

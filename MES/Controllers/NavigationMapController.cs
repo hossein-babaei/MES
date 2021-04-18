@@ -2,6 +2,7 @@
 using Kendo.Mvc.Extensions;
 using Kendo.Mvc.UI;
 using MES.Data;
+using MES.Data.System;
 using MES.Models;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
@@ -41,24 +42,42 @@ namespace MES.Controllers
 
         public IActionResult Index()
         {
-            return RedirectToActionPermanent(nameof(NavigationMap));
+            return RedirectToActionPermanent(nameof(NavigationMapType));
         }
 
         #region NavigationMap
-        public IActionResult NavigationMap()
+        [HttpGet("{controller}/{action}/{typeRowId}")]
+        public async Task<IActionResult> NavigationMap(string typeRowId)
         {
+            ViewData["NavigaitonMapTypes"] = await db.NavigationMapType.AsNoTracking().OrderBy(a => a.Title).ToListAsync();
+            ViewData["TypeRowId"] = typeRowId;
             return View();
         }
 
-        public async Task<IActionResult> NavigationMap_Read([DataSourceRequest] DataSourceRequest request)
+        public async Task<IActionResult> NavigationMap_Read([DataSourceRequest] DataSourceRequest request, string typeRowId)
         {
-            //var languageId = db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id;
-            //var data = from a in db.NavigationMap
-            //           join b in db.SystemTranslate on a.Title equals b.Key
-            //           where b.Type.Equals((byte)SystemTranslateTypes.NavigationMap) && b.LanguageId.Equals(languageId);
+            var type = await db.NavigationMapType.AsNoTracking().SingleOrDefaultAsync(a => a.RowId.Equals(typeRowId));
+            if (type == null) return BadRequest();
+
+            var languageId = db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id;
+            var data = from a in db.NavigationMap
+                       join b in db.SystemTranslate on a.Title equals b.Key into bb
+                       from c in bb.DefaultIfEmpty()
+                       where a.TypeId.Equals(type.Id) && c == null ? true : (c.Type.Equals((byte)SystemTranslateTypes.NavigationMap) && c.LanguageId.Equals(languageId))
+                       select new NavigationMapWithTranslateVM
+                       {
+                           Id = a.Id,
+                           Icon = a.Icon,
+                           ParentId = a.ParentId,
+                           Sequence = a.Sequence,
+                           Title = a.Title,
+                           TranslatedTitle = string.IsNullOrEmpty(c.Value) ? "---" : c.Value,
+                           Type = a.Type,
+                           Url = a.Url
+                       };
 
 
-            var result = await db.NavigationMap.OrderBy(a => a.Sequence).ToTreeDataSourceResultAsync(request,
+            var result = await data.OrderBy(a => a.Sequence).ToTreeDataSourceResultAsync(request,
                     e => e.Id,
                     e => e.ParentId,
                     e => e
@@ -68,10 +87,10 @@ namespace MES.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> CreateNavigationMap(long parentId)
+        public async Task<IActionResult> CreateNavigationMap(long parentId, string typeRowId)
         {
             ViewData["Parent"] = parentId;
-            ViewData["Types"] = await db.NavigationMapType.AsNoTracking().OrderBy(a => a.Id).ToListAsync();
+            ViewData["TypeDetail"] = await db.NavigationMapType.AsNoTracking().SingleOrDefaultAsync(a => a.RowId.Equals(typeRowId));
 
             if (await db.NavigationMap.AsNoTracking().AnyAsync(a => a.ParentId.Equals(parentId)))
                 ViewData["Sequence"] = await db.NavigationMap.AsNoTracking().Where(a => a.ParentId.Equals(parentId)).MaxAsync(a => a.Sequence) + 1;
@@ -82,14 +101,58 @@ namespace MES.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateNavigationMap(NavigationMap n)
+        public async Task<IActionResult> CreateNavigationMap(CreateNavigationMapVM n)
         {
             if (ModelState.IsValid)
             {
-                if (n.ParentId != 0)
-                    n.TypeId = db.NavigationMap.Single(a => a.Id.Equals(n.ParentId)).TypeId;
+                var nMap = new NavigationMap
+                {
+                    FunctionId = n.FunctionId,
+                    ParentId = n.ParentId,
+                    Sequence = n.Sequence,
+                    Title = n.Title,
+                    TypeId = n.TypeId,
+                    Url = n.Url,
+                    IsChild = false,
+                    Type = n.Type
+                };
+                db.Add(nMap);
 
-                db.Add(n);
+                //translation section
+                var languages = await db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).ToListAsync();
+                var currentLanguageId = languages.Single(a => a.Name.Equals(culture)).Id;
+
+                var availableTranslations = await db.SystemTranslate.AsNoTracking().Where(a => a.Key.Equals(n.Title) && a.Type.Equals((byte)SystemTranslateTypes.NavigationMap)).Select(a => a.LanguageId).ToListAsync();
+                foreach (var item in languages)
+                {
+                    if (!availableTranslations.Contains(item.Id))
+                    {
+                        if (item.Id.Equals(currentLanguageId))
+                        {
+                            db.Add(new SystemTranslate
+                            {
+                                Key = n.Title,
+                                Value = n.TranslatedTitle,
+                                Type = (byte)SystemTranslateTypes.NavigationMap,
+                                SystemType = (byte)SystemTranslateSystemTypes.NavigationMap,
+                                LanguageId = currentLanguageId
+                            });
+                        }
+                        else
+                        {
+                            db.Add(new SystemTranslate
+                            {
+                                Key = n.Title,
+                                Value = n.Title,
+                                Type = (byte)SystemTranslateTypes.NavigationMap,
+                                SystemType = (byte)SystemTranslateSystemTypes.NavigationMap,
+                                LanguageId = item.Id
+                            });
+                        }
+                    }
+                }
+                //end of translation section
+
                 try
                 {
                     await db.SaveChangesAsync();
@@ -97,7 +160,7 @@ namespace MES.Controllers
                     await db.Database.ExecuteSqlRawAsync("UPDATE NavigationMap SET IsChild=0");
                     await db.Database.ExecuteSqlRawAsync("UPDATE NavigationMap SET IsChild=1 WHERE Id NOT IN (SELECT ParentId From NavigationMap)");
 
-                    await db.Database.ExecuteSqlRawAsync($"Update NavigationMap Set TreeId = dbo.CreateNavigationMapTreeId(Id) where Id={n.Id}");
+                    await db.Database.ExecuteSqlRawAsync($"Update NavigationMap Set TreeId = dbo.CreateNavigationMapTreeId(Id) where Id={nMap.Id}");
 
                     TempData.Put("Notification", _notification.GlobalSuccess());
                 }
@@ -128,25 +191,65 @@ namespace MES.Controllers
         {
             var item = await db.NavigationMap.FindAsync(id);
 
-            ViewData["Types"] = await db.NavigationMapType.AsNoTracking().OrderBy(a => a.Id).ToListAsync();
-
             if (item.Type.Equals((byte)NavigationMapTypes.Function))
                 ViewData["Functions"] = await db.SystemFunction.AsNoTracking().OrderBy(a => a.Name).ToListAsync();
 
-            return PartialView("~/Views/NavigationMap/Edit/NavigationMap.cshtml", item);
+            var translateInfo = await db.SystemTranslate.AsNoTracking().SingleOrDefaultAsync(
+                a => a.Key.Equals(item.Title) && a.Type.Equals((byte)SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id));
+
+            return PartialView("~/Views/NavigationMap/Edit/NavigationMap.cshtml", new EditNavigationMapVM
+            {
+                FunctionId = item.FunctionId,
+                Type = item.Type,
+                Title = item.Title,
+                Id = item.Id,
+                ParentId = item.ParentId,
+                Sequence = item.Sequence,
+                Url = item.Url,
+                TranslatedTitle = translateInfo == null ? "" : translateInfo.Value
+            });
         }
 
-        public async Task<IActionResult> EditNavigationMap(NavigationMap n)
+        public async Task<IActionResult> EditNavigationMap(EditNavigationMapVM n)
         {
             if (ModelState.IsValid)
             {
-                if (await db.NavigationMap.AsNoTracking().AnyAsync(a => a.Sequence.Equals(n.Sequence) && a.ParentId.Equals(n.ParentId)))
+                if (await db.NavigationMap.AsNoTracking().AnyAsync(a => a.Sequence.Equals(n.Sequence) && a.ParentId.Equals(n.ParentId) && !a.Id.Equals(n.Id)))
                 {
                     var maxSeq = await db.NavigationMap.AsNoTracking().Where(a => a.ParentId.Equals(n.ParentId)).MaxAsync(a => a.Sequence);
                     n.Sequence = maxSeq + 1;
                 }
 
                 var item = await db.NavigationMap.FindAsync(n.Id);
+
+                //translate section
+                var languageId = db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id;
+                var translateInfo = await db.SystemTranslate
+                    .SingleOrDefaultAsync(a => a.Key.Equals(item.Title) && a.Type.Equals((byte)SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(languageId));
+                if (translateInfo == null)
+                {
+                    db.Add(new SystemTranslate
+                    {
+                        Key = n.Title,
+                        Value = n.TranslatedTitle,
+                        Type = (byte)SystemTranslateTypes.NavigationMap,
+                        SystemType = (byte)SystemTranslateSystemTypes.NavigationMap,
+                        LanguageId = languageId
+                    });
+                }
+                else if(translateInfo.Value != n.TranslatedTitle)
+                {
+                    if (!await db.SystemTranslate.AsNoTracking().AnyAsync(a => a.Key.Equals(n.Title) && a.Type.Equals((byte)SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(languageId)))
+                    {
+                        translateInfo.Value = n.TranslatedTitle;
+                        if (item.Title != n.Title)
+                        {
+                            translateInfo.Key = n.Title;
+                        }
+                        db.Update(translateInfo);
+                    }
+                }
+                //end of translate section
 
                 if (item.Type.Equals((byte)NavigationMapTypes.Url) && n.Type != (byte)NavigationMapTypes.Url)
                     item.Url = null;
@@ -289,7 +392,7 @@ namespace MES.Controllers
         [HttpGet]
         public async Task<IActionResult> EditNavigationMapType(long id)
         {
-            return PartialView("_EditNavigationMapType", await db.NavigationMapType.FindAsync(id));
+            return PartialView("~/Views/NavigationMap/Edit/NavigationMapType.cshtml", await db.NavigationMapType.FindAsync(id));
         }
 
         [HttpPost]
