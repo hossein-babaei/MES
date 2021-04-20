@@ -5,6 +5,16 @@
 }
 
 <ul class="nav">
+    <li id="nav-search" class="nav-item position-relative">
+        <form class="p-2" autocomplete="off" asp-action="SearchNavigationMap" asp-controller="NavigationMap">
+            <input class="form-control form-control-sm" name="keyword" type="search" placeholder="@Localizer["Search..."]" />
+        </form>
+        <button class="close" type="button" aria-label="reset" onclick="resetNavbarSearch()">
+            <span aria-hidden="true">×</span>
+        </button>
+    </li>
+
+
     @foreach (var first in firstLevel)
     {
         var secondLevel = Model.Where(a => a.ParentId.Equals(first.Id)).OrderBy(a => a.Sequence);
@@ -17,7 +27,7 @@
                 var thirdLevel = Model.Where(a => a.ParentId.Equals(second.Id)).OrderBy(a => a.Sequence);
 
                 <li class="nav-item @(thirdLevel.Any() ? "nav-dropdown" : "")" data-type="@second.Type">
-                    <a class="nav-link @(thirdLevel.Any() ? "nav-dropdown-toggle" : "")" 
+                    <a class="nav-link @(thirdLevel.Any() ? "nav-dropdown-toggle" : "")"
                        href="@(string.IsNullOrEmpty(second.Url) && second.Type.Equals((byte)NavigationMapTypes.Folder) ? $"/NavigationMap/List/{second.RowId}" : second.Url )">
 
                         @if (string.IsNullOrEmpty(second.Icon))

@@ -413,6 +413,56 @@ namespace MES.Controllers
                 Url = a.Url
             }).OrderBy(a => a.Title).ToListAsync());
         }
+
+        [HttpPost]
+        public async Task<IActionResult> SearchNavigationMap(string keyword)
+        {
+            string navigationMapTypeRowId = "";
+
+            HttpContext.Request.Cookies.TryGetValue("NavigationMapType", out string cookieVal);
+
+            if (string.IsNullOrEmpty(cookieVal))
+                navigationMapTypeRowId = await db.NavigationMapType.AsNoTracking().Where(a => a.IsSystemic).Select(a => a.RowId).SingleAsync();
+            else
+                navigationMapTypeRowId = cookieVal;
+
+            var navigationMapTypeId = await db.NavigationMapType.AsNoTracking().Where(a => a.RowId.Equals(navigationMapTypeRowId)).Select(a => a.Id).SingleAsync();
+
+            if (string.IsNullOrWhiteSpace(keyword))
+            {
+                return PartialView("~/Views/Shared/Components/NavigationMap/Default.cshtml", await db.NavigationMap.Include(a => a.SystemFunction).Where(a => a.TypeId.Equals(navigationMapTypeId) && a.TreeId.GetLevel() <= 3).Select(a => new NavigationMapVM
+                {
+                    Id = a.Id,
+                    RowId = a.RowId,
+                    Icon = a.Icon,
+                    IsChild = a.IsChild,
+                    ParentId = a.ParentId,
+                    Sequence = a.Sequence,
+                    Title = a.Title,
+                    Type = a.Type,
+                    Url = a.Type.Equals((byte)NavigationMapTypes.Function) ? a.SystemFunction.Url : a.Url
+                }).ToListAsync());
+            }
+            else
+            {
+                var data = await db.NavigationMap.Include(a => a.SystemFunction)
+                    .Where(a => a.Title.Contains(keyword) && a.TypeId.Equals(navigationMapTypeId) && a.IsChild && (a.Type.Equals((byte)NavigationMapTypes.Function) || a.Type.Equals((byte)NavigationMapTypes.Url))).Select(a => new NavigationMapSearchVM
+                    {
+                        Id = a.Id,
+                        RowId = a.RowId,
+                        Icon = a.Icon,
+                        LevelThreeParent = db.NavigationMap.AsNoTracking().Where(b => b.TreeId.Equals(a.TreeId.GetAncestor(a.TreeId.GetLevel() - 3))).Select(b=>new NavigationMapSearchParentVM { Id = b.Id, Icon = b.Icon, Title = b.Title }).FirstOrDefault(),
+                        LevelTwoParent = db.NavigationMap.AsNoTracking().Where(b => b.TreeId.Equals(a.TreeId.GetAncestor(a.TreeId.GetLevel() - 2))).Select(b => new NavigationMapSearchParentVM { Id = b.Id, Icon = b.Icon, Title = b.Title }).FirstOrDefault(),
+                        LevelOneParent = db.NavigationMap.AsNoTracking().Where(b => b.TreeId.Equals(a.TreeId.GetAncestor(a.TreeId.GetLevel() - 1))).Select(b => new NavigationMapSearchParentVM { Id = b.Id, Icon = b.Icon, Title = b.Title }).FirstOrDefault(),
+                        Sequence = a.Sequence,
+                        Title = a.Title,
+                        Type = a.Type,
+                        Url = a.Type.Equals((byte)NavigationMapTypes.Function) ? a.SystemFunction.Url : a.Url
+                    }).ToListAsync();
+
+                return PartialView("_SearchNavigationMap", data);
+            }
+        }
         #endregion
 
         #region NavigationMapType

@@ -3,8 +3,6 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace MES.Data.System
 {
@@ -19,25 +17,24 @@ namespace MES.Data.System
         [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Name { get; set; }
 
-        [Display(Name = "SystemFunction**Table Name")]
-        [Required(ErrorMessage = "Filling {0} is required.")]
+        [Display(Name = "SystemFunction**TableName")]
         [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string TableName { get; set; }
 
-        [Display(Name = "SystemFunction**Table Id")]
-        [Required(ErrorMessage = "Filling {0} is required.")]
-        public long TableId { get; set; }
+        [Display(Name = "SystemFunction**TableId")]
+        public long? TableId { get; set; }
 
         [Display(Name = "SystemFunction**Url")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public string Url { get; set; }
 
         [Display(Name = "SystemFunction**Code")]
-        [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(8, MinimumLength = 4, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Code { get; set; }
 
-        public int Predecessor { get; set; }
+        [Display(Name = "SystemFunction**Predecessor")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public int Predecessor { get; set; } = 0;
 
         public DateTime CreateDate { get; set; } = DateTime.Now;
 
@@ -53,6 +50,7 @@ namespace MES.Data.System
         public SystemSubModule SystemSubModule { get; set; }
 
         public ICollection<NavigationMap> NavigationMaps { get; set; }
+        public ICollection<SystemColumn> SystemColumns { get; set; }
 
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();

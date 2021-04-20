@@ -70,5 +70,11 @@
     "inputFiles": [
       "wwwroot/js/navigation-map/list.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/css/layout-rtl.min.css",
+    "inputFiles": [
+      "wwwroot/css/layout-rtl.css"
+    ]
   }
 ]

@@ -16,7 +16,7 @@ namespace MES.Data.System
         [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Name { get; set; }
 
-        [Display(Name = "SystemModule**Short Name")]
+        [Display(Name = "SystemModule**ShortName")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(8, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string ShortName { get; set; }

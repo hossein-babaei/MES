@@ -203,6 +203,48 @@ namespace MES.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MES.Data.System.SystemColumn", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<bool>("IsDbRequired")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Length")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<long>("SystemFunctionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte>("Type")
+                        .HasColumnType("tinyint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RowId");
+
+                    b.HasIndex("SystemFunctionId");
+
+                    b.ToTable("SystemColumn");
+                });
+
             modelBuilder.Entity("MES.Data.System.SystemFunction", b =>
                 {
                     b.Property<long>("Id")
@@ -211,7 +253,6 @@ namespace MES.Data.Migrations
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<string>("Code")
-                        .IsRequired()
                         .HasMaxLength(8)
                         .HasColumnType("nvarchar(8)");
 
@@ -245,11 +286,10 @@ namespace MES.Data.Migrations
                     b.Property<long>("SubModuleId")
                         .HasColumnType("bigint");
 
-                    b.Property<long>("TableId")
+                    b.Property<long?>("TableId")
                         .HasColumnType("bigint");
 
                     b.Property<string>("TableName")
-                        .IsRequired()
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
 
@@ -668,6 +708,17 @@ namespace MES.Data.Migrations
                     b.Navigation("SystemFunction");
                 });
 
+            modelBuilder.Entity("MES.Data.System.SystemColumn", b =>
+                {
+                    b.HasOne("MES.Data.System.SystemFunction", "SystemFunction")
+                        .WithMany("SystemColumns")
+                        .HasForeignKey("SystemFunctionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("SystemFunction");
+                });
+
             modelBuilder.Entity("MES.Data.System.SystemFunction", b =>
                 {
                     b.HasOne("MES.Data.ApplicationUser", "ApplicationUser")
@@ -792,6 +843,8 @@ namespace MES.Data.Migrations
             modelBuilder.Entity("MES.Data.System.SystemFunction", b =>
                 {
                     b.Navigation("NavigationMaps");
+
+                    b.Navigation("SystemColumns");
                 });
 
             modelBuilder.Entity("MES.Data.System.SystemLanguage", b =>

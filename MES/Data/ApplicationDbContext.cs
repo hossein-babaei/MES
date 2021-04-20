@@ -24,6 +24,7 @@ namespace MES.Data
         public DbSet<SystemLanguage> SystemLanguage { get; set; }
         public DbSet<SystemModule> SystemModule { get; set; }
         public DbSet<SystemSubModule> SystemSubModule { get; set; }
+        public DbSet<SystemColumn> SystemColumn { get; set; }
         public DbSet<SystemFunction> SystemFunction { get; set; }
         public DbSet<SystemTranslate> SystemTranslate { get; set; }
 
@@ -46,6 +47,7 @@ namespace MES.Data
 
             modelBuilder.Entity<SystemFunction>().HasOne(i => i.ApplicationUser).WithMany(a => a.SystemFunctions).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<SystemFunction>().HasOne(i => i.SystemSubModule).WithMany(a => a.SystemFunctions).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemColumn>().HasOne(i => i.SystemFunction).WithMany(a => a.SystemColumns).OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<SystemSubModule>().HasOne(i => i.SystemModule).WithMany(a => a.SubModules).OnDelete(DeleteBehavior.NoAction);
 

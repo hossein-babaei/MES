@@ -25,7 +25,14 @@
     <link href="~/core-ui/vendors/pace-progress/css/pace.min.css" rel="stylesheet">
     <link href="~/lib/toastr.js/toastr.css" rel="stylesheet" />
     @RenderSection("TelerikCss", required: false)
-    <link href="~/css/layout.min.css" rel="stylesheet" asp-append-version="true" />
+    @if (isRtl)
+    {
+        <link href="~/css/layout-rtl.min.css" rel="stylesheet" asp-append-version="true" />
+    }
+    else
+    {
+        <link href="~/css/layout.min.css" rel="stylesheet" asp-append-version="true" />
+    }
     <script src="~/core-ui/vendors/jquery/js/jquery.min.js"></script>
     @RenderSection("TelerikJs", required: false)
     @RenderSection("Links", required: false)

@@ -1,0 +1,104 @@
+﻿@model SystemFunction
+
+@{
+    ViewData["Title"] = PgLocalizer["System Function"];
+    var data = (IPagedList<SystemFunction>)ViewData["Data"];
+
+    int i = 1;
+    int p = data.PageNumber;
+    if (p > 1)
+    {
+        i = (data.PageSize * p) - (data.PageSize - 1);
+    }
+
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    string mAuto = "ml-auto";
+    if (isRtl)
+    {
+        mAuto = "mr-auto";
+    }
+}
+@section Links{
+    <link href="~/core-ui/vendors/select2/css/select2.min.css" rel="stylesheet" />
+}
+
+@section Scripts{
+    <script src="~/core-ui/vendors/select2/js/select2.min.js"></script>
+    <script src="~/lib/jquery-ajax-unobtrusive/dist/jquery.unobtrusive-ajax.min.js"></script>
+    <script src="~/js/function/system-function.min.js" asp-append-version="true"></script>
+}
+
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+</ol>
+
+<div class="container-fluid">
+    <div class="card" id="append">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-auto">
+                    <button class="btn btn-primary" onclick="getCreate('@Url.Action("CreateSystemFunction")')">@Localizer["Create new"]</button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <table class="table table-responsive-sm table-bordered m-0">
+                <thead>
+                    <tr>
+                        <th width="50">#</th>
+                        <th width="70">@Html.DisplayNameFor(model => model.Id)</th>
+                        <th>@Html.DisplayNameFor(model => model.Code)</th>
+                        <th>@Html.DisplayNameFor(model => model.Name)</th>
+                        <th>@Html.DisplayNameFor(model => model.Predecessor)</th>
+                        <th>@Html.DisplayNameFor(model => model.Url)</th>
+                        <th width="60">@Localizer["Edit"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in data)
+                    {
+                        <tr>
+                            <td>@i</td>
+                            <td>@item.Id</td>
+                            <td>@item.Code</td>
+                            <td>@item.Name</td>
+                            <td>@item.Predecessor</td>
+                            <td><a class="btn btn-sm btn-primary" href="@item.Url">@Localizer["Navigate to"]</a></td>
+                            <td>
+                                <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemFunction")', @item.Id)">
+                                    <i class="fa fa-edit"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        i++;
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer">
+
+            <div class="container">
+                <div class="row overflow-auto">
+                    <div class="col-auto text-md-center mb-2 mb-sm-0">
+                        @Html.PagedListPager(data, page => Url.Action("SystemFunction", new { p = page, size = data.PageSize }), Bootstrap4PagedListRenderOptions.ClassicPlusFirstAndLast)
+                    </div>
+                    <div class="col-auto @mAuto text-center">
+                        <label>@Localizer["Page size"]: </label>
+                        <select class="form-control w-50 d-inline-block" data-action="@Url.Action("SystemTranslate")" data-page="@data.PageNumber" onchange="changePageSize(this)">
+                            @for (int s = 15; s <= 50; s += 5)
+                            {
+                                <!option value="@s" @if (data.PageSize.Equals(s)) { <text> selected="selected" </text> }>@s</!option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="create-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
+<div class="modal fade" id="edit-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>

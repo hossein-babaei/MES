@@ -11,32 +11,32 @@ namespace MES.Data.System
         [Key]
         public long Id { get; set; }
 
-        [Display(Name = "SystemLanguage**Iso Sign")]
+        [Display(Name = "SystemLanguage**IsoSign")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(5, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Name { get; set; }
 
-        [Display(Name = "SystemLanguage**Language Name")]
+        [Display(Name = "SystemLanguage**LanguageName")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(32, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string DisplayName { get; set; }
 
-        [Display(Name = "SystemLanguage**Native Name")]
+        [Display(Name = "SystemLanguage**NativeName")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(32, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string NativeName { get; set; }
 
-        [Display(Name = "SystemLanguage**Language Short Name")]
+        [Display(Name = "SystemLanguage**LanguageShort Name")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(2, ErrorMessage = "{0} can be up to {1} characters long.")]
         public string LanguageShortName { get; set; }
 
-        [Display(Name = "SystemLanguage**Region Short Name")]
+        [Display(Name = "SystemLanguage**RegionShortName")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(2, ErrorMessage = "{0} can be up to {1} characters long.")]
         public string RegionShortName { get; set; }
 
-        [Display(Name = "SystemLanguage**Is Active?")]
+        [Display(Name = "SystemLanguage**IsActive?")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public bool IsActive { get; set; }
 

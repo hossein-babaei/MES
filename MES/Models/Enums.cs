@@ -18,7 +18,8 @@
         ControllerMessages,
         ViewsAndContents,
         PageTitle,
-        NavigationMap
+        NavigationMap,
+        Function
     }
 
     public enum SystemTranslateSystemTypes
@@ -28,7 +29,8 @@
         ViewsAndContents,
         PageTitle,
         AnnotationErrorMessage,
-        NavigationMap
+        NavigationMap,
+        Function
     }
 
     public enum NavigationMapTypes

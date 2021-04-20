@@ -129,3 +129,61 @@ function onSort(e) {
         }
     });
 }
+
+$('.nav').on('submit', '#nav-search > form', function (e) {
+    e.preventDefault();
+    var appendTag = $(this).parents('.nav');
+    const formHtml = '<li id="nav-search" class="nav-item">' + $(this).parent().html() + '</li>';
+    var keyword = $(this).find('input').val();
+    var action = $(this).attr('action');
+    $.ajax({
+        type: 'POST',
+        url: action,
+        data: { 'keyword': keyword },
+        dataType: 'html',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            if ($.trim(keyword) != '') {
+                appendTag.html(formHtml);
+                $('#nav-search > form input').val(keyword);
+                appendTag.append(r);
+            } else {
+                appendTag.html(r);
+            }
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+});
+
+function resetNavbarSearch() {
+    var form = $('#nav-search > form');
+    if ($.trim(form.find('input').val()) == '') {
+        return false;
+    }
+    var appendTag = form.parents('.nav');
+    $.ajax({
+        type: 'POST',
+        url: form.attr('action'),
+        data: { 'keyword': '' },
+        dataType: 'html',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            appendTag.html(r);
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+}

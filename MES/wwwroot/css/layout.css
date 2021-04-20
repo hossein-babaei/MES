@@ -93,3 +93,18 @@
 .kendo-custom-col .k-button-icontext .k-icon {
     margin: 0
 }
+
+.sidebar-minimized .sidebar #nav-search{
+    display: none
+}
+
+.nav-dropdown-items .nav-link{
+    padding-left: 25px;
+    font-size: 0.81rem
+}
+
+#nav-search button {
+    position: absolute;
+    top: 8px;
+    right: 14px;
+}

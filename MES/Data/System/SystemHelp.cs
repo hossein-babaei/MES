@@ -15,10 +15,10 @@ namespace MES.Data.System
         [Required(ErrorMessage = "Filling {0} is required.")]
         public string Content { get; set; }
 
-        [Display(Name = "SystemHelp**Valid From")]
+        [Display(Name = "SystemHelp**ValidFrom")]
         public DateTime ValidFrom { get; set; } = DateTime.Now;
 
-        [Display(Name = "SystemHelp**Valid To")]
+        [Display(Name = "SystemHelp**ValidTo")]
         public DateTime? ValidTo { get; set; }
 
         [Required(ErrorMessage = "Filling {0} is required.")]
