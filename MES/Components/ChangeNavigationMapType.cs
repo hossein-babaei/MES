@@ -24,8 +24,9 @@ namespace MES.Components
         {
             return View(await _context.NavigationMapType.AsNoTracking().Select(a => new ChangeNavigationMapDropDownVM 
             {
-                Id = a.Id,
-                Title = a.Title
+                RowId = a.RowId,
+                Title = a.Title,
+                IsSystemic = a.IsSystemic
             }).OrderBy(a => a.Title).ToListAsync());
         }
     }

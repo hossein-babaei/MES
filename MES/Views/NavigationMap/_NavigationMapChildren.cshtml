@@ -1,0 +1,13 @@
+﻿@model List<NavigationMapPartialVM>
+
+@foreach (var item in Model)
+{
+    if (string.IsNullOrEmpty(item.Url))
+    {
+        <li class="list-group-item"><a asp-action="List" asp-route-rowId="@item.RowId">@Localizer[item.Title]</a></li>
+    }
+    else
+    {
+        <li class="list-group-item"><a href="@item.Url">@Localizer[item.Title]</a></li>
+    }
+}

@@ -64,5 +64,11 @@
     "inputFiles": [
       "wwwroot/js/navigation-map/navigation-map-type.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/navigation-map/list.min.js",
+    "inputFiles": [
+      "wwwroot/js/navigation-map/list.js"
+    ]
   }
 ]

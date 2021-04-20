@@ -23,6 +23,20 @@ namespace MES
                     var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
                     var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
                     AdminUserAndRoleInit.SeedData(userManager, roleManager);
+
+                    //var ctx = serviceProvider.GetRequiredService<IHttpContextAccessor>();
+
+                    //if (!ctx.HttpContext.Request.Cookies.ContainsKey("NavigationMapType"))
+                    //{
+                    //    var db = serviceProvider.GetRequiredService<ApplicationDbContext>();
+                    //    var defaultNavigationMap = db.NavigationMapType.AsNoTracking().Single(a => a.IsSystemic).RowId;
+                    //    ctx.HttpContext.Response.Cookies.Append("NavigationMapType", defaultNavigationMap, new CookieOptions
+                    //    {
+                    //        Expires = DateTimeOffset.Now.AddDays(365),
+                    //        IsEssential = true,
+                    //        SameSite = SameSiteMode.Strict
+                    //    });
+                    //}
                 }
                 catch (Exception ex)
                 {

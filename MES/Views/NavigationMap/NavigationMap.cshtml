@@ -2,9 +2,29 @@
 
 @{
     ViewData["Title"] = PgLocalizer["Navigation Map"];
+    var lang = CultureInfo.CurrentCulture.Name;
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
     var navigationMapTypes = (List<NavigationMapType>)ViewData["NavigaitonMapTypes"];
     string typeRowId = ViewData["TypeRowId"].ToString();
+}
+
+@section TelerikCss{
+    <link href="~/lib/kendo/css/web/kendo.bootstrap-v4.min.css" rel="stylesheet" />
+    @if (isRtl)
+    {
+        <link href="~/lib/kendo/css/web/kendo.rtl.min.css" rel="stylesheet" />
+    }
+}
+
+@section TelerikJs{
+    <script src="~/lib/kendo/js/kendo.all.min.js"></script>
+    <script src="~/lib/kendo/js/kendo.aspnetmvc.min.js"></script>
+    <script src="@Url.Content("~/lib/kendo/js/cultures/kendo.culture." + lang + ".min.js")"></script>
+    <script src="@Url.Content("~/lib/kendo/js/messages/kendo.messages." + lang + ".min.js")"></script>
+    <script type="text/javascript">
+        //set the Kendo UI culture
+        kendo.culture("@lang");
+    </script>
 }
 
 @section Links{

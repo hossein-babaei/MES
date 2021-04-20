@@ -1,0 +1,75 @@
+﻿@model List<NavigationMapVM>
+
+@{
+    ViewData["Title"] = "Navigation Map List";
+    var parents = new List<NavigationMapPartialVM>();
+    if (ViewData["Parents"] != null)
+    {
+        parents = (List<NavigationMapPartialVM>)ViewData["Parents"];
+    }
+}
+
+@section Scripts{ 
+    <script src="~/js/navigation-map/list.min.js" asp-append-version="true"></script>
+}
+
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    @foreach (var item in parents)
+    {
+        if (item == parents.Last())
+        {
+            <li class="breadcrumb-item active">@ViewData[item.Title]</li>
+        }
+        else
+        {
+            <li class="breadcrumb-item">
+                <a asp-action="List" asp-route-rowId="@item.RowId">@Localizer[item.Title]</a>
+            </li>
+        }
+    }
+</ol>
+
+<div class="container-fluid" data-get-children-url="@Url.Action("GetNavChildrenPartial")">
+    <div class="card">
+        <!--<div class="card-header">
+            <div class="row">-->
+        @*<div class="col-auto">
+                <button class="btn btn-primary" onclick="getCreate('@Url.Action("CreateSystemTranslate")')">@Localizer["Create new"]</button>
+            </div>*@
+        <!--</div>
+        </div>-->
+        <div class="card-body">
+            <div class="row">
+                @foreach (var item in Model)
+                {
+                    <div class="col-12 col-sm-6 col-lg-4">
+                        <div class="card">
+                            @*<img src="..." class="card-img-top" alt="...">*@
+                            <div class="card-body">
+                                <h5 class="card-title">@Localizer[item.Title]</h5>
+                                @*<p class="card-text">Some quick example text to build on the card title and make up the bulk of the card's content.</p>*@
+                            </div>
+
+                            @if (!item.IsChild)
+                            {
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item" onclick="loadChildren(@item.Id, this)">@Localizer["Click here to load this nav"]</li>
+                                </ul>
+                            }
+
+                            @if (!item.Type.Equals((byte)NavigationMapTypes.Folder) && !string.IsNullOrEmpty(item.Url))
+                            {
+                                <div class="card-body">
+                                    <a href="@item.Url" class="card-link">@Localizer["Navigate to"]</a>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

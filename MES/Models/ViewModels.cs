@@ -2,6 +2,26 @@
 
 namespace MES.Models
 {
+    public class NavigationMapPartialVM
+    {
+        public string Title { get; set; }
+        public string RowId { get; set; }
+        public string Url { get; set; }
+    }
+
+    public class NavigationMapVM
+    {
+        public long Id { get; set; }
+        public string RowId { get; set; }
+        public string Title { get; set; }
+        public byte Type { get; set; }
+        public string Url { get; set; }
+        public int Sequence { get; set; } = 1;
+        public string Icon { get; set; }
+        public long ParentId { get; set; }
+        public bool IsChild { get; set; }
+    }
+
     public class NavigationMapWithTranslateVM
     {
         public long Id { get; set; }
@@ -9,7 +29,7 @@ namespace MES.Models
         [Display(Name = "NavigationMap**Title")]
         public string Title { get; set; }
 
-        [Display(Name = "Translated Title")]
+        [Display(Name = "NavigationMap**TranslatedTitle")]
         public string TranslatedTitle { get; set; }
 
         [Display(Name = "NavigationMap**Type")]
@@ -34,7 +54,7 @@ namespace MES.Models
         [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Title { get; set; }
 
-        [Display(Name = "Translated Title")]
+        [Display(Name = "NavigationMap**TranslatedTitle")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string TranslatedTitle { get; set; }
@@ -54,7 +74,7 @@ namespace MES.Models
 
         public long TypeId { get; set; }
 
-        [Display(Name = "NavigationMap**System Function")]
+        [Display(Name = "NavigationMap**SystemFunction")]
         public long? FunctionId { get; set; }
     }
 
@@ -67,7 +87,7 @@ namespace MES.Models
         [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Title { get; set; }
 
-        [Display(Name = "Translated Title")]
+        [Display(Name = "NavigationMap**TranslatedTitle")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string TranslatedTitle { get; set; }
@@ -85,14 +105,15 @@ namespace MES.Models
 
         public long ParentId { get; set; }
 
-        [Display(Name = "NavigationMap**System Function")]
+        [Display(Name = "NavigationMap**SystemFunction")]
         public long? FunctionId { get; set; }
     }
 
     public class ChangeNavigationMapDropDownVM
     {
-        public long Id { get; set; }
+        public string RowId { get; set; }
         public string Title { get; set; }
+        public bool IsSystemic { get; set; }
     }
 
     public class ChangeLanguageDropDownVM

@@ -1,0 +1,60 @@
+﻿@model List<NavigationMapVM>
+
+@{
+    var firstLevel = Model.Where(a => a.ParentId.Equals(0)).OrderBy(a => a.Sequence);
+}
+
+<ul class="nav">
+    @foreach (var first in firstLevel)
+    {
+        var secondLevel = Model.Where(a => a.ParentId.Equals(first.Id)).OrderBy(a => a.Sequence);
+        <li class="nav-title" data-type="@first.Type">@Localizer[first.Title]</li>
+
+        if (secondLevel.Any())
+        {
+            foreach (var second in secondLevel)
+            {
+                var thirdLevel = Model.Where(a => a.ParentId.Equals(second.Id)).OrderBy(a => a.Sequence);
+
+                <li class="nav-item @(thirdLevel.Any() ? "nav-dropdown" : "")" data-type="@second.Type">
+                    <a class="nav-link @(thirdLevel.Any() ? "nav-dropdown-toggle" : "")" 
+                       href="@(string.IsNullOrEmpty(second.Url) && second.Type.Equals((byte)NavigationMapTypes.Folder) ? $"/NavigationMap/List/{second.RowId}" : second.Url )">
+
+                        @if (string.IsNullOrEmpty(second.Icon))
+                        {
+                            <i class="nav-icon icon-layers"></i>
+                        }
+                        else
+                        {
+
+                        }
+                        @Localizer[second.Title]
+                    </a>
+
+                    @if (thirdLevel.Any())
+                    {
+                        <ul class="nav-dropdown-items">
+                            @foreach (var third in thirdLevel)
+                            {
+                                <li class="nav-item" data-type="@third.Type">
+                                    <a class="nav-link" href="@(string.IsNullOrEmpty(third.Url) && third.Type.Equals((byte)NavigationMapTypes.Folder) ? $"/NavigationMap/List/{third.RowId}" : second.Url )">
+                                        @if (string.IsNullOrEmpty(third.Icon))
+                                        {
+                                            <i class="nav-icon icon-layers"></i>
+                                        }
+                                        else
+                                        {
+
+                                        }
+                                        @Localizer[third.Title]
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    }
+
+                </li>
+            }
+        }
+    }
+</ul>

@@ -5,6 +5,7 @@ using MES.Data;
 using MES.Data.System;
 using MES.Models;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -43,6 +44,21 @@ namespace MES.Controllers
         public IActionResult Index()
         {
             return RedirectToActionPermanent(nameof(NavigationMapType));
+        }
+
+        public async Task<IActionResult> ChangeSidebarType(string rowId)
+        {
+            if (await db.NavigationMapType.AnyAsync(a => a.RowId.Equals(rowId)))
+            {
+                HttpContext.Response.Cookies.Append("NavigationMapType", rowId, new CookieOptions
+                {
+                    Expires = DateTimeOffset.Now.AddYears(1),
+                    IsEssential = true,
+                    SameSite = SameSiteMode.Strict
+                });
+            }
+
+            return Redirect(Request.Headers["Referer"].ToString());
         }
 
         #region NavigationMap
@@ -178,7 +194,7 @@ namespace MES.Controllers
         [HttpGet]
         public async Task<JsonResult> GetFunctionsJson()
         {
-            return Json(await db.SystemFunction.AsNoTracking().Select(a => new 
+            return Json(await db.SystemFunction.AsNoTracking().Select(a => new
             {
                 a.Name,
                 a.Id,
@@ -237,7 +253,7 @@ namespace MES.Controllers
                         LanguageId = languageId
                     });
                 }
-                else if(translateInfo.Value != n.TranslatedTitle)
+                else if (translateInfo.Value != n.TranslatedTitle)
                 {
                     if (!await db.SystemTranslate.AsNoTracking().AnyAsync(a => a.Key.Equals(n.Title) && a.Type.Equals((byte)SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(languageId)))
                     {
@@ -353,6 +369,49 @@ namespace MES.Controllers
                 TempData["msg"] = _localizer["The operation was not successful. Details: {0} |danger", e.Message].ToString();
             }
             return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpGet("{controller}/{action}/{rowId}")]
+        public async Task<IActionResult> List(string rowId)
+        {
+            var item = await db.NavigationMap.AsNoTracking().Where(a => a.RowId.Equals(rowId)).SingleOrDefaultAsync();
+            if (item == null)
+                return NotFound();
+
+            ViewData["Parents"] = await db.NavigationMap.AsNoTracking().Where(a => item.TreeId.IsDescendantOf(a.TreeId)).OrderBy(a => a.TreeId).Select(a => new NavigationMapPartialVM
+            {
+                RowId = a.RowId,
+                Title = a.Title,
+                Url = a.Url
+            }).ToListAsync();
+
+            return View(await db.NavigationMap.Include(a => a.SystemFunction).Where(a => a.ParentId.Equals(item.Id)).Select(a => new NavigationMapVM
+            {
+                Id = a.Id,
+                RowId = a.RowId,
+                Icon = a.Icon,
+                IsChild = a.IsChild,
+                ParentId = a.ParentId,
+                Sequence = a.Sequence,
+                Title = a.Title,
+                Type = a.Type,
+                Url = a.Type.Equals((byte)NavigationMapTypes.Function) ? a.SystemFunction.Url : a.Url
+            }).OrderBy(a => a.Sequence).ToListAsync());
+        }
+
+        //public async Task<JsonResult> GetNavChildrenJson(long id)
+        //{
+        //    return Json(await db.NavigationMap.AsNoTracking().Where(a => a.ParentId.Equals(id)).Select(a => new { a.Title, a.RowId, a.Url }).OrderBy(a => a.Title).ToListAsync());
+        //}
+
+        public async Task<IActionResult> GetNavChildrenPartial(long id)
+        {
+            return PartialView("_NavigationMapChildren", await db.NavigationMap.AsNoTracking().Where(a => a.ParentId.Equals(id)).Select(a => new NavigationMapPartialVM
+            {
+                RowId = a.RowId,
+                Title = a.Title,
+                Url = a.Url
+            }).OrderBy(a => a.Title).ToListAsync());
         }
         #endregion
 

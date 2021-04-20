@@ -28,9 +28,9 @@ namespace MES.Data.System
         [Required(ErrorMessage = "Filling {0} is required.")]
         public long TableId { get; set; }
 
-        //[Display(Name = "SystemFunction**Url")]
-        //[Required(ErrorMessage = "Filling {0} is required.")]
-        //public string Url { get; set; }
+        [Display(Name = "SystemFunction**Url")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string Url { get; set; }
 
         [Display(Name = "SystemFunction**Code")]
         [Required(ErrorMessage = "Filling {0} is required.")]
