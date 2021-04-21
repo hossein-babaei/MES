@@ -108,3 +108,31 @@
     top: 8px;
     left: 14px;
 }
+
+
+
+.modal-header .close {
+    margin: -1rem auto -1rem -1rem;
+}
+
+.modal-footer > :not(:last-child) {
+    margin-left: .25rem;
+}
+
+.modal-footer > :not(:first-child) {
+    margin-right: .25rem;
+}
+
+.page-item:first-child .page-link {
+    border-top-right-radius: 0.25rem;
+    border-bottom-right-radius: 0.25rem;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.page-item:last-child .page-link {
+    border-top-left-radius: 0.25rem;
+    border-bottom-left-radius: 0.25rem;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}

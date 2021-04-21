@@ -46,6 +46,7 @@ namespace MES.Data.System
         public ApplicationUser ApplicationUser { get; set; }
 
         [ForeignKey(nameof(SystemSubModule))]
+        [Display(Name = "SystemFunction**SubModule")]
         public long SubModuleId { get; set; }
         public SystemSubModule SystemSubModule { get; set; }
 

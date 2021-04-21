@@ -76,5 +76,11 @@
     "inputFiles": [
       "wwwroot/css/layout-rtl.css"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/function/system-function.min.js",
+    "inputFiles": [
+      "wwwroot/js/function/system-function.js"
+    ]
   }
 ]

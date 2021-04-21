@@ -1,0 +1,81 @@
+﻿@model EditSystemFunctionVM
+
+@{ 
+    var subModules = (List<SystemSubModule>)ViewData["SubModules"];
+}
+
+<div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 class="modal-title">@Localizer["Edit system function"]</h4>
+            <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form asp-action="EditSystemFunction" data-valid="1" method="post" id="edit-form" autocomplete="off">
+                <input asp-for="Id" type="hidden" />
+                <div class="container">
+                    <div class="row d-flex align-items-end">
+
+                        <fieldset class="form-group col-12">
+                            <label asp-for="SubModuleId"></label>
+                            <select asp-for="SubModuleId" class="form-control select2-single">
+                                @foreach (var item in subModules)
+                                {
+                                    <!option value="@item.Id" @if (item.Id.Equals(Model.SubModuleId)) { <text>selected="selected"</text> }>@item.Code - @item.Name</!option>
+                                }
+                            </select>
+                        </fieldset>
+
+                        <div class="form-group col-md-6">
+                            <label asp-for="Name"></label>
+                            <input asp-for="Name" class="form-control">
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-md-6">
+                            <label asp-for="TranslatedName"></label>
+                            <input asp-for="TranslatedName" class="form-control">
+                            <span asp-validation-for="TranslatedName" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-md-12">
+                            <label asp-for="Url"></label>
+                            <input asp-for="Url" class="form-control">
+                            <span asp-validation-for="Url" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-md-6">
+                            <label asp-for="Code"></label>
+                            <input asp-for="Code" class="form-control">
+                            <span asp-validation-for="Code" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-md-6">
+                            <label asp-for="Predecessor"></label>
+                            <input asp-for="Predecessor" class="form-control">
+                            <span asp-validation-for="Predecessor" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-md-6">
+                            <label asp-for="TableId"></label>
+                            <input asp-for="TableId" class="form-control">
+                            <span asp-validation-for="TableId" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-md-6">
+                            <label asp-for="TableName"></label>
+                            <input asp-for="TableName" class="form-control">
+                            <span asp-validation-for="TableName" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+            <button class="btn btn-primary" type="button" onclick="submitGeneral('#edit-form')">@Localizer["Submit"]</button>
+        </div>
+    </div>
+</div>

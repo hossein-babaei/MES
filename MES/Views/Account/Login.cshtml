@@ -1,4 +1,6 @@
-﻿@{
+﻿@model LoginVM
+
+@{
     Layout = null;
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
 }
@@ -124,7 +126,7 @@
                     <img src="/img/logo.png" alt="Company logo" />
                 </div>
 
-                <h2 id="form-title">Login to continue</h2>
+                <h2 id="form-title">@Localizer["Login to continue"]</h2>
 
                 <form autocomplete="off">
                     <div class="uk-grid-small uk-child-width-1-1" data-uk-grid>
@@ -137,22 +139,22 @@
                         </div>
                         <div>
                             <div class="hb-input-wrap">
-                                <input class="hb-input" type="text" name="email">
+                                <input class="hb-input" asp-for="Username">
                                 <span class="focus-hb-input"></span>
-                                <span class="label-hb-input">Username</span>
+                                <span class="label-hb-input">@Html.DisplayNameFor(a => a.Username)</span>
                             </div>
                         </div>
                         <div>
                             <div class="hb-input-wrap">
-                                <input class="hb-input" type="password" name="password">
+                                <input class="hb-input" asp-for="Password">
                                 <span class="focus-hb-input"></span>
-                                <span class="label-hb-input">Password</span>
+                                <span class="label-hb-input">@Html.DisplayNameFor(a => a.Password)</span>
                             </div>
                         </div>
                         <div>
                             <label class="uk-form-label">
-                                <input class="uk-checkbox uk-border-rounded" type="checkbox" />
-                                &ensp;<span>Trust this device? <span class="uk-text-primary">Device name</span></span>
+                                <input class="uk-checkbox uk-border-rounded" type="checkbox" asp-for="TrustDevice" />
+                                &ensp;<span>@Html.DisplayNameFor(a => a.TrustDevice) <span class="uk-text-primary">Device name</span></span>
                             </label>
                         </div>
                     </div>

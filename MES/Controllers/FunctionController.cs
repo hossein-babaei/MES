@@ -1,10 +1,12 @@
 ﻿using Helpers;
 using MES.Data;
+using MES.Data.System;
 using MES.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
+using System;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
@@ -33,8 +35,202 @@ namespace MES.Controllers
             int pageNum = p ?? 1;
             int pageSize = size ?? 15;
 
-            ViewData["Data"] = await db.SystemFunction.AsNoTracking().OrderBy(a => a.Code).ToPagedListAsync(pageNum, pageSize);
+            var languageId = await db.SystemLanguage.AsNoTracking().Where(a => a.Name.Equals(culture)).Select(a => a.Id).SingleAsync();
+
+            var data = from a in db.SystemFunction
+                       join b in db.SystemTranslate on a.Name equals b.Key
+                       where b.LanguageId.Value.Equals(languageId) && b.Type.Equals((byte)SystemTranslateTypes.Function)
+                       join c in db.SystemHelp on b.Id equals c.SystemTranslateId into cc
+                       from d in cc.DefaultIfEmpty()
+                       where d == null ? true : !d.ValidTo.HasValue
+                       select new SystemFunctionVM
+                       {
+                           Code = a.Code,
+                           Id = a.Id,
+                           Name = a.Name,
+                           Predecessor = a.Predecessor,
+                           TranslateId = b.Id,
+                           Url = a.Url,
+                           HelpLastEdit = d == null ? null : d.ValidFrom
+                       };
+
+            ViewData["Data"] = await data.AsNoTracking().OrderBy(a => a.Code).ToPagedListAsync(pageNum, pageSize);
             return View();
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> CreateSystemFunction()
+        {
+            ViewData["SubModules"] = await db.SystemSubModule.AsNoTracking().OrderBy(a => a.Code).ToListAsync();
+            return PartialView("~/Views/Function/Create/SystemFunction.cshtml");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateSystemFunction(CreateSystemFunctionVM f)
+        {
+            if (ModelState.IsValid)
+            {
+                // checking duplicate code
+                if (await db.SystemFunction.AnyAsync(a => a.Code.Equals(f.Code)))
+                {
+                    TempData.Put("Notification", _notification.CustomError(_localizer["Your entered code is duplicate."].ToString()));
+                    return Redirect(Request.Headers["Referer"].ToString());
+                }
+
+                db.Add(new SystemFunction
+                {
+                    Code = f.Code,
+                    CreatorId = null,
+                    Name = f.Name,
+                    Predecessor = f.Predecessor,
+                    SubModuleId = f.SubModuleId,
+                    Url = f.Url,
+                    TableId = f.TableId,
+                    TableName = f.TableName
+                });
+
+                //translation section
+                var languages = await db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).ToListAsync();
+                var currentLanguageId = languages.Single(a => a.Name.Equals(culture)).Id;
+
+                var availableTranslations = await db.SystemTranslate.AsNoTracking().Where(a => a.Key.Equals(f.Name) && a.Type.Equals((byte)SystemTranslateTypes.Function)).Select(a => a.LanguageId).ToListAsync();
+                foreach (var item in languages)
+                {
+                    if (!availableTranslations.Contains(item.Id))
+                    {
+                        if (item.Id.Equals(currentLanguageId))
+                        {
+                            db.Add(new SystemTranslate
+                            {
+                                Key = f.Name,
+                                Value = f.TranslatedName,
+                                Type = (byte)SystemTranslateTypes.Function,
+                                SystemType = (byte)SystemTranslateSystemTypes.Function,
+                                LanguageId = currentLanguageId
+                            });
+                        }
+                        else
+                        {
+                            db.Add(new SystemTranslate
+                            {
+                                Key = f.Name,
+                                Value = f.Name,
+                                Type = (byte)SystemTranslateTypes.Function,
+                                SystemType = (byte)SystemTranslateSystemTypes.Function,
+                                LanguageId = item.Id
+                            });
+                        }
+                    }
+                }
+                //end of translation section
+
+                try
+                {
+                    await db.SaveChangesAsync();
+                    TempData.Put("Notification", _notification.GlobalSuccess());
+                }
+                catch (Exception e)
+                {
+                    TempData.Put("Notification", _notification.GlobalException(e));
+                }
+            }
+            else
+                TempData.Put("Notification", _notification.GlobalFormInvalid());
+
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditSystemFunction(long id)
+        {
+            var item = await db.SystemFunction.FindAsync(id);
+
+            var translateInfo = await db.SystemTranslate.AsNoTracking().SingleOrDefaultAsync(
+               a => a.Key.Equals(item.Name) && a.Type.Equals((byte)SystemTranslateTypes.Function) && a.LanguageId.Equals(db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id));
+
+            ViewData["SubModules"] = await db.SystemSubModule.AsNoTracking().OrderBy(a => a.Code).ToListAsync();
+
+            return PartialView("~/Views/Function/Edit/SystemFunction.cshtml", new EditSystemFunctionVM
+            {
+                Code = item.Code,
+                Name = item.Name,
+                Id = item.Id,
+                Predecessor = item.Predecessor,
+                SubModuleId = item.SubModuleId,
+                TableId = item.TableId,
+                TableName = item.TableName,
+                Url = item.Url,
+                TranslatedName = translateInfo == null ? "" : translateInfo.Value
+            });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditSystemFunction(EditSystemFunctionVM f)
+        {
+            if (ModelState.IsValid)
+            {
+                // checking duplicate code
+                if (await db.SystemFunction.AnyAsync(a => a.Code.Equals(f.Code) && !a.Id.Equals(f.Id)))
+                {
+                    TempData.Put("Notification", _notification.CustomError(_localizer["Your entered code is duplicate."].ToString()));
+                    return Redirect(Request.Headers["Referer"].ToString());
+                }
+
+                var item = await db.SystemFunction.FindAsync(f.Id);
+
+                //translate section
+                var languageId = db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id;
+                var translateInfo = await db.SystemTranslate
+                    .SingleOrDefaultAsync(a => a.Key.Equals(item.Name) && a.Type.Equals((byte)SystemTranslateTypes.Function) && a.LanguageId.Equals(languageId));
+                if (translateInfo == null)
+                {
+                    db.Add(new SystemTranslate
+                    {
+                        Key = f.Name,
+                        Value = f.TranslatedName,
+                        Type = (byte)SystemTranslateTypes.Function,
+                        SystemType = (byte)SystemTranslateSystemTypes.Function,
+                        LanguageId = languageId
+                    });
+                }
+                else if (translateInfo.Value != f.TranslatedName)
+                {
+                    if (!await db.SystemTranslate.AsNoTracking().AnyAsync(a => a.Key.Equals(f.Name) && a.Type.Equals((byte)SystemTranslateTypes.Function) && a.LanguageId.Equals(languageId)))
+                    {
+                        translateInfo.Value = f.TranslatedName;
+                        if (item.Name != f.Name)
+                        {
+                            translateInfo.Key = f.Name;
+                        }
+                        db.Update(translateInfo);
+                    }
+                }
+                //end of translate section
+
+                item.Code = f.Code;
+                item.LastModifiedDate = DateTime.Now;
+                item.Name = f.Name;
+                item.Predecessor = f.Predecessor;
+                item.SubModuleId = f.SubModuleId;
+                item.TableId = f.TableId;
+                item.TableName = f.TableName;
+                item.Url = f.Url;
+                db.Update(item);
+
+                try
+                {
+                    await db.SaveChangesAsync();
+                    TempData.Put("Notification", _notification.GlobalSuccess());
+                }
+                catch (Exception e)
+                {
+                    TempData.Put("Notification", _notification.GlobalException(e));
+                }
+            }
+            else
+                TempData.Put("Notification", _notification.GlobalFormInvalid());
+
+            return Redirect(Request.Headers["Referer"].ToString());
         }
     }
 }

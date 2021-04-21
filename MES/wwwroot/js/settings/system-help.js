@@ -2,6 +2,12 @@
     customConfig: '/lib/ckeditor/Config.js'
 });
 
+CKEDITOR.instances['Content'].setData($('#last-content').val());
+
+function showContent(t) {
+    CKEDITOR.instances['Content'].setData($(t).data('content'));
+}
+
 function getHelpHistory(id) {
     preloader();
     $.get('/Settings/GetHelpHistory', { 'id': id }, function (r) {

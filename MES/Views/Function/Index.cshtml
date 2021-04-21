@@ -1,8 +1,8 @@
-﻿@model SystemFunction
+﻿@model SystemFunctionVM
 
 @{
     ViewData["Title"] = PgLocalizer["System Function"];
-    var data = (IPagedList<SystemFunction>)ViewData["Data"];
+    var data = (IPagedList<SystemFunctionVM>)ViewData["Data"];
 
     int i = 1;
     int p = data.PageNumber;
@@ -54,7 +54,10 @@
                         <th>@Html.DisplayNameFor(model => model.Name)</th>
                         <th>@Html.DisplayNameFor(model => model.Predecessor)</th>
                         <th>@Html.DisplayNameFor(model => model.Url)</th>
+                        <th>@Localizer["Has help?"]</th>
+                        <th>@Html.DisplayNameFor(model => model.HelpLastEdit)</th>
                         <th width="60">@Localizer["Edit"]</th>
+                        <th width="60">@Localizer["Help"]</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -68,9 +71,32 @@
                             <td>@item.Predecessor</td>
                             <td><a class="btn btn-sm btn-primary" href="@item.Url">@Localizer["Navigate to"]</a></td>
                             <td>
+                                @if (item.HelpLastEdit.HasValue)
+                                {
+                                    <span class="badge badge-success">@Localizer["Yes"]</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-primary">@Localizer["No"]</span>
+                                }
+                            </td>
+                            @if (item.HelpLastEdit.HasValue)
+                            {
+                                <td>@item.HelpLastEdit.Value.ToString("yyyy/MM/dd")</td>
+                            }
+                            else
+                            {
+                                <td>---</td>
+                            }
+                            <td>
                                 <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemFunction")', @item.Id)">
                                     <i class="fa fa-edit"></i>
                                 </button>
+                            </td>
+                            <td>
+                                <a asp-action="CreateSystemHelp" asp-controller="Settings" asp-route-translateId="@item.TranslateId" class="btn btn-primary btn-sm">
+                                    <i class="fa fa-info"></i>
+                                </a>
                             </td>
                         </tr>
                         i++;
@@ -83,11 +109,11 @@
             <div class="container">
                 <div class="row overflow-auto">
                     <div class="col-auto text-md-center mb-2 mb-sm-0">
-                        @Html.PagedListPager(data, page => Url.Action("SystemFunction", new { p = page, size = data.PageSize }), Bootstrap4PagedListRenderOptions.ClassicPlusFirstAndLast)
+                        @Html.PagedListPager(data, page => Url.Action("Index", new { p = page, size = data.PageSize }), Bootstrap4PagedListRenderOptions.ClassicPlusFirstAndLast)
                     </div>
                     <div class="col-auto @mAuto text-center">
                         <label>@Localizer["Page size"]: </label>
-                        <select class="form-control w-50 d-inline-block" data-action="@Url.Action("SystemTranslate")" data-page="@data.PageNumber" onchange="changePageSize(this)">
+                        <select class="form-control w-50 d-inline-block" data-action="@Url.Action("Index")" data-page="@data.PageNumber" onchange="changePageSize(this)">
                             @for (int s = 15; s <= 50; s += 5)
                             {
                                 <!option value="@s" @if (data.PageSize.Equals(s)) { <text> selected="selected" </text> }>@s</!option>

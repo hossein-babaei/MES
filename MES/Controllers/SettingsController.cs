@@ -572,16 +572,22 @@ namespace MES.Controllers
         {
             if (ModelState.IsValid)
             {
-                //h.UserId = _userManager.GetUserId(User);
-                h.UserId = await _userManager.GetUserIdAsync(await _userManager.FindByNameAsync("09101234567"));
-                db.Add(h);
-
                 var lastItem = await db.SystemHelp.SingleOrDefaultAsync(a => a.SystemTranslateId.Equals(h.SystemTranslateId) && !a.ValidTo.HasValue);
                 if (lastItem != null)
                 {
+                    if (lastItem.Content.Equals(h.Content))
+                    {
+                        TempData.Put("Notification", _notification.CustomError(_localizer["Your content is duplicate."].ToString()));
+                        return Redirect(Request.Headers["Referer"].ToString());
+                    }
+
                     lastItem.ValidTo = DateTime.Now;
                     db.Update(lastItem);
                 }
+
+                //h.UserId = _userManager.GetUserId(User);
+                h.UserId = await _userManager.GetUserIdAsync(await _userManager.FindByNameAsync("09101234567"));
+                db.Add(h);
                 try
                 {
                     await db.SaveChangesAsync();

@@ -1,5 +1,10 @@
 ﻿@{ 
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    string dropdownMenuAlign = "dropdown-menu-right";
+    if (isRtl)
+    {
+        dropdownMenuAlign = "dropdown-menu-left";
+    }
 }
 <header class="app-header navbar">
 
@@ -39,7 +44,7 @@
                 <i class="icon-bell"></i>
                 <span class="badge badge-pill badge-danger">5</span>
             </a>
-            <div class="dropdown-menu dropdown-menu-right dropdown-menu-lg">
+            <div class="dropdown-menu @dropdownMenuAlign dropdown-menu-lg">
                 <div class="dropdown-header text-center">
                     <strong>You have 5 notifications</strong>
                 </div>
@@ -101,7 +106,7 @@
                 <i class="icon-list"></i>
                 <span class="badge badge-pill badge-warning">15</span>
             </a>
-            <div class="dropdown-menu dropdown-menu-right dropdown-menu-lg">
+            <div class="dropdown-menu @dropdownMenuAlign dropdown-menu-lg">
                 <div class="dropdown-header text-center">
                     <strong>You have 5 pending tasks</strong>
                 </div>
@@ -170,7 +175,7 @@
                 <i class="icon-envelope-letter"></i>
                 <span class="badge badge-pill badge-info">7</span>
             </a>
-            <div class="dropdown-menu dropdown-menu-right dropdown-menu-lg">
+            <div class="dropdown-menu @dropdownMenuAlign dropdown-menu-lg">
                 <div class="dropdown-header text-center">
                     <strong>You have 4 messages</strong>
                 </div>
@@ -253,7 +258,7 @@
                 <img class="img-avatar" src="~/core-ui/img/avatars/6.jpg" alt="admin@bootstrapmaster.com">
             </a>
 
-            <div class="dropdown-menu dropdown-menu-right">
+            <div class="dropdown-menu @dropdownMenuAlign">
                 <div class="dropdown-header text-center">
                     <strong>Account</strong>
                 </div>
