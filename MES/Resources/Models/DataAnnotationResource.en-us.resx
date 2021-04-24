@@ -169,4 +169,8 @@
     <value>Iso Sign</value>
     <comment>Type = 0</comment>
   </data>
+  <data name="NavigationMap**Sequence" xml:space="preserve">
+    <value>Sequnce</value>
+    <comment>Type = 0</comment>
+  </data>
 </root>

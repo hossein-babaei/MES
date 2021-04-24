@@ -12,9 +12,8 @@ namespace MES.Models
         public int Sequence { get; set; }
         public string Icon { get; set; }
         public long ParentId { get; set; }
-        public NavigationMapSearchParentVM LevelThreeParent { get; set; }
-        public NavigationMapSearchParentVM LevelTwoParent { get; set; }
-        public NavigationMapSearchParentVM LevelOneParent { get; set; }
+
+        public NavigationMapSearchParentVM Parent { get; set; }
     }
 
     public class NavigationMapSearchParentVM

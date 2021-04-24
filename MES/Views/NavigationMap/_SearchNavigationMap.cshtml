@@ -4,31 +4,17 @@
     List<NavigationMapSearchParentVM> parents = new();
     foreach (var item in Model)
     {
-        if (item.LevelThreeParent != null)
-        {
-            parents.Add(item.LevelThreeParent);
-        }
-        else if (item.LevelTwoParent != null)
-        {
-            parents.Add(item.LevelTwoParent);
-        }
-        else
-        {
-            parents.Add(item.LevelOneParent);
-        }
+        if (!parents.Any(o => o.Id == item.Parent.Id))
+            parents.Add(item.Parent);
     }
-
-    parents = parents.Distinct().ToList();
 
     foreach (var parent in parents)
     {
         List<NavigationMapSearchVM> children = new();
 
-        children.AddRange(Model.Where(a => a.LevelOneParent != null && a.LevelOneParent.Id.Equals(parent.Id)).ToList());
-        children.AddRange(Model.Where(a => a.LevelTwoParent != null && a.LevelTwoParent.Id.Equals(parent.Id)).ToList());
-        children.AddRange(Model.Where(a => a.LevelThreeParent != null && a.LevelThreeParent.Id.Equals(parent.Id)).ToList());
+        children.AddRange(Model.Where(a => a.Parent != null && a.Parent.Id.Equals(parent.Id)).ToList());
 
-        <li class="nav-item nav-dropdown">
+        <li class="nav-item nav-dropdown open">
             <a class="nav-link nav-dropdown-toggle" href="">
 
                 @if (string.IsNullOrEmpty(parent.Icon))
@@ -44,7 +30,7 @@
             <ul class="nav-dropdown-items">
                 @foreach (var child in children)
                 {
-                    <li class="nav-item">
+                    <li class="nav-item" style="background-color:black">
                         <a class="nav-link" href="@child.Url">
                             @if (string.IsNullOrEmpty(child.Icon))
                             {
