@@ -1,6 +1,7 @@
 ﻿@model SystemTranslate
 
 @{
+    var currentLanguage = CultureInfo.CurrentCulture.Name;
     var languages = (List<SystemLanguage>)ViewData["Languages"];
 }
 
@@ -22,7 +23,7 @@
                             <select asp-for="LanguageId" class="form-control select2-single">
                                 @foreach (var item in languages)
                                 {
-                                    <option value="@item.Id">@item.Name | @item.NativeName</option>
+                                    <!option value="@item.Id" @if (currentLanguage.Equals(item.Name)) { <text>selected</text> }>@item.Name | @item.NativeName</!option>
                                 }
                             </select>
                         </fieldset>
@@ -34,6 +35,8 @@
                                 <option value="@((byte)SystemTranslateTypes.ControllerMessages)">@Localizer["System messages"]</option>
                                 <option value="@((byte)SystemTranslateTypes.DataAnnotations)">@Localizer["Data annotations"]</option>
                                 <option value="@((byte)SystemTranslateTypes.PageTitle)">@Localizer["Page title"]</option>
+                                <option value="@((byte)SystemTranslateTypes.NavigationMap)">@Localizer["Navigation map"]</option>
+                                <option value="@((byte)SystemTranslateTypes.Function)">@Localizer["Function"]</option>
                             </select>
                             <span asp-validation-for="Type" class="text-danger"></span>
                         </div>

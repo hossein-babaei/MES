@@ -85,7 +85,7 @@
                 $.get($('#get-functions-url').val(), {}, function (r) {
                     var options = '';
                     $.each(r, function (i, v) {
-                        options += '<option value="' + v.id + '">' + v.code + ' - ' + v.name + '</option>';
+                        options += '<option value="' + v.Id + '">' + v.Code + ' - ' + v.Name + '</option>';
                     });
 
                     $('#append-row').html($('#functions-label').html() + '<select name="FunctionId" class="form-control select2-single">' + options + '</select>');

@@ -19,7 +19,7 @@
     {
         var secondLevel = Model.Where(a => a.ParentId.Equals(first.Id)).OrderBy(a => a.Sequence);
         //goldenrod cadetblue
-        <li class="nav-title" style="color:cornflowerblue ;font-size:14px; font-style: italic;font-variant-caps:unicase;" data-type="@first.Type">@Localizer[first.Title]</li>
+        <li class="nav-title" data-type="@first.Type">@Localizer[first.Title]</li>
 
         if (secondLevel.Any())
         {
@@ -47,8 +47,8 @@
                         <ul class="nav-dropdown-items">
                             @foreach (var third in thirdLevel)
                             {
-                                <li class="nav-item" data-type="@third.Type" style="background-color:black">
-                                    <a class="nav-link" href="@(string.IsNullOrEmpty(third.Url) && third.Type.Equals((byte)NavigationMapTypes.Folder) ? $"/NavigationMap/List/{third.RowId}" : second.Url )">
+                                <li class="nav-item" data-type="@third.Type">
+                                    <a class="nav-link" href="@(string.IsNullOrEmpty(third.Url) && third.Type.Equals((byte)NavigationMapTypes.Folder) ? $"/NavigationMap/List/{third.RowId}" : third.Url )">
                                         @if (string.IsNullOrEmpty(third.Icon))
                                         {
                                             <i class="nav-icon icon-layers"></i>

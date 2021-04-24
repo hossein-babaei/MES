@@ -40,6 +40,7 @@ namespace MES.Data.System
         [Required(ErrorMessage = "Filling {0} is required.")]
         public bool IsActive { get; set; }
 
+        public ICollection<LoginSlider> LoginSlider { get; set; }
         public ICollection<SystemTranslate> SystemTranslates { get; set; }
 
         public bool IsSystemic { get; set; } = false;

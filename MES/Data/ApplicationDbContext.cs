@@ -18,6 +18,7 @@ namespace MES.Data
         }
 
         public DbSet<ApplicationUser> ApplicationUser { get; set; }
+        public DbSet<LoginSlider> LoginSlider { get; set; }
         public DbSet<NavigationMap> NavigationMap { get; set; }
         public DbSet<NavigationMapType> NavigationMapType { get; set; }
         public DbSet<SystemHelp> SystemHelp { get; set; }
@@ -58,6 +59,8 @@ namespace MES.Data
 
             modelBuilder.Entity<NavigationMap>().HasOne(i => i.NavigationMapType).WithMany(a => a.Navigations).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<NavigationMap>().HasOne(i => i.SystemFunction).WithMany(a => a.NavigationMaps).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<LoginSlider>().HasOne(i => i.SystemLanguage).WithMany(a => a.LoginSlider).OnDelete(DeleteBehavior.NoAction);
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder builder)

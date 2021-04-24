@@ -104,6 +104,55 @@ namespace MES.Data.Migrations
                     b.ToTable("AspNetUsers");
                 });
 
+            modelBuilder.Entity("MES.Data.LoginSlider", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("Image")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<long>("LanguageId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LanguageId");
+
+                    b.HasIndex("RowId");
+
+                    b.ToTable("LoginSlider");
+                });
+
             modelBuilder.Entity("MES.Data.NavigationMap", b =>
                 {
                     b.Property<long>("Id")
@@ -690,6 +739,17 @@ namespace MES.Data.Migrations
                     b.ToTable("AspNetUserTokens");
                 });
 
+            modelBuilder.Entity("MES.Data.LoginSlider", b =>
+                {
+                    b.HasOne("MES.Data.System.SystemLanguage", "SystemLanguage")
+                        .WithMany("LoginSlider")
+                        .HasForeignKey("LanguageId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("SystemLanguage");
+                });
+
             modelBuilder.Entity("MES.Data.NavigationMap", b =>
                 {
                     b.HasOne("MES.Data.System.SystemFunction", "SystemFunction")
@@ -849,6 +909,8 @@ namespace MES.Data.Migrations
 
             modelBuilder.Entity("MES.Data.System.SystemLanguage", b =>
                 {
+                    b.Navigation("LoginSlider");
+
                     b.Navigation("SystemTranslates");
                 });
 

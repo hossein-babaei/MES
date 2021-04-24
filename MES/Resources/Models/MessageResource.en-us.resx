@@ -133,4 +133,16 @@
     <value>This translation has already been inserted.</value>
     <comment>Type = 1</comment>
   </data>
+  <data name="Your entered code is duplicate." xml:space="preserve">
+    <value>Your entered code is duplicate.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="Keyword is null." xml:space="preserve">
+    <value>Keyword is null.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="Your content is duplicate." xml:space="preserve">
+    <value>Your content is duplicate.</value>
+    <comment>Type = 1</comment>
+  </data>
 </root>

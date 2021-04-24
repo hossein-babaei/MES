@@ -82,5 +82,11 @@
     "inputFiles": [
       "wwwroot/js/function/system-function.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/settings/login-slider.min.js",
+    "inputFiles": [
+      "wwwroot/js/settings/login-slider.js"
+    ]
   }
 ]

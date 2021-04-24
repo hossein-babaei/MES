@@ -213,4 +213,272 @@
     <value>Updating translation resources</value>
     <comment>Type = 2</comment>
   </data>
+  <data name="MES" xml:space="preserve">
+    <value>MES</value>
+    <comment>Type = 4</comment>
+  </data>
+  <data name="Function test" xml:space="preserve">
+    <value>Function test</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System help item history" xml:space="preserve">
+    <value>System help item history</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="There is no result to display" xml:space="preserve">
+    <value>There is no result to display</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="SystemHelp" xml:space="preserve">
+    <value>SystemHelp</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Translate info" xml:space="preserve">
+    <value>Translate info</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Help history" xml:space="preserve">
+    <value>Help history</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Content" xml:space="preserve">
+    <value>Content</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Change navigation map" xml:space="preserve">
+    <value>Change navigation map</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Are you sure you want to delete this item?" xml:space="preserve">
+    <value>Are you sure you want to delete this item?</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="This operation is not reversible." xml:space="preserve">
+    <value>This operation is not reversible.</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Search..." xml:space="preserve">
+    <value>Search...</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Systemic" xml:space="preserve">
+    <value>Systemic</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Navigation map" xml:space="preserve">
+    <value>Navigation map</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Or" xml:space="preserve">
+    <value>Or</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="And" xml:space="preserve">
+    <value>And</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>No</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Create system function" xml:space="preserve">
+    <value>Create system function</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Edit system function" xml:space="preserve">
+    <value>Edit system function</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Click here to load this nav" xml:space="preserve">
+    <value>Click here to load this nav</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Url" xml:space="preserve">
+    <value>Url</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Folder" xml:space="preserve">
+    <value>Folder</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Create new branch" xml:space="preserve">
+    <value>Create new branch</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Change type" xml:space="preserve">
+    <value>Change type</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Create navigation map type" xml:space="preserve">
+    <value>Create navigation map type</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Edit navigation map type" xml:space="preserve">
+    <value>Edit navigation map type</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Related translate" xml:space="preserve">
+    <value>Related translate</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Function" xml:space="preserve">
+    <value>Function</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Yes</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Navigate to" xml:space="preserve">
+    <value>Navigate to</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Login to continue" xml:space="preserve">
+    <value>Login to continue</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Login" xml:space="preserve">
+    <value>Login</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="All rights reserved" xml:space="preserve">
+    <value>All rights reserved</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Version" xml:space="preserve">
+    <value>Version</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Has help?" xml:space="preserve">
+    <value>Has help?</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Help" xml:space="preserve">
+    <value>Help</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Admin" xml:space="preserve">
+    <value>Admin</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>Value</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Normal" xml:space="preserve">
+    <value>Normal</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Antonym (!)" xml:space="preserve">
+    <value>Antonym (!)</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Key" xml:space="preserve">
+    <value>Key</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Contains" xml:space="preserve">
+    <value>Contains</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Start with" xml:space="preserve">
+    <value>Start with</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="End with" xml:space="preserve">
+    <value>End with</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Equals to" xml:space="preserve">
+    <value>Equals to</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Type here..." xml:space="preserve">
+    <value>Type here...</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Reset search" xml:space="preserve">
+    <value>Reset search</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Query glue" xml:space="preserve">
+    <value>Query glue</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Table column" xml:space="preserve">
+    <value>Table column</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Current" xml:space="preserve">
+    <value>Current</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Search</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Group model translation" xml:space="preserve">
+    <value>Group model translation</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Enter your keyword to search in data annotaions." xml:space="preserve">
+    <value>Enter your keyword to search in data annotaions.</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="No results found." xml:space="preserve">
+    <value>No results found.</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Keyword" xml:space="preserve">
+    <value>Keyword</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Search result" xml:space="preserve">
+    <value>Search result</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Enter new translate" xml:space="preserve">
+    <value>Enter new translate</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Search translates" xml:space="preserve">
+    <value>Search translates</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Language</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Translate type" xml:space="preserve">
+    <value>Translate type</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Add condition" xml:space="preserve">
+    <value>Add condition</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="History" xml:space="preserve">
+    <value>History</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Settings</value>
+    <comment>Type = 4</comment>
+  </data>
+  <data name="System Translate" xml:space="preserve">
+    <value>System Translate</value>
+    <comment>Type = 4</comment>
+  </data>
 </root>

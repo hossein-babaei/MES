@@ -117,5 +117,20 @@ namespace Helpers
 
             return list;
         }
+
+        public List<ViewNotification> CustomSuccess(string successMessage)
+        {
+            var list = new List<ViewNotification>
+            {
+                new ViewNotification
+                {
+                    Title = _localizer["System message"].ToString(),
+                    Description = successMessage,
+                    Type = (byte)ViewNotificationTypes.success
+                }
+            };
+
+            return list;
+        }
     }
 }

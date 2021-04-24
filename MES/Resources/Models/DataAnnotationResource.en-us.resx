@@ -170,7 +170,163 @@
     <comment>Type = 0</comment>
   </data>
   <data name="NavigationMap**Sequence" xml:space="preserve">
-    <value>Sequnce</value>
+    <value>Sequence</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="NavigationMap**Url" xml:space="preserve">
+    <value>Url</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="NavigationMap**Icon" xml:space="preserve">
+    <value>Icon</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="NavigationMap**SystemFunction" xml:space="preserve">
+    <value>SystemFunction</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="NavigationMapType**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="NavigationMap**Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="NavigationMapType**IsSystemic" xml:space="preserve">
+    <value>IsSystemic</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemColumn**Name" xml:space="preserve">
+    <value>Name</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemColumn**Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemColumn**IsDbRequired" xml:space="preserve">
+    <value>IsDbRequired</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemColumn**Length" xml:space="preserve">
+    <value>Length</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemColumn**SystemFunction" xml:space="preserve">
+    <value>SystemFunction</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemFunction**Name" xml:space="preserve">
+    <value>Name</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="NavigationMap**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemFunction**TableName" xml:space="preserve">
+    <value>TableName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemFunction**TableId" xml:space="preserve">
+    <value>TableId</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemModule**Code" xml:space="preserve">
+    <value>Code</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemSubModule**Name" xml:space="preserve">
+    <value>Name</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemSubModule**ShortName" xml:space="preserve">
+    <value>ShortName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemSubModule**Code" xml:space="preserve">
+    <value>Code</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemSubModule**Note" xml:space="preserve">
+    <value>Note</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Login**Username" xml:space="preserve">
+    <value>Username</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Login**TrustThisDevice" xml:space="preserve">
+    <value>TrustThisDevice</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="NavigationMap**TranslatedTitle" xml:space="preserve">
+    <value>TranslatedTitle</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemFunction**TranslatedName" xml:space="preserve">
+    <value>TranslatedName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Login**Password" xml:space="preserve">
+    <value>Password</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemModule**ShortName" xml:space="preserve">
+    <value>ShortName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemModule**Name" xml:space="preserve">
+    <value>Name</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemFunction**Url" xml:space="preserve">
+    <value>Url</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemFunction**Code" xml:space="preserve">
+    <value>Code</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemFunction**Predecessor" xml:space="preserve">
+    <value>Predecessor</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemFunction**SubModule" xml:space="preserve">
+    <value>SubModule</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemHelp**ValidFrom" xml:space="preserve">
+    <value>ValidFrom</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemHelp**ValidTo" xml:space="preserve">
+    <value>ValidTo</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemLanguage**IsoSign" xml:space="preserve">
+    <value>IsoSign</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemLanguage**LanguageName" xml:space="preserve">
+    <value>LanguageName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemLanguage**NativeName" xml:space="preserve">
+    <value>NativeName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemLanguage**LanguageShort Name" xml:space="preserve">
+    <value>LanguageShort Name</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemLanguage**RegionShortName" xml:space="preserve">
+    <value>RegionShortName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemLanguage**IsActive?" xml:space="preserve">
+    <value>IsActive?</value>
     <comment>Type = 0</comment>
   </data>
 </root>

@@ -4,6 +4,7 @@ using Kendo.Mvc.UI;
 using MES.Data;
 using MES.Data.System;
 using MES.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -18,6 +19,7 @@ using System.Threading.Tasks;
 
 namespace MES.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class NavigationMapController : Controller
     {
         private readonly ApplicationDbContext db;

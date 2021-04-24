@@ -39,3 +39,11 @@ $(".hb-input").on("click", function () {
   $(this).next().addClass("active");
   $(this).parent().find(".label-hb-input").addClass("active");
 });
+
+function submitForm() {
+    var form = $('#login-form');
+    if (form.valid() == true) {
+        $('#preloader').fadeIn();
+        form.submit();
+    }
+}

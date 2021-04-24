@@ -18,7 +18,7 @@ namespace Helpers
         /// <param name="userManager">UserManager<T></param>
         private static void SeedUsers(UserManager<ApplicationUser> userManager)
         {
-            if (userManager.FindByNameAsync("09101234567").Result == null)
+            if (userManager.FindByNameAsync("admin@09101234567").Result == null)
             {
                 var user = new ApplicationUser()
                 {
@@ -29,7 +29,7 @@ namespace Helpers
                     PhoneNumber = "09101234567",
                     PhoneNumberConfirmed = true,
                     RegisterDate = DateTime.Now,
-                    UserName = "09101234567"
+                    UserName = "admin@09101234567"
                 };
 
                 IdentityResult result = userManager.CreateAsync(user, "P@ssw0rd!").Result;

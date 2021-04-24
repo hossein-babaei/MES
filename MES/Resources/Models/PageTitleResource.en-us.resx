@@ -105,4 +105,32 @@
     <value>System Translage</value>
     <comment>Type = 3</comment>
   </data>
+  <data name="System Function" xml:space="preserve">
+    <value>System Function</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Navigation Map" xml:space="preserve">
+    <value>Navigation Map</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Navigation Map Type" xml:space="preserve">
+    <value>Navigation Map Type</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="System Help" xml:space="preserve">
+    <value>System Help</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="System Translate" xml:space="preserve">
+    <value>System Translate</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Create System Help" xml:space="preserve">
+    <value>Create System Help</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Edit System Help" xml:space="preserve">
+    <value>Edit System Help</value>
+    <comment>Type = 3</comment>
+  </data>
 </root>

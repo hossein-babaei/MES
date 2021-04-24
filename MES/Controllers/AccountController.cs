@@ -3,24 +3,37 @@ using MES.Data;
 using MES.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
+using System.Globalization;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace MES.Controllers
 {
     public class AccountController : Controller
     {
+        private readonly ApplicationDbContext db;
+        private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly IStringLocalizer<MessageResource> _localizer;
+        private readonly string culture = CultureInfo.CurrentCulture.Name;
 
-        public AccountController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager)
+        public AccountController(ApplicationDbContext context, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, IStringLocalizer<MessageResource> localizer)
         {
+            db = context;
+            _notification = notification;
             _userManager = userManager;
             _signInManager = signInManager;
+            _localizer = localizer;
         }
 
         [HttpGet]
-        public IActionResult Login()
+        public async Task<IActionResult> Login()
         {
+            var languageId = await db.SystemLanguage.Where(a => a.Name.Equals(culture)).Select(a => a.Id).SingleAsync();
+            ViewData["Slider"] = await db.LoginSlider.AsNoTracking().Where(a => a.LanguageId.Equals(languageId)).OrderBy(a => a.Sequence).ToListAsync();
             return View();
         }
 
@@ -34,7 +47,7 @@ namespace MES.Controllers
 
                 Input.Password = Input.Password.PersianToEnglish();
                 Input.Username = Input.Username.PersianToEnglish();
-                var result = await _signInManager.PasswordSignInAsync(userName: Input.Username, password: Input.Password, isPersistent: false, lockoutOnFailure: false);
+                var result = await _signInManager.PasswordSignInAsync(userName: Input.Username, password: Input.Password, isPersistent: true, lockoutOnFailure: false);
                 if (result.Succeeded)
                 {
                     var user = await _userManager.FindByNameAsync(Input.Username);
@@ -65,6 +78,22 @@ namespace MES.Controllers
                 }
             }
             return View();
+        }
+
+        public async Task<IActionResult> Logout(string returnUrl = null)
+        {
+            await _signInManager.SignOutAsync();
+
+            TempData.Put("Notification", _notification.CustomSuccess(_localizer["You have successfully logged out."].ToString()));
+
+            if (returnUrl != null)
+            {
+                return LocalRedirect(returnUrl);
+            }
+            else
+            {
+                return RedirectToAction(nameof(Login));
+            }
         }
     }
 }

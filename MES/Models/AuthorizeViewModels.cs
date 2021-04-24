@@ -6,6 +6,7 @@ namespace MES.Models
     {
         [Display(Name = "Login**Username")]
         [Required(ErrorMessage = "Filling {0} is required.")]
+        [StringLength(32, MinimumLength = 6, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Username { get; set; }
 
         [Display(Name = "Login**Password")]
@@ -14,7 +15,7 @@ namespace MES.Models
         [StringLength(64, MinimumLength = 6, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Password { get; set; }
 
-        [Display(Name = "Login**TrustThisDevice")]
-        public bool TrustDevice { get; set; }
+        //[Display(Name = "Login**TrustThisDevice")]
+        //public bool TrustDevice { get; set; }
     }
 }

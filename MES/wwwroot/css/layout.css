@@ -98,13 +98,21 @@
     display: none
 }
 
-.nav-dropdown-items .nav-link{
+.nav-dropdown-items .nav-link {
     padding-left: 25px;
-    font-size: 0.81rem
+    font-size: 0.81rem;
+    background-color: #222
 }
 
 #nav-search button {
     position: absolute;
     top: 8px;
     right: 14px;
+}
+
+.nav .nav-title {
+    color: cornflowerblue;
+    font-size: 14px;
+    font-style: italic;
+    font-variant-caps: unicase;
 }

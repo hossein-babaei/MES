@@ -2,6 +2,7 @@
 using MES.Data;
 using MES.Data.System;
 using MES.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +15,7 @@ using X.PagedList;
 
 namespace MES.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class FunctionController : Controller
     {
         private readonly ApplicationDbContext db;
@@ -80,7 +82,7 @@ namespace MES.Controllers
                 db.Add(new SystemFunction
                 {
                     Code = f.Code,
-                    CreatorId = null,
+                    CreatorId = _userManager.GetUserId(User),
                     Name = f.Name,
                     Predecessor = f.Predecessor,
                     SubModuleId = f.SubModuleId,

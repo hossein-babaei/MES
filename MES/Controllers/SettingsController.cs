@@ -2,6 +2,7 @@
 using MES.Data;
 using MES.Data.System;
 using MES.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -12,6 +13,7 @@ using Microsoft.Extensions.Localization;
 using ResourceGenerator.Resx;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -20,6 +22,7 @@ using X.PagedList;
 
 namespace MES.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class SettingsController : Controller
     {
         private readonly ReadTranslates _rt;
@@ -28,6 +31,7 @@ namespace MES.Controllers
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IStringLocalizer<MessageResource> _localizer;
+        private readonly string culture = CultureInfo.CurrentCulture.Name;
 
         public SettingsController(
             ReadTranslates rt,
@@ -310,7 +314,7 @@ namespace MES.Controllers
 
             var controllerMessages = data.Where(a => a.Type.Equals((byte)SystemTranslateTypes.ControllerMessages)).ToList();
             var dataAnnotations = data.Where(a => a.Type.Equals((byte)SystemTranslateTypes.DataAnnotations)).ToList();
-            var viewsAndContents = data.Where(a => a.Type.Equals((byte)SystemTranslateTypes.ViewsAndContents)).ToList();
+            var viewsAndContents = data.Where(a => a.Type.Equals((byte)SystemTranslateTypes.ViewsAndContents) || a.Type.Equals((byte)SystemTranslateTypes.NavigationMap) || a.Type.Equals((byte)SystemTranslateTypes.Function)).ToList();
             var pageTitles = data.Where(a => a.Type.Equals((byte)SystemTranslateTypes.PageTitle)).ToList();
 
             foreach (var lang in languages)
@@ -585,8 +589,7 @@ namespace MES.Controllers
                     db.Update(lastItem);
                 }
 
-                //h.UserId = _userManager.GetUserId(User);
-                h.UserId = await _userManager.GetUserIdAsync(await _userManager.FindByNameAsync("09101234567"));
+                h.UserId = _userManager.GetUserId(User);
                 db.Add(h);
                 try
                 {
@@ -622,8 +625,7 @@ namespace MES.Controllers
             {
                 var item = await db.SystemHelp.FindAsync(h.Id);
                 item.Content = h.Content;
-                //item.UserId = _userManager.GetUserId(User);
-                item.UserId = await _userManager.GetUserIdAsync(await _userManager.FindByNameAsync("09101234567"));
+                item.UserId = _userManager.GetUserId(User);
                 db.Update(item);
                 try
                 {
@@ -653,6 +655,181 @@ namespace MES.Controllers
             try
             {
                 await db.SaveChangesAsync();
+                TempData.Put("Notification", _notification.GlobalSuccess());
+            }
+            catch (Exception e)
+            {
+                TempData.Put("Notification", _notification.GlobalException(e));
+            }
+
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+        #endregion
+
+        #region LoginSlider
+        [HttpGet]
+        public async Task<IActionResult> LoginSlider()
+        {
+            var languages = await db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).ToListAsync();
+            ViewData["Languages"] = languages;
+            var languageId = languages.Single(a => a.Name.Equals(culture)).Id;
+
+            if (await db.LoginSlider.AnyAsync(a => a.LanguageId.Equals(languageId)))
+                ViewData["Sequence"] = await db.LoginSlider.AsNoTracking().Where(a => a.LanguageId.Equals(languageId)).MaxAsync(a => a.Sequence) + 1;
+            else
+                ViewData["Sequence"] = 1;
+
+            return View(await db.LoginSlider.AsNoTracking().Where(a => a.LanguageId.Equals(languageId)).OrderBy(a => a.Sequence).ToListAsync());
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateLoginSlider(LoginSlider s, IFormFile picture)
+        {
+            if (!ModelState.IsValid)
+            {
+                TempData.Put("Notification", _notification.GlobalFormInvalid());
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+            if (picture == null)
+            {
+                TempData.Put("Notification", _notification.CustomError(_localizer["Please select an image."].ToString()));
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            if (picture.Length > 1024000)
+            {
+                TempData.Put("Notification", _notification.CustomError(_localizer["The maximum size allowed for this image is 1 MB."].ToString()));
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            var validTypes = new string[] { "image/jpeg", "image/png", "image/webp" };
+
+            if (!validTypes.Contains(picture.ContentType))
+            {
+                TempData.Put("Notification", _notification.CustomError(_localizer["This image type is not allowed."].ToString()));
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            var fileName = Path.GetRandomFileName() + Path.GetExtension(picture.FileName).ToLower();
+            var path = Path.Combine(_environment.WebRootPath, "img\\slider", fileName);
+
+            if (!Directory.Exists(Path.Combine(_environment.WebRootPath, "img\\slider")))
+            {
+                Directory.CreateDirectory(Path.Combine(_environment.WebRootPath, "img\\slider"));
+            }
+
+            using (var stream = new FileStream(path, FileMode.Create))
+            {
+                await picture.CopyToAsync(stream);
+            }
+
+            try
+            {
+                s.Image = fileName;
+                db.Add(s);
+                await db.SaveChangesAsync();
+                TempData.Put("Notification", _notification.GlobalSuccess());
+            }
+            catch (Exception e)
+            {
+                TempData.Put("Notification", _notification.GlobalException(e));
+            }
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditLoginSlider(long id)
+        {
+            return PartialView("~/Views/Settings/Edit/LoginSlider.cshtml", await db.LoginSlider.FindAsync(id));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditLoginSlider(LoginSlider s, IFormFile picture)
+        {
+            if (!ModelState.IsValid)
+            {
+                TempData.Put("Notification", _notification.GlobalFormInvalid());
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            if (await db.LoginSlider.AnyAsync(a => a.Sequence.Equals(s.Sequence) && !a.Id.Equals(s.Id)))
+            {
+                TempData.Put("Notification", _notification.CustomError(_localizer["The sequence field is duplicate."].ToString()));
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            var item = await db.LoginSlider.FindAsync(s.Id);
+
+            if (picture != null)
+            {
+                if (picture.Length > 1024000)
+                {
+                    TempData.Put("Notification", _notification.CustomError(_localizer["The maximum size allowed for this image is 1 MB."].ToString()));
+                    return Redirect(Request.Headers["Referer"].ToString());
+                }
+
+                var validTypes = new string[] { "image/jpeg", "image/png", "image/webp" };
+
+                if (!validTypes.Contains(picture.ContentType))
+                {
+                    TempData.Put("Notification", _notification.CustomError(_localizer["This image type is not allowed."].ToString()));
+                    return Redirect(Request.Headers["Referer"].ToString());
+                }
+
+                var fileName = Path.GetRandomFileName() + Path.GetExtension(picture.FileName).ToLower();
+                var path = Path.Combine(_environment.WebRootPath, "img\\slider", fileName);
+
+                if (!Directory.Exists(Path.Combine(_environment.WebRootPath, "img\\slider")))
+                    Directory.CreateDirectory(Path.Combine(_environment.WebRootPath, "img\\slider"));
+
+                using (var stream = new FileStream(path, FileMode.Create))
+                {
+                    await picture.CopyToAsync(stream);
+                }
+
+                string oldPic = Path.Combine(_environment.WebRootPath, "img\\slider", item.Image);
+                if (System.IO.File.Exists(oldPic))
+                    System.IO.File.Delete(oldPic);
+
+                item.Image = fileName;
+            }
+
+            item.Sequence = s.Sequence;
+            item.Title = s.Title;
+            item.Description = s.Description;
+            item.Url = s.Url;
+
+            db.Update(item);
+
+            try
+            {
+                await db.SaveChangesAsync();
+                TempData.Put("Notification", _notification.GlobalSuccess());
+            }
+            catch (Exception e)
+            {
+                TempData.Put("Notification", _notification.GlobalException(e));
+            }
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteLoginSlide(long? id)
+        {
+            if (!id.HasValue) return BadRequest();
+
+            var item = await db.LoginSlider.FindAsync(id.Value);
+            if (item == null) return NotFound();
+
+            db.Remove(item);
+            try
+            {
+                await db.SaveChangesAsync();
+
+                string imgPath = Path.Combine(_environment.WebRootPath, "img\\slider", item.Image);
+                if (System.IO.File.Exists(imgPath))
+                    System.IO.File.Delete(imgPath);
+
                 TempData.Put("Notification", _notification.GlobalSuccess());
             }
             catch (Exception e)

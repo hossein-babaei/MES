@@ -101,4 +101,20 @@
     <value>برای خواندن و درج کلید های جدید ترجمه در پایگاه داده دکمه زیر را کلیک کنید.</value>
     <comment>Type = 2</comment>
   </data>
+  <data name="MES" xml:space="preserve">
+    <value>ام ای اس</value>
+    <comment>Type = 4</comment>
+  </data>
+  <data name="Function test" xml:space="preserve">
+    <value>Function test</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>تنظیمات</value>
+    <comment>Type = 4</comment>
+  </data>
+  <data name="System Translate" xml:space="preserve">
+    <value>ترجمه سیستم</value>
+    <comment>Type = 4</comment>
+  </data>
 </root>

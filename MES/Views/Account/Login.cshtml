@@ -3,6 +3,8 @@
 @{
     Layout = null;
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+
+    var slider = (List<LoginSlider>)ViewData["Slider"];
 }
 
 <!DOCTYPE html>
@@ -56,62 +58,17 @@
                      data-uk-slideshow="ratio: 5:4; animation: fade; autoplay: true; autoplay-interval: 6000">
 
                     <ul class="uk-slideshow-items" data-uk-height-viewport>
-                        <li>
-                            <img src="/img/slider/1.jpg" alt="" data-uk-cover>
+                        @foreach (var slide in slider)
+                        {
+                            <li>
+                                <img src="/img/slider/@slide.Image" alt="@slide.Title" data-uk-cover>
 
-                            <div class="slider-overlay uk-position-center uk-position-small uk-text-center uk-light">
-                                <h2 class="uk-margin-remove">Center</h2>
-                                <p class="uk-margin-remove">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-                            </div>
-                        </li>
-                        <li>
-                            <img src="/img/slider/2.jpg" alt="" data-uk-cover>
-
-                            <div class="slider-overlay uk-position-center uk-position-small uk-text-center uk-light">
-                                <h2 class="uk-margin-remove">Center</h2>
-                                <p class="uk-margin-remove">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-                            </div>
-                        </li>
-                        <li>
-                            <img src="/img/slider/3.jpg" alt="" data-uk-cover>
-
-                            <div class="slider-overlay uk-position-center uk-position-small uk-text-center uk-light">
-                                <h2 class="uk-margin-remove">Center</h2>
-                                <p class="uk-margin-remove">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-                            </div>
-                        </li>
-                        <li>
-                            <img src="/img/slider/4.jpg" alt="" data-uk-cover>
-
-                            <div class="slider-overlay uk-position-center uk-position-small uk-text-center uk-light">
-                                <h2 class="uk-margin-remove">Center</h2>
-                                <p class="uk-margin-remove">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-                            </div>
-                        </li>
-                        <li>
-                            <img src="/img/slider/5.jpg" alt="" data-uk-cover>
-
-                            <div class="slider-overlay uk-position-center uk-position-small uk-text-center uk-light">
-                                <h2 class="uk-margin-remove">Center</h2>
-                                <p class="uk-margin-remove">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-                            </div>
-                        </li>
-                        <li>
-                            <img src="/img/slider/6.jpg" alt="" data-uk-cover>
-
-                            <div class="slider-overlay uk-position-center uk-position-small uk-text-center uk-light">
-                                <h2 class="uk-margin-remove">Center</h2>
-                                <p class="uk-margin-remove">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-                            </div>
-                        </li>
-                        <li>
-                            <img src="/img/slider/7.jpg" alt="" data-uk-cover>
-
-                            <div class="slider-overlay uk-position-center uk-position-small uk-text-center uk-light">
-                                <h2 class="uk-margin-remove">Center</h2>
-                                <p class="uk-margin-remove">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-                            </div>
-                        </li>
+                                <div class="slider-overlay uk-position-center uk-position-small uk-text-center uk-light">
+                                    <h2 class="uk-margin-remove">@slide.Title</h2>
+                                    <p class="uk-margin-remove">@slide.Description</p>
+                                </div>
+                            </li>
+                        }
                     </ul>
 
                 </div>
@@ -128,15 +85,18 @@
 
                 <h2 id="form-title">@Localizer["Login to continue"]</h2>
 
-                <form autocomplete="off">
+                <form autocomplete="off" method="post" id="login-form">
+
+                    <div asp-validation-summary="All" class="uk-text-danger"></div>
+
                     <div class="uk-grid-small uk-child-width-1-1" data-uk-grid>
-                        <div>
-                            <select class="custom-select">
-                                <option value="1">Main company</option>
-                                <option value="2">Test company</option>
-                                <option value="3">Second Test company</option>
-                            </select>
-                        </div>
+                        @*<div>
+                                <select class="custom-select">
+                                    <option value="1">Main company</option>
+                                    <option value="2">Test company</option>
+                                    <option value="3">Second Test company</option>
+                                </select>
+                            </div>*@
                         <div>
                             <div class="hb-input-wrap">
                                 <input class="hb-input" asp-for="Username">
@@ -151,38 +111,38 @@
                                 <span class="label-hb-input">@Html.DisplayNameFor(a => a.Password)</span>
                             </div>
                         </div>
-                        <div>
-                            <label class="uk-form-label">
-                                <input class="uk-checkbox uk-border-rounded" type="checkbox" asp-for="TrustDevice" />
-                                &ensp;<span>@Html.DisplayNameFor(a => a.TrustDevice) <span class="uk-text-primary">Device name</span></span>
-                            </label>
-                        </div>
+                        @*<div>
+                                <label class="uk-form-label">
+                                    <input class="uk-checkbox uk-border-rounded" type="checkbox" asp-for="TrustDevice" />
+                                    &ensp;<span>@Html.DisplayNameFor(a => a.TrustDevice) <span class="uk-text-primary">Device name</span></span>
+                                </label>
+                            </div>*@
                     </div>
                 </form>
 
-                <button class="uk-width-1-1 uk-button uk-button-primary uk-button-large mgt15 rad-ten">Login</button>
+                <button class="uk-width-1-1 uk-button uk-button-primary uk-button-large mgt15 rad-ten" onclick="submitForm()">@Localizer["Login"]</button>
 
-                <div class="uk-alert-danger rad-ten" uk-alert>
-                    <a class="uk-alert-close" uk-close></a>
-                    <p>Invalid username / password.</p>
-                </div>
+                @*<div class="uk-alert-danger rad-ten" uk-alert>
+                        <a class="uk-alert-close" uk-close></a>
+                        <p>Invalid username / password.</p>
+                    </div>
 
-                <div class="uk-alert-warning rad-ten" uk-alert>
-                    <a class="uk-alert-close" uk-close></a>
-                    <p>To get more support click here.</p>
-                </div>
+                    <div class="uk-alert-warning rad-ten" uk-alert>
+                        <a class="uk-alert-close" uk-close></a>
+                        <p>To get more support click here.</p>
+                    </div>
 
-                <div class="uk-alert-danger rad-ten" uk-alert>
-                    <a class="uk-alert-close" uk-close></a>
-                    <p>Your license will expire in 10 days.</p>
-                </div>
+                    <div class="uk-alert-danger rad-ten" uk-alert>
+                        <a class="uk-alert-close" uk-close></a>
+                        <p>Your license will expire in 10 days.</p>
+                    </div>*@
 
                 <hr>
 
                 <div class="uk-text-center">
                     <img src="/img/software-logo.png" alt="Software logo" />
                     <div>
-                        <span class="xs uk-text-light">&copy; All rights reserved | Version 1.0.0</span>
+                        <span class="xs uk-text-light">&copy; @Localizer["All rights reserved"] | @Localizer["Version"] 1.0.0</span>
                     </div>
                 </div>
 
@@ -198,6 +158,8 @@
     <script src="~/lib/uikit/js/components/slideshow.min.js"></script>
     <script src="~/lib/jquery/jquery.min.js"></script>
     <script src="~/lib/select2/js/select2.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
     <script src="~/js/login.min.js" asp-append-version="true"></script>
     <script src="~/lib/uikit/js/uikit-icons.min.js"></script>
 

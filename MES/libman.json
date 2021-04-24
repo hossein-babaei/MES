@@ -27,6 +27,11 @@
       "provider": "jsdelivr",
       "library": "js-cookie@2.2.1",
       "destination": "wwwroot/lib/js-cookie/"
+    },
+    {
+      "provider": "unpkg",
+      "library": "@microsoft/signalr@latest",
+      "destination": "wwwroot/lib/microsoft/signalr/"
     }
   ]
 }
