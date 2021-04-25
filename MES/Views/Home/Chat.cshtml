@@ -1,0 +1,132 @@
+﻿
+@{
+    ViewData["Title"] = PgLocalizer["Chat"];
+    //var onlineUsers = (List<MES.Data.Message.MessageUsersStatus>)ViewData["OnlineUsers"];
+    var onlineUsers = (List<ChatOnlineUsersVM>)ViewData["OnlineUsers"];
+}
+
+@section Scripts{
+    <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js"></script>
+    <script src="~/js/chat.js" asp-append-version="true"></script>
+}
+
+<style>
+    .online-status {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        border: 1px solid #000
+    }
+
+        .online-status.online {
+            background: #00ff21;
+        }
+
+        .online-status.offline {
+            background: red;
+        }
+</style>
+
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+</ol>
+
+<div class="container-fluid">
+    <div class="card" id="append">
+        @*<div class="card-header">
+                <div class="row">
+                    <div class="col-auto">
+                        <button class="btn btn-primary" onclick="getCreate('@Url.Action("CreateSystemFunction")')">@Localizer["Create new"]</button>
+                    </div>
+                </div>
+            </div>*@
+        <div class="card-body">
+            <div class="container">
+
+                <h3>Online users</h3>
+                @*<ul id="user-list" class="list-group list-group-flush" data-has-user="@(onlineUsers.Any() ? 1 : 0)">
+                        @if (onlineUsers.Any())
+                        {
+                            foreach (var item in onlineUsers)
+                            {
+                                <li id="@item.UserId" class="list-group-item" data-conn-id="@item.ConnectionId">@item.ApplicationUser.Firstname @item.ApplicationUser.Lastname</li>
+                            }
+                        }
+                        else
+                        {
+                            <li class="list-group-item">There are currently no online users</li>
+                        }
+                    </ul>*@
+
+                <ul id="user-list" class="list-group list-group-flush">
+                    @foreach (var item in onlineUsers)
+                    {
+                        <li id="@item.Id" class="list-group-item">
+                            <div class="row">
+                                <div class="col-auto">
+                                    @if (item.IsOnline)
+                                    {
+                                        <span class="online-status online"></span>
+                                    }
+                                    else
+                                    {
+                                        <span class="online-status offline"></span>
+                                    }
+                                </div>
+                                <div class="col">
+                                    @item.Firstname @item.Lastname
+                                </div>
+                                <div class="col-auto">
+                                    <a class="btn btn-secondary">Message</a>
+                                </div>
+                            </div>
+                        </li>
+                    }
+                    @*@if (onlineUsers.Any())
+                        {
+                            foreach (var item in onlineUsers)
+                            {
+                                <li id="@item.UserId" class="list-group-item" data-conn-id="@item.ConnectionId">@item.ApplicationUser.Firstname @item.ApplicationUser.Lastname</li>
+                            }
+                        }
+                        else
+                        {
+                            <li class="list-group-item">There are currently no online users</li>
+                        }*@
+                </ul>
+
+
+
+                <div class="row">&nbsp;</div>
+                <div class="row">
+                    <div class="col-2">User</div>
+                    <div class="col-4"><input type="text" id="userInput" /></div>
+                </div>
+                <div class="row">
+                    <div class="col-2">Message</div>
+                    <div class="col-4"><input type="text" id="messageInput" /></div>
+                </div>
+                <div class="row">&nbsp;</div>
+                <div class="row">
+                    <div class="col-6">
+                        <input type="button" id="sendButton" value="Send Message" />
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12">
+                    <hr />
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-6">
+                    <ul id="messagesList"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

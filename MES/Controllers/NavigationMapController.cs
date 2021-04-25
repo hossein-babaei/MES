@@ -255,15 +255,15 @@ namespace MES.Controllers
                         LanguageId = languageId
                     });
                 }
-                else if (translateInfo.Value != n.TranslatedTitle)
+                else if (translateInfo.Value != n.TranslatedTitle || translateInfo.Key != n.Title)
                 {
                     if (!await db.SystemTranslate.AsNoTracking().AnyAsync(a => a.Key.Equals(n.Title) && a.Type.Equals((byte)SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(languageId)))
                     {
-                        translateInfo.Value = n.TranslatedTitle;
+                        if (translateInfo.Value != n.TranslatedTitle)
+                            translateInfo.Value = n.TranslatedTitle;
+
                         if (item.Title != n.Title)
-                        {
                             translateInfo.Key = n.Title;
-                        }
                         db.Update(translateInfo);
                     }
                 }

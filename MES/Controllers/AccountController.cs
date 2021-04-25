@@ -77,7 +77,7 @@ namespace MES.Controllers
                     ModelState.AddModelError(string.Empty, "Login error! You may have entered your username or password incorrectly.");
                 }
             }
-            return View();
+            return RedirectToAction(nameof(Login));
         }
 
         public async Task<IActionResult> Logout(string returnUrl = null)

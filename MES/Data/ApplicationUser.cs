@@ -1,4 +1,5 @@
-﻿using MES.Data.System;
+﻿using MES.Data.Message;
+using MES.Data.System;
 using Microsoft.AspNetCore.Identity;
 using System;
 using System.Collections.Generic;
@@ -28,5 +29,9 @@ namespace MES.Data
 
         public ICollection<SystemHelp> SystemHelps { get; set; }
         public ICollection<SystemFunction> SystemFunctions { get; set; }
+        public MessageUsersStatus MessageUsersStatus { get; set; }
+        public ICollection<Message.Message> Messages { get; set; }
+        public ICollection<MessageRecipient> MessageRecipients { get; set; }
+        public ICollection<MessageHubUser> MessageHubUsers { get; set; }
     }
 }

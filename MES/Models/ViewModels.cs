@@ -2,6 +2,15 @@
 
 namespace MES.Models
 {
+    public class ChatOnlineUsersVM
+    {
+        public string Id { get; set; }
+        public string ConnectionId { get; set; }
+        public string Firstname { get; set; }
+        public string Lastname { get; set; }
+        public bool IsOnline { get; set; }
+    }
+
     public class ChangeLanguageDropDownVM
     {
         public string Name { get; set; }

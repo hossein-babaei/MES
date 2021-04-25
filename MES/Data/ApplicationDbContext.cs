@@ -1,4 +1,5 @@
 ﻿using Helpers;
+using MES.Data.Message;
 using MES.Data.System;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +20,11 @@ namespace MES.Data
 
         public DbSet<ApplicationUser> ApplicationUser { get; set; }
         public DbSet<LoginSlider> LoginSlider { get; set; }
+        public DbSet<MessageHub> MessageHub { get; set; }
+        public DbSet<Message.Message> Message { get; set; }
+        public DbSet<MessageRecipient> MessageRecipient { get; set; }
+        public DbSet<MessageHubUser> MessageHubUser { get; set; }
+        public DbSet<MessageUsersStatus> MessageUsersStatuses { get; set; }
         public DbSet<NavigationMap> NavigationMap { get; set; }
         public DbSet<NavigationMapType> NavigationMapType { get; set; }
         public DbSet<SystemHelp> SystemHelp { get; set; }

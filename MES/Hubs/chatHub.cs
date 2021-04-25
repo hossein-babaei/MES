@@ -1,8 +1,106 @@
-﻿using Microsoft.AspNetCore.SignalR;
+﻿using MES.Data;
+using MES.Data.Message;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using System;
+using System.Threading.Tasks;
 
 namespace MES.Hubs
 {
+    [Authorize]
     public class ChatHub : Hub
     {
+        private readonly ApplicationDbContext db;
+        private readonly ILogger<ChatHub> _logger;
+        private readonly UserManager<ApplicationUser> _userManager;
+
+        public ChatHub(ApplicationDbContext context, ILogger<ChatHub> logger, UserManager<ApplicationUser> userManager)
+        {
+            db = context;
+            _logger = logger;
+            _userManager = userManager;
+        }
+
+        public async Task SendMessage(string user, string message)
+        {
+            await Clients.All.SendAsync("ReceiveMessage", user, message);
+        }
+
+        public async Task JoinGroup(string groupName)
+        {
+            await Groups.AddToGroupAsync(Context.ConnectionId, groupName);
+        }
+
+        public async Task LeaveGroup(string groupName)
+        {
+            await Groups.RemoveFromGroupAsync(Context.ConnectionId, groupName);
+        }
+
+        public async Task UserStatus(string connectionId, string userId, bool status)
+        {
+            var user = await _userManager.FindByIdAsync(userId);
+            await Clients.AllExcept(connectionId).SendAsync("UserStatus", user.Firstname, user.Lastname, connectionId, status, userId);
+        }
+
+        public override async Task OnDisconnectedAsync(Exception exception)
+        {
+            var connId = Context.ConnectionId;
+            var userId = _userManager.GetUserId(Context.User);
+
+            var statusDetail = await db.MessageUsersStatuses.SingleOrDefaultAsync(a => a.UserId.Equals(userId));
+
+            statusDetail.ConnectionId = connId;
+            statusDetail.LastSeen = DateTime.Now; 
+            statusDetail.IsOnline = false;
+
+            db.Update(statusDetail);
+            try
+            {
+                await db.SaveChangesAsync();
+                await UserStatus(connId, userId, false);
+            }
+            catch (Exception) { }
+
+            await base.OnDisconnectedAsync(exception);
+        }
+
+        public override async Task OnConnectedAsync()
+        {
+            var connId = Context.ConnectionId;
+            var userId = _userManager.GetUserId(Context.User);
+
+            var statusDetail = await db.MessageUsersStatuses.SingleOrDefaultAsync(a => a.UserId.Equals(userId));
+            if (statusDetail == null)
+            {
+                db.Add(new MessageUsersStatus
+                {
+                    UserId = userId,
+                    ConnectionId = connId,
+                    IsOnline = true,
+                    LastSeen = DateTime.Now
+                });
+            }
+            else
+            {
+                statusDetail.ConnectionId = connId;
+                statusDetail.LastSeen = DateTime.Now;
+
+                if (!statusDetail.IsOnline)
+                    statusDetail.IsOnline = true;
+
+                db.Update(statusDetail);
+            }
+            try
+            {
+                await db.SaveChangesAsync();
+                await UserStatus(connId, userId, true);
+            }
+            catch (Exception) {  }
+
+            await base.OnConnectedAsync();
+        }
     }
 }

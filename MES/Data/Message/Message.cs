@@ -1,0 +1,29 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace MES.Data.Message
+{
+    public class Message
+    {
+        [Key]
+        public long Id { get; set; }
+        public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+        [Display(Name = "Message**Content")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string MessageContent { get; set; }
+
+        public long MessageHubId { get; set; }
+        public MessageHub MessageHub { get; set; }
+
+        [Required]
+        [StringLength(450)]
+        [ForeignKey(nameof(ApplicationUser))]
+        public string SenderId { get; set; }
+        public ApplicationUser ApplicationUser { get; set; }
+
+        public ICollection<MessageRecipient> MessageRecipients { get; set; }
+    }
+}

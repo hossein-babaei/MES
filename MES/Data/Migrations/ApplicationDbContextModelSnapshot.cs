@@ -153,6 +153,34 @@ namespace MES.Data.Migrations
                     b.ToTable("LoginSlider");
                 });
 
+            modelBuilder.Entity("MES.Data.Message.MessageUsersStatus", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("ConnectionId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsOnline")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("LastSeen")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("MessageUsersStatuses");
+                });
+
             modelBuilder.Entity("MES.Data.NavigationMap", b =>
                 {
                     b.Property<long>("Id")
@@ -750,6 +778,17 @@ namespace MES.Data.Migrations
                     b.Navigation("SystemLanguage");
                 });
 
+            modelBuilder.Entity("MES.Data.Message.MessageUsersStatus", b =>
+                {
+                    b.HasOne("MES.Data.ApplicationUser", "ApplicationUser")
+                        .WithMany("MessageUsersStatuses")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ApplicationUser");
+                });
+
             modelBuilder.Entity("MES.Data.NavigationMap", b =>
                 {
                     b.HasOne("MES.Data.System.SystemFunction", "SystemFunction")
@@ -890,6 +929,8 @@ namespace MES.Data.Migrations
 
             modelBuilder.Entity("MES.Data.ApplicationUser", b =>
                 {
+                    b.Navigation("MessageUsersStatuses");
+
                     b.Navigation("SystemFunctions");
 
                     b.Navigation("SystemHelps");
