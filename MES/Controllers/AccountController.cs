@@ -33,7 +33,7 @@ namespace MES.Controllers
         public async Task<IActionResult> Login()
         {
             var languageId = await db.SystemLanguage.Where(a => a.Name.Equals(culture)).Select(a => a.Id).SingleAsync();
-            ViewData["Slider"] = await db.LoginSlider.AsNoTracking().Where(a => a.LanguageId.Equals(languageId)).OrderBy(a => a.Sequence).ToListAsync();
+            ViewData["Slider"] = await db.SystemLoginSlider.AsNoTracking().Where(a => a.LanguageId.Equals(languageId)).OrderBy(a => a.Sequence).ToListAsync();
             return View();
         }
 

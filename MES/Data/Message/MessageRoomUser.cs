@@ -3,13 +3,13 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MES.Data.Message
 {
-    public class MessageHubUser
+    public class MessageRoomUser
     {
         [Key]
         public long Id { get; set; }
 
-        public long MessageHubId { get; set; }
-        public MessageHub MessageHub { get; set; }
+        public long MessageRoomId { get; set; }
+        public MessageRoom MessageRoom { get; set; }
 
         [Required]
         [StringLength(450)]

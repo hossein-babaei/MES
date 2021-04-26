@@ -19,14 +19,14 @@ namespace MES.Data
         }
 
         public DbSet<ApplicationUser> ApplicationUser { get; set; }
-        public DbSet<LoginSlider> LoginSlider { get; set; }
-        public DbSet<MessageHub> MessageHub { get; set; }
+        public DbSet<SystemLoginSlider> SystemLoginSlider { get; set; }
+        public DbSet<MessageRoom> MessageRoom { get; set; }
         public DbSet<Message.Message> Message { get; set; }
         public DbSet<MessageRecipient> MessageRecipient { get; set; }
-        public DbSet<MessageHubUser> MessageHubUser { get; set; }
+        public DbSet<MessageRoomUser> MessageRoomUser { get; set; }
         public DbSet<MessageUsersStatus> MessageUsersStatuses { get; set; }
-        public DbSet<NavigationMap> NavigationMap { get; set; }
-        public DbSet<NavigationMapType> NavigationMapType { get; set; }
+        public DbSet<SystemNavigationMap> NavigationMap { get; set; }
+        public DbSet<SystemNavigationMapType> NavigationMapType { get; set; }
         public DbSet<SystemHelp> SystemHelp { get; set; }
         public DbSet<SystemLanguage> SystemLanguage { get; set; }
         public DbSet<SystemModule> SystemModule { get; set; }
@@ -47,9 +47,9 @@ namespace MES.Data
                 new SystemLanguage{ Id = 2, IsActive = true, Name = "fa-IR", DisplayName = "Persian (Iran)", NativeName = "فارسی (ایران)", LanguageShortName = "fa", RegionShortName = "IR", IsSystemic = true, RowId = "3f41223e-8e23-4d04-b2f4-cd109acf7ae8"}
             });
 
-            modelBuilder.Entity<NavigationMapType>().HasData(new NavigationMapType[]
+            modelBuilder.Entity<SystemNavigationMapType>().HasData(new SystemNavigationMapType[]
             {
-                new NavigationMapType{ Id = 1, Title = "Default", IsSystemic = true, RowId = "072256ca-ff84-4b8f-814e-c5c6f994f19a"}
+                new SystemNavigationMapType{ Id = 1, Title = "Default", IsSystemic = true, RowId = "072256ca-ff84-4b8f-814e-c5c6f994f19a"}
             });
 
             modelBuilder.Entity<SystemFunction>().HasOne(i => i.ApplicationUser).WithMany(a => a.SystemFunctions).OnDelete(DeleteBehavior.NoAction);
@@ -63,10 +63,19 @@ namespace MES.Data
 
             modelBuilder.Entity<SystemTranslate>().HasOne(i => i.SystemLanguage).WithMany(a => a.SystemTranslates).OnDelete(DeleteBehavior.NoAction);
 
-            modelBuilder.Entity<NavigationMap>().HasOne(i => i.NavigationMapType).WithMany(a => a.Navigations).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<NavigationMap>().HasOne(i => i.SystemFunction).WithMany(a => a.NavigationMaps).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemNavigationMap>().HasOne(i => i.NavigationMapType).WithMany(a => a.Navigations).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemNavigationMap>().HasOne(i => i.SystemFunction).WithMany(a => a.NavigationMaps).OnDelete(DeleteBehavior.NoAction);
 
-            modelBuilder.Entity<LoginSlider>().HasOne(i => i.SystemLanguage).WithMany(a => a.LoginSlider).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemLoginSlider>().HasOne(i => i.SystemLanguage).WithMany(a => a.SystemLoginSlider).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<Message.Message>().HasOne(i => i.MessageRoom).WithMany(a => a.Messages).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<Message.Message>().HasOne(i => i.ApplicationUser).WithMany(a => a.Messages).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<MessageRecipient>().HasOne(i => i.ApplicationUser).WithMany(a => a.MessageRecipients).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<MessageRecipient>().HasOne(i => i.Message).WithMany(a => a.MessageRecipients).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<MessageRoomUser>().HasOne(i => i.MessageRoom).WithMany(a => a.MessageRoomUsers).OnDelete(DeleteBehavior.NoAction);
+
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder builder)

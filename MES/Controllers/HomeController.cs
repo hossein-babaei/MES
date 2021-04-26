@@ -47,7 +47,27 @@ namespace MES.Controllers
                        };
             ViewData["OnlineUsers"] = await data.OrderBy(a => a.Firstname).ToListAsync();
 
+            string userId = _userManager.GetUserId(User);
+
+            var thisUserRooms = (from a in db.MessageRoomUser
+                                 where a.UserId.Equals(userId)
+                                 join b in db.MessageRoom on a.MessageRoomId equals b.Id
+                                 join c in db.MessageRoomUser on b.Id equals c.MessageRoomId
+                                 where !c.UserId.Equals(userId)
+                                 join d in db.ApplicationUser on c.UserId equals d.Id
+                                 select new
+                                 {
+                                     RoomId = b.Id,
+                                     PartnerName = d.Firstname + " " + d.Lastname,
+                                     UpdatedAt = b.UpdatedAt
+                                 }).OrderByDescending(a => a.UpdatedAt).ToListAsync();
+
             return View();
+        }
+
+        public async Task<JsonResult> FilterUsers(string text)
+        {
+            return Json(await _userManager.Users.Where(a => text.Contains(a.Firstname + " " + a.Lastname)).ToListAsync());
         }
 
         public IActionResult Privacy()

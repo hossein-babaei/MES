@@ -674,16 +674,16 @@ namespace MES.Controllers
             ViewData["Languages"] = languages;
             var languageId = languages.Single(a => a.Name.Equals(culture)).Id;
 
-            if (await db.LoginSlider.AnyAsync(a => a.LanguageId.Equals(languageId)))
-                ViewData["Sequence"] = await db.LoginSlider.AsNoTracking().Where(a => a.LanguageId.Equals(languageId)).MaxAsync(a => a.Sequence) + 1;
+            if (await db.SystemLoginSlider.AnyAsync(a => a.LanguageId.Equals(languageId)))
+                ViewData["Sequence"] = await db.SystemLoginSlider.AsNoTracking().Where(a => a.LanguageId.Equals(languageId)).MaxAsync(a => a.Sequence) + 1;
             else
                 ViewData["Sequence"] = 1;
 
-            return View(await db.LoginSlider.AsNoTracking().Where(a => a.LanguageId.Equals(languageId)).OrderBy(a => a.Sequence).ToListAsync());
+            return View(await db.SystemLoginSlider.AsNoTracking().Where(a => a.LanguageId.Equals(languageId)).OrderBy(a => a.Sequence).ToListAsync());
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateLoginSlider(LoginSlider s, IFormFile picture)
+        public async Task<IActionResult> CreateLoginSlider(SystemLoginSlider s, IFormFile picture)
         {
             if (!ModelState.IsValid)
             {
@@ -740,11 +740,11 @@ namespace MES.Controllers
         [HttpGet]
         public async Task<IActionResult> EditLoginSlider(long id)
         {
-            return PartialView("~/Views/Settings/Edit/LoginSlider.cshtml", await db.LoginSlider.FindAsync(id));
+            return PartialView("~/Views/Settings/Edit/LoginSlider.cshtml", await db.SystemLoginSlider.FindAsync(id));
         }
 
         [HttpPost]
-        public async Task<IActionResult> EditLoginSlider(LoginSlider s, IFormFile picture)
+        public async Task<IActionResult> EditLoginSlider(SystemLoginSlider s, IFormFile picture)
         {
             if (!ModelState.IsValid)
             {
@@ -752,13 +752,13 @@ namespace MES.Controllers
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
-            if (await db.LoginSlider.AnyAsync(a => a.Sequence.Equals(s.Sequence) && !a.Id.Equals(s.Id)))
+            if (await db.SystemLoginSlider.AnyAsync(a => a.Sequence.Equals(s.Sequence) && !a.Id.Equals(s.Id)))
             {
                 TempData.Put("Notification", _notification.CustomError(_localizer["The sequence field is duplicate."].ToString()));
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
-            var item = await db.LoginSlider.FindAsync(s.Id);
+            var item = await db.SystemLoginSlider.FindAsync(s.Id);
 
             if (picture != null)
             {
@@ -818,7 +818,7 @@ namespace MES.Controllers
         {
             if (!id.HasValue) return BadRequest();
 
-            var item = await db.LoginSlider.FindAsync(id.Value);
+            var item = await db.SystemLoginSlider.FindAsync(id.Value);
             if (item == null) return NotFound();
 
             db.Remove(item);

@@ -123,7 +123,7 @@ namespace MES.Controllers
         {
             if (ModelState.IsValid)
             {
-                var nMap = new NavigationMap
+                var nMap = new SystemNavigationMap
                 {
                     FunctionId = n.FunctionId,
                     ParentId = n.ParentId,
@@ -302,7 +302,7 @@ namespace MES.Controllers
             return Redirect(Request.Headers["Referer"].ToString());
         }
 
-        public async Task<JsonResult> NavigationMap_Edit([DataSourceRequest] DataSourceRequest request, [Bind(Prefix = "models")] IEnumerable<NavigationMap> navigationMaps)
+        public async Task<JsonResult> NavigationMap_Edit([DataSourceRequest] DataSourceRequest request, [Bind(Prefix = "models")] IEnumerable<SystemNavigationMap> navigationMaps)
         {
             if (ModelState.IsValid)
             {
@@ -477,7 +477,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateNavigationMapType(NavigationMapType n)
+        public async Task<IActionResult> CreateNavigationMapType(SystemNavigationMapType n)
         {
             if (ModelState.IsValid)
             {
@@ -505,7 +505,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> EditNavigationMapType(NavigationMapType n)
+        public async Task<IActionResult> EditNavigationMapType(SystemNavigationMapType n)
         {
             if (ModelState.IsValid)
             {

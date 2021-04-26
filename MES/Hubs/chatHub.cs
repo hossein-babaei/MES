@@ -45,6 +45,11 @@ namespace MES.Hubs
             await Clients.AllExcept(connectionId).SendAsync("UserStatus", user.Firstname, user.Lastname, connectionId, status, userId);
         }
 
+        public async Task SendToUser(string userName, string message)
+        {
+            await Clients.Group(userName).SendAsync("", message);
+        }
+
         public override async Task OnDisconnectedAsync(Exception exception)
         {
             var connId = Context.ConnectionId;
@@ -63,6 +68,8 @@ namespace MES.Hubs
                 await UserStatus(connId, userId, false);
             }
             catch (Exception) { }
+
+            await Groups.RemoveFromGroupAsync(connId, Context.User.Identity.Name);
 
             await base.OnDisconnectedAsync(exception);
         }
@@ -99,6 +106,8 @@ namespace MES.Hubs
                 await UserStatus(connId, userId, true);
             }
             catch (Exception) {  }
+
+            await Groups.AddToGroupAsync(connId, Context.User.Identity.Name);
 
             await base.OnConnectedAsync();
         }

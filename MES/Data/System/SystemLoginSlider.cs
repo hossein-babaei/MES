@@ -7,7 +7,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace MES.Data
 {
     [Index(nameof(RowId))]
-    public class LoginSlider
+    public class SystemLoginSlider
     {
         [Key]
         public long Id { get; set; }

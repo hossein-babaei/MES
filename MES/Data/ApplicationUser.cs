@@ -32,6 +32,6 @@ namespace MES.Data
         public MessageUsersStatus MessageUsersStatus { get; set; }
         public ICollection<Message.Message> Messages { get; set; }
         public ICollection<MessageRecipient> MessageRecipients { get; set; }
-        public ICollection<MessageHubUser> MessageHubUsers { get; set; }
+        public ICollection<MessageRoomUser> MessageRoomUsers { get; set; }
     }
 }

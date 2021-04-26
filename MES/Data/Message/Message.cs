@@ -15,8 +15,8 @@ namespace MES.Data.Message
         [Required(ErrorMessage = "Filling {0} is required.")]
         public string MessageContent { get; set; }
 
-        public long MessageHubId { get; set; }
-        public MessageHub MessageHub { get; set; }
+        public long MessageRoomId { get; set; }
+        public MessageRoom MessageRoom { get; set; }
 
         [Required]
         [StringLength(450)]

@@ -50,7 +50,7 @@ namespace MES.Data.System
         public long SubModuleId { get; set; }
         public SystemSubModule SystemSubModule { get; set; }
 
-        public ICollection<NavigationMap> NavigationMaps { get; set; }
+        public ICollection<SystemNavigationMap> NavigationMaps { get; set; }
         public ICollection<SystemColumn> SystemColumns { get; set; }
 
         [StringLength(36)]

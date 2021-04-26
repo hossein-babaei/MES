@@ -3,30 +3,33 @@
     ViewData["Title"] = PgLocalizer["Chat"];
     //var onlineUsers = (List<MES.Data.Message.MessageUsersStatus>)ViewData["OnlineUsers"];
     var onlineUsers = (List<ChatOnlineUsersVM>)ViewData["OnlineUsers"];
+    var lang = CultureInfo.CurrentCulture.Name;
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+@section TelerikCss{
+    <link href="~/lib/kendo/css/web/kendo.bootstrap-v4.min.css" rel="stylesheet" />
+    @if (isRtl)
+    {
+        <link href="~/lib/kendo/css/web/kendo.rtl.min.css" rel="stylesheet" />
+    }
+}
+
+@section TelerikJs{
+    <script src="~/lib/kendo/js/kendo.all.min.js"></script>
+    <script src="~/lib/kendo/js/kendo.aspnetmvc.min.js"></script>
+    <script src="@Url.Content("~/lib/kendo/js/cultures/kendo.culture." + lang + ".min.js")"></script>
+    <script src="@Url.Content("~/lib/kendo/js/messages/kendo.messages." + lang + ".min.js")"></script>
+    <script type="text/javascript">
+        //set the Kendo UI culture
+        kendo.culture("@lang");
+    </script>
 }
 
 @section Scripts{
     <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js"></script>
     <script src="~/js/chat.js" asp-append-version="true"></script>
 }
-
-<style>
-    .online-status {
-        display: inline-block;
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
-        border: 1px solid #000
-    }
-
-        .online-status.online {
-            background: #00ff21;
-        }
-
-        .online-status.offline {
-            background: red;
-        }
-</style>
 
 <ol class="breadcrumb">
     <li class="breadcrumb-item">
@@ -45,22 +48,134 @@
                 </div>
             </div>*@
         <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-12 col-md-3">
+                    <div id="chat-sidebar" class="card">
+                        <div class="card-header">
+
+                            <div @if (isRtl) { <text>class="k-rtl"</text> }>
+
+
+                                @(Html.Kendo().AutoComplete()
+          .Name("Users")
+          .DataTextField("UserId")
+          .Filter("contains")
+          .MinLength(3)
+          .HtmlAttributes(new { style = "width:100%; height:35px;" })
+          .Placeholder($"{Localizer["Search users"]}")
+          .DataSource(source => {
+              source
+                  .Read(read =>
+                  {
+                      read.Action("FilterUsers", "Home");
+                      //.Data("onAdditionalData");
+                  })
+                  .ServerFiltering(true);
+          })
+    )
+
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group">
+                                <a href="#" class="list-group-item list-group-item-action active">
+                                    <div class="row">
+                                        <div class="col-auto">
+                                            <span class="online-status online"></span>
+                                            <img src="~/img/user-icon.png" class="user-avatar" />
+                                        </div>
+                                        <div class="col">
+                                            <h5 class="mb-1">Hossein Babaei</h5>
+                                            <small>3 days ago</small>
+                                        </div>
+                                    </div>
+                                </a>
+                                <a href="#" class="list-group-item list-group-item-action">
+                                    <div class="row">
+                                        <div class="col-auto">
+                                            <span class="online-status offline"></span>
+                                            <img src="~/img/user-icon.png" class="user-avatar" />
+                                        </div>
+                                        <div class="col">
+                                            <h5 class="mb-1">Hossein Babaei</h5>
+                                            <small>3 days ago</small>
+                                        </div>
+                                    </div>
+                                </a>
+                                <a href="#" class="list-group-item list-group-item-action">
+                                    <div class="row">
+                                        <div class="col-auto">
+                                            <span class="online-status offline"></span>
+                                            <img src="~/img/user-icon.png" class="user-avatar" />
+                                        </div>
+                                        <div class="col">
+                                            <h5 class="mb-1">Hossein Babaei</h5>
+                                            <small>3 days ago</small>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-9">
+                    <div id="chat-content" class="card">
+                        <div class="card-header">
+                            <div class="row">
+                                <div class="col-auto">
+                                    <img src="~/img/user-icon.png" class="user-avatar" />
+                                </div>
+                                <div class="col-auto">
+                                    <p class="mb-0">Hossein Babaei</p>
+                                    <small>Typing...</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body clearfix">
+
+                            <div class="chat-ballon self">
+                                <p class="mb-1">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+                                <small>15:10</small>
+                            </div>
+
+                            <div class="chat-ballon other">
+                                <p class="mb-1">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+                                <small>15:11</small>
+                            </div>
+
+                            <div class="chat-ballon self">
+                                <p class="mb-1">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+                                <small>15:10</small>
+                            </div>
+
+                            <div class="chat-ballon self">
+                                <p class="mb-1">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+                                <small>15:10</small>
+                            </div>
+
+                            <div class="chat-ballon other">
+                                <p class="mb-1">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+                                <small>15:11</small>
+                            </div>
+
+                        </div>
+                        <div class="card-footer">
+                            <div class="position-relative">
+                                <button id="chat-send-btn" class="btn btn-success"><i class="fa fa-send"></i></button>
+                                <input id="chat-input" class="w-100" placeholder="@Localizer["Type your message here..."]" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
             <div class="container">
 
                 <h3>Online users</h3>
-                @*<ul id="user-list" class="list-group list-group-flush" data-has-user="@(onlineUsers.Any() ? 1 : 0)">
-                        @if (onlineUsers.Any())
-                        {
-                            foreach (var item in onlineUsers)
-                            {
-                                <li id="@item.UserId" class="list-group-item" data-conn-id="@item.ConnectionId">@item.ApplicationUser.Firstname @item.ApplicationUser.Lastname</li>
-                            }
-                        }
-                        else
-                        {
-                            <li class="list-group-item">There are currently no online users</li>
-                        }
-                    </ul>*@
 
                 <ul id="user-list" class="list-group list-group-flush">
                     @foreach (var item in onlineUsers)
@@ -86,46 +201,7 @@
                             </div>
                         </li>
                     }
-                    @*@if (onlineUsers.Any())
-                        {
-                            foreach (var item in onlineUsers)
-                            {
-                                <li id="@item.UserId" class="list-group-item" data-conn-id="@item.ConnectionId">@item.ApplicationUser.Firstname @item.ApplicationUser.Lastname</li>
-                            }
-                        }
-                        else
-                        {
-                            <li class="list-group-item">There are currently no online users</li>
-                        }*@
                 </ul>
-
-
-
-                <div class="row">&nbsp;</div>
-                <div class="row">
-                    <div class="col-2">User</div>
-                    <div class="col-4"><input type="text" id="userInput" /></div>
-                </div>
-                <div class="row">
-                    <div class="col-2">Message</div>
-                    <div class="col-4"><input type="text" id="messageInput" /></div>
-                </div>
-                <div class="row">&nbsp;</div>
-                <div class="row">
-                    <div class="col-6">
-                        <input type="button" id="sendButton" value="Send Message" />
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-12">
-                    <hr />
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-6">
-                    <ul id="messagesList"></ul>
-                </div>
             </div>
         </div>
     </div>

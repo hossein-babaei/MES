@@ -1,10 +1,10 @@
-﻿@model NavigationMap
+﻿@model SystemNavigationMap
 
 @{
     ViewData["Title"] = PgLocalizer["Navigation Map"];
     var lang = CultureInfo.CurrentCulture.Name;
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
-    var navigationMapTypes = (List<NavigationMapType>)ViewData["NavigaitonMapTypes"];
+    var navigationMapTypes = (List<SystemNavigationMapType>)ViewData["NavigaitonMapTypes"];
     string typeRowId = ViewData["TypeRowId"].ToString();
 }
 

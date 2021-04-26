@@ -61,6 +61,10 @@
     display: none;
 }
 
+.rad-ten {
+    border-radius: 10px
+}
+
 .pagination {
     margin: 0
 }
@@ -115,6 +119,109 @@
     font-size: 14px;
     font-style: italic;
     font-variant-caps: unicase;
+}
+
+#chat-sidebar {
+    height: 650px;
+    overflow-y: auto
+}
+
+#chat-content .card-body {
+    height: 510px;
+    overflow-y: auto
+}
+
+#chat-sidebar .user-avatar {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    border: 1px solid #000;
+}
+
+#chat-sidebar .list-group-item-action.active .user-avatar, #chat-sidebar .list-group-item-action.active .online-status {
+    border-color: #fff
+}
+
+#chat-content .user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid #000;
+}
+
+.online-status {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1px solid #000;
+    position: absolute;
+    left: 18px;
+    top: 6px;
+}
+
+    .online-status.online {
+        background: #00ff21;
+    }
+
+    .online-status.offline {
+        background: red;
+    }
+
+.chat-ballon {
+    position: relative;
+    width: 75%;
+    padding: 15px;
+    border-radius: 10px;
+    margin: 10px 0
+}
+
+    .chat-ballon.self {
+        float: left;
+        background: #b7e8b2;
+    }
+
+        .chat-ballon.self::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 8px 0 8px 16px;
+            border-color: transparent transparent transparent #b7e8b2;
+            top: 5px;
+            right: -10px;
+        }
+
+    .chat-ballon.other {
+        float: right;
+        background: #f2eac5
+    }
+
+        .chat-ballon.other::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 8px 16px 8px 0;
+            border-color: transparent #f2eac5 transparent transparent;
+            top: 5px;
+            left: -10px;
+        }
+
+#chat-input {
+    outline: none;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    padding: 10px 15px 10px 50px;
+}
+
+#chat-send-btn {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    border-radius: 10px
 }
 
 

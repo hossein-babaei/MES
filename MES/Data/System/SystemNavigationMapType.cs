@@ -6,7 +6,7 @@ using System.ComponentModel.DataAnnotations;
 namespace MES.Data
 {
     [Index(nameof(RowId))]
-    public class NavigationMapType
+    public class SystemNavigationMapType
     {
         [Key]
         public long Id { get; set; }
@@ -16,7 +16,7 @@ namespace MES.Data
         [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Title { get; set; }
 
-        public ICollection<NavigationMap> Navigations { get; set; }
+        public ICollection<SystemNavigationMap> Navigations { get; set; }
 
         [Display(Name = "NavigationMapType**IsSystemic")]
         public bool IsSystemic { get; set; } = false;

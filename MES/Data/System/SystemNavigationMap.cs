@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 namespace MES.Data
 {
     [Index(nameof(RowId))]
-    public class NavigationMap
+    public class SystemNavigationMap
     {
         [Key]
         public long Id { get; set; }
@@ -44,7 +44,7 @@ namespace MES.Data
 
         [ForeignKey(nameof(NavigationMapType))]
         public long TypeId { get; set; }
-        public NavigationMapType NavigationMapType { get; set; }
+        public SystemNavigationMapType NavigationMapType { get; set; }
 
         [ForeignKey(nameof(SystemFunction))]
         [Display(Name = "NavigationMap**SystemFunction")]

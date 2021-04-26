@@ -1,4 +1,4 @@
-﻿@model NavigationMapType
+﻿@model SystemNavigationMapType
 
 @{
     ViewData["Title"] = PgLocalizer["Navigation Map Type"];
@@ -47,7 +47,7 @@
         </div>
         <div class="card-body">
             <div @if (isRtl) { <text> class="k-rtl" </text> }>
-                @(Html.Kendo().Grid<NavigationMapType>()
+                @(Html.Kendo().Grid<SystemNavigationMapType>()
 .Name("NavigationMapType")
 .Columns(columns =>
 {

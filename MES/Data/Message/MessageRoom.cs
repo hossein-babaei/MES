@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace MES.Data.Message
 {
-    public class MessageHub
+    public class MessageRoom
     {
         [Key]
         public long Id { get; set; }
@@ -17,5 +17,6 @@ namespace MES.Data.Message
         public string StartedByUserId { get; set; }
 
         public ICollection<Message> Messages { get; set; }
+        public ICollection<MessageRoomUser> MessageRoomUsers { get; set; }
     }
 }
