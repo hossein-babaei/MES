@@ -1,0 +1,29 @@
+﻿@model IEnumerable<MES.Data.Message.Message>
+
+@{
+    var thisUserId = ViewData["UserId"].ToString();
+    var chatPartnerInfo = (ApplicationUser)ViewData["ChatPartnerInfo"];
+}
+
+<input type="hidden" id="chat-partner-name" value="@chatPartnerInfo.Firstname @chatPartnerInfo.Lastname" />
+
+@foreach (var item in Model)
+{
+    TimeSpan time = DateTime.Now - item.CreatedAt;
+
+    <div class="chat-ballon @(item.SenderId.Equals(thisUserId) ? "self" : "other")">
+        <p class="mb-1">@Html.Raw(item.MessageContent)</p>
+        @if (time.TotalMinutes <= 60)
+        {
+            <small data-time="@item.CreatedAt.ToString("HH:mm")">@time.TotalMinutes.ToString("0") @Localizer["minutes ago"]</small>
+        }
+        else if (time.TotalHours <= 24)
+        {
+            <small data-time="@item.CreatedAt.ToString("HH:mm")">@time.TotalHours.ToString("0") @Localizer["hours ago"]</small>
+        }
+        else
+        {
+            <small data-time="@item.CreatedAt.ToString("yy/MM/dd HH:mm")">@time.TotalDays.ToString("0") @Localizer["days ago"] @item.CreatedAt.ToString("HH:mm")</small>
+        }
+    </div>
+}

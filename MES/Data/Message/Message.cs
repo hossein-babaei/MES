@@ -25,5 +25,12 @@ namespace MES.Data.Message
         public ApplicationUser ApplicationUser { get; set; }
 
         public ICollection<MessageRecipient> MessageRecipients { get; set; }
+
+
+        [StringLength(36)]
+        public string RowId { get; set; } = Guid.NewGuid().ToString();
+
+        [Timestamp]
+        public byte[] RowVersion { get; set; }
     }
 }

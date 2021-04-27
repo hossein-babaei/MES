@@ -18,5 +18,12 @@ namespace MES.Data.Message
 
         public ICollection<Message> Messages { get; set; }
         public ICollection<MessageRoomUser> MessageRoomUsers { get; set; }
+
+
+        [StringLength(36)]
+        public string RowId { get; set; } = Guid.NewGuid().ToString();
+
+        [Timestamp]
+        public byte[] RowVersion { get; set; }
     }
 }

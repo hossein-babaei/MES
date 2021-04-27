@@ -49,25 +49,64 @@ namespace MES.Controllers
 
             string userId = _userManager.GetUserId(User);
 
-            var thisUserRooms = (from a in db.MessageRoomUser
-                                 where a.UserId.Equals(userId)
-                                 join b in db.MessageRoom on a.MessageRoomId equals b.Id
-                                 join c in db.MessageRoomUser on b.Id equals c.MessageRoomId
-                                 where !c.UserId.Equals(userId)
-                                 join d in db.ApplicationUser on c.UserId equals d.Id
-                                 select new
-                                 {
-                                     RoomId = b.Id,
-                                     PartnerName = d.Firstname + " " + d.Lastname,
-                                     UpdatedAt = b.UpdatedAt
-                                 }).OrderByDescending(a => a.UpdatedAt).ToListAsync();
+            //var thisUserRooms = await (from a in db.MessageRoomUser
+            //                           where a.UserId.Equals(userId)
+            //                           join b in db.MessageRoom on a.MessageRoomId equals b.Id
+            //                           join c in db.MessageRoomUser on b.Id equals c.MessageRoomId
+            //                           where !c.UserId.Equals(userId)
+            //                           join d in db.ApplicationUser on c.UserId equals d.Id
+            //                           select new
+            //                           {
+            //                               RoomId = b.Id,
+            //                               PartnerName = d.Firstname + " " + d.Lastname,
+            //                               UpdatedAt = b.UpdatedAt
+            //                           }).OrderByDescending(a => a.UpdatedAt).ToListAsync();
 
             return View();
         }
 
         public async Task<JsonResult> FilterUsers(string text)
         {
-            return Json(await _userManager.Users.Where(a => text.Contains(a.Firstname + " " + a.Lastname)).ToListAsync());
+            var data = await _userManager.Users.Where(a => (a.Firstname + " " + a.Lastname).Contains(text)).Select(a => new
+            {
+                Id = a.Id,
+                Name = a.Firstname + " " + a.Lastname
+            }).ToListAsync();
+            return Json(data);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> IsUserInHistory(string userId)
+        {
+            var count = await (from a in db.MessageRoomUser
+                               where a.UserId.Equals(_userManager.GetUserId(User))
+                               join b in db.MessageRoom on a.MessageRoomId equals b.Id
+                               join c in db.MessageRoomUser on b.Id equals c.MessageRoomId
+                               where c.UserId.Equals(userId)
+                               join d in db.ApplicationUser on c.UserId equals d.Id
+                               select d).CountAsync();
+            if (count > 0)
+                return Json(true);
+            else
+                return Json(false);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ChatHistory(long messageRoomId, string userId)
+        {
+            var thisUserId = _userManager.GetUserId(User);
+            ViewData["UserId"] = thisUserId;
+
+            ViewData["ChatPartnerInfo"] = await _userManager.FindByIdAsync(userId);
+
+            var data = await db.Message.Include(a => a.ApplicationUser).Where(a => a.MessageRoomId.Equals(messageRoomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId))).OrderBy(a => a.CreatedAt).TakeLast(20).ToListAsync();
+            return PartialView("~/Views/Home/_ChatHistory.cshtml", data);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> GetUserInfoForNewRoom(string userId)
+        {
+            return Json(await _userManager.Users.Select(a => new { a.Id, Name = a.Firstname + " " + a.Lastname, a.Avatar }).SingleAsync(a => a.Id.Equals(userId)));
         }
 
         public IActionResult Privacy()

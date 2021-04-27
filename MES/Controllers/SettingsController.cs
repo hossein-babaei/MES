@@ -559,9 +559,11 @@ namespace MES.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> CreateSystemHelp(long? translateId)
+        public async Task<IActionResult> CreateSystemHelp(long? translateId, string returnUrl)
         {
             if (!translateId.HasValue) return BadRequest();
+
+            ViewData["ReturnUrl"] = returnUrl;
 
             var item = await db.SystemTranslate.Include(a => a.SystemLanguage).SingleOrDefaultAsync(a => a.Id.Equals(translateId.Value));
             if (item == null) return NotFound();

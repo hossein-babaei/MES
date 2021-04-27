@@ -94,7 +94,7 @@
                                 </button>
                             </td>
                             <td>
-                                <a asp-action="CreateSystemHelp" asp-controller="Settings" asp-route-translateId="@item.TranslateId" class="btn btn-primary btn-sm">
+                                <a asp-action="CreateSystemHelp" asp-controller="Settings" asp-route-translateId="@item.TranslateId" asp-route-returnUrl="@Url.Action("Index", new { p = data.PageNumber, size = data.PageSize })" class="btn btn-primary btn-sm">
                                     <i class="fa fa-info"></i>
                                 </a>
                             </td>
