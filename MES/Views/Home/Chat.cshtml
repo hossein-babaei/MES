@@ -1,8 +1,9 @@
-﻿
+﻿@model List<ChatSidebarVM>
+
 @{
     ViewData["Title"] = PgLocalizer["Chat"];
     //var onlineUsers = (List<MES.Data.Message.MessageUsersStatus>)ViewData["OnlineUsers"];
-    var onlineUsers = (List<ChatOnlineUsersVM>)ViewData["OnlineUsers"];
+    //var onlineUsers = (List<ChatOnlineUsersVM>)ViewData["OnlineUsers"];
     var lang = CultureInfo.CurrentCulture.Name;
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
 }
@@ -65,7 +66,7 @@
     .Placeholder($"{Localizer["Search users"]}")
     .Events(e =>
     {
-        e.Change("onChange").Select("UserSelect");
+        e.Select("UserSelect");
     })
     .DataSource(source =>
     {
@@ -83,42 +84,47 @@
                 </div>
                 <div class="card-body">
                     <div class="list-group">
-                        <a id="" data-message-room-id="" href="#" class="list-group-item list-group-item-action active">
-                            <div class="row">
-                                <div class="col-auto">
-                                    <span class="online-status online"></span>
-                                    <img src="~/img/user-icon.png" class="user-avatar" />
-                                </div>
-                                <div class="col">
-                                    <h5 class="mb-1">Hossein Babaei</h5>
-                                    <small>3 days ago</small>
+                        @if (Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                TimeSpan time = DateTime.Now - item.UpdatedAt;
+
+                                <a id="@item.ChatPartnerId" data-message-room-id="@item.RoomId" href="#" class="list-group-item list-group-item-action @(item.Equals(Model.First()) ? "active" : "")">
+                                    <div class="row">
+                                        <div class="col-auto">
+                                            <span class="online-status online"></span>
+                                            <img src="~/img/user-icon.png" class="user-avatar" />
+                                        </div>
+                                        <div class="col">
+                                            <h5 class="mb-1">@item.ChatPartnerName</h5>
+                                            @if (time.TotalMinutes <= 60)
+                                            {
+                                                <small data-time="@item.UpdatedAt.ToString("HH:mm")">@time.TotalMinutes.ToString("0") @Localizer["minutes ago"]</small>
+                                            }
+                                            else if (time.TotalHours <= 24)
+                                            {
+                                                <small data-time="@item.UpdatedAt.ToString("HH:mm")">@time.TotalHours.ToString("0") @Localizer["hours ago"]</small>
+                                            }
+                                            else
+                                            {
+                                                <small data-time="@item.UpdatedAt.ToString("yy/MM/dd HH:mm")">@time.TotalDays.ToString("0") @Localizer["days ago"] @item.UpdatedAt.ToString("HH:mm")</small>
+                                            }
+                                        </div>
+                                    </div>
+                                </a>
+                            }
+                        }
+                        else
+                        {
+                            <div id="no-room" class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">@Localizer["Attention"]</h5>
+                                    <h6 class="card-subtitle mb-2 text-muted">@Localizer["Looks like you haven't contacted another user yet."]</h6>
+                                    <p class="card-text">@Localizer["To send a message from the top of the sidebar and select the search section of the recipient users."]</p>
                                 </div>
                             </div>
-                        </a>
-                        <a href="#" class="list-group-item list-group-item-action">
-                            <div class="row">
-                                <div class="col-auto">
-                                    <span class="online-status offline"></span>
-                                    <img src="~/img/user-icon.png" class="user-avatar" />
-                                </div>
-                                <div class="col">
-                                    <h5 class="mb-1">Hossein Babaei</h5>
-                                    <small>3 days ago</small>
-                                </div>
-                            </div>
-                        </a>
-                        <a href="#" class="list-group-item list-group-item-action">
-                            <div class="row">
-                                <div class="col-auto">
-                                    <span class="online-status offline"></span>
-                                    <img src="~/img/user-icon.png" class="user-avatar" />
-                                </div>
-                                <div class="col">
-                                    <h5 class="mb-1">Hossein Babaei</h5>
-                                    <small>3 days ago</small>
-                                </div>
-                            </div>
-                        </a>
+                        }
                     </div>
                 </div>
             </div>
@@ -132,39 +138,12 @@
                             <img src="~/img/user-icon.png" class="user-avatar" />
                         </div>
                         <div class="col-auto">
-                            <p class="mb-0 user-name">Hossein Babaei</p>
-                            <small class="status">Typing...</small>
+                            <p class="mb-0 user-name">@Localizer["Select or create new chat from sidebar"]</p>
+                            <small class="status"></small>
                         </div>
                     </div>
                 </div>
-                <div class="card-body clearfix">
-
-                    <div class="chat-ballon self">
-                        <p class="mb-1">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
-                        <small>15:10</small>
-                    </div>
-
-                    <div class="chat-ballon other">
-                        <p class="mb-1">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
-                        <small>15:11</small>
-                    </div>
-
-                    <div class="chat-ballon self">
-                        <p class="mb-1">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
-                        <small>15:10</small>
-                    </div>
-
-                    <div class="chat-ballon self">
-                        <p class="mb-1">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
-                        <small>15:10</small>
-                    </div>
-
-                    <div class="chat-ballon other">
-                        <p class="mb-1">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
-                        <small>15:11</small>
-                    </div>
-
-                </div>
+                <div class="card-body clearfix"></div>
                 <div class="card-footer">
                     <div class="position-relative">
                         <button id="chat-send-btn" class="btn btn-success"><i class="fa fa-send"></i></button>
@@ -175,46 +154,46 @@
         </div>
 
     </div>
-    <div class="card" id="append">
-        @*<div class="card-header">
-                <div class="row">
-                    <div class="col-auto">
-                        <button class="btn btn-primary" onclick="getCreate('@Url.Action("CreateSystemFunction")')">@Localizer["Create new"]</button>
+    @*<div class="card" id="append">
+            <div class="card-header">
+                    <div class="row">
+                        <div class="col-auto">
+                            <button class="btn btn-primary" onclick="getCreate('@Url.Action("CreateSystemFunction")')">@Localizer["Create new"]</button>
+                        </div>
                     </div>
                 </div>
-            </div>*@
-        <div class="card-body">
+            <div class="card-body">
 
-            <div class="container">
+                <div class="container">
 
-                <h3>Online users</h3>
+                    <h3>Online users</h3>
 
-                <ul id="user-list" class="list-group list-group-flush">
-                    @foreach (var item in onlineUsers)
-                    {
-                        <li id="@item.Id" class="list-group-item">
-                            <div class="row">
-                                <div class="col-auto">
-                                    @if (item.IsOnline)
-                                    {
-                                        <span class="online-status online"></span>
-                                    }
-                                    else
-                                    {
-                                        <span class="online-status offline"></span>
-                                    }
+                    <ul id="user-list" class="list-group list-group-flush">
+                        @foreach (var item in onlineUsers)
+                        {
+                            <li id="@item.Id" class="list-group-item">
+                                <div class="row">
+                                    <div class="col-auto">
+                                        @if (item.IsOnline)
+                                        {
+                                            <span class="online-status online"></span>
+                                        }
+                                        else
+                                        {
+                                            <span class="online-status offline"></span>
+                                        }
+                                    </div>
+                                    <div class="col">
+                                        @item.Firstname @item.Lastname
+                                    </div>
+                                    <div class="col-auto">
+                                        <a class="btn btn-secondary">Message</a>
+                                    </div>
                                 </div>
-                                <div class="col">
-                                    @item.Firstname @item.Lastname
-                                </div>
-                                <div class="col-auto">
-                                    <a class="btn btn-secondary">Message</a>
-                                </div>
-                            </div>
-                        </li>
-                    }
-                </ul>
+                            </li>
+                        }
+                    </ul>
+                </div>
             </div>
-        </div>
-    </div>
+        </div>*@
 </div>

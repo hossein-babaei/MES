@@ -1,9 +1,11 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MES.Data.Message
 {
+    [Index(nameof(RowId))]
     public class MessageRecipient
     {
         [Key]
@@ -11,7 +13,7 @@ namespace MES.Data.Message
 
         public bool IsRead { get; set; }
 
-        public DateTime ReadDateTime { get; set; }
+        public DateTime? ReadDateTime { get; set; }
 
         public long MessageId { get; set; }
         public Message Message { get; set; }

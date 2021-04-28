@@ -13,7 +13,11 @@
 
     <div class="chat-ballon @(item.SenderId.Equals(thisUserId) ? "self" : "other")">
         <p class="mb-1">@Html.Raw(item.MessageContent)</p>
-        @if (time.TotalMinutes <= 60)
+        @if (time.TotalMinutes < 1)
+        {
+            <small data-time="@item.CreatedAt.ToString("HH:mm")">@Localizer["Just now"]</small>
+        }
+        else if (time.TotalMinutes <= 60)
         {
             <small data-time="@item.CreatedAt.ToString("HH:mm")">@time.TotalMinutes.ToString("0") @Localizer["minutes ago"]</small>
         }

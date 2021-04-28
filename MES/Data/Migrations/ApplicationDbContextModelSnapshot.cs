@@ -104,23 +104,21 @@ namespace MES.Data.Migrations
                     b.ToTable("AspNetUsers");
                 });
 
-            modelBuilder.Entity("MES.Data.LoginSlider", b =>
+            modelBuilder.Entity("MES.Data.Message.Message", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
-                    b.Property<string>("Description")
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("MessageContent")
                         .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Image")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<long>("LanguageId")
+                    b.Property<long>("MessageRoomId")
                         .HasColumnType("bigint");
 
                     b.Property<string>("RowId")
@@ -132,25 +130,130 @@ namespace MES.Data.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
-                    b.Property<int>("Sequence")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Title")
+                    b.Property<string>("SenderId")
                         .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("nvarchar(64)");
-
-                    b.Property<string>("Url")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("LanguageId");
+                    b.HasIndex("MessageRoomId");
 
                     b.HasIndex("RowId");
 
-                    b.ToTable("LoginSlider");
+                    b.HasIndex("SenderId");
+
+                    b.ToTable("Message");
+                });
+
+            modelBuilder.Entity("MES.Data.Message.MessageRecipient", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<long>("MessageId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("ReadDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MessageId");
+
+                    b.HasIndex("RowId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("MessageRecipient");
+                });
+
+            modelBuilder.Entity("MES.Data.Message.MessageRoom", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("StartedByUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RowId");
+
+                    b.ToTable("MessageRoom");
+                });
+
+            modelBuilder.Entity("MES.Data.Message.MessageRoomUser", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<long>("MessageRoomId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MessageRoomId");
+
+                    b.HasIndex("RowId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("MessageRoomUser");
                 });
 
             modelBuilder.Entity("MES.Data.Message.MessageUsersStatus", b =>
@@ -169,6 +272,15 @@ namespace MES.Data.Migrations
                     b.Property<DateTime>("LastSeen")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasMaxLength(450)
@@ -176,108 +288,12 @@ namespace MES.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("RowId");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
 
                     b.ToTable("MessageUsersStatuses");
-                });
-
-            modelBuilder.Entity("MES.Data.NavigationMap", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
-
-                    b.Property<long?>("FunctionId")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("Icon")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IsChild")
-                        .HasColumnType("bit");
-
-                    b.Property<long>("ParentId")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("RowId")
-                        .HasMaxLength(36)
-                        .HasColumnType("nvarchar(36)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int>("Sequence")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("nvarchar(64)");
-
-                    b.Property<HierarchyId>("TreeId")
-                        .HasColumnType("hierarchyid");
-
-                    b.Property<byte>("Type")
-                        .HasColumnType("tinyint");
-
-                    b.Property<long>("TypeId")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("Url")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("FunctionId");
-
-                    b.HasIndex("RowId");
-
-                    b.HasIndex("TypeId");
-
-                    b.ToTable("NavigationMap");
-                });
-
-            modelBuilder.Entity("MES.Data.NavigationMapType", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
-
-                    b.Property<bool>("IsSystemic")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("RowId")
-                        .HasMaxLength(36)
-                        .HasColumnType("nvarchar(36)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("nvarchar(64)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("RowId");
-
-                    b.ToTable("NavigationMapType");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1L,
-                            IsSystemic = true,
-                            RowId = "072256ca-ff84-4b8f-814e-c5c6f994f19a",
-                            Title = "Default"
-                        });
                 });
 
             modelBuilder.Entity("MES.Data.System.SystemColumn", b =>
@@ -636,6 +652,154 @@ namespace MES.Data.Migrations
                     b.ToTable("SystemTranslate");
                 });
 
+            modelBuilder.Entity("MES.Data.SystemLoginSlider", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("Image")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<long>("LanguageId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LanguageId");
+
+                    b.HasIndex("RowId");
+
+                    b.ToTable("SystemLoginSlider");
+                });
+
+            modelBuilder.Entity("MES.Data.SystemNavigationMap", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<long?>("FunctionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Icon")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsChild")
+                        .HasColumnType("bit");
+
+                    b.Property<long>("ParentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<HierarchyId>("TreeId")
+                        .HasColumnType("hierarchyid");
+
+                    b.Property<byte>("Type")
+                        .HasColumnType("tinyint");
+
+                    b.Property<long>("TypeId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Url")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FunctionId");
+
+                    b.HasIndex("RowId");
+
+                    b.HasIndex("TypeId");
+
+                    b.ToTable("NavigationMap");
+                });
+
+            modelBuilder.Entity("MES.Data.SystemNavigationMapType", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<bool>("IsSystemic")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RowId");
+
+                    b.ToTable("NavigationMapType");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1L,
+                            IsSystemic = true,
+                            RowId = "072256ca-ff84-4b8f-814e-c5c6f994f19a",
+                            Title = "Default"
+                        });
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
@@ -767,44 +931,72 @@ namespace MES.Data.Migrations
                     b.ToTable("AspNetUserTokens");
                 });
 
-            modelBuilder.Entity("MES.Data.LoginSlider", b =>
+            modelBuilder.Entity("MES.Data.Message.Message", b =>
                 {
-                    b.HasOne("MES.Data.System.SystemLanguage", "SystemLanguage")
-                        .WithMany("LoginSlider")
-                        .HasForeignKey("LanguageId")
+                    b.HasOne("MES.Data.Message.MessageRoom", "MessageRoom")
+                        .WithMany("Messages")
+                        .HasForeignKey("MessageRoomId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.Navigation("SystemLanguage");
+                    b.HasOne("MES.Data.ApplicationUser", "ApplicationUser")
+                        .WithMany("Messages")
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("ApplicationUser");
+
+                    b.Navigation("MessageRoom");
+                });
+
+            modelBuilder.Entity("MES.Data.Message.MessageRecipient", b =>
+                {
+                    b.HasOne("MES.Data.Message.Message", "Message")
+                        .WithMany("MessageRecipients")
+                        .HasForeignKey("MessageId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("MES.Data.ApplicationUser", "ApplicationUser")
+                        .WithMany("MessageRecipients")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("ApplicationUser");
+
+                    b.Navigation("Message");
+                });
+
+            modelBuilder.Entity("MES.Data.Message.MessageRoomUser", b =>
+                {
+                    b.HasOne("MES.Data.Message.MessageRoom", "MessageRoom")
+                        .WithMany("MessageRoomUsers")
+                        .HasForeignKey("MessageRoomId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("MES.Data.ApplicationUser", "ApplicationUser")
+                        .WithMany("MessageRoomUsers")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("ApplicationUser");
+
+                    b.Navigation("MessageRoom");
                 });
 
             modelBuilder.Entity("MES.Data.Message.MessageUsersStatus", b =>
                 {
                     b.HasOne("MES.Data.ApplicationUser", "ApplicationUser")
-                        .WithMany("MessageUsersStatuses")
-                        .HasForeignKey("UserId")
+                        .WithOne("MessageUsersStatus")
+                        .HasForeignKey("MES.Data.Message.MessageUsersStatus", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("ApplicationUser");
-                });
-
-            modelBuilder.Entity("MES.Data.NavigationMap", b =>
-                {
-                    b.HasOne("MES.Data.System.SystemFunction", "SystemFunction")
-                        .WithMany("NavigationMaps")
-                        .HasForeignKey("FunctionId")
-                        .OnDelete(DeleteBehavior.NoAction);
-
-                    b.HasOne("MES.Data.NavigationMapType", "NavigationMapType")
-                        .WithMany("Navigations")
-                        .HasForeignKey("TypeId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.Navigation("NavigationMapType");
-
-                    b.Navigation("SystemFunction");
                 });
 
             modelBuilder.Entity("MES.Data.System.SystemColumn", b =>
@@ -876,6 +1068,35 @@ namespace MES.Data.Migrations
                     b.Navigation("SystemLanguage");
                 });
 
+            modelBuilder.Entity("MES.Data.SystemLoginSlider", b =>
+                {
+                    b.HasOne("MES.Data.System.SystemLanguage", "SystemLanguage")
+                        .WithMany("SystemLoginSlider")
+                        .HasForeignKey("LanguageId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("SystemLanguage");
+                });
+
+            modelBuilder.Entity("MES.Data.SystemNavigationMap", b =>
+                {
+                    b.HasOne("MES.Data.System.SystemFunction", "SystemFunction")
+                        .WithMany("NavigationMaps")
+                        .HasForeignKey("FunctionId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("MES.Data.SystemNavigationMapType", "NavigationMapType")
+                        .WithMany("Navigations")
+                        .HasForeignKey("TypeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("NavigationMapType");
+
+                    b.Navigation("SystemFunction");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -929,16 +1150,29 @@ namespace MES.Data.Migrations
 
             modelBuilder.Entity("MES.Data.ApplicationUser", b =>
                 {
-                    b.Navigation("MessageUsersStatuses");
+                    b.Navigation("MessageRecipients");
+
+                    b.Navigation("MessageRoomUsers");
+
+                    b.Navigation("Messages");
+
+                    b.Navigation("MessageUsersStatus");
 
                     b.Navigation("SystemFunctions");
 
                     b.Navigation("SystemHelps");
                 });
 
-            modelBuilder.Entity("MES.Data.NavigationMapType", b =>
+            modelBuilder.Entity("MES.Data.Message.Message", b =>
                 {
-                    b.Navigation("Navigations");
+                    b.Navigation("MessageRecipients");
+                });
+
+            modelBuilder.Entity("MES.Data.Message.MessageRoom", b =>
+                {
+                    b.Navigation("MessageRoomUsers");
+
+                    b.Navigation("Messages");
                 });
 
             modelBuilder.Entity("MES.Data.System.SystemFunction", b =>
@@ -950,7 +1184,7 @@ namespace MES.Data.Migrations
 
             modelBuilder.Entity("MES.Data.System.SystemLanguage", b =>
                 {
-                    b.Navigation("LoginSlider");
+                    b.Navigation("SystemLoginSlider");
 
                     b.Navigation("SystemTranslates");
                 });
@@ -968,6 +1202,11 @@ namespace MES.Data.Migrations
             modelBuilder.Entity("MES.Data.System.SystemTranslate", b =>
                 {
                     b.Navigation("SystemHelps");
+                });
+
+            modelBuilder.Entity("MES.Data.SystemNavigationMapType", b =>
+                {
+                    b.Navigation("Navigations");
                 });
 #pragma warning restore 612, 618
         }

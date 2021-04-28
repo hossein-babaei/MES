@@ -1,10 +1,13 @@
 ﻿using MES.Data;
+using MES.Data.Message;
 using MES.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
@@ -33,36 +36,38 @@ namespace MES.Controllers
         public async Task<IActionResult> Chat()
         {
             //ViewData["OnlineUsers"] = await db.MessageUsersStatuses.Include(a => a.ApplicationUser).Where(a => a.IsOnline && !a.UserId.Equals(_userManager.GetUserId(User))).ToListAsync();
-            var data = from a in db.ApplicationUser
-                       join b in db.MessageUsersStatuses on a.Id equals b.UserId into bb
-                       from c in bb.DefaultIfEmpty()
-                       where !a.Id.Equals(_userManager.GetUserId(User))
-                       select new ChatOnlineUsersVM
-                       {
-                           ConnectionId = c == null ? "" : c.ConnectionId,
-                           Firstname = a.Firstname,
-                           Id = a.Id,
-                           IsOnline = c == null ? false : c.IsOnline,
-                           Lastname = a.Lastname
-                       };
-            ViewData["OnlineUsers"] = await data.OrderBy(a => a.Firstname).ToListAsync();
+
+            //var data = from a in db.ApplicationUser
+            //           join b in db.MessageUsersStatuses on a.Id equals b.UserId into bb
+            //           from c in bb.DefaultIfEmpty()
+            //           where !a.Id.Equals(_userManager.GetUserId(User))
+            //           select new ChatOnlineUsersVM
+            //           {
+            //               ConnectionId = c == null ? "" : c.ConnectionId,
+            //               Firstname = a.Firstname,
+            //               Id = a.Id,
+            //               IsOnline = c == null ? false : c.IsOnline,
+            //               Lastname = a.Lastname
+            //           };
+            //ViewData["OnlineUsers"] = await data.OrderBy(a => a.Firstname).ToListAsync();
 
             string userId = _userManager.GetUserId(User);
 
-            //var thisUserRooms = await (from a in db.MessageRoomUser
-            //                           where a.UserId.Equals(userId)
-            //                           join b in db.MessageRoom on a.MessageRoomId equals b.Id
-            //                           join c in db.MessageRoomUser on b.Id equals c.MessageRoomId
-            //                           where !c.UserId.Equals(userId)
-            //                           join d in db.ApplicationUser on c.UserId equals d.Id
-            //                           select new
-            //                           {
-            //                               RoomId = b.Id,
-            //                               PartnerName = d.Firstname + " " + d.Lastname,
-            //                               UpdatedAt = b.UpdatedAt
-            //                           }).OrderByDescending(a => a.UpdatedAt).ToListAsync();
+            var thisUserRooms = await (from a in db.MessageRoomUser
+                                       where a.UserId.Equals(userId)
+                                       join b in db.MessageRoom on a.MessageRoomId equals b.Id
+                                       join c in db.MessageRoomUser on b.Id equals c.MessageRoomId
+                                       where !c.UserId.Equals(userId)
+                                       join d in db.ApplicationUser on c.UserId equals d.Id
+                                       select new ChatSidebarVM
+                                       {
+                                           RoomId = b.Id,
+                                           ChatPartnerName = d.Firstname + " " + d.Lastname,
+                                           ChatPartnerId = d.Id,
+                                           UpdatedAt = b.UpdatedAt
+                                       }).OrderByDescending(a => a.UpdatedAt).ToListAsync();
 
-            return View();
+            return View(thisUserRooms);
         }
 
         public async Task<JsonResult> FilterUsers(string text)
@@ -99,14 +104,102 @@ namespace MES.Controllers
 
             ViewData["ChatPartnerInfo"] = await _userManager.FindByIdAsync(userId);
 
-            var data = await db.Message.Include(a => a.ApplicationUser).Where(a => a.MessageRoomId.Equals(messageRoomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId))).OrderBy(a => a.CreatedAt).TakeLast(20).ToListAsync();
-            return PartialView("~/Views/Home/_ChatHistory.cshtml", data);
+            var data = await db.Message.Where(a => a.MessageRoomId.Equals(messageRoomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId))).OrderBy(a => a.CreatedAt).Take(20).ToListAsync();
+            return PartialView("~/Views/Home/_Chat.cshtml", data);
         }
 
         [HttpPost]
         public async Task<IActionResult> GetUserInfoForNewRoom(string userId)
         {
             return Json(await _userManager.Users.Select(a => new { a.Id, Name = a.Firstname + " " + a.Lastname, a.Avatar }).SingleAsync(a => a.Id.Equals(userId)));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SaveMessage(long? roomId, string message, string chatPartnerId)
+        {
+            var userId = _userManager.GetUserId(User);
+            if (!roomId.HasValue)
+            {
+                var room = new MessageRoom
+                {
+                    StartedByUserId = userId
+                };
+
+                room.MessageRoomUsers = new List<MessageRoomUser>
+                {
+                new MessageRoomUser
+                {
+                    MessageRoomId = room.Id,
+                    UserId = userId
+                },
+                new MessageRoomUser
+                {
+                    MessageRoomId = room.Id,
+                    UserId = chatPartnerId
+                }
+                };
+
+                var msg = new Message
+                {
+                    MessageContent = message,
+                    MessageRoomId = room.Id,
+                    SenderId = userId
+                };
+                room.Messages = new List<Message> { msg };
+
+                msg.MessageRecipients = new List<MessageRecipient>
+                {
+                    new MessageRecipient
+                {
+                    IsRead = false,
+                    MessageId = msg.Id,
+                    UserId = chatPartnerId
+                }
+                };
+
+                db.Add(room);
+                try
+                {
+                    await db.SaveChangesAsync();
+
+                    roomId = room.Id;
+                }
+                catch (Exception e)
+                {
+                    return StatusCode(500, e.Message);
+                }
+            }
+            else
+            {
+                var msg = new Message
+                {
+                    MessageContent = message,
+                    MessageRoomId = roomId.Value,
+                    SenderId = userId
+                };
+
+                msg.MessageRecipients = new List<MessageRecipient>
+                {
+                    new MessageRecipient
+                {
+                    IsRead = false,
+                    MessageId = msg.Id,
+                    UserId = chatPartnerId
+                }
+                };
+
+                db.Add(msg);
+
+                try
+                {
+                    await db.SaveChangesAsync();
+                }
+                catch (Exception e)
+                {
+                    return StatusCode(500, e.Message);
+                }
+            }
+            return Json(roomId.Value);
         }
 
         public IActionResult Privacy()

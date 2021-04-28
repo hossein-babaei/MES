@@ -75,6 +75,7 @@ namespace MES.Data
             modelBuilder.Entity<MessageRecipient>().HasOne(i => i.Message).WithMany(a => a.MessageRecipients).OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<MessageRoomUser>().HasOne(i => i.MessageRoom).WithMany(a => a.MessageRoomUsers).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<MessageRoomUser>().HasOne(i => i.ApplicationUser).WithMany(a => a.MessageRoomUsers).OnDelete(DeleteBehavior.NoAction);
 
         }
 

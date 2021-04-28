@@ -1,7 +1,16 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.ComponentModel.DataAnnotations;
 
 namespace MES.Models
 {
+    public class ChatSidebarVM
+    {
+        public long RoomId { get; set; }
+        public string ChatPartnerName { get; set; }
+        public string ChatPartnerId { get; set; }
+        public DateTime UpdatedAt { get; set; }
+    }
+
     public class ChatOnlineUsersVM
     {
         public string Id { get; set; }
