@@ -24,10 +24,15 @@ namespace MES.Hubs
             _userManager = userManager;
         }
 
-        public async Task SendMessage(string user, string message)
+        public async Task SendMessageToGroup(string groupName, string message)
         {
-            await Clients.All.SendAsync("ReceiveMessage", user, message);
+            await Clients.OthersInGroup(groupName).SendAsync("ReceiveMessage", message, _userManager.GetUserId(Context.User));
         }
+
+        //public async Task SendMessage(string user, string message)
+        //{
+        //    await Clients.All.SendAsync("ReceiveMessage", user, message);
+        //}
 
         public async Task JoinGroup(string groupName)
         {
@@ -41,8 +46,7 @@ namespace MES.Hubs
 
         public async Task UserStatus(string connectionId, string userId, bool status)
         {
-            var user = await _userManager.FindByIdAsync(userId);
-            await Clients.AllExcept(connectionId).SendAsync("UserStatus", user.Firstname, user.Lastname, connectionId, status, userId);
+            await Clients.AllExcept(connectionId).SendAsync("UserStatus", status, userId);
         }
 
         public async Task SendToUser(string userName, string message)

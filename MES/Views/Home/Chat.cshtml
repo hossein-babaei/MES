@@ -93,23 +93,31 @@
                                 <a id="@item.ChatPartnerId" data-message-room-id="@item.RoomId" href="#" class="list-group-item list-group-item-action @(item.Equals(Model.First()) ? "active" : "")">
                                     <div class="row">
                                         <div class="col-auto">
-                                            <span class="online-status online"></span>
+                                            <span class="online-status @(item.IsOnline ? "online" : "offline")"></span>
                                             <img src="~/img/user-icon.png" class="user-avatar" />
                                         </div>
                                         <div class="col">
                                             <h5 class="mb-1">@item.ChatPartnerName</h5>
-                                            @if (time.TotalMinutes <= 60)
+                                            @if (time.TotalMinutes < 1)
                                             {
-                                                <small data-time="@item.UpdatedAt.ToString("HH:mm")">@time.TotalMinutes.ToString("0") @Localizer["minutes ago"]</small>
-                                            }
-                                            else if (time.TotalHours <= 24)
-                                            {
-                                                <small data-time="@item.UpdatedAt.ToString("HH:mm")">@time.TotalHours.ToString("0") @Localizer["hours ago"]</small>
-                                            }
-                                            else
-                                            {
-                                                <small data-time="@item.UpdatedAt.ToString("yy/MM/dd HH:mm")">@time.TotalDays.ToString("0") @Localizer["days ago"] @item.UpdatedAt.ToString("HH:mm")</small>
-                                            }
+                                                <small data-year="@item.UpdatedAt.Year" data-month="@item.UpdatedAt.Month" data-day="@item.UpdatedAt.Day" data-hour="@item.UpdatedAt.Hour" data-minute="@item.UpdatedAt.Minute" data-second="@item.UpdatedAt.Second"
+                                                       data-time="@item.UpdatedAt.ToString("HH:mm")">@Localizer["Just now"]</small>
+                                                }
+                                                else if (time.TotalMinutes <= 60)
+                                                {
+                                                    <small data-year="@item.UpdatedAt.Year" data-month="@item.UpdatedAt.Month" data-day="@item.UpdatedAt.Day" data-hour="@item.UpdatedAt.Hour" data-minute="@item.UpdatedAt.Minute" data-second="@item.UpdatedAt.Second"
+                                                           data-time="@item.UpdatedAt.ToString("HH:mm")">@time.TotalMinutes.ToString("0") @Localizer["minutes ago"]</small>
+                                                    }
+                                                    else if (time.TotalHours <= 24)
+                                                    {
+                                                        <small data-year="@item.UpdatedAt.Year" data-month="@item.UpdatedAt.Month" data-day="@item.UpdatedAt.Day" data-hour="@item.UpdatedAt.Hour" data-minute="@item.UpdatedAt.Minute" data-second="@item.UpdatedAt.Second"
+                                                               data-time="@item.UpdatedAt.ToString("HH:mm")">@time.TotalHours.ToString("0") @Localizer["hours ago"]</small>
+                                                        }
+                                                        else
+                                                        {
+                                                            <small data-year="@item.UpdatedAt.Year" data-month="@item.UpdatedAt.Month" data-day="@item.UpdatedAt.Day" data-hour="@item.UpdatedAt.Hour" data-minute="@item.UpdatedAt.Minute" data-second="@item.UpdatedAt.Second"
+                                                                   data-time="@item.UpdatedAt.ToString("yy/MM/dd HH:mm")">@time.TotalDays.ToString("0") @Localizer["days ago"] @item.UpdatedAt.ToString("HH:mm")</small>
+                                                            }
                                         </div>
                                     </div>
                                 </a>

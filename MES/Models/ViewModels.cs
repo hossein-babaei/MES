@@ -9,6 +9,8 @@ namespace MES.Models
         public string ChatPartnerName { get; set; }
         public string ChatPartnerId { get; set; }
         public DateTime UpdatedAt { get; set; }
+        public bool IsOnline { get; set; }
+        public bool HasUnread { get; set; }
     }
 
     public class ChatOnlineUsersVM

@@ -71,7 +71,9 @@ namespace MES
                 .AddMvc(options => options.EnableEndpointRouting = false).SetCompatibilityVersion(CompatibilityVersion.Version_3_0)
                 .AddNewtonsoftJson(options => options.SerializerSettings.ContractResolver = new DefaultContractResolver());
 
-            services.AddSignalR();
+            services.AddSignalR(opt => {
+                opt.EnableDetailedErrors = true;
+            });
 
             services.ConfigureApplicationCookie(options =>
             {

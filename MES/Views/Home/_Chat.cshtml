@@ -15,19 +15,35 @@
         <p class="mb-1">@Html.Raw(item.MessageContent)</p>
         @if (time.TotalMinutes < 1)
         {
-            <small data-time="@item.CreatedAt.ToString("HH:mm")">@Localizer["Just now"]</small>
+            <small data-year="@item.CreatedAt.Year" data-month="@item.CreatedAt.Month" data-day="@item.CreatedAt.Day" data-hour="@item.CreatedAt.Hour" data-minute="@item.CreatedAt.Minute" data-second="@item.CreatedAt.Second"
+                   data-time="@item.CreatedAt.ToString("HH:mm")">@Localizer["Just now"]</small>
         }
         else if (time.TotalMinutes <= 60)
         {
-            <small data-time="@item.CreatedAt.ToString("HH:mm")">@time.TotalMinutes.ToString("0") @Localizer["minutes ago"]</small>
+            <small data-year="@item.CreatedAt.Year" data-month="@item.CreatedAt.Month" data-day="@item.CreatedAt.Day" data-hour="@item.CreatedAt.Hour" data-minute="@item.CreatedAt.Minute" data-second="@item.CreatedAt.Second"
+                   data-time="@item.CreatedAt.ToString("HH:mm")">@time.TotalMinutes.ToString("0") @Localizer["minutes ago"]</small>
         }
         else if (time.TotalHours <= 24)
         {
-            <small data-time="@item.CreatedAt.ToString("HH:mm")">@time.TotalHours.ToString("0") @Localizer["hours ago"]</small>
+            <small data-year="@item.CreatedAt.Year" data-month="@item.CreatedAt.Month" data-day="@item.CreatedAt.Day" data-hour="@item.CreatedAt.Hour" data-minute="@item.CreatedAt.Minute" data-second="@item.CreatedAt.Second" 
+                   data-time="@item.CreatedAt.ToString("HH:mm")">@time.TotalHours.ToString("0") @Localizer["hours ago"]</small>
         }
         else
         {
-            <small data-time="@item.CreatedAt.ToString("yy/MM/dd HH:mm")">@time.TotalDays.ToString("0") @Localizer["days ago"] @item.CreatedAt.ToString("HH:mm")</small>
+            <small data-year="@item.CreatedAt.Year" data-month="@item.CreatedAt.Month" data-day="@item.CreatedAt.Day" data-hour="@item.CreatedAt.Hour" data-minute="@item.CreatedAt.Minute" data-second="@item.CreatedAt.Second" 
+                   data-time="@item.CreatedAt.ToString("yy/MM/dd HH:mm")">@time.TotalDays.ToString("0") @Localizer["days ago"] @item.CreatedAt.ToString("HH:mm")</small>
+        }
+
+        @if (item.SenderId.Equals(thisUserId) && item.MessageRecipients.Count == 1)
+        {
+            var receiver = item.MessageRecipients.Single();
+            <span class="ml-1">
+                <img width="10" src="~/img/tick.svg" />
+                @if (receiver.IsRead)
+                {
+                    <img class="second-tick" width="10" src="~/img/tick.svg" />
+                }
+            </span>
         }
     </div>
 }

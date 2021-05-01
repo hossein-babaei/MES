@@ -1,9 +1,11 @@
 ﻿using MES.Data;
 using MES.Data.Message;
+using MES.Hubs;
 using MES.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
@@ -19,12 +21,14 @@ namespace MES.Controllers
         private readonly ApplicationDbContext db;
         private readonly ILogger<HomeController> _logger;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IHubContext<ChatHub> _chatHub;
 
-        public HomeController(ApplicationDbContext context, ILogger<HomeController> logger, UserManager<ApplicationUser> userManager)
+        public HomeController(ApplicationDbContext context, ILogger<HomeController> logger, UserManager<ApplicationUser> userManager, IHubContext<ChatHub> chatHub)
         {
             db = context;
             _logger = logger;
             _userManager = userManager;
+            _chatHub = chatHub;
         }
 
         public IActionResult Index()
@@ -35,6 +39,22 @@ namespace MES.Controllers
         [Authorize]
         public async Task<IActionResult> Chat()
         {
+            //var user = await _userManager.FindByNameAsync("test@12345");
+            //var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+            //await _userManager.ResetPasswordAsync(user, token, "test@12345");
+
+            //await _userManager.CreateAsync(new ApplicationUser
+            //{
+            //    Firstname = "Test",
+            //    Lastname = "2",
+            //    PhoneNumber = "09121230456",
+            //    PhoneNumberConfirmed = true,
+            //    Email = "test@2.com",
+            //    EmailConfirmed = true,
+            //    UserName = "test@2",
+            //    RegisterDate = DateTime.Now
+            //}, "test@2");
+
             //ViewData["OnlineUsers"] = await db.MessageUsersStatuses.Include(a => a.ApplicationUser).Where(a => a.IsOnline && !a.UserId.Equals(_userManager.GetUserId(User))).ToListAsync();
 
             //var data = from a in db.ApplicationUser
@@ -59,8 +79,11 @@ namespace MES.Controllers
                                        join c in db.MessageRoomUser on b.Id equals c.MessageRoomId
                                        where !c.UserId.Equals(userId)
                                        join d in db.ApplicationUser on c.UserId equals d.Id
+                                       join e in db.MessageUsersStatuses on c.UserId equals e.UserId into ee
+                                       from f in ee.DefaultIfEmpty()
                                        select new ChatSidebarVM
                                        {
+                                           IsOnline = f == null ? false : f.IsOnline,
                                            RoomId = b.Id,
                                            ChatPartnerName = d.Firstname + " " + d.Lastname,
                                            ChatPartnerId = d.Id,
@@ -101,10 +124,11 @@ namespace MES.Controllers
         {
             var thisUserId = _userManager.GetUserId(User);
             ViewData["UserId"] = thisUserId;
-
+            
             ViewData["ChatPartnerInfo"] = await _userManager.FindByIdAsync(userId);
 
-            var data = await db.Message.Where(a => a.MessageRoomId.Equals(messageRoomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId))).OrderBy(a => a.CreatedAt).Take(20).ToListAsync();
+            var data = await db.Message.Include(a => a.MessageRecipients).Where(a => a.MessageRoomId.Equals(messageRoomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId))).OrderBy(a => a.CreatedAt).Take(20).ToListAsync();
+
             return PartialView("~/Views/Home/_Chat.cshtml", data);
         }
 
@@ -171,6 +195,11 @@ namespace MES.Controllers
             }
             else
             {
+                var room = await db.MessageRoom.FindAsync(roomId.Value);
+                room.UpdatedAt = DateTime.Now;
+                db.Update(room);
+
+
                 var msg = new Message
                 {
                     MessageContent = message,
