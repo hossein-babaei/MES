@@ -73,9 +73,7 @@ namespace MES.Controllers
 
             string userId = _userManager.GetUserId(User);
 
-            var thisUserRooms = await (from a in db.MessageRoomUser
-                                       where a.UserId.Equals(userId)
-                                       join b in db.MessageRoom on a.MessageRoomId equals b.Id
+            var thisUserRooms = await (from b in db.MessageRoom 
                                        join c in db.MessageRoomUser on b.Id equals c.MessageRoomId
                                        where !c.UserId.Equals(userId)
                                        join d in db.ApplicationUser on c.UserId equals d.Id
@@ -87,7 +85,11 @@ namespace MES.Controllers
                                            RoomId = b.Id,
                                            ChatPartnerName = d.Firstname + " " + d.Lastname,
                                            ChatPartnerId = d.Id,
-                                           UpdatedAt = b.UpdatedAt
+                                           UpdatedAt = b.UpdatedAt,
+                                           UnreadMessageCount = ((from h in db.Message
+                                                                  join i in db.MessageRecipient on new { messageId = h.Id, roomId = h.MessageRoomId } equals new { messageId = i.MessageId, roomId = b.Id }
+                                                                  where i.UserId == userId && i.IsRead == false
+                                                                  select i.Id).Count())
                                        }).OrderByDescending(a => a.UpdatedAt).ToListAsync();
 
             return View(thisUserRooms);
@@ -124,7 +126,7 @@ namespace MES.Controllers
         {
             var thisUserId = _userManager.GetUserId(User);
             ViewData["UserId"] = thisUserId;
-            
+
             ViewData["ChatPartnerInfo"] = await _userManager.FindByIdAsync(userId);
 
             var data = await db.Message.Include(a => a.MessageRecipients).Where(a => a.MessageRoomId.Equals(messageRoomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId))).OrderBy(a => a.CreatedAt).Take(20).ToListAsync();

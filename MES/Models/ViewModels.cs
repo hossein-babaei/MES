@@ -11,6 +11,7 @@ namespace MES.Models
         public DateTime UpdatedAt { get; set; }
         public bool IsOnline { get; set; }
         public bool HasUnread { get; set; }
+        public int UnreadMessageCount { get; set; }
     }
 
     public class ChatOnlineUsersVM
