@@ -73,9 +73,11 @@ namespace MES.Controllers
 
             string userId = _userManager.GetUserId(User);
 
-            var thisUserRooms = await (from b in db.MessageRoom 
+            var thisUserRooms = await (from b in db.MessageRoom
                                        join c in db.MessageRoomUser on b.Id equals c.MessageRoomId
-                                       where !c.UserId.Equals(userId)
+                                       where !c.UserId.Equals(userId) && (from m in db.MessageRoomUser
+                                                                          where m.UserId == userId && m.MessageRoomId == b.Id
+                                                                          select m).Any()
                                        join d in db.ApplicationUser on c.UserId equals d.Id
                                        join e in db.MessageUsersStatuses on c.UserId equals e.UserId into ee
                                        from f in ee.DefaultIfEmpty()
