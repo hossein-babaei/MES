@@ -101,22 +101,22 @@
                                             @if (time.TotalMinutes < 1)
                                             {
                                                 <small data-year="@item.UpdatedAt.Year" data-month="@item.UpdatedAt.Month" data-day="@item.UpdatedAt.Day" data-hour="@item.UpdatedAt.Hour" data-minute="@item.UpdatedAt.Minute" data-second="@item.UpdatedAt.Second"
-                                                       data-time="@item.UpdatedAt.ToString("HH:mm")">@Localizer["Just now"]</small>
+                                                       data-toggle="tooltip" data-placement="bottom" title="@item.UpdatedAt.ToString("HH:mm")">@Localizer["Just now"]</small>
                                                 }
                                                 else if (time.TotalMinutes <= 60)
                                                 {
                                                     <small data-year="@item.UpdatedAt.Year" data-month="@item.UpdatedAt.Month" data-day="@item.UpdatedAt.Day" data-hour="@item.UpdatedAt.Hour" data-minute="@item.UpdatedAt.Minute" data-second="@item.UpdatedAt.Second"
-                                                           data-time="@item.UpdatedAt.ToString("HH:mm")">@time.TotalMinutes.ToString("0") @Localizer["minutes ago"]</small>
+                                                           data-toggle="tooltip" data-placement="bottom" title="@item.UpdatedAt.ToString("HH:mm")">@time.TotalMinutes.ToString("0") @Localizer["minutes ago"]</small>
                                                     }
                                                     else if (time.TotalHours <= 24)
                                                     {
                                                         <small data-year="@item.UpdatedAt.Year" data-month="@item.UpdatedAt.Month" data-day="@item.UpdatedAt.Day" data-hour="@item.UpdatedAt.Hour" data-minute="@item.UpdatedAt.Minute" data-second="@item.UpdatedAt.Second"
-                                                               data-time="@item.UpdatedAt.ToString("HH:mm")">@time.TotalHours.ToString("0") @Localizer["hours ago"]</small>
+                                                               data-toggle="tooltip" data-placement="bottom" title="@item.UpdatedAt.ToString("HH:mm")">@Math.Floor(time.TotalHours) @Localizer["hours ago"]</small>
                                                         }
                                                         else
                                                         {
                                                             <small data-year="@item.UpdatedAt.Year" data-month="@item.UpdatedAt.Month" data-day="@item.UpdatedAt.Day" data-hour="@item.UpdatedAt.Hour" data-minute="@item.UpdatedAt.Minute" data-second="@item.UpdatedAt.Second"
-                                                                   data-time="@item.UpdatedAt.ToString("yy/MM/dd HH:mm")">@time.TotalDays.ToString("0") @Localizer["days ago"] @item.UpdatedAt.ToString("HH:mm")</small>
+                                                                   data-toggle="tooltip" data-placement="bottom" title="@item.UpdatedAt.ToString("yy/MM/dd HH:mm")">@Math.Floor(time.TotalDays) @Localizer["days ago"] @item.UpdatedAt.ToString("HH:mm")</small>
                                                             }
                                         </div>
                                     </div>
@@ -205,3 +205,9 @@
             </div>
         </div>*@
 </div>
+
+@*translates for js:*@
+<input id="tr-just-now" type="hidden" value="@Localizer["Just now"]" />
+<input id="tr-minutes-ago" type="hidden" value="@Localizer["minutes ago"]" />
+<input id="tr-hours-ago" type="hidden" value="@Localizer["hours ago"]" />
+<input id="tr-days-ago" type="hidden" value="@Localizer["Days ago"]" />

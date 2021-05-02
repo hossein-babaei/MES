@@ -10,7 +10,6 @@ namespace MES.Models
         public string ChatPartnerId { get; set; }
         public DateTime UpdatedAt { get; set; }
         public bool IsOnline { get; set; }
-        public bool HasUnread { get; set; }
         public int UnreadMessageCount { get; set; }
     }
 

@@ -124,14 +124,20 @@ namespace MES.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> ChatHistory(long messageRoomId, string userId)
+        public async Task<IActionResult> ChatHistory(long messageRoomId, string userId, int? p)
         {
+            int pageNum = p ?? 1;
+            int skip = (pageNum * 20) - 20;
+            ViewData["PageNumber"] = pageNum;
+            ViewData["MessageRoomId"] = messageRoomId;
+
+
             var thisUserId = _userManager.GetUserId(User);
             ViewData["UserId"] = thisUserId;
 
             ViewData["ChatPartnerInfo"] = await _userManager.FindByIdAsync(userId);
 
-            var data = await db.Message.Include(a => a.MessageRecipients).Where(a => a.MessageRoomId.Equals(messageRoomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId))).OrderBy(a => a.CreatedAt).Take(20).ToListAsync();
+            var data = await db.Message.Include(a => a.MessageRecipients).Where(a => a.MessageRoomId.Equals(messageRoomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId))).OrderByDescending(a => a.CreatedAt).Skip(skip).Take(20).ToListAsync();
 
             return PartialView("~/Views/Home/_Chat.cshtml", data);
         }

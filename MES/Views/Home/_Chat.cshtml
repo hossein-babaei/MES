@@ -1,13 +1,25 @@
 ﻿@model IEnumerable<MES.Data.Message.Message>
 
 @{
+    var pageNum = (int)ViewData["PageNumber"];
+    var roomId = (long)ViewData["MessageRoomId"];
     var thisUserId = ViewData["UserId"].ToString();
     var chatPartnerInfo = (ApplicationUser)ViewData["ChatPartnerInfo"];
 }
 
-<input type="hidden" id="chat-partner-name" value="@chatPartnerInfo.Firstname @chatPartnerInfo.Lastname" />
+@if (pageNum == 1)
+{
+    <input type="hidden" id="chat-partner-name" value="@chatPartnerInfo.Firstname @chatPartnerInfo.Lastname" />
+}
 
-@foreach (var item in Model)
+@if (Model.Count() == 20)
+{
+    <div class="w-100 float-left text-center mt-2 mb-2">
+        <button class="btn btn-dark btn-sm" onclick="chatPager(@roomId, '@chatPartnerInfo.Id', @(pageNum + 1), this)">@Localizer["Load more"]</button>
+    </div>
+}
+
+@foreach (var item in Model.OrderBy(a => a.CreatedAt))
 {
     TimeSpan time = DateTime.Now - item.CreatedAt;
 
@@ -16,23 +28,23 @@
         @if (time.TotalMinutes < 1)
         {
             <small data-year="@item.CreatedAt.Year" data-month="@item.CreatedAt.Month" data-day="@item.CreatedAt.Day" data-hour="@item.CreatedAt.Hour" data-minute="@item.CreatedAt.Minute" data-second="@item.CreatedAt.Second"
-                   data-time="@item.CreatedAt.ToString("HH:mm")">@Localizer["Just now"]</small>
-        }
-        else if (time.TotalMinutes <= 60)
-        {
-            <small data-year="@item.CreatedAt.Year" data-month="@item.CreatedAt.Month" data-day="@item.CreatedAt.Day" data-hour="@item.CreatedAt.Hour" data-minute="@item.CreatedAt.Minute" data-second="@item.CreatedAt.Second"
-                   data-time="@item.CreatedAt.ToString("HH:mm")">@time.TotalMinutes.ToString("0") @Localizer["minutes ago"]</small>
-        }
-        else if (time.TotalHours <= 24)
-        {
-            <small data-year="@item.CreatedAt.Year" data-month="@item.CreatedAt.Month" data-day="@item.CreatedAt.Day" data-hour="@item.CreatedAt.Hour" data-minute="@item.CreatedAt.Minute" data-second="@item.CreatedAt.Second" 
-                   data-time="@item.CreatedAt.ToString("HH:mm")">@time.TotalHours.ToString("0") @Localizer["hours ago"]</small>
-        }
-        else
-        {
-            <small data-year="@item.CreatedAt.Year" data-month="@item.CreatedAt.Month" data-day="@item.CreatedAt.Day" data-hour="@item.CreatedAt.Hour" data-minute="@item.CreatedAt.Minute" data-second="@item.CreatedAt.Second" 
-                   data-time="@item.CreatedAt.ToString("yy/MM/dd HH:mm")">@time.TotalDays.ToString("0") @Localizer["days ago"] @item.CreatedAt.ToString("HH:mm")</small>
-        }
+                   data-toggle="tooltip" data-placement="bottom" title="@item.CreatedAt.ToString("HH:mm")">@Localizer["Just now"]</small>
+            }
+            else if (time.TotalMinutes <= 60)
+            {
+                <small data-year="@item.CreatedAt.Year" data-month="@item.CreatedAt.Month" data-day="@item.CreatedAt.Day" data-hour="@item.CreatedAt.Hour" data-minute="@item.CreatedAt.Minute" data-second="@item.CreatedAt.Second"
+                       data-toggle="tooltip" data-placement="bottom" title="@item.CreatedAt.ToString("HH:mm")">@time.TotalMinutes.ToString("0") @Localizer["minutes ago"]</small>
+                }
+                else if (time.TotalHours <= 24)
+                {
+                    <small data-year="@item.CreatedAt.Year" data-month="@item.CreatedAt.Month" data-day="@item.CreatedAt.Day" data-hour="@item.CreatedAt.Hour" data-minute="@item.CreatedAt.Minute" data-second="@item.CreatedAt.Second"
+                           data-toggle="tooltip" data-placement="bottom" title="@item.CreatedAt.ToString("HH:mm")">@Math.Floor(time.TotalHours) @Localizer["hours ago"]</small>
+                    }
+                    else
+                    {
+                        <small data-year="@item.CreatedAt.Year" data-month="@item.CreatedAt.Month" data-day="@item.CreatedAt.Day" data-hour="@item.CreatedAt.Hour" data-minute="@item.CreatedAt.Minute" data-second="@item.CreatedAt.Second"
+                               data-toggle="tooltip" data-placement="bottom" title="@item.CreatedAt.ToString("yy/MM/dd HH:mm")">@Math.Floor(time.TotalDays) @Localizer["days ago"] @item.CreatedAt.ToString("HH:mm")</small>
+                        }
 
         @if (item.SenderId.Equals(thisUserId) && item.MessageRecipients.Count == 1)
         {

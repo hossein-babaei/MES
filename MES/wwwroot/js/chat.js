@@ -17,6 +17,7 @@ connection.on("ReceiveMessage", function (message, userId) {
     if ($('#' + userId).hasClass('active')) {
         $('#chat-content .card-body').append(message);
         $('#chat-content .card-body').animate({ scrollTop: $('#chat-content .card-body')[0].scrollHeight }, 1000);
+        setTimerForChatBallon();
     } else {
         var now = new Date();
         $('#' + userId).find('small').text(now.getHours() + ':' + now.getMinutes());
@@ -222,11 +223,12 @@ $('#chat-send-btn').on('click', function (e) {
                 $('#chat-input').val('');
                 activeItem.data('message-room-id', r);
                 var now = new Date();
-                $('#chat-content .card-body').append('<div class="chat-ballon self"><p class="mb-1">' + msg + '</p><small>' + now.getHours() + ':' + now.getMinutes() + '</small><span class="ml-1"><img width="10" src="/img/tick.svg" /></span></div>');
+                $('#chat-content .card-body').append('<div class="chat-ballon self"><p class="mb-1">' + msg + '</p><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '" >' + $('#tr-just-now').val() + '</small><span class="ml-1"><img width="10" src="/img/tick.svg" /></span></div>');
                 $('#chat-content .card-body').animate({ scrollTop: $('#chat-content .card-body')[0].scrollHeight }, 1000);
+                setTimerForChatBallon();
 
                 //send message to users
-                connection.invoke("SendMessageToGroup", JSON.stringify(activeItem.data('message-room-id')), '<div class="chat-ballon other"><p class="mb-1">' + msg + '</p><small>' + now.getHours() + ':' + now.getMinutes() + '</small></div>');
+                connection.invoke("SendMessageToGroup", JSON.stringify(activeItem.data('message-room-id')), '<div class="chat-ballon other"><p class="mb-1">' + msg + '</p><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '">' + $('#tr-just-now').val() + '</small></div>');
             },
             error: function (e) {
                 notify(e.responseText, 'error');
@@ -238,6 +240,36 @@ $('#chat-send-btn').on('click', function (e) {
         });
     }
 });
+
+function chatPager(roomId, userId, pageNum, button) {
+    $.ajax({
+        type: 'POST',
+        url: '/Home/ChatHistory',
+        data: { 'messageRoomId': roomId, 'userId': userId, 'p': pageNum },
+        dataType: 'html',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            //removing button
+            $(button).parent().remove();
+            //geting the last scroll position of messages container
+            var lastHeight = $('#chat-content .card-body')[0].scrollHeight;
+            //prepending new messages
+            $('#chat-content .card-body').prepend(r);
+            //scrolling to the last position
+            $('#chat-content .card-body')[0].scrollTop = $('#chat-content .card-body')[0].scrollHeight - lastHeight;
+
+            setTimerForChatBallon();
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+}
 
 $(document).ready(function () {
     const activeItem = $('#chat-sidebar .list-group-item.active');
@@ -259,14 +291,7 @@ $(document).ready(function () {
                 $('#chat-content .user-name').text($('#chat-content #chat-partner-name').val());
                 $('#chat-content .card-body').animate({ scrollTop: $('#chat-content .card-body')[0].scrollHeight }, 500);
 
-                $('.chat-ballon small').each(function () {
-                    var t = $(this);
-                    var d = new Date(t.data('year'), parseInt(t.data('month')) - 1, t.data('day'), t.data('hour'), t.data('minute'), t.data('second'));
-
-                    setInterval(function () {
-                        myTimer(d, t);
-                    }, 1000);
-                });
+                setTimerForChatBallon();
             },
             error: function (e) {
                 notify(e.responseText, 'error');
@@ -287,21 +312,32 @@ $(document).ready(function () {
     });
 });
 
+function setTimerForChatBallon() {
+    $('.chat-ballon small:not(.has-timer)').each(function () {
+        var t = $(this);
+        var d = new Date(t.data('year'), parseInt(t.data('month')) - 1, t.data('day'), t.data('hour'), t.data('minute'), t.data('second'));
+
+        setInterval(function () {
+            myTimer(d, t);
+            t.addClass('has-timer');
+        }, 1000);
+    });
+}
+
 function myTimer(dateToCompare, tag) {
     var now = new Date();
     var timespan = now.getTime() - dateToCompare.getTime(); //in miliseconds
-    var minutes = Math.ceil(timespan / 60000); //convert to minutes
+    var minutes = Math.floor(timespan / 60000); //convert to minutes
 
     if (minutes <= 1) {
-        tag.text('Just now');
+        tag.text($('#tr-just-now').val());
     } else if (minutes <= 60) {
-        tag.text(minutes + ' minutes ago');
+        tag.text(minutes + ' ' + $('#tr-minutes-ago').val());
     } else if (minutes <= 1440) {// convert to hours
-        tag.text(Math.ceil(minutes / 60) + ' hours ago'); 
+        tag.text(Math.floor(timespan / 3600000) + ' ' + $('#tr-hours-ago').val()); 
     } else {// convert to days
-        tag.text(Math.ceil(minutes / 1440) + ' days ago ' + dateToCompare.getHours() + ':' + dateToCompare.getHours());
+        tag.text(Math.floor(timespan / 86400000) + ' ' + $('#tr-days-ago').val() + ' ' + dateToCompare.getHours() + ':' + dateToCompare.getHours());
     }
-    console.log(minutes);
 }
 
 async function AddToGroup(roomId) {
