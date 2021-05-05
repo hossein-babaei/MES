@@ -1,4 +1,6 @@
 ﻿using Helpers;
+using Kendo.Mvc.Extensions;
+using Kendo.Mvc.UI;
 using MES.Data;
 using MES.Data.System;
 using MES.Models;
@@ -542,15 +544,37 @@ namespace MES.Controllers
         #endregion
 
         #region SystemHelp
-        public async Task<IActionResult> SystemHelp(int? p, int? size)
-        {
-            int pageNum = p ?? 1;
-            int pageSize = size ?? 15;
+        //public async Task<IActionResult> SystemHelp(int? p, int? size)
+        //{
+        //    int pageNum = p ?? 1;
+        //    int pageSize = size ?? 15;
 
-            ViewData["Data"] = await db.SystemHelp.Where(a => !a.ValidTo.HasValue)
-                .Include(a => a.SystemTranslate).ThenInclude(a => a.SystemLanguage).Include(a => a.ApplicationUser)
-                .OrderByDescending(a => a.Id).ToPagedListAsync(pageNum, pageSize);
+        //    ViewData["Data"] = await db.SystemHelp.Where(a => !a.ValidTo.HasValue)
+        //        .Include(a => a.SystemTranslate).ThenInclude(a => a.SystemLanguage).Include(a => a.ApplicationUser)
+        //        .OrderByDescending(a => a.Id).ToPagedListAsync(pageNum, pageSize);
+        //    return View();
+        //}
+
+        public IActionResult SystemHelp()
+        {
             return View();
+        }
+
+        public async Task<IActionResult> SystemHelp_Read([DataSourceRequest] DataSourceRequest request)
+        {
+
+            return Json(await db.SystemHelp.Where(a => !a.ValidTo.HasValue)
+                .Include(a => a.SystemTranslate).ThenInclude(a => a.SystemLanguage).Include(a => a.ApplicationUser)
+                .Select(a => new SystemHelpListVM
+                {
+                    AdminName = a.ApplicationUser.Firstname + " " + a.ApplicationUser.Lastname,
+                    Id = a.Id,
+                    RegionShortName = a.SystemTranslate.SystemLanguage.RegionShortName.ToLowerInvariant(),
+                    SystemTranslateId = a.SystemTranslateId,
+                    TranslateKey = a.SystemTranslate.Key,
+                    ValidFrom = a.ValidFrom,
+                    ValidTo = a.ValidTo
+                }).OrderByDescending(a => a.Id).ToDataSourceResultAsync(request));
         }
 
         public async Task<IActionResult> GetHelpHistory(long id)

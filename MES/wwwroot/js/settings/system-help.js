@@ -17,3 +17,9 @@ function getHelpHistory(id) {
         preloader();
     });
 }
+
+function removeFunc(id) {
+    deleteForm.attr('action', $('delete-url').val());
+    deleteForm.find('input[name=id]').val(id);
+    $('#delete-modal').modal('show');
+}

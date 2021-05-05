@@ -3,6 +3,17 @@ using System.ComponentModel.DataAnnotations;
 
 namespace MES.Models
 {
+    public class SystemHelpListVM
+    {
+        public long Id { get; set; }
+        public string TranslateKey { get; set; }
+        public string RegionShortName { get; set; }
+        public DateTime ValidFrom { get; set; }
+        public DateTime? ValidTo { get; set; }
+        public string AdminName { get; set; }
+        public long SystemTranslateId { get; set; }
+    }
+
     public class ChatSidebarVM
     {
         public long RoomId { get; set; }

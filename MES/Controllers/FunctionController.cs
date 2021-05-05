@@ -1,4 +1,6 @@
 ﻿using Helpers;
+using Kendo.Mvc.Extensions;
+using Kendo.Mvc.UI;
 using MES.Data;
 using MES.Data.System;
 using MES.Models;
@@ -32,11 +34,41 @@ namespace MES.Controllers
             _localizer = localizer;
         }
 
-        public async Task<IActionResult> Index(int? p, int? size)
-        {
-            int pageNum = p ?? 1;
-            int pageSize = size ?? 15;
+        //public async Task<IActionResult> Index(int? p, int? size)
+        //{
+        //    int pageNum = p ?? 1;
+        //    int pageSize = size ?? 15;
 
+        //    var languageId = await db.SystemLanguage.AsNoTracking().Where(a => a.Name.Equals(culture)).Select(a => a.Id).SingleAsync();
+
+        //    var data = from a in db.SystemFunction
+        //               join b in db.SystemTranslate on a.Name equals b.Key
+        //               where b.LanguageId.Value.Equals(languageId) && b.Type.Equals((byte)SystemTranslateTypes.Function)
+        //               join c in db.SystemHelp on b.Id equals c.SystemTranslateId into cc
+        //               from d in cc.DefaultIfEmpty()
+        //               where d == null ? true : !d.ValidTo.HasValue
+        //               select new SystemFunctionVM
+        //               {
+        //                   Code = a.Code,
+        //                   Id = a.Id,
+        //                   Name = a.Name,
+        //                   Predecessor = a.Predecessor,
+        //                   TranslateId = b.Id,
+        //                   Url = a.Url,
+        //                   HelpLastEdit = d == null ? null : d.ValidFrom
+        //               };
+
+        //    ViewData["Data"] = await data.AsNoTracking().OrderBy(a => a.Code).ToPagedListAsync(pageNum, pageSize);
+        //    return View();
+        //}
+
+        public IActionResult Index()
+        {
+            return View();
+        }
+
+        public async Task<IActionResult> Function_Read([DataSourceRequest] DataSourceRequest request)
+        {
             var languageId = await db.SystemLanguage.AsNoTracking().Where(a => a.Name.Equals(culture)).Select(a => a.Id).SingleAsync();
 
             var data = from a in db.SystemFunction
@@ -53,11 +85,10 @@ namespace MES.Controllers
                            Predecessor = a.Predecessor,
                            TranslateId = b.Id,
                            Url = a.Url,
-                           HelpLastEdit = d == null ? null : d.ValidFrom
+                           HelpLastEdit = d == null ? DateTime.Now : d.ValidFrom
                        };
 
-            ViewData["Data"] = await data.AsNoTracking().OrderBy(a => a.Code).ToPagedListAsync(pageNum, pageSize);
-            return View();
+            return Json(await data.AsNoTracking().OrderBy(a => a.Code).ToDataSourceResultAsync(request));
         }
 
         [HttpGet]

@@ -2,25 +2,42 @@
 
 @{
     ViewData["Title"] = PgLocalizer["System Help"];
-    var data = (IPagedList<SystemHelp>)ViewData["Data"];
-
-    int i = 1;
-    int p = data.PageNumber;
-    if (p > 1)
-    {
-        i = (data.PageSize * p) - (data.PageSize - 1);
-    }
-
+    var lang = CultureInfo.CurrentCulture.Name;
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
-    string mAuto = "ml-auto";
-    if (isRtl)
+}
+
+@section TelerikCss{
+    <link href="~/lib/kendo/css/web/kendo.bootstrap-v4.min.css" rel="stylesheet" />
+    @if (isRtl)
     {
-        mAuto = "mr-auto";
+        <link href="~/lib/kendo/css/web/kendo.rtl.min.css" rel="stylesheet" />
     }
 }
 
-@section Scripts{ 
+@section TelerikJs{
+    <script src="~/lib/kendo/js/kendo.all.min.js"></script>
+    <script src="~/lib/kendo/js/kendo.aspnetmvc.min.js"></script>
+    <script src="@Url.Content("~/lib/kendo/js/cultures/kendo.culture." + lang + ".min.js")"></script>
+    <script src="@Url.Content("~/lib/kendo/js/messages/kendo.messages." + lang + ".min.js")"></script>
+    <script type="text/javascript">
+        //set the Kendo UI culture
+        kendo.culture("@lang");
+    </script>
+}
+
+@section Scripts{
     <script src="~/js/settings/system-help.min.js"></script>
+
+    <script type="text/x-kendo-template" id="ValidFrom">
+        <span>#: ValidFrom.toLocaleDateString('@lang') #<br />#: ValidFrom.toLocaleTimeString('@lang') #</span>
+    </script>
+    <script type="text/x-kendo-template" id="ValidTo">
+        #if (ValidTo != null) { #
+          <span>#: ValidTo.toLocaleDateString('@lang') #<br />#: ValidTo.toLocaleTimeString('@lang') #</span>
+        # } else { #
+        <span>@Localizer["Current"]</span>
+        # } #
+    </script>
 }
 
 <ol class="breadcrumb">
@@ -43,76 +60,50 @@
             </div>
         </div>
         <div class="card-body">
-            <table class="table table-responsive-sm table-bordered m-0">
-                <thead>
-                    <tr>
-                        <th width="50">#</th>
-                        <th>@Localizer["Related Translate"]</th>
-                        <th>@Html.DisplayNameFor(model => model.ValidFrom)</th>
-                        <th>@Html.DisplayNameFor(model => model.ValidTo)</th>
-                        <th>@Localizer["Admin"]</th>
-                        <th width="60">@Localizer["History"]</th>
-                        <th width="60">@Localizer["Edit"]</th>
-                        <th width="60">@Localizer["Delete"]</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in data)
-                    {
-                        <tr>
-                            <td>@i</td>
-                            <td>@item.SystemTranslate.Key [<i class="flag-icon flag-icon-@item.SystemTranslate.SystemLanguage.RegionShortName.ToLowerInvariant() h5 m-0"></i>]</td>
-                            <td>@item.ValidFrom.ToString("yyyy/MM/dd")<br />@item.ValidFrom.ToString("HH:mm")</td>
-                            @if (item.ValidTo.HasValue)
-                            {
-                                <td>@item.ValidTo.Value.ToString("yyyy/MM/dd")<br />@item.ValidTo.Value.ToString("HH:mm")</td>
-                            }
-                            else
-                            {
-                                <td>@Localizer["Current"]</td>
-                            }
-                            <td>@item.ApplicationUser.Firstname @item.ApplicationUser.Lastname</td>
-                            <td>
-                                <button class="btn btn-primary btn-sm" onclick="getHelpHistory(@item.SystemTranslateId)">
-                                    <i class="fa fa-edit"></i>
-                                </button>
-                            </td>
-                            <td>
-                                <a class="btn btn-info btn-sm" asp-action="EditSystemHelp" asp-route-id="@item.Id">
-                                    <i class="fa fa-edit"></i>
-                                </a>
-                            </td>
-                            <td>
-                                <button onclick="remove('@Url.Action("DeleteSystemHelp")', @item.Id)" class="btn btn-danger btn-sm">
-                                    <i class="fa fa-trash"></i>
-                                </button>
-                            </td>
-                        </tr>
-                        i++;
-                    }
-                </tbody>
-            </table>
-        </div>
-        <div class="card-footer">
-
-            <div class="container">
-                <div class="row overflow-auto">
-                    <div class="col-auto text-md-center mb-2 mb-sm-0">
-                        @Html.PagedListPager(data, page => Url.Action("SystemHelp", new { p = page, size = data.PageSize }), Bootstrap4PagedListRenderOptions.ClassicPlusFirstAndLast)
-                    </div>
-                    <div class="col-auto @mAuto text-center">
-                        <label>@Localizer["Page size"]: </label>
-                        <select class="form-control w-50 d-inline-block" data-action="@Url.Action("SystemTranslate")" data-page="@data.PageNumber" onchange="changePageSize(this)">
-                            @for (int s = 15; s <= 50; s += 5)
-                            {
-                                <!option value="@s" @if (data.PageSize.Equals(s)) { <text> selected="selected" </text> }>@s</!option>
-                            }
-                        </select>
-                    </div>
+            <div class="card-body">
+                <div @if (isRtl) { <text> class="k-rtl" </text> }>
+                    @(Html.Kendo().Grid<SystemHelpListVM>()
+.Name("SystemHelp")
+.Columns(columns =>
+{
+    columns.Bound(a => a.TranslateKey).Title(Localizer["Related Translate"]);
+    columns.Bound(a => a.RegionShortName).Title(Localizer["Region"]).ClientTemplate("<i class='flag-icon flag-icon-#: RegionShortName # h5 m - 0'></i>");
+    columns.Bound(a => a.ValidFrom).ClientTemplateId("ValidFrom");
+    columns.Bound(a => a.ValidTo).ClientTemplateId("ValidTo");
+    columns.Bound(a => a.AdminName).Title(Localizer["Admin"]).Filterable(false);
+    columns.Bound(a => a.SystemTranslateId).Title(Localizer["History"]).Filterable(false).ClientTemplate("<button class='btn btn-primary btn-sm' onclick='getHelpHistory(#: SystemTranslateId #)'><i class='fa fa-edit'></i></button>");
+    columns.Bound(a => a.Id).Title(Localizer["Edit"]).Filterable(false).ClientTemplate("<a class='btn btn-info btn-sm' href='/Settings/EditSystemHelp/#: Id #'><i class='fa fa-edit'></i></a>");
+    columns.Bound(a => a.Id).Title(Localizer["Delete"]).Filterable(false).ClientTemplate("<button onclick='removeFunc(#: Id #)' class='btn btn-danger btn-sm'><i class='fa fa-trash'></i></button>");
+})
+.Filterable()
+.Pageable(pager => pager
+.Input(true)
+.Numeric(true)
+.Info(true)
+.PreviousNext(true)
+.Refresh(true)
+.PageSizes(true)
+)
+.Navigatable()
+.Events(events => events.Sort("onSort"))
+.Resizable(resize => resize.Columns(true))
+.DataSource(dataSource => dataSource
+.Ajax()
+.Batch(false)
+.PageSize(20)
+.Events(events => events.Error("error_handler"))
+.Model(model =>
+{
+    model.Id(p => p.Id);
+    model.Field(p => p.Id).Editable(false);
+})
+.Read("SystemHelp_Read", "Settings")
+)
+        )
                 </div>
             </div>
-
         </div>
     </div>
 </div>
 <div class="modal fade" id="history-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
+<input id="delete-url" type="hidden" value="@Url.Action("DeleteSystemHelp")" />

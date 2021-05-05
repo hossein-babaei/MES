@@ -15,6 +15,7 @@
         $('#create-modal').modal('show');
     });
 }
+
 function getEdit(action, id) {
     preloader();
     $.get(action, { 'id': id }, function (r) {
@@ -31,4 +32,15 @@ function getEdit(action, id) {
         parseValidator('#edit-form');
         $('#edit-modal').modal('show');
     });
+}
+
+function editRow(e) {
+    e.preventDefault();
+    var tr = $(e.target).closest("tr");
+    var data = this.dataItem(tr);
+    getEdit($('#edit-url').val(), data.Id);
+}
+
+function resetFilter() {
+    $('form.k-filter-menu button[type="reset"]').trigger('click');
 }
