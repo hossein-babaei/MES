@@ -154,39 +154,42 @@ namespace MES.Controllers
             else
                 data = await db.Message.Include(a => a.MessageRecipients).Where(a => a.MessageRoomId.Equals(messageRoomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId))).OrderByDescending(a => a.CreatedAt).Skip(skip).Take(20).ToListAsync();
 
-            List<Message> unTouchedData = data;
-            //foreach (var item in data)
-            //{
-            //    var m = new Message
-            //    {
-            //        CreatedAt = item.CreatedAt,
-            //        Id = item.Id,
-            //        MessageContent = item.MessageContent,
-            //        MessageRoom = item.MessageRoom,
-            //        MessageRoomId = item.MessageRoomId,
-            //        RowId = item.RowId,
-            //        RowVersion = item.RowVersion,
-            //        SenderId = item.SenderId
-            //    };
+            List<Message> unTouchedData = new();
+            foreach (var item in data.ToArray())
+            {
+                var m = new Message
+                {
+                    ApplicationUser = item.ApplicationUser,
+                    CreatedAt = item.CreatedAt,
+                    Id = item.Id,
+                    MessageContent = item.MessageContent,
+                    MessageRoom = item.MessageRoom,
+                    MessageRoomId = item.MessageRoomId,
+                    RowId = item.RowId,
+                    RowVersion = item.RowVersion,
+                    SenderId = item.SenderId,
+                    MessageRecipients = new List<MessageRecipient> ()
+                };
+                
+                foreach (var i in item.MessageRecipients)
+                {
+                    var mr = new MessageRecipient
+                    {
+                        Id = i.Id,
+                        ApplicationUser=i.ApplicationUser,
+                        IsRead = i.IsRead,
+                        MessageId = i.MessageId,
+                        ReadDateTime = i.ReadDateTime,
+                        RowId = i.RowId,
+                        RowVersion = i.RowVersion,
+                        UserId = i.UserId,
+                        Message = m
+                    };
+                    m.MessageRecipients.Add(mr);
+                }
 
-            //    foreach (var i in item.MessageRecipients)
-            //    {
-            //        var mr = new MessageRecipient
-            //        {
-            //            Id = i.Id,
-            //            IsRead = i.IsRead,
-            //            MessageId = i.MessageId,
-            //            ReadDateTime = i.ReadDateTime,
-            //            RowId = i.RowId,
-            //            RowVersion = i.RowVersion,
-            //            UserId = i.UserId,
-            //            Message = m
-            //        };
-            //        m.MessageRecipients.Add(mr);
-            //    }
-
-            //    unTouchedData.Add(m);
-            //}
+                unTouchedData.Add(m);
+            }
 
             //updating isRead
             var unreadMesasges = data.Where(a => unreads.Contains(a.Id));
