@@ -5,6 +5,8 @@
     var roomId = (long)ViewData["MessageRoomId"];
     var thisUserId = ViewData["UserId"].ToString();
     var chatPartnerInfo = (ApplicationUser)ViewData["ChatPartnerInfo"];
+
+    var firstUnread = Model.OrderBy(a => a.CreatedAt).FirstOrDefault(a => !a.SenderId.Equals(thisUserId) && !a.MessageRecipients.Single(a => a.UserId.Equals(thisUserId)).IsRead);
 }
 
 @if (pageNum == 1)
@@ -23,7 +25,7 @@
 {
     TimeSpan time = DateTime.Now - item.CreatedAt;
 
-    <div class="chat-ballon @(item.SenderId.Equals(thisUserId) ? "self" : "other")">
+    <div class="chat-ballon @(item.SenderId.Equals(thisUserId) ? "self" : "other") @((firstUnread != null && item.Id.Equals(firstUnread.Id)) ? "unread" : "")">
         <p class="mb-1">@Html.Raw(item.MessageContent)</p>
         @if (time.TotalMinutes < 1)
         {

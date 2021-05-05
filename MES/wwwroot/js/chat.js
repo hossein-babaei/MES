@@ -289,7 +289,13 @@ $(document).ready(function () {
             success: function (r) {
                 $('#chat-content .card-body').html(r);
                 $('#chat-content .user-name').text($('#chat-content #chat-partner-name').val());
-                $('#chat-content .card-body').animate({ scrollTop: $('#chat-content .card-body')[0].scrollHeight }, 500);
+
+                var unreadMessage = $('#chat-content .other.unread');
+                if (unreadMessage.length == 0) {
+                    $('#chat-content .card-body').animate({ scrollTop: $('#chat-content .card-body')[0].scrollHeight }, 500);
+                } else {
+                    $('#chat-content .card-body').animate({ scrollTop: unreadMessage[0].scrollHeight }, 500);
+                }
 
                 setTimerForChatBallon();
             },

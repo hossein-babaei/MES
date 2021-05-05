@@ -137,9 +137,75 @@ namespace MES.Controllers
 
             ViewData["ChatPartnerInfo"] = await _userManager.FindByIdAsync(userId);
 
-            var data = await db.Message.Include(a => a.MessageRecipients).Where(a => a.MessageRoomId.Equals(messageRoomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId))).OrderByDescending(a => a.CreatedAt).Skip(skip).Take(20).ToListAsync();
+            var unreads = await (from a in db.MessageRecipient
+                                 join b in db.Message on a.MessageId equals b.Id
+                                 join c in db.MessageRoom on b.MessageRoomId equals c.Id
+                                 where !a.IsRead && !b.SenderId.Equals(thisUserId) && c.Id.Equals(messageRoomId)
+                                 select a.Id).OrderBy(a => a).ToListAsync();
 
-            return PartialView("~/Views/Home/_Chat.cshtml", data);
+            List<Message> data = new();
+
+            if (unreads.Count > 20)
+            {
+                data = await db.Message.Include(a => a.MessageRecipients).Where(a => a.MessageRoomId.Equals(messageRoomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId)) && a.Id >= unreads.First()).OrderByDescending(a => a.CreatedAt).ToListAsync();
+                data.AddRange(await db.Message.Include(a => a.MessageRecipients).Where(a => a.MessageRoomId.Equals(messageRoomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId)) && a.Id < unreads.First()).OrderByDescending(a => a.CreatedAt).Take(20).ToListAsync());
+                data = data.OrderByDescending(a => a.CreatedAt).ToList();
+            }
+            else
+                data = await db.Message.Include(a => a.MessageRecipients).Where(a => a.MessageRoomId.Equals(messageRoomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId))).OrderByDescending(a => a.CreatedAt).Skip(skip).Take(20).ToListAsync();
+
+            List<Message> unTouchedData = data;
+            //foreach (var item in data)
+            //{
+            //    var m = new Message
+            //    {
+            //        CreatedAt = item.CreatedAt,
+            //        Id = item.Id,
+            //        MessageContent = item.MessageContent,
+            //        MessageRoom = item.MessageRoom,
+            //        MessageRoomId = item.MessageRoomId,
+            //        RowId = item.RowId,
+            //        RowVersion = item.RowVersion,
+            //        SenderId = item.SenderId
+            //    };
+
+            //    foreach (var i in item.MessageRecipients)
+            //    {
+            //        var mr = new MessageRecipient
+            //        {
+            //            Id = i.Id,
+            //            IsRead = i.IsRead,
+            //            MessageId = i.MessageId,
+            //            ReadDateTime = i.ReadDateTime,
+            //            RowId = i.RowId,
+            //            RowVersion = i.RowVersion,
+            //            UserId = i.UserId,
+            //            Message = m
+            //        };
+            //        m.MessageRecipients.Add(mr);
+            //    }
+
+            //    unTouchedData.Add(m);
+            //}
+
+            //updating isRead
+            var unreadMesasges = data.Where(a => unreads.Contains(a.Id));
+            foreach (var item in unreadMesasges.AsParallel())
+            {
+                item.MessageRecipients.Where(a => a.UserId.Equals(thisUserId)).Single().IsRead = true;
+                db.Update(item);
+            }
+
+            try
+            {
+                await db.SaveChangesAsync();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return PartialView("~/Views/Home/_Chat.cshtml", unTouchedData);
         }
 
         [HttpPost]
