@@ -102,7 +102,7 @@
     <comment>Type = 2</comment>
   </data>
   <data name="MES" xml:space="preserve">
-    <value>ام ای اس</value>
+    <value>MES</value>
     <comment>Type = 4</comment>
   </data>
   <data name="Function test" xml:space="preserve">
@@ -116,5 +116,937 @@
   <data name="System Translate" xml:space="preserve">
     <value>ترجمه سیستم</value>
     <comment>Type = 4</comment>
+  </data>
+  <data name="System Function" xml:space="preserve">
+    <value>عملکردهای سیستم</value>
+    <comment>Type = 4</comment>
+  </data>
+  <data name="System Help" xml:space="preserve">
+    <value>راهنمای سیستم</value>
+    <comment>Type = 4</comment>
+  </data>
+  <data name="Navigation Map" xml:space="preserve">
+    <value>منوی پیش فرض سیستم</value>
+    <comment>Type = 4</comment>
+  </data>
+  <data name="SystemHelp" xml:space="preserve">
+    <value>راهنمای سیستم</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Create new" xml:space="preserve">
+    <value>جدید / ایجاد</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Operations" xml:space="preserve">
+    <value>عملیات</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>جستجو</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Days ago" xml:space="preserve">
+    <value>روز پیش</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Type your message here..." xml:space="preserve">
+    <value>پیام خود را اینجا تایپ کنید ...</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Has help?" xml:space="preserve">
+    <value>راهنما دارد؟</value>
+    <comment>Type = 2</comment>
+  </data>
+  <data name="Online Chat" xml:space="preserve">
+    <value>چت آنلاین</value>
+    <comment>Type = 4</comment>
+  </data>
+  <data name="Accounts Payable Vendor" xml:space="preserve">
+    <value>Accounts Payable Vendor</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Accounts Payable Vendor Group" xml:space="preserve">
+    <value>Accounts Payable Vendor Group</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Bill Of Material By Product" xml:space="preserve">
+    <value>Bill Of Material By Product</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Bill Of Material Cost Estimate" xml:space="preserve">
+    <value>Bill Of Material Cost Estimate</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Bill Of Material Item Substitue" xml:space="preserve">
+    <value>Bill Of Material Item Substitue</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Bill Of Material Settings" xml:space="preserve">
+    <value>Bill Of Material Settings</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Bill Of Material Tree" xml:space="preserve">
+    <value>Bill Of Material Tree</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Budgeting Bussinness Account Summary" xml:space="preserve">
+    <value>Budgeting Bussinness Account Summary</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Engineering Bill Of Material By Product" xml:space="preserve">
+    <value>Engineering Bill Of Material By Product</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Engineering Bill Of Material Cost Estimate" xml:space="preserve">
+    <value>Engineering Bill Of Material Cost Estimate</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Engineering Bill Of Material Item" xml:space="preserve">
+    <value>Engineering Bill Of Material Item</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Engineering Bill Of Material Product" xml:space="preserve">
+    <value>Engineering Bill Of Material Product</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Financial Accounting Month" xml:space="preserve">
+    <value>Financial Accounting Month</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Financial Accounting Year" xml:space="preserve">
+    <value>Financial Accounting Year</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Financial Chart Of Account" xml:space="preserve">
+    <value>Financial Chart Of Account</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Financial Chart Of Account Related Account" xml:space="preserve">
+    <value>Financial Chart Of Account Related Account</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Financial Chart Of Account Type" xml:space="preserve">
+    <value>Financial Chart Of Account Type</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Financial Company Chart Type" xml:space="preserve">
+    <value>Financial Company Chart Type</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Financial Company Settings" xml:space="preserve">
+    <value>Financial Company Settings</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Financial Cost Center" xml:space="preserve">
+    <value>Financial Cost Center</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Financial Cost Center Group" xml:space="preserve">
+    <value>Financial Cost Center Group</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Financial Currency" xml:space="preserve">
+    <value>Financial Currency</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Financial Currency Exchange Rate" xml:space="preserve">
+    <value>Financial Currency Exchange Rate</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Financial General Ledger" xml:space="preserve">
+    <value>Financial General Ledger</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="General Ledger Account" xml:space="preserve">
+    <value>General Ledger Account</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="General Ledger Account Balance" xml:space="preserve">
+    <value>General Ledger Account Balance</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="General Ledger Transaction" xml:space="preserve">
+    <value>General Ledger Transaction</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Master Production Schedule Bill Of Resource" xml:space="preserve">
+    <value>Master Production Schedule Bill Of Resource</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Master Production Schedule Resource Profile" xml:space="preserve">
+    <value>Master Production Schedule Resource Profile</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Master Resource Planning Plan" xml:space="preserve">
+    <value>Master Resource Planning Plan</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Master Resource Planning Reschedule Plan" xml:space="preserve">
+    <value>Master Resource Planning Reschedule Plan</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Personnel Employee" xml:space="preserve">
+    <value>Personnel Employee</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Personnel Job" xml:space="preserve">
+    <value>Personnel Job</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Personnel Job Task" xml:space="preserve">
+    <value>Personnel Job Task</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Personnel Organization Chart" xml:space="preserve">
+    <value>Personnel Organization Chart</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Personnel Organization Manager" xml:space="preserve">
+    <value>Personnel Organization Manager</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Personnel Position" xml:space="preserve">
+    <value>Personnel Position</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Personnel Task" xml:space="preserve">
+    <value>Personnel Task</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Plant Maintenance Equipment" xml:space="preserve">
+    <value>Plant Maintenance Equipment</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Project Master" xml:space="preserve">
+    <value>Project Master</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Project Wbs" xml:space="preserve">
+    <value>Project Wbs</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Purchasing Buyer" xml:space="preserve">
+    <value>Purchasing Buyer</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Purchasing Contract" xml:space="preserve">
+    <value>Purchasing Contract</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Purchasing Contract Items" xml:space="preserve">
+    <value>Purchasing Contract Items</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Purchasing Contract Payment Detail" xml:space="preserve">
+    <value>Purchasing Contract Payment Detail</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Purchasing Group" xml:space="preserve">
+    <value>Purchasing Group</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Purchasing Order" xml:space="preserve">
+    <value>Purchasing Order</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Purchasing Order Items" xml:space="preserve">
+    <value>Purchasing Order Items</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Purchasing Order Type" xml:space="preserve">
+    <value>Purchasing Order Type</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Purchasing Payment Method" xml:space="preserve">
+    <value>Purchasing Payment Method</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Purchasing Payment Term" xml:space="preserve">
+    <value>Purchasing Payment Term</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Purchasing Return Material Authorization" xml:space="preserve">
+    <value>Purchasing Return Material Authorization</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Purchasing Shipping Instruction" xml:space="preserve">
+    <value>Purchasing Shipping Instruction</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Purchasing Value Keys" xml:space="preserve">
+    <value>Purchasing Value Keys</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Quality Control Alphanumeric" xml:space="preserve">
+    <value>Quality Control Alphanumeric</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Quality Control Alphanumeric Value" xml:space="preserve">
+    <value>Quality Control Alphanumeric Value</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Quality Control Inspection Plan" xml:space="preserve">
+    <value>Quality Control Inspection Plan</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Quality Control Inspection Plan Responsible Position" xml:space="preserve">
+    <value>Quality Control Inspection Plan Responsible Position</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Quality Control Inspection Plan Test" xml:space="preserve">
+    <value>Quality Control Inspection Plan Test</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Quality Control Inspection Plan Test Tools Requirement" xml:space="preserve">
+    <value>Quality Control Inspection Plan Test Tools Requirement</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Quality Control Inspection Plan Test Values" xml:space="preserve">
+    <value>Quality Control Inspection Plan Test Values</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Quality Control Inspection Type Responsible Position" xml:space="preserve">
+    <value>Quality Control Inspection Type Responsible Position</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Quality Control Manufacturing Order Inspection" xml:space="preserve">
+    <value>Quality Control Manufacturing Order Inspection</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Quality Control Material Review Board" xml:space="preserve">
+    <value>Quality Control Material Review Board</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Quality Control Mrb Usage Decision" xml:space="preserve">
+    <value>Quality Control Mrb Usage Decision</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Quality Control Purchase Order Inspection" xml:space="preserve">
+    <value>Quality Control Purchase Order Inspection</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Quality Control Reject Reason" xml:space="preserve">
+    <value>Quality Control Reject Reason</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Quality Control Sampling Aql" xml:space="preserve">
+    <value>Quality Control Sampling Aql</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Quality Control Sampling Aql Letter" xml:space="preserve">
+    <value>Quality Control Sampling Aql Letter</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Quality Control Sampling Aql Value" xml:space="preserve">
+    <value>Quality Control Sampling Aql Value</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Quality Control Sampling Inspection Level" xml:space="preserve">
+    <value>Quality Control Sampling Inspection Level</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Quality Control Sampling Inspection Type" xml:space="preserve">
+    <value>Quality Control Sampling Inspection Type</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Quality Control Sampling Lot Size" xml:space="preserve">
+    <value>Quality Control Sampling Lot Size</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Quality Control Sampling Size Letter" xml:space="preserve">
+    <value>Quality Control Sampling Size Letter</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Quality Control Test" xml:space="preserve">
+    <value>Quality Control Test</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Quality Control Test Group" xml:space="preserve">
+    <value>Quality Control Test Group</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Shop Floor Machine" xml:space="preserve">
+    <value>Shop Floor Machine</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Shop Floor Machine Group" xml:space="preserve">
+    <value>Shop Floor Machine Group</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Shop Floor Machine Parameter" xml:space="preserve">
+    <value>Shop Floor Machine Parameter</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Shop Floor Machine Plc Parameter" xml:space="preserve">
+    <value>Shop Floor Machine Plc Parameter</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Shop Floor Machine Plc Server" xml:space="preserve">
+    <value>Shop Floor Machine Plc Server</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Shop Floor Operation Scrap Component" xml:space="preserve">
+    <value>Shop Floor Operation Scrap Component</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Shop Floor Route Component" xml:space="preserve">
+    <value>Shop Floor Route Component</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Shop Floor Route Operation Cost" xml:space="preserve">
+    <value>Shop Floor Route Operation Cost</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Shop Floor Route Operation Sheet" xml:space="preserve">
+    <value>Shop Floor Route Operation Sheet</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Shop Floor Route Scrap Component" xml:space="preserve">
+    <value>Shop Floor Route Scrap Component</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Shop Floor Route Sheet" xml:space="preserve">
+    <value>Shop Floor Route Sheet</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Shop Floor Routing" xml:space="preserve">
+    <value>Shop Floor Routing</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Shop Floor Routing Operation Protection" xml:space="preserve">
+    <value>Shop Floor Routing Operation Protection</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Shop Floor Routing Operations" xml:space="preserve">
+    <value>Shop Floor Routing Operations</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Shop Floor Routing Sequence" xml:space="preserve">
+    <value>Shop Floor Routing Sequence</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Shop Floor Routing Tools Requirement" xml:space="preserve">
+    <value>Shop Floor Routing Tools Requirement</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Shop Floor Routing Type" xml:space="preserve">
+    <value>Shop Floor Routing Type</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Shop Floor Standard Operation" xml:space="preserve">
+    <value>Shop Floor Standard Operation</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Shop Floor Standard Shift" xml:space="preserve">
+    <value>Shop Floor Standard Shift</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Shop Floor Tool" xml:space="preserve">
+    <value>Shop Floor Tool</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Shop Floor Tool Type" xml:space="preserve">
+    <value>Shop Floor Tool Type</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Shop Floor Work Center" xml:space="preserve">
+    <value>Shop Floor Work Center</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Shop Floor Work Center Labor" xml:space="preserve">
+    <value>Shop Floor Work Center Labor</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Shop Floor Work Center Shift" xml:space="preserve">
+    <value>Shop Floor Work Center Shift</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Business Sector List" xml:space="preserve">
+    <value>System Business Sector List</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Business Sector Type List" xml:space="preserve">
+    <value>System Business Sector Type List</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Calendar Type List" xml:space="preserve">
+    <value>System Calendar Type List</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Company General Setting" xml:space="preserve">
+    <value>System Company General Setting</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Company List" xml:space="preserve">
+    <value>System Company List</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Dashboard Designer" xml:space="preserve">
+    <value>System Dashboard Designer</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Data Panel" xml:space="preserve">
+    <value>System Data Panel</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Data Security" xml:space="preserve">
+    <value>System Data Security</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Data Translation" xml:space="preserve">
+    <value>System Data Translation</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Exception Translation" xml:space="preserve">
+    <value>System Exception Translation</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Export Data" xml:space="preserve">
+    <value>System Export Data</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Favorite Navigation Map" xml:space="preserve">
+    <value>System Favorite Navigation Map</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Geo City List" xml:space="preserve">
+    <value>System Geo City List</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Geo Country List" xml:space="preserve">
+    <value>System Geo Country List</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Geo State List" xml:space="preserve">
+    <value>System Geo State List</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Help Module" xml:space="preserve">
+    <value>System Help Module</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Help Translation" xml:space="preserve">
+    <value>System Help Translation</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Import Data" xml:space="preserve">
+    <value>System Import Data</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Inbox" xml:space="preserve">
+    <value>System Inbox</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Inbox Category" xml:space="preserve">
+    <value>System Inbox Category</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Language List" xml:space="preserve">
+    <value>System Language List</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Mass Data Change" xml:space="preserve">
+    <value>System Mass Data Change</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Module" xml:space="preserve">
+    <value>System Module</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Navigation Map" xml:space="preserve">
+    <value>System Navigation Map</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Online Chat" xml:space="preserve">
+    <value>System Online Chat</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Phrase Translation" xml:space="preserve">
+    <value>System Phrase Translation</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Plant Calendar List" xml:space="preserve">
+    <value>System Plant Calendar List</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Plant List" xml:space="preserve">
+    <value>System Plant List</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Scheduler" xml:space="preserve">
+    <value>System Scheduler</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Sent List" xml:space="preserve">
+    <value>System Sent List</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Sub Module" xml:space="preserve">
+    <value>System Sub Module</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Ticketing &amp; Support" xml:space="preserve">
+    <value>System Ticketing &amp; Support</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System User Default" xml:space="preserve">
+    <value>System User Default</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System User Group List" xml:space="preserve">
+    <value>System User Group List</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System User Group Security List" xml:space="preserve">
+    <value>System User Group Security List</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System User List" xml:space="preserve">
+    <value>System User List</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System User Security List" xml:space="preserve">
+    <value>System User Security List</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System User Task" xml:space="preserve">
+    <value>System User Task</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System User Task Reminder" xml:space="preserve">
+    <value>System User Task Reminder</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System Work Flow" xml:space="preserve">
+    <value>System Work Flow</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Tracking Serial" xml:space="preserve">
+    <value>Tracking Serial</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Tracking Serial Movement" xml:space="preserve">
+    <value>Tracking Serial Movement</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Treasury Bank" xml:space="preserve">
+    <value>Treasury Bank</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Treasury Bank Account" xml:space="preserve">
+    <value>Treasury Bank Account</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Treasury Bank Account Type" xml:space="preserve">
+    <value>Treasury Bank Account Type</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Treasury Bank Type" xml:space="preserve">
+    <value>Treasury Bank Type</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Treasury Cash Desk" xml:space="preserve">
+    <value>Treasury Cash Desk</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Abc Classification" xml:space="preserve">
+    <value>Warehouse Abc Classification</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Attribute List" xml:space="preserve">
+    <value>Warehouse Attribute List</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Attribute Value List" xml:space="preserve">
+    <value>Warehouse Attribute Value List</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Block Reason" xml:space="preserve">
+    <value>Warehouse Block Reason</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Cycle Counting Setting" xml:space="preserve">
+    <value>Warehouse Cycle Counting Setting</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Item Attribute Data" xml:space="preserve">
+    <value>Warehouse Item Attribute Data</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Item Design Drawing" xml:space="preserve">
+    <value>Warehouse Item Design Drawing</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Item Group Data" xml:space="preserve">
+    <value>Warehouse Item Group Data</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Item Group Default Attribute" xml:space="preserve">
+    <value>Warehouse Item Group Default Attribute</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Item Group Default Data" xml:space="preserve">
+    <value>Warehouse Item Group Default Data</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Item Language Dependent Title" xml:space="preserve">
+    <value>Warehouse Item Language Dependent Title</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Item Master Data" xml:space="preserve">
+    <value>Warehouse Item Master Data</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Item Planning" xml:space="preserve">
+    <value>Warehouse Item Planning</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Item Type" xml:space="preserve">
+    <value>Warehouse Item Type</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Material General Data" xml:space="preserve">
+    <value>Warehouse Material General Data</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Material Production Data" xml:space="preserve">
+    <value>Warehouse Material Production Data</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Material Purchasing Data" xml:space="preserve">
+    <value>Warehouse Material Purchasing Data</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Material Purchasing Source List" xml:space="preserve">
+    <value>Warehouse Material Purchasing Source List</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Material Sale Data" xml:space="preserve">
+    <value>Warehouse Material Sale Data</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Material Scrap" xml:space="preserve">
+    <value>Warehouse Material Scrap</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Material Status" xml:space="preserve">
+    <value>Warehouse Material Status</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Movement" xml:space="preserve">
+    <value>Warehouse Movement</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Movement Cost" xml:space="preserve">
+    <value>Warehouse Movement Cost</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Movement Type" xml:space="preserve">
+    <value>Warehouse Movement Type</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Movement Type Reason" xml:space="preserve">
+    <value>Warehouse Movement Type Reason</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Part Family" xml:space="preserve">
+    <value>Warehouse Part Family</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Physical Inventory Setting" xml:space="preserve">
+    <value>Warehouse Physical Inventory Setting</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Physical Inventory Tag" xml:space="preserve">
+    <value>Warehouse Physical Inventory Tag</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Service Cost" xml:space="preserve">
+    <value>Warehouse Service Cost</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Service General Data" xml:space="preserve">
+    <value>Warehouse Service General Data</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Service Purchasing Source List" xml:space="preserve">
+    <value>Warehouse Service Purchasing Source List</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Settings" xml:space="preserve">
+    <value>Warehouse Settings</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Shortage" xml:space="preserve">
+    <value>Warehouse Shortage</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Stock" xml:space="preserve">
+    <value>Warehouse Stock</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Stock Valuation" xml:space="preserve">
+    <value>Warehouse Stock Valuation</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Storage Location" xml:space="preserve">
+    <value>Warehouse Storage Location</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Store" xml:space="preserve">
+    <value>Warehouse Store</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Store Type" xml:space="preserve">
+    <value>Warehouse Store Type</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Store Type Account Detail" xml:space="preserve">
+    <value>Warehouse Store Type Account Detail</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Transfer Request" xml:space="preserve">
+    <value>Warehouse Transfer Request</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Transfer Request From Serial Info" xml:space="preserve">
+    <value>Warehouse Transfer Request From Serial Info</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Transfer Request Material Info" xml:space="preserve">
+    <value>Warehouse Transfer Request Material Info</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Transfer Request To Serial Info" xml:space="preserve">
+    <value>Warehouse Transfer Request To Serial Info</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Unit Of Measure" xml:space="preserve">
+    <value>Warehouse Unit Of Measure</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Unit Of Measure Conversion" xml:space="preserve">
+    <value>Warehouse Unit Of Measure Conversion</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Warehouse Unit Of Measure Type" xml:space="preserve">
+    <value>Warehouse Unit Of Measure Type</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Work Order Adjustement" xml:space="preserve">
+    <value>Work Order Adjustement</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Work Order Closing" xml:space="preserve">
+    <value>Work Order Closing</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Work Order Entry" xml:space="preserve">
+    <value>Work Order Entry</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Work Order Maintenance Order Master" xml:space="preserve">
+    <value>Work Order Maintenance Order Master</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Work Order Manufacturing Order Master" xml:space="preserve">
+    <value>Work Order Manufacturing Order Master</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Work Order Manufacturing Order Operations" xml:space="preserve">
+    <value>Work Order Manufacturing Order Operations</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Work Order Manufacturing Order Sequence" xml:space="preserve">
+    <value>Work Order Manufacturing Order Sequence</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Work Order Manufacturing Order Serial Detail" xml:space="preserve">
+    <value>Work Order Manufacturing Order Serial Detail</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Work Order Manufacturing Quality Order" xml:space="preserve">
+    <value>Work Order Manufacturing Quality Order</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Work Order Manufacturing Related Work Order" xml:space="preserve">
+    <value>Work Order Manufacturing Related Work Order</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Work Order Master" xml:space="preserve">
+    <value>Work Order Master</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Work Order Master Responsible Position" xml:space="preserve">
+    <value>Work Order Master Responsible Position</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Work Order Operation Stoppage" xml:space="preserve">
+    <value>Work Order Operation Stoppage</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Work Order Picking List" xml:space="preserve">
+    <value>Work Order Picking List</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Work Order Picking List Serial" xml:space="preserve">
+    <value>Work Order Picking List Serial</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Work Order Purchasing Quality Order" xml:space="preserve">
+    <value>Work Order Purchasing Quality Order</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Work Order Quality Order Master" xml:space="preserve">
+    <value>Work Order Quality Order Master</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Work Order Quality Order Test" xml:space="preserve">
+    <value>Work Order Quality Order Test</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Work Order Quality Order Test Result" xml:space="preserve">
+    <value>Work Order Quality Order Test Result</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Work Order Release" xml:space="preserve">
+    <value>Work Order Release</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Work Order Rescheduling" xml:space="preserve">
+    <value>Work Order Rescheduling</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Work Order Status Entry" xml:space="preserve">
+    <value>Work Order Status Entry</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Work Order Stoppage Reason" xml:space="preserve">
+    <value>Work Order Stoppage Reason</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Work Order Stoppage Reason Type" xml:space="preserve">
+    <value>Work Order Stoppage Reason Type</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Work Order Task Master" xml:space="preserve">
+    <value>Work Order Task Master</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Work Order Transaction" xml:space="preserve">
+    <value>Work Order Transaction</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="Work Order Transfer" xml:space="preserve">
+    <value>Work Order Transfer</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="آیتم های درخت محصول" xml:space="preserve">
+    <value>آیتم های درخت محصول</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="درخت محصول / سرویس" xml:space="preserve">
+    <value>درخت محصول / سرویس</value>
+    <comment>Type = 5</comment>
   </data>
 </root>

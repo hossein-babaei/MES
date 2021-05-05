@@ -527,7 +527,7 @@ namespace MES.Controllers
             if (translateType != 100)
                 query += $" and Type={translateType}";
 
-            if (languageId != -1)
+            if (languageId != 0)
                 query += $" and LanguageId={languageId}";
 
             var data = await db.SystemTranslate.FromSqlRaw(query).Include(a => a.SystemLanguage).OrderByDescending(a => a.Id).ToPagedListAsync(pageNum, pageSize);

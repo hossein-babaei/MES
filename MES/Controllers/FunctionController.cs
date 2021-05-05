@@ -102,6 +102,16 @@ namespace MES.Controllers
                     {
                         if (item.Id.Equals(currentLanguageId))
                         {
+                            if (f.TranslateNavigationMap)
+                                db.Add(new SystemTranslate
+                                {
+                                    Key = f.Name,
+                                    Value = f.TranslatedName,
+                                    Type = (byte)SystemTranslateTypes.NavigationMap,
+                                    SystemType = (byte)SystemTranslateSystemTypes.NavigationMap,
+                                    LanguageId = currentLanguageId
+                                });
+
                             db.Add(new SystemTranslate
                             {
                                 Key = f.Name,
@@ -113,6 +123,16 @@ namespace MES.Controllers
                         }
                         else
                         {
+                            if (f.TranslateNavigationMap)
+                                db.Add(new SystemTranslate
+                                {
+                                    Key = f.Name,
+                                    Value = f.Name,
+                                    Type = (byte)SystemTranslateTypes.NavigationMap,
+                                    SystemType = (byte)SystemTranslateSystemTypes.NavigationMap,
+                                    LanguageId = item.Id
+                                });
+
                             db.Add(new SystemTranslate
                             {
                                 Key = f.Name,
@@ -147,7 +167,7 @@ namespace MES.Controllers
         {
             var item = await db.SystemFunction.FindAsync(id);
 
-            var translateInfo = await db.SystemTranslate.AsNoTracking().SingleOrDefaultAsync(
+            var translateInfo = await db.SystemTranslate.AsNoTracking().FirstOrDefaultAsync(
                a => a.Key.Equals(item.Name) && a.Type.Equals((byte)SystemTranslateTypes.Function) && a.LanguageId.Equals(db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id));
 
             ViewData["SubModules"] = await db.SystemSubModule.AsNoTracking().OrderBy(a => a.Code).ToListAsync();
@@ -197,13 +217,31 @@ namespace MES.Controllers
                 }
                 else if (translateInfo.Value != f.TranslatedName)
                 {
-                    if (!await db.SystemTranslate.AsNoTracking().AnyAsync(a => a.Key.Equals(f.Name) && a.Type.Equals((byte)SystemTranslateTypes.Function) && a.LanguageId.Equals(languageId)))
+                    //if (!await db.SystemTranslate.AsNoTracking().AnyAsync(a => a.Key.Equals(f.Name) && a.Type.Equals((byte)SystemTranslateTypes.Function) && a.LanguageId.Equals(languageId)))
+                    //{
+                    if (translateInfo.Value != f.TranslatedName)
                     {
                         translateInfo.Value = f.TranslatedName;
-                        if (item.Name != f.Name)
-                        {
-                            translateInfo.Key = f.Name;
-                        }
+                        translateInfo.LastModifiedDateTime = DateTime.Now;
+                    }
+                    translateInfo.LastModifiedDateTime = DateTime.Now;
+                    if (item.Name != f.Name)
+                    {
+                        translateInfo.Key = f.Name;
+                        translateInfo.LastModifiedDateTime = DateTime.Now;
+                    }
+                    db.Update(translateInfo);
+                    //}
+                }
+                if (f.TranslateNavigationMap)
+                {
+                    translateInfo = await db.SystemTranslate
+                    .SingleOrDefaultAsync(a => a.Key.Equals(item.Name) && a.Type.Equals((byte)SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(languageId));
+
+                    if (translateInfo != null)
+                    {
+                        translateInfo.Value = f.TranslatedName;
+                        translateInfo.LastModifiedDateTime = DateTime.Now;
                         db.Update(translateInfo);
                     }
                 }

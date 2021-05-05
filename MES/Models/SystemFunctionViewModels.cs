@@ -38,6 +38,10 @@ namespace MES.Models
         [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string TranslatedName { get; set; }
 
+        [Display(Name = "SystemFunction**TranslateNavigationMap")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public bool TranslateNavigationMap { get; set; } = true;
+
         [Display(Name = "SystemFunction**TableName")]
         [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string TableName { get; set; }
@@ -72,6 +76,10 @@ namespace MES.Models
         [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string TranslatedName { get; set; }
+
+        [Display(Name = "SystemFunction**TranslateNavigationMap")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public bool TranslateNavigationMap { get; set; } = true;
 
         [Display(Name = "SystemFunction**TableName")]
         [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]

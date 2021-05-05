@@ -82,6 +82,8 @@ namespace MES.Controllers
                        join b in db.SystemTranslate on a.Title equals b.Key into bb
                        from c in bb.DefaultIfEmpty()
                        where a.TypeId.Equals(type.Id) && c == null ? true : (c.Type.Equals((byte)SystemTranslateTypes.NavigationMap) && c.LanguageId.Equals(languageId))
+                       join d in db.SystemFunction on a.FunctionId equals d.Id into dd
+                       from e in dd.DefaultIfEmpty()
                        select new NavigationMapWithTranslateVM
                        {
                            Id = a.Id,
@@ -91,7 +93,7 @@ namespace MES.Controllers
                            Title = a.Title,
                            TranslatedTitle = string.IsNullOrEmpty(c.Value) ? "---" : c.Value,
                            Type = a.Type,
-                           Url = a.Url
+                           Url = e.Url != null ? e.Url : a.Url
                        };
 
 
@@ -140,7 +142,8 @@ namespace MES.Controllers
                 var languages = await db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).ToListAsync();
                 var currentLanguageId = languages.Single(a => a.Name.Equals(culture)).Id;
 
-                var availableTranslations = await db.SystemTranslate.AsNoTracking().Where(a => a.Key.Equals(n.Title) && a.Type.Equals((byte)SystemTranslateTypes.NavigationMap)).Select(a => a.LanguageId).ToListAsync();
+                var availableTranslations = await db.SystemTranslate.AsNoTracking().Where(a => a.Key.Equals(n.Title) &&
+                a.Type.Equals((byte)SystemTranslateTypes.NavigationMap)).Select(a => a.LanguageId).ToListAsync();
                 foreach (var item in languages)
                 {
                     if (!availableTranslations.Contains(item.Id))
@@ -166,6 +169,17 @@ namespace MES.Controllers
                                 SystemType = (byte)SystemTranslateSystemTypes.NavigationMap,
                                 LanguageId = item.Id
                             });
+                        }
+                    }
+                    else
+                    {
+                        if (item.Id.Equals(currentLanguageId))
+                        {
+                            var translationRow = db.SystemTranslate.AsNoTracking().Where(a => a.Key.Equals(n.Title) &&
+                                    (a.Type.Equals((byte)SystemTranslateTypes.NavigationMap) || a.Type.Equals((byte)SystemTranslateTypes.Function))).FirstOrDefault();
+
+                            translationRow.Value = n.TranslatedTitle;
+                            db.SystemTranslate.Update(translationRow);
                         }
                     }
                 }
@@ -260,10 +274,15 @@ namespace MES.Controllers
                     if (!await db.SystemTranslate.AsNoTracking().AnyAsync(a => a.Key.Equals(n.Title) && a.Type.Equals((byte)SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(languageId)))
                     {
                         if (translateInfo.Value != n.TranslatedTitle)
+                        {
                             translateInfo.Value = n.TranslatedTitle;
-
+                            translateInfo.LastModifiedDateTime = DateTime.Now;
+                        }
                         if (item.Title != n.Title)
+                        {
                             translateInfo.Key = n.Title;
+                            translateInfo.LastModifiedDateTime = DateTime.Now;
+                        }
                         db.Update(translateInfo);
                     }
                 }

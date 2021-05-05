@@ -101,4 +101,8 @@
     <value>پیغام سیستم</value>
     <comment>Type = 1</comment>
   </data>
+  <data name="The sequence field is duplicate." xml:space="preserve">
+    <value>فیلد ترتیب تکراری می باشد، لطفا عدد دیگری را انتخاب نمایید.</value>
+    <comment>Type = 1</comment>
+  </data>
 </root>

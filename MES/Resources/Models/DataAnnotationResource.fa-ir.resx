@@ -105,4 +105,92 @@
     <value>مرحله</value>
     <comment>Type = 0</comment>
   </data>
+  <data name="SystemModule**Code" xml:space="preserve">
+    <value>کد ماژول</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemSubModule**Name" xml:space="preserve">
+    <value>نام زیر سیستم</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemSubModule**ShortName" xml:space="preserve">
+    <value>نام اختصاری زیر سیستم</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemSubModule**Code" xml:space="preserve">
+    <value>کد زیر سیستم</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemSubModule**Note" xml:space="preserve">
+    <value>یادداشت</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemModule**ShortName" xml:space="preserve">
+    <value>نام کوتاه ماژول</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemModule**Name" xml:space="preserve">
+    <value>نام ماژول</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemFunction**SubModule" xml:space="preserve">
+    <value>زیر سیستم</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="NavigationMap**SystemFunction" xml:space="preserve">
+    <value>شناسه عملکرد</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemColumn**SystemFunction" xml:space="preserve">
+    <value>شناسه عملکرد</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemFunction**Name" xml:space="preserve">
+    <value>نام عملکرد</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemFunction**TableName" xml:space="preserve">
+    <value>نام جدول دیتابیسی</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemFunction**TranslatedName" xml:space="preserve">
+    <value>نام ترجمه شده</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemFunction**TableId" xml:space="preserve">
+    <value>شناسه جدول دیتابیسی</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemFunction**Url" xml:space="preserve">
+    <value>آدرس وب عملکرد</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemFunction**Code" xml:space="preserve">
+    <value>کد عملکرد</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemFunction**Predecessor" xml:space="preserve">
+    <value>ترتیب پیش نیاز</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemFunction**TranslateNavigationMap" xml:space="preserve">
+    <value>آیا منوی سیستم نیز بر این اساس ترجمه گردد؟</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemTranslate**Type" xml:space="preserve">
+    <value>نوع</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemTranslate**Value" xml:space="preserve">
+    <value>ترجمه</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemTranslate**Key" xml:space="preserve">
+    <value>کلید ترجمه</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Last Name" xml:space="preserve">
+    <value>نام خانوادگی</value>
+    <comment>Type = 0</comment>
+  </data>
 </root>

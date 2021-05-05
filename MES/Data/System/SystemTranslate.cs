@@ -26,6 +26,9 @@ namespace MES.Data.System
 
         public byte? SystemType { get; set; }
 
+        public DateTime CreateDateTime { get; set; } = DateTime.Now;
+        public DateTime LastModifiedDateTime { get; set; } = DateTime.Now;
+
         [Display(Name = "SystemTranslate**Language")]
         [ForeignKey(nameof(SystemLanguage))]
         public long? LanguageId { get; set; }

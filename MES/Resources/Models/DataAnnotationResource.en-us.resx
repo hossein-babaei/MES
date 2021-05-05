@@ -329,4 +329,48 @@
     <value>IsActive?</value>
     <comment>Type = 0</comment>
   </data>
+  <data name="LoginSlider**Description" xml:space="preserve">
+    <value>Description</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="LoginSlider**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="MessageUsersStatus**ConnectionId" xml:space="preserve">
+    <value>ConnectionId</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="LoginSlider**Url" xml:space="preserve">
+    <value>Url</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="MessageUsersStatus**IsOnline" xml:space="preserve">
+    <value>IsOnline</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Message**Content" xml:space="preserve">
+    <value>Content</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="MessageUsersStatus**LastSeen" xml:space="preserve">
+    <value>LastSeen</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="LoginSlider**Image" xml:space="preserve">
+    <value>Image</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemFunction**TranslateNavigationMap" xml:space="preserve">
+    <value>TranslateNavigationMap</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="LoginSlider**Language" xml:space="preserve">
+    <value>Language</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="LoginSlider**Sequence" xml:space="preserve">
+    <value>Sequence</value>
+    <comment>Type = 0</comment>
+  </data>
 </root>

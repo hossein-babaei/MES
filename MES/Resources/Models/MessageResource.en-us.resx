@@ -145,4 +145,24 @@
     <value>Your content is duplicate.</value>
     <comment>Type = 1</comment>
   </data>
+  <data name="This image type is not allowed." xml:space="preserve">
+    <value>This image type is not allowed.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="The maximum size allowed for this image is 1 MB." xml:space="preserve">
+    <value>The maximum size allowed for this image is 1 MB.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="Please select an image." xml:space="preserve">
+    <value>Please select an image.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="You have successfully logged out." xml:space="preserve">
+    <value>You have successfully logged out.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="The sequence field is duplicate." xml:space="preserve">
+    <value>The sequence field is duplicate.</value>
+    <comment>Type = 1</comment>
+  </data>
 </root>

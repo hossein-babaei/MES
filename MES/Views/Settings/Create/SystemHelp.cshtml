@@ -17,7 +17,7 @@
     <script src="~/js/settings/system-help.min.js" asp-append-version="true"></script>
 }
 
-<input value="@(currentHelp == null ? "" : currentHelp.Content)" id="last-content" type="hidden"/>
+<input value="@(currentHelp == null ? "" : currentHelp.Content)" id="last-content" type="hidden" />
 
 <ol class="breadcrumb">
     <li class="breadcrumb-item">
@@ -33,17 +33,21 @@
     <div class="card" id="append">
         <div class="card-header">
             <div class="row">
-                @if (!string.IsNullOrEmpty(ViewData["ReturnUrl"].ToString()))
-                {
-                    <div class="col-auto">
-                        <a class="btn btn-secondary" href="@ViewData["ReturnUrl"].ToString()">@Localizer["Back"]</a>
-                    </div>
-                }
-                else
-                {
-                    <div class="col-auto">
-                        <a class="btn btn-secondary" asp-action="SystemHelp" asp-controller="Settings">@Localizer["Back"]</a>
-                    </div>
+                @{
+                    string returnUrl = ViewData["ReturnUrl"] == null ? "" : ViewData["ReturnUrl"].ToString();
+
+                    if (!string.IsNullOrEmpty(returnUrl.ToString()))
+                    {
+                        <div class="col-auto">
+                            <a class="btn btn-secondary" href="@ViewData["ReturnUrl"].ToString()">@Localizer["Back"]</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="col-auto">
+                            <a class="btn btn-secondary" asp-action="SystemHelp" asp-controller="Settings">@Localizer["Back"]</a>
+                        </div>
+                    }
                 }
             </div>
         </div>
