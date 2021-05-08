@@ -29,6 +29,11 @@ namespace MES.Hubs
             await Clients.OthersInGroup(groupName).SendAsync("ReceiveMessage", message, _userManager.GetUserId(Context.User));
         }
 
+        public async Task UpdateSidebar(string roomId)
+        {
+            await Clients.Others.SendAsync("UpdateSidebar", roomId, _userManager.GetUserId(Context.User));
+        }
+
         //public async Task SendMessage(string user, string message)
         //{
         //    await Clients.All.SendAsync("ReceiveMessage", user, message);

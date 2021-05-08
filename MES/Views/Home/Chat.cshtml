@@ -91,6 +91,12 @@
                                 TimeSpan time = DateTime.Now - item.UpdatedAt;
 
                                 <a id="@item.ChatPartnerId" data-message-room-id="@item.RoomId" href="#" class="list-group-item list-group-item-action @(item.Equals(Model.First()) ? "active" : "")">
+
+                                    @if (item.UnreadMessageCount > 0)
+                                    {
+                                        <div class="unread-badge badge badge-secondary">@item.UnreadMessageCount</div>
+                                    }
+
                                     <div class="row">
                                         <div class="col-auto">
                                             <span class="online-status @(item.IsOnline ? "online" : "offline")"></span>

@@ -13,19 +13,57 @@ connection.on("UserStatus", function (status, userId) {
     }
 });
 
-connection.on("ReceiveMessage", function (message, userId) {
+connection.on("ReceiveMessage", function (roomId, message, userId) {
     if ($('#' + userId).hasClass('active')) {
         $('#chat-content .card-body').append(message);
         $('#chat-content .card-body').animate({ scrollTop: $('#chat-content .card-body')[0].scrollHeight }, 1000);
         setTimerForChatBallon();
-    } else {
-        var now = new Date();
-        $('#' + userId).find('small').text(now.getHours() + ':' + now.getMinutes());
-        var html = $('#' + userId).html();
-        $('#' + userId).remove();
-        $('#chat-sidebar .list-group').prepend(html);
     }
+    //else {
+    //    var now = new Date();
+    //    alert(1);
+    //    var newTime = '<small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '">' + $('#tr-just-now').val() + '</small>';
+    //    alert(2);
+
+    //    $('#' + userId).find('small').remove();
+    //    alert(3);
+    //    $('#' + userId).find('.row > div.col').append(newTime);
+    //    alert(4);
+
+    //    var html = $('#' + userId).get(0).outerHTML;
+    //    alert(5);
+    //    $('#' + userId).remove();
+    //    alert(6);
+    //    $('#chat-sidebar .list-group').prepend(html);
+    //    alert(7);
+
+    //    setInterval(function () {
+    //        myTimer(now, $('#' + userId + ' small'));
+    //    }, 1000);
+    //}
 });
+
+connection.on("UpdateSidebar", function (roomId, senderId) {
+    var sidebarItem = $('#' + senderId);
+    if (sidebarItem.length > 0) {
+        var itemRoomId = sidebarItem.data('message-room-id');
+        if (itemRoomId == roomId) {
+            var now = new Date();
+            var newTime = '<small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '">' + $('#tr-just-now').val() + '</small>';
+
+            sidebarItem.find('small').remove();
+            sidebarItem.find('.row > div.col').append(newTime);
+
+            var html = sidebarItem.get(0).outerHTML;
+            sidebarItem.remove();
+            $('#chat-sidebar .list-group').prepend(html);
+
+            setInterval(function () {
+                myTimer(now, $('#' + senderId + ' small'));
+            }, 1000);
+        }
+    }
+})
 
 async function start() {
     try {
@@ -157,16 +195,17 @@ function openNewChat(userId) {
 
 $('#chat-sidebar .list-group-item').on('click', function (e) {
     e.preventDefault();
-    if ($(this).hasClass('active')) {
+    var clickedItem = $(this);
+    if (clickedItem.hasClass('active')) {
         return false;
     } else {
         //get curent active item and removing user from the group
         RemoveFromGroup($('#chat-sidebar .list-group-item.active').data('message-room-id'));
 
         $('#chat-sidebar .list-group-item').removeClass('active');
-        $(this).addClass('active');
+        clickedItem.addClass('active');
 
-        const messgeRoomId = $(this).data('message-room-id'), userId = $(this).attr('id');
+        const messgeRoomId = clickedItem.data('message-room-id'), userId = clickedItem.attr('id');
         $.ajax({
             type: 'POST',
             url: '/Home/ChatHistory',
@@ -178,10 +217,25 @@ $('#chat-sidebar .list-group-item').on('click', function (e) {
             success: function (r) {
                 $('#chat-content .card-body').html(r);
                 $('#chat-content .user-name').text($('#chat-content #chat-partner-name').val());
-                $('#chat-content .card-body').animate({ scrollTop: $('#chat-content .card-body')[0].scrollHeight }, 500);
+
+                //scroll to unread message if exist
+                var unreadMessage = $('#chat-content .unread-message');
+                if (unreadMessage.length == 0) {
+                    $('#chat-content .card-body').animate({ scrollTop: $('#chat-content .card-body')[0].scrollHeight }, 10);
+                } else {
+                    unreadMessage[0].scrollIntoView();
+                }
 
                 //adding user to the group
                 AddToGroup(messgeRoomId);
+
+                //removing unread message quantity badge from chat sidebar active item
+                var activeItemUnreads = clickedItem.find('.unread-badge');
+                if (activeItemUnreads.length > 0) {
+                    setTimeout(function () {
+                        activeItemUnreads.fadeOut(500);
+                    }, 4000);
+                }
             },
             error: function (e) {
                 notify(e.responseText, 'error');
@@ -195,7 +249,7 @@ $('#chat-sidebar .list-group-item').on('click', function (e) {
 
 $('#chat-send-btn').on('click', function (e) {
     e.preventDefault();
-    var thsiBtn = $(this);
+    var thisBtn = $(this);
 
     const activeItem = $('#chat-sidebar .list-group-item.active');
     if (activeItem.length == 0) {
@@ -216,7 +270,7 @@ $('#chat-send-btn').on('click', function (e) {
             },
             dataType: 'json',
             beforeSend: function () {
-                thsiBtn.attr('disabled', true);
+                thisBtn.attr('disabled', true);
                 $('#chat-input').attr('disabled', true);
             },
             success: function (r) {
@@ -229,12 +283,13 @@ $('#chat-send-btn').on('click', function (e) {
 
                 //send message to users
                 connection.invoke("SendMessageToGroup", JSON.stringify(activeItem.data('message-room-id')), '<div class="chat-ballon other"><p class="mb-1">' + msg + '</p><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '">' + $('#tr-just-now').val() + '</small></div>');
+                connection.invoke("UpdateSidebar", JSON.stringify(activeItem.data('message-room-id')));
             },
             error: function (e) {
                 notify(e.responseText, 'error');
             },
             complete: function () {
-                thsiBtn.attr('disabled', false);
+                thisBtn.attr('disabled', false);
                 $('#chat-input').attr('disabled', false);
             }
         });
@@ -290,11 +345,12 @@ $(document).ready(function () {
                 $('#chat-content .card-body').html(r);
                 $('#chat-content .user-name').text($('#chat-content #chat-partner-name').val());
 
-                var unreadMessage = $('#chat-content .other.unread');
+                //scroll to unread message if exist
+                var unreadMessage = $('#chat-content .unread-message');
                 if (unreadMessage.length == 0) {
-                    $('#chat-content .card-body').animate({ scrollTop: $('#chat-content .card-body')[0].scrollHeight }, 500);
+                    $('#chat-content .card-body').animate({ scrollTop: $('#chat-content .card-body')[0].scrollHeight }, 10);
                 } else {
-                    $('#chat-content .card-body').animate({ scrollTop: unreadMessage[0].scrollHeight }, 500);
+                    unreadMessage[0].scrollIntoView();
                 }
 
                 setTimerForChatBallon();
@@ -308,6 +364,7 @@ $(document).ready(function () {
         });
     }
 
+    //set timer for chat sidebar items
     $('#chat-sidebar .list-group-item').each(function () {
         var t = $(this).find('small');
         var d = new Date(t.data('year'), parseInt(t.data('month')) - 1, t.data('day'), t.data('hour'), t.data('minute'), t.data('second'));
@@ -316,6 +373,14 @@ $(document).ready(function () {
             myTimer(d, t);
         }, 1000);
     });
+
+    //removing unread message quantity badge from chat sidebar active item
+    var activeItemUnreads = $('#chat-sidebar .list-group-item.active .unread-badge');
+    if (activeItemUnreads.length > 0) {
+        setTimeout(function () {
+            activeItemUnreads.fadeOut(500);
+        }, 4000);
+    }
 });
 
 function setTimerForChatBallon() {
