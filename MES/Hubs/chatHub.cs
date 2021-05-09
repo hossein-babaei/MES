@@ -1,4 +1,5 @@
-﻿using MES.Data;
+﻿using MES.Controllers;
+using MES.Data;
 using MES.Data.Message;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -6,6 +7,7 @@ using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace MES.Hubs
@@ -32,6 +34,11 @@ namespace MES.Hubs
         public async Task UpdateSidebar(string roomId)
         {
             await Clients.Others.SendAsync("UpdateSidebar", roomId, _userManager.GetUserId(Context.User));
+        }
+
+        public async Task SetClientMessgeRead(string roomId)
+        {
+            await Clients.OthersInGroup(roomId).SendAsync("SetClientMessgeRead");
         }
 
         //public async Task SendMessage(string user, string message)
@@ -79,6 +86,11 @@ namespace MES.Hubs
             catch (Exception) { }
 
             await Groups.RemoveFromGroupAsync(connId, Context.User.Identity.Name);
+
+            //removing from room status
+            var roomStatus = HomeController.RoomStatuses.SingleOrDefault(a => a.UserId.Equals(userId));
+            if (roomStatus != null)
+                HomeController.RoomStatuses.Remove(roomStatus);
 
             await base.OnDisconnectedAsync(exception);
         }

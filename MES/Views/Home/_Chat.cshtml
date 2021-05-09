@@ -43,7 +43,7 @@
             else if (time.TotalMinutes <= 60)
             {
                 <small data-year="@item.CreatedAt.Year" data-month="@item.CreatedAt.Month" data-day="@item.CreatedAt.Day" data-hour="@item.CreatedAt.Hour" data-minute="@item.CreatedAt.Minute" data-second="@item.CreatedAt.Second"
-                       data-toggle="tooltip" data-placement="bottom" title="@item.CreatedAt.ToString("HH:mm")">@time.TotalMinutes.ToString("0") @Localizer["minutes ago"]</small>
+                       data-toggle="tooltip" data-placement="bottom" title="@item.CreatedAt.ToString("HH:mm")">@Math.Floor(time.TotalMinutes) @Localizer["minutes ago"]</small>
                 }
                 else if (time.TotalHours <= 24)
                 {

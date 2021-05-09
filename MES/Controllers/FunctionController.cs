@@ -85,7 +85,7 @@ namespace MES.Controllers
                            Predecessor = a.Predecessor,
                            TranslateId = b.Id,
                            Url = a.Url,
-                           HelpLastEdit = d == null ? DateTime.Now : d.ValidFrom
+                           HelpLastEdit = d == null ? null : d.ValidFrom
                        };
 
             return Json(await data.AsNoTracking().OrderBy(a => a.Code).ToDataSourceResultAsync(request));

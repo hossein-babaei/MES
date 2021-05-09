@@ -82,13 +82,14 @@
     columns.Bound(a => a.Predecessor);
     columns.Bound(a => a.Url).ClientTemplate("<a class='btn btn-sm btn-primary' href='#: Url #'>" + Localizer["Navigate to"] + "</a>").HtmlAttributes(new { @class = "text-center" });
 
-    columns.Bound(a => a.HelpLastEdit).ClientTemplateId("HasHelp").Filterable(false).Sortable(true).Title(Localizer["Has help?"]).HtmlAttributes(new { @class = "text-center" });
+    columns.Bound(a => a.HelpLastEdit).ClientTemplateId("HasHelp").Title(Localizer["Has help?"]).HtmlAttributes(new { @class = "text-center" });
     columns.Bound(a => a.HelpLastEdit).ClientTemplateId("HelpLastEdit").Filterable(false).HtmlAttributes(new { @class = "text-center" });
 
     columns.Command(c => c.Custom("edit-btn").IconClass("k-icon k-i-edit").Click("editRow").Text(" ").HtmlAttributes(new { @class = "text-center kendo-custom-col" })).Title(Localizer["Edit"]);
     columns.Bound(a => a.TranslateId).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Settings/CreateSystemHelp?translateId=#: TranslateId #&returnUrl=/Function'><i class='fa fa-info'></i></a>").Title(Localizer["Help"]);
 })
 .Filterable()
+.Sortable(true)
 .Pageable(pager => pager
 .Input(true)
 .Numeric(true)

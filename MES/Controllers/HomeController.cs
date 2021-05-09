@@ -22,6 +22,7 @@ namespace MES.Controllers
         private readonly ILogger<HomeController> _logger;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IHubContext<ChatHub> _chatHub;
+        public static List<RoomStatusVM> RoomStatuses = new();
 
         public HomeController(ApplicationDbContext context, ILogger<HomeController> logger, UserManager<ApplicationUser> userManager, IHubContext<ChatHub> chatHub)
         {
@@ -220,7 +221,9 @@ namespace MES.Controllers
         [HttpPost]
         public async Task<IActionResult> SaveMessage(long? roomId, string message, string chatPartnerId)
         {
+            bool isRead = false;
             var userId = _userManager.GetUserId(User);
+
             if (!roomId.HasValue)
             {
                 var room = new MessageRoom
@@ -286,7 +289,26 @@ namespace MES.Controllers
                     SenderId = userId
                 };
 
-                msg.MessageRecipients = new List<MessageRecipient>
+                if (RoomStatuses.Any(a => a.UserId.Equals(chatPartnerId) && a.RoomId.Equals(roomId.Value)))
+                {
+                    
+                    msg.MessageRecipients = new List<MessageRecipient>
+                {
+                    new MessageRecipient
+                {
+                    IsRead = true,
+                    MessageId = msg.Id,
+                    UserId = chatPartnerId
+                }
+                };
+
+                    isRead = true;
+
+                }
+                else
+                {
+
+                    msg.MessageRecipients = new List<MessageRecipient>
                 {
                     new MessageRecipient
                 {
@@ -295,6 +317,8 @@ namespace MES.Controllers
                     UserId = chatPartnerId
                 }
                 };
+
+                }
 
                 db.Add(msg);
 
@@ -308,7 +332,41 @@ namespace MES.Controllers
                 }
             }
             
-            return Json(roomId.Value);
+            return Json(new { roomId, isRead });
+        }
+
+        /// <summary>
+        /// Adding users to room static member
+        /// </summary>
+        /// <param name="roomId">Room Id</param>
+        /// <param name="act">false for remove user and true for add user to memory</param>
+        [HttpPost]
+        public JsonResult SetUserRoomStatus(long roomId, bool act)
+        {
+            string userId = _userManager.GetUserId(User);
+            var item = RoomStatuses.SingleOrDefault(a => a.UserId.Equals(userId));
+
+            if (act)
+            {
+                if (item == null)
+                {
+                    RoomStatuses.Add(new RoomStatusVM
+                    {
+                        RoomId = roomId,
+                        UserId = userId
+                    });
+                }
+                else
+                    item.RoomId = roomId;
+            }
+            else
+            {
+                if (item != null)
+                {
+                    RoomStatuses.Remove(item);
+                }
+            }
+            return Json(true);
         }
 
         public IActionResult Privacy()

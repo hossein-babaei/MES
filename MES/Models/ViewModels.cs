@@ -3,6 +3,12 @@ using System.ComponentModel.DataAnnotations;
 
 namespace MES.Models
 {
+    public class RoomStatusVM
+    {
+        public string UserId { get; set; }
+        public long RoomId { get; set; }
+    }
+
     public class SystemHelpListVM
     {
         public long Id { get; set; }
