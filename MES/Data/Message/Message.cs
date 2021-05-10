@@ -14,8 +14,11 @@ namespace MES.Data.Message
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 
         [Display(Name = "Message**Content")]
-        [Required(ErrorMessage = "Filling {0} is required.")]
         public string MessageContent { get; set; }
+
+        [Display(Name = "Message**File")]
+        [StringLength(64)]
+        public string MessageFile { get; set; }
 
         public long MessageRoomId { get; set; }
         public MessageRoom MessageRoom { get; set; }

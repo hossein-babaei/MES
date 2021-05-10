@@ -34,7 +34,7 @@
     }
 
     <div class="chat-ballon @(item.SenderId.Equals(thisUserId) ? "self" : "other")">
-        <p class="mb-1">@Html.Raw(item.MessageContent)</p>
+        <div class="mb-1">@Html.Raw(item.MessageContent)</div>
         @if (time.TotalMinutes < 1)
         {
             <small data-year="@item.CreatedAt.Year" data-month="@item.CreatedAt.Month" data-day="@item.CreatedAt.Day" data-hour="@item.CreatedAt.Hour" data-minute="@item.CreatedAt.Minute" data-second="@item.CreatedAt.Second"

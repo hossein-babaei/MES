@@ -115,8 +115,11 @@ namespace MES.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("MessageContent")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MessageFile")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
 
                     b.Property<long>("MessageRoomId")
                         .HasColumnType("bigint");
