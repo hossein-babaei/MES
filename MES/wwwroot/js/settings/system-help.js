@@ -23,3 +23,7 @@ function removeFunc(id) {
     deleteForm.find('input[name=id]').val(id);
     $('#delete-modal').modal('show');
 }
+
+function resetFilter() {
+    $('form.k-filter-menu button[type="reset"]').trigger('click');
+}

@@ -52,10 +52,13 @@
         <div class="card-header">
             <div class="row">
                 @*<div class="col-auto">
-                        <button class="btn btn-primary" onclick="getCreate('@Url.Action("CreateSystemTranslate")')">@Localizer["Create new"]</button>
-                    </div>*@
+            <button class="btn btn-primary" onclick="getCreate('@Url.Action("CreateSystemTranslate")')">@Localizer["Create new"]</button>
+        </div>*@
                 <div class="col-auto">
                     <a class="btn btn-secondary" asp-action="SystemTranslate">@Localizer["System Translate"]</a>
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-secondary" onclick="resetFilter()">@Localizer["Reset filter"]</button>
                 </div>
             </div>
         </div>
@@ -67,15 +70,14 @@
 .Columns(columns =>
 {
     columns.Bound(a => a.TranslateKey).Title(Localizer["Related Translate"]);
-    columns.Bound(a => a.RegionShortName).Title(Localizer["Region"]).ClientTemplate("<i class='flag-icon flag-icon-#: RegionShortName # h5 m - 0'></i>");
+    columns.Bound(a => a.RegionShortName).Title(Localizer["Region"]).ClientTemplate("<i class='flag-icon flag-icon-#: RegionShortName # h5 m - 0'></i>").Sortable(false);
     columns.Bound(a => a.ValidFrom).ClientTemplateId("ValidFrom");
     columns.Bound(a => a.ValidTo).ClientTemplateId("ValidTo");
     columns.Bound(a => a.AdminName).Title(Localizer["Admin"]).Filterable(false);
-    columns.Bound(a => a.SystemTranslateId).Title(Localizer["History"]).Filterable(false).ClientTemplate("<button class='btn btn-primary btn-sm' onclick='getHelpHistory(#: SystemTranslateId #)'><i class='fa fa-edit'></i></button>");
-    columns.Bound(a => a.Id).Title(Localizer["Edit"]).Filterable(false).ClientTemplate("<a class='btn btn-info btn-sm' href='/Settings/EditSystemHelp/#: Id #'><i class='fa fa-edit'></i></a>");
-    columns.Bound(a => a.Id).Title(Localizer["Delete"]).Filterable(false).ClientTemplate("<button onclick='removeFunc(#: Id #)' class='btn btn-danger btn-sm'><i class='fa fa-trash'></i></button>");
+    columns.Bound(a => a.SystemTranslateId).Title(Localizer["History"]).Filterable(false).Sortable(false).ClientTemplate("<button class='btn btn-primary btn-sm' onclick='getHelpHistory(#: SystemTranslateId #)'><i class='fa fa-edit'></i></button>");
+    columns.Bound(a => a.Id).Title(Localizer["Edit"]).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-info btn-sm' href='/Settings/EditSystemHelp/#: Id #'><i class='fa fa-edit'></i></a>");
+    columns.Bound(a => a.Id).Title(Localizer["Delete"]).Filterable(false).Sortable(false).ClientTemplate("<button onclick='removeFunc(#: Id #)' class='btn btn-danger btn-sm'><i class='fa fa-trash'></i></button>");
 })
-.Filterable()
 .Pageable(pager => pager
 .Input(true)
 .Numeric(true)
@@ -84,8 +86,9 @@
 .Refresh(true)
 .PageSizes(true)
 )
+.Filterable(ftb => ftb.Extra(true).Operators(ops => ops.ForString(str => str.Clear().Contains(Localizer["Contains"]).DoesNotContain(Localizer["Does not contain"]).IsEqualTo(Localizer["Is equal to"]).IsNotEqualTo(Localizer["Is not equals to"]).StartsWith(Localizer["Starts with"]).EndsWith("Ends with"))))
+.Sortable(true)
 .Navigatable()
-.Events(events => events.Sort("onSort"))
 .Resizable(resize => resize.Columns(true))
 .DataSource(dataSource => dataSource
 .Ajax()

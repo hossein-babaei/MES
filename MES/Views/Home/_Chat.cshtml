@@ -59,7 +59,7 @@
         @if (item.SenderId.Equals(thisUserId) && item.MessageRecipients.Count == 1)
         {
             var receiver = item.MessageRecipients.Single();
-            <span class="ml-1">
+            <span class="ml-1 @(receiver.IsRead ? "read" : "unread")">
                 <img width="10" src="~/img/tick.svg" />
                 @if (receiver.IsRead)
                 {

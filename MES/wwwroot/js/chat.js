@@ -1,6 +1,7 @@
 ﻿"use strict";
 
 var chatTimers = [];
+var sidebarTimers = [];
 
 var connection = new signalR.HubConnectionBuilder().withUrl("/chatHub").build();
 
@@ -16,7 +17,13 @@ connection.on("UserStatus", function (status, userId) {
 });
 
 connection.on("SetClientMessgeRead", function () {
-    //todo
+    var unreadMessages = $('#chat-content .chat-ballon .unread');
+    if (unreadMessages.length > 0) {
+        unreadMessages.each(function (i, v) {
+            $(v).append(' <span></span> <img class="second-tick" width="10" src="/img/tick.svg" />');
+            $(v).removeClass('unread').addClass('read');
+        });
+    }
 })
 
 connection.on("ReceiveMessage", function (message, userId) {
@@ -51,7 +58,7 @@ connection.on("UpdateSidebar", function (roomId, senderId) {
             var newTime = '<small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '">' + $('#tr-just-now').val() + '</small>';
 
             //clearing timer interval from old timer
-            clearInterval(parseInt(sidebarItem.find('small').data('timer')));
+            clearInterval(sidebarItem.find('small').data('timer'));
 
             sidebarItem.find('small').remove();
             sidebarItem.find('.row > div.col').append(newTime);
@@ -66,7 +73,7 @@ connection.on("UpdateSidebar", function (roomId, senderId) {
             $('#' + senderId + ' small').data('timer', newTimer);
 
             //click listener
-            $('#chat-sidebar .list-group-item').on('click', function (e) {
+            html.on('click', function (e) {
                 e.preventDefault();
                 sidebarClick(this);
             });
@@ -106,6 +113,29 @@ connection.onclose(async () => { await start(); });
 
 start();
 
+async function CallForRead(roomId) {
+    try {
+        await connection.invoke("SetClientMessgeRead", JSON.stringify(roomId));
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+async function AddToGroup(roomId) {
+    try {
+        await connection.invoke("JoinGroup", JSON.stringify(roomId));
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+async function RemoveFromGroup(roomId) {
+    try {
+        await connection.invoke("LeaveGroup", JSON.stringify(roomId));
+    } catch (err) {
+        console.error(err);
+    }
+}
 
 
 function toggleSidebar() {
@@ -239,6 +269,8 @@ function sidebarClick(tag) {
                     clearInterval(v);
                 });
 
+                chatTimers = [];
+
                 $('#chat-content .card-body').html(r);
                 $('#chat-content .user-name').text($('#chat-content #chat-partner-name').val());
 
@@ -309,9 +341,9 @@ $('#chat-send-btn').on('click', function (e) {
                 var now = new Date();
 
                 if (r.isRead == true) {
-                    $('#chat-content .card-body').append('<div class="chat-ballon self"><p class="mb-1">' + msg + '</p><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '" >' + $('#tr-just-now').val() + '</small><span class="ml-1"><img width="10" src="/img/tick.svg" /> <span></span><img class="second-tick" width="10" src="/img/tick.svg" /></span></div>');
+                    $('#chat-content .card-body').append('<div class="chat-ballon self"><p class="mb-1">' + msg + '</p><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '" >' + $('#tr-just-now').val() + '</small><span class="ml-1 read"><img width="10" src="/img/tick.svg" /> <span></span><img class="second-tick" width="10" src="/img/tick.svg" /></span></div>');
                 } else {
-                    $('#chat-content .card-body').append('<div class="chat-ballon self"><p class="mb-1">' + msg + '</p><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '" >' + $('#tr-just-now').val() + '</small><span class="ml-1"><img width="10" src="/img/tick.svg" /></span></div>');
+                    $('#chat-content .card-body').append('<div class="chat-ballon self"><p class="mb-1">' + msg + '</p><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '" >' + $('#tr-just-now').val() + '</small><span class="ml-1 unread"><img width="10" src="/img/tick.svg" /></span></div>');
                 }
 
                 $('#chat-content .card-body').animate({ scrollTop: $('#chat-content .card-body')[0].scrollHeight }, 1000);
@@ -324,7 +356,12 @@ $('#chat-send-btn').on('click', function (e) {
                 //updating sidebar
                 var newTime = '<small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '">' + $('#tr-just-now').val() + '</small>';
 
-                clearInterval(parseInt(activeItem.find('small').data('timer')));
+                $.each(sidebarTimers, function (i, v) {
+                    clearInterval(v);
+                });
+                sidebarTimers = [];
+
+                /*clearInterval(activeItem.find('small').data('timer'));*/
 
                 activeItem.find('small').remove();
                 activeItem.find('.row > div.col').append(newTime);
@@ -333,12 +370,20 @@ $('#chat-send-btn').on('click', function (e) {
                 activeItem.remove();
                 $('#chat-sidebar .list-group').prepend(html);
 
-                var newTimer = setInterval(function () {
-                    myTimer(now, $('#chat-sidebar .list-group-item.active small'));
-                }, 1000);
-                $('#chat-sidebar .list-group-item.active small').data('timer', newTimer);
+                $('#chat-sidebar .list-group-item').each(function (i, v) {
+                    var newTimer = setInterval(function () {
+                        myTimer(now, v);
+                    }, 1000);
+                    sidebarTimers.push(newTimer);
+                    $('#chat-sidebar .list-group-item.active small').data('timer', newTimer);
+                });
+
+                //var newTimer = setInterval(function () {
+                //    myTimer(now, $('#chat-sidebar .list-group-item.active small'));
+                //}, 1000);
+                /*$('#chat-sidebar .list-group-item.active small').data('timer', newTimer);*/
                 //click listener
-                $('#chat-sidebar .list-group-item').on('click', function (e) {
+                $('#chat-sidebar .list-group-item.active').on('click', function (e) {
                     e.preventDefault();
                     sidebarClick(this);
                 });
@@ -433,6 +478,8 @@ $(document).ready(function () {
         }, 1000);
 
         t.data('timer', timer);
+
+        sidebarTimers.push(timer);
     });
 
     //removing unread message quantity badge from chat sidebar active item
@@ -463,37 +510,21 @@ function myTimer(dateToCompare, tag) {
     var timespan = now.getTime() - dateToCompare.getTime(); //in miliseconds
     var minutes = Math.floor(timespan / 60000); //convert to minutes
 
-    if (minutes <= 1) {
+    if (minutes < 1) {
         tag.text($('#tr-just-now').val());
     } else if (minutes <= 60) {
         tag.text(minutes + ' ' + $('#tr-minutes-ago').val());
     } else if (minutes <= 1440) {// convert to hours
         tag.text(Math.floor(timespan / 3600000) + ' ' + $('#tr-hours-ago').val());
     } else {// convert to days
-        tag.text(Math.floor(timespan / 86400000) + ' ' + $('#tr-days-ago').val() + ' ' + dateToCompare.getHours() + ':' + dateToCompare.getMinutes());
-    }
-}
-
-async function CallForRead(roomId) {
-    try {
-        await connection.invoke("SetClientMessgeRead", JSON.stringify(roomId));
-    } catch (err) {
-        console.error(err);
-    }
-}
-
-async function AddToGroup(roomId) {
-    try {
-        await connection.invoke("JoinGroup", JSON.stringify(roomId));
-    } catch (err) {
-        console.error(err);
-    }
-}
-
-async function RemoveFromGroup(roomId) {
-    try {
-        await connection.invoke("LeaveGroup", JSON.stringify(roomId));
-    } catch (err) {
-        console.error(err);
+        var hours = dateToCompare.getHours();
+        var minutes = dateToCompare.getMinutes();
+        if (hours < 10) {
+            hours = '0' + hours;
+        }
+        if (minutes < 10) {
+            minutes = '0' + minutes;
+        }
+        tag.text(Math.floor(timespan / 86400000) + ' ' + $('#tr-days-ago').val() + ' ' + hours + ':' + minutes);
     }
 }

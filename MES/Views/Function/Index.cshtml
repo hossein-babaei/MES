@@ -76,20 +76,18 @@
 .Name("SystemFunctions")
 .Columns(columns =>
 {
-    columns.Bound(p => p.Id).Sortable(false).Filterable(false);
-    columns.Bound(a => a.Code);
+    columns.Bound(p => p.Id);
+    columns.Bound(a => a.Code).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
     columns.Bound(a => a.Name);
     columns.Bound(a => a.Predecessor);
     columns.Bound(a => a.Url).ClientTemplate("<a class='btn btn-sm btn-primary' href='#: Url #'>" + Localizer["Navigate to"] + "</a>").HtmlAttributes(new { @class = "text-center" });
 
-    columns.Bound(a => a.HelpLastEdit).ClientTemplateId("HasHelp").Title(Localizer["Has help?"]).HtmlAttributes(new { @class = "text-center" });
+    columns.Bound(a => a.HelpLastEdit).ClientTemplateId("HasHelp").Filterable(false).Title(Localizer["Has help?"]).HtmlAttributes(new { @class = "text-center" });
     columns.Bound(a => a.HelpLastEdit).ClientTemplateId("HelpLastEdit").Filterable(false).HtmlAttributes(new { @class = "text-center" });
 
     columns.Command(c => c.Custom("edit-btn").IconClass("k-icon k-i-edit").Click("editRow").Text(" ").HtmlAttributes(new { @class = "text-center kendo-custom-col" })).Title(Localizer["Edit"]);
     columns.Bound(a => a.TranslateId).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Settings/CreateSystemHelp?translateId=#: TranslateId #&returnUrl=/Function'><i class='fa fa-info'></i></a>").Title(Localizer["Help"]);
 })
-.Filterable()
-.Sortable(true)
 .Pageable(pager => pager
 .Input(true)
 .Numeric(true)
@@ -98,8 +96,9 @@
 .Refresh(true)
 .PageSizes(true)
 )
+.Filterable(ftb => ftb.Extra(true).Operators(ops => ops.ForString(str => str.Clear().Contains(Localizer["Contains"]).DoesNotContain(Localizer["Does not contain"]).IsEqualTo(Localizer["Is equal to"]).IsNotEqualTo(Localizer["Is not equals to"]).StartsWith(Localizer["Starts with"]).EndsWith("Ends with"))))
+.Sortable(s => s.AllowUnsort(true))
 .Navigatable()
-.Events(events => events.Sort("onSort"))
 .Resizable(resize => resize.Columns(true))
 .DataSource(dataSource => dataSource
 .Ajax()
