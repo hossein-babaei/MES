@@ -3,6 +3,8 @@ using MES.Data.Message;
 using MES.Hubs;
 using MES.Models;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
@@ -11,33 +13,33 @@ using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
 namespace MES.Controllers
 {
+    [Authorize]
     public class HomeController : Controller
     {
         private readonly ApplicationDbContext db;
         private readonly ILogger<HomeController> _logger;
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IHubContext<ChatHub> _chatHub;
+        private readonly IWebHostEnvironment _environment;
         public static List<RoomStatusVM> RoomStatuses = new();
 
-        public HomeController(ApplicationDbContext context, ILogger<HomeController> logger, UserManager<ApplicationUser> userManager, IHubContext<ChatHub> chatHub)
+        public HomeController(ApplicationDbContext context, ILogger<HomeController> logger, UserManager<ApplicationUser> userManager, IWebHostEnvironment environment)
         {
             db = context;
             _logger = logger;
             _userManager = userManager;
-            _chatHub = chatHub;
+            _environment = environment;
         }
-
         public IActionResult Index()
         {
             return View();
         }
 
-        [Authorize]
         public async Task<IActionResult> Chat()
         {
             //var user = await _userManager.FindByNameAsync("test@12345");
@@ -169,6 +171,7 @@ namespace MES.Controllers
                     RowId = item.RowId,
                     RowVersion = item.RowVersion,
                     SenderId = item.SenderId,
+                    MessageFile = item.MessageFile,
                     MessageRecipients = new List<MessageRecipient> ()
                 };
                 
@@ -333,6 +336,142 @@ namespace MES.Controllers
             }
             
             return Json(new { roomId, isRead });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SaveMessageAttachment(IFormFile file, long? roomId, string chatPartnerId)
+        {
+            long messageId;
+            bool isRead = false;
+            var userId = _userManager.GetUserId(User);
+
+            //uploading file without size and type limit for now
+            var path = Path.Combine(_environment.WebRootPath, "attachments");
+
+            if (!Directory.Exists(path))
+                Directory.CreateDirectory(path);
+
+            var fileName = Path.GetRandomFileName() + Path.GetExtension(file.FileName).ToLower();
+
+            using (var stream = new FileStream(Path.Combine(path, fileName), FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            if (!roomId.HasValue)
+            {
+                var room = new MessageRoom
+                {
+                    StartedByUserId = userId
+                };
+
+                room.MessageRoomUsers = new List<MessageRoomUser>
+                {
+                new MessageRoomUser
+                {
+                    MessageRoomId = room.Id,
+                    UserId = userId
+                },
+                new MessageRoomUser
+                {
+                    MessageRoomId = room.Id,
+                    UserId = chatPartnerId
+                }
+                };
+
+                var msg = new Message
+                {
+                    MessageContent = file.FileName,
+                    MessageFile = fileName,
+                    MessageRoomId = room.Id,
+                    SenderId = userId
+                };
+                room.Messages = new List<Message> { msg };
+
+                msg.MessageRecipients = new List<MessageRecipient>
+                {
+                    new MessageRecipient
+                {
+                    IsRead = false,
+                    MessageId = msg.Id,
+                    UserId = chatPartnerId
+                }
+                };
+
+                db.Add(room);
+                try
+                {
+                    await db.SaveChangesAsync();
+
+                    roomId = room.Id;
+                    messageId = msg.Id;
+                }
+                catch (Exception e)
+                {
+                    return StatusCode(500, e.Message);
+                }
+            }
+            else
+            {
+                var room = await db.MessageRoom.FindAsync(roomId.Value);
+                room.UpdatedAt = DateTime.Now;
+                db.Update(room);
+
+
+                var msg = new Message
+                {
+                    MessageContent = file.FileName,
+                    MessageFile = fileName,
+                    MessageRoomId = roomId.Value,
+                    SenderId = userId
+                };
+
+                if (RoomStatuses.Any(a => a.UserId.Equals(chatPartnerId) && a.RoomId.Equals(roomId.Value)))
+                {
+
+                    msg.MessageRecipients = new List<MessageRecipient>
+                {
+                    new MessageRecipient
+                {
+                    IsRead = true,
+                    MessageId = msg.Id,
+                    UserId = chatPartnerId
+                }
+                };
+
+                    isRead = true;
+
+                }
+                else
+                {
+
+                    msg.MessageRecipients = new List<MessageRecipient>
+                {
+                    new MessageRecipient
+                {
+                    IsRead = false,
+                    MessageId = msg.Id,
+                    UserId = chatPartnerId
+                }
+                };
+
+                }
+
+                db.Add(msg);
+
+                try
+                {
+                    await db.SaveChangesAsync();
+
+                    messageId = msg.Id;
+                }
+                catch (Exception e)
+                {
+                    return StatusCode(500, e.Message);
+                }
+            }
+
+            return Json(new { roomId, isRead, downloadLink = Url.Action("MessageAttachment", "Download", new { id = messageId }) });
         }
 
         /// <summary>

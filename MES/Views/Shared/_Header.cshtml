@@ -171,11 +171,13 @@
             </div>
         </li>
         <li class="nav-item dropdown d-md-down-none">
-            <a class="nav-link" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">
+            <a id="message-drop-toggle" class="nav-link" href="#" role="button" aria-haspopup="true" aria-expanded="false" data-url="@Url.Action("GetMessageDropdownContent", "Home")">
                 <i class="icon-envelope-letter"></i>
-                <span class="badge badge-pill badge-info">7</span>
+
+                @await Component.InvokeAsync("UnreadMessageQuantity")
+                
             </a>
-            <div class="dropdown-menu @dropdownMenuAlign dropdown-menu-lg">
+            <div id="message-dropdown-menu" class="dropdown-menu @dropdownMenuAlign dropdown-menu-lg">
                 <div class="dropdown-header text-center">
                     <strong>You have 4 messages</strong>
                 </div>
