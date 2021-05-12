@@ -55,7 +55,7 @@
     columns.Bound(a => a.IsSystemic).ClientTemplate(@"<p class='text-center'>#if(IsSystemic == true) {#" + Localizer["Systemic"] + "#} else {#" + Localizer["Normal"] + "#}#</p>");
     columns.Bound(a => a.RowId).ClientTemplate("<a class='btn btn-primary' href='" + Url.Action("NavigationMap") + "/#= RowId #'><i class='fa fa-eye'></i></a>")
     .Title(Localizer["Navigation map"]).HtmlAttributes(new { @class = "text-center" });
-    columns.Bound(a => a.Id).ClientTemplate("<button class='btn btn-secondary' data-url='" + Url.Action("EditNavigationMapType") + "' onclick='getEdit(this, #: Id #)'>" + Localizer["Edit"] + "</button>")
+    columns.Bound(a => a.RowId).ClientTemplate("<button class='btn btn-secondary' data-rowid='#: RowId #' data-url='" + Url.Action("EditNavigationMapType") + "' onclick='getEdit(this)'>" + Localizer["Edit"] + "</button>")
     .Title(Localizer["Edit"]).HtmlAttributes(new { @class = "text-center" });
 }).HtmlAttributes(new { @class = "text-center" })
 .Pageable(pager => pager

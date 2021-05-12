@@ -15,6 +15,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+
 using System.Threading.Tasks;
 
 namespace MES.Controllers
@@ -81,7 +82,7 @@ namespace MES.Controllers
             var data = from a in db.NavigationMap
                        join b in db.SystemTranslate on a.Title equals b.Key into bb
                        from c in bb.DefaultIfEmpty()
-                       where a.TypeId.Equals(type.Id) && c == null ? true : (c.Type.Equals((byte)SystemTranslateTypes.NavigationMap) && c.LanguageId.Equals(languageId))
+                       where a.TypeId.Equals(type.Id) && (c == null ? true : (c.Type.Equals((byte)SystemTranslateTypes.NavigationMap) && c.LanguageId.Equals(languageId)))
                        join d in db.SystemFunction on a.FunctionId equals d.Id into dd
                        from e in dd.DefaultIfEmpty()
                        select new NavigationMapWithTranslateVM
@@ -340,6 +341,18 @@ namespace MES.Controllers
                     else
                         item.Url = n.Url;
 
+                    if (item.Title != n.Title)
+                    {
+                        var languageId = db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id;
+
+                        var translateInfo = await db.SystemTranslate.AsNoTracking().FirstOrDefaultAsync(a => a.Key.Equals(item.Title) && a.Type.Equals((byte)SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(languageId));
+                        translateInfo.Key = n.Title;
+                        translateInfo.LastModifiedDateTime = DateTime.Now;
+
+                        db.Update(translateInfo);
+                    }
+
+
                     item.Title = n.Title;
                     item.ParentId = n.ParentId;
                     item.Sequence = n.Sequence;
@@ -361,7 +374,8 @@ namespace MES.Controllers
                 }
             }
 
-            return Json(new[] { navigationMaps }.ToTreeDataSourceResult(request, ModelState));
+            return Json(new[] { navigationMaps
+    }.ToTreeDataSourceResult(request, ModelState));
         }
 
         [HttpPost]
@@ -518,9 +532,9 @@ namespace MES.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> EditNavigationMapType(long id)
+        public async Task<IActionResult> EditNavigationMapType(string rowId)
         {
-            return PartialView("~/Views/NavigationMap/Edit/NavigationMapType.cshtml", await db.NavigationMapType.FindAsync(id));
+            return PartialView("~/Views/NavigationMap/Edit/NavigationMapType.cshtml", await db.NavigationMapType.FirstOrDefaultAsync(o => o.RowId == rowId));
         }
 
         [HttpPost]

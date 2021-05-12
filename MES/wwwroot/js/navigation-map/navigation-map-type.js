@@ -1,6 +1,7 @@
-﻿function getEdit(t, id) {
+﻿function getEdit(t) {
     preloader();
-    $.get($(t).data('url'), { 'id': id }, function (r) {
+
+    $.get($(t).data('url'), { 'rowId': $(t).data('rowid') }, function (r) {
         $('#edit-modal').html(r);
     }, 'html').then(function () {
         preloader();

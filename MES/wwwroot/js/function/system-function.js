@@ -65,8 +65,18 @@ function onDataBound(arg) {
 
 $(document).ready(function () {
     grid = $("#SystemFunctions").data("kendoGrid");
-    var options = localStorage["system-function-grid-options"];
+    var options = JSON.parse(localStorage["system-function-grid-options"]);
+    var originalOptions = grid.getOptions();
     if (options) {
-        grid.setOptions(JSON.parse(options));
+        var editClick = originalOptions.columns[7].command[0].click;
+        options.columns[7].command[0].click = editClick;
+        var hasHelpTemplate = originalOptions.columns[5].template;
+        options.columns[5].template = hasHelpTemplate;
+        var helpLastEditTemplate = originalOptions.columns[6].template;
+        options.columns[6].template = helpLastEditTemplate;
+
+
+        grid.setOptions(options);
     }
+   
 });
