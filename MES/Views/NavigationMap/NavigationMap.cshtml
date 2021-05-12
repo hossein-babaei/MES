@@ -170,6 +170,19 @@
                     $('<input type="text" name="' + options.field + '"/>')
                         .appendTo(container);
         }
+
+
+        function treeListBound(e) {
+            var treeList = e.sender;
+            var items = treeList.items();
+
+            for (i = 0; i < items.length; i++) {
+                var dataItem = treeList.dataItem(items[i]);
+                if (dataItem.Url != null) {
+                    $(items[i]).find(".createChildBtn").parent().hide();
+                }
+            }
+        }
     </script>
 
     <script type="text/x-kendo-template" id="NavType">
@@ -240,11 +253,13 @@
         .Sortable(false);
     columns.Add().Command(c =>
     {
-        c.Custom().Name("create-child-btn").ImageClass("k-icon k-i-plus").Click("createChild").Text(" ");
+
+        c.Custom().Name("create-child-btn").ImageClass("k-icon k-i-plus createChildBtn").Click("createChild").Text(" ");
         c.Custom().Name("edit-btn").ImageClass("k-icon k-i-edit").Click("editRow").Text(" ");
         c.Custom().Name("delete-btn").ImageClass("k-icon k-i-close").Click("deleteRow").Text(" ");
     }).HtmlAttributes(new { @class = "text-center kendo-custom-col" });
 })
+.Events(o => o.DataBound("treeListBound"))
 .Selectable(true)
 .Toolbar(a => a.Save())
 .Filterable()
