@@ -1,0 +1,3 @@
+system translate group edit for annotation completed - system help admin - system help history modal
+add viewmodels for CRUD of navigation maps - changes to navigation map type - add all translate keys on creating new language - change navigation map type component added (wip) - set active state for change language dropdown
+change navigation map type component completed - navigation map in sidebar - sections for telerik in layout - navigation map list

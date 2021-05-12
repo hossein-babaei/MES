@@ -34,7 +34,19 @@
     }
 
     <div class="chat-ballon @(item.SenderId.Equals(thisUserId) ? "self" : "other")">
-        <p class="mb-1">@Html.Raw(item.MessageContent)</p>
+
+        @if (!string.IsNullOrWhiteSpace(item.MessageFile))
+        {
+            <div class="mb-1">
+                <a asp-action="MessageAttachment" asp-controller="Download" asp-route-id="@item.RowId" class="btn btn-outline-dark btn-sm rounded-circle mr-2"><i class="fa fa-download"></i></a>
+                <a asp-action="MessageAttachment" asp-controller="Download" asp-route-id="@item.RowId">@item.MessageContent</a>
+            </div>
+        }
+        else
+        {
+            <div class="mb-1">@Html.Raw(item.MessageContent)</div>
+        }
+
         @if (time.TotalMinutes < 1)
         {
             <small data-year="@item.CreatedAt.Year" data-month="@item.CreatedAt.Month" data-day="@item.CreatedAt.Day" data-hour="@item.CreatedAt.Hour" data-minute="@item.CreatedAt.Minute" data-second="@item.CreatedAt.Second"
@@ -63,7 +75,7 @@
                 <img width="10" src="~/img/tick.svg" />
                 @if (receiver.IsRead)
                 {
-                    <img class="second-tick" width="10" src="~/img/tick.svg" />
+                    <img class="second-tick" width="10" src="/img/tick.svg" />
                 }
             </span>
         }

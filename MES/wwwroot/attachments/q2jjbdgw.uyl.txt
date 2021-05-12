@@ -1,0 +1,22 @@
+9829
+
+url va function create child nadashte bashad.
+save on drag and drop
+select type dar inline edit (onChange)
+navigation map type dar balaye safhe navigation map biyayad
+vm baraye navigation map be hamrahe translate
+select baraye navigation map type toye aside
+
+
+
+jostojo dar sidebar faghat {isChild==true && (type==func || type==url)}
+balaye har kodam level 3 load shavad
+
+
+dar liste systemFunction tarjome mesle navmap biyayd va sabt shavad.
+
+
+dar create system help morede akhar va valid dar ckeditor gharar bgirad
+dar history button gharar bgirad ke mohtavaye an noskhe ra dar editor load konad
+
+

@@ -1,4 +1,6 @@
-﻿function getCreate(action) {
+﻿var grid;
+
+function getCreate(action) {
     preloader();
     $.get(action, {}, function (r) {
         $('#create-modal').html(r);
@@ -44,3 +46,27 @@ function editRow(e) {
 function resetFilter() {
     $('form.k-filter-menu button[type="reset"]').trigger('click');
 }
+
+function onDataBound(arg) {
+    localStorage["system-function-grid-options"] = kendo.stringify(grid.getOptions());
+}
+
+//function onSorting(arg) {
+//    localStorage["kendo-grid-options"] = kendo.stringify(grid.getOptions());
+//}
+
+//function onFiltering(arg) {
+//    localStorage["kendo-grid-options"] = kendo.stringify(grid.getOptions());
+//}
+
+//function onPaging(arg) {
+//    localStorage["kendo-grid-options"] = kendo.stringify(grid.getOptions());
+//}
+
+$(document).ready(function () {
+    grid = $("#SystemFunctions").data("kendoGrid");
+    var options = localStorage["system-function-grid-options"];
+    if (options) {
+        grid.setOptions(JSON.parse(options));
+    }
+});
