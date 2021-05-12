@@ -26,19 +26,60 @@ namespace MES.Controllers
         private readonly ILogger<HomeController> _logger;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IWebHostEnvironment _environment;
+        private readonly IHubContext<NotificationHub> _notificationHub;
         public static List<RoomStatusVM> RoomStatuses = new();
 
-        public HomeController(ApplicationDbContext context, ILogger<HomeController> logger, UserManager<ApplicationUser> userManager, IWebHostEnvironment environment)
+        public HomeController(ApplicationDbContext context, ILogger<HomeController> logger, UserManager<ApplicationUser> userManager, IWebHostEnvironment environment, IHubContext<NotificationHub> notificationHub)
         {
             db = context;
             _logger = logger;
             _userManager = userManager;
             _environment = environment;
+            _notificationHub = notificationHub;
         }
         public IActionResult Index()
         {
             return View();
         }
+
+        [HttpPost]
+        public async Task<IActionResult> GetMessageDropdownContent()
+        {
+            string userId = _userManager.GetUserId(User);
+
+            var data = await (from a in db.MessageRoom
+                              join b in db.MessageRoomUser on a.Id equals b.MessageRoomId
+                              where !b.UserId.Equals(userId) && (from m in db.MessageRoomUser
+                                                                 where m.UserId == userId && m.MessageRoomId == a.Id
+                                                                 select m).Any()
+                              join c in db.ApplicationUser on b.UserId equals c.Id
+                              join d in db.MessageUsersStatuses on b.UserId equals d.UserId into dd
+                              from e in dd.DefaultIfEmpty()
+                              let f = (from message in db.Message
+                                       join messageRecipient in db.MessageRecipient on message.Id equals messageRecipient.MessageId
+                                       where message.MessageRoomId.Equals(a.Id) && !messageRecipient.IsRead && messageRecipient.UserId.Equals(userId)
+                                       select message).OrderByDescending(a => a.CreatedAt).FirstOrDefault()
+                              where f != null
+
+                              select new HeaderMessageDropdownVM
+                              {
+                                  IsOnline = e == null ? false : e.IsOnline,
+                                  RoomId = a.Id,
+                                  ChatPartnerName = c.Firstname + " " + c.Lastname,
+                                  ChatPartnerId = c.Id,
+                                  UpdatedAt = a.UpdatedAt,
+                                  UnreadMessageCount = ((from h in db.Message
+                                                         join i in db.MessageRecipient on new { messageId = h.Id, roomId = h.MessageRoomId } equals new { messageId = i.MessageId, roomId = a.Id }
+                                                         where i.UserId == userId && i.IsRead == false
+                                                         select i.Id).Count()),
+                                  MessageContent = f.MessageContent,
+                                  MessageFile = f.MessageFile,
+                                  MessageRowId = f.RowId
+                              }).OrderByDescending(a => a.UpdatedAt).ToListAsync();
+
+            return PartialView("_HeaderMessageDropdown", data);
+        }
+
 
         public async Task<IActionResult> Chat()
         {
@@ -172,15 +213,15 @@ namespace MES.Controllers
                     RowVersion = item.RowVersion,
                     SenderId = item.SenderId,
                     MessageFile = item.MessageFile,
-                    MessageRecipients = new List<MessageRecipient> ()
+                    MessageRecipients = new List<MessageRecipient>()
                 };
-                
+
                 foreach (var i in item.MessageRecipients)
                 {
                     var mr = new MessageRecipient
                     {
                         Id = i.Id,
-                        ApplicationUser=i.ApplicationUser,
+                        ApplicationUser = i.ApplicationUser,
                         IsRead = i.IsRead,
                         MessageId = i.MessageId,
                         ReadDateTime = i.ReadDateTime,
@@ -206,6 +247,8 @@ namespace MES.Controllers
             try
             {
                 await db.SaveChangesAsync();
+
+                await _notificationHub.Clients.Group(thisUserId).SendAsync("DecreaseUnreadMessageQuantity", unreads.Count);
             }
             catch (Exception)
             {
@@ -294,7 +337,7 @@ namespace MES.Controllers
 
                 if (RoomStatuses.Any(a => a.UserId.Equals(chatPartnerId) && a.RoomId.Equals(roomId.Value)))
                 {
-                    
+
                     msg.MessageRecipients = new List<MessageRecipient>
                 {
                     new MessageRecipient
@@ -334,14 +377,17 @@ namespace MES.Controllers
                     return StatusCode(500, e.Message);
                 }
             }
-            
+
+            if (!isRead)
+                await _notificationHub.Clients.Group(chatPartnerId).SendAsync("IncreaseUnreadMessageQuantity", 1);
+
             return Json(new { roomId, isRead });
         }
 
         [HttpPost]
         public async Task<IActionResult> SaveMessageAttachment(IFormFile file, long? roomId, string chatPartnerId)
         {
-            long messageId;
+            string messageRowId;
             bool isRead = false;
             var userId = _userManager.GetUserId(User);
 
@@ -404,7 +450,7 @@ namespace MES.Controllers
                     await db.SaveChangesAsync();
 
                     roomId = room.Id;
-                    messageId = msg.Id;
+                    messageRowId = msg.RowId;
                 }
                 catch (Exception e)
                 {
@@ -463,7 +509,7 @@ namespace MES.Controllers
                 {
                     await db.SaveChangesAsync();
 
-                    messageId = msg.Id;
+                    messageRowId = msg.RowId;
                 }
                 catch (Exception e)
                 {
@@ -471,40 +517,32 @@ namespace MES.Controllers
                 }
             }
 
-            return Json(new { roomId, isRead, downloadLink = Url.Action("MessageAttachment", "Download", new { id = messageId }) });
+            if (!isRead)
+                await _notificationHub.Clients.Group(chatPartnerId).SendAsync("IncreaseUnreadMessageQuantity", 1);
+
+            return Json(new { roomId, isRead, downloadLink = Url.Action("MessageAttachment", "Download", new { id = messageRowId }) });
         }
 
         /// <summary>
         /// Adding users to room static member
         /// </summary>
         /// <param name="roomId">Room Id</param>
-        /// <param name="act">false for remove user and true for add user to memory</param>
         [HttpPost]
-        public JsonResult SetUserRoomStatus(long roomId, bool act)
+        public JsonResult SetUserRoomStatus(long roomId)
         {
             string userId = _userManager.GetUserId(User);
             var item = RoomStatuses.SingleOrDefault(a => a.UserId.Equals(userId));
 
-            if (act)
+            if (item == null)
             {
-                if (item == null)
+                RoomStatuses.Add(new RoomStatusVM
                 {
-                    RoomStatuses.Add(new RoomStatusVM
-                    {
-                        RoomId = roomId,
-                        UserId = userId
-                    });
-                }
-                else
-                    item.RoomId = roomId;
+                    RoomId = roomId,
+                    UserId = userId
+                });
             }
             else
-            {
-                if (item != null)
-                {
-                    RoomStatuses.Remove(item);
-                }
-            }
+                item.RoomId = roomId;
             return Json(true);
         }
 

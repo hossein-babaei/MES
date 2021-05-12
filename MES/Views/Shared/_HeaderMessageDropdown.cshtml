@@ -1,0 +1,100 @@
+﻿@model List<HeaderMessageDropdownVM>
+
+<div class="dropdown-header text-center">
+    @if (Model.Any())
+    {
+        <strong>@Localizer["You have {0} new messages", Model.Sum(a => a.UnreadMessageCount)]</strong>
+    }
+    else
+    {
+        <strong>@Localizer["You do not have a new message"]</strong>
+    }
+</div>
+@foreach (var item in Model)
+{
+    TimeSpan time = DateTime.Now - item.UpdatedAt;
+    if (string.IsNullOrEmpty(item.MessageFile))
+    {
+        <a class="dropdown-item" asp-action="Chat" asp-controller="Home">
+            <div class="message">
+                <div class="py-3 mr-3 float-left">
+                    <div class="avatar">
+                        <img class="img-avatar" src="~/core-ui/img/avatars/7.jpg" alt="admin@bootstrapmaster.com">
+                        <span class="avatar-status @(item.IsOnline ? "badge-success" : "badge-danger")"></span>
+                    </div>
+                </div>
+                <div>
+                    <small class="text-muted">@item.ChatPartnerName</small>
+                    @if (time.TotalMinutes < 1)
+                    {
+                        <small class="text-muted float-right mt-1" data-year="@item.UpdatedAt.Year" data-month="@item.UpdatedAt.Month" data-day="@item.UpdatedAt.Day" data-hour="@item.UpdatedAt.Hour" data-minute="@item.UpdatedAt.Minute" data-second="@item.UpdatedAt.Second"
+                               data-toggle="tooltip" data-placement="bottom" title="@item.UpdatedAt.ToString("HH:mm")">@Localizer["Just now"]</small>
+                        }
+                        else if (time.TotalMinutes <= 60)
+                        {
+                            <small class="text-muted float-right mt-1" data-year="@item.UpdatedAt.Year" data-month="@item.UpdatedAt.Month" data-day="@item.UpdatedAt.Day" data-hour="@item.UpdatedAt.Hour" data-minute="@item.UpdatedAt.Minute" data-second="@item.UpdatedAt.Second"
+                                   data-toggle="tooltip" data-placement="bottom" title="@item.UpdatedAt.ToString("HH:mm")">@Math.Floor(time.TotalMinutes) @Localizer["minutes ago"]</small>
+                            }
+                            else if (time.TotalHours <= 24)
+                            {
+                                <small class="text-muted float-right mt-1" data-year="@item.UpdatedAt.Year" data-month="@item.UpdatedAt.Month" data-day="@item.UpdatedAt.Day" data-hour="@item.UpdatedAt.Hour" data-minute="@item.UpdatedAt.Minute" data-second="@item.UpdatedAt.Second"
+                                       data-toggle="tooltip" data-placement="bottom" title="@item.UpdatedAt.ToString("HH:mm")">@Math.Floor(time.TotalHours) @Localizer["hours ago"]</small>
+                                }
+                                else
+                                {
+                                    <small class="text-muted float-right mt-1" data-year="@item.UpdatedAt.Year" data-month="@item.UpdatedAt.Month" data-day="@item.UpdatedAt.Day" data-hour="@item.UpdatedAt.Hour" data-minute="@item.UpdatedAt.Minute" data-second="@item.UpdatedAt.Second"
+                                           data-toggle="tooltip" data-placement="bottom" title="@item.UpdatedAt.ToString("yy/MM/dd HH:mm")">@Math.Floor(time.TotalDays) @Localizer["days ago"]</small>
+                                    }
+                </div>
+
+                <div class="text-truncate font-weight-bold html-cnt">
+                    @Html.Raw(item.MessageContent)
+                </div>
+            </div>
+        </a>
+    }
+    else
+    {
+        <div class="dropdown-item">
+            <div class="message">
+                <div class="py-3 mr-3 float-left">
+                    <div class="avatar">
+                        <img class="img-avatar" src="~/core-ui/img/avatars/7.jpg" alt="admin@bootstrapmaster.com">
+                        <span class="avatar-status @(item.IsOnline ? "badge-success" : "badge-danger")"></span>
+                    </div>
+                </div>
+                <div>
+                    <small class="text-muted">@item.ChatPartnerName</small>
+                    @if (time.TotalMinutes < 1)
+                    {
+                        <small class="text-muted float-right mt-1" data-year="@item.UpdatedAt.Year" data-month="@item.UpdatedAt.Month" data-day="@item.UpdatedAt.Day" data-hour="@item.UpdatedAt.Hour" data-minute="@item.UpdatedAt.Minute" data-second="@item.UpdatedAt.Second"
+                               data-toggle="tooltip" data-placement="bottom" title="@item.UpdatedAt.ToString("HH:mm")">@Localizer["Just now"]</small>
+                        }
+                        else if (time.TotalMinutes <= 60)
+                        {
+                            <small class="text-muted float-right mt-1" data-year="@item.UpdatedAt.Year" data-month="@item.UpdatedAt.Month" data-day="@item.UpdatedAt.Day" data-hour="@item.UpdatedAt.Hour" data-minute="@item.UpdatedAt.Minute" data-second="@item.UpdatedAt.Second"
+                                   data-toggle="tooltip" data-placement="bottom" title="@item.UpdatedAt.ToString("HH:mm")">@Math.Floor(time.TotalMinutes) @Localizer["minutes ago"]</small>
+                            }
+                            else if (time.TotalHours <= 24)
+                            {
+                                <small class="text-muted float-right mt-1" data-year="@item.UpdatedAt.Year" data-month="@item.UpdatedAt.Month" data-day="@item.UpdatedAt.Day" data-hour="@item.UpdatedAt.Hour" data-minute="@item.UpdatedAt.Minute" data-second="@item.UpdatedAt.Second"
+                                       data-toggle="tooltip" data-placement="bottom" title="@item.UpdatedAt.ToString("HH:mm")">@Math.Floor(time.TotalHours) @Localizer["hours ago"]</small>
+                                }
+                                else
+                                {
+                                    <small class="text-muted float-right mt-1" data-year="@item.UpdatedAt.Year" data-month="@item.UpdatedAt.Month" data-day="@item.UpdatedAt.Day" data-hour="@item.UpdatedAt.Hour" data-minute="@item.UpdatedAt.Minute" data-second="@item.UpdatedAt.Second"
+                                           data-toggle="tooltip" data-placement="bottom" title="@item.UpdatedAt.ToString("yy/MM/dd HH:mm")">@Math.Floor(time.TotalDays) @Localizer["days ago"]</small>
+                                    }
+                </div>
+
+                <div class="mt-1 text-truncate">
+                    <span class="fa fa-paperclip mr-2"></span>
+                    <a asp-action="MessageAttachment" asp-controller="Download" asp-route-id="@item.MessageRowId"> <small>@item.MessageContent</small></a>
+                </div>
+            </div>
+        </div>
+    }
+}
+<a class="dropdown-item text-center" asp-action="Chat" asp-controller="Home">
+    <strong>@Localizer["View all messages"]</strong>
+</a>

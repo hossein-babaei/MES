@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.IO;
 using System.Threading.Tasks;
 
@@ -20,12 +21,12 @@ namespace MES.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> MessageAttachment(long? id)
+        public async Task<IActionResult> MessageAttachment(string id)
         {
-            if (!id.HasValue)
+            if (string.IsNullOrWhiteSpace(id))
                 return NotFound();
 
-            var item = await db.Message.FindAsync(id.Value);
+            var item = await db.Message.AsNoTracking().FirstOrDefaultAsync(a => a.RowId.Equals(id));
             if (item == null)
                 return NotFound();
 

@@ -38,8 +38,8 @@
         @if (!string.IsNullOrWhiteSpace(item.MessageFile))
         {
             <div class="mb-1">
-                <a asp-action="MessageAttachment" asp-controller="Download" asp-route-id="@item.Id" class="btn btn-outline-dark btn-sm rounded-circle mr-2"><i class="fa fa-download"></i></a>
-                <a asp-action="MessageAttachment" asp-controller="Download" asp-route-id="@item.Id">@item.MessageContent</a>
+                <a asp-action="MessageAttachment" asp-controller="Download" asp-route-id="@item.RowId" class="btn btn-outline-dark btn-sm rounded-circle mr-2"><i class="fa fa-download"></i></a>
+                <a asp-action="MessageAttachment" asp-controller="Download" asp-route-id="@item.RowId">@item.MessageContent</a>
             </div>
         }
         else

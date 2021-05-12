@@ -260,6 +260,12 @@
     cursor: pointer
 }
 
+.dropdown-item .message .html-cnt{
+    max-height: 25px;
+    overflow: hidden;
+    margin-top:10px
+}
+
 @media (min-width: 960px) {
     .sm-close-btn, .open-sidebar-sm {
         display: none

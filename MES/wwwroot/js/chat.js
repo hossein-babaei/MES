@@ -135,7 +135,7 @@ async function start() {
                 var roomId = activeItem.data('message-room-id');
 
                 await connection.invoke('JoinGroup', JSON.stringify(roomId));
-                $.post('/Home/SetUserRoomStatus', { 'roomId': roomId, 'act': true }, function (r) { }, 'json');
+                $.post('/Home/SetUserRoomStatus', { 'roomId': roomId }, function (r) { }, 'json');
 
             } catch (err) {
                 console.error(err);
@@ -367,7 +367,7 @@ function sidebarClick(tag) {
                 //setting the unread messages to read on the other client
                 CallForRead(messgeRoomId);
                 //setting status
-                $.post('/Home/SetUserRoomStatus', { 'roomId': messgeRoomId, 'act': true }, function (r) { }, 'json');
+                $.post('/Home/SetUserRoomStatus', { 'roomId': messgeRoomId }, function (r) { }, 'json');
 
                 //removing unread message quantity badge from chat sidebar active item
                 var activeItemUnreads = clickedItem.find('.unread-badge');
@@ -579,7 +579,6 @@ $('#chat-attachment-input').on('change', function (e) {
     ajax.open('POST', '/Home/SaveMessageAttachment');
     ajax.send(formData);
 });
-
 
 function readBody(xhr) {
     var data;

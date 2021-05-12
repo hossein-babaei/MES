@@ -190,23 +190,31 @@ function resetNavbarSearch() {
 
 $('#message-drop-toggle').on('click', function (e) {
     e.preventDefault();
-    $('#message-dropdown-menu').toggle();
-    //$.ajax({
-    //    type: 'POST',
-    //    url: $(this).data('url'),
-    //    data: { },
-    //    dataType: 'html',
-    //    beforeSend: function () {
-    //        preloader();
-    //    },
-    //    success: function (r) {
-    //        appendTag.html(r);
-    //    },
-    //    error: function (e) {
-    //        notify(e.responseText, 'error');
-    //    },
-    //    complete: function () {
-    //        preloader();
-    //    }
-    //});
+    var menu = $('#message-dropdown-menu');
+
+    if (menu.hasClass('loaded')) {
+        menu.toggle();
+        menu.removeClass('loaded');
+    } else {
+        $.ajax({
+            type: 'POST',
+            url: $(this).data('url'),
+            data: {},
+            dataType: 'html',
+            beforeSend: function () {
+                preloader();
+            },
+            success: function (r) {
+                menu.html(r);
+                menu.toggle();
+                menu.addClass('loaded');
+            },
+            error: function (e) {
+                notify(e.responseText, 'error');
+            },
+            complete: function () {
+                preloader();
+            }
+        });
+    }
 });
