@@ -35,7 +35,7 @@ namespace MES.Components
 
             var navigationMapTypeId = await _context.NavigationMapType.AsNoTracking().Where(a => a.RowId.Equals(navigationMapTypeRowId)).Select(a => a.Id).SingleAsync();
 
-            return View(await _context.NavigationMap.Include(a => a.SystemFunction).Where(a => a.TypeId.Equals(navigationMapTypeId) && a.TreeId.GetLevel() <= 4).Select(a => new NavigationMapVM
+            return View(await _context.NavigationMap.Include(a => a.SystemFunction).Where(a => a.TypeId.Equals(navigationMapTypeId) && a.TreeId.GetLevel() <= 3).Select(a => new NavigationMapVM
             {
                 Id = a.Id,
                 RowId = a.RowId,

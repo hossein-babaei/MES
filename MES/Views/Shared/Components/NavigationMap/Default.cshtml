@@ -44,50 +44,22 @@
 
                     @if (thirdLevel.Any())
                     {
-
                         <ul class="nav-dropdown-items">
                             @foreach (var third in thirdLevel)
                             {
-                                var fourthLevel = Model.Where(a => a.ParentId.Equals(third.Id)).OrderBy(a => a.Sequence);
-
-                            <li class="nav-item @(fourthLevel.Any() ? "nav-dropdown" : "")"  data-type="@third.Type">
-                                <a class="nav-link @(fourthLevel.Any() ? "nav-dropdown-toggle" : "")" href="@(string.IsNullOrEmpty(third.Url) && third.Type.Equals((byte)NavigationMapTypes.Folder) ? $"/NavigationMap/List/{third.RowId}" : third.Url )">
-
-                                    @if (string.IsNullOrEmpty(third.Icon))
-                                    {
-                                        <i class="nav-icon icon-layers"></i>
-                                    }
-                                    else
-                                    {
-
-                                    }
-                                    @Localizer[third.Title]
-                                </a>
-
-                                @if (fourthLevel.Any())
-                                {
-
-                                    <ul class="nav-dropdown-items">
-                                        @foreach (var fourth in fourthLevel)
+                                <li class="nav-item" data-type="@third.Type">
+                                    <a class="nav-link" href="@(string.IsNullOrEmpty(third.Url) && third.Type.Equals((byte)NavigationMapTypes.Folder) ? $"/NavigationMap/List/{third.RowId}" : third.Url )">
+                                        @if (string.IsNullOrEmpty(third.Icon))
+                                        {
+                                            <i class="nav-icon icon-layers"></i>
+                                        }
+                                        else
                                         {
 
-                                            <li class="nav-item" data-type="@fourth.Type">
-                                                <a class="nav-link" href="@(string.IsNullOrEmpty(fourth.Url) && fourth.Type.Equals((byte)NavigationMapTypes.Folder) ? $"/NavigationMap/List/{fourth.RowId}" : fourth.Url )">
-                                                    @if (string.IsNullOrEmpty(fourth.Icon))
-                                                    {
-                                                        <i class="nav-icon icon-layers"></i>
-                                                    }
-                                                    else
-                                                    {
-
-                                                    }
-                                                    @Localizer[fourth.Title]
-                                                </a>
-                                            </li>
                                         }
-                                    </ul>
-                                }
-                            </li>
+                                        @Localizer[third.Title]
+                                    </a>
+                                </li>
                             }
                         </ul>
                     }
