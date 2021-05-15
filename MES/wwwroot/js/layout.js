@@ -76,6 +76,10 @@ $(document).ready(function () {
         Cookies.set('SidebarMinimized', '0', { sameSite: 'strict', expires: 365 });
     }
     //
+
+    //getting unread message quantity from desktop component tag and write it to mobile dropdown
+    var unreadMessageQuantity = $('#message-drop-toggle .badge-info').text();
+    $('.dropdown-item.msg.d-lg-none .badge').text(unreadMessageQuantity);
 });
 
 function changeSidebarShow() {

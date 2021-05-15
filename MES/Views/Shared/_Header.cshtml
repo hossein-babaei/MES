@@ -1,10 +1,15 @@
-﻿@{ 
+﻿@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
     string dropdownMenuAlign = "dropdown-menu-right";
     if (isRtl)
     {
         dropdownMenuAlign = "dropdown-menu-left";
     }
+
+    string avatar = HttpContextAccessor.HttpContext.Session.GetString("Avatar");
 }
 <header class="app-header navbar">
 
@@ -177,7 +182,7 @@
                 <i class="icon-envelope-letter"></i>
 
                 @await Component.InvokeAsync("UnreadMessageQuantity")
-                
+
             </a>
             <div id="message-dropdown-menu" class="dropdown-menu @dropdownMenuAlign dropdown-menu-lg"></div>
         </li>
@@ -188,16 +193,16 @@
         <li class="nav-item dropdown">
 
             <a class="nav-link nav-link" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">
-                <img class="img-avatar" src="~/core-ui/img/avatars/6.jpg" alt="admin@bootstrapmaster.com">
+                <img class="img-avatar" src="@(string.IsNullOrEmpty(avatar) ? "/img/user-icon.png" : $"/img/avatar/{avatar}")">
             </a>
 
             <div class="dropdown-menu @dropdownMenuAlign">
                 <div class="dropdown-header text-center">
                     <strong>Account</strong>
                 </div>
-                <a class="dropdown-item d-md-block d-lg-none" href="#">
+                <a class="dropdown-item d-md-block d-lg-none msg" href="#">
                     <i class="fa fa-envelope-o"></i> Messages
-                    <span class="badge badge-success">42</span>
+                    <span class="badge badge-success">-</span>
                 </a>
                 <a class="dropdown-item d-md-block d-lg-none" href="#">
                     <i class="fa fa-tasks"></i> Tasks
@@ -208,9 +213,9 @@
                     <span class="badge badge-info">42</span>
                 </a>
                 @*<div class="dropdown-header text-center">
-            <strong>Settings</strong>
-        </div>*@
-                <a class="dropdown-item" href="#">
+                        <strong>Settings</strong>
+                    </div>*@
+                <a class="dropdown-item" asp-action="Index" asp-controller="Account">
                     <i class="fa fa-user"></i> Profile
                 </a>
                 <a class="dropdown-item" asp-action="Logout" asp-controller="Account">

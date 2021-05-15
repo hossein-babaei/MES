@@ -1,0 +1,105 @@
+﻿@model ProfileVM
+
+@{
+    ViewData["Title"] = PgLocalizer["Profile Info"];
+}
+
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+</ol>
+
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <p>@Localizer["Avatar management"]</p>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col">
+                    @if (string.IsNullOrEmpty(Model.Avatar))
+                    {
+                        <div class="alert alert-dark" role="alert">
+                            <h4 class="alert-heading">@Localizer["Notice"]</h4>
+                            <p>@Localizer["No image has been uploaded as a profile picture yet"]</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="row row-equal">
+                            <div class="col-auto">
+                                <img class="uk-border-circle" src="~/img/user/@Model.Avatar" width="60" height="60" alt="Avatar" />
+                            </div>
+                            <div class="col">
+                                <h4 class="alert-heading">@Localizer["Notice"]</h4>
+                                <p>@Localizer["To change your profile picture, you can replace the new image from this section."]</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div>
+                    <form asp-action="UploadAvatar" enctype="multipart/form-data" method="post">
+                        <div class="row">
+                            <div class="col">
+                                <input name="id" type="hidden" value="@Model.Id" />
+                                <div class="form-group">
+                                    <label>@Localizer["Select your image"]</label>
+                                    <input type="file" class="form-control-file mt-1" name="inputImage" accept=".jpg,.png">
+                                </div>
+                            </div>
+                            <div class="col-auto">
+                                <button type="submit" class="btn btn-primary mb-2" onclick="preloader()">@Localizer["Upload"]</button>
+                            </div>
+                            <div class="col-12">
+                                <p>@Localizer["Recommended size is width: {0} and height: {1}", new string[] { "500", "500" }]</p>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-2">
+        <div class="card-header">
+            <p>@Localizer["Edit information"]</p>
+        </div>
+        <div class="card-body">
+            <form asp-action="EditUserInfo" data-valid="1" method="post" id="edit-form" autocomplete="off">
+                <input asp-for="Id" type="hidden" />
+                <div class="row d-flex align-items-end">
+
+                    <div class="form-group col-12 col-md-6">
+                        <label asp-for="Firstname"></label>
+                        <input asp-for="Firstname" class="form-control">
+                        <span asp-validation-for="Firstname" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group col-12 col-md-6">
+                        <label asp-for="Lastname"></label>
+                        <input asp-for="Lastname" class="form-control">
+                        <span asp-validation-for="Lastname" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group col-12 col-md-6">
+                        <label asp-for="PhoneNumber"></label>
+                        <input asp-for="PhoneNumber" dir="ltr" class="form-control">
+                        <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group col-12 col-md-6">
+                        <label asp-for="Email"></label>
+                        <input asp-for="Email" dir="ltr" class="form-control">
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+
+                </div>
+            </form>
+            <div class="text-center mt-2">
+                <button class="btn btn-primary" type="button" onclick="submitGeneral('#edit-form')">@Localizer["Submit"]</button>
+            </div>
+        </div>
+    </div>
+</div>

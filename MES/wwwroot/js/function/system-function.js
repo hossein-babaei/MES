@@ -51,30 +51,20 @@ function onDataBound(arg) {
     localStorage["system-function-grid-options"] = kendo.stringify(grid.getOptions());
 }
 
-//function onSorting(arg) {
-//    localStorage["kendo-grid-options"] = kendo.stringify(grid.getOptions());
-//}
-
-//function onFiltering(arg) {
-//    localStorage["kendo-grid-options"] = kendo.stringify(grid.getOptions());
-//}
-
-//function onPaging(arg) {
-//    localStorage["kendo-grid-options"] = kendo.stringify(grid.getOptions());
-//}
-
 $(document).ready(function () {
     grid = $("#SystemFunctions").data("kendoGrid");
     var options = JSON.parse(localStorage["system-function-grid-options"]);
-    var originalOptions = grid.getOptions();
     if (options) {
+        var originalOptions = grid.getOptions();
+
         var editClick = originalOptions.columns[7].command[0].click;
         options.columns[7].command[0].click = editClick;
+
         var hasHelpTemplate = originalOptions.columns[5].template;
         options.columns[5].template = hasHelpTemplate;
+
         var helpLastEditTemplate = originalOptions.columns[6].template;
         options.columns[6].template = helpLastEditTemplate;
-
 
         grid.setOptions(options);
     }

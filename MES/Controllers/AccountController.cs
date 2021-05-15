@@ -1,11 +1,17 @@
 ﻿using Helpers;
 using MES.Data;
 using MES.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
+using ResizeImageASPNETCore;
+using System.Drawing;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -14,19 +20,135 @@ namespace MES.Controllers
     public class AccountController : Controller
     {
         private readonly ApplicationDbContext db;
+        private readonly IWebHostEnvironment _environment;
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IStringLocalizer<MessageResource> _localizer;
         private readonly string culture = CultureInfo.CurrentCulture.Name;
 
-        public AccountController(ApplicationDbContext context, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, IStringLocalizer<MessageResource> localizer)
+        public AccountController(
+            ApplicationDbContext context,
+            IWebHostEnvironment environment,
+            GenerateViewNotification notification,
+            UserManager<ApplicationUser> userManager,
+            SignInManager<ApplicationUser> signInManager,
+            IStringLocalizer<MessageResource> localizer)
         {
             db = context;
+            _environment = environment;
             _notification = notification;
             _userManager = userManager;
             _signInManager = signInManager;
             _localizer = localizer;
+        }
+
+        [Authorize]
+        public async Task<IActionResult> Index()
+        {
+            var userId = _userManager.GetUserId(User);
+
+            return View(await _userManager.Users.Select(a => new ProfileVM
+            {
+                Avatar = a.Avatar,
+                Email = a.Email,
+                Firstname = a.Firstname,
+                Id = a.Id,
+                Lastname = a.Lastname,
+                PhoneNumber = a.PhoneNumber
+            }).FirstAsync(a => a.Id.Equals(userId)));
+        }
+
+        [Authorize]
+        [HttpPost]
+        public async Task<IActionResult> UploadAvatar(string id, IFormFile inputImage)
+        {
+            string referer = Request.Headers["Referer"].ToString();
+
+            if (inputImage == null) return Redirect(referer);
+
+            var user = await _userManager.FindByIdAsync(id);
+            if (user == null)
+            {
+                TempData.Put("Notification", _notification.CustomError(_localizer["Your request is not valid."].ToString()));
+                return Redirect(referer);
+            }
+
+            var validTypes = new string[] { "image/jpeg", "image/png" };
+            if (!validTypes.Contains(inputImage.ContentType))
+            {
+                TempData.Put("Notification", _notification.CustomError(_localizer["This image type is not allowed."].ToString()));
+                return Redirect(referer);
+            }
+
+            string path = Path.Combine(_environment.WebRootPath, "img\\avatar");
+            string ext = Path.GetExtension(inputImage.FileName).ToLower();
+            var fileName = id + ext;
+
+            if (!Directory.Exists(path))
+                Directory.CreateDirectory(path);
+
+            if (!string.IsNullOrEmpty(user.Avatar))
+            {
+                var currentAvatarPath = Path.Combine(_environment.WebRootPath, "img\\avatar", user.Avatar);
+                if (System.IO.File.Exists(currentAvatarPath))
+                    System.IO.File.Delete(currentAvatarPath);
+            }
+
+            using (var stream = new FileStream(Path.Combine(path, fileName), FileMode.Create))
+            {
+                await inputImage.CopyToAsync(stream);
+            }
+            user.Avatar = fileName;
+
+            var res = await _userManager.UpdateAsync(user);
+            if (res.Succeeded)
+            {
+                Response.HttpContext.Session.SetString("Avatar", fileName);
+                TempData.Put("Notification", _notification.GlobalSuccess());
+            }
+            else
+                TempData.Put("Notification", _notification.CustomError(_localizer["The opration was not successful."].ToString()));
+            return Redirect(referer);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditUserInfo(ProfileVM input)
+        {
+            string referer = Request.Headers["Referer"].ToString();
+            if (!ModelState.IsValid)
+            {
+                TempData.Put("Notification", _notification.GlobalFormInvalid());
+                return Redirect(referer);
+            }
+
+            var user = await _userManager.FindByIdAsync(input.Id);
+            if (user == null)
+            {
+                TempData.Put("Notification", _notification.CustomError(_localizer["Your request is not valid."].ToString()));
+                return Redirect(referer);
+            }
+
+            user.Firstname = input.Firstname;
+            user.Lastname = input.Lastname;
+
+            if (user.PhoneNumber != input.PhoneNumber && user.PhoneNumberConfirmed)
+                user.PhoneNumberConfirmed = false;
+
+            user.PhoneNumber = input.PhoneNumber;
+
+            if (user.Email != input.Email && user.EmailConfirmed)
+                user.EmailConfirmed = false;
+
+            user.Email = input.Email;
+
+            var res = await _userManager.UpdateAsync(user);
+            if (res.Succeeded)
+                TempData.Put("Notification", _notification.GlobalSuccess());
+            else
+                TempData.Put("Notification", _notification.CustomError(_localizer["The opration was not successful."].ToString()));
+
+            return Redirect(referer);
         }
 
         [HttpGet]

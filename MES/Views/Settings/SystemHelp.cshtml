@@ -66,7 +66,7 @@
             <div class="card-body">
                 <div @if (isRtl) { <text> class="k-rtl" </text> }>
                     @(Html.Kendo().Grid<SystemHelpListVM>()
-.Name("SystemHelp")
+.Name("SystemHelpGrid")
 .Columns(columns =>
 {
     columns.Bound(a => a.TranslateKey).Title(Localizer["Related Translate"]);
@@ -90,6 +90,7 @@
 .Sortable(true)
 .Navigatable()
 .Resizable(resize => resize.Columns(true))
+.Events(e => e.DataBound("onDataBound"))
 .DataSource(dataSource => dataSource
 .Ajax()
 .Batch(false)

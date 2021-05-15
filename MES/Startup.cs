@@ -12,6 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Middlewares;
 using Newtonsoft.Json.Serialization;
 using System.Collections.Generic;
 using System.Globalization;
@@ -82,7 +83,7 @@ namespace MES
                 options.AccessDeniedPath = $"/Home/AccessDenied";
             });
 
-            //services.AddSession();
+            services.AddSession();
             services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
             services.AddSingleton(HtmlEncoder.Create(allowedRanges: new[] { UnicodeRanges.BasicLatin, UnicodeRanges.Arabic }));
             services.AddSingleton<GenerateViewNotification>();
@@ -144,7 +145,10 @@ namespace MES
             app.UseAuthentication();
             app.UseAuthorization();
 
-            //app.UseSession();
+            app.UseSession();
+
+            //Add user fullname and avatar to session memory
+            app.UseUserFullnameSession();
 
             app.UseEndpoints(endpoints =>
             {
