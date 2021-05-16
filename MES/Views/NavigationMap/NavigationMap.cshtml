@@ -73,21 +73,18 @@
             });
         }
 
-        function enableDrag(enable) {
-            if (enable == "on")
-                $("#NavigationMap").kendoTreeList({
-                    editable: {
-                        move: true                  
-                    }
-                })
-            else
-                $("#NavigationMap").kendoTreeList({
-                    editable: {
-                        move: false
-                    }
-                })
+        function enableDrag(tag) {
+            var tree = $('#NavigationMap').data('kendoTreeList');
+            var options = tree.getOptions();
 
-
+            if ($(tag).is(':checked')) {
+                options.editable.move = true;
+                tree.setOptions(options);
+            }
+            else {
+                options.editable.move = false;
+                tree.setOptions(options);
+            }
         }
 
         function formChangeHandler(t, modal) {
@@ -233,8 +230,10 @@
                     </div>
                 </div>
                 <div class="col-auto">
-                    <label>@Localizer["Enable Drag"]</label>
-                    <input type="checkbox" onclick="enableDrag(this.value)" />
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="customSwitch1" onclick="enableDrag(this)">
+                        <label class="custom-control-label" for="customSwitch1">@Localizer["Enable Drag"]</label>
+                    </div>
                 </div>
             </div>
         </div>
@@ -264,7 +263,7 @@
 .Toolbar(a => a.Save())
 .Filterable()
 .Sortable()
-.Editable(editable => editable.Move(true).Mode(TreeListEditMode.InCell))
+.Editable(editable => editable.Move(false).Mode(TreeListEditMode.InCell))
 .DataSource(dataSource => dataSource
 .Batch(true)
 .Read(read => read.Action("NavigationMap_Read", "NavigationMap", new { typeRowId = typeRowId }))
