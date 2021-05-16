@@ -1,0 +1,89 @@
+﻿@model CreateUserVM
+
+@{ 
+    var roles = (List<Microsoft.AspNetCore.Identity.IdentityRole>)ViewData["Roles"];
+}
+
+<div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 class="modal-title">@Localizer["Create new user"]</h4>
+            <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form asp-action="CreateUser" data-valid="1" method="post" id="create-form" enctype="multipart/form-data" autocomplete="off">
+                <div class="container">
+                    <div class="row d-flex align-items-end">
+
+                        <fieldset class="form-group col-12">
+                            <label asp-for="RoleName"></label>
+                            <select asp-for="RoleName" class="form-control select2-multiple" multiple>
+                                @foreach (var role in roles)
+                                {
+                                    <!option value="@role.Name">@role.Name</!option>
+                                }
+                            </select>
+                        </fieldset>
+
+                        <div class="form-group col-12">
+                            <label asp-for="Username"></label>
+                            <input asp-for="Username" class="form-control">
+                            <span asp-validation-for="Username" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-12 col-md-6">
+                            <label asp-for="Firstname"></label>
+                            <input asp-for="Firstname" class="form-control">
+                            <span asp-validation-for="Firstname" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-12 col-md-6">
+                            <label asp-for="Lastname"></label>
+                            <input asp-for="Lastname" class="form-control">
+                            <span asp-validation-for="Lastname" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-12">
+                            <label asp-for="PhoneNumber"></label>
+                            <input asp-for="PhoneNumber" dir="ltr" class="form-control">
+                            <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-12">
+                            <label asp-for="Email"></label>
+                            <input asp-for="Email" dir="ltr" class="form-control">
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-12">
+                            <label asp-for="Password"></label>
+                            <input asp-for="Password" dir="ltr" class="form-control">
+                            <span asp-validation-for="Password" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label>@Localizer["Select user avatar"]</label>
+                                        <input type="file" class="form-control-file mt-1" asp-for="Avatar" accept=".jpg,.png">
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <p>@Localizer["Recommended size is width: {0} and height: {1}", new string[] { "500 pixel", "500 pixel" }]</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+            <button class="btn btn-primary" type="button" onclick="submitUser()">@Localizer["Submit"]</button>
+        </div>
+    </div>
+</div>

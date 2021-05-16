@@ -88,5 +88,17 @@
     "inputFiles": [
       "wwwroot/js/settings/login-slider.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/management/users.min.js",
+    "inputFiles": [
+      "wwwroot/js/management/users.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/management/edit-user.min.js",
+    "inputFiles": [
+      "wwwroot/js/management/edit-user.js"
+    ]
   }
 ]

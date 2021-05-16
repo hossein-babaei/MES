@@ -213,13 +213,16 @@
                     <span class="badge badge-info">42</span>
                 </a>
                 @*<div class="dropdown-header text-center">
-                        <strong>Settings</strong>
-                    </div>*@
+            <strong>Settings</strong>
+        </div>*@
+                <a class="dropdown-item" asp-action="ChangePassword" asp-controller="Account">
+                    <i class="fa fa-unlock"></i> @Localizer["Change password"]
+                </a>
                 <a class="dropdown-item" asp-action="Index" asp-controller="Account">
-                    <i class="fa fa-user"></i> Profile
+                    <i class="fa fa-user"></i> @Localizer["Profile"]
                 </a>
                 <a class="dropdown-item" asp-action="Logout" asp-controller="Account">
-                    <i class="fa fa-lock"></i> Logout
+                    <i class="fa fa-lock"></i> @Localizer["Logout"]
                 </a>
             </div>
         </li>

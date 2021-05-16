@@ -17,6 +17,7 @@ using System.Threading.Tasks;
 
 namespace MES.Controllers
 {
+    [Authorize]
     public class AccountController : Controller
     {
         private readonly ApplicationDbContext db;
@@ -43,7 +44,6 @@ namespace MES.Controllers
             _localizer = localizer;
         }
 
-        [Authorize]
         public async Task<IActionResult> Index()
         {
             var userId = _userManager.GetUserId(User);
@@ -59,7 +59,6 @@ namespace MES.Controllers
             }).FirstAsync(a => a.Id.Equals(userId)));
         }
 
-        [Authorize]
         [HttpPost]
         public async Task<IActionResult> UploadAvatar(string id, IFormFile inputImage)
         {
@@ -152,6 +151,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [AllowAnonymous]
         public async Task<IActionResult> Login()
         {
             var languageId = await db.SystemLanguage.Where(a => a.Name.Equals(culture)).Select(a => a.Id).SingleAsync();
@@ -160,6 +160,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [AllowAnonymous]
         public async Task<IActionResult> Login(LoginVM Input)
         {
             if (ModelState.IsValid)
@@ -216,6 +217,42 @@ namespace MES.Controllers
             {
                 return RedirectToAction(nameof(Login));
             }
+        }
+
+        [HttpGet]
+        public IActionResult ChangePassword()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ChangePassword(ChangePasswordVM m)
+        {
+            if (!ModelState.IsValid)
+                return View();
+
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return NotFound($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
+            }
+
+            m.OldPassword = m.OldPassword.PersianToEnglish();
+            m.NewPassword = m.NewPassword.PersianToEnglish();
+            var changePasswordResult = await _userManager.ChangePasswordAsync(user, m.OldPassword, m.NewPassword);
+            if (!changePasswordResult.Succeeded)
+            {
+                foreach (var error in changePasswordResult.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+                return View();
+            }
+
+            await _signInManager.RefreshSignInAsync(user);
+            TempData.Put("Notification", _notification.GlobalSuccess());
+
+            return View();
         }
     }
 }
