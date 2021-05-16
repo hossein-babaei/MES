@@ -110,11 +110,14 @@
 
     .nav-dropdown-items .nav-link.fourth-level {
         padding-right: 35px;
+        background-color: #181818;
     }
 
 .sidebar-minimized .sidebar .nav-link.fourth-level {
-    padding-right: 12px
+    padding-right: 12px;
+    background-color: #181818;
 }
+
 
 #nav-search button {
     position: absolute;

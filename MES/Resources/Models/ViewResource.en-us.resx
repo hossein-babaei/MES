@@ -1445,4 +1445,48 @@
     <value>درخت محصول / سرویس</value>
     <comment>Type = 5</comment>
   </data>
+  <data name="Warehouse Management" xml:space="preserve">
+    <value>Warehouse Management</value>
+    <comment>Type = 4</comment>
+  </data>
+  <data name="Bill Of Material Management" xml:space="preserve">
+    <value>Bill Of Material Management</value>
+    <comment>Type = 4</comment>
+  </data>
+  <data name="Shop Floor Management" xml:space="preserve">
+    <value>Shop Floor Management</value>
+    <comment>Type = 4</comment>
+  </data>
+  <data name="Work Order Management" xml:space="preserve">
+    <value>Work Order Management</value>
+    <comment>Type = 4</comment>
+  </data>
+  <data name="Quality Control Management" xml:space="preserve">
+    <value>Quality Control Management</value>
+    <comment>Type = 4</comment>
+  </data>
+  <data name="System Managment" xml:space="preserve">
+    <value>System Managment</value>
+    <comment>Type = 4</comment>
+  </data>
+  <data name="Administration" xml:space="preserve">
+    <value>مدیریت سیستم</value>
+    <comment>Type = 4</comment>
+  </data>
+  <data name="Menu Administration" xml:space="preserve">
+    <value>Menu Administration</value>
+    <comment>Type = 4</comment>
+  </data>
+  <data name="System MES Navigation Map" xml:space="preserve">
+    <value>System MES Navigation Map</value>
+    <comment>Type = 4</comment>
+  </data>
+  <data name="System Navigation Type" xml:space="preserve">
+    <value>System Navigation Type</value>
+    <comment>Type = 5</comment>
+  </data>
+  <data name="System NavigationType" xml:space="preserve">
+    <value>System NavigationType</value>
+    <comment>Type = 4</comment>
+  </data>
 </root>

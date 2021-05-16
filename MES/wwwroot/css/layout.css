@@ -110,10 +110,12 @@
 
     .nav-dropdown-items .nav-link.fourth-level {
         padding-left: 35px;
+        background-color: #181818;
     }
 
-.sidebar-minimized .sidebar .nav-link.fourth-level{
-    padding-left: 12px
+.sidebar-minimized .sidebar .nav-link.fourth-level {
+    padding-left: 12px;
+    background-color: #181818;
 }
 
 #nav-search button {
@@ -511,6 +513,7 @@ html[dir="rtl"] .sidebar {
 .sidebar {
     width: 300px;
 }
+
 
 @media (min-width: 960px) {
     .sm-close-btn, .open-sidebar-sm {

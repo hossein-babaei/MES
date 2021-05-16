@@ -339,3 +339,4 @@ ASALocalRun/
 # BeatPulse healthcheck temp database
 healthchecksdb
 /MES/Helpers/Extensions.cs
+/MES/wwwroot/img/avatar
