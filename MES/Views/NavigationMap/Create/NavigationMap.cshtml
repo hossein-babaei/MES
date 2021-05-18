@@ -3,6 +3,7 @@
 @{
     var parentId = (long)ViewData["Parent"];
     var sequence = (int)ViewData["Sequence"];
+    var icons = (List<string>)ViewData["Icons"];
     var typeDetail = (SystemNavigationMapType)ViewData["TypeDetail"];
 }
 <div class="modal-dialog modal-lg" role="document">
@@ -33,6 +34,20 @@
                             <label asp-for="TranslatedTitle"></label>
                             <input asp-for="TranslatedTitle" class="form-control">
                             <span asp-validation-for="TranslatedTitle" class="text-danger"></span>
+                        </div>
+                        <div class="form-group col">
+                            <label asp-for="Icon"></label>
+                            <select asp-for="Icon" class="form-control select2-icon">
+                                @foreach (var item in icons)
+                                {
+                                    <option value="@item">@item</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="form-group col">
+                            <div class="alert alert-primary mb-0" role="alert">
+                                <a asp-action="NavigationMapIconGallery" target="_blank">@Localizer["Click here"]</a> <span>@Localizer["to manage icons"]</span>
+                            </div>
                         </div>
                         <div class="form-group col-12">
                             <label asp-for="Type"></label>

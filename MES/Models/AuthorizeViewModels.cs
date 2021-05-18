@@ -6,18 +6,18 @@ namespace MES.Models
 {
     public class LoginVM
     {
-        [Display(Name = "Login**Username")]
+        [Display(Name = "LoginVM**Username")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(32, MinimumLength = 6, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Username { get; set; }
 
-        [Display(Name = "Login**Password")]
+        [Display(Name = "LoginVM**Password")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         [DataType(DataType.Password)]
         [StringLength(64, MinimumLength = 6, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Password { get; set; }
 
-        //[Display(Name = "Login**TrustThisDevice")]
+        //[Display(Name = "LoginVM**TrustThisDevice")]
         //public bool TrustDevice { get; set; }
     }
 
@@ -25,24 +25,24 @@ namespace MES.Models
     {
         public string Id { get; set; }
 
-        [Display(Name = "ApplicationUser**FirstName")]
+        [Display(Name = "ProfileVM**FirstName")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Firstname { get; set; }
 
-        [Display(Name = "ApplicationUser**LastName")]
+        [Display(Name = "ProfileVM**LastName")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Lastname { get; set; }
 
         public string Avatar { get; set; }
 
-        [Display(Name = "ApplicationUser**PhoneNumber")]
+        [Display(Name = "ProfileVM**PhoneNumber")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(11, MinimumLength = 11, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string PhoneNumber { get; set; }
 
-        [Display(Name = "ApplicationUser**Email")]
+        [Display(Name = "ProfileVM**Email")]
         [EmailAddress]
         [StringLength(128, MinimumLength = 5, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Email { get; set; }
@@ -51,7 +51,7 @@ namespace MES.Models
     public class ChangePasswordVM
     {
         [DataType(DataType.Password)]
-        [Display(Name = "Current Password")]
+        [Display(Name = "ChangePasswordVM**CurrentPassword")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public string OldPassword { get; set; }
 
@@ -59,12 +59,12 @@ namespace MES.Models
         [StringLength(100, MinimumLength = 6, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         [RegularExpression(@"((?=.*\d)(?=.*[a-z]).{6,100})", ErrorMessage = "The password must be at least 6 characters long and a combination of numbers ('0' - '9') and lowercase English letters ('a' - 'z').")]
         [DataType(DataType.Password)]
-        [Display(Name = "New Password")]
+        [Display(Name = "ChangePasswordVM**NewPassword")]
         public string NewPassword { get; set; }
 
         [Required(ErrorMessage = "Filling {0} is required.")]
         [DataType(DataType.Password)]
-        [Display(Name = "Confirm New Password")]
+        [Display(Name = "ChangePasswordVM**ConfirmNewPassword")]
         [Compare(nameof(NewPassword), ErrorMessage = "Password confirmation doesn't match to new password.")]
         public string ConfirmPassword { get; set; }
     }
@@ -73,34 +73,34 @@ namespace MES.Models
     {
         public string Id { get; set; }
 
-        [Display(Name = "First name")]
+        [Display(Name = "EditUserVM**FirstName")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Firstname { get; set; }
 
-        [Display(Name = "Last name")]
+        [Display(Name = "EditUserVM**LastName")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Lastname { get; set; }
 
-        [Display(Name = "Phone number")]
+        [Display(Name = "EditUserVM**PhoneNumber")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(11, MinimumLength = 11, ErrorMessage = "{0} must be {1} digits.")]
         public string PhoneNumber { get; set; }
 
-        [Display(Name = "Phone number confirmed")]
+        [Display(Name = "EditUserVM**PhoneNumberConfirmed")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public bool PhoneNumberConfirmed { get; set; }
 
-        [Display(Name = "Email")]
+        [Display(Name = "EditUserVM**Email")]
         [EmailAddress(ErrorMessage = "Email format is not valid.")]
         [StringLength(265, MinimumLength = 5, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Email { get; set; }
 
-        [Display(Name = "Email confirmed")]
+        [Display(Name = "EditUserVM**EmailConfirmed")]
         public bool EmailConfirmed { get; set; }
 
-        [Display(Name = "Profile avatar")]
+        [Display(Name = "EditUserVM**ProfileAvatar")]
         public string Avatar { get; set; }
 
         public bool LockoutEnabled { get; set; }
@@ -110,29 +110,29 @@ namespace MES.Models
 
     public class CreateUserVM
     {
-        [Display(Name = "User role")]
+        [Display(Name = "CreateUserVM**UserRole")]
         public string[] RoleName { get; set; }
 
-        [Display(Name = "Username")]
+        [Display(Name = "CreateUserVM**UserName")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Username { get; set; }
 
-        [Display(Name = "First name")]
+        [Display(Name = "CreateUserVM**FirstName")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Firstname { get; set; }
 
-        [Display(Name = "Last name")]
+        [Display(Name = "CreateUserVM**LastName")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Lastname { get; set; }
 
-        [Display(Name = "Phone number")]
+        [Display(Name = "CreateUserVM**PhoneNumber")]
         [StringLength(11, MinimumLength = 11, ErrorMessage = "{0} must be {1} digits.")]
         public string PhoneNumber { get; set; }
 
-        [Display(Name = "Email")]
+        [Display(Name = "CreateUserVM**Email")]
         [EmailAddress(ErrorMessage = "Email format is not valid.")]
         [StringLength(265, MinimumLength = 5, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Email { get; set; }
@@ -140,7 +140,7 @@ namespace MES.Models
         [StringLength(100, MinimumLength = 6, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         [RegularExpression(@"((?=.*\d)(?=.*[a-z]).{6,100})", ErrorMessage = "The password must be at least 6 characters long and a combination of numbers ('0' - '9') and lowercase English letters ('a' - 'z').")]
         [DataType(DataType.Password)]
-        [Display(Name = "Password")]
+        [Display(Name = "CreateUserVM**Password")]
         public string Password { get; set; }
 
         public IFormFile Avatar { get; set; }

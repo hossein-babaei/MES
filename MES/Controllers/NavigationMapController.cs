@@ -14,6 +14,7 @@ using Microsoft.Extensions.Localization;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 
 using System.Threading.Tasks;
@@ -117,6 +118,8 @@ namespace MES.Controllers
                 ViewData["Sequence"] = await db.NavigationMap.AsNoTracking().Where(a => a.ParentId.Equals(parentId)).MaxAsync(a => a.Sequence) + 1;
             else
                 ViewData["Sequence"] = 1;
+
+            ViewData["Icons"] = await db.NavigationMapIconGallery.AsNoTracking().Select(a => a.IconName).ToListAsync();
 
             return PartialView("~/Views/NavigationMap/Create/NavigationMap.cshtml");
         }
@@ -230,6 +233,8 @@ namespace MES.Controllers
             var translateInfo = await db.SystemTranslate.AsNoTracking().SingleOrDefaultAsync(
                 a => a.Key.Equals(item.Title) && a.Type.Equals((byte)SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id));
 
+            ViewData["Icons"] = await db.NavigationMapIconGallery.AsNoTracking().Select(a => a.IconName).ToListAsync();
+
             return PartialView("~/Views/NavigationMap/Edit/NavigationMap.cshtml", new EditNavigationMapVM
             {
                 FunctionId = item.FunctionId,
@@ -239,6 +244,7 @@ namespace MES.Controllers
                 ParentId = item.ParentId,
                 Sequence = item.Sequence,
                 Url = item.Url,
+                Icon = item.Icon,
                 TranslatedTitle = translateInfo == null ? "" : translateInfo.Value
             });
         }
@@ -298,6 +304,7 @@ namespace MES.Controllers
                 item.Type = n.Type;
                 item.ParentId = n.ParentId;
                 item.Sequence = n.Sequence;
+                item.Icon = n.Icon;
                 db.Update(item);
 
                 try
@@ -560,6 +567,106 @@ namespace MES.Controllers
                 TempData.Put("Notification", _notification.GlobalFormInvalid());
 
             return RedirectToAction(nameof(NavigationMapType));
+        }
+        #endregion
+
+        #region NavigationMapIconGallery
+        public IActionResult NavigationMapIconGallery()
+        {
+            return View();
+        }
+
+        public async Task<IActionResult> NavigationMapIconGallery_Read([DataSourceRequest] DataSourceRequest request)
+        {
+            return Json(await db.NavigationMapIconGallery.ToDataSourceResultAsync(request));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateNavigationMapIconGallery(IFormFile picture)
+        {
+            if (picture == null)
+            {
+                TempData.Put("Notification", _notification.CustomError(_localizer["Please select an image."].ToString()));
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            if (picture.Length > 1024000)
+            {
+                TempData.Put("Notification", _notification.CustomError(_localizer["The maximum size allowed for this image is 1 MB."].ToString()));
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            var validTypes = new string[] { "image/svg+xml" };
+
+            if (!validTypes.Contains(picture.ContentType))
+            {
+                TempData.Put("Notification", _notification.CustomError(_localizer["This image type is not allowed."].ToString()));
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            var fileName = Path.GetRandomFileName() + Path.GetExtension(picture.FileName).ToLower();
+            var path = Path.Combine(_environment.WebRootPath, "img\\navigation-map", fileName);
+
+            if (!Directory.Exists(Path.Combine(_environment.WebRootPath, "img\\navigation-map")))
+            {
+                Directory.CreateDirectory(Path.Combine(_environment.WebRootPath, "img\\navigation-map"));
+            }
+
+            using (var stream = new FileStream(path, FileMode.Create))
+            {
+                await picture.CopyToAsync(stream);
+            }
+
+            try
+            {
+                db.Add(new SystemNavigationMapIconGallery { IconName = fileName });
+                await db.SaveChangesAsync();
+                TempData.Put("Notification", _notification.GlobalSuccess());
+            }
+            catch (Exception e)
+            {
+                TempData.Put("Notification", _notification.GlobalException(e));
+            }
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditNavigationMapIconGallery(string rowId, IFormFile picture)
+        {
+            var item = await db.NavigationMapIconGallery.FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
+
+            if (item == null)
+                return NotFound();
+
+            if (picture == null)
+            {
+                TempData.Put("Notification", _notification.CustomError(_localizer["Please select an image."].ToString()));
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            if (picture.Length > 1024000)
+            {
+                TempData.Put("Notification", _notification.CustomError(_localizer["The maximum size allowed for this image is 1 MB."].ToString()));
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            var validTypes = new string[] { "image/svg+xml" };
+
+            if (!validTypes.Contains(picture.ContentType))
+            {
+                TempData.Put("Notification", _notification.CustomError(_localizer["This image type is not allowed."].ToString()));
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            var path = Path.Combine(_environment.WebRootPath, "img\\navigation-map", item.IconName);
+
+            using (var stream = new FileStream(path, FileMode.Create))
+            {
+                await picture.CopyToAsync(stream);
+            }
+
+            TempData.Put("Notification", _notification.GlobalSuccess());
+            return Redirect(Request.Headers["Referer"].ToString());
         }
         #endregion
     }

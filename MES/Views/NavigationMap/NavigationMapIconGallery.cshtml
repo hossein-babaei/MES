@@ -1,0 +1,147 @@
+﻿@model SystemNavigationMapIconGallery
+
+@{
+    ViewData["Title"] = PgLocalizer["Navigation Map Icon Gallery"];
+    var lang = CultureInfo.CurrentCulture.Name;
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+@section TelerikCss{
+    <link href="~/lib/kendo/css/web/kendo.bootstrap-v4.min.css" rel="stylesheet" />
+    @if (isRtl)
+    {
+        <link href="~/lib/kendo/css/web/kendo.rtl.min.css" rel="stylesheet" />
+    }
+}
+
+@section TelerikJs{
+    <script src="~/lib/kendo/js/kendo.all.min.js"></script>
+    <script src="~/lib/kendo/js/kendo.aspnetmvc.min.js"></script>
+    <script src="@Url.Content("~/lib/kendo/js/cultures/kendo.culture." + lang + ".min.js")"></script>
+    <script src="@Url.Content("~/lib/kendo/js/messages/kendo.messages." + lang + ".min.js")"></script>
+    <script type="text/javascript">
+        //set the Kendo UI culture
+        kendo.culture("@lang");
+    </script>
+}
+
+@section Scripts{ 
+    <script src="~/js/navigation-map/navigation-map-icon-gallery.min.js" asp-append-version="true"></script>
+}
+
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a asp-action="NavigationMapType">@PgLocalizer["Navigation Map Type"]</a>
+    </li>
+    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+</ol>
+
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-auto">
+                    <button class="btn btn-primary" data-toggle="modal" data-target="#create-modal">@Localizer["Create new"]</button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div @if (isRtl) { <text> class="k-rtl" </text> }>
+                @(Html.Kendo().Grid<SystemNavigationMapIconGallery>()
+.Name("NavigationMapIconGallery")
+.Columns(columns =>
+{
+    columns.Bound(a => a.IconName).ClientTemplate(@"<div class='text-center'><img class='svg' src='/img/navigation-map/#: IconName #' width='50' height='50' /></div>");
+    columns.Bound(a => a.RowId).ClientTemplate("<button class='btn btn-secondary' data-rowid='#: RowId #' onclick='getEdit(this)'>" + Localizer["Edit"] + "</button>").Title(Localizer["Edit"]).HtmlAttributes(new { @class = "text-center" });
+}).HtmlAttributes(new { @class = "text-center" })
+.Pageable(pager => pager
+.Input(true)
+.Numeric(true)
+.Info(true)
+.PreviousNext(true)
+.Refresh(true)
+.PageSizes(true)
+)
+.Navigatable()
+.Resizable(resize => resize.Columns(true))
+.DataSource(dataSource => dataSource
+.Ajax()
+.Batch(false)
+.PageSize(20)
+.Events(events => events.Error("error_handler"))
+.Model(model =>
+{
+    model.Id(p => p.Id);
+    model.Field(p => p.Id).Editable(false);
+    model.Field(p => p.RowId).Editable(false);
+    model.Field(p => p.RowVersion).Editable(false);
+})
+.Read("NavigationMapIconGallery_Read", "NavigationMap")
+)
+        )
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="create-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">@Localizer["Create navigation map icon"]</h4>
+                <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="CreateNavigationMapIconGallery" data-valid="1" method="post" id="create-form" autocomplete="off" enctype="multipart/form-data">
+                    <div class="container">
+                        <div class="row d-flex align-items-end">
+                            <div class="form-group col-12">
+                                <label>@Html.DisplayNameFor(a => a.IconName)</label>
+                                <input name="picture" accept=".svg" type="file" class="form-control-file">
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+                <button class="btn btn-primary" type="button" onclick="submitGeneral('#create-form')">@Localizer["Submit"]</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="edit-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">@Localizer["Edit navigation map icon"]</h4>
+                <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="EditNavigationMapIconGallery" data-valid="1" method="post" id="edit-form" autocomplete="off" enctype="multipart/form-data">
+                    <input name="rowId" type="hidden" />
+
+                    <div class="container">
+                        <div class="row d-flex align-items-end">
+                            <div class="form-group col-12">
+                                <label>@Html.DisplayNameFor(a => a.IconName)</label>
+                                <input name="picture" accept=".svg" type="file" class="form-control-file">
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+                <button class="btn btn-primary" type="button" onclick="submitGeneral('#edit-form')">@Localizer["Submit"]</button>
+            </div>
+        </div>
+    </div>
+</div>

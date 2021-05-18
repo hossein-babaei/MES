@@ -46,6 +46,7 @@ namespace MES.Controllers
 
         public IActionResult Users()
         {
+            ViewData["DefaultPassword"] = ConfigurationManager.AppSetting["Config:DefaultPassword"];
             return View();
         }
 
@@ -275,7 +276,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> UserLock(string id, string note)
+        public async Task<IActionResult> UserLock(string id, string note)
         {
             if (!string.IsNullOrEmpty(id))
             {
@@ -309,7 +310,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> UserUnlock(string id)
+        public async Task<IActionResult> UserUnlock(string id)
         {
             if (!string.IsNullOrEmpty(id))
             {
@@ -336,6 +337,21 @@ namespace MES.Controllers
                 TempData.Put("Notification", _notification.CustomError(_localizer["The request not valid."].ToString()));
 
             return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ResetPassword(string id)
+        {
+            var userInfo = await _userManager.FindByIdAsync(id);
+            var removePasswordResult = await _userManager.RemovePasswordAsync(userInfo);
+            if (removePasswordResult.Succeeded)
+            {
+                var addPasswordResult = await _userManager.AddPasswordAsync(userInfo, ConfigurationManager.AppSetting["Config:DefaultPassword"]);
+                if (addPasswordResult.Succeeded)
+                    return Json(new { msg = _localizer["The opration was successful."].ToString(), status = "success" });
+            }
+
+            return Json(new { msg = _localizer["The opration was not successful."].ToString(), status = "error" });
         }
     }
 }

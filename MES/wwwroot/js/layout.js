@@ -80,6 +80,14 @@ $(document).ready(function () {
     //getting unread message quantity from desktop component tag and write it to mobile dropdown
     var unreadMessageQuantity = $('#message-drop-toggle .badge-info').text();
     $('.dropdown-item.msg.d-lg-none .badge').text(unreadMessageQuantity);
+
+    //F3 key shortcut
+    shortcut.add('f3', function () {
+        $('#redirect-to-function').modal('show');
+        setTimeout(function () {
+            $('#redirect-to-function input').focus();
+        }, 800);
+    });
 });
 
 function changeSidebarShow() {
@@ -221,4 +229,54 @@ $('#message-drop-toggle').on('click', function (e) {
             }
         });
     }
+});
+
+function redirectToFunction() {
+    var code = $('#redirect-to-function input').val();
+    if ($.trim(code) != '') {
+        preloader();
+        $('#redirect-to-function form').submit();
+    } else {
+        $('#redirect-to-function input').focus();
+    }
+}
+
+// Replace all SVG images with inline SVG
+
+$('img.svg').each(function () {
+    var $img = $(this);
+    var imgID = $img.attr('id');
+    var imgClass = $img.attr('class');
+    var imgURL = $img.data('src');
+    var imgWidth = $img.attr('width');
+    var imgHeight = $img.attr('height');
+
+    jQuery.get(imgURL, function (data) {
+        // Get the SVG tag, ignore the rest
+        var $svg = $(data).find('svg');
+
+        // Add replaced image's ID to the new SVG
+        if (typeof imgID !== 'undefined') {
+            $svg = $svg.attr('id', imgID);
+        }
+        // Add replaced image's classes to the new SVG
+        if (typeof imgClass !== 'undefined') {
+            $svg = $svg.attr('class', imgClass + ' replaced-svg');
+        }
+
+        // Remove any invalid XML tags as per http://validator.w3.org
+        $svg = $svg.removeAttr('xmlns:a');
+
+        if (imgWidth !== undefined) {
+            $svg = $svg.attr('width', imgWidth);
+        }
+        if (imgHeight !== undefined) {
+            $svg = $svg.attr('height', imgHeight);
+        }
+
+        // Replace image with new SVG
+        $img.replaceWith($svg);
+
+    }, 'xml');
+
 });

@@ -17,8 +17,11 @@ $(document).ready(function () {
         var registerDateTemplate = originalOptions.columns[3].template;
         options.columns[3].template = registerDateTemplate;
 
-        var editTemplate = originalOptions.columns[4].template;
-        options.columns[4].template = editTemplate;
+        var resetTemplate = originalOptions.columns[4].template;
+        options.columns[4].template = resetTemplate;
+
+        var editTemplate = originalOptions.columns[5].template;
+        options.columns[5].template = editTemplate;
 
         grid.setOptions(options);
     }
@@ -55,4 +58,33 @@ function submitUser() {
             form.submit();
         }
     }
+}
+
+function resetPassword(tag) {
+    var userId = $(tag).data('id');
+    $('#reset-form input').val(userId);
+    $('#reset-modal').modal('show');
+}
+
+function submitReset() {
+    var userId = $('#reset-form input').val();
+    $.ajax({
+        type: 'POST',
+        url: $('#reset-form').prop('action'),
+        data: { 'id': userId },
+        dataType: 'json',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            notify(r.msg, r.status);
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            preloader();
+            $('#reset-modal').modal('hide');
+        }
+    });
 }

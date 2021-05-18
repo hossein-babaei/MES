@@ -3,6 +3,7 @@
     ViewData["Title"] = PgLocalizer["User Management"];
     var lang = CultureInfo.CurrentCulture.Name;
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    string defaultPassword = ViewData["DefaultPassword"].ToString();
 }
 
 @section TelerikCss{
@@ -62,6 +63,7 @@
     columns.Bound(a => a.Lastname).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
     columns.Bound(a => a.UserName).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
     columns.Bound(a => a.RegisterDate).ClientTemplate("<span>#: RegisterDate.toLocaleDateString('" + lang + "') #</span>").Filterable(false).HtmlAttributes(new { @class = "text-center" });
+    columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<a class='btn btn-secondary btn-sm' data-id='#: Id #' onclick='resetPassword(this)'><i class='fa fa-refresh'></i></a>").Title(Localizer["Reset Password"]);
     columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Management/EditUser/#: Id #'><i class='fa fa-pencil'></i></a>").Title(Localizer["Edit"]);
 })
 .Pageable(pager => pager
@@ -97,5 +99,36 @@
 </div>
 
 <div class="modal fade" id="create-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
+<div class="modal fade" id="reset-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">@Localizer["Reset user password"]</h4>
+                <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="reset-form" autocomplete="off" asp-action="ResetPassword">
+
+                    <input type="hidden" name="id" />
+
+                    <div class="alert alert-dark" role="alert">
+                        <p>
+                            @Localizer["If you want to reset the user password, click the reset button."]
+                        </p>
+                        <p>
+                            @Localizer[$"The user password will change to {defaultPassword}."]
+                        </p>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+                <button class="btn btn-primary" type="button" onclick="submitReset()">@Localizer["Reset"]</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <input id="create-user-role-message" type="hidden" value="@Localizer["You must select at least one role for the new user."]" />

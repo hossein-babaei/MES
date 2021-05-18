@@ -26,6 +26,7 @@ namespace MES.Data
         public DbSet<MessageRoomUser> MessageRoomUser { get; set; }
         public DbSet<MessageUsersStatus> MessageUsersStatuses { get; set; }
         public DbSet<SystemNavigationMap> NavigationMap { get; set; }
+        public DbSet<SystemNavigationMapIconGallery> NavigationMapIconGallery { get; set; }
         public DbSet<SystemNavigationMapType> NavigationMapType { get; set; }
         public DbSet<SystemHelp> SystemHelp { get; set; }
         public DbSet<SystemLanguage> SystemLanguage { get; set; }

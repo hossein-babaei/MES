@@ -303,5 +303,17 @@ namespace MES.Controllers
 
             return Redirect(Request.Headers["Referer"].ToString());
         }
+
+        [HttpPost]
+        public async Task<IActionResult> RedirectByCode(string code)
+        {
+            var function = await db.SystemFunction.AsNoTracking().FirstOrDefaultAsync(a => a.Code.Equals(code));
+
+            if (function != null)
+                return Redirect(function.Url);
+
+            TempData.Put("Notification", _notification.CustomError(_localizer["The code entered did not contain any results."].ToString()));
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
     }
 }

@@ -97,6 +97,9 @@ namespace MES.Models
 
         [Display(Name = "NavigationMap**SystemFunction")]
         public long? FunctionId { get; set; }
+
+        [Display(Name = "NavigationMap**Icon")]
+        public string Icon { get; set; }
     }
 
     public class EditNavigationMapVM
@@ -128,6 +131,9 @@ namespace MES.Models
 
         [Display(Name = "NavigationMap**SystemFunction")]
         public long? FunctionId { get; set; }
+
+        [Display(Name = "NavigationMap**Icon")]
+        public string Icon { get; set; }
     }
 
     public class ChangeNavigationMapDropDownVM
