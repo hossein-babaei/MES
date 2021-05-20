@@ -93,6 +93,34 @@
         </div>
     </div>
 
+    <!--Redirect To Function Modal-->
+    <div class="modal fade" id="redirect-to-function" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">@Localizer["System Function Shortcut"]</h4>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form asp-action="RedirectByCode" asp-controller="Function" method="post" autocomplete="off">
+                        <div class="mt-3 mb-3">
+                            <h5>
+                                @Localizer["Enter the relevant code below"]
+                            </h5>
+                            <input class="form-control" name="code" />
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+                    <button class="btn btn-primary" type="button" onclick="redirectToFunction()">@Localizer["Redirect"]</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <partial name="_Preloader" />
     <audio src="~/msg.mp3" id="msg-sound"></audio>
     <!-- Bootstrap and necessary plugins-->
@@ -109,9 +137,10 @@
     <script src="~/lib/toastr.js/toastr.min.js"></script>
     <script src="~/core-ui/vendors/jquery-ui-dist/js/jquery-ui.min.js"></script>
     <script src="~/lib/js-cookie/src/js.cookie.min.js"></script>
+    <script src="~/lib/shortcut/shortcut.min.js"></script>
     <script src="~/js/layout.min.js" asp-append-version="true"></script>
     <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js"></script>
-    <script src="~/js/notification-hub.js" asp-append-version="true"></script>
+    @*<script src="~/js/notification-hub.js" asp-append-version="true"></script>*@
 
     @if (TempData["Notification"] != null)
     {

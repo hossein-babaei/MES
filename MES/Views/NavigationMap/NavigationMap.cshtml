@@ -34,6 +34,30 @@
 @section Scripts{
     <script src="~/core-ui/vendors/select2/js/select2.min.js"></script>
     <script>
+        function formatIcon(icon) {
+            if (!icon.id) {
+                return icon.text;
+            }
+
+            var baseUrl = '/img/navigation-map';
+            var $icon = $(
+                '<div class="text-center"><img src="' + baseUrl + '/' + icon.text + '" class="svg" width="30" height="30" /></div>'
+            );
+            return $icon;
+        }
+
+        function formatIconSelect(icon) {
+            if (!icon.id) {
+                return icon.text;
+            }
+
+            var baseUrl = '/img/navigation-map';
+            var $icon = $(
+                '<span><img src="' + baseUrl + '/' + icon.text + '" class="svg" width="20" height="20" /></span>'
+            );
+            return $icon;
+        };
+
         function editRow(e) {
             preloader();
             e.preventDefault();
@@ -41,6 +65,15 @@
             var data = this.dataItem(tr);
             $.get($('#edit-url').val(), { 'id': data.Id }, function (r) {
                 $('#edit-modal').html(r);
+                $('.select2-icon').select2(
+                    {
+                        templateSelection: formatIconSelect,
+                        templateResult: formatIcon,
+                        width: '100%',
+                        theme: 'bootstrap',
+                        dropdownParent: $('#edit-modal')
+                    }
+                );
                 $('.select2-single').select2(
                     {
                         width: '100%',
@@ -59,6 +92,15 @@
             preloader();
             $.get($('#create-url').val(), { 'parentId': parentId, 'typeRowId': $('#type-row-id').val() }, function (r) {
                 $('#create-modal').html(r);
+                $('.select2-icon').select2(
+                    {
+                        templateSelection: formatIconSelect,
+                        templateResult: formatIcon,
+                        width: '100%',
+                        theme: 'bootstrap',
+                        dropdownParent: $('#create-modal')
+                    }
+                );
                 $('.select2-single').select2(
                     {
                         width: '100%',
@@ -203,7 +245,7 @@
         <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
     </li>
     <li class="breadcrumb-item">
-        <a asp-action="NavigationMapType">@Localizer["Navigation Map Type"]</a>
+        <a asp-action="NavigationMapType">@PgLocalizer["Navigation Map Type"]</a>
     </li>
     <li class="breadcrumb-item active">@ViewData["Title"]</li>
 </ol>
@@ -250,6 +292,8 @@
     columns.Add().Field(f => f.Url).Editable("isUrlEditable")
         .Template(@"<div class='text-center'>#if($.trim(Url) == '') {#---#} else {#<a class='btn btn-primary btn-small' target='_blank' href='#=Url#'>" + Localizer["Navigate to"] + "</a>#}#</div>")
         .Sortable(false);
+    columns.Add().Field(f => f.Icon).Editor("isEditable").Sortable(false).Filterable(false)
+    .Template(@"<div class='text-center'>#if($.trim(Icon) == '') {#---#} else {#<img class='svg' src='/img/navigation-map/#=Icon#' width='25' height='25' />#}#</div>");
     columns.Add().Command(c =>
     {
 

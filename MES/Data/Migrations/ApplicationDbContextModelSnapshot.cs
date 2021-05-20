@@ -567,6 +567,33 @@ namespace MES.Data.Migrations
                     b.ToTable("SystemModule");
                 });
 
+            modelBuilder.Entity("MES.Data.System.SystemNavigationMapIconGallery", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("IconName")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RowId");
+
+                    b.ToTable("NavigationMapIconGallery");
+                });
+
             modelBuilder.Entity("MES.Data.System.SystemSubModule", b =>
                 {
                     b.Property<long>("Id")

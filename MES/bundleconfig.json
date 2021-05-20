@@ -88,5 +88,29 @@
     "inputFiles": [
       "wwwroot/js/settings/login-slider.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/management/users.min.js",
+    "inputFiles": [
+      "wwwroot/js/management/users.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/management/edit-user.min.js",
+    "inputFiles": [
+      "wwwroot/js/management/edit-user.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/lib/shortcut/shortcut.min.js",
+    "inputFiles": [
+      "wwwroot/lib/shortcut/shortcut.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/navigation-map/navigation-map-icon-gallery.min.js",
+    "inputFiles": [
+      "wwwroot/js/navigation-map/navigation-map-icon-gallery.js"
+    ]
   }
 ]

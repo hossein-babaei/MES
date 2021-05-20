@@ -30,11 +30,11 @@
                     {
                         <div class="row row-equal">
                             <div class="col-auto">
-                                <img class="uk-border-circle" src="~/img/user/@Model.Avatar" width="60" height="60" alt="Avatar" />
+                                <img class="uk-border-circle" src="~/img/avatar/@Model.Avatar" width="60" alt="Avatar" />
                             </div>
                             <div class="col">
                                 <h4 class="alert-heading">@Localizer["Notice"]</h4>
-                                <p>@Localizer["To change your profile picture, you can replace the new image from this section."]</p>
+                                <p>@Localizer["To change user profile picture, you can replace the new image from this section."]</p>
                             </div>
                         </div>
                     }
@@ -53,7 +53,7 @@
                                 <button type="submit" class="btn btn-primary mb-2" onclick="preloader()">@Localizer["Upload"]</button>
                             </div>
                             <div class="col-12">
-                                <p>@Localizer["Recommended size is width: {0} and height: {1}", new string[] { "500", "500" }]</p>
+                                <p>@Localizer["Recommended size is width: {0} and height: {1}", new string[] { "500 pixel", "500 pixel" }]</p>
                             </div>
                         </div>
                     </form>
