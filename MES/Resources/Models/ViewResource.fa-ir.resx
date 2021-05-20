@@ -526,7 +526,7 @@
     <comment>Type = 5</comment>
   </data>
   <data name="Shop Floor Routing Tools Requirement" xml:space="preserve">
-    <value>ابزار آلات مورد نیاز خط تولید</value>
+    <value>Shop Floor Routing Tools Requirement</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Shop Floor Routing Type" xml:space="preserve">
@@ -606,8 +606,8 @@
     <comment>Type = 5</comment>
   </data>
   <data name="System Favorite Navigation Map" xml:space="preserve">
-    <value>منوی نرم افزار MES</value>
-    <comment>Type = 4</comment>
+    <value>System Favorite Navigation Map</value>
+    <comment>Type = 5</comment>
   </data>
   <data name="System Geo City List" xml:space="preserve">
     <value>System Geo City List</value>
@@ -850,263 +850,203 @@
     <comment>Type = 5</comment>
   </data>
   <data name="Warehouse Part Family" xml:space="preserve">
-    <value>خانواده قطعه / کالا ( خرید و تامین )</value>
+    <value>Warehouse Part Family</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Warehouse Physical Inventory Setting" xml:space="preserve">
-    <value>تنظیمات انبارگردانی</value>
+    <value>Warehouse Physical Inventory Setting</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Warehouse Physical Inventory Tag" xml:space="preserve">
-    <value>تگ انبارگردانی</value>
+    <value>Warehouse Physical Inventory Tag</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Warehouse Service Cost" xml:space="preserve">
-    <value>هزینه های خدمات و سرویس</value>
+    <value>Warehouse Service Cost</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Warehouse Service General Data" xml:space="preserve">
-    <value>اطلاعات کلی خدمات و سرویس </value>
+    <value>Warehouse Service General Data</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Warehouse Service Purchasing Source List" xml:space="preserve">
-    <value>منابع تامین / خرید خدمات و سرویس</value>
+    <value>Warehouse Service Purchasing Source List</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Warehouse Settings" xml:space="preserve">
-    <value>تنظیمات انبار</value>
+    <value>Warehouse Settings</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Warehouse Shortage" xml:space="preserve">
-    <value>کسری انبار</value>
+    <value>Warehouse Shortage</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Warehouse Stock" xml:space="preserve">
-    <value>موجودی انبار</value>
+    <value>Warehouse Stock</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Warehouse Stock Valuation" xml:space="preserve">
-    <value>ارزش موجودی کالا / قطعه انبار</value>
+    <value>Warehouse Stock Valuation</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Warehouse Storage Location" xml:space="preserve">
-    <value>محل نگهداری قطعه / کالا</value>
+    <value>Warehouse Storage Location</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Warehouse Store" xml:space="preserve">
-    <value>انبار</value>
+    <value>Warehouse Store</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Warehouse Store Type" xml:space="preserve">
-    <value>نوع انبار</value>
+    <value>Warehouse Store Type</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Warehouse Store Type Account Detail" xml:space="preserve">
-    <value>جزئیات حساب نوع انبار</value>
+    <value>Warehouse Store Type Account Detail</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Warehouse Transfer Request" xml:space="preserve">
-    <value>درخواست انتقال بین انبار</value>
+    <value>Warehouse Transfer Request</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Warehouse Transfer Request From Serial Info" xml:space="preserve">
-    <value>اطلاعات انتقال سریال انتقال از انبار</value>
+    <value>Warehouse Transfer Request From Serial Info</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Warehouse Transfer Request Material Info" xml:space="preserve">
-    <value>اطلاعات قطعه / کالا درخواست انتقال بین انبار</value>
+    <value>Warehouse Transfer Request Material Info</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Warehouse Transfer Request To Serial Info" xml:space="preserve">
-    <value>اطلاعات سریال انتقال به انبار</value>
+    <value>Warehouse Transfer Request To Serial Info</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Warehouse Unit Of Measure" xml:space="preserve">
-    <value>واحد اندازه گیری</value>
+    <value>Warehouse Unit Of Measure</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Warehouse Unit Of Measure Conversion" xml:space="preserve">
-    <value>تبدیل واحد اندازه گیری</value>
+    <value>Warehouse Unit Of Measure Conversion</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Warehouse Unit Of Measure Type" xml:space="preserve">
-    <value>نوع واحد اندازه گیری</value>
+    <value>Warehouse Unit Of Measure Type</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Work Order Adjustement" xml:space="preserve">
-    <value>اصلاح آمار دستور کار</value>
+    <value>Work Order Adjustement</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Work Order Closing" xml:space="preserve">
-    <value>بستن دستور کار</value>
+    <value>Work Order Closing</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Work Order Entry" xml:space="preserve">
-    <value>ثبت دستور کار</value>
+    <value>Work Order Entry</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Work Order Maintenance Order Master" xml:space="preserve">
-    <value>دستور کار تعمیر و نگهداری</value>
+    <value>Work Order Maintenance Order Master</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Work Order Manufacturing Order Master" xml:space="preserve">
-    <value>دستور کار تولید</value>
+    <value>Work Order Manufacturing Order Master</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Work Order Manufacturing Order Operations" xml:space="preserve">
-    <value>عملیات دستور کار تولید</value>
+    <value>Work Order Manufacturing Order Operations</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Work Order Manufacturing Order Sequence" xml:space="preserve">
-    <value>مراحل دستور کار تولید</value>
+    <value>Work Order Manufacturing Order Sequence</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Work Order Manufacturing Order Serial Detail" xml:space="preserve">
-    <value>جزئیات سریال دستور کارهای تولید</value>
+    <value>Work Order Manufacturing Order Serial Detail</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Work Order Manufacturing Quality Order" xml:space="preserve">
-    <value>دستور کار کنترل کیفی تولید</value>
+    <value>Work Order Manufacturing Quality Order</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Work Order Manufacturing Related Work Order" xml:space="preserve">
-    <value>دستورکارهای مرتبط با دستور کار تولید</value>
+    <value>Work Order Manufacturing Related Work Order</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Work Order Master" xml:space="preserve">
-    <value>دستور کار</value>
+    <value>Work Order Master</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Work Order Master Responsible Position" xml:space="preserve">
-    <value>پست سازمانی مسئولین دستور کار</value>
+    <value>Work Order Master Responsible Position</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Work Order Operation Stoppage" xml:space="preserve">
-    <value>توقف عملیات دستور کار</value>
+    <value>Work Order Operation Stoppage</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Work Order Picking List" xml:space="preserve">
-    <value>قطعات / کالاهای مورد نیاز دستور کار</value>
+    <value>Work Order Picking List</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Work Order Picking List Serial" xml:space="preserve">
-    <value>سریال قطعات/ کالاهای مورد نیاز دستور کار</value>
+    <value>Work Order Picking List Serial</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Work Order Purchasing Quality Order" xml:space="preserve">
-    <value>دستور کار کنترل کیفی خرید</value>
+    <value>Work Order Purchasing Quality Order</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Work Order Quality Order Master" xml:space="preserve">
-    <value>دستور کار کنترل کیفیت</value>
+    <value>Work Order Quality Order Master</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Work Order Quality Order Test" xml:space="preserve">
-    <value>دستور کار کنترل کیفیت ( تست )</value>
+    <value>Work Order Quality Order Test</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Work Order Quality Order Test Result" xml:space="preserve">
-    <value>نتیجه تست دستور کار کنترل کیفیت</value>
+    <value>Work Order Quality Order Test Result</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Work Order Release" xml:space="preserve">
-    <value>ترخیص دستور کار</value>
+    <value>Work Order Release</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Work Order Rescheduling" xml:space="preserve">
-    <value>برنامه ریزی مجدد دستور کار</value>
+    <value>Work Order Rescheduling</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Work Order Status Entry" xml:space="preserve">
-    <value>ورود آمار و وضعیت دستور کار</value>
+    <value>Work Order Status Entry</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Work Order Stoppage Reason" xml:space="preserve">
-    <value>دلیل توقف دستور کار</value>
+    <value>Work Order Stoppage Reason</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Work Order Stoppage Reason Type" xml:space="preserve">
-    <value>نوع دلیل توقف دستور کار</value>
+    <value>Work Order Stoppage Reason Type</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Work Order Task Master" xml:space="preserve">
-    <value>دستور کار وظیفه</value>
+    <value>Work Order Task Master</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Work Order Transaction" xml:space="preserve">
-    <value>تراکنش های دستور کار</value>
+    <value>Work Order Transaction</value>
     <comment>Type = 5</comment>
   </data>
   <data name="Work Order Transfer" xml:space="preserve">
-    <value>انتقال دستور کار</value>
+    <value>Work Order Transfer</value>
     <comment>Type = 5</comment>
   </data>
   <data name="آیتم های درخت محصول" xml:space="preserve">
     <value>آیتم های درخت محصول</value>
-    <comment>Type = 4</comment>
+    <comment>Type = 5</comment>
   </data>
   <data name="درخت محصول / سرویس" xml:space="preserve">
     <value>درخت محصول / سرویس</value>
-    <comment>Type = 4</comment>
-  </data>
-  <data name="Default Navigation Map" xml:space="preserve">
-    <value>منوی پیش فرض سیستم</value>
-    <comment>Type = 4</comment>
-  </data>
-  <data name="System MES Navigation Map" xml:space="preserve">
-    <value>منوی نرم افزار MES</value>
     <comment>Type = 5</comment>
-  </data>
-  <data name="Bill Of Material Item" xml:space="preserve">
-    <value>آیتم های درخت محصول</value>
-    <comment>Type = 5</comment>
-  </data>
-  <data name="Bill Of Material Product" xml:space="preserve">
-    <value>محصولات درخت قطعه / کالا</value>
-    <comment>Type = 5</comment>
-  </data>
-  <data name="Warehouse Management" xml:space="preserve">
-    <value>مدیریت انبار</value>
-    <comment>Type = 4</comment>
-  </data>
-  <data name="Bill Of Material Management" xml:space="preserve">
-    <value>مدیریت درخت محصول</value>
-    <comment>Type = 4</comment>
-  </data>
-  <data name="Shop Floor Management" xml:space="preserve">
-    <value>مدیریت خط تولید</value>
-    <comment>Type = 4</comment>
-  </data>
-  <data name="Work Order Management" xml:space="preserve">
-    <value>مدیریت دستور کار</value>
-    <comment>Type = 4</comment>
-  </data>
-  <data name="Quality Control Management" xml:space="preserve">
-    <value>مدیریت کنترل کیفیت</value>
-    <comment>Type = 4</comment>
-  </data>
-  <data name="System Managment" xml:space="preserve">
-    <value>مدیریت سیستم</value>
-    <comment>Type = 4</comment>
-  </data>
-  <data name="Administration" xml:space="preserve">
-    <value>مدیریت اداری و سیستم</value>
-    <comment>Type = 4</comment>
-  </data>
-  <data name="Menu Administration" xml:space="preserve">
-    <value>مدیریت منو</value>
-    <comment>Type = 4</comment>
-  </data>
-  <data name="MES Navigation Map" xml:space="preserve">
-    <value>منوی نرم افزار MES</value>
-    <comment>Type = 4</comment>
-  </data>
-  <data name="System Navigation Type" xml:space="preserve">
-    <value>System Navigation Type</value>
-    <comment>Type = 5</comment>
-  </data>
-  <data name="System NavigationType" xml:space="preserve">
-    <value>تعریف نوع منو</value>
-    <comment>Type = 4</comment>
   </data>
 </root>
