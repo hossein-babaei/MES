@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace MES.Data.System
+namespace MES.Data
 {
     [Index(nameof(RowId))]
     public class SystemTranslate

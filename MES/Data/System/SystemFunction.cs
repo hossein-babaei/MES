@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace MES.Data.System
+namespace MES.Data
 {
     [Index(nameof(RowId))]
     public class SystemFunction
@@ -52,6 +52,8 @@ namespace MES.Data.System
 
         public ICollection<SystemNavigationMap> NavigationMaps { get; set; }
         public ICollection<SystemColumn> SystemColumns { get; set; }
+        public ICollection<SupportTicketingRoom> SupportTicketingRooms { get; set; }
+        public ICollection<SupportTicketingSupporterAccess> SupportTicketingSupporterAccesses { get; set; }
 
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();

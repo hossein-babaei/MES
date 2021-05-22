@@ -1,5 +1,4 @@
 ﻿using MES.Data.Message;
-using MES.Data.System;
 using Microsoft.AspNetCore.Identity;
 using System;
 using System.Collections.Generic;
@@ -33,5 +32,7 @@ namespace MES.Data
         public ICollection<Message.Message> Messages { get; set; }
         public ICollection<MessageRecipient> MessageRecipients { get; set; }
         public ICollection<MessageRoomUser> MessageRoomUsers { get; set; }
+        public ICollection<SupportTicketingMessage> SupportTicketingMessages { get; set; }
+        public ICollection<SupportTicketingSupporter> SupportTicketingSupporters { get; set; }
     }
 }

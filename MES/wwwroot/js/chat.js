@@ -135,7 +135,7 @@ async function start() {
                 var roomId = activeItem.data('message-room-id');
 
                 await connection.invoke('JoinGroup', JSON.stringify(roomId));
-                $.post('/Home/SetUserRoomStatus', { 'roomId': roomId }, function (r) { }, 'json');
+                $.post('/Home/SetUserRoomStatus', { 'roomRowId': roomId }, function (r) { }, 'json');
 
             } catch (err) {
                 console.error(err);
@@ -267,7 +267,7 @@ function selectChatRemote(userId) {
     $.ajax({
         type: 'POST',
         url: '/Home/ChatHistory',
-        data: { 'messageRoomId': $('#' + userId).data('message-room-id'), 'userId': userId },
+        data: { 'messageRoomRowId': $('#' + userId).data('message-room-id'), 'userId': userId },
         dataType: 'html',
         success: function (r) {
             $('#chat-content .card-body').html(r);
@@ -335,7 +335,7 @@ function sidebarClick(tag) {
         $.ajax({
             type: 'POST',
             url: '/Home/ChatHistory',
-            data: { 'messageRoomId': messgeRoomId, 'userId': userId },
+            data: { 'messageRoomRowId': messgeRoomId, 'userId': userId },
             dataType: 'html',
             beforeSend: function () {
                 preloader();
@@ -370,7 +370,7 @@ function sidebarClick(tag) {
                 //setting the unread messages to read on the other client
                 CallForRead(messgeRoomId);
                 //setting status
-                $.post('/Home/SetUserRoomStatus', { 'roomId': messgeRoomId }, function (r) { }, 'json');
+                $.post('/Home/SetUserRoomStatus', { 'roomRowId': messgeRoomId }, function (r) { }, 'json');
 
                 //removing unread message quantity badge from chat sidebar active item
                 var activeItemUnreads = clickedItem.find('.unread-badge');
@@ -623,7 +623,7 @@ function chatPager(roomId, userId, pageNum, button) {
     $.ajax({
         type: 'POST',
         url: '/Home/ChatHistory',
-        data: { 'messageRoomId': roomId, 'userId': userId, 'p': pageNum },
+        data: { 'messageRoomRowId': roomId, 'userId': userId, 'p': pageNum },
         dataType: 'html',
         beforeSend: function () {
             preloader();
@@ -659,7 +659,7 @@ $(document).ready(function () {
         $.ajax({
             type: 'POST',
             url: '/Home/ChatHistory',
-            data: { 'messageRoomId': messgeRoomId, 'userId': userId },
+            data: { 'messageRoomRowId': messgeRoomId, 'userId': userId },
             dataType: 'html',
             beforeSend: function () {
                 preloader();

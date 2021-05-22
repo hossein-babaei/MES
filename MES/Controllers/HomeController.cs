@@ -128,7 +128,7 @@ namespace MES.Controllers
                                        select new ChatSidebarVM
                                        {
                                            IsOnline = f == null ? false : f.IsOnline,
-                                           RoomId = b.Id,
+                                           RoomRowId = b.RowId,
                                            ChatPartnerName = d.Firstname + " " + d.Lastname,
                                            ChatPartnerId = d.Id,
                                            UpdatedAt = b.UpdatedAt,
@@ -169,12 +169,12 @@ namespace MES.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> ChatHistory(long messageRoomId, string userId, int? p)
+        public async Task<IActionResult> ChatHistory(string messageRoomRowId, string userId, int? p)
         {
             int pageNum = p ?? 1;
             int skip = (pageNum * 20) - 20;
             ViewData["PageNumber"] = pageNum;
-            ViewData["MessageRoomId"] = messageRoomId;
+            ViewData["MessageRoomId"] = messageRoomRowId;
 
 
             var thisUserId = _userManager.GetUserId(User);
@@ -185,19 +185,21 @@ namespace MES.Controllers
             var unreads = await (from a in db.MessageRecipient
                                  join b in db.Message on a.MessageId equals b.Id
                                  join c in db.MessageRoom on b.MessageRoomId equals c.Id
-                                 where !a.IsRead && !b.SenderId.Equals(thisUserId) && c.Id.Equals(messageRoomId)
+                                 where !a.IsRead && !b.SenderId.Equals(thisUserId) && c.RowId.Equals(messageRoomRowId)
                                  select a.Id).OrderBy(a => a).ToListAsync();
+
+            var roomId = await db.MessageRoom.AsNoTracking().Where(a => a.RowId.Equals(messageRoomRowId)).Select(a => a.Id).SingleAsync();
 
             List<Message> data = new();
 
             if (unreads.Count > 20)
             {
-                data = await db.Message.Include(a => a.MessageRecipients).Where(a => a.MessageRoomId.Equals(messageRoomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId)) && a.Id >= unreads.First()).OrderByDescending(a => a.CreatedAt).ToListAsync();
-                data.AddRange(await db.Message.Include(a => a.MessageRecipients).Where(a => a.MessageRoomId.Equals(messageRoomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId)) && a.Id < unreads.First()).OrderByDescending(a => a.CreatedAt).Take(20).ToListAsync());
+                data = await db.Message.Include(a => a.MessageRecipients).Where(a => a.MessageRoomId.Equals(roomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId)) && a.Id >= unreads.First()).OrderByDescending(a => a.CreatedAt).ToListAsync();
+                data.AddRange(await db.Message.Include(a => a.MessageRecipients).Where(a => a.MessageRoomId.Equals(roomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId)) && a.Id < unreads.First()).OrderByDescending(a => a.CreatedAt).Take(20).ToListAsync());
                 data = data.OrderByDescending(a => a.CreatedAt).ToList();
             }
             else
-                data = await db.Message.Include(a => a.MessageRecipients).Where(a => a.MessageRoomId.Equals(messageRoomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId))).OrderByDescending(a => a.CreatedAt).Skip(skip).Take(20).ToListAsync();
+                data = await db.Message.Include(a => a.MessageRecipients).Where(a => a.MessageRoomId.Equals(roomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId))).OrderByDescending(a => a.CreatedAt).Skip(skip).Take(20).ToListAsync();
 
             List<Message> unTouchedData = new();
             foreach (var item in data.ToArray())
@@ -266,12 +268,12 @@ namespace MES.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> SaveMessage(long? roomId, string message, string chatPartnerId)
+        public async Task<IActionResult> SaveMessage(string roomId, string message, string chatPartnerId)
         {
             bool isRead = false;
             var userId = _userManager.GetUserId(User);
 
-            if (!roomId.HasValue)
+            if (string.IsNullOrEmpty(roomId))
             {
                 var room = new MessageRoom
                 {
@@ -315,7 +317,7 @@ namespace MES.Controllers
                 {
                     await db.SaveChangesAsync();
 
-                    roomId = room.Id;
+                    roomId = room.RowId;
                 }
                 catch (Exception e)
                 {
@@ -324,7 +326,7 @@ namespace MES.Controllers
             }
             else
             {
-                var room = await db.MessageRoom.FindAsync(roomId.Value);
+                var room = await db.MessageRoom.FirstOrDefaultAsync(a => a.RowId.Equals(roomId));
                 room.UpdatedAt = DateTime.Now;
                 db.Update(room);
 
@@ -332,11 +334,11 @@ namespace MES.Controllers
                 var msg = new Message
                 {
                     MessageContent = message,
-                    MessageRoomId = roomId.Value,
+                    MessageRoomId = room.Id,
                     SenderId = userId
                 };
 
-                if (RoomStatuses.Any(a => a.UserId.Equals(chatPartnerId) && a.RoomId.Equals(roomId.Value)))
+                if (RoomStatuses.Any(a => a.UserId.Equals(chatPartnerId) && a.RoomId.Equals(room.Id)))
                 {
 
                     msg.MessageRecipients = new List<MessageRecipient>
@@ -372,6 +374,7 @@ namespace MES.Controllers
                 try
                 {
                     await db.SaveChangesAsync();
+                    roomId = room.RowId;
                 }
                 catch (Exception e)
                 {
@@ -386,7 +389,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> SaveMessageAttachment(IFormFile file, long? roomId, string chatPartnerId)
+        public async Task<IActionResult> SaveMessageAttachment(IFormFile file, string roomId, string chatPartnerId)
         {
             string messageRowId;
             bool isRead = false;
@@ -405,7 +408,7 @@ namespace MES.Controllers
                 await file.CopyToAsync(stream);
             }
 
-            if (!roomId.HasValue)
+            if (string.IsNullOrEmpty(roomId))
             {
                 var room = new MessageRoom
                 {
@@ -450,7 +453,7 @@ namespace MES.Controllers
                 {
                     await db.SaveChangesAsync();
 
-                    roomId = room.Id;
+                    roomId = room.RowId;
                     messageRowId = msg.RowId;
                 }
                 catch (Exception e)
@@ -460,7 +463,7 @@ namespace MES.Controllers
             }
             else
             {
-                var room = await db.MessageRoom.FindAsync(roomId.Value);
+                var room = await db.MessageRoom.FirstOrDefaultAsync(a => a.RowId.Equals(roomId));
                 room.UpdatedAt = DateTime.Now;
                 db.Update(room);
 
@@ -469,11 +472,11 @@ namespace MES.Controllers
                 {
                     MessageContent = file.FileName,
                     MessageFile = fileName,
-                    MessageRoomId = roomId.Value,
+                    MessageRoomId = room.Id,
                     SenderId = userId
                 };
 
-                if (RoomStatuses.Any(a => a.UserId.Equals(chatPartnerId) && a.RoomId.Equals(roomId.Value)))
+                if (RoomStatuses.Any(a => a.UserId.Equals(chatPartnerId) && a.RoomId.Equals(room.Id)))
                 {
 
                     msg.MessageRecipients = new List<MessageRecipient>
@@ -510,6 +513,7 @@ namespace MES.Controllers
                 {
                     await db.SaveChangesAsync();
 
+                    roomId = room.RowId;
                     messageRowId = msg.RowId;
                 }
                 catch (Exception e)
@@ -527,12 +531,13 @@ namespace MES.Controllers
         /// <summary>
         /// Adding users to room static member
         /// </summary>
-        /// <param name="roomId">Room Id</param>
+        /// <param name="roomRowId">Room Id</param>
         [HttpPost]
-        public JsonResult SetUserRoomStatus(long roomId)
+        public JsonResult SetUserRoomStatus(string roomRowId)
         {
             string userId = _userManager.GetUserId(User);
             var item = RoomStatuses.SingleOrDefault(a => a.UserId.Equals(userId));
+            var roomId = db.MessageRoom.AsNoTracking().Where(a => a.RowId.Equals(roomRowId)).Select(a => a.Id).Single();
 
             if (item == null)
             {

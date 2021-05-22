@@ -39,4 +39,10 @@
         Folder,
         Function
     }
+
+    public enum SupportTicketingStatus
+    {
+        Open,
+        Close
+    }
 }

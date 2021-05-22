@@ -2,7 +2,7 @@
 
 @{
     var pageNum = (int)ViewData["PageNumber"];
-    var roomId = (long)ViewData["MessageRoomId"];
+    var roomId = ViewData["MessageRoomId"].ToString();
     var thisUserId = ViewData["UserId"].ToString();
     var chatPartnerInfo = (ApplicationUser)ViewData["ChatPartnerInfo"];
 
@@ -18,7 +18,7 @@
 @if (Model.Count() == 20)
 {
     <div class="w-100 float-left text-center mt-2 mb-2">
-        <button class="btn btn-dark btn-sm" onclick="chatPager(@roomId, '@chatPartnerInfo.Id', @(pageNum + 1), this)">@Localizer["Load more"]</button>
+        <button class="btn btn-dark btn-sm" onclick="chatPager('@roomId', '@chatPartnerInfo.Id', @(pageNum + 1), this)">@Localizer["Load more"]</button>
     </div>
 }
 

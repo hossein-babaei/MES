@@ -299,6 +299,246 @@ namespace MES.Data.Migrations
                     b.ToTable("MessageUsersStatuses");
                 });
 
+            modelBuilder.Entity("MES.Data.SupportTicketingMessage", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("Attachment")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Content")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("SenderId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<long>("SupportTicketingRoomId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RowId");
+
+                    b.HasIndex("SenderId");
+
+                    b.HasIndex("SupportTicketingRoomId");
+
+                    b.ToTable("SupportTicketingMessage");
+                });
+
+            modelBuilder.Entity("MES.Data.SupportTicketingRoom", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("FunctionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("StartedByUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
+                    b.Property<long>("SubModuleId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<long>("SupportTicketingTypeId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("SupporterUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<long?>("SystemFunctionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("SystemSubModuleId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("TicketCode")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RowId");
+
+                    b.HasIndex("SupportTicketingTypeId");
+
+                    b.HasIndex("SystemFunctionId");
+
+                    b.HasIndex("SystemSubModuleId");
+
+                    b.HasIndex("TicketCode");
+
+                    b.ToTable("SupportTicketingRoom");
+                });
+
+            modelBuilder.Entity("MES.Data.SupportTicketingSupporter", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("NickName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("ValidFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ValidTo")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RowId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("SupportTicketingSupporter");
+                });
+
+            modelBuilder.Entity("MES.Data.SupportTicketingSupporterAccess", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<long>("FunctionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<long>("SubModuleId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("SupportTicketingSupporterId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("SupporterId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("ValidFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ValidTo")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FunctionId");
+
+                    b.HasIndex("RowId");
+
+                    b.HasIndex("SubModuleId");
+
+                    b.HasIndex("SupportTicketingSupporterId");
+
+                    b.ToTable("SupportTicketingSupporterAccess");
+                });
+
+            modelBuilder.Entity("MES.Data.SupportTicketingType", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTime>("ValidFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ValidTo")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RowId");
+
+                    b.ToTable("SupportTicketingType");
+                });
+
             modelBuilder.Entity("MES.Data.System.SystemColumn", b =>
                 {
                     b.Property<long>("Id")
@@ -1035,6 +1275,86 @@ namespace MES.Data.Migrations
                     b.Navigation("ApplicationUser");
                 });
 
+            modelBuilder.Entity("MES.Data.SupportTicketingMessage", b =>
+                {
+                    b.HasOne("MES.Data.ApplicationUser", "ApplicationUser")
+                        .WithMany("SupportTicketingMessages")
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("MES.Data.SupportTicketingRoom", "SupportTicketingRoom")
+                        .WithMany("SupportTicketingMessages")
+                        .HasForeignKey("SupportTicketingRoomId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("ApplicationUser");
+
+                    b.Navigation("SupportTicketingRoom");
+                });
+
+            modelBuilder.Entity("MES.Data.SupportTicketingRoom", b =>
+                {
+                    b.HasOne("MES.Data.SupportTicketingType", "SupportTicketingType")
+                        .WithMany("SupportTicketingRooms")
+                        .HasForeignKey("SupportTicketingTypeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("MES.Data.System.SystemFunction", "SystemFunction")
+                        .WithMany("SupportTicketingRooms")
+                        .HasForeignKey("SystemFunctionId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("MES.Data.System.SystemSubModule", "SystemSubModule")
+                        .WithMany("SupportTicketingRooms")
+                        .HasForeignKey("SystemSubModuleId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("SupportTicketingType");
+
+                    b.Navigation("SystemFunction");
+
+                    b.Navigation("SystemSubModule");
+                });
+
+            modelBuilder.Entity("MES.Data.SupportTicketingSupporter", b =>
+                {
+                    b.HasOne("MES.Data.ApplicationUser", "ApplicationUser")
+                        .WithMany("SupportTicketingSupporters")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("ApplicationUser");
+                });
+
+            modelBuilder.Entity("MES.Data.SupportTicketingSupporterAccess", b =>
+                {
+                    b.HasOne("MES.Data.System.SystemFunction", "SystemFunction")
+                        .WithMany("SupportTicketingSupporterAccesses")
+                        .HasForeignKey("FunctionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("MES.Data.System.SystemSubModule", "SystemSubModule")
+                        .WithMany("SupportTicketingSupporterAccesses")
+                        .HasForeignKey("SubModuleId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("MES.Data.SupportTicketingSupporter", "SupportTicketingSupporter")
+                        .WithMany("SupportTicketingSupporterAccesses")
+                        .HasForeignKey("SupportTicketingSupporterId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("SupportTicketingSupporter");
+
+                    b.Navigation("SystemFunction");
+
+                    b.Navigation("SystemSubModule");
+                });
+
             modelBuilder.Entity("MES.Data.System.SystemColumn", b =>
                 {
                     b.HasOne("MES.Data.System.SystemFunction", "SystemFunction")
@@ -1194,6 +1514,10 @@ namespace MES.Data.Migrations
 
                     b.Navigation("MessageUsersStatus");
 
+                    b.Navigation("SupportTicketingMessages");
+
+                    b.Navigation("SupportTicketingSupporters");
+
                     b.Navigation("SystemFunctions");
 
                     b.Navigation("SystemHelps");
@@ -1211,9 +1535,28 @@ namespace MES.Data.Migrations
                     b.Navigation("Messages");
                 });
 
+            modelBuilder.Entity("MES.Data.SupportTicketingRoom", b =>
+                {
+                    b.Navigation("SupportTicketingMessages");
+                });
+
+            modelBuilder.Entity("MES.Data.SupportTicketingSupporter", b =>
+                {
+                    b.Navigation("SupportTicketingSupporterAccesses");
+                });
+
+            modelBuilder.Entity("MES.Data.SupportTicketingType", b =>
+                {
+                    b.Navigation("SupportTicketingRooms");
+                });
+
             modelBuilder.Entity("MES.Data.System.SystemFunction", b =>
                 {
                     b.Navigation("NavigationMaps");
+
+                    b.Navigation("SupportTicketingRooms");
+
+                    b.Navigation("SupportTicketingSupporterAccesses");
 
                     b.Navigation("SystemColumns");
                 });
@@ -1232,6 +1575,10 @@ namespace MES.Data.Migrations
 
             modelBuilder.Entity("MES.Data.System.SystemSubModule", b =>
                 {
+                    b.Navigation("SupportTicketingRooms");
+
+                    b.Navigation("SupportTicketingSupporterAccesses");
+
                     b.Navigation("SystemFunctions");
                 });
 

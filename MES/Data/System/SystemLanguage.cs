@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
-namespace MES.Data.System
+namespace MES.Data
 {
     [Index(nameof(RowId))]
     public class SystemLanguage

@@ -1,9 +1,7 @@
 ﻿using Helpers;
 using MES.Data.Message;
-using MES.Data.System;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using System;
 
 namespace MES.Data
 {
@@ -28,6 +26,11 @@ namespace MES.Data
         public DbSet<SystemNavigationMap> NavigationMap { get; set; }
         public DbSet<SystemNavigationMapIconGallery> NavigationMapIconGallery { get; set; }
         public DbSet<SystemNavigationMapType> NavigationMapType { get; set; }
+        public DbSet<SupportTicketingMessage> SupportTicketingMessage { get; set; }
+        public DbSet<SupportTicketingRoom> SupportTicketingRoom { get; set; }
+        public DbSet<SupportTicketingSupporter> SupportTicketingSupporter { get; set; }
+        public DbSet<SupportTicketingSupporterAccess> SupportTicketingSupporterAccess { get; set; }
+        public DbSet<SupportTicketingType> SupportTicketingType { get; set; }
         public DbSet<SystemHelp> SystemHelp { get; set; }
         public DbSet<SystemLanguage> SystemLanguage { get; set; }
         public DbSet<SystemModule> SystemModule { get; set; }
@@ -78,6 +81,18 @@ namespace MES.Data
             modelBuilder.Entity<MessageRoomUser>().HasOne(i => i.MessageRoom).WithMany(a => a.MessageRoomUsers).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<MessageRoomUser>().HasOne(i => i.ApplicationUser).WithMany(a => a.MessageRoomUsers).OnDelete(DeleteBehavior.NoAction);
 
+            modelBuilder.Entity<SupportTicketingMessage>().HasOne(i => i.SupportTicketingRoom).WithMany(a => a.SupportTicketingMessages).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SupportTicketingMessage>().HasOne(i => i.ApplicationUser).WithMany(a => a.SupportTicketingMessages).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<SupportTicketingRoom>().HasOne(i => i.SupportTicketingType).WithMany(a => a.SupportTicketingRooms).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SupportTicketingRoom>().HasOne(i => i.SystemFunction).WithMany(a => a.SupportTicketingRooms).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SupportTicketingRoom>().HasOne(i => i.SystemSubModule).WithMany(a => a.SupportTicketingRooms).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<SupportTicketingSupporter>().HasOne(i => i.ApplicationUser).WithMany(a => a.SupportTicketingSupporters).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<SupportTicketingSupporterAccess>().HasOne(i => i.SupportTicketingSupporter).WithMany(a => a.SupportTicketingSupporterAccesses).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SupportTicketingSupporterAccess>().HasOne(i => i.SystemFunction).WithMany(a => a.SupportTicketingSupporterAccesses).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SupportTicketingSupporterAccess>().HasOne(i => i.SystemSubModule).WithMany(a => a.SupportTicketingSupporterAccesses).OnDelete(DeleteBehavior.NoAction);
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder builder)
