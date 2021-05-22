@@ -269,20 +269,18 @@ function selectChatRemote(userId) {
         url: '/Home/ChatHistory',
         data: { 'messageRoomId': $('#' + userId).data('message-room-id'), 'userId': userId },
         dataType: 'html',
-        //beforeSend: function () {
-        //    preloader();
-        //},
         success: function (r) {
             $('#chat-content .card-body').html(r);
             $('#chat-content .user-name').text($('#chat-content #chat-partner-name').val());
+            var avatar = $('#chat-content #chat-partner-avatar').val();
+            if (avatar != '') {
+                $('#chat-content .user-avatar').prop('src', '/img/avatar/' + avatar);
+            }
             $('#chat-content .card-body').animate({ scrollTop: $('#chat-content .card-body')[0].scrollHeight }, 500);
         },
         error: function (e) {
             notify(e.responseText, 'error');
-        },
-        //complete: function () {
-        //    preloader();
-        //}
+        }
     });
 }
 
@@ -292,27 +290,28 @@ function openNewChat(userId) {
         url: '/Home/GetUserInfoForNewRoom',
         data: { 'userId': userId },
         dataType: 'json',
-        //beforeSend: function () {
-        //    preloader();
-        //},
         success: function (r) {
             if ($('#chat-sidebar .list-group-item').length == 0) {
                 $('#no-room').remove();
             } else {
                 $('#chat-sidebar .list-group-item').removeClass('active');
             }
-            $('#chat-sidebar .list-group').prepend('<a id="' + r.Id + '" data-message-room-id="" href="#" class="list-group-item list-group-item-action active"><div class="row"><div class="col-auto"><span class="online-status online"></span><img src="/img/user-icon.png" class="user-avatar" /></div><div class="col"><h5 class="mb-1">' + r.Name + '</h5></div></div></a>');
+
+            if (r.Avatar == '' || r.Avatar == null) {
+                $('#chat-sidebar .list-group').prepend('<a id="' + r.Id + '" data-message-room-id="" href="#" class="list-group-item list-group-item-action active"><div class="row"><div class="col-auto"><span class="online-status online"></span><img src="/img/user-icon.png" class="user-avatar" /></div><div class="col"><h5 class="mb-1">' + r.Name + '</h5></div></div></a>');
+                $('#chat-content .user-avatar').prop('src', '/img/user-icon.png');
+            } else {
+                $('#chat-sidebar .list-group').prepend('<a id="' + r.Id + '" data-message-room-id="" href="#" class="list-group-item list-group-item-action active"><div class="row"><div class="col-auto"><span class="online-status online"></span><img src="/img/avatar/' + r.Avatar + '" class="user-avatar" /></div><div class="col"><h5 class="mb-1">' + r.Name + '</h5></div></div></a>');
+                $('#chat-content .user-avatar').prop('src', '/img/avatar/' + r.Avatar);
+            }
+
             $('#chat-content .card-body').html('');
-            /*$('#chat-content .user-avatar')*/
             $('#chat-content .card-header .user-name').text(r.Name);
             $('#chat-input').focus();
         },
         error: function (e) {
             notify(e.responseText, 'error');
-        },
-        //complete: function () {
-        //    preloader();
-        //}
+        }
     });
 }
 
@@ -351,6 +350,10 @@ function sidebarClick(tag) {
 
                 $('#chat-content .card-body').html(r);
                 $('#chat-content .user-name').text($('#chat-content #chat-partner-name').val());
+                var avatar = $('#chat-content #chat-partner-avatar').val();
+                if (avatar != '') {
+                    $('#chat-content .user-avatar').prop('src', '/img/avatar/' + avatar);
+                }
 
                 setTimerForChatBallon();
 
@@ -664,6 +667,10 @@ $(document).ready(function () {
             success: function (r) {
                 $('#chat-content .card-body').html(r);
                 $('#chat-content .user-name').text($('#chat-content #chat-partner-name').val());
+                var avatar = $('#chat-content #chat-partner-avatar').val();
+                if (avatar != '') {
+                    $('#chat-content .user-avatar').prop('src', '/img/avatar/' + avatar);;
+                }
 
                 //scroll to unread message if exist
                 var unreadMessage = $('#chat-content .unread-message');

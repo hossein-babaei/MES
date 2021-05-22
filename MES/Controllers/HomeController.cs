@@ -132,6 +132,7 @@ namespace MES.Controllers
                                            ChatPartnerName = d.Firstname + " " + d.Lastname,
                                            ChatPartnerId = d.Id,
                                            UpdatedAt = b.UpdatedAt,
+                                           Avatar = d.Avatar,
                                            UnreadMessageCount = ((from h in db.Message
                                                                   join i in db.MessageRecipient on new { messageId = h.Id, roomId = h.MessageRoomId } equals new { messageId = i.MessageId, roomId = b.Id }
                                                                   where i.UserId == userId && i.IsRead == false

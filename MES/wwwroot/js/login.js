@@ -5,12 +5,12 @@ $(document).ready(function () {
         });
     }
 
-    $.each($(".hb-input"), function () {
+    $(".hb-input").each(function () {
         if ($(this).val() == "") {
-            $(this).next().removeClass("active");
+            /*$(this).next().removeClass("active");*/
             $(this).parent().find(".label-hb-input").removeClass("active");
         } else {
-            $(this).next().addClass("active");
+            /*$(this).next().addClass("active");*/
             $(this).parent().find(".label-hb-input").addClass("active");
         }
     });
@@ -60,6 +60,30 @@ $(".hb-input").on("focusout", function () {
         $(this).parent().find(".label-hb-input").removeClass("active");
     }
 });
+
+//$(".hb-input").on("blur", function () {
+//    if ($(this).val() == '') {
+//        $(this).next().removeClass("active");
+//        $(this).parent().find(".label-hb-input").removeClass("active");
+//    } else {
+//        $(this).next().addClass("active");
+//        $(this).parent().find(".label-hb-input").addClass("active");
+//    }
+//});
+
+//$(".hb-input").on("change keyup paste", function () {
+//    if ($(this).val() == '') {
+//        $(this).next().removeClass("active");
+//        $(this).parent().find(".label-hb-input").removeClass("active");
+//    } else {
+//        $(this).next().addClass("active");
+//        $(this).parent().find(".label-hb-input").addClass("active");
+//    }
+//});
+
+//if ($(".hb-input").is(":-webkit-autofill")) {
+//    alert();
+//}
 
 function submitForm() {
     var form = $('#login-form');

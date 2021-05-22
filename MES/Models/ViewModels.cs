@@ -40,6 +40,7 @@ namespace MES.Models
         public DateTime UpdatedAt { get; set; }
         public bool IsOnline { get; set; }
         public int UnreadMessageCount { get; set; }
+        public string Avatar { get; set; }
     }
 
     public class ChatOnlineUsersVM
