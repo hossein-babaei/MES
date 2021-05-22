@@ -86,7 +86,7 @@ $(document).ready(function () {
         $('#redirect-to-function').modal('show');
         setTimeout(function () {
             $('#redirect-to-function input').focus();
-        }, 800);
+        }, 500);
     });
 });
 
