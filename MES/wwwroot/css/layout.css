@@ -112,7 +112,7 @@
         padding-left: 35px;
     }
 
-.sidebar-minimized .sidebar .nav-link.fourth-level{
+.sidebar-minimized .sidebar .nav-link.fourth-level {
     padding-left: 12px
 }
 
@@ -281,16 +281,17 @@ nav img {
 nav .svg {
     width: 30px;
     height: 30px;
-    margin-right: 4px;
+    margin-right: 8px;
     margin-top: -2px;
 }
 
-   /* nav .svg path {
+.sidebar-minimized nav .svg {
+    margin: 0 10px
+}
+/* nav .svg path {
         fill: #73818f;
     }
 */
-
-
 @media (min-width: 960px) {
     .sm-close-btn, .open-sidebar-sm {
         display: none

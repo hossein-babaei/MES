@@ -385,10 +385,8 @@ namespace MES.Data.Migrations
                     b.Property<long>("SupportTicketingTypeId")
                         .HasColumnType("bigint");
 
-                    b.Property<string>("SupporterUserId")
-                        .IsRequired()
-                        .HasMaxLength(450)
-                        .HasColumnType("nvarchar(450)");
+                    b.Property<long>("SupporterId")
+                        .HasColumnType("bigint");
 
                     b.Property<long?>("SystemFunctionId")
                         .HasColumnType("bigint");
@@ -409,6 +407,8 @@ namespace MES.Data.Migrations
                     b.HasIndex("RowId");
 
                     b.HasIndex("SupportTicketingTypeId");
+
+                    b.HasIndex("SupporterId");
 
                     b.HasIndex("SystemFunctionId");
 
@@ -539,7 +539,7 @@ namespace MES.Data.Migrations
                     b.ToTable("SupportTicketingType");
                 });
 
-            modelBuilder.Entity("MES.Data.System.SystemColumn", b =>
+            modelBuilder.Entity("MES.Data.SystemColumn", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -581,7 +581,7 @@ namespace MES.Data.Migrations
                     b.ToTable("SystemColumn");
                 });
 
-            modelBuilder.Entity("MES.Data.System.SystemFunction", b =>
+            modelBuilder.Entity("MES.Data.SystemFunction", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -644,7 +644,7 @@ namespace MES.Data.Migrations
                     b.ToTable("SystemFunction");
                 });
 
-            modelBuilder.Entity("MES.Data.System.SystemHelp", b =>
+            modelBuilder.Entity("MES.Data.SystemHelp", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -689,7 +689,7 @@ namespace MES.Data.Migrations
                     b.ToTable("SystemHelp");
                 });
 
-            modelBuilder.Entity("MES.Data.System.SystemLanguage", b =>
+            modelBuilder.Entity("MES.Data.SystemLanguage", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -769,165 +769,6 @@ namespace MES.Data.Migrations
                         });
                 });
 
-            modelBuilder.Entity("MES.Data.System.SystemModule", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasMaxLength(8)
-                        .HasColumnType("nvarchar(8)");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("nvarchar(64)");
-
-                    b.Property<string>("RowId")
-                        .HasMaxLength(36)
-                        .HasColumnType("nvarchar(36)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<string>("ShortName")
-                        .IsRequired()
-                        .HasMaxLength(8)
-                        .HasColumnType("nvarchar(8)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("RowId");
-
-                    b.ToTable("SystemModule");
-                });
-
-            modelBuilder.Entity("MES.Data.System.SystemNavigationMapIconGallery", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
-
-                    b.Property<string>("IconName")
-                        .HasMaxLength(64)
-                        .HasColumnType("nvarchar(64)");
-
-                    b.Property<string>("RowId")
-                        .HasMaxLength(36)
-                        .HasColumnType("nvarchar(36)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("RowId");
-
-                    b.ToTable("NavigationMapIconGallery");
-                });
-
-            modelBuilder.Entity("MES.Data.System.SystemSubModule", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasMaxLength(8)
-                        .HasColumnType("nvarchar(8)");
-
-                    b.Property<long>("ModuleId")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("nvarchar(64)");
-
-                    b.Property<string>("Note")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("RowId")
-                        .HasMaxLength(36)
-                        .HasColumnType("nvarchar(36)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<string>("ShortName")
-                        .IsRequired()
-                        .HasMaxLength(8)
-                        .HasColumnType("nvarchar(8)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ModuleId");
-
-                    b.HasIndex("RowId");
-
-                    b.ToTable("SystemSubModule");
-                });
-
-            modelBuilder.Entity("MES.Data.System.SystemTranslate", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
-
-                    b.Property<DateTime>("CreateDateTime")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Key")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<long?>("LanguageId")
-                        .HasColumnType("bigint");
-
-                    b.Property<DateTime>("LastModifiedDateTime")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("RowId")
-                        .HasMaxLength(36)
-                        .HasColumnType("nvarchar(36)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<byte?>("SystemType")
-                        .HasColumnType("tinyint");
-
-                    b.Property<byte>("Type")
-                        .HasColumnType("tinyint");
-
-                    b.Property<string>("Value")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("LanguageId");
-
-                    b.HasIndex("RowId");
-
-                    b.ToTable("SystemTranslate");
-                });
-
             modelBuilder.Entity("MES.Data.SystemLoginSlider", b =>
                 {
                     b.Property<long>("Id")
@@ -975,6 +816,44 @@ namespace MES.Data.Migrations
                     b.HasIndex("RowId");
 
                     b.ToTable("SystemLoginSlider");
+                });
+
+            modelBuilder.Entity("MES.Data.SystemModule", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("ShortName")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RowId");
+
+                    b.ToTable("SystemModule");
                 });
 
             modelBuilder.Entity("MES.Data.SystemNavigationMap", b =>
@@ -1036,6 +915,33 @@ namespace MES.Data.Migrations
                     b.ToTable("NavigationMap");
                 });
 
+            modelBuilder.Entity("MES.Data.SystemNavigationMapIconGallery", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("IconName")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RowId");
+
+                    b.ToTable("NavigationMapIconGallery");
+                });
+
             modelBuilder.Entity("MES.Data.SystemNavigationMapType", b =>
                 {
                     b.Property<long>("Id")
@@ -1074,6 +980,100 @@ namespace MES.Data.Migrations
                             RowId = "072256ca-ff84-4b8f-814e-c5c6f994f19a",
                             Title = "Default"
                         });
+                });
+
+            modelBuilder.Entity("MES.Data.SystemSubModule", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<long>("ModuleId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("ShortName")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ModuleId");
+
+                    b.HasIndex("RowId");
+
+                    b.ToTable("SystemSubModule");
+                });
+
+            modelBuilder.Entity("MES.Data.SystemTranslate", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreateDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("LanguageId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("LastModifiedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<byte?>("SystemType")
+                        .HasColumnType("tinyint");
+
+                    b.Property<byte>("Type")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("Value")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LanguageId");
+
+                    b.HasIndex("RowId");
+
+                    b.ToTable("SystemTranslate");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -1302,15 +1302,23 @@ namespace MES.Data.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.HasOne("MES.Data.System.SystemFunction", "SystemFunction")
+                    b.HasOne("MES.Data.SupportTicketingSupporter", "Supporter")
+                        .WithMany("SupportTicketingRooms")
+                        .HasForeignKey("SupporterId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("MES.Data.SystemFunction", "SystemFunction")
                         .WithMany("SupportTicketingRooms")
                         .HasForeignKey("SystemFunctionId")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("MES.Data.System.SystemSubModule", "SystemSubModule")
+                    b.HasOne("MES.Data.SystemSubModule", "SystemSubModule")
                         .WithMany("SupportTicketingRooms")
                         .HasForeignKey("SystemSubModuleId")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Supporter");
 
                     b.Navigation("SupportTicketingType");
 
@@ -1331,13 +1339,13 @@ namespace MES.Data.Migrations
 
             modelBuilder.Entity("MES.Data.SupportTicketingSupporterAccess", b =>
                 {
-                    b.HasOne("MES.Data.System.SystemFunction", "SystemFunction")
+                    b.HasOne("MES.Data.SystemFunction", "SystemFunction")
                         .WithMany("SupportTicketingSupporterAccesses")
                         .HasForeignKey("FunctionId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.HasOne("MES.Data.System.SystemSubModule", "SystemSubModule")
+                    b.HasOne("MES.Data.SystemSubModule", "SystemSubModule")
                         .WithMany("SupportTicketingSupporterAccesses")
                         .HasForeignKey("SubModuleId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -1355,9 +1363,9 @@ namespace MES.Data.Migrations
                     b.Navigation("SystemSubModule");
                 });
 
-            modelBuilder.Entity("MES.Data.System.SystemColumn", b =>
+            modelBuilder.Entity("MES.Data.SystemColumn", b =>
                 {
-                    b.HasOne("MES.Data.System.SystemFunction", "SystemFunction")
+                    b.HasOne("MES.Data.SystemFunction", "SystemFunction")
                         .WithMany("SystemColumns")
                         .HasForeignKey("SystemFunctionId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -1366,14 +1374,14 @@ namespace MES.Data.Migrations
                     b.Navigation("SystemFunction");
                 });
 
-            modelBuilder.Entity("MES.Data.System.SystemFunction", b =>
+            modelBuilder.Entity("MES.Data.SystemFunction", b =>
                 {
                     b.HasOne("MES.Data.ApplicationUser", "ApplicationUser")
                         .WithMany("SystemFunctions")
                         .HasForeignKey("CreatorId")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("MES.Data.System.SystemSubModule", "SystemSubModule")
+                    b.HasOne("MES.Data.SystemSubModule", "SystemSubModule")
                         .WithMany("SystemFunctions")
                         .HasForeignKey("SubModuleId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -1384,9 +1392,9 @@ namespace MES.Data.Migrations
                     b.Navigation("SystemSubModule");
                 });
 
-            modelBuilder.Entity("MES.Data.System.SystemHelp", b =>
+            modelBuilder.Entity("MES.Data.SystemHelp", b =>
                 {
-                    b.HasOne("MES.Data.System.SystemTranslate", "SystemTranslate")
+                    b.HasOne("MES.Data.SystemTranslate", "SystemTranslate")
                         .WithMany("SystemHelps")
                         .HasForeignKey("SystemTranslateId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -1403,30 +1411,9 @@ namespace MES.Data.Migrations
                     b.Navigation("SystemTranslate");
                 });
 
-            modelBuilder.Entity("MES.Data.System.SystemSubModule", b =>
-                {
-                    b.HasOne("MES.Data.System.SystemModule", "SystemModule")
-                        .WithMany("SubModules")
-                        .HasForeignKey("ModuleId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.Navigation("SystemModule");
-                });
-
-            modelBuilder.Entity("MES.Data.System.SystemTranslate", b =>
-                {
-                    b.HasOne("MES.Data.System.SystemLanguage", "SystemLanguage")
-                        .WithMany("SystemTranslates")
-                        .HasForeignKey("LanguageId")
-                        .OnDelete(DeleteBehavior.NoAction);
-
-                    b.Navigation("SystemLanguage");
-                });
-
             modelBuilder.Entity("MES.Data.SystemLoginSlider", b =>
                 {
-                    b.HasOne("MES.Data.System.SystemLanguage", "SystemLanguage")
+                    b.HasOne("MES.Data.SystemLanguage", "SystemLanguage")
                         .WithMany("SystemLoginSlider")
                         .HasForeignKey("LanguageId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -1437,7 +1424,7 @@ namespace MES.Data.Migrations
 
             modelBuilder.Entity("MES.Data.SystemNavigationMap", b =>
                 {
-                    b.HasOne("MES.Data.System.SystemFunction", "SystemFunction")
+                    b.HasOne("MES.Data.SystemFunction", "SystemFunction")
                         .WithMany("NavigationMaps")
                         .HasForeignKey("FunctionId")
                         .OnDelete(DeleteBehavior.NoAction);
@@ -1451,6 +1438,27 @@ namespace MES.Data.Migrations
                     b.Navigation("NavigationMapType");
 
                     b.Navigation("SystemFunction");
+                });
+
+            modelBuilder.Entity("MES.Data.SystemSubModule", b =>
+                {
+                    b.HasOne("MES.Data.SystemModule", "SystemModule")
+                        .WithMany("SubModules")
+                        .HasForeignKey("ModuleId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("SystemModule");
+                });
+
+            modelBuilder.Entity("MES.Data.SystemTranslate", b =>
+                {
+                    b.HasOne("MES.Data.SystemLanguage", "SystemLanguage")
+                        .WithMany("SystemTranslates")
+                        .HasForeignKey("LanguageId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("SystemLanguage");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -1542,6 +1550,8 @@ namespace MES.Data.Migrations
 
             modelBuilder.Entity("MES.Data.SupportTicketingSupporter", b =>
                 {
+                    b.Navigation("SupportTicketingRooms");
+
                     b.Navigation("SupportTicketingSupporterAccesses");
                 });
 
@@ -1550,7 +1560,7 @@ namespace MES.Data.Migrations
                     b.Navigation("SupportTicketingRooms");
                 });
 
-            modelBuilder.Entity("MES.Data.System.SystemFunction", b =>
+            modelBuilder.Entity("MES.Data.SystemFunction", b =>
                 {
                     b.Navigation("NavigationMaps");
 
@@ -1561,19 +1571,24 @@ namespace MES.Data.Migrations
                     b.Navigation("SystemColumns");
                 });
 
-            modelBuilder.Entity("MES.Data.System.SystemLanguage", b =>
+            modelBuilder.Entity("MES.Data.SystemLanguage", b =>
                 {
                     b.Navigation("SystemLoginSlider");
 
                     b.Navigation("SystemTranslates");
                 });
 
-            modelBuilder.Entity("MES.Data.System.SystemModule", b =>
+            modelBuilder.Entity("MES.Data.SystemModule", b =>
                 {
                     b.Navigation("SubModules");
                 });
 
-            modelBuilder.Entity("MES.Data.System.SystemSubModule", b =>
+            modelBuilder.Entity("MES.Data.SystemNavigationMapType", b =>
+                {
+                    b.Navigation("Navigations");
+                });
+
+            modelBuilder.Entity("MES.Data.SystemSubModule", b =>
                 {
                     b.Navigation("SupportTicketingRooms");
 
@@ -1582,14 +1597,9 @@ namespace MES.Data.Migrations
                     b.Navigation("SystemFunctions");
                 });
 
-            modelBuilder.Entity("MES.Data.System.SystemTranslate", b =>
+            modelBuilder.Entity("MES.Data.SystemTranslate", b =>
                 {
                     b.Navigation("SystemHelps");
-                });
-
-            modelBuilder.Entity("MES.Data.SystemNavigationMapType", b =>
-                {
-                    b.Navigation("Navigations");
                 });
 #pragma warning restore 612, 618
         }

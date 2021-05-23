@@ -281,14 +281,16 @@ nav img {
 nav .svg {
     width: 30px;
     height: 30px;
-    margin-right: 4px;
+    margin-right: 5px;
     margin-top: -2px;
 }
 
+.sidebar-minimized nav .svg {
+    margin: 0 10px
+}
 /*nav .svg path {
         fill: #fff;
     }*/
-
 @media (min-width: 960px) {
     .sm-close-btn, .open-sidebar-sm {
         display: none
@@ -387,6 +389,11 @@ nav .svg {
     border-bottom-left-radius: 0.25rem;
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
+}
+
+.sidebar-minimized .nav-dropdown-items {
+    right: 50px;
+    width: 300px
 }
 
 

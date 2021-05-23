@@ -87,6 +87,7 @@ namespace MES.Data
             modelBuilder.Entity<SupportTicketingRoom>().HasOne(i => i.SupportTicketingType).WithMany(a => a.SupportTicketingRooms).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<SupportTicketingRoom>().HasOne(i => i.SystemFunction).WithMany(a => a.SupportTicketingRooms).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<SupportTicketingRoom>().HasOne(i => i.SystemSubModule).WithMany(a => a.SupportTicketingRooms).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SupportTicketingRoom>().HasOne(i => i.Supporter).WithMany(a => a.SupportTicketingRooms).OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<SupportTicketingSupporter>().HasOne(i => i.ApplicationUser).WithMany(a => a.SupportTicketingSupporters).OnDelete(DeleteBehavior.NoAction);
 

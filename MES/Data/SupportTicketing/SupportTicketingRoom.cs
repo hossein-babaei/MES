@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MES.Data
 {
@@ -15,14 +16,6 @@ namespace MES.Data
 
         public DateTime CreatedAt { get; set; } = DateTime.Now;
         public DateTime UpdatedAt { get; set; } = DateTime.Now;
-
-        [Required]
-        [StringLength(450)]
-        public string StartedByUserId { get; set; }
-
-        [Required]
-        [StringLength(450)]
-        public string SupporterUserId { get; set; }
 
         [Display(Name = "SupportTicketingRoom**TicketCode")]
         [Required(ErrorMessage = "Filling {0} is required.")]
@@ -37,6 +30,15 @@ namespace MES.Data
         [Display(Name = "SupportTicketingRoom**Status")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public byte Status { get; set; } = (byte)SupportTicketingStatus.Open;
+
+        [Required]
+        [StringLength(450)]
+        public string StartedByUserId { get; set; }
+
+        [Required]
+        [ForeignKey(nameof(Supporter))]
+        public long SupporterId { get; set; }
+        public SupportTicketingSupporter Supporter { get; set; }
 
         [Display(Name = "SupportTicketingRoom**SupportTicketingTypeId")]
         [Required(ErrorMessage = "Filling {0} is required.")]

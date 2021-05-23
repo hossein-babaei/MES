@@ -28,6 +28,8 @@ namespace MES.Data
         public string UserId { get; set; }
         public ApplicationUser ApplicationUser { get; set; }
 
+        public ICollection<SupportTicketingRoom> SupportTicketingRooms { get; set; }
+
         public ICollection<SupportTicketingSupporterAccess> SupportTicketingSupporterAccesses { get; set; }
 
         [StringLength(36)]
