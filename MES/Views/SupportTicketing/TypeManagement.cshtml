@@ -1,0 +1,118 @@
+﻿@model SupportTicketingType
+
+@{
+    ViewData["Title"] = PgLocalizer["Support Ticketing Supporters"];
+    var lang = CultureInfo.CurrentCulture.Name;
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+@section TelerikCss{
+    <link href="~/lib/kendo/css/web/kendo.bootstrap-v4.min.css" rel="stylesheet" />
+    @if (isRtl)
+    {
+        <link href="~/lib/kendo/css/web/kendo.rtl.min.css" rel="stylesheet" />
+    }
+}
+
+@section TelerikJs{
+    <script src="~/lib/kendo/js/kendo.all.min.js"></script>
+    <script src="~/lib/kendo/js/kendo.aspnetmvc.min.js"></script>
+    <script src="@Url.Content("~/lib/kendo/js/cultures/kendo.culture." + lang + ".min.js")"></script>
+    <script src="@Url.Content("~/lib/kendo/js/messages/kendo.messages." + lang + ".min.js")"></script>
+    <script type="text/javascript">
+        //set the Kendo UI culture
+        kendo.culture("@lang");
+    </script>
+}
+
+@section Scripts{
+    <script src="~/js/support-ticketing/type.min.js" asp-append-version="true"></script>
+}
+
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+</ol>
+
+<div class="container-fluid">
+    <div class="card" id="append">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-auto">
+                    <button class="btn btn-primary" data-toggle="modal" data-target="#create-modal">@Localizer["Create new"]</button>
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-secondary" onclick="resetFilter()">@Localizer["Reset filter"]</button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div @if (isRtl) { <text> class="k-rtl" </text> }>
+                @(Html.Kendo().Grid<SupportTicketingType>()
+.Name("SupportTicketingType")
+.Columns(columns =>
+{
+    columns.Bound(a => a.Title).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
+    columns.Bound(a => a.ValidFrom).Filterable(false).ClientTemplate("<span>#: ValidFrom.toLocaleDateString('" + lang + "') #</span>");
+
+    columns.Bound(a => a.RowId).Filterable(false).Sortable(false).ClientTemplate("<button class='btn btn-sm btn-secondary' data-rowid='#: RowId #' onclick='getEdit(this)' >" + Localizer["Edit"] + "</button>").HtmlAttributes(new { @class = "text-center" }).Title(Localizer["Edit"]);
+    columns.Bound(a => a.RowId).Filterable(false).Sortable(false).ClientTemplate("<button class='btn btn-sm btn-danger' data-rowid='#: RowId #' onclick='dropType(this)' >" + Localizer["Delete"] + "</button>").HtmlAttributes(new { @class = "text-center" }).Title(Localizer["Delete"]);
+})
+.Pageable(pager => pager
+.Input(true)
+.Numeric(true)
+.Info(true)
+.PreviousNext(true)
+.Refresh(true)
+.PageSizes(true)
+)
+.Filterable(ftb => ftb.Extra(true).Operators(ops => ops.ForString(str => str.Clear().Contains(Localizer["Contains"]).DoesNotContain(Localizer["Does not contain"]).IsEqualTo(Localizer["Is equal to"]).IsNotEqualTo(Localizer["Is not equals to"]).StartsWith(Localizer["Starts with"]).EndsWith("Ends with"))))
+.Sortable(s => s.AllowUnsort(true))
+.Navigatable()
+.Resizable(resize => resize.Columns(true))
+.Events(e => e.DataBound("onDataBound"))
+.DataSource(dataSource => dataSource
+.Ajax()
+.Batch(false)
+.PageSize(20)
+.Events(events => events.Error("error_handler"))
+.Read("TypeManagement_Read", "SupportTicketing")
+)
+        )
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="create-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">@Localizer["Create support ticketing type"]</h4>
+                <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="CreateType" data-valid="1" method="post" id="create-form" autocomplete="off">
+                    <div class="form-group">
+                        <label asp-for="Title"></label>
+                        <input asp-for="Title" class="form-control">
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+                <button class="btn btn-primary" type="button" onclick="submitGeneral('#create-form')">@Localizer["Submit"]</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="edit-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
+
+<input type="hidden" id="edit-url" value="@Url.Action("EditType")" />
+<input type="hidden" id="drop-url" value="@Url.Action("DropType")" />

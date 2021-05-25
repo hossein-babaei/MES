@@ -33,11 +33,88 @@ namespace MES.Controllers
             _localizer = localizer;
         }
 
-        public IActionResult Index()
+        #region Management
+        public async Task<IActionResult> Index()
         {
+            string userId = _userManager.GetUserId(User);
+            var supporterInfo = await db.SupportTicketingSupporter.AsNoTracking().FirstOrDefaultAsync(a => a.UserId.Equals(userId));
+
+            if (supporterInfo == null)
+                return Unauthorized();
+
             return View();
         }
 
+        public async Task<IActionResult> Index_Read([DataSourceRequest] DataSourceRequest request)
+        {
+            string userId = _userManager.GetUserId(User);
+            var data = from a in db.SupportTicketingRoom
+                       join b in db.ApplicationUser on a.StartedByUserId equals b.Id
+                       join c in db.SystemSubModule on a.SubModuleId equals c.Id
+                       join d in db.SystemFunction on a.FunctionId equals d.Id
+                       join e in db.SupportTicketingType on a.SupportTicketingTypeId equals e.Id
+                       where a.SupporterId.Equals(userId)
+                       select new SupportTicketingListVM
+                       {
+                           UpdatedAt = a.UpdatedAt,
+                           FunctionName = d.Name,
+                           RowId = a.RowId,
+                           StarterName = b.Firstname + " " + b.Lastname,
+                           Status = a.Status,
+                           Subject = a.Subject,
+                           SubModuleName = c.Name,
+                           TicketCode = a.TicketCode,
+                           SupportTicketingTypeId = a.SupportTicketingTypeId,
+                           SupportTicketingTypeTitle = e.Title
+                       };
+
+            return Json(await data.AsNoTracking().OrderByDescending(a => a.UpdatedAt).ThenBy(a => a.Status).ToDataSourceResultAsync(request));
+        }
+
+        public async Task<IActionResult> ShowRoom(string id)
+        {
+            var data = await (from a in db.SupportTicketingRoom
+                              join b in db.ApplicationUser on a.StartedByUserId equals b.Id
+                              join c in db.SystemSubModule on a.SubModuleId equals c.Id
+                              join d in db.SystemFunction on a.FunctionId equals d.Id
+                              join e in db.SupportTicketingType on a.SupportTicketingTypeId equals e.Id
+                              where a.RowId.Equals(id)
+                              select new SupportTicketingDetailVM
+                              {
+                                  CreatedAt = a.CreatedAt,
+                                  UpdatedAt = a.UpdatedAt,
+                                  FunctionName = d.Name,
+                                  Id = a.Id,
+                                  RowId = a.RowId,
+                                  StarterName = b.Firstname + " " + b.Lastname,
+                                  Status = a.Status,
+                                  Subject = a.Subject,
+                                  SubModuleName = c.Name,
+                                  TicketCode = a.TicketCode,
+                                  SupportTicketingTypeId = a.SupportTicketingTypeId,
+                                  SupportTicketingTypeTitle = e.Title,
+                                  StartedByUserId = a.StartedByUserId
+                              }).AsNoTracking().FirstOrDefaultAsync();
+
+            if (data == null)
+                return NotFound();
+
+            data.Messages = await db.SupportTicketingMessage.AsNoTracking().Where(a => a.SupportTicketingRoomId.Equals(data.Id)).Select(a => new SupportTicketingDetailMessageVM
+            {
+                Attachment = a.Attachment,
+                Id = a.Id,
+                Content = a.Content,
+                SupportTicketingRoomId = a.SupportTicketingRoomId,
+                CreatedAt = a.CreatedAt,
+                RowId = a.RowId,
+                SenderId = a.SenderId
+            }).OrderByDescending(a => a.CreatedAt).ToListAsync();
+            
+            return View(data);
+        }
+        #endregion
+
+        #region Supporters
         public IActionResult Supporters()
         {
             return View();
@@ -248,9 +325,9 @@ namespace MES.Controllers
                 item.ParentId = subId;
             }
 
-            foreach (var item in subModules)
+            foreach (var item in subModules.AsParallel())
             {
-                item.IsSelected = functions.Where(a =>  a.Row.Equals(item.Row)).Count() == supporterAccessList.Where(a => a.SubModuleId.Equals(item.Row)).Count();
+                item.IsSelected = functions.Where(a => a.Row.Equals(item.Row)).Count() == supporterAccessList.Where(a => a.SubModuleId.Equals(item.Row)).Count();
                 item.IsSelected = functions.Where(a => a.Row.Equals(item.Row)).Any() && item.IsSelected;
             }
 
@@ -373,5 +450,124 @@ namespace MES.Controllers
             }
             return RedirectToAction(nameof(Supporters));
         }
+
+        [HttpPost]
+        public async Task<IActionResult> DropSupporter(string rowId)
+        {
+            var item = await db.SupportTicketingSupporter.Include(a => a.SupportTicketingSupporterAccesses).FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
+
+            if (item == null)
+                return NotFound();
+
+            item.ValidTo = DateTime.Now;
+
+            foreach (var a in item.SupportTicketingSupporterAccesses)
+            {
+                a.ValidTo = item.ValidTo;
+            }
+
+            try
+            {
+                await db.SaveChangesAsync();
+                TempData.Put("Notification", _notification.GlobalSuccess());
+            }
+            catch (Exception e)
+            {
+                TempData.Put("Notification", _notification.GlobalException(e));
+            }
+
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+        #endregion
+
+        #region SupportTicketingType
+        public IActionResult TypeManagement()
+        {
+            return View();
+        }
+
+        public async Task<IActionResult> TypeManagement_Read([DataSourceRequest] DataSourceRequest request)
+        {
+            return Json(await db.SupportTicketingType.AsNoTracking().Where(a => !a.ValidTo.HasValue).OrderBy(a => a.Title).ToDataSourceResultAsync(request));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateType(string Title)
+        {
+            if (string.IsNullOrWhiteSpace(Title))
+            {
+                TempData.Put("Notification", _notification.GlobalFormInvalid());
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            db.Add(new SupportTicketingType
+            {
+                Title = Title
+            });
+
+            try
+            {
+                await db.SaveChangesAsync();
+                TempData.Put("Notification", _notification.GlobalSuccess());
+            }
+            catch (Exception e)
+            {
+                TempData.Put("Notification", _notification.GlobalException(e));
+            }
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditType(string rowId)
+        {
+            return PartialView("~/Views/SupportTicketing/Edit/Type.cshtml", await db.SupportTicketingType.AsNoTracking().FirstOrDefaultAsync(a => a.RowId.Equals(rowId)));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditType(SupportTicketingType s)
+        {
+            if (!ModelState.IsValid)
+            {
+                TempData.Put("Notification", _notification.GlobalFormInvalid());
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            var item = await db.SupportTicketingType.FindAsync(s.Id);
+
+            item.Title = s.Title;
+            db.Update(item);
+
+            try
+            {
+                await db.SaveChangesAsync();
+                TempData.Put("Notification", _notification.GlobalSuccess());
+            }
+            catch (Exception e)
+            {
+                TempData.Put("Notification", _notification.GlobalException(e));
+            }
+            return RedirectToAction(nameof(TypeManagement));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DropType(string rowid)
+        {
+            var item = await db.SupportTicketingType.FirstAsync(a => a.RowId.Equals(rowid));
+            item.ValidTo = DateTime.Now;
+
+            db.Update(item);
+
+            try
+            {
+                await db.SaveChangesAsync();
+                TempData.Put("Notification", _notification.GlobalSuccess());
+            }
+            catch (Exception e)
+            {
+                TempData.Put("Notification", _notification.GlobalException(e));
+            }
+            return RedirectToAction(nameof(TypeManagement));
+        }
+        #endregion
     }
 }

@@ -138,7 +138,12 @@
     <script src="~/core-ui/vendors/jquery-ui-dist/js/jquery-ui.min.js"></script>
     <script src="~/lib/js-cookie/src/js.cookie.min.js"></script>
     <script src="~/lib/shortcut/shortcut.min.js"></script>
-    <script src="~/js/layout.min.js" asp-append-version="true"></script>
+    <environment include="Development">
+        <script src="~/js/layout.js" asp-append-version="true"></script>
+    </environment>
+    <environment exclude="Development">
+        <script src="~/js/layout.min.js" asp-append-version="true"></script>
+    </environment>
     <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js"></script>
     @*<script src="~/js/notification-hub.js" asp-append-version="true"></script>*@
 

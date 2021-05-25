@@ -19,6 +19,10 @@ function onDataBound(arg) {
     localStorage["supporter-list-grid-options"] = kendo.stringify(grid.getOptions());
 }
 
+function dropSupporter(t) {
+    remove($('#drop-url').val(), $(t).data('rowid'));
+}
+
 $(document).ready(function () {
     grid = $("#SupporterList").data("kendoGrid");
     var options = JSON.parse(localStorage["supporter-list-grid-options"]);

@@ -130,5 +130,17 @@
     "inputFiles": [
       "wwwroot/js/support-ticketing/edit-supporter.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/support-ticketing/type.min.js",
+    "inputFiles": [
+      "wwwroot/js/support-ticketing/type.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/support-ticketing/index.min.js",
+    "inputFiles": [
+      "wwwroot/js/support-ticketing/index.js"
+    ]
   }
 ]

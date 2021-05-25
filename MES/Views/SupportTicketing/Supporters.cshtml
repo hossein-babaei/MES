@@ -59,6 +59,7 @@
 
     columns.Bound(a => a.RowId).Filterable(false).Sortable(false).ClientTemplate("<button class='btn btn-sm btn-primary' data-rowid='#: RowId #' onclick='showHistory(this)'>" + Localizer["History"] + "</button>").HtmlAttributes(new { @class = "text-center" }).Title(Localizer["History"]);
     columns.Bound(a => a.RowId).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-sm btn-secondary' href='/SupportTicketing/EditSupporter/#: RowId #'>" + Localizer["Edit"] + "</a>").HtmlAttributes(new { @class = "text-center" }).Title(Localizer["Edit"]);
+    columns.Bound(a => a.RowId).Filterable(false).Sortable(false).ClientTemplate("<button class='btn btn-sm btn-danger' data-rowid='#: RowId #' onclick='dropSupporter(this)' >" + Localizer["Delete"] + "</button>").HtmlAttributes(new { @class = "text-center" }).Title(Localizer["Delete"]);
 })
 .Pageable(pager => pager
 .Input(true)
@@ -90,3 +91,4 @@
 <div class="modal fade" id="history-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
 
 <input type="hidden" id="history-url" value="@Url.Action("SupporterHistory")" />
+<input type="hidden" id="drop-url" value="@Url.Action("DropSupporter")" />

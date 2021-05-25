@@ -1,0 +1,100 @@
+﻿
+@{
+    ViewData["Title"] = PgLocalizer["Support Ticketing"];
+    var lang = CultureInfo.CurrentCulture.Name;
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+@section TelerikCss{
+    <link href="~/lib/kendo/css/web/kendo.bootstrap-v4.min.css" rel="stylesheet" />
+    @if (isRtl)
+    {
+        <link href="~/lib/kendo/css/web/kendo.rtl.min.css" rel="stylesheet" />
+    }
+}
+
+@section TelerikJs{
+    <script src="~/lib/kendo/js/kendo.all.min.js"></script>
+    <script src="~/lib/kendo/js/kendo.aspnetmvc.min.js"></script>
+    <script src="@Url.Content("~/lib/kendo/js/cultures/kendo.culture." + lang + ".min.js")"></script>
+    <script src="@Url.Content("~/lib/kendo/js/messages/kendo.messages." + lang + ".min.js")"></script>
+    <script type="text/javascript">
+        //set the Kendo UI culture
+        kendo.culture("@lang");
+    </script>
+}
+
+@section Scripts{
+    <script src="~/js/support-ticketing/index.min.js" asp-append-version="true"></script>
+
+    <script type="text/x-kendo-template" id="TicketStatus">
+                #switch (Status) {
+                    case @((byte)SupportTicketingStatus.Open): #
+                    <div class="text-center">@Localizer["Open"]</div>
+                    # break; #
+
+                    # case @((byte)SupportTicketingStatus.Close): #
+                    <div class="text-center">@Localizer["Close"]</div>
+                    # break; }#
+    </script>
+}
+
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+</ol>
+
+<div class="container-fluid">
+    <div class="card" id="append">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-auto">
+                    <button class="btn btn-secondary" onclick="resetFilter()">@Localizer["Reset filter"]</button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div @if (isRtl) { <text> class="k-rtl" </text> }>
+                @(Html.Kendo().Grid<SupportTicketingListVM>()
+.Name("SupportTicketingRoomGrid")
+.Columns(columns =>
+{
+    columns.Bound(a => a.TicketCode).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
+    columns.Bound(a => a.Status).Filterable(false).ClientTemplateId("TicketStatus");
+    columns.Bound(a => a.SupportTicketingTypeTitle).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
+    columns.Bound(a => a.Subject).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
+    columns.Bound(a => a.SubModuleName).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
+    columns.Bound(a => a.FunctionName).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
+    columns.Bound(a => a.StarterName).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
+    columns.Bound(a => a.UpdatedAt).Filterable(false).ClientTemplate("<span>#: UpdatedAt.toLocaleDateString('" + lang + "') #</span>");
+
+    columns.Bound(a => a.RowId).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-sm btn-primary' href='/SupportTicketing/ShowRoom/#: RowId #' >" + Localizer["Show"] + "</a>").HtmlAttributes(new { @class = "text-center" }).Title(Localizer["Details"]);
+})
+.Pageable(pager => pager
+.Input(true)
+.Numeric(true)
+.Info(true)
+.PreviousNext(true)
+.Refresh(true)
+.PageSizes(true)
+)
+.Filterable(ftb => ftb.Extra(true).Operators(ops => ops.ForString(str => str.Clear().Contains(Localizer["Contains"]).DoesNotContain(Localizer["Does not contain"]).IsEqualTo(Localizer["Is equal to"]).IsNotEqualTo(Localizer["Is not equals to"]).StartsWith(Localizer["Starts with"]).EndsWith("Ends with"))))
+.Sortable(s => s.AllowUnsort(true))
+.Navigatable()
+.Resizable(resize => resize.Columns(true))
+.Events(e => e.DataBound("onDataBound"))
+.DataSource(dataSource => dataSource
+.Ajax()
+.Batch(false)
+.PageSize(20)
+.Events(events => events.Error("error_handler"))
+.Read("Index_Read", "SupportTicketing")
+)
+        )
+            </div>
+
+        </div>
+    </div>
+</div>

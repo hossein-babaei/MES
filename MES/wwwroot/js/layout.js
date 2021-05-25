@@ -89,8 +89,8 @@ $(document).ready(function () {
         }, 500);
     });
 
-    //shift+s key shortcut
-    shortcut.add('shift+s', function () {
+    //ctrl+s key shortcut
+    shortcut.add('ctrl+s', function () {
         var btn = $('.submit-btn');
         if (btn.length > 0) {
             btn.click();

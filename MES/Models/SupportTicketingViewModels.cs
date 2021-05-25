@@ -1,8 +1,93 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace MES.Models
 {
+    public class SupportTicketingListVM
+    {
+        public string RowId { get; set; }
+
+        [Display(Name = "SupportTicketingListVM**TicketCode")]
+        [StringLength(16)]
+        public string TicketCode { get; set; }
+
+        [Display(Name = "SupportTicketingListVM**Subject")]
+        public string Subject { get; set; }
+
+        [Display(Name = "SupportTicketingListVM**Status")]
+        public byte Status { get; set; }
+
+        [Display(Name = "SupportTicketingListVM**StarterName")]
+        public string StarterName { get; set; }
+
+        public long SupportTicketingTypeId { get; set; }
+
+        [Display(Name = "SupportTicketingListVM**SupportTicketingTypeTitle")]
+        public string SupportTicketingTypeTitle { get; set; }
+
+        [Display(Name = "SupportTicketingListVM**SubModuleName")]
+        public string SubModuleName { get; set; }
+
+        [Display(Name = "SupportTicketingListVM**FunctionName")]
+        public string FunctionName { get; set; }
+
+        [Display(Name = "SupportTicketingListVM**UpdatedAt")]
+        public DateTime UpdatedAt { get; set; }
+    }
+
+    public class SupportTicketingDetailVM
+    {
+        public long Id { get; set; }
+
+        public string RowId { get; set; }
+
+        [Display(Name = "SupportTicketingDetailVM**TicketCode")]
+        [StringLength(16)]
+        public string TicketCode { get; set; }
+
+        [Display(Name = "SupportTicketingDetailVM**Subject")]
+        public string Subject { get; set; }
+
+        [Display(Name = "SupportTicketingDetailVM**Status")]
+        public byte Status { get; set; }
+
+        public string StartedByUserId { get; set; }
+
+        [Display(Name = "SupportTicketingDetailVM**StarterName")]
+        public string StarterName { get; set; }
+
+        public long SupportTicketingTypeId { get; set; }
+
+        [Display(Name = "SupportTicketingDetailVM**SupportTicketingTypeTitle")]
+        public string SupportTicketingTypeTitle { get; set; }
+
+        [Display(Name = "SupportTicketingDetailVM**SubModuleName")]
+        public string SubModuleName { get; set; }
+
+        [Display(Name = "SupportTicketingDetailVM**FunctionName")]
+        public string FunctionName { get; set; }
+
+        [Display(Name = "SupportTicketingDetailVM**CreatedAt")]
+        public DateTime CreatedAt { get; set; }
+
+        [Display(Name = "SupportTicketingDetailVM**UpdatedAt")]
+        public DateTime UpdatedAt { get; set; }
+
+        public List<SupportTicketingDetailMessageVM> Messages { get; set; }
+    }
+
+    public class SupportTicketingDetailMessageVM
+    {
+        public long Id { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public string Content { get; set; }
+        public string Attachment { get; set; }
+        public long SupportTicketingRoomId { get; set; }
+        public string SenderId { get; set; }
+        public string RowId { get; set; }
+    }
+
     public class SupporterListVM
     {
         public string RowId { get; set; }
