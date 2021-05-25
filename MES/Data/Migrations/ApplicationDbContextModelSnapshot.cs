@@ -480,9 +480,6 @@ namespace MES.Data.Migrations
                     b.Property<long>("SubModuleId")
                         .HasColumnType("bigint");
 
-                    b.Property<long?>("SupportTicketingSupporterId")
-                        .HasColumnType("bigint");
-
                     b.Property<long>("SupporterId")
                         .HasColumnType("bigint");
 
@@ -500,7 +497,7 @@ namespace MES.Data.Migrations
 
                     b.HasIndex("SubModuleId");
 
-                    b.HasIndex("SupportTicketingSupporterId");
+                    b.HasIndex("SupporterId");
 
                     b.ToTable("SupportTicketingSupporterAccess");
                 });
@@ -1353,8 +1350,9 @@ namespace MES.Data.Migrations
 
                     b.HasOne("MES.Data.SupportTicketingSupporter", "SupportTicketingSupporter")
                         .WithMany("SupportTicketingSupporterAccesses")
-                        .HasForeignKey("SupportTicketingSupporterId")
-                        .OnDelete(DeleteBehavior.NoAction);
+                        .HasForeignKey("SupporterId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
 
                     b.Navigation("SupportTicketingSupporter");
 

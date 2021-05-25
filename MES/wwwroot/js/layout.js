@@ -88,6 +88,14 @@ $(document).ready(function () {
             $('#redirect-to-function input').focus();
         }, 500);
     });
+
+    //shift+s key shortcut
+    shortcut.add('shift+s', function () {
+        var btn = $('.submit-btn');
+        if (btn.length > 0) {
+            btn.click();
+        }
+    });
 });
 
 function changeSidebarShow() {

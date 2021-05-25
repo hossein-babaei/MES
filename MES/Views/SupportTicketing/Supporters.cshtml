@@ -24,6 +24,10 @@
     </script>
 }
 
+@section Scripts{ 
+    <script src="~/js/support-ticketing/supporters.min.js" asp-append-version="true"></script>
+}
+
 <ol class="breadcrumb">
     <li class="breadcrumb-item">
         <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
@@ -36,7 +40,7 @@
         <div class="card-header">
             <div class="row">
                 <div class="col-auto">
-                    <button class="btn btn-primary" onclick="getCreate('@Url.Action("CreateSystemFunction")')">@Localizer["Create new"]</button>
+                    <a class="btn btn-primary" asp-action="CreateSupporter">@Localizer["Create new"]</a>
                 </div>
                 <div class="col-auto">
                     <button class="btn btn-secondary" onclick="resetFilter()">@Localizer["Reset filter"]</button>
@@ -49,14 +53,12 @@
 .Name("SupporterList")
 .Columns(columns =>
 {
-    columns.Bound(p => p.Id);
     columns.Bound(a => a.FullName).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
-    columns.Bound(a => a.ValidFrom);
+    columns.Bound(a => a.ValidFrom).Filterable(false).ClientTemplate("<span>#: ValidFrom.toLocaleDateString('" + lang + "') #</span>");
     columns.Bound(a => a.NickName).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
 
-    columns.Bound(a => a.RowId).ClientTemplate("<a class='btn btn-sm btn-primary' data-rowid='#: RowId #' onclick='showHistory(this)'>" + Localizer["History"] + "</a>").HtmlAttributes(new { @class = "text-center" });
-
-    columns.Command(c => c.Custom("edit-btn").IconClass("k-icon k-i-edit").Click("editRow").Text(" ").HtmlAttributes(new { @class = "text-center kendo-custom-col" })).Title(Localizer["Edit"]);
+    columns.Bound(a => a.RowId).Filterable(false).Sortable(false).ClientTemplate("<button class='btn btn-sm btn-primary' data-rowid='#: RowId #' onclick='showHistory(this)'>" + Localizer["History"] + "</button>").HtmlAttributes(new { @class = "text-center" }).Title(Localizer["History"]);
+    columns.Bound(a => a.RowId).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-sm btn-secondary' href='/SupportTicketing/EditSupporter/#: RowId #'>" + Localizer["Edit"] + "</a>").HtmlAttributes(new { @class = "text-center" }).Title(Localizer["Edit"]);
 })
 .Pageable(pager => pager
 .Input(true)
@@ -76,11 +78,6 @@
 .Batch(false)
 .PageSize(20)
 .Events(events => events.Error("error_handler"))
-.Model(model =>
-{
-    model.Id(p => p.Id);
-    model.Field(p => p.Id).Editable(false);
-})
 .Read("Supporters_Read", "SupportTicketing")
 )
         )
@@ -89,3 +86,7 @@
         </div>
     </div>
 </div>
+
+<div class="modal fade" id="history-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
+
+<input type="hidden" id="history-url" value="@Url.Action("SupporterHistory")" />

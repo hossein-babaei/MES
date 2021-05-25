@@ -51,7 +51,6 @@ namespace MES.Controllers
                        select new SupporterListVM
                        {
                            FullName = b.Firstname + " " + b.Lastname,
-                           Id = a.Id,
                            UserId = b.Id,
                            NickName = a.NickName,
                            RowId = a.RowId,
@@ -60,6 +59,319 @@ namespace MES.Controllers
                        };
 
             return Json(await data.AsNoTracking().OrderBy(a => a.FullName).ToDataSourceResultAsync(request));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> SupporterHistory(string rowId)
+        {
+            var item = await db.SupportTicketingSupporter.AsNoTracking().FirstAsync(a => a.RowId.Equals(rowId));
+            return PartialView("_SupporterHistory", await db.SupportTicketingSupporter.AsNoTracking().Where(a => a.ValidTo.HasValue && a.UserId.Equals(item.UserId)).AsNoTracking().OrderBy(a => a.ValidFrom).ToListAsync());
+        }
+
+        public async Task<JsonResult> FilterUsers(string text)
+        {
+            var data = await _userManager.Users.Where(a => (a.Firstname + " " + a.Lastname).Contains(text)).Select(a => new
+            {
+                Id = a.Id,
+                Name = a.Firstname + " " + a.Lastname
+            }).ToListAsync();
+            return Json(data);
+        }
+
+        [HttpGet]
+        public IActionResult CreateSupporter()
+        {
+            return View("~/Views/SupportTicketing/Create/Supporter.cshtml");
+        }
+
+        public async Task<IActionResult> FunctionTree_Read([DataSourceRequest] DataSourceRequest request)
+        {
+            var languageId = await db.SystemLanguage.AsNoTracking().Where(a => a.Name.Equals(culture)).Select(a => a.Id).SingleAsync();
+
+            var subModules = await (from a in db.SystemSubModule
+                                    join b in db.SystemTranslate on a.Name equals b.Key into c
+                                    from d in c.DefaultIfEmpty()
+                                    where d == null ? true : d.LanguageId.Value.Equals(languageId) && d.Type.Equals((byte)SystemTranslateTypes.ViewsAndContents)
+                                    select new CreateSupporterFunctionTreeVM
+                                    {
+                                        Code = a.Code,
+                                        Id = a.Id,
+                                        ParentId = 0,
+                                        Title = a.Name,
+                                        TranslatedTitle = string.IsNullOrEmpty(d.Value) ? "---" : d.Value
+                                    }).AsNoTracking().ToListAsync();
+
+            int counter = -1;
+            foreach (var item in subModules)
+            {
+                item.Row = item.Id;
+                item.Id = counter;
+                counter--;
+            }
+
+            var functions = await (from a in db.SystemFunction
+                                   join b in db.SystemTranslate on a.Name equals b.Key
+                                   where b.LanguageId.Value.Equals(languageId) && b.Type.Equals((byte)SystemTranslateTypes.Function)
+                                   select new CreateSupporterFunctionTreeVM
+                                   {
+                                       Code = a.Code,
+                                       Id = a.Id,
+                                       ParentId = a.SubModuleId,
+                                       Title = a.Name,
+                                       TranslatedTitle = string.IsNullOrEmpty(b.Value) ? "---" : b.Value
+                                   }).AsNoTracking().ToListAsync();
+
+            foreach (var item in functions)
+            {
+                var subId = subModules.Single(a => a.Row.Equals(item.ParentId)).Id;
+                item.ParentId = subId;
+            }
+
+            List<CreateSupporterFunctionTreeVM> data = new();
+            data.AddRange(subModules);
+            data.AddRange(functions);
+
+            return Json(await data.OrderBy(a => a.ParentId).ThenBy(a => a.Title).ToDataSourceResultAsync(request));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateSupporter(CreateSupporterVM s)
+        {
+            if (!ModelState.IsValid)
+            {
+                TempData.Put("Notification", _notification.GlobalFormInvalid());
+                return View("~/Views/SupportTicketing/Create/Supporter.cshtml");
+            }
+
+            var user = await _userManager.FindByIdAsync(s.UserId);
+
+            if (user == null) NotFound();
+
+            if (string.IsNullOrWhiteSpace(s.NickName))
+                s.NickName = user.Firstname + " " + user.Lastname;
+
+            var supporter = new SupportTicketingSupporter
+            {
+                NickName = s.NickName,
+                UserId = s.UserId
+            };
+
+            supporter.SupportTicketingSupporterAccesses = new List<SupportTicketingSupporterAccess>();
+
+            var functionIdList = s.FunctionIds.Split(',').Select(long.Parse).ToList();
+
+            var functions = await db.SystemFunction.AsNoTracking().Where(a => functionIdList.Contains(a.Id)).Select(a => new { a.Id, a.SubModuleId }).ToListAsync();
+            foreach (var func in functions)
+            {
+                supporter.SupportTicketingSupporterAccesses.Add(new SupportTicketingSupporterAccess
+                {
+                    FunctionId = func.Id,
+                    SubModuleId = func.SubModuleId,
+                    SupporterId = supporter.Id
+                });
+            }
+
+            db.Add(supporter);
+
+            try
+            {
+                await db.SaveChangesAsync();
+                TempData.Put("Notification", _notification.GlobalSuccess());
+                return RedirectToAction(nameof(Supporters));
+            }
+            catch (Exception e)
+            {
+                TempData.Put("Notification", _notification.GlobalException(e));
+            }
+
+            return View("~/Views/SupportTicketing/Create/Supporter.cshtml");
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditSupporter(string id)
+        {
+            return View("~/Views/SupportTicketing/Edit/Supporter.cshtml", await db.SupportTicketingSupporter.Include(a => a.ApplicationUser).AsNoTracking().Select(a => new EditSupporterVM
+            {
+                RowId = a.RowId,
+                NickName = a.NickName,
+                UserId = a.UserId,
+                FullName = a.ApplicationUser.Firstname + " " + a.ApplicationUser.Lastname
+            }).FirstAsync(a => a.RowId.Equals(id)));
+        }
+
+        public async Task<IActionResult> FunctionTreeEdit_Read([DataSourceRequest] DataSourceRequest request, string rowId)
+        {
+            var supporterId = await db.SupportTicketingSupporter.AsNoTracking().Where(a => a.RowId.Equals(rowId)).Select(a => a.Id).FirstAsync();
+            var supporterAccessList = await db.SupportTicketingSupporterAccess.AsNoTracking().Where(a => a.SupporterId.Equals(supporterId) && !a.ValidTo.HasValue).Select(a => new { a.SubModuleId, a.FunctionId }).ToListAsync();
+
+            var languageId = await db.SystemLanguage.AsNoTracking().Where(a => a.Name.Equals(culture)).Select(a => a.Id).SingleAsync();
+
+            var subModules = await (from a in db.SystemSubModule
+                                    join b in db.SystemTranslate on a.Name equals b.Key into c
+                                    from d in c.DefaultIfEmpty()
+                                    where d == null ? true : d.LanguageId.Value.Equals(languageId) && d.Type.Equals((byte)SystemTranslateTypes.ViewsAndContents)
+                                    select new EditSupporterFunctionTreeVM
+                                    {
+                                        Code = a.Code,
+                                        Id = a.Id,
+                                        ParentId = 0,
+                                        Title = a.Name,
+                                        IsSelected = false,
+                                        TranslatedTitle = string.IsNullOrEmpty(d.Value) ? "---" : d.Value
+                                    }).AsNoTracking().ToListAsync();
+
+            int counter = -1;
+            foreach (var item in subModules.AsParallel())
+            {
+                item.Row = item.Id;
+                item.Id = counter;
+                counter--;
+            }
+
+            var functions = await (from a in db.SystemFunction
+                                   join b in db.SystemTranslate on a.Name equals b.Key
+                                   where b.LanguageId.Value.Equals(languageId) && b.Type.Equals((byte)SystemTranslateTypes.Function)
+                                   select new EditSupporterFunctionTreeVM
+                                   {
+                                       Code = a.Code,
+                                       Id = a.Id,
+                                       ParentId = a.SubModuleId,
+                                       Title = a.Name,
+                                       Row = a.SubModuleId,
+                                       IsSelected = supporterAccessList.Select(a => a.FunctionId).Contains(a.Id),
+                                       TranslatedTitle = string.IsNullOrEmpty(b.Value) ? "---" : b.Value
+                                   }).AsNoTracking().ToListAsync();
+
+            foreach (var item in functions.AsParallel())
+            {
+                var subId = subModules.Single(a => a.Row.Equals(item.ParentId)).Id;
+                item.ParentId = subId;
+            }
+
+            foreach (var item in subModules)
+            {
+                item.IsSelected = functions.Where(a =>  a.Row.Equals(item.Row)).Count() == supporterAccessList.Where(a => a.SubModuleId.Equals(item.Row)).Count();
+                item.IsSelected = functions.Where(a => a.Row.Equals(item.Row)).Any() && item.IsSelected;
+            }
+
+            List<EditSupporterFunctionTreeVM> data = new();
+            data.AddRange(subModules);
+            data.AddRange(functions);
+
+            return Json(await data.OrderBy(a => a.ParentId).ThenBy(a => a.Title).ToDataSourceResultAsync(request));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditSupporter(EditSupporterVM s)
+        {
+            if (!ModelState.IsValid)
+            {
+                TempData.Put("Notification", _notification.GlobalFormInvalid());
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            var supporter = await db.SupportTicketingSupporter.FirstAsync(a => a.RowId.Equals(s.RowId));
+            var supporterAccessList = await db.SupportTicketingSupporterAccess.Where(a => a.SupporterId.Equals(supporter.Id) && !a.ValidTo.HasValue).ToListAsync();
+
+            bool isUserChanged = false;
+            if (supporter.UserId != s.UserId)
+                isUserChanged = true;
+
+            var functionIdList = s.FunctionIds.Split(',').Select(long.Parse).ToList();
+
+            bool isFunctionsChanged = false;
+            //comparing old functions to new
+            if (!supporterAccessList.Select(a => a.FunctionId).ToList().OrderBy(a => a).SequenceEqual(functionIdList.OrderBy(a => a)))
+                isFunctionsChanged = true;
+
+            if (!isUserChanged && !isFunctionsChanged)
+            {
+                TempData.Put("Notification", _notification.CustomError(_localizer["There is no changes detected"].ToString()));
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            if (isUserChanged)
+            {
+                supporter.ValidTo = DateTime.Now;
+                db.Update(supporter);
+
+                var newUserInfo = await _userManager.FindByIdAsync(s.UserId);
+                var newSupporter = new SupportTicketingSupporter
+                {
+                    NickName = string.IsNullOrWhiteSpace(s.NickName) ? newUserInfo.Firstname + " " + newUserInfo.Lastname : s.NickName,
+                    UserId = s.UserId
+                };
+
+                newSupporter.SupportTicketingSupporterAccesses = new List<SupportTicketingSupporterAccess>();
+
+                var functions = await db.SystemFunction.AsNoTracking().Where(a => functionIdList.Contains(a.Id)).Select(a => new { a.Id, a.SubModuleId }).ToListAsync();
+                foreach (var func in functions)
+                {
+                    supporter.SupportTicketingSupporterAccesses.Add(new SupportTicketingSupporterAccess
+                    {
+                        FunctionId = func.Id,
+                        SubModuleId = func.SubModuleId,
+                        SupporterId = supporter.Id
+                    });
+                }
+
+                db.Add(supporter);
+
+                foreach (var item in supporterAccessList)
+                {
+                    item.ValidTo = DateTime.Now;
+                }
+
+                db.UpdateRange(supporterAccessList.AsEnumerable());
+            }
+            else
+            {
+                if (isFunctionsChanged)
+                {
+                    List<long> functionsToAdd = new();
+                    foreach (var item in functionIdList)
+                    {
+                        if (!supporterAccessList.Any(a => a.FunctionId.Equals(item)))
+                        {
+                            functionsToAdd.Add(item);
+                        }
+                    }
+
+                    if (functionsToAdd.Any())
+                    {
+                        var functions = await db.SystemFunction.AsNoTracking().Where(a => functionsToAdd.Contains(a.Id)).Select(a => new { a.Id, a.SubModuleId }).ToListAsync();
+                        foreach (var item in functionsToAdd)
+                        {
+                            db.Add(new SupportTicketingSupporterAccess
+                            {
+                                SubModuleId = functions.Where(a => a.Id.Equals(item)).First().SubModuleId,
+                                FunctionId = item,
+                                SupporterId = supporter.Id
+                            });
+                        }
+                    }
+
+                    foreach (var item in supporterAccessList)
+                    {
+                        if (!functionIdList.Contains(item.FunctionId))
+                        {
+                            item.ValidTo = DateTime.Now;
+                            db.Update(item);
+                        }
+                    }
+                }
+            }
+            try
+            {
+                await db.SaveChangesAsync();
+                TempData.Put("Notification", _notification.GlobalSuccess());
+                return RedirectToAction(nameof(Supporters));
+            }
+            catch (Exception e)
+            {
+                TempData.Put("Notification", _notification.GlobalException(e));
+            }
+            return RedirectToAction(nameof(Supporters));
         }
     }
 }

@@ -12,16 +12,16 @@ namespace MES.Data
         [Key]
         public long Id { get; set; }
 
-        [Display(Name = "SupportTicketingSupporterAccess**NickName")]
+        [Display(Name = "SupportTicketingSupporter**NickName")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(256, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string NickName { get; set; }
         
-        [Display(Name = "SupportTicketingSupporterAccess**ValidFrom")]
+        [Display(Name = "SupportTicketingSupporter**ValidFrom")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public DateTime ValidFrom { get; set; } = DateTime.Now;
 
-        [Display(Name = "SupportTicketingSupporterAccess**ValidTo")]
+        [Display(Name = "SupportTicketingSupporter**ValidTo")]
         public DateTime? ValidTo { get; set; }
 
         [ForeignKey(nameof(ApplicationUser))]

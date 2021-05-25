@@ -112,5 +112,23 @@
     "inputFiles": [
       "wwwroot/js/navigation-map/navigation-map-icon-gallery.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/support-ticketing/supporters.min.js",
+    "inputFiles": [
+      "wwwroot/js/support-ticketing/supporters.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/support-ticketing/create-supporter.min.js",
+    "inputFiles": [
+      "wwwroot/js/support-ticketing/create-supporter.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/support-ticketing/edit-supporter.min.js",
+    "inputFiles": [
+      "wwwroot/js/support-ticketing/edit-supporter.js"
+    ]
   }
 ]

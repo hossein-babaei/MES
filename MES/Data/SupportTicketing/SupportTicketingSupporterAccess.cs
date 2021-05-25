@@ -20,6 +20,7 @@ namespace MES.Data
 
         [Display(Name = "SupportTicketingSupporterAccess**SupporterId")]
         [Required(ErrorMessage = "Filling {0} is required.")]
+        [ForeignKey(nameof(SupportTicketingSupporter))]
         public long SupporterId { get; set; }
         public SupportTicketingSupporter SupportTicketingSupporter { get; set; }
 
