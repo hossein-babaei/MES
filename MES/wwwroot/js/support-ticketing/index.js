@@ -1,4 +1,6 @@
-﻿function onDataBound(arg) {
+﻿var grid;
+
+function onDataBound(arg) {
     localStorage["support-ticketing-room-grid-options"] = kendo.stringify(grid.getOptions());
 }
 
@@ -8,11 +10,14 @@ $(document).ready(function () {
     if (options) {
         var originalOptions = grid.getOptions();
 
-        var updatedAtTemplate = originalOptions.columns[6].template;
-        options.columns[6].template = updatedAtTemplate;
+        var statusTemplate = originalOptions.columns[1].template;
+        options.columns[1].template = statusTemplate;
 
-        var historytTemplate = originalOptions.columns[7].template;
-        options.columns[7].template = historytTemplate;
+        var updatedAtTemplate = originalOptions.columns[7].template;
+        options.columns[7].template = updatedAtTemplate;
+
+        var detailsTemplate = originalOptions.columns[8].template;
+        options.columns[8].template = detailsTemplate;
 
         grid.setOptions(options);
     }

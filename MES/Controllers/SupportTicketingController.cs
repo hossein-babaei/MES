@@ -4,6 +4,8 @@ using Kendo.Mvc.UI;
 using MES.Data;
 using MES.Models;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -11,6 +13,7 @@ using Microsoft.Extensions.Localization;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -20,14 +23,16 @@ namespace MES.Controllers
     public class SupportTicketingController : Controller
     {
         private readonly ApplicationDbContext db;
+        private readonly IWebHostEnvironment _environment;
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IStringLocalizer<MessageResource> _localizer;
         private readonly string culture = CultureInfo.CurrentCulture.Name;
 
-        public SupportTicketingController(ApplicationDbContext context, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer)
+        public SupportTicketingController(ApplicationDbContext context, IWebHostEnvironment environment, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer)
         {
             db = context;
+            _environment = environment;
             _notification = notification;
             _userManager = userManager;
             _localizer = localizer;
@@ -71,7 +76,7 @@ namespace MES.Controllers
             return Json(await data.AsNoTracking().OrderByDescending(a => a.UpdatedAt).ThenBy(a => a.Status).ToDataSourceResultAsync(request));
         }
 
-        public async Task<IActionResult> ShowRoom(string id)
+        public async Task<IActionResult> TicketDetail(string id)
         {
             var data = await (from a in db.SupportTicketingRoom
                               join b in db.ApplicationUser on a.StartedByUserId equals b.Id
@@ -109,8 +114,155 @@ namespace MES.Controllers
                 RowId = a.RowId,
                 SenderId = a.SenderId
             }).OrderByDescending(a => a.CreatedAt).ToListAsync();
-            
+
             return View(data);
+        }
+        #endregion
+
+        #region MyTickets
+        public IActionResult MyTickets(byte? status)
+        {
+            ViewData["Status"] = status;
+            return View();
+        }
+
+        public async Task<IActionResult> MyTickets_Read([DataSourceRequest] DataSourceRequest request, byte? status)
+        {
+            string userId = _userManager.GetUserId(User);
+
+            var data = from a in db.SupportTicketingRoom
+                       join b in db.SupportTicketingSupporter on a.SupporterId equals b.Id
+                       join c in db.SystemSubModule on a.SubModuleId equals c.Id
+                       join d in db.SystemFunction on a.FunctionId equals d.Id
+                       join e in db.SupportTicketingType on a.SupportTicketingTypeId equals e.Id
+                       where a.StartedByUserId.Equals(userId)
+                       select new MyTicketListVM
+                       {
+                           FunctionName = d.Name,
+                           RowId = a.RowId,
+                           Status = a.Status,
+                           Subject = a.Subject,
+                           SubModuleName = c.Name,
+                           SupporterNickName = b.NickName,
+                           SupportTicketingTypeId = a.SupportTicketingTypeId,
+                           SupportTicketingTypeTitle = e.Title,
+                           TicketCode = a.TicketCode,
+                           UpdatedAt = a.UpdatedAt
+                       };
+
+            if (status.HasValue)
+                data.Where(a => a.Status.Equals(status.Value));
+
+            return Json(await data.AsNoTracking().OrderByDescending(a => a.UpdatedAt).ThenBy(a => a.Status).ToDataSourceResultAsync(request));
+        }
+
+        public async Task<IActionResult> NewTicket()
+        {
+            ViewData["Types"] = await db.SupportTicketingType.AsNoTracking().Where(a => !a.ValidTo.HasValue).ToListAsync();
+            var subModules = await db.SystemSubModule.AsNoTracking().OrderBy(a => a.Name).ToListAsync();
+            ViewData["SubModules"] = subModules;
+            ViewData["Functions"] = await db.SystemFunction.AsNoTracking().Where(a => a.SubModuleId.Equals(subModules.First().Id)).OrderBy(a => a.Name).ToListAsync();
+
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> GetFunctionListJson(long subModuleId)
+        {
+            var functions = await db.SystemFunction.AsNoTracking().Where(a => a.SubModuleId.Equals(subModuleId)).Select(a => new
+            {
+                title = a.Name + " | " + a.Code,
+                id = a.Id
+            }).ToListAsync();
+
+            return Json(functions);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateNewTicket(NewTicketVM input)
+        {
+            if (!ModelState.IsValid)
+            {
+                TempData.Put("Notification", _notification.GlobalFormInvalid());
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            string attachmentName = "";
+            string attachmentRealName = "";
+            string userId = _userManager.GetUserId(User);
+            //getting the free supporter
+            long supporterId = 0L;
+            var supporters = await db.SupportTicketingSupporterAccess.AsNoTracking().Where(a => a.FunctionId.Equals(input.FunctionId) && a.SubModuleId.Equals(input.SubModuleId)).ToListAsync();
+            if (supporters.Count == 0)
+                return NotFound();
+
+            if (supporters.Count == 1)
+                supporterId = supporters.Single().SupporterId;
+
+            if (supporters.Count > 1)
+            {
+                var openTickets = await db.SupportTicketingRoom.AsNoTracking().Where(a => a.Status.Equals((byte)SupportTicketingStatus.Open) &&
+                supporters.Select(s => s.SupporterId).Contains(a.SupporterId)).GroupBy(a => a.SupporterId).Select(a => new { SupporterId = a.Key, Count = a.Count() }).ToListAsync();
+
+                supporterId = openTickets.OrderBy(a => a.Count).First().SupporterId;
+            }
+
+            //uploading attachment
+            if (input.Attachment != null)
+            {
+                //uploading file without size and type limit for now
+                var path = Path.Combine(_environment.WebRootPath, "attachments");
+
+                if (!Directory.Exists(path))
+                    Directory.CreateDirectory(path);
+
+                var fileName = Path.GetRandomFileName() + Path.GetExtension(input.Attachment.FileName).ToLower();
+
+                using var stream = new FileStream(Path.Combine(path, fileName), FileMode.Create);
+                await input.Attachment.CopyToAsync(stream);
+
+                attachmentName = fileName;
+                attachmentRealName = input.Attachment.FileName;
+            }
+
+            var ticketRoom = new SupportTicketingRoom
+            {
+                FunctionId = input.FunctionId,
+                StartedByUserId = userId,
+                Status = (byte)SupportTicketingStatus.Open,
+                SubModuleId = input.SubModuleId,
+                SupporterId = supporterId,
+                Subject = input.Subject,
+                SupportTicketingTypeId = input.SupportTicketingTypeId,
+                TicketCode = "To Do"
+            };
+
+            ticketRoom.SupportTicketingMessages = new List<SupportTicketingMessage>
+            {
+                new SupportTicketingMessage
+                {
+                    SupportTicketingRoomId = ticketRoom.Id,
+                    Content = input.Content,
+                    SenderId = userId,
+                    Attachment = attachmentName,
+                    AttachmentName = attachmentRealName
+                }
+            };
+
+            db.Add(ticketRoom);
+
+            try
+            {
+                await db.SaveChangesAsync();
+                TempData.Put("Notification", _notification.GlobalSuccess());
+                return RedirectToAction(nameof(MyTickets), new { status = (byte)SupportTicketingStatus.Open });
+            }
+            catch (Exception e)
+            {
+                TempData.Put("Notification", _notification.GlobalException(e));
+            }
+
+            return Redirect(Request.Headers["Referer"].ToString());
         }
         #endregion
 

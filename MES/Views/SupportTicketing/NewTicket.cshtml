@@ -1,0 +1,95 @@
+﻿@model NewTicketVM
+
+@{
+    ViewData["Title"] = PgLocalizer["New Ticket"];
+    var subModules = (List<SystemSubModule>)ViewData["SubModules"];
+    var functions = (List<SystemFunction>)ViewData["Functions"];
+    var types = (List<SupportTicketingType>)ViewData["Types"];
+}
+
+@section Links{
+    <link href="~/core-ui/vendors/select2/css/select2.min.css" rel="stylesheet" />
+}
+
+@section Scripts{
+    <script src="~/core-ui/vendors/select2/js/select2.min.js"></script>
+    <script src="~/lib/ckeditor5/build/ckeditor.js"></script>
+    <script src="~/lib/ckeditor5/build/translations/fa.js"></script>
+    <script src="~/js/support-ticketing/new-ticket.min.js" asp-append-version="true"></script>
+}
+
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+</ol>
+
+<div class="container-fluid">
+    <div class="card" id="append">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-auto">
+                    <a class="btn btn-secondary" asp-action="MyTickets">@Localizer["Back"]</a>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <form action="/SupportTicketing/CreateNewTicket" id="new-ticket-form" class="row d-flex align-items-end" method="post" enctype="multipart/form-data">
+
+                <fieldset class="form-group col-12">
+                    <label asp-for="SupportTicketingTypeId"></label>
+                    <select asp-for="SupportTicketingTypeId" class="form-control select2-single">
+                        @foreach (var item in types.OrderBy(a => a.Title))
+                        {
+                            <option value="@item.Id">@item.Title</option>
+                        }
+                    </select>
+                </fieldset>
+
+                <div class="form-group col-12">
+                    <label asp-for="Subject"></label>
+                    <input asp-for="Subject" class="form-control">
+                    <span asp-validation-for="Subject" class="text-danger"></span>
+                </div>
+
+                <fieldset class="form-group col-12">
+                    <label asp-for="SubModuleId"></label>
+                    <select asp-for="SubModuleId" class="form-control select2-single" data-url="@Url.Action("GetFunctionListJson")" onchange="getFunctions(this)">
+                        @foreach (var item in subModules)
+                        {
+                            <option value="@item.Id">@item.Name | @item.Code</option>
+                        }
+                    </select>
+                </fieldset>
+
+                <fieldset class="form-group col-12">
+                    <label asp-for="FunctionId"></label>
+                    <select asp-for="FunctionId" class="form-control select2-single">
+                        @foreach (var item in functions)
+                        {
+                            <option value="@item.Id">@item.Name | @item.Code</option>
+                        }
+                    </select>
+                </fieldset>
+
+                <div class="form-group col-12">
+                    <label asp-for="Attachment"></label>
+                    <input asp-for="Attachment" type="file" class="form-control">
+                </div>
+
+                <div class="form-group col-12">
+                    <label asp-for="Content"></label>
+                    <input asp-for="Content" type="hidden" />
+                    <textarea id="content-area" class="w-100"></textarea>
+                </div>
+
+            </form>
+        </div>
+        <div class="card-footer text-center">
+            <button id="submit-btn" class="btn btn-primary submit-btn">@Localizer["Submit"]</button>
+        </div>
+    </div>
+</div>
+
+<input id="content-empty-error" type="hidden" value="@Localizer["Please write your message then press submit button again."]" />

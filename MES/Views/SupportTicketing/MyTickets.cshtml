@@ -1,0 +1,118 @@
+﻿
+@{
+    ViewData["Title"] = PgLocalizer["My Tickets"];
+    var lang = CultureInfo.CurrentCulture.Name;
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    byte? status = (byte?)ViewData["Status"];
+}
+
+@section TelerikCss{
+    <link href="~/lib/kendo/css/web/kendo.bootstrap-v4.min.css" rel="stylesheet" />
+    @if (isRtl)
+    {
+        <link href="~/lib/kendo/css/web/kendo.rtl.min.css" rel="stylesheet" />
+    }
+}
+
+@section TelerikJs{
+    <script src="~/lib/kendo/js/kendo.all.min.js"></script>
+    <script src="~/lib/kendo/js/kendo.aspnetmvc.min.js"></script>
+    <script src="@Url.Content("~/lib/kendo/js/cultures/kendo.culture." + lang + ".min.js")"></script>
+    <script src="@Url.Content("~/lib/kendo/js/messages/kendo.messages." + lang + ".min.js")"></script>
+    <script type="text/javascript">
+        //set the Kendo UI culture
+        kendo.culture("@lang");
+    </script>
+}
+
+@section Scripts{
+    <script src="~/js/support-ticketing/my-tickets.min.js" asp-append-version="true"></script>
+
+    <script type="text/x-kendo-template" id="TicketStatus">
+                #switch (Status) {
+                    case @((byte)SupportTicketingStatus.Open): #
+                    <div class="text-center">@Localizer["Open"]</div>
+                    # break; #
+
+                    # case @((byte)SupportTicketingStatus.Close): #
+                    <div class="text-center">@Localizer["Close"]</div>
+                    # break; }#
+    </script>
+}
+
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+</ol>
+
+<div class="container-fluid">
+    <div class="card" id="append">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-auto">
+                    <a class="btn btn-primary" asp-action="NewTicket">@Localizer["New ticket"]</a>
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-secondary" onclick="resetFilter()">@Localizer["Reset filter"]</button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+
+            <ul class="nav nav-tabs">
+                <li class="nav-item">
+                    <a class="nav-link @(!status.HasValue ? "active" : "")" asp-action="MyTickets">@Localizer["All"]</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(status.HasValue && status.Value.Equals((byte)SupportTicketingStatus.Open) ? "active" : "")" asp-action="MyTickets" asp-route-status="@((byte)SupportTicketingStatus.Open)">@Localizer["Open"]</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(status.HasValue && status.Value.Equals((byte)SupportTicketingStatus.Close) ? "active" : "")" asp-action="MyTickets" asp-route-status="@((byte)SupportTicketingStatus.Close)">@Localizer["Closed"]</a>
+                </li>
+            </ul>
+
+
+            <div @if (isRtl) { <text> class="k-rtl" </text> }>
+                @(Html.Kendo().Grid<MyTicketListVM>()
+.Name("MyTicketsGrid")
+.Columns(columns =>
+{
+    columns.Bound(a => a.TicketCode).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains"))).Title("11%");
+    columns.Bound(a => a.Status).Filterable(false).ClientTemplateId("TicketStatus").Title("11%");
+    columns.Bound(a => a.SupportTicketingTypeTitle).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains"))).Title("11%");
+    columns.Bound(a => a.Subject).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains"))).Title("11%");
+    columns.Bound(a => a.SubModuleName).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains"))).Title("11%");
+    columns.Bound(a => a.FunctionName).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains"))).Title("11%");
+    columns.Bound(a => a.SupporterNickName).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains"))).Title("11%");
+    columns.Bound(a => a.UpdatedAt).Filterable(false).ClientTemplate("<span>#: UpdatedAt.toLocaleDateString('" + lang + "') #</span>").Title("11%");
+
+    columns.Bound(a => a.RowId).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-sm btn-primary' href='/SupportTicketing/TicketDetail/#: RowId #' >" + Localizer["Show"] + "</a>").HtmlAttributes(new { @class = "text-center" }).Title(Localizer["Details"]);
+})
+.Pageable(pager => pager
+.Input(true)
+.Numeric(true)
+.Info(true)
+.PreviousNext(true)
+.Refresh(true)
+.PageSizes(true)
+)
+.Filterable(ftb => ftb.Extra(true).Operators(ops => ops.ForString(str => str.Clear().Contains(Localizer["Contains"]).DoesNotContain(Localizer["Does not contain"]).IsEqualTo(Localizer["Is equal to"]).IsNotEqualTo(Localizer["Is not equals to"]).StartsWith(Localizer["Starts with"]).EndsWith("Ends with"))))
+.Sortable(s => s.AllowUnsort(true))
+.Navigatable()
+.Resizable(resize => resize.Columns(true))
+.Events(e => e.DataBound("onDataBound"))
+.DataSource(dataSource => dataSource
+.Ajax()
+.Batch(false)
+.PageSize(20)
+.Events(events => events.Error("error_handler"))
+.Read("MyTickets_Read", "SupportTicketing", new { status })
+)
+        )
+            </div>
+
+        </div>
+    </div>
+</div>

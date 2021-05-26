@@ -1,9 +1,68 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Http;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace MES.Models
 {
+    public class NewTicketVM
+    {
+        [Display(Name = "NewTicketVM**Subject")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string Subject { get; set; }
+
+        [Display(Name = "NewTicketVM**SupportTicketingTypeId")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public long SupportTicketingTypeId { get; set; }
+
+        [Display(Name = "NewTicketVM**SubModuleId")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public long SubModuleId { get; set; }
+
+        [Display(Name = "NewTicketVM**FunctionId")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public long FunctionId { get; set; }
+
+        [Display(Name = "NewTicketVM**Content")]
+        public string Content { get; set; }
+
+        [Display(Name = "NewTicketVM**Attachment")]
+        public IFormFile Attachment { get; set; }
+    }
+
+    public class MyTicketListVM
+    {
+        public string RowId { get; set; }
+
+        [Display(Name = "MyTicketListVM**TicketCode")]
+        [StringLength(16)]
+        public string TicketCode { get; set; }
+
+        [Display(Name = "MyTicketListVM**Subject")]
+        public string Subject { get; set; }
+
+        [Display(Name = "MyTicketListVM**Status")]
+        public byte Status { get; set; }
+
+        [Display(Name = "MyTicketListVM**SupporterNickName")]
+        public string SupporterNickName { get; set; }
+
+        public long SupportTicketingTypeId { get; set; }
+
+        [Display(Name = "MyTicketListVM**SupportTicketingTypeTitle")]
+        public string SupportTicketingTypeTitle { get; set; }
+
+        [Display(Name = "MyTicketListVM**SubModuleName")]
+        public string SubModuleName { get; set; }
+
+        [Display(Name = "MyTicketListVM**FunctionName")]
+        public string FunctionName { get; set; }
+
+        [Display(Name = "MyTicketListVM**UpdatedAt")]
+        public DateTime UpdatedAt { get; set; }
+    }
+
     public class SupportTicketingListVM
     {
         public string RowId { get; set; }

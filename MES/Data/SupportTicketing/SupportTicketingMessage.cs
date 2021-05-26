@@ -19,6 +19,9 @@ namespace MES.Data
         [StringLength(64)]
         public string Attachment { get; set; }
 
+        [Display(Name = "SupportTicketing**AttachmentName")]
+        public string AttachmentName { get; set; }
+
         [Required]
         public long SupportTicketingRoomId { get; set; }
         public SupportTicketingRoom SupportTicketingRoom { get; set; }

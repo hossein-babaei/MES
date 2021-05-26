@@ -70,7 +70,7 @@
     columns.Bound(a => a.StarterName).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
     columns.Bound(a => a.UpdatedAt).Filterable(false).ClientTemplate("<span>#: UpdatedAt.toLocaleDateString('" + lang + "') #</span>");
 
-    columns.Bound(a => a.RowId).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-sm btn-primary' href='/SupportTicketing/ShowRoom/#: RowId #' >" + Localizer["Show"] + "</a>").HtmlAttributes(new { @class = "text-center" }).Title(Localizer["Details"]);
+    columns.Bound(a => a.RowId).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-sm btn-primary' href='/SupportTicketing/TicketDetail/#: RowId #' >" + Localizer["Show"] + "</a>").HtmlAttributes(new { @class = "text-center" }).Title(Localizer["Details"]);
 })
 .Pageable(pager => pager
 .Input(true)
