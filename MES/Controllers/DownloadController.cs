@@ -37,5 +37,23 @@ namespace MES.Controllers
 
             return File(System.IO.File.ReadAllBytes(path), "application/force-download", item.MessageContent);
         }
+
+        [HttpGet]
+        public async Task<IActionResult> TicketAttachment(string id)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+                return NotFound();
+
+            var item = await db.SupportTicketingMessage.AsNoTracking().FirstOrDefaultAsync(a => a.RowId.Equals(id));
+            if (item == null)
+                return NotFound();
+
+            string path = Path.Combine(_environment.WebRootPath, "attachments", item.Attachment);
+
+            if (!System.IO.File.Exists(path))
+                return NotFound("File not found.");
+
+            return File(System.IO.File.ReadAllBytes(path), "application/force-download", item.AttachmentName);
+        }
     }
 }

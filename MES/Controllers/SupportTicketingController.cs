@@ -79,43 +79,72 @@ namespace MES.Controllers
         public async Task<IActionResult> TicketDetail(string id)
         {
             var data = await (from a in db.SupportTicketingRoom
-                              join b in db.ApplicationUser on a.StartedByUserId equals b.Id
-                              join c in db.SystemSubModule on a.SubModuleId equals c.Id
-                              join d in db.SystemFunction on a.FunctionId equals d.Id
-                              join e in db.SupportTicketingType on a.SupportTicketingTypeId equals e.Id
+                              join b in db.SystemFunction on a.FunctionId equals b.Id
+                              join c in db.SupportTicketingType on a.SupportTicketingTypeId equals c.Id
                               where a.RowId.Equals(id)
                               select new SupportTicketingDetailVM
                               {
                                   CreatedAt = a.CreatedAt,
                                   UpdatedAt = a.UpdatedAt,
-                                  FunctionName = d.Name,
+                                  FunctionName = b.Name,
                                   Id = a.Id,
                                   RowId = a.RowId,
-                                  StarterName = b.Firstname + " " + b.Lastname,
                                   Status = a.Status,
                                   Subject = a.Subject,
-                                  SubModuleName = c.Name,
                                   TicketCode = a.TicketCode,
                                   SupportTicketingTypeId = a.SupportTicketingTypeId,
-                                  SupportTicketingTypeTitle = e.Title,
+                                  SupportTicketingTypeTitle = c.Title,
                                   StartedByUserId = a.StartedByUserId
                               }).AsNoTracking().FirstOrDefaultAsync();
 
             if (data == null)
                 return NotFound();
 
-            data.Messages = await db.SupportTicketingMessage.AsNoTracking().Where(a => a.SupportTicketingRoomId.Equals(data.Id)).Select(a => new SupportTicketingDetailMessageVM
+            data.Messages = await db.SupportTicketingMessage.Include(a => a.ApplicationUser).AsNoTracking().Where(a => a.SupportTicketingRoomId.Equals(data.Id)).Select(a => new SupportTicketingDetailMessageVM
             {
                 Attachment = a.Attachment,
+                AttachmentName = a.AttachmentName,
                 Id = a.Id,
                 Content = a.Content,
                 SupportTicketingRoomId = a.SupportTicketingRoomId,
                 CreatedAt = a.CreatedAt,
                 RowId = a.RowId,
-                SenderId = a.SenderId
+                SenderId = a.SenderId,
+                SenderName = a.ApplicationUser.Firstname + " " + a.ApplicationUser.Lastname
             }).OrderByDescending(a => a.CreatedAt).ToListAsync();
 
+            ViewData["UserInfo"] = await _userManager.FindByIdAsync(_userManager.GetUserId(User));
+
             return View(data);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SaveMessage(string message, string roomId)
+        {
+            var room = await db.SupportTicketingRoom.FirstOrDefaultAsync(a => a.RowId.Equals(roomId));
+
+            if (room == null)
+                return NotFound();
+
+            room.UpdatedAt = DateTime.Now;
+
+            db.Add(new SupportTicketingMessage
+            {
+                Content = message,
+                SenderId = _userManager.GetUserId(User),
+                SupportTicketingRoomId = room.Id
+            });
+
+            try
+            {
+                await db.SaveChangesAsync();
+            }
+            catch (Exception e)
+            {
+                return StatusCode(500, e.Message);
+            }
+
+            return Json(true);
         }
         #endregion
 
@@ -151,7 +180,7 @@ namespace MES.Controllers
                        };
 
             if (status.HasValue)
-                data.Where(a => a.Status.Equals(status.Value));
+                data = data.Where(a => a.Status.Equals(status.Value));
 
             return Json(await data.AsNoTracking().OrderByDescending(a => a.UpdatedAt).ThenBy(a => a.Status).ToDataSourceResultAsync(request));
         }

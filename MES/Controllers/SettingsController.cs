@@ -57,6 +57,7 @@ namespace MES.Controllers
         /// <remarks>
         /// Used to change and store user preffered language to application cookie
         /// </remarks>
+        [AllowAnonymous]
         public async Task<IActionResult> ChangeLanguage(string culture)
         {
             if (string.IsNullOrWhiteSpace(culture))

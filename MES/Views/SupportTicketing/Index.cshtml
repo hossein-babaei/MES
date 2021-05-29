@@ -89,7 +89,11 @@
 .Ajax()
 .Batch(false)
 .PageSize(20)
-.Events(events => events.Error("error_handler"))
+.Events(events =>
+{
+    events.Error("error_handler");
+    events.RequestStart("onKendoReqStart");
+})
 .Read("Index_Read", "SupportTicketing")
 )
         )

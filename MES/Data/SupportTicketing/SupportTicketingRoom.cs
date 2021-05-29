@@ -46,10 +46,12 @@ namespace MES.Data
         public SupportTicketingType SupportTicketingType { get; set; }
 
         [Required]
+        [ForeignKey(nameof(SystemSubModule))]
         public long SubModuleId { get; set; }
         public SystemSubModule SystemSubModule { get; set; }
 
         [Required]
+        [ForeignKey(nameof(SystemFunction))]
         public long FunctionId { get; set; }
         public SystemFunction SystemFunction { get; set; }
 

@@ -34,6 +34,8 @@
 @section Scripts{
     <script src="~/core-ui/vendors/select2/js/select2.min.js"></script>
     <script>
+        var tree;
+
         function formatIcon(icon) {
             if (!icon.id) {
                 return icon.text;
@@ -159,18 +161,17 @@
             }
         }
 
-
                 function isUrlEditable(e) {
                     if (e.Type == @((byte)NavigationMapTypes.Url)) {
                         return true;
                     } else {
                         return false;
                     }
-                }
+        }
+
                 function isEditable(e) {
                     return false;
         }
-
 
         function createChild(e) {
             e.preventDefault();
@@ -178,8 +179,6 @@
             var data = this.dataItem(tr);
             getCreate(data.Id);
         }
-
-
 
                 function deleteRow(e) {
                     e.preventDefault();
@@ -189,8 +188,6 @@
                     var data = this.dataItem(tr);
                     remove('@Url.Action("DeleteNavigationMap")', data.Id);
         }
-
-
 
                 function typeEditor(container, options) {
                     var id = options.model.Id;
@@ -203,7 +200,6 @@
                     $(template).appendTo(container);
                     $('select-' + id + ' option[value="' + value + '"]').attr("selected", "selected");
         }
-
 
                 function textEditor(container, options) {
                     $('<input type="text" name="' + options.field + '"/>')
@@ -221,7 +217,38 @@
                     $(items[i]).find(".createChildBtn").parent().hide();
                 }
             }
+
+            localStorage["navigation-map-tree-options"] = kendo.stringify(tree.getOptions());
         }
+
+        $(document).ready(function () {
+            tree = $("#NavigationMap").data("kendoTreeList");
+
+            var options = JSON.parse(localStorage["navigation-map-tree-options"]);
+            if (options) {
+                var originalOptions = tree.getOptions();
+
+                options.dataSource.transport.read.url = originalOptions.dataSource.transport.read.url;
+
+                options.columns[1].editor = originalOptions.columns[1].editor;
+
+                options.columns[2].editable = originalOptions.columns[2].editable;
+
+                options.columns[3].template = originalOptions.columns[3].template;
+                options.columns[3].editable = originalOptions.columns[3].editable;
+                options.columns[3].editor = originalOptions.columns[3].editor;
+
+                options.columns[4].template = originalOptions.columns[4].template;
+                options.columns[4].editable = originalOptions.columns[4].editable;
+
+                options.columns[5].template = originalOptions.columns[5].template;
+                options.columns[5].editor = originalOptions.columns[5].editor;
+
+                options.columns[6].command = originalOptions.columns[6].command;
+
+                tree.setOptions(options);
+            }
+        });
     </script>
 
     <script type="text/x-kendo-template" id="NavType">
@@ -313,6 +340,11 @@
 .Read(read => read.Action("NavigationMap_Read", "NavigationMap", new { typeRowId = typeRowId }))
 .Update(update => update.Action("NavigationMap_Edit", "NavigationMap"))
 .ServerOperation(true)
+.Events(events =>
+{
+    events.Error("error_handler");
+    events.RequestStart("onKendoReqStart");
+})
 .Model(m =>
 {
     m.Id(f => f.Id);

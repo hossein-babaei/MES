@@ -113,16 +113,10 @@ namespace MES.Models
 
         public string StartedByUserId { get; set; }
 
-        [Display(Name = "SupportTicketingDetailVM**StarterName")]
-        public string StarterName { get; set; }
-
         public long SupportTicketingTypeId { get; set; }
 
         [Display(Name = "SupportTicketingDetailVM**SupportTicketingTypeTitle")]
         public string SupportTicketingTypeTitle { get; set; }
-
-        [Display(Name = "SupportTicketingDetailVM**SubModuleName")]
-        public string SubModuleName { get; set; }
 
         [Display(Name = "SupportTicketingDetailVM**FunctionName")]
         public string FunctionName { get; set; }
@@ -142,8 +136,10 @@ namespace MES.Models
         public DateTime CreatedAt { get; set; }
         public string Content { get; set; }
         public string Attachment { get; set; }
+        public string AttachmentName { get; set; }
         public long SupportTicketingRoomId { get; set; }
         public string SenderId { get; set; }
+        public string SenderName { get; set; }
         public string RowId { get; set; }
     }
 
