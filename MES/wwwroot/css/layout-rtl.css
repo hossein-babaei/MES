@@ -222,7 +222,7 @@
         margin-bottom: 0.4rem
     }
 
-#chat-input {
+#chat-input, #ticket-input {
     outline: none;
     border: 1px solid #ccc;
     border-radius: 10px;
@@ -261,7 +261,7 @@
     overflow-y: auto
 }
 
-#chat-attachment-input {
+#chat-attachment-input, #ticket-attachment-input {
     width: 38px;
     height: 36px;
     opacity: 0;
@@ -291,19 +291,82 @@ nav .svg {
 /*nav .svg path {
         fill: #fff;
     }*/
+.ticket-box {
+    border: 1px solid #ccc;
+    padding: 15px;
+    margin-top: 20px;
+    min-height: calc(100vh - 540px) !important;
+    max-height: calc(100vh - 540px) !important;
+    overflow-y: auto;
+}
+
+.ticket-item {
+    position: relative;
+    width: 75%;
+    padding: 15px;
+    border-radius: 5px;
+    margin: 10px 0
+}
+
+    .ticket-item.self {
+        float: left;
+        background: #d8e7f8;
+    }
+
+        .ticket-item.self::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 8px 0 8px 16px;
+            border-color: transparent transparent transparent #d8e7f8;
+            top: 5px;
+            right: -10px;
+        }
+
+    .ticket-item.other {
+        float: right;
+        background: #f2eac5
+    }
+
+        .ticket-item.other::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 8px 16px 8px 0;
+            border-color: transparent #f2eac5 transparent transparent;
+            top: 5px;
+            left: -10px;
+        }
+
+    .ticket-item p {
+        margin-bottom: 0.4rem
+    }
+
+.hb-detail .hb-label {
+    font-size: .7rem;
+    font-weight: bold
+}
+
+.hb-detail p {
+    font-size: .85rem;
+}
 @media (min-width: 960px) {
     .sm-close-btn, .open-sidebar-sm {
         display: none
     }
 
-    #chat-send-btn {
+    #chat-send-btn, #ticket-send-btn {
         position: absolute;
         z-index: 100;
         left: 3px;
         top: 3px;
     }
 
-    #chat-attachment-btn, #chat-attachment-input {
+    #chat-attachment-btn, #chat-attachment-input, #ticket-attachment-btn, #ticket-attachment-input {
         position: absolute;
         z-index: 100;
         left: 45px;
@@ -357,7 +420,7 @@ nav .svg {
         margin-bottom: 15px
     }
 
-    #chat-attachment-input {
+    #chat-attachment-input, #ticket-attachment-input {
         position: absolute;
         right: 43px
     }

@@ -53,12 +53,14 @@ namespace MES.Controllers
         public async Task<IActionResult> Index_Read([DataSourceRequest] DataSourceRequest request)
         {
             string userId = _userManager.GetUserId(User);
+            var supporter = await db.SupportTicketingSupporter.FirstAsync(a => a.UserId.Equals(userId));
+
             var data = from a in db.SupportTicketingRoom
                        join b in db.ApplicationUser on a.StartedByUserId equals b.Id
                        join c in db.SystemSubModule on a.SubModuleId equals c.Id
                        join d in db.SystemFunction on a.FunctionId equals d.Id
                        join e in db.SupportTicketingType on a.SupportTicketingTypeId equals e.Id
-                       where a.SupporterId.Equals(userId)
+                       where a.SupporterId.Equals(supporter.Id)
                        select new SupportTicketingListVM
                        {
                            UpdatedAt = a.UpdatedAt,
@@ -92,6 +94,7 @@ namespace MES.Controllers
                                   Status = a.Status,
                                   Subject = a.Subject,
                                   TicketCode = a.TicketCode,
+                                  SupporterId = a.SupporterId,
                                   SupportTicketingTypeId = a.SupportTicketingTypeId,
                                   SupportTicketingTypeTitle = c.Title,
                                   StartedByUserId = a.StartedByUserId
@@ -145,6 +148,49 @@ namespace MES.Controllers
             }
 
             return Json(true);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SaveTicketAttachment(IFormFile file, string roomId)
+        {
+            var userId = _userManager.GetUserId(User);
+
+            //uploading file without size and type limit for now
+            var path = Path.Combine(_environment.WebRootPath, "attachments");
+
+            if (!Directory.Exists(path))
+                Directory.CreateDirectory(path);
+
+            var fileName = Path.GetRandomFileName() + Path.GetExtension(file.FileName).ToLower();
+
+            using (var stream = new FileStream(Path.Combine(path, fileName), FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            var room = await db.SupportTicketingRoom.FirstOrDefaultAsync(a => a.RowId.Equals(roomId));
+
+            room.UpdatedAt = DateTime.Now;
+
+            var message = new SupportTicketingMessage
+            {
+                Attachment = fileName,
+                AttachmentName = file.FileName,
+                SupportTicketingRoomId = room.Id,
+                SenderId = userId
+            };
+            db.Add(message);
+
+            try
+            {
+                await db.SaveChangesAsync();
+            }
+            catch (Exception e)
+            {
+                return StatusCode(500, e.Message);
+            }
+
+            return Json(new { downloadLink = Url.Action("TicketAttachment", "Download", new { id = message.RowId }) });
         }
         #endregion
 

@@ -1,4 +1,14 @@
 ﻿var grid;
+var storageName = 'support-ticketing-type-grid-options';
+var kendoReqCounter = 1;
+
+function onKendoReqStart(arg) {
+    if (kendoReqCounter == 1 && localStorage[storageName] != undefined) {
+        kendoReqCounter++;
+        arg.preventDefault();
+        return false;
+    }
+}
 
 function resetFilter() {
     $('form.k-filter-menu button[type="reset"]').trigger('click');
@@ -22,12 +32,12 @@ function dropType(t) {
 }
 
 function onDataBound(arg) {
-    localStorage["support-ticketing-type-grid-options"] = kendo.stringify(grid.getOptions());
+    localStorage[storageName] = kendo.stringify(grid.getOptions());
 }
 
 $(document).ready(function () {
     grid = $("#SupportTicketingType").data("kendoGrid");
-    var options = JSON.parse(localStorage["support-ticketing-type-grid-options"]);
+    var options = JSON.parse(localStorage[storageName]);
     if (options) {
         var originalOptions = grid.getOptions();
 

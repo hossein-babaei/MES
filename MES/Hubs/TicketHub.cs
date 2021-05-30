@@ -1,0 +1,59 @@
+﻿using MES.Data;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.SignalR;
+using System;
+using System.Threading.Tasks;
+
+namespace MES.Hubs
+{
+    [Authorize]
+    public class TicketHub : Hub
+    {
+        private readonly UserManager<ApplicationUser> _userManager;
+
+        public TicketHub(UserManager<ApplicationUser> userManager)
+        {
+            _userManager = userManager;
+        }
+
+        public async Task SendTextMessage(string groupName, string message, string senderName)
+        {
+            await Clients.OthersInGroup(groupName).SendAsync("BuildMessage", message, senderName);
+        }
+
+        public async Task SendFile(string groupName, string senderName, string fileName, string url)
+        {
+            await Clients.OthersInGroup(groupName).SendAsync("BuildMessageWithAttachment", senderName, fileName, url);
+        }
+
+        public async Task SendMessageToGroup(string groupName, string message)
+        {
+            await Clients.OthersInGroup(groupName).SendAsync("ReceiveMessage", message);
+        }
+
+        public async Task JoinGroup(string groupName)
+        {
+            await Groups.AddToGroupAsync(Context.ConnectionId, groupName);
+        }
+
+        public async Task LeaveGroup(string groupName)
+        {
+            await Groups.RemoveFromGroupAsync(Context.ConnectionId, groupName);
+        }
+
+        public override async Task OnDisconnectedAsync(Exception exception)
+        {
+            await Groups.RemoveFromGroupAsync(Context.ConnectionId, _userManager.GetUserId(Context.User));
+
+            await base.OnDisconnectedAsync(exception);
+        }
+
+        public override async Task OnConnectedAsync()
+        {
+            await Groups.AddToGroupAsync(Context.ConnectionId, _userManager.GetUserId(Context.User));
+
+            await base.OnConnectedAsync();
+        }
+    }
+}

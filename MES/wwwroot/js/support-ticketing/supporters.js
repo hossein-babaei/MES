@@ -1,4 +1,14 @@
 ﻿var grid;
+var storageName = 'supporter-list-grid-options';
+var kendoReqCounter = 1;
+
+function onKendoReqStart(arg) {
+    if (kendoReqCounter == 1 && localStorage[storageName] != undefined) {
+        kendoReqCounter++;
+        arg.preventDefault();
+        return false;
+    }
+}
 
 function showHistory(t) {
     preloader();
@@ -16,7 +26,7 @@ function resetFilter() {
 }
 
 function onDataBound(arg) {
-    localStorage["supporter-list-grid-options"] = kendo.stringify(grid.getOptions());
+    localStorage[storageName] = kendo.stringify(grid.getOptions());
 }
 
 function dropSupporter(t) {
@@ -25,7 +35,7 @@ function dropSupporter(t) {
 
 $(document).ready(function () {
     grid = $("#SupporterList").data("kendoGrid");
-    var options = JSON.parse(localStorage["supporter-list-grid-options"]);
+    var options = JSON.parse(localStorage[storageName]);
     if (options) {
         var originalOptions = grid.getOptions();
 

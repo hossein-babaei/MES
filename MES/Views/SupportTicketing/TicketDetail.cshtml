@@ -16,7 +16,7 @@
 @section Scripts{
     <script src="~/lib/ckeditor5/build/ckeditor.js"></script>
     <script src="~/lib/ckeditor5/build/translations/fa.js"></script>
-    <script src="~/js/support-ticketing/ticket-detail.min.js" asp-append-version="true"></script>
+    <script src="~/js/support-ticketing/ticket-detail.js" asp-append-version="true"></script>
 }
 
 <ol class="breadcrumb">
@@ -37,31 +37,46 @@
         <div class="card-body">
 
             <div class="row">
+
                 <div class="col-12">
-                    <table class="table table-sm table-responsive table-bordered m-0">
-                        <thead>
-                            <tr>
-                                <th width="70">@Html.DisplayNameFor(model => model.TicketCode)</th>
-                                <th>@Html.DisplayNameFor(model => model.Status)</th>
-                                <th>@Html.DisplayNameFor(model => model.Subject)</th>
-                                <th>@Html.DisplayNameFor(model => model.CreatedAt)</th>
-                                <th>@Html.DisplayNameFor(model => model.UpdatedAt)</th>
-                                <th>@Html.DisplayNameFor(model => model.FunctionName)</th>
-                                <th>@Html.DisplayNameFor(model => model.SupportTicketingTypeTitle)</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>@Model.TicketCode</td>
-                                <td>@status</td>
-                                <td>@Model.Subject</td>
-                                <td>@Model.CreatedAt.ToShortDateString()</td>
-                                <td>@Model.UpdatedAt.ToShortDateString()</td>
-                                <td>@Model.FunctionName</td>
-                                <td>@Model.SupportTicketingTypeTitle</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                    <div class="row hb-detail">
+
+                        <div class="col-12 col-md-6 col-lg-4">
+                            <span class="hb-label">@Html.DisplayNameFor(model => model.TicketCode)</span>
+                            <p>@Model.TicketCode</p>
+                        </div>
+
+                        <div class="col-12 col-md-6 col-lg-4">
+                            <span class="hb-label">@Html.DisplayNameFor(model => model.Status)</span>
+                            <p>@status</p>
+                        </div>
+
+                        <div class="col-12 col-md-6 col-lg-4">
+                            <span class="hb-label">@Html.DisplayNameFor(model => model.Subject)</span>
+                            <p>@Model.Subject</p>
+                        </div>
+
+                        <div class="col-12 col-md-6 col-lg-4">
+                            <span class="hb-label">@Html.DisplayNameFor(model => model.CreatedAt)</span>
+                            <p>@Model.CreatedAt.ToShortDateString()</p>
+                        </div>
+
+                        <div class="col-12 col-md-6 col-lg-4">
+                            <span class="hb-label">@Html.DisplayNameFor(model => model.UpdatedAt)</span>
+                            <p>@Model.UpdatedAt.ToShortDateString()</p>
+                        </div>
+
+                        <div class="col-12 col-md-6 col-lg-4">
+                            <span class="hb-label">@Html.DisplayNameFor(model => model.FunctionName)</span>
+                            <p>@Model.FunctionName</p>
+                        </div>
+
+                        <div class="col-12 col-md-6 col-lg-4">
+                            <span class="hb-label">@Html.DisplayNameFor(model => model.SupportTicketingTypeTitle)</span>
+                            <p>@Model.SupportTicketingTypeTitle</p>
+                        </div>
+
+                    </div>
                 </div>
 
                 <div class="col-12">
@@ -85,35 +100,10 @@
                                 }
 
                                 <div class="@(isRtl ? "0" : "text-md-right")">
-                                    <small>@item.CreatedAt.ToString("yyyy/MM/dd HH:mm")</small>
+                                    <small>@item.CreatedAt.ToString("yyyy/MM/dd HH:mm:ss")</small>
                                 </div>
 
                             </div>
-
-                            for (int i = 0; i < 10; i++)
-                            {
-                                <div class="ticket-item other">
-
-                                    <small>@item.SenderName @Localizer["said"]:</small>
-
-                                    <div class="mt-2">
-                                        @Html.Raw(item.Content)
-                                    </div>
-
-                                    @if (!string.IsNullOrWhiteSpace(item.Attachment))
-                                    {
-                                        <div class="mb-1">
-                                            <a asp-action="TicketAttachment" asp-controller="Download" asp-route-id="@item.RowId" class="btn btn-outline-dark btn-sm rounded-circle mr-2"><i class="fa fa-download"></i></a>
-                                            <a asp-action="TicketAttachment" asp-controller="Download" asp-route-id="@item.RowId">@item.AttachmentName</a>
-                                        </div>
-                                    }
-
-                                    <div class="@(isRtl ? "text-md-left" : "text-md-right")">
-                                        <small>@item.CreatedAt.ToString("yyyy/MM/dd HH:mm")</small>
-                                    </div>
-
-                                </div>
-                            }
                         }
                     </div>
                 </div>
@@ -122,8 +112,6 @@
         </div>
         <div class="card-footer">
             <div class="position-relative">
-
-                <input id="room-id" type="hidden" value="@Model.RowId" />
                 <textarea id="ticket-input" class="w-100"></textarea>
 
                 <button id="ticket-send-btn" class="btn btn-success"><i class="fa fa-send"></i></button>
@@ -134,6 +122,8 @@
     </div>
 </div>
 
+
+<input id="room-id" type="hidden" value="@Model.RowId" />
 <input id="user-full-name" type="hidden" value="@userInfo.Firstname @userInfo.Lastname" />
 <input id="is-rtl" type="hidden" value="@Convert.ToInt32(isRtl)" />
 <input id="ckeditor-lang" type="hidden" value="@CultureInfo.CurrentCulture.TwoLetterISOLanguageName" />

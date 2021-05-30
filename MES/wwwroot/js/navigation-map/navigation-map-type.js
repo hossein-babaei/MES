@@ -1,4 +1,14 @@
 ﻿var grid;
+var storageName = 'navigation-map-type-options';
+var kendoReqCounter = 1;
+
+function onKendoReqStart(arg) {
+    if (kendoReqCounter == 1 && localStorage[storageName] != undefined) {
+        kendoReqCounter++;
+        arg.preventDefault();
+        return false;
+    }
+}
 
 function getEdit(t) {
     preloader();
@@ -13,12 +23,12 @@ function getEdit(t) {
 }
 
 function onDataBound(arg) {
-    localStorage['navigation-map-type-options'] = kendo.stringify(grid.getOptions());
+    localStorage[storageName] = kendo.stringify(grid.getOptions());
 }
 
 $(document).ready(function () {
     grid = $('#NavigationMapType').data('kendoGrid');
-    var options = JSON.parse(localStorage['navigation-map-type-options']);
+    var options = JSON.parse(localStorage[storageName]);
     if (options) {
 
         var originalOptions = grid.getOptions();

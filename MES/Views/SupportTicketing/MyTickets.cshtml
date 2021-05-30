@@ -79,14 +79,14 @@
 .Name("MyTicketsGrid")
 .Columns(columns =>
 {
-    columns.Bound(a => a.TicketCode).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains"))).Title("11%");
-    columns.Bound(a => a.Status).Filterable(false).ClientTemplateId("TicketStatus").Title("11%");
-    columns.Bound(a => a.SupportTicketingTypeTitle).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains"))).Title("11%");
-    columns.Bound(a => a.Subject).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains"))).Title("11%");
-    columns.Bound(a => a.SubModuleName).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains"))).Title("11%");
-    columns.Bound(a => a.FunctionName).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains"))).Title("11%");
-    columns.Bound(a => a.SupporterNickName).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains"))).Title("11%");
-    columns.Bound(a => a.UpdatedAt).Filterable(false).ClientTemplate("<span>#: UpdatedAt.toLocaleDateString('" + lang + "') #</span>").Title("11%");
+    columns.Bound(a => a.TicketCode).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
+    columns.Bound(a => a.Status).Filterable(false).ClientTemplateId("TicketStatus");
+    columns.Bound(a => a.SupportTicketingTypeTitle).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
+    columns.Bound(a => a.Subject).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
+    columns.Bound(a => a.SubModuleName).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
+    columns.Bound(a => a.FunctionName).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
+    columns.Bound(a => a.SupporterNickName).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
+    columns.Bound(a => a.UpdatedAt).Filterable(false).ClientTemplate("<span>#: UpdatedAt.toLocaleDateString('" + lang + "') #</span>");
 
     columns.Bound(a => a.RowId).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-sm btn-primary' href='/SupportTicketing/TicketDetail/#: RowId #' >" + Localizer["Show"] + "</a>").HtmlAttributes(new { @class = "text-center" }).Title(Localizer["Details"]);
 })

@@ -157,6 +157,7 @@ namespace MES
                     pattern: "{controller=Home}/{action=Index}/{id?}");
 
                 endpoints.MapHub<ChatHub>("/chatHub");
+                endpoints.MapHub<TicketHub>("/ticket-hub");
                 endpoints.MapHub<NotificationHub>("/notification-hub");
             });
         }

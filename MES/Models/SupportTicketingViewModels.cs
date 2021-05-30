@@ -113,6 +113,8 @@ namespace MES.Models
 
         public string StartedByUserId { get; set; }
 
+        public long SupporterId { get; set; }
+
         public long SupportTicketingTypeId { get; set; }
 
         [Display(Name = "SupportTicketingDetailVM**SupportTicketingTypeTitle")]

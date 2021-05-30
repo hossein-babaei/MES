@@ -1,13 +1,23 @@
 ﻿var grid;
+var storageName = 'my-tickets-grid-options';
+var kendoReqCounter = 1;
+
+function onKendoReqStart(arg) {
+    if (kendoReqCounter == 1 && localStorage[storageName] != undefined) {
+        kendoReqCounter++;
+        arg.preventDefault();
+        return false;
+    }
+}
 
 function onDataBound(arg) {
-    localStorage["my-tickets-grid-options"] = kendo.stringify(grid.getOptions());
+    localStorage[storageName] = kendo.stringify(grid.getOptions());
 }
 
 $(document).ready(function () {
     grid = $("#MyTicketsGrid").data("kendoGrid");
 
-    var options = JSON.parse(localStorage["my-tickets-grid-options"]);
+    var options = JSON.parse(localStorage[storageName]);
     if (options) {
         var originalOptions = grid.getOptions();
 

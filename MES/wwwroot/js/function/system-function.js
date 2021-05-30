@@ -1,4 +1,14 @@
 ﻿var grid;
+var storageName = 'system-function-grid-options';
+var kendoReqCounter = 1;
+
+function onKendoReqStart(arg) {
+    if (kendoReqCounter == 1 && localStorage[storageName] != undefined) {
+        kendoReqCounter++;
+        arg.preventDefault();
+        return false;
+    }
+}
 
 function getCreate(action) {
     preloader();
@@ -48,12 +58,12 @@ function resetFilter() {
 }
 
 function onDataBound(arg) {
-    localStorage["system-function-grid-options"] = kendo.stringify(grid.getOptions());
+    localStorage[storageName] = kendo.stringify(grid.getOptions());
 }
 
 $(document).ready(function () {
     grid = $("#SystemFunctions").data("kendoGrid");
-    var options = JSON.parse(localStorage["system-function-grid-options"]);
+    var options = JSON.parse(localStorage[storageName]);
     if (options) {
         var originalOptions = grid.getOptions();
 

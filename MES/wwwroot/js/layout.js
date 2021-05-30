@@ -1,13 +1,4 @@
 ﻿const deleteForm = $('#delete-form');
-var kendoReqCounter = 1;
-
-function onKendoReqStart(arg) {
-    if (kendoReqCounter == 1) {
-        kendoReqCounter++;
-        arg.preventDefault();
-        return false;
-    }
-}
 
 function preloader() {
     $('#preloader').fadeToggle();

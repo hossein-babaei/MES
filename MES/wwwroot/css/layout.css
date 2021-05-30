@@ -293,13 +293,13 @@ nav .svg {
     }
 */
 
-.ticket-box{
+.ticket-box {
     border: 1px solid #ccc;
     padding: 15px;
     margin-top: 20px;
+    min-height: calc(100vh - 540px) !important;
     max-height: calc(100vh - 540px) !important;
     overflow-y: auto;
-
 }
 
 .ticket-item {
@@ -347,6 +347,15 @@ nav .svg {
     .ticket-item p {
         margin-bottom: 0.4rem
     }
+
+.hb-detail .hb-label{
+    font-size: .7rem;
+    font-weight: bold
+}
+
+.hb-detail p {
+    font-size: .85rem;
+}
 
 @media (min-width: 960px) {
     .sm-close-btn, .open-sidebar-sm {
