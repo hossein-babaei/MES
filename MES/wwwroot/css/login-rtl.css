@@ -61,6 +61,10 @@
     display: none;
 }
 
+.font-2xl {
+    font-size: 1.5rem !important;
+}
+
 body {
     background-color: #f7f7f7;
 }
@@ -255,21 +259,23 @@ input.hb-input {
 
 #support-button {
     position: fixed;
-    left: 15px;
-    bottom: 15px;
-    background: #1e87f0;
+    left: 17px;
+    bottom: 17px;
+    background: #2f353a;
     border-radius: 50%;
-    color: #fff;
-    padding: 11px;
-    width: 58px;
+    padding: 9px;
+    width: 45px;
+    height: 44px;
+    text-align: center;
     box-sizing: border-box;
     cursor: pointer;
-    box-shadow: 0 0 10px #1e87f0;
+    box-shadow: 0 0 10px #2f353a;
+    color: #eee
 }
 
     #support-button:hover {
-        background: #056fd8;
-        box-shadow: 0 0 10px #056fd8;
+        background: #3e454a;
+        box-shadow: 0 0 10px #282d30;
     }
 
 @media (min-width: 960px) {

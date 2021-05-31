@@ -1,4 +1,14 @@
-﻿const deleteForm = $('#delete-form');
+﻿const deleteForm = $('#delete-form'), culture = $('#current-language').val(), isRtl = $('#is-rtl').val(), sendButton = $('#ticket-send-btn'), roomId = $('#room-id').val(), url = window.location.href;
+
+var fYear = new Intl.DateTimeFormat(culture, { year: 'numeric' });
+var fMonth = new Intl.DateTimeFormat(culture, { month: '2-digit' });
+var fDay = new Intl.DateTimeFormat(culture, { day: '2-digit' });
+var fTime = new Intl.DateTimeFormat(culture, {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false
+});
 
 function preloader() {
     $('#preloader').fadeToggle();
@@ -63,38 +73,6 @@ $(document).on('hidden.bs.modal', function () {
 $(document).on('shown.bs.modal', function () {
     $('.modal-dialog').draggable({
         'handle': '.modal-header'
-    });
-});
-
-$(document).ready(function () {
-    //getting all cookies with help of js-cookie lib to use or set sidebar style
-    var cookies = Cookies.get();
-    if (cookies['SidebarShow'] == null) {
-        Cookies.set('SidebarShow', '1', { sameSite: 'strict', expires: 365 });
-    }
-    if (cookies['SidebarMinimized'] == null) {
-        Cookies.set('SidebarMinimized', '0', { sameSite: 'strict', expires: 365 });
-    }
-    //
-
-    //getting unread message quantity from desktop component tag and write it to mobile dropdown
-    var unreadMessageQuantity = $('#message-drop-toggle .badge-info').text();
-    $('.dropdown-item.msg.d-lg-none .badge').text(unreadMessageQuantity);
-
-    //F3 key shortcut
-    shortcut.add('f3', function () {
-        $('#redirect-to-function').modal('show');
-        setTimeout(function () {
-            $('#redirect-to-function input').focus();
-        }, 500);
-    });
-
-    //ctrl+s key shortcut
-    shortcut.add('ctrl+s', function () {
-        var btn = $('.submit-btn');
-        if (btn.length > 0) {
-            btn.click();
-        }
     });
 });
 
@@ -287,4 +265,40 @@ $('img.svg').each(function () {
 
     }, 'xml');
 
+});
+
+$(document).ready(function () {
+    //getting all cookies with help of js-cookie lib to use or set sidebar style
+    var cookies = Cookies.get();
+    if (cookies['SidebarShow'] == null) {
+        Cookies.set('SidebarShow', '1', { sameSite: 'strict', expires: 365 });
+    }
+    if (cookies['SidebarMinimized'] == null) {
+        Cookies.set('SidebarMinimized', '0', { sameSite: 'strict', expires: 365 });
+    }
+    //
+
+    //getting unread message quantity from desktop component tag and write it to mobile dropdown
+    var unreadMessageQuantity = $('#message-drop-toggle .badge-info').text();
+    $('.dropdown-item.msg.d-lg-none .badge').text(unreadMessageQuantity);
+
+    //F3 key shortcut
+    shortcut.add('f3', function () {
+        $('#redirect-to-function').modal('show');
+        setTimeout(function () {
+            $('#redirect-to-function input').focus();
+        }, 500);
+    });
+
+    //ctrl+s key shortcut
+    shortcut.add('ctrl+s', function () {
+        var btn = $('.submit-btn');
+        if (btn.length > 0) {
+            btn.click();
+        }
+    });
+
+    setTimeout(function () {
+        $('#support-button').fadeIn(600)
+    }, 700)
 });

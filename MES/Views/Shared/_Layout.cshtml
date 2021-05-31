@@ -59,10 +59,6 @@
 
     <footer class="app-footer">
         <div>
-            <a href="https://coreui.io/pro/">CoreUI Pro</a>
-            <span>&copy; 2018 creativeLabs.</span>
-        </div>
-        <div class="ml-auto">
             <span>Powered by</span>
             <a href="https://coreui.io/pro/">CoreUI Pro</a>
         </div>
@@ -122,12 +118,22 @@
     </div>
 
     <partial name="_Preloader" />
+
+    <div id="support-button">
+        <i class="icon-earphones-alt icons font-2xl"></i>
+    </div>
+
+    <section id="ticket-dialog"></section>
+
+    <input id="is-rtl" type="hidden" value="@Convert.ToInt32(isRtl)" />
+    <input id="current-language" type="hidden" value="@CultureInfo.CurrentCulture.TwoLetterISOLanguageName" />
+
     <audio src="~/msg.mp3" id="msg-sound"></audio>
     <!-- Bootstrap and necessary plugins-->
     <script src="~/core-ui/vendors/popper.js/js/popper.min.js"></script>
     <script src="~/core-ui/vendors/bootstrap/js/bootstrap.min.js"></script>
     <script>
-        window.paceOptions = { ajax: { ignoreURLs: ['/chatHub', '/notification-hub', '/ticket-hub','__browserLink', 'browserLinkSignalR'], trackWebSockets: false } }
+        window.paceOptions = { ajax: { ignoreURLs: ['/chatHub', '/notification-hub', '/ticket-hub', '__browserLink', 'browserLinkSignalR'], trackWebSockets: false } }
     </script>
     <script src="~/core-ui/vendors/pace-progress/js/pace.min.js"></script>
     <script src="~/core-ui/vendors/perfect-scrollbar/js/perfect-scrollbar.min.js"></script>
@@ -145,7 +151,8 @@
         <script src="~/js/layout.min.js" asp-append-version="true"></script>
     </environment>
     <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js"></script>
-    @*<script src="~/js/notification-hub.js" asp-append-version="true"></script>*@
+    <script src="~/js/notification-hub.js" asp-append-version="true"></script>
+    <script src="~/js/ticket-hub.js" asp-append-version="true"></script>
 
     @if (TempData["Notification"] != null)
     {

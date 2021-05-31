@@ -154,5 +154,11 @@
     "inputFiles": [
       "wwwroot/js/support-ticketing/new-ticket.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/support-ticketing/ticket-detail.min.js",
+    "inputFiles": [
+      "wwwroot/js/support-ticketing/ticket-detail.js"
+    ]
   }
 ]

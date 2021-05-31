@@ -125,8 +125,7 @@
 
 <input id="room-id" type="hidden" value="@Model.RowId" />
 <input id="user-full-name" type="hidden" value="@userInfo.Firstname @userInfo.Lastname" />
-<input id="is-rtl" type="hidden" value="@Convert.ToInt32(isRtl)" />
-<input id="ckeditor-lang" type="hidden" value="@CultureInfo.CurrentCulture.TwoLetterISOLanguageName" />
+
 @*translates for js:*@
 <input id="said-translate" type="hidden" value="@Localizer["said"]" />
 <input id="file-selected" type="hidden" value="@Localizer["has been selected"]" />

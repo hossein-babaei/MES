@@ -3,7 +3,7 @@
 var chatInput;
 var chatTimers = [];
 var sidebarTimers = [];
-const ckEditorLanguage = $('#ckeditor-lang').val(), isRtl = $('#is-rtl').val(), sendBtn = $('#chat-send-btn');
+const ckEditorLanguage = $('#ckeditor-lang').val(), sendBtn = $('#chat-send-btn');
 
 //-------------ckeditor init-------------------
 ClassicEditor

@@ -1,0 +1,51 @@
+﻿@{
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+<section id="ticket-dialog">
+
+    <header class="d-flex align-items-center">
+
+        <span class="@(isRtl ? "ml-auto" : "mr-auto")">@Localizer["Support Ticketing"]</span>
+
+        <button type="button" class="close" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+
+    </header>
+
+    <!--list body-->
+    @*<div class="list-body">
+        <i id="new-ticket-from-dialog" class="icon-plus icons font-2xl"></i>
+    </div>*@
+    <!--list body-->
+    <!--messaging body-->
+    <div class="body">
+        <div class="clearfix">
+            <div class="msg-ballon self">klsdfjjkl jklfsdjkl jkldsf jklsdf kl dflksokpdfsioj fds uudfis</div>
+        </div>
+
+        <div class="clearfix">
+            <div class="msg-ballon other">fdsjksdf</div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="d-flex">
+
+            <div class="flex-grow-1">
+                <textarea placeholder="@Localizer["Type here..."]"></textarea>
+            </div>
+
+            <div class="ml-3">
+                <i class="icons font-2xl cui-paperclip d-inline-block"></i>
+                <input id="ticket-dialog-attachment-input" type="file" />
+
+                @*<i class="icons font-2xl cui-cursor d-inline-block"></i>*@
+            </div>
+
+        </div>
+    </footer>
+    <!--messaging body-->
+
+</section>

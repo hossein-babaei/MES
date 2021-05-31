@@ -3,15 +3,15 @@
 var msgSound = document.getElementById('msg-sound');
 msgSound.volume = 0.3;
 
-var connection = new signalR.HubConnectionBuilder().withUrl("/notification-hub").build();
+var notificationConnection = new signalR.HubConnectionBuilder().withUrl("/notification-hub").build();
 
-connection.on("IncreaseUnreadMessageQuantity", function (quantity) {
+notificationConnection.on("IncreaseUnreadMessageQuantity", function (quantity) {
     var currentQuantity = parseInt($('#message-drop-toggle .badge-info').text());
     $('#message-drop-toggle .badge-info').text(currentQuantity + quantity);
     msgSound.play();
 });
 
-connection.on("DecreaseUnreadMessageQuantity", function (quantity) {
+notificationConnection.on("DecreaseUnreadMessageQuantity", function (quantity) {
     var currentQuantity = parseInt($('#message-drop-toggle .badge-info').text());
     if (quantity <= currentQuantity) {
         var x = currentQuantity - quantity;
@@ -21,7 +21,7 @@ connection.on("DecreaseUnreadMessageQuantity", function (quantity) {
 
 async function start() {
     try {
-        await connection.start().catch(function (err) {
+        await notificationConnection.start().catch(function (err) {
             return console.error(err.toString());
         });
         console.log('connected to /notification-hub');
@@ -32,6 +32,6 @@ async function start() {
     }
 }
 
-connection.onclose(async () => { await start(); });
+notificationConnection.onclose(async () => { await start(); });
 
 start();
