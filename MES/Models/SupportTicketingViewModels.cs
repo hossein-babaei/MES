@@ -5,6 +5,13 @@ using System.ComponentModel.DataAnnotations;
 
 namespace MES.Models
 {
+    public class TicketListDialogVM
+    {
+        public string RowId { get; set; }
+        public string Subject { get; set; }
+        public DateTime UpdatedAt { get; set; }
+    }
+
     public class NewTicketVM
     {
         [Display(Name = "NewTicketVM**Subject")]

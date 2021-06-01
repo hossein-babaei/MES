@@ -1,0 +1,49 @@
+﻿@model List<TicketListDialogVM>
+
+@{
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+<header class="d-flex align-items-center">
+
+    <span class="text-bold @(isRtl ? "ml-auto" : "mr-auto")">@Localizer["Support Ticketing"]</span>
+
+    <button type="button" class="close" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
+
+</header>
+
+<div class="list-body">
+    <i id="new-ticket-from-dialog" class="icon-plus icons font-2xl" role="button"></i>
+
+    @if (Model.Any())
+    {
+        <h4 class="text-center">@Localizer["Open tickets"]</h4>
+        <ul class="list-group list-group-flush">
+            @foreach (var item in Model)
+            {
+                <li class="list-group-item">
+                    <a onclick="showTicketConversation('@item.RowId')">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <p class="text-truncate m-0">@item.Subject</p>
+                            </div>
+                            <div class="col-auto">
+                                <p class="font-weight-light @(isRtl ? "text-left" : "text-right") font-xs m-0">@item.UpdatedAt.ToShortDateString()<br />@item.UpdatedAt.ToShortTimeString()</p>
+                            </div>
+                        </div>
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <div class="text-center">
+            <i class="icons font-5xl cui-info d-inline-block mt-5"></i>
+            <p class="mt-4 font-3xl font-weight-light">@Localizer["You have not sent a support ticket yet."]</p>
+        </div>
+    }
+
+</div>

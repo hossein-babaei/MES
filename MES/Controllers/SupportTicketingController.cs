@@ -194,6 +194,82 @@ namespace MES.Controllers
         }
         #endregion
 
+        #region TicketDialog
+        public async Task<IActionResult> GetTicketDialog()
+        {
+            var openTickets = await db.SupportTicketingRoom.AsNoTracking()
+                .Where(a => a.StartedByUserId.Equals(_userManager.GetUserId(User)) && a.Status.Equals((byte)SupportTicketingStatus.Open))
+                .Select(a => new TicketListDialogVM { RowId = a.RowId, Subject = a.Subject, UpdatedAt = a.UpdatedAt })
+                .OrderByDescending(a => a.UpdatedAt).ToListAsync();
+
+            if (openTickets.Any())
+                return PartialView("_TicketListDialog", openTickets);
+            else
+                return await CreateTicketDialog();
+
+        }
+
+        public async Task<IActionResult> GetNewTicketFormDialog()
+        {
+            return await CreateTicketDialog();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SaveNewTicketFromDialog(NewTicketVM input)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(_localizer["The operation was not successful. Details: Form validation error, please review posted data."].ToString());
+
+            long supporterId = await SetTicketSupporter(input.FunctionId, input.SubModuleId);
+            if (supporterId == 0)
+                return NotFound();
+
+            string userId = _userManager.GetUserId(User);
+
+            var ticketRoom = new SupportTicketingRoom
+            {
+                FunctionId = input.FunctionId,
+                StartedByUserId = userId,
+                Status = (byte)SupportTicketingStatus.Open,
+                SubModuleId = input.SubModuleId,
+                SupporterId = supporterId,
+                Subject = input.Subject,
+                SupportTicketingTypeId = input.SupportTicketingTypeId,
+                TicketCode = "To Do"
+            };
+
+            ticketRoom.SupportTicketingMessages = new List<SupportTicketingMessage>
+            {
+                new SupportTicketingMessage
+                {
+                    SupportTicketingRoomId = ticketRoom.Id,
+                    Content = input.Content,
+                    SenderId = userId
+                }
+            };
+
+            db.Add(ticketRoom);
+
+            try
+            {
+                await db.SaveChangesAsync();
+                return Json(new { msg = _localizer["Your new ticket has been sent."].ToString(), subject = input.Subject, roomId = ticketRoom.RowId });
+            }
+            catch (Exception e)
+            {
+                return StatusCode(500, e.Message);
+            }
+        }
+
+        public async Task<IActionResult> GetTicketConversation(string rowId)
+        {
+            ViewData["RoomRowId"] = rowId;
+            ViewData["UserId"] = _userManager.GetUserId(User);
+            var roomInfo = await db.SupportTicketingRoom.AsNoTracking().FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
+            return PartialView("_TicketDialog", await db.SupportTicketingMessage.AsNoTracking().Where(a => a.SupportTicketingRoomId.Equals(roomInfo.Id)).ToListAsync());
+        }
+        #endregion
+
         #region MyTickets
         public IActionResult MyTickets(byte? status)
         {
@@ -266,22 +342,11 @@ namespace MES.Controllers
             string attachmentRealName = "";
             string userId = _userManager.GetUserId(User);
             //getting the free supporter
-            long supporterId = 0L;
-            var supporters = await db.SupportTicketingSupporterAccess.AsNoTracking().Where(a => a.FunctionId.Equals(input.FunctionId) && a.SubModuleId.Equals(input.SubModuleId)).ToListAsync();
-            if (supporters.Count == 0)
+            long supporterId = await SetTicketSupporter(input.FunctionId, input.SubModuleId);
+
+            if (supporterId == 0)
                 return NotFound();
-
-            if (supporters.Count == 1)
-                supporterId = supporters.Single().SupporterId;
-
-            if (supporters.Count > 1)
-            {
-                var openTickets = await db.SupportTicketingRoom.AsNoTracking().Where(a => a.Status.Equals((byte)SupportTicketingStatus.Open) &&
-                supporters.Select(s => s.SupporterId).Contains(a.SupporterId)).GroupBy(a => a.SupporterId).Select(a => new { SupporterId = a.Key, Count = a.Count() }).ToListAsync();
-
-                supporterId = openTickets.OrderBy(a => a.Count).First().SupporterId;
-            }
-
+            
             //uploading attachment
             if (input.Attachment != null)
             {
@@ -796,5 +861,34 @@ namespace MES.Controllers
             return RedirectToAction(nameof(TypeManagement));
         }
         #endregion
+
+        private async Task<long> SetTicketSupporter(long FunctionId, long SubModuleId)
+        {
+            var supporters = await db.SupportTicketingSupporterAccess.AsNoTracking().Where(a => a.FunctionId.Equals(FunctionId) && a.SubModuleId.Equals(SubModuleId)).ToListAsync();
+            if (supporters.Count == 0)
+                return 0L;
+
+            if (supporters.Count == 1)
+                return supporters.Single().SupporterId;
+
+            if (supporters.Count > 1)
+            {
+                var openTickets = await db.SupportTicketingRoom.AsNoTracking().Where(a => a.Status.Equals((byte)SupportTicketingStatus.Open) &&
+                supporters.Select(s => s.SupporterId).Contains(a.SupporterId)).GroupBy(a => a.SupporterId).Select(a => new { SupporterId = a.Key, Count = a.Count() }).ToListAsync();
+
+                return openTickets.OrderBy(a => a.Count).First().SupporterId;
+            }
+            return 0L;
+        }
+
+        private async Task<PartialViewResult> CreateTicketDialog()
+        {
+            ViewData["Types"] = await db.SupportTicketingType.AsNoTracking().Where(a => !a.ValidTo.HasValue).ToListAsync();
+            var subModules = await db.SystemSubModule.AsNoTracking().OrderBy(a => a.Name).ToListAsync();
+            ViewData["SubModules"] = subModules;
+            ViewData["Functions"] = await db.SystemFunction.AsNoTracking().Where(a => a.SubModuleId.Equals(subModules.First().Id)).OrderBy(a => a.Name).ToListAsync();
+
+            return PartialView("_CreateTicketDialog");
+        }
     }
 }

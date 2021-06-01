@@ -492,6 +492,11 @@ nav .svg {
         overflow-y: auto
     }
 
+        #ticket-dialog .list-body a {
+            color: unset;
+            cursor: pointer
+        }
+
 #new-ticket-from-dialog {
     position: absolute;
     background: #2f353a;

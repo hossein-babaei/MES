@@ -1,51 +1,71 @@
-﻿@{
+﻿@model List<SupportTicketingMessage>
+
+@{
+    string roomId = ViewData["RoomRowId"].ToString();
+    string userId = ViewData["UserId"].ToString();
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
 }
 
-<section id="ticket-dialog">
+<header class="d-flex align-items-center">
 
-    <header class="d-flex align-items-center">
+    <span class="@(isRtl ? "ml-auto" : "mr-auto")">@Localizer["Support Ticketing"]</span>
 
-        <span class="@(isRtl ? "ml-auto" : "mr-auto")">@Localizer["Support Ticketing"]</span>
+    <button type="button" class="close" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
 
-        <button type="button" class="close" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-        </button>
+</header>
 
-    </header>
+<div class="body">
+    @foreach (var item in Model)
+    {
+        if (item.SenderId.Equals(userId))
+        {
+            <div class="clearfix">
+                <div class="msg-ballon self">
+                    <div>@Html.Raw(item.Content)</div>
 
-    <!--list body-->
-    @*<div class="list-body">
-        <i id="new-ticket-from-dialog" class="icon-plus icons font-2xl"></i>
-    </div>*@
-    <!--list body-->
-    <!--messaging body-->
-    <div class="body">
-        <div class="clearfix">
-            <div class="msg-ballon self">klsdfjjkl jklfsdjkl jkldsf jklsdf kl dflksokpdfsioj fds uudfis</div>
+                    @if (!string.IsNullOrWhiteSpace(item.Attachment))
+                    {
+                        <div class="mb-1">
+                            <a asp-action="TicketAttachment" asp-controller="Download" asp-route-id="@item.RowId" class="btn btn-outline-dark btn-sm rounded-circle mr-2"><i class="fa fa-download"></i></a>
+                            <a asp-action="TicketAttachment" asp-controller="Download" asp-route-id="@item.RowId">@item.AttachmentName</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="clearfix">
+                <div class="msg-ballon other">
+                    @Html.Raw(item.Content)
+
+                    @if (!string.IsNullOrWhiteSpace(item.Attachment))
+                    {
+                        <div class="mb-1">
+                            <a asp-action="TicketAttachment" asp-controller="Download" asp-route-id="@item.RowId" class="btn btn-outline-dark btn-sm rounded-circle mr-2"><i class="fa fa-download"></i></a>
+                            <a asp-action="TicketAttachment" asp-controller="Download" asp-route-id="@item.RowId">@item.AttachmentName</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+
+</div>
+
+<footer>
+    <div class="d-flex">
+
+        <div class="flex-grow-1">
+            <textarea data-room-id="@roomId" onkeyup="textareaKeyUp(this)" onkeydown="textAreaKeyDown(event)" placeholder="@Localizer["Type here..."]"></textarea>
         </div>
 
-        <div class="clearfix">
-            <div class="msg-ballon other">fdsjksdf</div>
+        <div class="ml-3">
+            <i class="icons font-2xl cui-paperclip d-inline-block"></i>
+            <input id="ticket-dialog-attachment-input" type="file" />
         </div>
+
     </div>
-
-    <footer>
-        <div class="d-flex">
-
-            <div class="flex-grow-1">
-                <textarea placeholder="@Localizer["Type here..."]"></textarea>
-            </div>
-
-            <div class="ml-3">
-                <i class="icons font-2xl cui-paperclip d-inline-block"></i>
-                <input id="ticket-dialog-attachment-input" type="file" />
-
-                @*<i class="icons font-2xl cui-cursor d-inline-block"></i>*@
-            </div>
-
-        </div>
-    </footer>
-    <!--messaging body-->
-
-</section>
+</footer>

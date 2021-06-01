@@ -1,5 +1,4 @@
-﻿using Helpers;
-using MES.Data.Message;
+﻿using MES.Data.Message;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -98,11 +97,6 @@ namespace MES.Data
 
         protected override void OnConfiguring(DbContextOptionsBuilder builder)
         {
-            if (!builder.IsConfigured)
-            {
-                builder.UseSqlServer(ConfigurationManager.AppSetting["ConnectionStrings:DefaultConnection"]);
-            }
-
             base.OnConfiguring(builder);
         }
     }

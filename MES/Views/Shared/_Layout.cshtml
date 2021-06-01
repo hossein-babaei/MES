@@ -24,6 +24,7 @@
     <link href="~/core-ui/css/style.css" rel="stylesheet" asp-append-version="true">
     <link href="~/core-ui/vendors/pace-progress/css/pace.min.css" rel="stylesheet">
     <link href="~/lib/toastr.js/toastr.css" rel="stylesheet" />
+    <link href="~/core-ui/vendors/select2/css/select2.min.css" rel="stylesheet" />
     @RenderSection("TelerikCss", required: false)
     @if (isRtl)
     {
@@ -127,6 +128,7 @@
 
     <input id="is-rtl" type="hidden" value="@Convert.ToInt32(isRtl)" />
     <input id="current-language" type="hidden" value="@CultureInfo.CurrentCulture.TwoLetterISOLanguageName" />
+    <input id="translate-type-here" type="hidden" value="@Localizer["Type here..."]" />
 
     <audio src="~/msg.mp3" id="msg-sound"></audio>
     <!-- Bootstrap and necessary plugins-->
@@ -144,6 +146,7 @@
     <script src="~/core-ui/vendors/jquery-ui-dist/js/jquery-ui.min.js"></script>
     <script src="~/lib/js-cookie/src/js.cookie.min.js"></script>
     <script src="~/lib/shortcut/shortcut.min.js"></script>
+    <script src="~/core-ui/vendors/select2/js/select2.min.js"></script>
     <environment include="Development">
         <script src="~/js/layout.js" asp-append-version="true"></script>
     </environment>
