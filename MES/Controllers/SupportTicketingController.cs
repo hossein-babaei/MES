@@ -263,10 +263,45 @@ namespace MES.Controllers
 
         public async Task<IActionResult> GetTicketConversation(string rowId)
         {
-            ViewData["RoomRowId"] = rowId;
+            var roomInfo = await db.SupportTicketingRoom.Include(a => a.SupportTicketingType).FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
+            ViewData["RoomInfo"] = roomInfo;
             ViewData["UserId"] = _userManager.GetUserId(User);
-            var roomInfo = await db.SupportTicketingRoom.AsNoTracking().FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
-            return PartialView("_TicketDialog", await db.SupportTicketingMessage.AsNoTracking().Where(a => a.SupportTicketingRoomId.Equals(roomInfo.Id)).ToListAsync());
+            var query = db.SupportTicketingMessage.AsNoTracking().Where(a => a.SupportTicketingRoomId.Equals(roomInfo.Id));
+            ViewData["TotalItemCount"] = query.Count();
+            return PartialView("_TicketDialog", await query.OrderByDescending(a => a.CreatedAt).Take(20).ToListAsync());
+        }
+
+        public async Task<IActionResult> GetTicketConversationWithPage(string rowId, int? p)
+        {
+            int pageNum = p ?? 1;
+            int skip = (pageNum * 20) - 20;
+            ViewData["PageNumber"] = pageNum;
+
+            var roomInfo = await db.SupportTicketingRoom.FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
+            ViewData["RoomRowId"] = roomInfo.RowId;
+            ViewData["UserId"] = _userManager.GetUserId(User);
+            return PartialView("_TicketDialogWithPage", await db.SupportTicketingMessage.AsNoTracking().Where(a => a.SupportTicketingRoomId.Equals(roomInfo.Id)).OrderByDescending(a => a.CreatedAt).Skip(skip).Take(20).ToListAsync());
+        }
+
+        public async Task<IActionResult> CloseTicketAjax(string rowId)
+        {
+            var roomInfo = await db.SupportTicketingRoom.FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
+            if (roomInfo == null) return NotFound();
+
+            roomInfo.Status = (byte)SupportTicketingStatus.Close;
+            roomInfo.EndedByUserId = _userManager.GetUserId(User);
+
+            db.Update(roomInfo);
+
+            try
+            {
+                await db.SaveChangesAsync();
+                return Json(new { msg = _localizer["Your ticket has been closed."].ToString(), status = "success" });
+            }
+            catch (Exception e)
+            {
+                return StatusCode(500, e.Message);
+            }
         }
         #endregion
 

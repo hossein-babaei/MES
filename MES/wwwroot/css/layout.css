@@ -68,6 +68,14 @@
     transition: all 0.4s;
 }
 
+.pointer {
+    cursor: pointer
+}
+
+.font-xxs {
+    font-size: 0.65rem !important
+}
+
 .rad-ten {
     border-radius: 10px
 }
@@ -404,12 +412,23 @@ nav .svg {
         background: #2f353a;
         height: 70px;
         box-sizing: border-box;
-        padding: 10px 15px
+        padding: 10px 15px;
+        position: relative
     }
 
         #ticket-dialog header .close {
             font-size: 1.6rem;
             font-weight: 200
+        }
+
+        #ticket-dialog header i.icon-ban{
+            margin-top:7px;
+            margin-right: 5px;
+            color: #bbb
+        }
+
+        #ticket-dialog header i.icon-ban:hover {
+            color: #ccc
         }
 
         #ticket-dialog header * {
@@ -480,6 +499,11 @@ nav .svg {
             border-bottom-left-radius: 0
         }
 
+            #ticket-dialog .msg-ballon.self .btn-outline-dark {
+                color: #fff;
+                border-color: #fff
+            }
+
         #ticket-dialog .msg-ballon.other {
             background: #e5e5e5;
             color: #626262;
@@ -521,6 +545,24 @@ nav .svg {
     top: 18px;
     cursor: pointer
 }
+
+#ticket-dialog .end-prompt {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    left: 0;
+    top: 0;
+    padding: 10px 15px;
+    box-sizing: border-box;
+    backdrop-filter: blur(1px);
+    z-index: 1022;
+    display: none
+}
+
+    #ticket-dialog .end-prompt * {
+        color: #fff
+    }
 
 .k-grid table {
     overflow-x: auto;

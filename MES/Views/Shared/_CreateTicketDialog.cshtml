@@ -63,10 +63,10 @@
     <div class="d-flex">
 
         <div class="flex-grow-1">
-            <textarea onkeyup="textareaKeyUp(this)" placeholder="@Localizer["Type here..."]"></textarea>
+            <textarea onkeydown="textAreaKeyDown(event)" placeholder="@Localizer["Type here..."]"></textarea>
         </div>
 
-        <div class="ml-3">
+        <div id="ticket-btn-wrapper" class="@(isRtl ? "mr-3" : "ml-3")">
             <i class="icons font-2xl cui-cursor d-inline-block" role="button" onclick="createNewTicket()"></i>
         </div>
 

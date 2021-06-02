@@ -16,6 +16,14 @@ namespace MES.Data
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Title { get; set; }
 
+        [Display(Name = "SupportTicketingType**DefaultMessage")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string DefaultMessage { get; set; }
+
+        [Display(Name = "SupportTicketingType**CloseTicketAfterHours")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public int CloseTicketAfterHours { get; set; }
+
         [Display(Name = "SupportTicketingType**ValidFrom")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public DateTime ValidFrom { get; set; } = DateTime.Now;

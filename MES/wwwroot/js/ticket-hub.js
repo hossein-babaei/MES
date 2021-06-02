@@ -31,7 +31,7 @@ ticketConnection.onclose(async () => { await start() });
 
 start();
 
-$('#support-button').on('click', function () {
+function getTicketDialog() {
     $.ajax({
         type: 'POST',
         url: '/SupportTicketing/GetTicketDialog',
@@ -41,9 +41,31 @@ $('#support-button').on('click', function () {
             preloader();
         },
         success: function (r) {
-            dialog.html(r);
-            dialog.fadeIn(300);
-            $('#support-button').animate({ 'opacity': '0' }, 100);
+            dialog.find('> *').each(function (i, v) {
+                $(v).animate({ 'opacity': '0' }, 400);
+            });
+
+            setTimeout(function () {
+
+                dialog.html(r);
+
+                if ($('.select2-single').length > 0) {
+                    $('.select2-single').select2(
+                        {
+                            width: '100%',
+                            theme: 'bootstrap'
+                        }
+                    );
+                }
+
+                dialog.fadeIn(300);
+                $('#support-button').animate({ 'opacity': '0' }, 100);
+
+                dialog.find('> *').each(function (i, v) {
+                    $(v).animate({ 'opacity': '1' }, 400);
+                });
+
+            }, 420);
         },
         error: function (e) {
             notify(e.responseText, 'error');
@@ -52,6 +74,10 @@ $('#support-button').on('click', function () {
             preloader();
         }
     });
+}
+
+$('#support-button').on('click', function () {
+    getTicketDialog();
 });
 
 dialog.on('click', '.close', function () {
@@ -85,7 +111,7 @@ dialog.on('click', '#new-ticket-from-dialog', function () {
                 dialog.find('> *').each(function (i, v) {
                     $(v).animate({ 'opacity': '1' }, 400);
                 });
-            }, 400);
+            }, 420);
         },
         error: function (e) {
             notify(e.responseText, 'error');
@@ -130,7 +156,11 @@ function createNewTicket() {
                     notify(r.msg, 'success');
                     dialog.find('header > span').text(r.subject);
                     dialog.find('.body').html('<div class="clearfix"><div class="msg-ballon self">' + text + '</div></div>');
-                    dialog.find('footer').html('<div class="d-flex"><div class= "flex-grow-1"><textarea data-room-id="' + r.roomId + '" placeholder="' + $('#translate-type-here').val() + '"></textarea></div><div class="ml-3"><i class="icons font-2xl cui-paperclip d-inline-block"></i><input id="ticket-dialog-attachment-input" type="file" /></div></div>')
+                    if (isRtl == 1) {
+                        dialog.find('footer').html('<div class="d-flex"><div class= "flex-grow-1"><textarea data-room-id="' + r.roomId + '" onkeydown="textAreaKeyDown(event)" placeholder="' + $('#translate-type-here').val() + '"></textarea></div><div id="ticket-btn-wrapper" class="mr-3"><i class="icons font-2xl cui-paperclip d-inline-block"></i><input id="ticket-dialog-attachment-input" type="file" /></div></div>');
+                    } else {
+                        dialog.find('footer').html('<div class="d-flex"><div class= "flex-grow-1"><textarea data-room-id="' + r.roomId + '" onkeydown="textAreaKeyDown(event)" placeholder="' + $('#translate-type-here').val() + '"></textarea></div><div id="ticket-btn-wrapper" class="ml-3"><i class="icons font-2xl cui-paperclip d-inline-block"></i><input id="ticket-dialog-attachment-input" type="file" /></div></div>');
+                    }
                 },
                 error: function (e) {
                     notify(e.responseText, 'error');
@@ -151,9 +181,9 @@ function createNewTicket() {
 function textareaKeyUp(t) {
     var textLength = $(t).val().length;
     if (textLength == 0) {
-        dialog.find('footer .ml-3').html('<i class="icons font-2xl cui-paperclip d-inline-block"></i><input id="ticket-dialog-attachment-input" type="file" />');
+        dialog.find('footer #ticket-btn-wrapper').html('<i class="icons font-2xl cui-paperclip d-inline-block"></i><input id="ticket-dialog-attachment-input" type="file" />');
     } else {
-        dialog.find('footer .ml-3').html('<i class="icons font-2xl cui-cursor d-inline-block" role="button" onclick="sendNewTicketMessage()">');
+        dialog.find('footer #ticket-btn-wrapper').html('<i class="icons font-2xl cui-cursor d-inline-block" role="button" onclick="sendNewTicketMessage()">');
     }
 }
 
@@ -163,13 +193,90 @@ function textAreaKeyDown(e) {
     var code = e.keyCode;
     if (code == 13) {
         e.preventDefault();
-        sendNewTicketMessage();
+        var roomId = dialog.find('footer textarea').data('room-id');
+        if (roomId == undefined) {
+            createNewTicket();
+        } else {
+            sendNewTicketMessage();
+        }
     }
 }
 
-dialog.on('change', '#ticket-dialog-attachment-input', function () {
-    
+var tagId;
+dialog.on('change', '#ticket-dialog-attachment-input', function (e) {
+    var fileName = $(this).val();
+    var fileNameArray = fileName.split('\\');
+    var realFileName = fileNameArray[fileNameArray.length - 1];
+
+    var roomId = dialog.find('footer textarea').data('room-id');
+    var formData = new FormData();
+    formData.append('roomId', roomId)
+    formData.append('file', $(this).prop('files')[0]);
+
+    //creating chat ballon
+    tagId = realFileName.replace('.', '-').replace(' ', '-') + '-' + roomId;
+
+    dialog.find('.body').append('<div class="clearfix"><div id="' + tagId + '" class="msg-ballon self"><div class="mb-1"><a class="btn btn-outline-dark btn-sm rounded-circle mr-2"><i class="fa fa-download"></i></a><a>' + realFileName + '</a></div><div class="progress" style="height: 2px; display: none"><div class="progress-bar" role="progressbar" style="width: 0" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div></div></div>');
+
+    dialog.find('.body').animate({ scrollTop: dialog.find('.body')[0].scrollHeight }, 1000);
+    //end
+
+    //creating and sending request
+    var ajax = new XMLHttpRequest();
+
+    ajax.onreadystatechange = function () {
+        if (ajax.readyState == 4) {
+
+            //parsing response to JSON object
+            var response = JSON.parse(readBody(ajax));
+            console.log(response);
+
+            //sending to recievers
+
+
+            //updating link of file in sender browser
+            $('#' + tagId + ' a').each(function () {
+                $(this).attr('href', response.downloadLink);
+            });
+
+        }
+    }
+
+    ajax.upload.addEventListener('progress', progressHandler, false);
+    ajax.addEventListener('load', completeHandler, false);
+    ajax.addEventListener('error', transferFailed);
+    ajax.open('POST', '/SupportTicketing/SaveTicketAttachment');
+    ajax.send(formData);
 });
+
+function readBody(xhr) {
+    var data;
+    if (!xhr.responseType || xhr.responseType === 'text') {
+        data = xhr.responseText;
+    } else if (xhr.responseType === 'document') {
+        data = xhr.responseXML;
+    } else {
+        data = xhr.response;
+    }
+    return data;
+}
+function progressHandler(event) {
+    var percent = (event.loaded / event.total) * 100;
+    $('#' + tagId + ' .progress').fadeIn(10);
+    var bar = $('#' + tagId + ' .progress-bar');
+    bar.css('width', percent);
+    bar.attr("aria-valuenow", percent);
+}
+function completeHandler() {
+    notify($('#file-complete-handler').val(), 'success');
+    $('#' + tagId + ' .progress').fadeOut(700);
+}
+function transferFailed() {
+    notify($('#file-error-handler').val(), 'error');
+    setTimeout(function () {
+        $('#' + tagId).remove();
+    }, 1000)
+}
 
 function sendNewTicketMessage() {
     var textArea = dialog.find('footer textarea');
@@ -221,7 +328,72 @@ function showTicketConversation(roomId) {
                 dialog.find('> *').each(function (i, v) {
                     $(v).animate({ 'opacity': '1' }, 400);
                 });
-            }, 400);
+            }, 420);
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+}
+
+function backToOpenTicketList() {
+    getTicketDialog();
+}
+
+function closeTicketPrompt() {
+    dialog.find('header .end-prompt').fadeIn(250);
+}
+
+function closeTicketDeny() {
+    dialog.find('header .end-prompt').fadeOut(250);
+}
+
+function colseTicketConfirm() {
+    $.ajax({
+        type: 'POST',
+        url: '/SupportTicketing/CloseTicketAjax',
+        data: { 'rowId': dialog.find('footer textarea').data('room-id') },
+        dataType: 'json',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            if (r.status == 'success') {
+                notify(r.msg, r.status);
+                dialog.fadeOut(300);
+                $('#support-button').animate({ 'opacity': '1' }, 400);
+            }
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+}
+
+function ticketPager(roomId, pageNum, button) {
+    $.ajax({
+        type: 'POST',
+        url: '/SupportTicketing/GetTicketConversationWithPage',
+        data: { 'rowId': roomId, 'p': pageNum },
+        dataType: 'html',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            //removing button
+            $(button).parent().remove();
+            //geting the last scroll position of messages container
+            var lastHeight = dialog.find('.body')[0].scrollHeight;
+            //prepending new messages
+            dialog.find('.body').prepend(r);
+            //scrolling to the last position
+            dialog.find('.body')[0].scrollTop = dialog.find('.body')[0].scrollHeight - lastHeight;
         },
         error: function (e) {
             notify(e.responseText, 'error');

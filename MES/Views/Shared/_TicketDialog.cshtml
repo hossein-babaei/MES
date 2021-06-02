@@ -1,14 +1,45 @@
 ﻿@model List<SupportTicketingMessage>
 
 @{
-    string roomId = ViewData["RoomRowId"].ToString();
+    var totalCount = (int)ViewData["TotalItemCount"];
+    var roomInfo = (SupportTicketingRoom)ViewData["RoomInfo"];
     string userId = ViewData["UserId"].ToString();
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
 }
 
 <header class="d-flex align-items-center">
 
-    <span class="@(isRtl ? "ml-auto" : "mr-auto")">@Localizer["Support Ticketing"]</span>
+    <div class="end-prompt">
+        <div class="row mt-3">
+            <div class="col">
+                <h6 class="font-sm m-0">@Localizer["Are you sure to close this ticket?"]</h6>
+            </div>
+            <div class="col-auto">
+                <i class="icons cui-circle-check font-xl pointer mx-2" onclick="colseTicketConfirm()"></i>
+                <i class="icons cui-circle-x font-xl pointer" onclick="closeTicketDeny()"></i>
+            </div>
+        </div>
+    </div>
+
+
+
+    @if (isRtl)
+    {
+        <i class="icon-arrow-right icons pointer @(isRtl ? "ml-3" : "mr-3")" role="button" onclick="backToOpenTicketList()"></i>
+    }
+    else
+    {
+        <i class="icon-arrow-left icons pointer @(isRtl ? "ml-3" : "mr-3")" role="button" onclick="backToOpenTicketList()"></i>
+    }
+
+    <div class="@(isRtl ? "ml-auto" : "mr-auto") text-truncate">
+        <span>@roomInfo.Subject</span>
+        <br />
+        <span class="text-light font-xs">@roomInfo.SupportTicketingType.Title</span>
+    </div>
+
+
+    <i class="icon-ban icons pointer" role="button" onclick="closeTicketPrompt()"></i>
 
     <button type="button" class="close" aria-label="Close">
         <span aria-hidden="true">&times;</span>
@@ -17,7 +48,15 @@
 </header>
 
 <div class="body">
-    @foreach (var item in Model)
+
+    @if (totalCount > 20)
+    {
+        <div class="w-100 float-left text-center my-2">
+            <button class="btn btn-dark btn-sm" onclick="ticketPager('@roomInfo.RowId', 2, this)">@Localizer["Load more"]</button>
+        </div>
+    }
+
+    @foreach (var item in Model.OrderBy(a => a.CreatedAt))
     {
         if (item.SenderId.Equals(userId))
         {
@@ -59,10 +98,10 @@
     <div class="d-flex">
 
         <div class="flex-grow-1">
-            <textarea data-room-id="@roomId" onkeyup="textareaKeyUp(this)" onkeydown="textAreaKeyDown(event)" placeholder="@Localizer["Type here..."]"></textarea>
+            <textarea data-room-id="@roomInfo.RowId" onkeyup="textareaKeyUp(this)" onkeydown="textAreaKeyDown(event)" placeholder="@Localizer["Type here..."]"></textarea>
         </div>
 
-        <div class="ml-3">
+        <div id="ticket-btn-wrapper" class="@(isRtl ? "mr-3" : "ml-3")">
             <i class="icons font-2xl cui-paperclip d-inline-block"></i>
             <input id="ticket-dialog-attachment-input" type="file" />
         </div>

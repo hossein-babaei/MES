@@ -35,6 +35,9 @@ namespace MES.Data
         [StringLength(450)]
         public string StartedByUserId { get; set; }
 
+        [StringLength(450)]
+        public string EndedByUserId { get; set; }
+
         [Required]
         [ForeignKey(nameof(Supporter))]
         public long SupporterId { get; set; }

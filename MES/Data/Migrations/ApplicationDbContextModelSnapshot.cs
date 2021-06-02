@@ -357,6 +357,10 @@ namespace MES.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("EndedByUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<long>("FunctionId")
                         .HasColumnType("bigint");
 
@@ -391,12 +395,6 @@ namespace MES.Data.Migrations
                     b.Property<long>("SupporterId")
                         .HasColumnType("bigint");
 
-                    b.Property<long?>("SystemFunctionId")
-                        .HasColumnType("bigint");
-
-                    b.Property<long?>("SystemSubModuleId")
-                        .HasColumnType("bigint");
-
                     b.Property<string>("TicketCode")
                         .IsRequired()
                         .HasMaxLength(16)
@@ -407,15 +405,15 @@ namespace MES.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("FunctionId");
+
                     b.HasIndex("RowId");
+
+                    b.HasIndex("SubModuleId");
 
                     b.HasIndex("SupportTicketingTypeId");
 
                     b.HasIndex("SupporterId");
-
-                    b.HasIndex("SystemFunctionId");
-
-                    b.HasIndex("SystemSubModuleId");
 
                     b.HasIndex("TicketCode");
 
@@ -511,6 +509,13 @@ namespace MES.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int>("CloseTicketAfterHours")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DefaultMessage")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RowId")
                         .HasMaxLength(36)
@@ -1296,6 +1301,18 @@ namespace MES.Data.Migrations
 
             modelBuilder.Entity("MES.Data.SupportTicketingRoom", b =>
                 {
+                    b.HasOne("MES.Data.SystemFunction", "SystemFunction")
+                        .WithMany("SupportTicketingRooms")
+                        .HasForeignKey("FunctionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("MES.Data.SystemSubModule", "SystemSubModule")
+                        .WithMany("SupportTicketingRooms")
+                        .HasForeignKey("SubModuleId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
                     b.HasOne("MES.Data.SupportTicketingType", "SupportTicketingType")
                         .WithMany("SupportTicketingRooms")
                         .HasForeignKey("SupportTicketingTypeId")
@@ -1307,16 +1324,6 @@ namespace MES.Data.Migrations
                         .HasForeignKey("SupporterId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
-
-                    b.HasOne("MES.Data.SystemFunction", "SystemFunction")
-                        .WithMany("SupportTicketingRooms")
-                        .HasForeignKey("SystemFunctionId")
-                        .OnDelete(DeleteBehavior.NoAction);
-
-                    b.HasOne("MES.Data.SystemSubModule", "SystemSubModule")
-                        .WithMany("SupportTicketingRooms")
-                        .HasForeignKey("SystemSubModuleId")
-                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("Supporter");
 
