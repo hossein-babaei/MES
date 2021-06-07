@@ -9,6 +9,11 @@ var fTime = new Intl.DateTimeFormat(culture, {
     second: '2-digit',
     hour12: false
 });
+var fTimeSimple = new Intl.DateTimeFormat(culture, {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+});
 
 function preloader() {
     $('#preloader').fadeToggle();

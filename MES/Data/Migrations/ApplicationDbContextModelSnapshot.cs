@@ -124,6 +124,9 @@ namespace MES.Data.Migrations
                     b.Property<long>("MessageRoomId")
                         .HasColumnType("bigint");
 
+                    b.Property<long?>("ReplyMessageId")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("RowId")
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
@@ -141,6 +144,8 @@ namespace MES.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("MessageRoomId");
+
+                    b.HasIndex("ReplyMessageId");
 
                     b.HasIndex("RowId");
 
@@ -1220,6 +1225,11 @@ namespace MES.Data.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
+                    b.HasOne("MES.Data.Message.Message", "ReplyMessage")
+                        .WithMany()
+                        .HasForeignKey("ReplyMessageId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("MES.Data.ApplicationUser", "ApplicationUser")
                         .WithMany("Messages")
                         .HasForeignKey("SenderId")
@@ -1229,6 +1239,8 @@ namespace MES.Data.Migrations
                     b.Navigation("ApplicationUser");
 
                     b.Navigation("MessageRoom");
+
+                    b.Navigation("ReplyMessage");
                 });
 
             modelBuilder.Entity("MES.Data.Message.MessageRecipient", b =>

@@ -102,7 +102,7 @@ $('#ticket-send-btn').on('click', function (e) {
 
                 ticketConnection.invoke("SendTextMessage", JSON.stringify(roomId), msg, userFullName);
 
-                ticketConnection.invoke("SendToDialog", JSON.stringify(receiverId), msg, JSON.stringify(roomId));
+                ticketConnection.invoke("SendToDialog", receiverId, msg, roomId);
             },
             error: function (e) {
                 notify(e.responseText, 'error');
@@ -162,7 +162,7 @@ $('#ticket-attachment-input').on('change', function (e) {
             //sending to reciever
             ticketConnection.invoke("SendFile", JSON.stringify(roomId), userFullName, realFileName, response.downloadLink);
 
-            ticketConnection.invoke("SendFileToDialog", JSON.stringify(receiverId), realFileName, response.downloadLink, JSON.stringify(roomId));
+            ticketConnection.invoke("SendFileToDialog", receiverId, realFileName, response.downloadLink, roomId);
 
             //updating link of file in sender browser
             $('#' + tagId + ' a').each(function () {

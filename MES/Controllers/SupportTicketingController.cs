@@ -197,8 +197,11 @@ namespace MES.Controllers
         #region TicketDialog
         public async Task<IActionResult> GetTicketDialog()
         {
+            var userId = _userManager.GetUserId(User);
+            var supporterId = await db.SupportTicketingSupporter.AsNoTracking().Where(a => a.UserId.Equals(userId)).Select(a => a.Id).FirstOrDefaultAsync();
+
             var openTickets = await db.SupportTicketingRoom.AsNoTracking()
-                .Where(a => a.StartedByUserId.Equals(_userManager.GetUserId(User)) && a.Status.Equals((byte)SupportTicketingStatus.Open))
+                .Where(a => (a.StartedByUserId.Equals(userId) || a.SupporterId.Equals(supporterId)) && a.Status.Equals((byte)SupportTicketingStatus.Open))
                 .Select(a => new TicketListDialogVM { RowId = a.RowId, Subject = a.Subject, UpdatedAt = a.UpdatedAt })
                 .OrderByDescending(a => a.UpdatedAt).ToListAsync();
 
@@ -263,7 +266,7 @@ namespace MES.Controllers
 
         public async Task<IActionResult> GetTicketConversation(string rowId)
         {
-            var roomInfo = await db.SupportTicketingRoom.Include(a => a.SupportTicketingType).FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
+            var roomInfo = await db.SupportTicketingRoom.Include(a => a.SupportTicketingType).Include(a => a.Supporter).FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
             ViewData["RoomInfo"] = roomInfo;
             ViewData["UserId"] = _userManager.GetUserId(User);
             var query = db.SupportTicketingMessage.AsNoTracking().Where(a => a.SupportTicketingRoomId.Equals(roomInfo.Id));

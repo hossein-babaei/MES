@@ -23,6 +23,10 @@ namespace MES.Data.Message
         public long MessageRoomId { get; set; }
         public MessageRoom MessageRoom { get; set; }
 
+        [ForeignKey(nameof(ReplyMessage))]
+        public long? ReplyMessageId { get; set; }
+        public Message ReplyMessage { get; set; }
+
         [Required]
         [StringLength(450)]
         [ForeignKey(nameof(ApplicationUser))]

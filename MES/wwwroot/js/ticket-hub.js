@@ -12,7 +12,6 @@ async function start() {
         if (ticketConnection.connectionState == 'Connected') {
             if (roomId != undefined) {
                 try {
-                    await ticketConnection.invoke('DisconnectUser');
                     await ticketConnection.invoke('JoinGroup', JSON.stringify(roomId));
 
                 } catch (err) {
@@ -32,26 +31,33 @@ ticketConnection.onclose(async () => { await start() });
 start();
 
 ticketConnection.on('DialogMessage', function (message, roomId) {
+
+    if (url.includes('/SupportTicketing/TicketDetail')) {
+        return false;
+    }
+
     if (dialog.hasClass('invisible')) {
         //in this case, dialog is closed and we must append unread counter to support button
         var badge = $('#support-btn-badge');
         var currentQuantity = parseInt(badge.text());
-        badge.text(currentQuantity++);
+        badge.text(currentQuantity + 1);
 
         if (!badge.hasClass('visible')) {
             badge.addClass('visible');
             badge.fadeIn(200);
         }
 
-    } else if (dialog.find('> div.list-body').length > 0) {
+    } else if (dialog.find('.list-body').length > 0) {
 
         //in this case we have list of open tickets and we must update the list
         var listItem = $('#li-' + roomId);
 
         if (listItem.length > 0) {
-            var html = listItem.get(0).outerHTML;
+            var now = new Date();
+            listItem.find('.font-xxs').html(fYear.format(now) + '/' + fMonth.format(now) + '/' + fDay.format(now) + '<br />' + fTimeSimple.format(now));
+            var newListItem = listItem.get(0).outerHTML;
             listItem.remove();
-            dialog.find('.list-body .list-group').prepend(html);
+            dialog.find('.list-body .list-group').prepend(newListItem);
         }
 
     } else if (dialog.find('> div.body').length > 0) {
@@ -62,11 +68,16 @@ ticketConnection.on('DialogMessage', function (message, roomId) {
 });
 
 ticketConnection.on('BuildDialogMessageWithAttachment', function (realFileName, fileUrl, roomId) {
+
+    if (url.includes('/SupportTicketing/TicketDetail')) {
+        return false;
+    }
+
     if (dialog.hasClass('invisible')) {
         //in this case, dialog is closed and we must append unread counter to support button
         var badge = $('#support-btn-badge');
         var currentQuantity = parseInt(badge.text());
-        badge.text(currentQuantity++);
+        badge.text(currentQuantity + 1);
 
         if (!badge.hasClass('visible')) {
             badge.addClass('visible');
@@ -79,6 +90,8 @@ ticketConnection.on('BuildDialogMessageWithAttachment', function (realFileName, 
         var listItem = $('#li-' + roomId);
 
         if (listItem.length > 0) {
+            var now = new Date();
+            listItem.find('.font-xxs').html(fYear.format(now) + '/' + fMonth.format(now) + '/' + fDay.format(now) + '<br />' + fTimeSimple.format(now));
             var html = listItem.get(0).outerHTML;
             listItem.remove();
             dialog.find('.list-body .list-group').prepend(html);
@@ -140,6 +153,11 @@ function getTicketDialog() {
 }
 
 $('#support-button').on('click', function () {
+
+    if (url.includes('/SupportTicketing/TicketDetail')) {
+        return false;
+    }
+
     getTicketDialog();
 });
 
@@ -296,6 +314,9 @@ dialog.on('change', '#ticket-dialog-attachment-input', function (e) {
             console.log(response);
 
             //sending to recievers
+            ticketConnection.invoke("SendFileToPage", JSON.stringify(roomId), realFileName, response.downloadLink);
+
+            ticketConnection.invoke("SendFileToDialog", dialog.find('footer textarea').data('receiver'), realFileName, response.downloadLink, roomId);
 
 
             //updating link of file in sender browser
@@ -344,6 +365,7 @@ function transferFailed() {
 
 function sendNewTicketMessage() {
     var textArea = dialog.find('footer textarea');
+    var roomId = textArea.data('room-id');
     var text = textArea.val();
     if ($.trim(text) != '') {
         $.ajax({
@@ -351,7 +373,7 @@ function sendNewTicketMessage() {
             url: '/SupportTicketing/SaveMessage',
             data:
             {
-                'roomId': textArea.data('room-id'),
+                'roomId': roomId,
                 'message': text
             },
             dataType: 'json',
@@ -360,6 +382,10 @@ function sendNewTicketMessage() {
                 dialog.find('.body').append('<div class="clearfix"><div class="msg-ballon self">' + text + '</div></div>');
                 dialog.find('.body').animate({ scrollTop: dialog.find('.body')[0].scrollHeight }, 1000);
                 textArea.val('');
+
+                ticketConnection.invoke("SendTextMessageToPage", JSON.stringify(roomId), text);
+
+                ticketConnection.invoke("SendToDialog", textArea.data('receiver'), text, roomId);
 
             },
             error: function (e) {

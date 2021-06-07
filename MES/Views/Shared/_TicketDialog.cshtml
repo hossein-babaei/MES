@@ -5,6 +5,15 @@
     var roomInfo = (SupportTicketingRoom)ViewData["RoomInfo"];
     string userId = ViewData["UserId"].ToString();
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    string recieverId;
+    if (userId.Equals(roomInfo.StartedByUserId))
+    {
+        recieverId = roomInfo.Supporter.UserId;
+    }
+    else
+    {
+        recieverId = roomInfo.StartedByUserId;
+    }
 }
 
 <header class="d-flex align-items-center">
@@ -98,7 +107,7 @@
     <div class="d-flex">
 
         <div class="flex-grow-1">
-            <textarea data-room-id="@roomInfo.RowId" onkeyup="textareaKeyUp(this)" onkeydown="textAreaKeyDown(event)" placeholder="@Localizer["Type here..."]"></textarea>
+            <textarea data-room-id="@roomInfo.RowId" data-receiver="@recieverId" onkeyup="textareaKeyUp(this)" onkeydown="textAreaKeyDown(event)" placeholder="@Localizer["Type here..."]"></textarea>
         </div>
 
         <div id="ticket-btn-wrapper" class="@(isRtl ? "mr-3" : "ml-3")">
