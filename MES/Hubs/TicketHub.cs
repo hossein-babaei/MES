@@ -17,6 +17,17 @@ namespace MES.Hubs
             _userManager = userManager;
         }
 
+        public async Task SendToDialog(string receiverId, string message, string roomId)
+        {
+            await Clients.User(receiverId).SendAsync("DialogMessage", message, roomId);
+            //await Clients.OthersInGroup(receiverId).SendAsync("DialogMessage", message, roomId);
+        }
+
+        public async Task SendFileToDialog(string receiverId, string fileName, string url, string roomId)
+        {
+            await Clients.OthersInGroup(receiverId).SendAsync("BuildDialogMessageWithAttachment", fileName, url, roomId);
+        }
+
         public async Task SendTextMessage(string groupName, string message, string senderName)
         {
             await Clients.OthersInGroup(groupName).SendAsync("BuildMessage", message, senderName);
@@ -40,6 +51,11 @@ namespace MES.Hubs
         public async Task LeaveGroup(string groupName)
         {
             await Groups.RemoveFromGroupAsync(Context.ConnectionId, groupName);
+        }
+
+        public async Task DisconnectUser()
+        {
+            await Groups.RemoveFromGroupAsync(Context.ConnectionId, _userManager.GetUserId(Context.User));
         }
 
         public override async Task OnDisconnectedAsync(Exception exception)

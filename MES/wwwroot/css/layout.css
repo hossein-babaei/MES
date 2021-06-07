@@ -394,6 +394,19 @@ nav .svg {
         box-shadow: 0 0 10px #282d30;
     }
 
+#support-btn-badge {
+    box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+    position: absolute;
+    background: #f00;
+    color: #fff;
+    font-size: 0.55rem;
+    border-radius: 50%;
+    padding: 1px 5px;
+    top: -3px;
+    right: 0px;
+    display: none
+}
+
 #ticket-dialog {
     display: none;
     position: fixed;
@@ -421,15 +434,15 @@ nav .svg {
             font-weight: 200
         }
 
-        #ticket-dialog header i.icon-ban{
-            margin-top:7px;
+        #ticket-dialog header i.icon-ban {
+            margin-top: 7px;
             margin-right: 5px;
             color: #bbb
         }
 
-        #ticket-dialog header i.icon-ban:hover {
-            color: #ccc
-        }
+            #ticket-dialog header i.icon-ban:hover {
+                color: #ccc
+            }
 
         #ticket-dialog header * {
             color: #fff

@@ -125,6 +125,14 @@
 
 <input id="room-id" type="hidden" value="@Model.RowId" />
 <input id="user-full-name" type="hidden" value="@userInfo.Firstname @userInfo.Lastname" />
+@if (userInfo.Id != Model.StartedByUserId)
+{
+    <input id="receiver-id" type="hidden" value="@Model.StartedByUserId" />
+}
+else
+{
+    <input id="receiver-id" type="hidden" value="@userInfo.Id" />
+}
 
 @*translates for js:*@
 <input id="said-translate" type="hidden" value="@Localizer["said"]" />

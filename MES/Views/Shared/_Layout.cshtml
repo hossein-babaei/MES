@@ -121,10 +121,11 @@
     <partial name="_Preloader" />
 
     <div id="support-button">
+        <span id="support-btn-badge">0</span>
         <i class="icon-earphones-alt icons font-2xl"></i>
     </div>
 
-    <section id="ticket-dialog"></section>
+    <section id="ticket-dialog" class="invisible"></section>
 
     <input id="is-rtl" type="hidden" value="@Convert.ToInt32(isRtl)" />
     <input id="current-language" type="hidden" value="@CultureInfo.CurrentCulture.TwoLetterISOLanguageName" />

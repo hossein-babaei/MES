@@ -23,7 +23,7 @@
         <ul class="list-group list-group-flush">
             @foreach (var item in Model)
             {
-                <li class="list-group-item">
+                <li id="li-@item.RowId" class="list-group-item">
                     <a onclick="showTicketConversation('@item.RowId')">
                         <div class="row align-items-center">
                             <div class="col">

@@ -7,12 +7,12 @@ async function start() {
         await ticketConnection.start().catch(function (err) {
             return console.error(err.toString());
         });
-        console.log(ticketConnection.connectionState);
         console.log('connected to /ticket-hub');
 
         if (ticketConnection.connectionState == 'Connected') {
             if (roomId != undefined) {
                 try {
+                    await ticketConnection.invoke('DisconnectUser');
                     await ticketConnection.invoke('JoinGroup', JSON.stringify(roomId));
 
                 } catch (err) {
@@ -30,6 +30,66 @@ async function start() {
 ticketConnection.onclose(async () => { await start() });
 
 start();
+
+ticketConnection.on('DialogMessage', function (message, roomId) {
+    if (dialog.hasClass('invisible')) {
+        //in this case, dialog is closed and we must append unread counter to support button
+        var badge = $('#support-btn-badge');
+        var currentQuantity = parseInt(badge.text());
+        badge.text(currentQuantity++);
+
+        if (!badge.hasClass('visible')) {
+            badge.addClass('visible');
+            badge.fadeIn(200);
+        }
+
+    } else if (dialog.find('> div.list-body').length > 0) {
+
+        //in this case we have list of open tickets and we must update the list
+        var listItem = $('#li-' + roomId);
+
+        if (listItem.length > 0) {
+            var html = listItem.get(0).outerHTML;
+            listItem.remove();
+            dialog.find('.list-body .list-group').prepend(html);
+        }
+
+    } else if (dialog.find('> div.body').length > 0) {
+        //in this case the user is in chat
+        dialog.find('.body').append('<div class="clearfix"><div class="msg-ballon other">' + message + '</div></div>');
+        dialog.find('.body').animate({ scrollTop: dialog.find('.body')[0].scrollHeight }, 1000);
+    }
+});
+
+ticketConnection.on('BuildDialogMessageWithAttachment', function (realFileName, fileUrl, roomId) {
+    if (dialog.hasClass('invisible')) {
+        //in this case, dialog is closed and we must append unread counter to support button
+        var badge = $('#support-btn-badge');
+        var currentQuantity = parseInt(badge.text());
+        badge.text(currentQuantity++);
+
+        if (!badge.hasClass('visible')) {
+            badge.addClass('visible');
+            badge.fadeIn(200);
+        }
+
+    } else if (dialog.find('> div.list-body').length > 0) {
+
+        //in this case we have list of open tickets and we must update the list
+        var listItem = $('#li-' + roomId);
+
+        if (listItem.length > 0) {
+            var html = listItem.get(0).outerHTML;
+            listItem.remove();
+            dialog.find('.list-body .list-group').prepend(html);
+        }
+
+    } else if (dialog.find('> div.body').length > 0) {
+        //in this case the user is in chat
+        dialog.find('.body').append('<div class="clearfix"><div class="msg-ballon other"><div class="mb-1"><a href="' + fileUrl + '" class="btn btn-outline-dark btn-sm rounded-circle mr-2"><i class="fa fa-download"></i></a><a href="' + fileUrl + '">' + realFileName + '</a></div></div></div>');
+        dialog.find('.body').animate({ scrollTop: dialog.find('.body')[0].scrollHeight }, 1000);
+    }
+});
 
 function getTicketDialog() {
     $.ajax({
@@ -65,6 +125,9 @@ function getTicketDialog() {
                     $(v).animate({ 'opacity': '1' }, 400);
                 });
 
+                dialog.removeClass('invisible');
+                $('#support-btn-badge').removeClass('visible').fadeOut(100);
+
             }, 420);
         },
         error: function (e) {
@@ -83,6 +146,7 @@ $('#support-button').on('click', function () {
 dialog.on('click', '.close', function () {
     dialog.fadeOut(300);
     $('#support-button').animate({ 'opacity': '1' }, 400);
+    dialog.addClass('invisible');
 });
 
 dialog.on('click', '#new-ticket-from-dialog', function () {
