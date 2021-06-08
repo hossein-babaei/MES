@@ -55,6 +55,8 @@
 .Columns(columns =>
 {
     columns.Bound(a => a.Title).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
+    columns.Bound(a => a.CloseTicketAfterHours);
+    columns.Bound(a => a.DefaultMessage).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
     columns.Bound(a => a.ValidFrom).Filterable(false).ClientTemplate("<span>#: ValidFrom.toLocaleDateString('" + lang + "') #</span>");
 
     columns.Bound(a => a.RowId).Filterable(false).Sortable(false).ClientTemplate("<button class='btn btn-sm btn-secondary' data-rowid='#: RowId #' onclick='getEdit(this)' >" + Localizer["Edit"] + "</button>").HtmlAttributes(new { @class = "text-center" }).Title(Localizer["Edit"]);
@@ -91,31 +93,7 @@
     </div>
 </div>
 
-<div class="modal fade" id="create-modal" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h4 class="modal-title">@Localizer["Create support ticketing type"]</h4>
-                <button class="close" type="button" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">×</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <form asp-action="CreateType" data-valid="1" method="post" id="create-form" autocomplete="off">
-                    <div class="form-group">
-                        <label asp-for="Title"></label>
-                        <input asp-for="Title" class="form-control">
-                        <span asp-validation-for="Title" class="text-danger"></span>
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
-                <button class="btn btn-primary" type="button" onclick="submitGeneral('#create-form')">@Localizer["Submit"]</button>
-            </div>
-        </div>
-    </div>
-</div>
+<partial name="~/Views/SupportTicketing/Create/Type.cshtml" model="Model" />
 <div class="modal fade" id="edit-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
 
 <input type="hidden" id="edit-url" value="@Url.Action("EditType")" />

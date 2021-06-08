@@ -194,12 +194,12 @@ namespace MES.Controllers
 
             if (unreads.Count > 20)
             {
-                data = await db.Message.Include(a => a.MessageRecipients).Where(a => a.MessageRoomId.Equals(roomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId)) && a.Id >= unreads.First()).OrderByDescending(a => a.CreatedAt).ToListAsync();
-                data.AddRange(await db.Message.Include(a => a.MessageRecipients).Where(a => a.MessageRoomId.Equals(roomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId)) && a.Id < unreads.First()).OrderByDescending(a => a.CreatedAt).Take(20).ToListAsync());
+                data = await db.Message.Include(a => a.MessageRecipients).Include(a => a.ReplyMessage).Where(a => a.MessageRoomId.Equals(roomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId)) && a.Id >= unreads.First()).OrderByDescending(a => a.CreatedAt).ToListAsync();
+                data.AddRange(await db.Message.Include(a => a.MessageRecipients).Include(a => a.ReplyMessage).Where(a => a.MessageRoomId.Equals(roomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId)) && a.Id < unreads.First()).OrderByDescending(a => a.CreatedAt).Take(20).ToListAsync());
                 data = data.OrderByDescending(a => a.CreatedAt).ToList();
             }
             else
-                data = await db.Message.Include(a => a.MessageRecipients).Where(a => a.MessageRoomId.Equals(roomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId))).OrderByDescending(a => a.CreatedAt).Skip(skip).Take(20).ToListAsync();
+                data = await db.Message.Include(a => a.MessageRecipients).Include(a => a.ReplyMessage).Where(a => a.MessageRoomId.Equals(roomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId))).OrderByDescending(a => a.CreatedAt).Skip(skip).Take(20).ToListAsync();
 
             List<Message> unTouchedData = new();
             foreach (var item in data.ToArray())
@@ -216,8 +216,12 @@ namespace MES.Controllers
                     RowVersion = item.RowVersion,
                     SenderId = item.SenderId,
                     MessageFile = item.MessageFile,
-                    MessageRecipients = new List<MessageRecipient>()
+                    MessageRecipients = new List<MessageRecipient>(),
+                    ReplyMessage = new Message(),
+                    ReplyMessageId = item.ReplyMessageId
                 };
+
+                m.ReplyMessage = item.ReplyMessage;
 
                 foreach (var i in item.MessageRecipients)
                 {
@@ -268,10 +272,14 @@ namespace MES.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> SaveMessage(string roomId, string message, string chatPartnerId)
+        public async Task<IActionResult> SaveMessage(string roomId, string message, string chatPartnerId, string replyMessageRowId)
         {
             bool isRead = false;
             var userId = _userManager.GetUserId(User);
+
+            long replyMessageId = 0L;
+            if (!string.IsNullOrEmpty(replyMessageRowId))
+                replyMessageId = await db.Message.AsNoTracking().Where(a => a.RowId.Equals(replyMessageRowId)).Select(a => a.Id).FirstOrDefaultAsync();
 
             if (string.IsNullOrEmpty(roomId))
             {
@@ -300,6 +308,10 @@ namespace MES.Controllers
                     MessageRoomId = room.Id,
                     SenderId = userId
                 };
+
+                if (replyMessageId != 0L)
+                    msg.ReplyMessageId = replyMessageId;
+
                 room.Messages = new List<Message> { msg };
 
                 msg.MessageRecipients = new List<MessageRecipient>
@@ -337,6 +349,9 @@ namespace MES.Controllers
                     MessageRoomId = room.Id,
                     SenderId = userId
                 };
+
+                if (replyMessageId != 0L)
+                    msg.ReplyMessageId = replyMessageId;
 
                 if (RoomStatuses.Any(a => a.UserId.Equals(chatPartnerId) && a.RoomId.Equals(room.Id)))
                 {
@@ -389,7 +404,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> SaveMessageAttachment(IFormFile file, string roomId, string chatPartnerId)
+        public async Task<IActionResult> SaveMessageAttachment(IFormFile file, string roomId, string chatPartnerId, string replyMessageRowId)
         {
             string messageRowId;
             bool isRead = false;
@@ -407,6 +422,10 @@ namespace MES.Controllers
             {
                 await file.CopyToAsync(stream);
             }
+
+            long replyMessageId = 0L;
+            if (!string.IsNullOrEmpty(replyMessageRowId))
+                replyMessageId = await db.Message.AsNoTracking().Where(a => a.RowId.Equals(replyMessageRowId)).Select(a => a.Id).FirstOrDefaultAsync();
 
             if (string.IsNullOrEmpty(roomId))
             {
@@ -436,6 +455,10 @@ namespace MES.Controllers
                     MessageRoomId = room.Id,
                     SenderId = userId
                 };
+
+                if (replyMessageId != 0L)
+                    msg.ReplyMessageId = replyMessageId;
+
                 room.Messages = new List<Message> { msg };
 
                 msg.MessageRecipients = new List<MessageRecipient>
@@ -475,6 +498,9 @@ namespace MES.Controllers
                     MessageRoomId = room.Id,
                     SenderId = userId
                 };
+
+                if (replyMessageId != 0L)
+                    msg.ReplyMessageId = replyMessageId;
 
                 if (RoomStatuses.Any(a => a.UserId.Equals(chatPartnerId) && a.RoomId.Equals(room.Id)))
                 {

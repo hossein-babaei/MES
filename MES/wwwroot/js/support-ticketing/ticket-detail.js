@@ -215,3 +215,31 @@ function transferFailed() {
     }, 1000)
 }
 //------------------------------------attachment upload--------------------------------------------
+
+function ticketDetailPager(roomId, pageNum, button) {
+    $.ajax({
+        type: 'POST',
+        url: '/SupportTicketing/GetTicketDetialWithPage',
+        data: { 'rowId': roomId, 'p': pageNum },
+        dataType: 'html',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            //removing button
+            $(button).parent().remove();
+            //getting the last scroll position of messages container
+            var lastHeight = $('.ticket-box')[0].scrollHeight;
+            //prepending new messages
+            $('.ticket-box').prepend(r);
+            //scrolling to the last position
+            $('.ticket-box')[0].scrollTop = $('.ticket-box')[0].scrollHeight - lastHeight;
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+}

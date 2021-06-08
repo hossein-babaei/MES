@@ -239,10 +239,13 @@ function createNewTicket() {
                     dialog.find('header > span').text(r.subject);
                     dialog.find('.body').html('<div class="clearfix"><div class="msg-ballon self">' + text + '</div></div>');
                     if (isRtl == 1) {
-                        dialog.find('footer').html('<div class="d-flex"><div class= "flex-grow-1"><textarea data-room-id="' + r.roomId + '" onkeydown="textAreaKeyDown(event)" placeholder="' + $('#translate-type-here').val() + '"></textarea></div><div id="ticket-btn-wrapper" class="mr-3"><i class="icons font-2xl cui-paperclip d-inline-block"></i><input id="ticket-dialog-attachment-input" type="file" /></div></div>');
+                        dialog.find('footer').html('<div class="d-flex"><div class= "flex-grow-1"><textarea data-room-id="' + r.roomId + '" data-receiver="' + r.receiverId + '" onkeyup="textareaKeyUp(this)" onkeydown="textAreaKeyDown(event)" placeholder="' + $('#translate-type-here').val() + '"></textarea></div><div id="ticket-btn-wrapper" class="mr-3"><i class="icons font-2xl cui-paperclip d-inline-block"></i><input id="ticket-dialog-attachment-input" type="file" /></div></div>');
                     } else {
-                        dialog.find('footer').html('<div class="d-flex"><div class= "flex-grow-1"><textarea data-room-id="' + r.roomId + '" onkeydown="textAreaKeyDown(event)" placeholder="' + $('#translate-type-here').val() + '"></textarea></div><div id="ticket-btn-wrapper" class="ml-3"><i class="icons font-2xl cui-paperclip d-inline-block"></i><input id="ticket-dialog-attachment-input" type="file" /></div></div>');
+                        dialog.find('footer').html('<div class="d-flex"><div class= "flex-grow-1"><textarea data-room-id="' + r.roomId + '" data-receiver="' + r.receiverId + '" onkeyup="textareaKeyUp(this)" onkeydown="textAreaKeyDown(event)" placeholder="' + $('#translate-type-here').val() + '"></textarea></div><div id="ticket-btn-wrapper" class="ml-3"><i class="icons font-2xl cui-paperclip d-inline-block"></i><input id="ticket-dialog-attachment-input" type="file" /></div></div>');
                     }
+                    setTimeout(function () {
+                        dialog.find('.body').html('<div class="clearfix"><div class="msg-ballon other">' + r.defaultMessage + '</div></div>');
+                    }, 2000);
                 },
                 error: function (e) {
                     notify(e.responseText, 'error');
@@ -295,7 +298,7 @@ dialog.on('change', '#ticket-dialog-attachment-input', function (e) {
     formData.append('roomId', roomId)
     formData.append('file', $(this).prop('files')[0]);
 
-    //creating chat ballon
+    //creating chat balloon
     tagId = realFileName.replace('.', '-').replace(' ', '-') + '-' + roomId;
 
     dialog.find('.body').append('<div class="clearfix"><div id="' + tagId + '" class="msg-ballon self"><div class="mb-1"><a class="btn btn-outline-dark btn-sm rounded-circle mr-2"><i class="fa fa-download"></i></a><a>' + realFileName + '</a></div><div class="progress" style="height: 2px; display: none"><div class="progress-bar" role="progressbar" style="width: 0" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div></div></div>');
@@ -313,7 +316,7 @@ dialog.on('change', '#ticket-dialog-attachment-input', function (e) {
             var response = JSON.parse(readBody(ajax));
             console.log(response);
 
-            //sending to recievers
+            //sending to receivers
             ticketConnection.invoke("SendFileToPage", JSON.stringify(roomId), realFileName, response.downloadLink);
 
             ticketConnection.invoke("SendFileToDialog", dialog.find('footer textarea').data('receiver'), realFileName, response.downloadLink, roomId);
@@ -478,7 +481,7 @@ function ticketPager(roomId, pageNum, button) {
         success: function (r) {
             //removing button
             $(button).parent().remove();
-            //geting the last scroll position of messages container
+            //getting the last scroll position of messages container
             var lastHeight = dialog.find('.body')[0].scrollHeight;
             //prepending new messages
             dialog.find('.body').prepend(r);

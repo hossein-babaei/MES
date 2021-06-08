@@ -114,11 +114,36 @@ namespace MES.Controllers
                 RowId = a.RowId,
                 SenderId = a.SenderId,
                 SenderName = a.ApplicationUser.Firstname + " " + a.ApplicationUser.Lastname
-            }).OrderByDescending(a => a.CreatedAt).ToListAsync();
+            }).OrderByDescending(a => a.CreatedAt).Take(20).ToListAsync();
 
             ViewData["UserInfo"] = await _userManager.FindByIdAsync(_userManager.GetUserId(User));
 
             return View(data);
+        }
+
+        public async Task<IActionResult> GetTicketDetialWithPage(string rowId, int? p)
+        {
+            int pageNum = p ?? 1;
+            int skip = (pageNum * 20) - 20;
+            ViewData["PageNumber"] = pageNum;
+            ViewData["RowId"] = rowId;
+            ViewData["UserId"] = _userManager.GetUserId(User);
+
+            var roomId = await db.SupportTicketingRoom.AsNoTracking().Where(a => a.RowId.Equals(rowId)).Select(a => a.Id).FirstAsync();
+            var data = await db.SupportTicketingMessage.Include(a => a.ApplicationUser).AsNoTracking().Where(a => a.SupportTicketingRoomId.Equals(roomId)).Select(a => new SupportTicketingDetailMessageVM
+            {
+                Attachment = a.Attachment,
+                AttachmentName = a.AttachmentName,
+                Id = a.Id,
+                Content = a.Content,
+                SupportTicketingRoomId = a.SupportTicketingRoomId,
+                CreatedAt = a.CreatedAt,
+                RowId = a.RowId,
+                SenderId = a.SenderId,
+                SenderName = a.ApplicationUser.Firstname + " " + a.ApplicationUser.Lastname
+            }).OrderByDescending(a => a.CreatedAt).Skip(skip).Take(20).ToListAsync();
+
+            return PartialView("_TicketDetail", data);
         }
 
         [HttpPost]
@@ -256,7 +281,10 @@ namespace MES.Controllers
             try
             {
                 await db.SaveChangesAsync();
-                return Json(new { msg = _localizer["Your new ticket has been sent."].ToString(), subject = input.Subject, roomId = ticketRoom.RowId });
+                string defaultMessage = await db.SupportTicketingType.AsNoTracking().Where(a => a.Id.Equals(input.SupportTicketingTypeId)).Select(a => a.DefaultMessage).FirstAsync();
+                string supporterUserId = await db.SupportTicketingSupporter.AsNoTracking().Where(a => a.Id.Equals(ticketRoom.SupporterId)).Select(a => a.UserId).FirstAsync();
+
+                return Json(new { msg = _localizer["Your new ticket has been sent."].ToString(), subject = input.Subject, roomId = ticketRoom.RowId, defaultMessage = _localizer[defaultMessage].ToString(), receiverId = supporterUserId });
             }
             catch (Exception e)
             {
@@ -822,18 +850,15 @@ namespace MES.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateType(string Title)
+        public async Task<IActionResult> CreateType(SupportTicketingType s)
         {
-            if (string.IsNullOrWhiteSpace(Title))
+            if (!ModelState.IsValid)
             {
                 TempData.Put("Notification", _notification.GlobalFormInvalid());
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
-            db.Add(new SupportTicketingType
-            {
-                Title = Title
-            });
+            db.Add(s);
 
             try
             {
@@ -864,6 +889,8 @@ namespace MES.Controllers
 
             var item = await db.SupportTicketingType.FindAsync(s.Id);
 
+            item.DefaultMessage = s.DefaultMessage;
+            item.CloseTicketAfterHours = s.CloseTicketAfterHours;
             item.Title = s.Title;
             db.Update(item);
 

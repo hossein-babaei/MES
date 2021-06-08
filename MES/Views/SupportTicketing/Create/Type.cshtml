@@ -1,0 +1,43 @@
+﻿@model SupportTicketingType
+
+<div class="modal fade" id="create-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">@Localizer["Create support ticketing type"]</h4>
+                <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="CreateType" data-valid="1" method="post" id="create-form" autocomplete="off">
+                    <div class="row d-flex align-items-end">
+
+                        <div class="form-group col-12">
+                            <label asp-for="Title"></label>
+                            <input asp-for="Title" class="form-control">
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-12">
+                            <label asp-for="CloseTicketAfterHours"></label>
+                            <input asp-for="CloseTicketAfterHours" class="form-control">
+                            <span asp-validation-for="CloseTicketAfterHours" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-12">
+                            <label asp-for="DefaultMessage"></label>
+                            <input asp-for="DefaultMessage" class="form-control">
+                            <span asp-validation-for="DefaultMessage" class="text-danger"></span>
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+                <button class="btn btn-primary" type="button" onclick="submitGeneral('#create-form')">@Localizer["Submit"]</button>
+            </div>
+        </div>
+    </div>
+</div>

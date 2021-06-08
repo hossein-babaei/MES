@@ -81,6 +81,12 @@
 
                 <div class="col-12">
                     <div class="ticket-box clearfix">
+                        @if (Model.Messages.Count() == 20)
+                        {
+                            <div class="w-100 float-left text-center mt-2 mb-2">
+                                <button class="btn btn-dark btn-sm" onclick="ticketDetailPager('@Model.RowId', 2, this)">@Localizer["Load more"]</button>
+                            </div>
+                        }
                         @foreach (var item in Model.Messages.OrderBy(a => a.CreatedAt))
                         {
                             <div class="ticket-item @(item.SenderId.Equals(userInfo.Id) ? "self" : "other")">

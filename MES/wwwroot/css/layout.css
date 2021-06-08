@@ -191,6 +191,32 @@
         background: red;
     }
 
+@keyframes chat-ballon-scale {
+    0% {
+        transform: scale(1);
+    }
+
+    25% {
+        transform: scale(1.05);
+    }
+
+    50% {
+        transform: scale(1);
+    }
+
+    75% {
+        transform: scale(1.05);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+.chat-ballon.animate {
+    animation: chat-ballon-scale 2s
+}
+
 .chat-ballon {
     position: relative;
     width: 75%;
@@ -236,6 +262,47 @@
     .chat-ballon p {
         margin-bottom: 0.4rem
     }
+
+    .chat-ballon .reply-btn {
+        position: absolute;
+        top: 5px;
+        right: 10px;
+        color: #666;
+    }
+
+    .chat-ballon:hover .reply-btn {
+        color: #333
+    }
+
+.reply-preview {
+    position: absolute;
+    padding: 0 20px;
+    bottom: 115px;
+    left: 0;
+    width: 100%;
+    display: none
+}
+
+    .reply-preview > div {
+        position: relative;
+        border-radius: 10px;
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+        background: rgba(240, 243, 245, 0.90);
+        padding: 15px;
+        border: 1px solid #ccc
+    }
+
+    .reply-preview #cancel-reply {
+        position: absolute;
+        right: 10px;
+        top: 10px;
+        color: #666
+    }
+
+        .reply-preview #cancel-reply:hover {
+            color: #333
+        }
 
 #chat-input, #ticket-input {
     outline: none;
@@ -663,6 +730,10 @@ nav .svg {
     #chat-attachment-input, #ticket-attachment-input {
         position: absolute;
         left: 43px
+    }
+
+    .reply-preview {
+        bottom: 150px
     }
 }
 

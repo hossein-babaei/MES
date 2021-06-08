@@ -34,7 +34,52 @@
         </div>
     }
 
-    <div class="chat-ballon @(item.SenderId.Equals(thisUserId) ? "self" : "other")">
+    <div id="msg-@item.RowId" class="chat-ballon @(item.SenderId.Equals(thisUserId) ? "self" : "other")">
+
+
+        @if (item.ReplyMessageId.HasValue)
+        {
+            var repliedMessage = item.ReplyMessage;
+            TimeSpan replyTime = DateTime.Now - repliedMessage.CreatedAt;
+            <div class="mb-3 clearfix pointer" data-row-id="@repliedMessage.RowId" onclick="scrollToMessage()">
+                <div class="chat-ballon other w-100 m-0">
+
+                    @if (!string.IsNullOrWhiteSpace(repliedMessage.MessageFile))
+                    {
+                        <div class="mb-1">
+                            <a asp-action="MessageAttachment" asp-controller="Download" asp-route-id="@repliedMessage.RowId" class="btn btn-outline-dark btn-sm rounded-circle mr-2"><i class="fa fa-download"></i></a>
+                            <a asp-action="MessageAttachment" asp-controller="Download" asp-route-id="@repliedMessage.RowId">@repliedMessage.MessageContent</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="mb-1">@Html.Raw(repliedMessage.MessageContent)</div>
+                    }
+                    @if (replyTime.TotalMinutes < 1)
+                    {
+                        <small data-year="@repliedMessage.CreatedAt.Year" data-month="@repliedMessage.CreatedAt.Month" data-day="@repliedMessage.CreatedAt.Day" data-hour="@repliedMessage.CreatedAt.Hour" data-minute="@repliedMessage.CreatedAt.Minute" data-second="@repliedMessage.CreatedAt.Second"
+                               data-toggle="tooltip" data-placement="bottom" title="@item.CreatedAt.ToString("HH:mm")">@Localizer["Just now"]</small>
+                        }
+                        else if (replyTime.TotalMinutes <= 60)
+                        {
+                            <small data-year="@repliedMessage.CreatedAt.Year" data-month="@repliedMessage.CreatedAt.Month" data-day="@repliedMessage.CreatedAt.Day" data-hour="@repliedMessage.CreatedAt.Hour" data-minute="@repliedMessage.CreatedAt.Minute" data-second="@repliedMessage.CreatedAt.Second"
+                                   data-toggle="tooltip" data-placement="bottom" title="@repliedMessage.CreatedAt.ToString("HH:mm")">@Math.Floor(time.TotalMinutes) @Localizer["minutes ago"]</small>
+                            }
+                            else if (replyTime.TotalHours <= 24)
+                            {
+                                <small data-year="@repliedMessage.CreatedAt.Year" data-month="@repliedMessage.CreatedAt.Month" data-day="@repliedMessage.CreatedAt.Day" data-hour="@repliedMessage.CreatedAt.Hour" data-minute="@repliedMessage.CreatedAt.Minute" data-second="@repliedMessage.CreatedAt.Second"
+                                       data-toggle="tooltip" data-placement="bottom" title="@repliedMessage.CreatedAt.ToString("HH:mm")">@Math.Floor(time.TotalHours) @Localizer["hours ago"]</small>
+                                }
+                                else
+                                {
+                                    <small data-year="@repliedMessage.CreatedAt.Year" data-month="@repliedMessage.CreatedAt.Month" data-day="@repliedMessage.CreatedAt.Day" data-hour="@repliedMessage.CreatedAt.Hour" data-minute="@item.CreatedAt.Minute" data-second="@repliedMessage.CreatedAt.Second"
+                                           data-toggle="tooltip" data-placement="bottom" title="@item.CreatedAt.ToString("yy/MM/dd HH:mm")">@Math.Floor(time.TotalDays) @Localizer["days ago"] @repliedMessage.CreatedAt.ToString("HH:mm")</small>
+                                    }
+
+                </div>
+            </div>
+        }
+
 
         @if (!string.IsNullOrWhiteSpace(item.MessageFile))
         {
@@ -80,5 +125,23 @@
                 }
             </span>
         }
+
+        @if (!item.SenderId.Equals(thisUserId))
+        {
+            <div class="reply-btn" onclick="reply('@item.RowId', this)">
+                <span class="fa fa-mail-reply pointer"></span>
+            </div>
+        }
+
     </div>
 }
+
+<div class="reply-preview" onclick="scrollToMessage()">
+    <input type="hidden" />
+    <div>
+        <span id="cancel-reply" onclick="cancelReply()" role="button" class="icons font-xl cui-circle-x pointer"></span>
+
+        <p class="font-xs font-weight-bold">@Localizer["You are now replying to:"]</p>
+        <div class="content-area"></div>
+    </div>
+</div>

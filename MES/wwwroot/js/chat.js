@@ -180,7 +180,7 @@ async function RemoveFromGroup(roomId) {
 //-------------timer-------------------
 function myTimer(dateToCompare, tag) {
     var now = new Date();
-    var timespan = now.getTime() - dateToCompare.getTime(); //in miliseconds
+    var timespan = now.getTime() - dateToCompare.getTime(); //in milliseconds
     var minutes = Math.floor(timespan / 60000); //convert to minutes
 
     if (minutes < 1) {
@@ -325,7 +325,7 @@ function sidebarClick(tag) {
     if (clickedItem.hasClass('active')) {
         return false;
     } else {
-        //get curent active item and removing user from the group
+        //get current active item and removing user from the group
         RemoveFromGroup($('#chat-sidebar .list-group-item.active').data('message-room-id'));
 
         $('#chat-sidebar .list-group-item').removeClass('active');
@@ -362,7 +362,7 @@ function sidebarClick(tag) {
                 if (unreadMessage.length == 0) {
                     $('#chat-content .card-body').animate({ scrollTop: $('#chat-content .card-body')[0].scrollHeight }, 10);
                 } else {
-                    unreadMessage[0].scrollIntoView();
+                    unreadMessage[0].scrollIntoView({ behavior: 'smooth' });
                 }
 
                 //adding user to the group
@@ -398,19 +398,32 @@ $('#chat-send-btn').on('click', function (e) {
     if (activeItem.length == 0) {
         return false;
     }
+
     var chatPartnerId = activeItem.attr('id');
     var msg = chatInput.getData();
+
+    var data = {
+        'roomId': activeItem.data('message-room-id'),
+        'message': msg,
+        'chatPartnerId': chatPartnerId
+    };
+
+    var isReplay = false;
+    if ($('.reply-preview').hasClass('active')) {
+        isReplay = true;
+        data = {
+            'roomId': activeItem.data('message-room-id'),
+            'message': msg,
+            'chatPartnerId': chatPartnerId,
+            'replyMessageRowId': $('.reply-preview').data('row-id')
+        }
+    }
 
     if ($.trim(msg) != '') {
         $.ajax({
             type: 'POST',
             url: '/Home/SaveMessage',
-            data:
-            {
-                'roomId': activeItem.data('message-room-id'),
-                'message': msg,
-                'chatPartnerId': chatPartnerId
-            },
+            data: data,
             dataType: 'json',
             beforeSend: function () {
                 thisBtn.attr('disabled', true);
@@ -499,8 +512,14 @@ $('#chat-attachment-input').on('change', function (e) {
     var roomId = activeItem.data('message-room-id');
     var formData = new FormData();
     formData.append('chatPartnerId', activeItem.attr('id'));
-    formData.append('roomId', activeItem.data('message-room-id'))
+    formData.append('roomId', activeItem.data('message-room-id'));
     formData.append('file', $(this).prop('files')[0]);
+
+    var isReplay = false;
+    if ($('.reply-preview').hasClass('active')) {
+        isReplay = true;
+        formData.append('replyMessageRowId', $('.reply-preview').data('row-id'));
+    }
 
     //log data
     //for (var pair of formData.entries()) {
@@ -527,7 +546,7 @@ $('#chat-attachment-input').on('change', function (e) {
             var response = JSON.parse(readBody(ajax));
             console.log(response);
 
-            //sending to recievers
+            //sending to receivers
             connection.invoke("SendMessageToGroup", JSON.stringify(roomId), '<div class="chat-ballon other"><div class="mb-1"><a href="' + response.downloadLink + '" class="btn btn-outline-dark btn-sm rounded-circle mr-2"><i class="fa fa-download"></i></a><a href="' + response.downloadLink + '">' + realFileName + '</a></div><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '" >' + $('#tr-just-now').val() + '</small></div>');
             connection.invoke("UpdateSidebar", JSON.stringify(roomId));
 
@@ -649,6 +668,28 @@ function chatPager(roomId, userId, pageNum, button) {
     });
 }
 
+function reply(messageRowId, t) {
+    //to do
+    $(t).parent().clone().prop('id', '').appendTo('.reply-preview');
+
+    var messageContent = $(t).parent().find('.mb-1').html();
+    $('.reply-preview .content-area').html(messageContent);
+    $('.reply-preview').data('row-id', messageRowId).addClass('active').fadeIn(200);
+}
+
+function cancelReply() {
+    $('.reply-preview').data('row-id', '').removeClass('active').fadeOut(200);
+}
+
+function scrollToMessage() {
+    var scrollToItem = '#msg-' + $('.reply-preview').data('row-id');
+    $(scrollToItem)[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $(scrollToItem).addClass('animate');
+    setTimeout(function () {
+        $(scrollToItem).removeClass('animate');
+    }, 2500);
+}
+
 $(document).ready(function () {
     const activeItem = $('#chat-sidebar .list-group-item.active');
 
@@ -677,7 +718,7 @@ $(document).ready(function () {
                 if (unreadMessage.length == 0) {
                     $('#chat-content .card-body').animate({ scrollTop: $('#chat-content .card-body')[0].scrollHeight }, 10);
                 } else {
-                    unreadMessage[0].scrollIntoView();
+                    unreadMessage[0].scrollIntoView({ behavior: 'smooth' });
                 }
 
                 setTimerForChatBallon();

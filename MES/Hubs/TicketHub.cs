@@ -32,9 +32,21 @@ namespace MES.Hubs
             await Clients.OthersInGroup(groupName).SendAsync("BuildMessage", message, senderName);
         }
 
+        public async Task SendTextMessageToPage(string groupName, string message)
+        {
+            var user = await _userManager.FindByIdAsync(_userManager.GetUserId(Context.User));
+            await Clients.OthersInGroup(groupName).SendAsync("BuildMessage", message, user.Firstname + " " + user.Lastname);
+        }
+
         public async Task SendFile(string groupName, string senderName, string fileName, string url)
         {
             await Clients.OthersInGroup(groupName).SendAsync("BuildMessageWithAttachment", senderName, fileName, url);
+        }
+
+        public async Task SendFileToPage(string groupName, string fileName, string url)
+        {
+            var user = await _userManager.FindByIdAsync(_userManager.GetUserId(Context.User));
+            await Clients.OthersInGroup(groupName).SendAsync("BuildMessageWithAttachment", user.Firstname + " " + user.Lastname, fileName, url);
         }
 
         public async Task SendMessageToGroup(string groupName, string message)
