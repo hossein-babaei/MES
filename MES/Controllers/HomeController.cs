@@ -169,11 +169,8 @@ namespace MES.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> ChatHistory(string messageRoomRowId, string userId, int? p)
+        public async Task<IActionResult> ChatHistory(string messageRoomRowId, string userId, string lastMessageInPageRowId)
         {
-            int pageNum = p ?? 1;
-            int skip = (pageNum * 20) - 20;
-            ViewData["PageNumber"] = pageNum;
             ViewData["MessageRoomId"] = messageRoomRowId;
 
 
@@ -188,7 +185,13 @@ namespace MES.Controllers
                                  where !a.IsRead && !b.SenderId.Equals(thisUserId) && c.RowId.Equals(messageRoomRowId)
                                  select a.Id).OrderBy(a => a).ToListAsync();
 
-            var roomId = await db.MessageRoom.AsNoTracking().Where(a => a.RowId.Equals(messageRoomRowId)).Select(a => a.Id).SingleAsync();
+            var lastMessageId = 0L;
+            if (!string.IsNullOrWhiteSpace(lastMessageInPageRowId))
+                lastMessageId = await db.Message.AsNoTracking().Where(a => a.RowId.Equals(lastMessageInPageRowId)).Select(a => a.Id).FirstAsync();
+
+            ViewData["LastMessageId"] = lastMessageId;
+
+            var roomId = await db.MessageRoom.AsNoTracking().Where(a => a.RowId.Equals(messageRoomRowId)).Select(a => a.Id).FirstAsync();
 
             List<Message> data = new();
 
@@ -199,7 +202,9 @@ namespace MES.Controllers
                 data = data.OrderByDescending(a => a.CreatedAt).ToList();
             }
             else
-                data = await db.Message.Include(a => a.MessageRecipients).Include(a => a.ReplyMessage).Where(a => a.MessageRoomId.Equals(roomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId))).OrderByDescending(a => a.CreatedAt).Skip(skip).Take(20).ToListAsync();
+                data = await db.Message.Include(a => a.MessageRecipients).Include(a => a.ReplyMessage)
+                    .Where(a => a.MessageRoomId.Equals(roomId) && lastMessageId.Equals(0L) ? true : a.Id < lastMessageId && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId)))
+                    .OrderByDescending(a => a.CreatedAt).Take(20).ToListAsync();
 
             List<Message> unTouchedData = new();
             foreach (var item in data.ToArray())
@@ -262,7 +267,34 @@ namespace MES.Controllers
                 throw;
             }
 
+            ViewData["RemainingMessages"] = await db.Message.AsNoTracking().CountAsync(a => a.MessageRoomId.Equals(roomId) && lastMessageId.Equals(0L) ? true : a.Id < lastMessageId && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId))) - 20;
+
             return PartialView("~/Views/Home/_Chat.cshtml", unTouchedData);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> FindMessageInHistory(string messageRoomRowId, string userId, string messageRowId, string lastMessageInPageRowId)
+        {
+            var thisUserId = _userManager.GetUserId(User);
+            ViewData["UserId"] = thisUserId;
+
+            var roomId = await db.MessageRoom.AsNoTracking().Where(a => a.RowId.Equals(messageRoomRowId)).Select(a => a.Id).FirstAsync();
+            var messageId = await db.Message.AsNoTracking().Where(a => a.RowId.Equals(messageRowId)).Select(a => a.Id).FirstAsync();
+            var lastMessageId = await db.Message.AsNoTracking().Where(a => a.RowId.Equals(lastMessageInPageRowId)).Select(a => a.Id).FirstAsync();
+
+            ViewData["MessageRoomId"] = messageRoomRowId;
+            ViewData["LastMessageId"] = lastMessageId;
+            ViewData["ChatPartnerInfo"] = await _userManager.FindByIdAsync(userId);
+
+            List<Message> data = new();
+            
+            data = await db.Message.Include(a => a.MessageRecipients).Include(a => a.ReplyMessage)
+                    .Where(a => a.MessageRoomId.Equals(roomId) && a.Id < lastMessageId && a.Id >= messageId && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId)))
+                    .OrderByDescending(a => a.CreatedAt).ToListAsync();
+
+            ViewData["RemainingMessages"] = await db.Message.AsNoTracking().CountAsync(a => a.MessageRoomId.Equals(roomId) && a.Id < messageId && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId))) ;
+
+            return PartialView("~/Views/Home/_Chat.cshtml", data);
         }
 
         [HttpPost]
@@ -274,6 +306,8 @@ namespace MES.Controllers
         [HttpPost]
         public async Task<IActionResult> SaveMessage(string roomId, string message, string chatPartnerId, string replyMessageRowId)
         {
+            string messageRowId;
+
             bool isRead = false;
             var userId = _userManager.GetUserId(User);
 
@@ -308,6 +342,7 @@ namespace MES.Controllers
                     MessageRoomId = room.Id,
                     SenderId = userId
                 };
+                messageRowId = msg.RowId;
 
                 if (replyMessageId != 0L)
                     msg.ReplyMessageId = replyMessageId;
@@ -349,6 +384,7 @@ namespace MES.Controllers
                     MessageRoomId = room.Id,
                     SenderId = userId
                 };
+                messageRowId = msg.RowId;
 
                 if (replyMessageId != 0L)
                     msg.ReplyMessageId = replyMessageId;
@@ -400,7 +436,7 @@ namespace MES.Controllers
             if (!isRead)
                 await _notificationHub.Clients.Group(chatPartnerId).SendAsync("IncreaseUnreadMessageQuantity", 1);
 
-            return Json(new { roomId, isRead });
+            return Json(new { roomId, isRead, messageRowId });
         }
 
         [HttpPost]
@@ -551,7 +587,7 @@ namespace MES.Controllers
             if (!isRead)
                 await _notificationHub.Clients.Group(chatPartnerId).SendAsync("IncreaseUnreadMessageQuantity", 1);
 
-            return Json(new { roomId, isRead, downloadLink = Url.Action("MessageAttachment", "Download", new { id = messageRowId }) });
+            return Json(new { roomId, isRead, messageRowId, downloadLink = Url.Action("MessageAttachment", "Download", new { id = messageRowId }) });
         }
 
         /// <summary>

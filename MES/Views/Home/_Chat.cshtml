@@ -1,7 +1,8 @@
 ﻿@model IEnumerable<MES.Data.Message.Message>
 
 @{
-    var pageNum = (int)ViewData["PageNumber"];
+    var remainingMessages = (int)ViewData["RemainingMessages"];
+    var lastMesageId = (long)ViewData["LastMessageId"];
     var roomId = ViewData["MessageRoomId"].ToString();
     var thisUserId = ViewData["UserId"].ToString();
     var chatPartnerInfo = (ApplicationUser)ViewData["ChatPartnerInfo"];
@@ -9,16 +10,16 @@
     var firstUnread = Model.OrderBy(a => a.CreatedAt).FirstOrDefault(a => !a.SenderId.Equals(thisUserId) && !a.MessageRecipients.Single(a => a.UserId.Equals(thisUserId)).IsRead);
 }
 
-@if (pageNum == 1)
+@if (lastMesageId == 0)
 {
     <input type="hidden" id="chat-partner-avatar" value="@chatPartnerInfo.Avatar" />
     <input type="hidden" id="chat-partner-name" value="@chatPartnerInfo.Firstname @chatPartnerInfo.Lastname" />
 }
 
-@if (Model.Count() == 20)
+@if (remainingMessages > 0)
 {
-    <div class="w-100 float-left text-center mt-2 mb-2">
-        <button class="btn btn-dark btn-sm" onclick="chatPager('@roomId', '@chatPartnerInfo.Id', @(pageNum + 1), this)">@Localizer["Load more"]</button>
+    <div class="w-100 float-left text-center mt-2 mb-2 load-more-container">
+        <button class="btn btn-dark btn-sm" onclick="chatPager('@roomId', '@chatPartnerInfo.Id', '@Model.OrderBy(a => a.CreatedAt).First().RowId', this)">@Localizer["Load more"]</button>
     </div>
 }
 
@@ -34,15 +35,15 @@
         </div>
     }
 
-    <div id="msg-@item.RowId" class="chat-ballon @(item.SenderId.Equals(thisUserId) ? "self" : "other")">
+    <div id="msg-@item.RowId" data-row-id="@item.RowId" class="chat-ballon @(item.SenderId.Equals(thisUserId) ? "self" : "other")">
 
 
         @if (item.ReplyMessageId.HasValue)
         {
             var repliedMessage = item.ReplyMessage;
             TimeSpan replyTime = DateTime.Now - repliedMessage.CreatedAt;
-            <div class="mb-3 clearfix pointer" data-row-id="@repliedMessage.RowId" onclick="scrollToMessage()">
-                <div class="chat-ballon other w-100 m-0">
+            <div class="mb-3 clearfix pointer" data-row-id="@repliedMessage.RowId" onclick="scrollToMessage(this)">
+                <div class="chat-ballon @(repliedMessage.SenderId.Equals(thisUserId) ? "self" : "other") w-100 m-0">
 
                     @if (!string.IsNullOrWhiteSpace(repliedMessage.MessageFile))
                     {
@@ -63,17 +64,17 @@
                         else if (replyTime.TotalMinutes <= 60)
                         {
                             <small data-year="@repliedMessage.CreatedAt.Year" data-month="@repliedMessage.CreatedAt.Month" data-day="@repliedMessage.CreatedAt.Day" data-hour="@repliedMessage.CreatedAt.Hour" data-minute="@repliedMessage.CreatedAt.Minute" data-second="@repliedMessage.CreatedAt.Second"
-                                   data-toggle="tooltip" data-placement="bottom" title="@repliedMessage.CreatedAt.ToString("HH:mm")">@Math.Floor(time.TotalMinutes) @Localizer["minutes ago"]</small>
+                                   data-toggle="tooltip" data-placement="bottom" title="@repliedMessage.CreatedAt.ToString("HH:mm")">@Math.Floor(replyTime.TotalMinutes) @Localizer["minutes ago"]</small>
                             }
                             else if (replyTime.TotalHours <= 24)
                             {
                                 <small data-year="@repliedMessage.CreatedAt.Year" data-month="@repliedMessage.CreatedAt.Month" data-day="@repliedMessage.CreatedAt.Day" data-hour="@repliedMessage.CreatedAt.Hour" data-minute="@repliedMessage.CreatedAt.Minute" data-second="@repliedMessage.CreatedAt.Second"
-                                       data-toggle="tooltip" data-placement="bottom" title="@repliedMessage.CreatedAt.ToString("HH:mm")">@Math.Floor(time.TotalHours) @Localizer["hours ago"]</small>
+                                       data-toggle="tooltip" data-placement="bottom" title="@repliedMessage.CreatedAt.ToString("HH:mm")">@Math.Floor(replyTime.TotalHours) @Localizer["hours ago"]</small>
                                 }
                                 else
                                 {
                                     <small data-year="@repliedMessage.CreatedAt.Year" data-month="@repliedMessage.CreatedAt.Month" data-day="@repliedMessage.CreatedAt.Day" data-hour="@repliedMessage.CreatedAt.Hour" data-minute="@item.CreatedAt.Minute" data-second="@repliedMessage.CreatedAt.Second"
-                                           data-toggle="tooltip" data-placement="bottom" title="@item.CreatedAt.ToString("yy/MM/dd HH:mm")">@Math.Floor(time.TotalDays) @Localizer["days ago"] @repliedMessage.CreatedAt.ToString("HH:mm")</small>
+                                           data-toggle="tooltip" data-placement="bottom" title="@repliedMessage.CreatedAt.ToString("yy/MM/dd HH:mm")">@Math.Floor(replyTime.TotalDays) @Localizer["days ago"] @repliedMessage.CreatedAt.ToString("HH:mm")</small>
                                     }
 
                 </div>
@@ -83,14 +84,14 @@
 
         @if (!string.IsNullOrWhiteSpace(item.MessageFile))
         {
-            <div class="mb-1">
+            <div class="mb-1 chat-content-container">
                 <a asp-action="MessageAttachment" asp-controller="Download" asp-route-id="@item.RowId" class="btn btn-outline-dark btn-sm rounded-circle mr-2"><i class="fa fa-download"></i></a>
                 <a asp-action="MessageAttachment" asp-controller="Download" asp-route-id="@item.RowId">@item.MessageContent</a>
             </div>
         }
         else
         {
-            <div class="mb-1">@Html.Raw(item.MessageContent)</div>
+            <div class="mb-1 chat-content-container">@Html.Raw(item.MessageContent)</div>
         }
 
         @if (time.TotalMinutes < 1)
@@ -136,8 +137,8 @@
     </div>
 }
 
-<div class="reply-preview" onclick="scrollToMessage()">
-    <input type="hidden" />
+<div class="reply-preview" onclick="scrollToMessage(this)">
+    <div class="d-none mb-3 clearfix pointer" onclick="scrollToMessage(this)"></div>
     <div>
         <span id="cancel-reply" onclick="cancelReply()" role="button" class="icons font-xl cui-circle-x pointer"></span>
 

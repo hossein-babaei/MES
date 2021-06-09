@@ -416,7 +416,8 @@ $('#chat-send-btn').on('click', function (e) {
             'message': msg,
             'chatPartnerId': chatPartnerId,
             'replyMessageRowId': $('.reply-preview').data('row-id')
-        }
+        };
+        $('.reply-preview').data('row-id', '').removeClass('active').fadeOut(200);
     }
 
     if ($.trim(msg) != '') {
@@ -436,16 +437,30 @@ $('#chat-send-btn').on('click', function (e) {
                 var now = new Date();
 
                 if (r.isRead == true) {
-                    $('#chat-content .card-body').append('<div class="chat-ballon self"><div class="mb-1">' + msg + '</div><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '" >' + $('#tr-just-now').val() + '</small><span class="ml-1 read"><img width="10" src="/img/tick.svg" /> <span></span><img class="second-tick" width="10" src="/img/tick.svg" /></span></div>');
+                    if (isReplay == true) {
+                        var replyMessageContent = $('.reply-preview .d-none').get(0).outerHTML;
+                        $('#chat-content .card-body').append('<div class="chat-ballon self">' + replyMessageContent.replace('d-none ', '') + '<div class="mb-1">' + msg + '</div><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '" >' + $('#tr-just-now').val() + '</small><span class="ml-1 read"><img width="10" src="/img/tick.svg" /> <span></span><img class="second-tick" width="10" src="/img/tick.svg" /></span></div>');
+                    } else {
+                        $('#chat-content .card-body').append('<div class="chat-ballon self"><div class="mb-1">' + msg + '</div><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '" >' + $('#tr-just-now').val() + '</small><span class="ml-1 read"><img width="10" src="/img/tick.svg" /> <span></span><img class="second-tick" width="10" src="/img/tick.svg" /></span></div>');
+                    }
                 } else {
-                    $('#chat-content .card-body').append('<div class="chat-ballon self"><div class="mb-1">' + msg + '</div><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '" >' + $('#tr-just-now').val() + '</small><span class="ml-1 unread"><img width="10" src="/img/tick.svg" /></span></div>');
-                }
+                    if (isReplay == true) {
+                        var replyMessageContent = $('.reply-preview .d-none').get(0).outerHTML;
+                        $('#chat-content .card-body').append('<div class="chat-ballon self">' + replyMessageContent.replace('d-none ', '') + '<div class="mb-1">' + msg + '</div><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '" >' + $('#tr-just-now').val() + '</small><span class="ml-1 unread"><img width="10" src="/img/tick.svg" /></span></div>');
+                    } else {
+                        $('#chat-content .card-body').append('<div class="chat-ballon self"><div class="mb-1">' + msg + '</div><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '" >' + $('#tr-just-now').val() + '</small><span class="ml-1 unread"><img width="10" src="/img/tick.svg" /></span></div>');
+                    }                }
 
                 $('#chat-content .card-body').animate({ scrollTop: $('#chat-content .card-body')[0].scrollHeight }, 1000);
                 setTimerForChatBallon();
 
                 //send message to users
-                connection.invoke("SendMessageToGroup", JSON.stringify(activeItem.data('message-room-id')), '<div class="chat-ballon other"><div class="mb-1">' + msg + '</div><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '">' + $('#tr-just-now').val() + '</small></div>');
+                if (isReplay == true) {
+                    var replyMessageContent = $('.reply-preview .d-none').get(0).outerHTML;
+                    connection.invoke("SendMessageToGroup", JSON.stringify(activeItem.data('message-room-id')), '<div class="chat-ballon other">' + replyMessageContent.replace('d-none ', '').replace('other', 'self') + '<div class="mb-1">' + msg + '</div><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '">' + $('#tr-just-now').val() + '</small><div class="reply-btn" onclick="reply(\'' + r.messageRowId + '\', this)"><span class="fa fa-mail-reply pointer"></span></div></div>');
+                } else {
+                    connection.invoke("SendMessageToGroup", JSON.stringify(activeItem.data('message-room-id')), '<div class="chat-ballon other"><div class="mb-1">' + msg + '</div><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '">' + $('#tr-just-now').val() + '</small><div class="reply-btn" onclick="reply(\'' + r.messageRowId + '\', this)"><span class="fa fa-mail-reply pointer"></span></div></div>');
+                }
                 connection.invoke("UpdateSidebar", JSON.stringify(activeItem.data('message-room-id')));
 
                 //updating sidebar
@@ -519,6 +534,7 @@ $('#chat-attachment-input').on('change', function (e) {
     if ($('.reply-preview').hasClass('active')) {
         isReplay = true;
         formData.append('replyMessageRowId', $('.reply-preview').data('row-id'));
+        $('.reply-preview').data('row-id', '').removeClass('active').fadeOut(200);
     }
 
     //log data
@@ -530,6 +546,11 @@ $('#chat-attachment-input').on('change', function (e) {
     var now = new Date();
     tagId = realFileName.replace('.', '-').replace(' ', '-') + '-' + roomId;
     var ballon = '<div class="chat-ballon self" id="' + tagId + '"><div class="mb-1"><a href="#" class="btn btn-outline-dark btn-sm rounded-circle mr-2"><i class="fa fa-download"></i></a><a href="#">' + realFileName + '</a></div><div class="progress" style="height: 2px; display: none"><div class="progress-bar" role="progressbar" style="width: 0" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div></div><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '" >' + $('#tr-just-now').val() + '</small><span class="ml-1 unread"><img width="10" src="/img/tick.svg" /></span></div>';
+
+    if (isReplay == true) {
+        var replyMessageContent = $('.reply-preview .d-none').get(0).outerHTML;
+        ballon = '<div class="chat-ballon self" id="' + tagId + '">' + replyMessageContent.replace('d-none ', '') +'<div class="mb-1"><a href="#" class="btn btn-outline-dark btn-sm rounded-circle mr-2"><i class="fa fa-download"></i></a><a href="#">' + realFileName + '</a></div><div class="progress" style="height: 2px; display: none"><div class="progress-bar" role="progressbar" style="width: 0" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div></div><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '" >' + $('#tr-just-now').val() + '</small><span class="ml-1 unread"><img width="10" src="/img/tick.svg" /></span></div>';
+    }
 
     $('#chat-content .card-body').append(ballon);
     $('#chat-content .card-body').animate({ scrollTop: $('#chat-content .card-body')[0].scrollHeight }, 1000);
@@ -547,7 +568,12 @@ $('#chat-attachment-input').on('change', function (e) {
             console.log(response);
 
             //sending to receivers
-            connection.invoke("SendMessageToGroup", JSON.stringify(roomId), '<div class="chat-ballon other"><div class="mb-1"><a href="' + response.downloadLink + '" class="btn btn-outline-dark btn-sm rounded-circle mr-2"><i class="fa fa-download"></i></a><a href="' + response.downloadLink + '">' + realFileName + '</a></div><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '" >' + $('#tr-just-now').val() + '</small></div>');
+            if (isReplay == true) {
+                var replyMessageContent = $('.reply-preview .d-none').get(0).outerHTML;
+                connection.invoke("SendMessageToGroup", JSON.stringify(roomId), '<div class="chat-ballon other">' + replyMessageContent.replace('d-none ', '').replace('other', 'self') + '<div class="mb-1"><a href="' + response.downloadLink + '" class="btn btn-outline-dark btn-sm rounded-circle mr-2"><i class="fa fa-download"></i></a><a href="' + response.downloadLink + '">' + realFileName + '</a></div><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '" >' + $('#tr-just-now').val() + '</small><div class="reply-btn" onclick="reply(\'' + response.messageRowId + '\', this)"><span class="fa fa-mail-reply pointer"></span></div></div>');
+            } else {
+                connection.invoke("SendMessageToGroup", JSON.stringify(roomId), '<div class="chat-ballon other"><div class="mb-1"><a href="' + response.downloadLink + '" class="btn btn-outline-dark btn-sm rounded-circle mr-2"><i class="fa fa-download"></i></a><a href="' + response.downloadLink + '">' + realFileName + '</a></div><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '" >' + $('#tr-just-now').val() + '</small><div class="reply-btn" onclick="reply(\'' + response.messageRowId + '\', this)"><span class="fa fa-mail-reply pointer"></span></div></div>');
+            }
             connection.invoke("UpdateSidebar", JSON.stringify(roomId));
 
             //updating link of file in sender browser
@@ -638,11 +664,11 @@ function transferFailed() {
 }
 //------------------------------------attachment upload--------------------------------------------
 
-function chatPager(roomId, userId, pageNum, button) {
+function chatPager(roomId, userId, lastMessageInPageRowId, button) {
     $.ajax({
         type: 'POST',
         url: '/Home/ChatHistory',
-        data: { 'messageRoomRowId': roomId, 'userId': userId, 'p': pageNum },
+        data: { 'messageRoomRowId': roomId, 'userId': userId, 'lastMessageInPageRowId': lastMessageInPageRowId },
         dataType: 'html',
         beforeSend: function () {
             preloader();
@@ -650,7 +676,7 @@ function chatPager(roomId, userId, pageNum, button) {
         success: function (r) {
             //removing button
             $(button).parent().remove();
-            //geting the last scroll position of messages container
+            //getting the last scroll position of messages container
             var lastHeight = $('#chat-content .card-body')[0].scrollHeight;
             //prepending new messages
             $('#chat-content .card-body').prepend(r);
@@ -669,25 +695,79 @@ function chatPager(roomId, userId, pageNum, button) {
 }
 
 function reply(messageRowId, t) {
-    //to do
-    $(t).parent().clone().prop('id', '').appendTo('.reply-preview');
+    //processing chat ballon of the message
+    var messageAppendTag = $('.reply-preview .d-none');
+    var message = $(t).parent().get(0).outerHTML;
+    messageAppendTag.html(message);
 
-    var messageContent = $(t).parent().find('.mb-1').html();
+    messageAppendTag.find('> div').removeAttr('id').addClass('w-100').addClass('m-0');
+    messageAppendTag.find('small').removeAttr('class');
+    messageAppendTag.find('.reply-btn').remove();
+
+    if (messageAppendTag.find('.mb-3').length > 0) {
+        messageAppendTag.find('.mb-3').remove();
+    }
+    //
+
+    var messageContent = $(t).parent().find('.chat-content-container').html();
     $('.reply-preview .content-area').html(messageContent);
     $('.reply-preview').data('row-id', messageRowId).addClass('active').fadeIn(200);
+    chatInput.focus();
 }
 
 function cancelReply() {
     $('.reply-preview').data('row-id', '').removeClass('active').fadeOut(200);
 }
 
-function scrollToMessage() {
-    var scrollToItem = '#msg-' + $('.reply-preview').data('row-id');
-    $(scrollToItem)[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
-    $(scrollToItem).addClass('animate');
-    setTimeout(function () {
-        $(scrollToItem).removeClass('animate');
-    }, 2500);
+function scrollToMessage(t) {
+    var rowId = $(t).data('row-id');
+    if (rowId == undefined) {
+        rowId = $(t).find('> div').data('row-id');
+    }
+
+    var scrollToItem = '#msg-' + rowId;
+    if ($(scrollToItem).length == 0) {
+        const activeItem = $('#chat-sidebar .list-group-item.active');
+        var messgeRoomId = activeItem.data('message-room-id'), userId = activeItem.attr('id');
+        var x = $('#chat-content .card-body .chat-ballon')[0];
+        var lastMessageInPageRowId = $(x).data('row-id');
+        $.ajax({
+            type: 'POST',
+            url: '/Home/FindMessageInHistory',
+            data: {
+                'messageRoomRowId': messgeRoomId,
+                'userId': userId,
+                'messageRowId': rowId,
+                'lastMessageInPageRowId': lastMessageInPageRowId
+            },
+            dataType: 'html',
+            beforeSend: function () {
+                preloader();
+            },
+            success: function (r) {
+                $('.load-more-container').remove();
+                $('#chat-content .card-body').prepend(r);
+                $(scrollToItem)[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                $(scrollToItem).addClass('animate');
+                setTimeout(function () {
+                    $(scrollToItem).removeClass('animate');
+                }, 2500);
+            },
+            error: function (e) {
+                notify(e.responseText, 'error');
+            },
+            complete: function () {
+                preloader();
+            }
+        });
+
+    } else {
+        $(scrollToItem)[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        $(scrollToItem).addClass('animate');
+        setTimeout(function () {
+            $(scrollToItem).removeClass('animate');
+        }, 2500);
+    }
 }
 
 $(document).ready(function () {
