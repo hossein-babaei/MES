@@ -141,6 +141,11 @@ function getTicketDialog() {
                 dialog.removeClass('invisible');
                 $('#support-btn-badge').removeClass('visible').fadeOut(100);
 
+
+                dialog.find('.body').scroll(function () {
+                    dialogScroll(this);
+                });
+
             }, 420);
         },
         error: function (e) {
@@ -327,6 +332,11 @@ dialog.on('change', '#ticket-dialog-attachment-input', function (e) {
                 $(this).attr('href', response.downloadLink);
             });
 
+
+            dialog.find('.body').scroll(function () {
+                dialogScroll(this);
+            });
+
         }
     }
 
@@ -390,6 +400,10 @@ function sendNewTicketMessage() {
 
                 ticketConnection.invoke("SendToDialog", textArea.data('receiver'), text, roomId);
 
+                dialog.find('.body').scroll(function () {
+                    dialogScroll(this);
+                });
+
             },
             error: function (e) {
                 notify(e.responseText, 'error');
@@ -421,6 +435,11 @@ function showTicketConversation(roomId) {
                 dialog.find('> *').each(function (i, v) {
                     $(v).animate({ 'opacity': '1' }, 400);
                 });
+
+                dialog.find('.body').scroll(function () {
+                    dialogScroll(this);
+                });
+
             }, 420);
         },
         error: function (e) {
@@ -487,6 +506,10 @@ function ticketPager(roomId, pageNum, button) {
             dialog.find('.body').prepend(r);
             //scrolling to the last position
             dialog.find('.body')[0].scrollTop = dialog.find('.body')[0].scrollHeight - lastHeight;
+
+            dialog.find('.body').scroll(function () {
+                dialogScroll(this);
+            });
         },
         error: function (e) {
             notify(e.responseText, 'error');
@@ -495,4 +518,17 @@ function ticketPager(roomId, pageNum, button) {
             preloader();
         }
     });
+}
+
+function dialogScroll(t) {
+    var scrollBottom = $(t)[0].scrollHeight - ($(t).scrollTop() + $(t).innerHeight());
+    if (scrollBottom > 200) {
+        $('#to-bottom-ticket-dialog').fadeIn(300);
+    } else {
+        $('#to-bottom-ticket-dialog').fadeOut(300);
+    }
+}
+
+function toBottomDialog() {
+    dialog.find('.body').animate({ scrollTop: dialog.find('.body')[0].scrollHeight }, 250);
 }

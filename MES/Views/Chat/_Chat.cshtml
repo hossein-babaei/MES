@@ -59,7 +59,7 @@
                     @if (replyTime.TotalMinutes < 1)
                     {
                         <small data-year="@repliedMessage.CreatedAt.Year" data-month="@repliedMessage.CreatedAt.Month" data-day="@repliedMessage.CreatedAt.Day" data-hour="@repliedMessage.CreatedAt.Hour" data-minute="@repliedMessage.CreatedAt.Minute" data-second="@repliedMessage.CreatedAt.Second"
-                               data-toggle="tooltip" data-placement="bottom" title="@item.CreatedAt.ToString("HH:mm")">@Localizer["Just now"]</small>
+                               data-toggle="tooltip" data-placement="bottom" title="@repliedMessage.CreatedAt.ToString("HH:mm")">@Localizer["Just now"]</small>
                         }
                         else if (replyTime.TotalMinutes <= 60)
                         {
@@ -73,7 +73,7 @@
                                 }
                                 else
                                 {
-                                    <small data-year="@repliedMessage.CreatedAt.Year" data-month="@repliedMessage.CreatedAt.Month" data-day="@repliedMessage.CreatedAt.Day" data-hour="@repliedMessage.CreatedAt.Hour" data-minute="@item.CreatedAt.Minute" data-second="@repliedMessage.CreatedAt.Second"
+                                    <small data-year="@repliedMessage.CreatedAt.Year" data-month="@repliedMessage.CreatedAt.Month" data-day="@repliedMessage.CreatedAt.Day" data-hour="@repliedMessage.CreatedAt.Hour" data-minute="@repliedMessage.CreatedAt.Minute" data-second="@repliedMessage.CreatedAt.Second"
                                            data-toggle="tooltip" data-placement="bottom" title="@repliedMessage.CreatedAt.ToString("yy/MM/dd HH:mm")">@Math.Floor(replyTime.TotalDays) @Localizer["days ago"] @repliedMessage.CreatedAt.ToString("HH:mm")</small>
                                     }
 
@@ -145,4 +145,8 @@
         <p class="font-xs font-weight-bold">@Localizer["You are now replying to:"]</p>
         <div class="content-area"></div>
     </div>
+</div>
+
+<div id="to-bottom-chat" class="text-center pointer" onclick="toBottom()">
+    <span class="icons cui-chevron-bottom"></span>
 </div>

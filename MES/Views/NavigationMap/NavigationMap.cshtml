@@ -30,6 +30,8 @@
 @section Scripts{
     <script>
         var tree;
+        var kendoReqCounter = 1;
+        var storageName = 'navigation-map-tree-options';
 
         function formatIcon(icon) {
             if (!icon.id) {
@@ -213,13 +215,21 @@
                 }
             }
 
-            localStorage["navigation-map-tree-options"] = kendo.stringify(tree.getOptions());
+            localStorage[storageName] = kendo.stringify(tree.getOptions());
+        }
+
+        function onKendoReqStart(arg) {
+            if (kendoReqCounter == 1 && localStorage[storageName] != undefined) {
+                kendoReqCounter++;
+                arg.preventDefault();
+                return false;
+            }
         }
 
         $(document).ready(function () {
             tree = $("#NavigationMap").data("kendoTreeList");
 
-            var options = JSON.parse(localStorage["navigation-map-tree-options"]);
+            var options = JSON.parse(localStorage[storageName]);
             if (options) {
                 var originalOptions = tree.getOptions();
 

@@ -135,7 +135,7 @@ async function start() {
                 var roomId = activeItem.data('message-room-id');
 
                 await connection.invoke('JoinGroup', JSON.stringify(roomId));
-                $.post('/Home/SetUserRoomStatus', { 'roomRowId': roomId }, function (r) { }, 'json');
+                $.post('/Chat/SetUserRoomStatus', { 'roomRowId': roomId }, function (r) { }, 'json');
 
             } catch (err) {
                 console.error(err);
@@ -223,32 +223,44 @@ function toggleSidebar() {
 
 function onAdditionalData() {
     return {
-        text: $("#Users").val()
+        text: $('#Users').val(),
+        type: $('#autocomplete-type').val()
     };
 }
-//function onChange() {
-//    alert($('#UserId').val());
-//}
+
+function onDataBound(e) {
+    console.log(e);
+}
 
 function UserSelect(e) {
     var DataItem = this.dataItem(e.item.index());
-    /*$('#UserId').val(DataItem.Id);*/
+    var searchType = DataItem.Type;
+    var id = DataItem.Id;
 
-    const userId = DataItem.Id;
+    var url = "/Chat/IsUserInHistory";
+    if (searchType == 'group') {
+        url = "/Chat/IsGroupInChat";
+    }
 
     $.ajax({
         type: 'POST',
-        url: '/Home/IsUserInHistory',
-        data: { 'userId': userId },
+        url: url,
+        data: { 'id': id },
         dataType: 'json',
         beforeSend: function () {
             preloader();
         },
         success: function (r) {
-            if (r) {
-                selectChatRemote(userId);
+            if (searchType == 'group') {
+                if (r) {
+                    selectGroupChatRemote(id);
+                }
             } else {
-                openNewChat(userId);
+                if (r) {
+                    selectChatRemote(id);
+                } else {
+                    openNewChat(id);
+                }
             }
         },
         error: function (e) {
@@ -266,7 +278,7 @@ function selectChatRemote(userId) {
 
     $.ajax({
         type: 'POST',
-        url: '/Home/ChatHistory',
+        url: '/Chat/ChatHistory',
         data: { 'messageRoomRowId': $('#' + userId).data('message-room-id'), 'userId': userId },
         dataType: 'html',
         success: function (r) {
@@ -287,7 +299,7 @@ function selectChatRemote(userId) {
 function openNewChat(userId) {
     $.ajax({
         type: 'POST',
-        url: '/Home/GetUserInfoForNewRoom',
+        url: '/Chat/GetUserInfoForNewRoom',
         data: { 'userId': userId },
         dataType: 'json',
         success: function (r) {
@@ -334,7 +346,7 @@ function sidebarClick(tag) {
         const messgeRoomId = clickedItem.data('message-room-id'), userId = clickedItem.attr('id');
         $.ajax({
             type: 'POST',
-            url: '/Home/ChatHistory',
+            url: '/Chat/ChatHistory',
             data: { 'messageRoomRowId': messgeRoomId, 'userId': userId },
             dataType: 'html',
             beforeSend: function () {
@@ -370,7 +382,7 @@ function sidebarClick(tag) {
                 //setting the unread messages to read on the other client
                 CallForRead(messgeRoomId);
                 //setting status
-                $.post('/Home/SetUserRoomStatus', { 'roomRowId': messgeRoomId }, function (r) { }, 'json');
+                $.post('/Chat/SetUserRoomStatus', { 'roomRowId': messgeRoomId }, function (r) { }, 'json');
 
                 //removing unread message quantity badge from chat sidebar active item
                 var activeItemUnreads = clickedItem.find('.unread-badge');
@@ -423,7 +435,7 @@ $('#chat-send-btn').on('click', function (e) {
     if ($.trim(msg) != '') {
         $.ajax({
             type: 'POST',
-            url: '/Home/SaveMessage',
+            url: '/Chat/SaveMessage',
             data: data,
             dataType: 'json',
             beforeSend: function () {
@@ -449,7 +461,8 @@ $('#chat-send-btn').on('click', function (e) {
                         $('#chat-content .card-body').append('<div class="chat-ballon self">' + replyMessageContent.replace('d-none ', '') + '<div class="mb-1">' + msg + '</div><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '" >' + $('#tr-just-now').val() + '</small><span class="ml-1 unread"><img width="10" src="/img/tick.svg" /></span></div>');
                     } else {
                         $('#chat-content .card-body').append('<div class="chat-ballon self"><div class="mb-1">' + msg + '</div><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '" >' + $('#tr-just-now').val() + '</small><span class="ml-1 unread"><img width="10" src="/img/tick.svg" /></span></div>');
-                    }                }
+                    }
+                }
 
                 $('#chat-content .card-body').animate({ scrollTop: $('#chat-content .card-body')[0].scrollHeight }, 1000);
                 setTimerForChatBallon();
@@ -549,7 +562,7 @@ $('#chat-attachment-input').on('change', function (e) {
 
     if (isReplay == true) {
         var replyMessageContent = $('.reply-preview .d-none').get(0).outerHTML;
-        ballon = '<div class="chat-ballon self" id="' + tagId + '">' + replyMessageContent.replace('d-none ', '') +'<div class="mb-1"><a href="#" class="btn btn-outline-dark btn-sm rounded-circle mr-2"><i class="fa fa-download"></i></a><a href="#">' + realFileName + '</a></div><div class="progress" style="height: 2px; display: none"><div class="progress-bar" role="progressbar" style="width: 0" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div></div><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '" >' + $('#tr-just-now').val() + '</small><span class="ml-1 unread"><img width="10" src="/img/tick.svg" /></span></div>';
+        ballon = '<div class="chat-ballon self" id="' + tagId + '">' + replyMessageContent.replace('d-none ', '') + '<div class="mb-1"><a href="#" class="btn btn-outline-dark btn-sm rounded-circle mr-2"><i class="fa fa-download"></i></a><a href="#">' + realFileName + '</a></div><div class="progress" style="height: 2px; display: none"><div class="progress-bar" role="progressbar" style="width: 0" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div></div><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '" >' + $('#tr-just-now').val() + '</small><span class="ml-1 unread"><img width="10" src="/img/tick.svg" /></span></div>';
     }
 
     $('#chat-content .card-body').append(ballon);
@@ -624,7 +637,7 @@ $('#chat-attachment-input').on('change', function (e) {
     ajax.upload.addEventListener('progress', progressHandler, false);
     ajax.addEventListener('load', completeHandler, false);
     ajax.addEventListener('error', transferFailed);
-    ajax.open('POST', '/Home/SaveMessageAttachment');
+    ajax.open('POST', '/Chat/SaveMessageAttachment');
     ajax.send(formData);
 });
 
@@ -667,7 +680,7 @@ function transferFailed() {
 function chatPager(roomId, userId, lastMessageInPageRowId, button) {
     $.ajax({
         type: 'POST',
-        url: '/Home/ChatHistory',
+        url: '/Chat/ChatHistory',
         data: { 'messageRoomRowId': roomId, 'userId': userId, 'lastMessageInPageRowId': lastMessageInPageRowId },
         dataType: 'html',
         beforeSend: function () {
@@ -733,7 +746,7 @@ function scrollToMessage(t) {
         var lastMessageInPageRowId = $(x).data('row-id');
         $.ajax({
             type: 'POST',
-            url: '/Home/FindMessageInHistory',
+            url: '/Chat/FindMessageInHistory',
             data: {
                 'messageRoomRowId': messgeRoomId,
                 'userId': userId,
@@ -770,6 +783,10 @@ function scrollToMessage(t) {
     }
 }
 
+function toBottom() {
+    $('#chat-content .card-body').animate({ scrollTop: $('#chat-content .card-body')[0].scrollHeight }, 250);
+}
+
 $(document).ready(function () {
     const activeItem = $('#chat-sidebar .list-group-item.active');
 
@@ -779,7 +796,7 @@ $(document).ready(function () {
 
         $.ajax({
             type: 'POST',
-            url: '/Home/ChatHistory',
+            url: '/Chat/ChatHistory',
             data: { 'messageRoomRowId': messgeRoomId, 'userId': userId },
             dataType: 'html',
             beforeSend: function () {
@@ -833,4 +850,13 @@ $(document).ready(function () {
             activeItemUnreads.fadeOut(500);
         }, 4000);
     }
+
+    $('#chat-content .card-body').scroll(function () {
+        var scrollBottom = $(this)[0].scrollHeight - ($(this).scrollTop() + $(this).innerHeight());
+        if (scrollBottom > 200) {
+            $('#to-bottom-chat').fadeIn(300);
+        } else {
+            $('#to-bottom-chat').fadeOut(300);
+        }
+    });
 });

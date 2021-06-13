@@ -160,5 +160,17 @@
     "inputFiles": [
       "wwwroot/js/support-ticketing/ticket-detail.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/chat/user-groups.min.js",
+    "inputFiles": [
+      "wwwroot/js/chat/user-groups.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/chat/create-group.min.js",
+    "inputFiles": [
+      "wwwroot/js/chat/create-group.js"
+    ]
   }
 ]

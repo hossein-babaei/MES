@@ -88,9 +88,9 @@ namespace MES.Hubs
             await Groups.RemoveFromGroupAsync(connId, Context.User.Identity.Name);
 
             //removing from room status
-            var roomStatus = HomeController.RoomStatuses.SingleOrDefault(a => a.UserId.Equals(userId));
+            var roomStatus = ChatController.RoomStatuses.SingleOrDefault(a => a.UserId.Equals(userId));
             if (roomStatus != null)
-                HomeController.RoomStatuses.Remove(roomStatus);
+                ChatController.RoomStatuses.Remove(roomStatus);
 
             await base.OnDisconnectedAsync(exception);
         }

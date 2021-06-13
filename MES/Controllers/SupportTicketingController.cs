@@ -319,6 +319,7 @@ namespace MES.Controllers
             var roomInfo = await db.SupportTicketingRoom.FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
             if (roomInfo == null) return NotFound();
 
+            roomInfo.UpdatedAt = DateTime.Now;
             roomInfo.Status = (byte)SupportTicketingStatus.Close;
             roomInfo.EndedByUserId = _userManager.GetUserId(User);
 
@@ -468,6 +469,30 @@ namespace MES.Controllers
                 TempData.Put("Notification", _notification.GlobalException(e));
             }
 
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CloseTicket(string id)
+        {
+            var roomInfo = await db.SupportTicketingRoom.FirstOrDefaultAsync(a => a.RowId.Equals(id));
+            if (roomInfo == null) return NotFound();
+
+            roomInfo.UpdatedAt = DateTime.Now;
+            roomInfo.Status = (byte)SupportTicketingStatus.Close;
+            roomInfo.EndedByUserId = _userManager.GetUserId(User);
+
+            db.Update(roomInfo);
+
+            try
+            {
+                await db.SaveChangesAsync();
+                TempData.Put("Notification", _notification.GlobalSuccess());
+            }
+            catch (Exception e)
+            {
+                TempData.Put("Notification", _notification.GlobalException(e));
+            }
             return Redirect(Request.Headers["Referer"].ToString());
         }
         #endregion

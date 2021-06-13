@@ -45,4 +45,10 @@
         Open,
         Close
     }
+
+    public enum MessageGroupTypes
+    {
+        Public,
+        Private
+    }
 }

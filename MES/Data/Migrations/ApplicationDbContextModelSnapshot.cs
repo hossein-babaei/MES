@@ -154,6 +154,95 @@ namespace MES.Data.Migrations
                     b.ToTable("Message");
                 });
 
+            modelBuilder.Entity("MES.Data.Message.MessageGroup", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("Avatar")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<long>("MessageRoomId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("OwnerUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<byte>("Type")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTime>("ValidFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ValidTo")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MessageRoomId")
+                        .IsUnique();
+
+                    b.HasIndex("OwnerUserId");
+
+                    b.ToTable("MessageGroup");
+                });
+
+            modelBuilder.Entity("MES.Data.Message.MessageGroupMember", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<long>("MessageGroupId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("UserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("ValidFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ValidTo")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MessageGroupId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("MessageGroupMember");
+                });
+
             modelBuilder.Entity("MES.Data.Message.MessageRecipient", b =>
                 {
                     b.Property<long>("Id")
@@ -204,6 +293,9 @@ namespace MES.Data.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<long?>("GroupId")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("RowId")
                         .HasMaxLength(36)
@@ -1243,6 +1335,42 @@ namespace MES.Data.Migrations
                     b.Navigation("ReplyMessage");
                 });
 
+            modelBuilder.Entity("MES.Data.Message.MessageGroup", b =>
+                {
+                    b.HasOne("MES.Data.Message.MessageRoom", "MessageRoom")
+                        .WithOne("MessageGroup")
+                        .HasForeignKey("MES.Data.Message.MessageGroup", "MessageRoomId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("MES.Data.ApplicationUser", "ApplicationUser")
+                        .WithMany("MessageGroups")
+                        .HasForeignKey("OwnerUserId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("ApplicationUser");
+
+                    b.Navigation("MessageRoom");
+                });
+
+            modelBuilder.Entity("MES.Data.Message.MessageGroupMember", b =>
+                {
+                    b.HasOne("MES.Data.Message.MessageGroup", "MessageGroup")
+                        .WithMany("MessageGroupMembers")
+                        .HasForeignKey("MessageGroupId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("MES.Data.ApplicationUser", "ApplicationUser")
+                        .WithMany("MessageGroupMembers")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("ApplicationUser");
+
+                    b.Navigation("MessageGroup");
+                });
+
             modelBuilder.Entity("MES.Data.Message.MessageRecipient", b =>
                 {
                     b.HasOne("MES.Data.Message.Message", "Message")
@@ -1534,6 +1662,10 @@ namespace MES.Data.Migrations
 
             modelBuilder.Entity("MES.Data.ApplicationUser", b =>
                 {
+                    b.Navigation("MessageGroupMembers");
+
+                    b.Navigation("MessageGroups");
+
                     b.Navigation("MessageRecipients");
 
                     b.Navigation("MessageRoomUsers");
@@ -1556,8 +1688,15 @@ namespace MES.Data.Migrations
                     b.Navigation("MessageRecipients");
                 });
 
+            modelBuilder.Entity("MES.Data.Message.MessageGroup", b =>
+                {
+                    b.Navigation("MessageGroupMembers");
+                });
+
             modelBuilder.Entity("MES.Data.Message.MessageRoom", b =>
                 {
+                    b.Navigation("MessageGroup");
+
                     b.Navigation("MessageRoomUsers");
 
                     b.Navigation("Messages");

@@ -18,6 +18,9 @@ namespace MES.Data.Message
         [StringLength(450)]
         public string StartedByUserId { get; set; }
 
+        public long? GroupId { get; set; }
+        public MessageGroup MessageGroup { get; set; }
+
         public ICollection<Message> Messages { get; set; }
         public ICollection<MessageRoomUser> MessageRoomUsers { get; set; }
 

@@ -32,6 +32,8 @@ namespace MES.Data
         public ICollection<Message.Message> Messages { get; set; }
         public ICollection<MessageRecipient> MessageRecipients { get; set; }
         public ICollection<MessageRoomUser> MessageRoomUsers { get; set; }
+        public ICollection<MessageGroup> MessageGroups { get; set; }
+        public ICollection<MessageGroupMember> MessageGroupMembers { get; set; }
         public ICollection<SupportTicketingMessage> SupportTicketingMessages { get; set; }
         public ICollection<SupportTicketingSupporter> SupportTicketingSupporters { get; set; }
     }

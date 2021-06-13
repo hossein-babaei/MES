@@ -2,8 +2,6 @@
 
 @{
     ViewData["Title"] = PgLocalizer["Chat"];
-    //var onlineUsers = (List<MES.Data.Message.MessageUsersStatus>)ViewData["OnlineUsers"];
-    //var onlineUsers = (List<ChatOnlineUsersVM>)ViewData["OnlineUsers"];
     var lang = CultureInfo.CurrentCulture.Name;
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
 }
@@ -30,7 +28,7 @@
 @section Scripts{
     <script src="~/lib/ckeditor5/build/ckeditor.js"></script>
     <script src="~/lib/ckeditor5/build/translations/fa.js"></script>
-    <script src="~/js/chat.js" asp-append-version="true"></script>
+    <script src="~/js/chat/chat.js" asp-append-version="true"></script>
 }
 
 <ol class="breadcrumb">
@@ -55,18 +53,27 @@
 
 
                 <div class="card-header">
-                    <div @if (isRtl) { <text> class="k-rtl" </text> }>
+                    <div class="row">
+                        <div class="col-4">
+                            <select id="autocomplete-type" class="form-control">
+                                <option value="User" selected="selected">@Localizer["User"]</option>
+                                <option value="Group">@Localizer["Group"]</option>
+                            </select>
+                        </div>
+                        <div class="col-8">
+                            <div @if (isRtl) { <text> class="k-rtl" </text> }>
 
 
-                        @(Html.Kendo().AutoComplete()
+                                @(Html.Kendo().AutoComplete()
     .Name("Users")
     .DataTextField("Name")
     .Filter("contains")
     .MinLength(3).Delay(300)
     .HtmlAttributes(new { style = "width:100%; height:35px;" })
-    .Placeholder($"{Localizer["Search users"]}")
+    .Placeholder($"{Localizer["Search users or groups"]}")
     .Events(e =>
     {
+        e.DataBound("onDataBound");
         e.Select("UserSelect");
     })
     .DataSource(source =>
@@ -74,13 +81,15 @@
         source
         .Read(read =>
         {
-            read.Action("FilterUsers", "Home")
+            read.Action("ChatSidebarFilter", "Chat")
             .Data("onAdditionalData");
         })
         .ServerFiltering(true);
     })
 )
 
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="card-body">
@@ -91,7 +100,7 @@
                             {
                                 TimeSpan time = DateTime.Now - item.UpdatedAt;
 
-                                <a id="@item.ChatPartnerId" data-message-room-id="@item.RoomRowId" href="#" class="list-group-item list-group-item-action @(item.Equals(Model.First()) ? "active" : "")">
+                                <a id="@(item.IsGroup ? item.GroupRowId : item.ChatPartnerId)" data-message-room-id="@item.RoomRowId" href="#" class="list-group-item list-group-item-action @(item.Equals(Model.First()) ? "active" : "")">
 
                                     @if (item.UnreadMessageCount > 0)
                                     {
@@ -100,11 +109,18 @@
 
                                     <div class="row">
                                         <div class="col-auto">
-                                            <span class="online-status @(item.IsOnline ? "online" : "offline")"></span>
-                                            <img src="@(string.IsNullOrEmpty(item.Avatar) ? "/img/user-icon.png" : $"/img/avatar/{item.Avatar}")" class="user-avatar" />
+                                            @if (item.IsGroup)
+                                            {
+                                                <img src="@(string.IsNullOrEmpty(item.Avatar) ? "/img/group-chat.png" : $"/img/chat-groups/{item.Avatar}")" class="user-avatar" />
+                                            }
+                                            else
+                                            {
+                                                <span class="online-status @(item.IsOnline ? "online" : "offline")"></span>
+                                                <img src="@(string.IsNullOrEmpty(item.Avatar) ? "/img/user-icon.png" : $"/img/avatar/{item.Avatar}")" class="user-avatar" />
+                                            }
                                         </div>
                                         <div class="col">
-                                            <h5 class="mb-1">@item.ChatPartnerName</h5>
+                                            <h5 class="mb-1">@(item.IsGroup ? item.GroupTitle : item.ChatPartnerName)</h5>
                                             @if (time.TotalMinutes < 1)
                                             {
                                                 <small data-year="@item.UpdatedAt.Year" data-month="@item.UpdatedAt.Month" data-day="@item.UpdatedAt.Day" data-hour="@item.UpdatedAt.Hour" data-minute="@item.UpdatedAt.Minute" data-second="@item.UpdatedAt.Second"
@@ -174,50 +190,7 @@
         </div>
 
     </div>
-    @*<div class="card" id="append">
-            <div class="card-header">
-                    <div class="row">
-                        <div class="col-auto">
-                            <button class="btn btn-primary" onclick="getCreate('@Url.Action("CreateSystemFunction")')">@Localizer["Create new"]</button>
-                        </div>
-                    </div>
-                </div>
-            <div class="card-body">
-
-                <div class="container">
-
-                    <h3>Online users</h3>
-
-                    <ul id="user-list" class="list-group list-group-flush">
-                        @foreach (var item in onlineUsers)
-                        {
-                            <li id="@item.Id" class="list-group-item">
-                                <div class="row">
-                                    <div class="col-auto">
-                                        @if (item.IsOnline)
-                                        {
-                                            <span class="online-status online"></span>
-                                        }
-                                        else
-                                        {
-                                            <span class="online-status offline"></span>
-                                        }
-                                    </div>
-                                    <div class="col">
-                                        @item.Firstname @item.Lastname
-                                    </div>
-                                    <div class="col-auto">
-                                        <a class="btn btn-secondary">Message</a>
-                                    </div>
-                                </div>
-                            </li>
-                        }
-                    </ul>
-                </div>
-            </div>
-        </div>*@
 </div>
-
 
 <input id="is-rtl" type="hidden" value="@Convert.ToInt32(isRtl)" />
 <input id="ckeditor-lang" type="hidden" value="@CultureInfo.CurrentCulture.TwoLetterISOLanguageName" />

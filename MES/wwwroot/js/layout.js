@@ -65,7 +65,7 @@ function submitRemove() {
 $('.modal-dialog').draggable({
     'handle': '.modal-header'
 });
-//reset bootstrap modal position golobally after hidden
+//reset bootstrap modal position globally after hidden
 $(document).on('hidden.bs.modal', function () {
     if (!($('.modal.in').length)) {
         $('.modal-dialog').css({

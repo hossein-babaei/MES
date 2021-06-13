@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Http;
+using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace MES.Models
@@ -32,6 +33,21 @@ namespace MES.Models
         public int UnreadMessageCount { get; set; }
     }
 
+    public class CreateGroupChatVM
+    {
+        [Display(Name = "CreateGroupChatVM**Title")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string Title { get; set; }
+
+        [Display(Name = "CreateGroupChatVM**Avatar")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public IFormFile Avatar { get; set; }
+
+        [Display(Name = "CreateGroupChatVM**Users")]
+        public string SelectedUsers { get; set; }
+    }
+
     public class ChatSidebarVM
     {
         public string RoomRowId { get; set; }
@@ -41,6 +57,9 @@ namespace MES.Models
         public bool IsOnline { get; set; }
         public int UnreadMessageCount { get; set; }
         public string Avatar { get; set; }
+        public string GroupRowId { get; set; }
+        public string GroupTitle { get; set; }
+        public bool IsGroup { get; set; }
     }
 
     public class ChatOnlineUsersVM
