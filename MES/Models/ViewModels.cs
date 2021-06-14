@@ -41,11 +41,32 @@ namespace MES.Models
         public string Title { get; set; }
 
         [Display(Name = "CreateGroupChatVM**Avatar")]
-        [Required(ErrorMessage = "Filling {0} is required.")]
         public IFormFile Avatar { get; set; }
 
         [Display(Name = "CreateGroupChatVM**Users")]
         public string SelectedUsers { get; set; }
+    }
+
+    public class EditGroupChatVM
+    {
+        public string RowId { get; set; }
+
+        [Display(Name = "EditGroupChatVM**Title")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string Title { get; set; }
+
+        [Display(Name = "EditGroupChatVM**Avatar")]
+        public IFormFile Avatar { get; set; }
+    }
+
+    public class GroupManagerVM
+    {
+        public string RowId { get; set; }
+        public string Title { get; set; }
+        public string Avatar { get; set; }
+        public string OwnerName { get; set; }
+        public DateTime ValidFrom { get; set; }
     }
 
     public class ChatSidebarVM

@@ -31,3 +31,8 @@ $(document).ready(function () {
     }
 
 });
+
+function removeFunc(t) {
+    var rowId = $(t).data('row-id');
+    remove($('#remove-group-url').val(), rowId);
+}

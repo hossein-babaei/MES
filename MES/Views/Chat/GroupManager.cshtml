@@ -1,0 +1,108 @@
+﻿@model GroupManagerVM
+
+@{
+    ViewData["Title"] = PgLocalizer["Group Manager"];
+    var lang = CultureInfo.CurrentCulture.Name;
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+@section TelerikCss{
+    <link href="~/lib/kendo/css/web/kendo.bootstrap-v4.min.css" rel="stylesheet" />
+    @if (isRtl)
+    {
+        <link href="~/lib/kendo/css/web/kendo.rtl.min.css" rel="stylesheet" />
+    }
+}
+
+@section TelerikJs{
+    <script src="~/lib/kendo/js/kendo.all.min.js"></script>
+    <script src="~/lib/kendo/js/kendo.aspnetmvc.min.js"></script>
+    <script src="@Url.Content("~/lib/kendo/js/cultures/kendo.culture." + lang + ".min.js")"></script>
+    <script src="@Url.Content("~/lib/kendo/js/messages/kendo.messages." + lang + ".min.js")"></script>
+    <script type="text/javascript">
+        //set the Kendo UI culture
+        kendo.culture("@lang");
+    </script>
+}
+
+@section Scripts{
+    <script src="~/js/chat/group-manager.min.js" asp-append-version="true"></script>
+    <script type="text/x-kendo-template" id="AvatarTemplate">
+        #if (Avatar == null) {#
+        <div class="text-center"><img class="rounded-circle" src="/img/group-chat.png" width="40" height="40" /></div>
+        #} else {#
+        <div class="text-center"><img class="rounded-circle" src="/img/chat-groups/#: Avatar #" width="40" height="40" /></div>
+        #}#
+    </script>
+}
+
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+</ol>
+
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-auto">
+                    <a class="btn btn-primary" asp-action="CreatePublicGroup">@Localizer["Create new"]</a>
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-secondary" onclick="resetFilter()">@Localizer["Reset filter"]</button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="card-body">
+                <div @if (isRtl) { <text> class="k-rtl" </text> }>
+                    @(Html.Kendo().Grid<GroupManagerVM>()
+.Name("GroupManagerGrid")
+.Columns(columns =>
+{
+    columns.Bound(a => a.Avatar).Filterable(false).Sortable(false).ClientTemplateId("AvatarTemplate");
+    columns.Bound(a => a.Title).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
+    columns.Bound(a => a.OwnerName).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
+    columns.Bound(a => a.ValidFrom).Filterable(false).Sortable(false).ClientTemplate("<span>#: ValidFrom.toLocaleDateString('" + lang + "') #</span>");
+    columns.Bound(a => a.RowId).Title(Localizer["Edit"]).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-info btn-sm' href='/Chat/EditPublicGroup/#: RowId #'><i class='fa fa-edit'></i></a>");
+    columns.Bound(a => a.RowId).Title(Localizer["Delete"]).Filterable(false).Sortable(false).ClientTemplate("<button data-row-id='#: RowId #' onclick='removeFunc(this)' class='btn btn-danger btn-sm'><i class='fa fa-trash'></i></button>");
+})
+.Pageable(pager => pager
+.Input(true)
+.Numeric(true)
+.Info(true)
+.PreviousNext(true)
+.Refresh(true)
+.PageSizes(true)
+)
+.Filterable(ftb => ftb.Extra(true).Operators(ops => ops.ForString(str => str.Clear().Contains(Localizer["Contains"]).DoesNotContain(Localizer["Does not contain"]).IsEqualTo(Localizer["Is equal to"]).IsNotEqualTo(Localizer["Is not equals to"]).StartsWith(Localizer["Starts with"]).EndsWith("Ends with"))))
+.Sortable(true)
+.Navigatable()
+.Resizable(resize => resize.Columns(true))
+.Events(e => e.DataBound("onDataBound"))
+.DataSource(dataSource => dataSource
+.Ajax()
+.Batch(false)
+.PageSize(20)
+.Events(events =>
+{
+    events.Error("error_handler");
+    events.RequestStart("onKendoReqStart");
+})
+.Model(model =>
+{
+    model.Id(p => p.RowId);
+    model.Field(p => p.RowId).Editable(false);
+})
+.Read("GroupManager_Read", "Chat")
+)
+        )
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<input id="remove-group-url" value="@Url.Action("RemoveGroup")" type="hidden" />

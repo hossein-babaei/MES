@@ -172,5 +172,17 @@
     "inputFiles": [
       "wwwroot/js/chat/create-group.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/chat/edit-group.min.js",
+    "inputFiles": [
+      "wwwroot/js/chat/edit-group.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/chat/group-manager.min.js",
+    "inputFiles": [
+      "wwwroot/js/chat/group-manager.js"
+    ]
   }
 ]

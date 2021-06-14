@@ -1,0 +1,154 @@
+﻿@model EditGroupChatVM
+
+@{
+    ViewData["Title"] = PgLocalizer["Edit Group"];
+    var lang = CultureInfo.CurrentCulture.Name;
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    var groupInfo = (MES.Data.Message.MessageGroup)ViewData["GroupInfo"];
+    string selectedUsers = "";
+    foreach (var item in groupInfo.MessageGroupMembers.OrderBy(a => a.Id))
+    {
+        if (item == groupInfo.MessageGroupMembers.OrderBy(a => a.Id).Last())
+        {
+            selectedUsers += item.UserId;
+        }
+        else
+        {
+            selectedUsers += $"{item.UserId},";
+        }
+    }
+    int i = 1;
+}
+
+@section TelerikCss{
+    <link href="~/lib/kendo/css/web/kendo.bootstrap-v4.min.css" rel="stylesheet" />
+    @if (isRtl)
+    {
+        <link href="~/lib/kendo/css/web/kendo.rtl.min.css" rel="stylesheet" />
+    }
+}
+
+@section TelerikJs{
+    <script src="~/lib/kendo/js/kendo.all.min.js"></script>
+    <script src="~/lib/kendo/js/kendo.aspnetmvc.min.js"></script>
+    <script src="@Url.Content("~/lib/kendo/js/cultures/kendo.culture." + lang + ".min.js")"></script>
+    <script src="@Url.Content("~/lib/kendo/js/messages/kendo.messages." + lang + ".min.js")"></script>
+    <script type="text/javascript">
+        //set the Kendo UI culture
+        kendo.culture("@lang");
+    </script>
+}
+
+@section Scripts{
+    <script src="~/js/chat/edit-group.min.js" asp-append-version="true"></script>
+}
+
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a asp-action="UserGroups" asp-controller="Chat">@PgLocalizer["User Groups"]</a>
+    </li>
+    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+</ol>
+
+<div class="container-fluid">
+    <div class="card" id="append">
+        <div class="card-body">
+
+            <div class="mb-3">
+                <form id="edit-form" method="post" asp-action="EditGroup" autocomplete="off" enctype="multipart/form-data">
+
+                    <input type="hidden" value="@selectedUsers" id="SelectedUsers" />
+
+                    <input asp-for="RowId" type="hidden" value="@groupInfo.RowId" />
+
+                    <div class="form-group col-12">
+                        <label asp-for="Title"></label>
+                        <input asp-for="Title" value="@groupInfo.Title" class="form-control">
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group col-12">
+                        <label>@Html.DisplayNameFor(a => a.Avatar)</label>
+                        @if (!string.IsNullOrEmpty(groupInfo.Avatar))
+                        {
+                            <div class="mb-3">
+                                <p class="font-sm">@Localizer["You can see the current image of the group here. If you want to change it, select an image from the below."]</p>
+                                <img src="~/img/chat-groups/@groupInfo.Avatar" width="60" height="60" class="rounded-circle" />
+                            </div>
+                        }
+                        <input name="Avatar" accept=".jpg,.png,.webp" type="file" class="form-control-file">
+                    </div>
+                </form>
+
+            </div>
+
+
+
+            <div class="p-3">
+                <label>@Localizer["Select user"]</label>
+
+                <div>
+                    @(Html.Kendo().AutoComplete()
+.Name("Users")
+.DataTextField("Name")
+.Filter("contains")
+.MinLength(3).Delay(300)
+.HtmlAttributes(new { style = "width:100%; height:35px;" })
+.Placeholder($"{Localizer["Search users"]}")
+.Events(e =>
+{
+    e.Select("userSelect");
+    e.Change("onChange");
+})
+.DataSource(source =>
+{
+    source
+    .Read(read =>
+    {
+        read.Action("FilterUsers", "Chat")
+    .Data("onAdditionalData");
+    })
+    .ServerFiltering(true);
+})
+)
+                </div>
+
+                <div id="append-table" class="mt-5">
+                    <label>@Localizer["Selected users"]</label>
+                    <table class="table table-responsive-sm table-bordered m-0">
+                        <thead>
+                            <tr>
+                                <th width="50">#</th>
+                                <th>@Localizer["Name"]</th>
+                                <th width="60">@Localizer["Remove"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in groupInfo.MessageGroupMembers.OrderBy(a => a.Id))
+                            {
+                                <tr>
+                                    <td>@i</td>
+                                    <td>@item.ApplicationUser.Firstname @item.ApplicationUser.Lastname</td>
+                                    <td><button onclick="deleteMember(this)" data-row-id="@item.RowId" class="btn btn-danger btn-sm"><i class="fa fa-trash"></i></button></td>
+                                </tr>
+                                i++;
+                            }
+                        </tbody>
+                    </table>
+
+                    <input type="hidden" value="@i" />
+                </div>
+            </div>
+
+
+            <div class="mt-3 text-center">
+                <button id="form-submit-btn" class="btn btn-primary submit-btn">@Localizer["Submit"]</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+<input id="remove-member-url" value="@Url.Action("RemoveGroupMember")" type="hidden" />

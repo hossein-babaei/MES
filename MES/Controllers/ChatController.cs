@@ -99,6 +99,58 @@ namespace MES.Controllers
 
             string userId = _userManager.GetUserId(User);
 
+            //var q = await (from a in db.MessageRoom
+            //               join b in db.MessageGroup on a.GroupId equals b.Id into bb
+            //               from mg in bb.DefaultIfEmpty()
+            //               join c in db.MessageRoomUser on a.Id equals c.MessageRoomId
+            //               where !c.UserId.Equals(userId) && (from m in db.MessageRoomUser
+            //                                                  where m.UserId == userId && m.MessageRoomId == a.Id
+            //                                                  select m).Any()
+            //               join d in db.ApplicationUser on c.UserId equals d.Id
+            //               join e in db.MessageUsersStatuses on c.UserId equals e.UserId into ee
+            //               from f in ee.DefaultIfEmpty()
+            //               select new ChatSidebarVM
+            //               {
+            //                   IsOnline = f == null ? false : f.IsOnline,
+            //                   RoomRowId = a.RowId,
+            //                   ChatPartnerName = d.Firstname + " " + d.Lastname,
+            //                   ChatPartnerId = d.Id,
+            //                   UpdatedAt = a.UpdatedAt,
+            //                   Avatar = mg == null ? d.Avatar : mg.Avatar,
+            //                   GroupRowId = mg == null ? "" : mg.RowId,
+            //                   GroupTitle = mg == null ? "" : mg.Title,
+            //                   IsGroup = mg != null,
+            //                   UnreadMessageCount = ((from h in db.Message
+            //                                          join i in db.MessageRecipient on new { messageId = h.Id, roomId = h.MessageRoomId } equals new { messageId = i.MessageId, roomId = a.Id }
+            //                                          where i.UserId == userId && i.IsRead == false
+            //                                          select i.Id).Count())
+            //               }).OrderByDescending(a => a.UpdatedAt).ToListAsync();
+
+            //var thisUserRooms = await (from b in db.MessageRoom
+            //                           join c in db.MessageRoomUser on b.Id equals c.MessageRoomId
+            //                           where !c.UserId.Equals(userId) && (from m in db.MessageRoomUser
+            //                                                              where m.UserId == userId && m.MessageRoomId == b.Id
+            //                                                              select m).Any()
+            //                           join d in db.ApplicationUser on c.UserId equals d.Id
+            //                           join e in db.MessageUsersStatuses on c.UserId equals e.UserId into ee
+            //                           from f in ee.DefaultIfEmpty()
+            //                           select new ChatSidebarVM
+            //                           {
+            //                               IsOnline = f == null ? false : f.IsOnline,
+            //                               RoomRowId = b.RowId,
+            //                               ChatPartnerName = d.Firstname + " " + d.Lastname,
+            //                               ChatPartnerId = d.Id,
+            //                               UpdatedAt = b.UpdatedAt,
+            //                               Avatar = d.Avatar,
+            //                               GroupRowId = "",
+            //                               GroupTitle = "",
+            //                               IsGroup = true,
+            //                               UnreadMessageCount = ((from h in db.Message
+            //                                                      join i in db.MessageRecipient on new { messageId = h.Id, roomId = h.MessageRoomId } equals new { messageId = i.MessageId, roomId = b.Id }
+            //                                                      where i.UserId == userId && i.IsRead == false
+            //                                                      select i.Id).Count())
+            //                           }).OrderByDescending(a => a.UpdatedAt).ToListAsync();
+
             var thisUserRooms = await (from b in db.MessageRoom
                                        join c in db.MessageRoomUser on b.Id equals c.MessageRoomId
                                        where !c.UserId.Equals(userId) && (from m in db.MessageRoomUser
@@ -622,7 +674,7 @@ namespace MES.Controllers
         }
         #endregion
 
-        #region GroupManagement
+        #region UserGroupManagement
         public IActionResult UserGroups()
         {
             return View();
@@ -642,10 +694,13 @@ namespace MES.Controllers
 
         public async Task<JsonResult> FilterUsers(string text, string selected)
         {
+            string userId = _userManager.GetUserId(User);
+
             List<string> selectedUsers = new();
+            selectedUsers.Add(userId);
 
             if (selected != null)
-                selectedUsers = selected.Split(',').ToList();
+                selectedUsers.AddRange(selected.Split(',').ToList());
 
             return Json(await _userManager.Users.Where(a => !selectedUsers.Contains(a.Id) && (a.Firstname + " " + a.Lastname).Contains(text)).Select(a => new
             {
@@ -728,12 +783,304 @@ namespace MES.Controllers
             {
                 await db.SaveChangesAsync();
                 TempData.Put("Notification", _notification.GlobalSuccess());
+                return RedirectToAction(nameof(UserGroups));
             }
             catch (Exception e)
             {
                 TempData.Put("Notification", _notification.GlobalException(e));
             }
             return View("~/Views/Chat/Create/Group.cshtml");
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditGroup(string id)
+        {
+            var group = await db.MessageGroup.Include(a => a.MessageGroupMembers.Where(b => !b.ValidTo.HasValue)).ThenInclude(a => a.ApplicationUser).FirstOrDefaultAsync(a => a.RowId.Equals(id));
+
+            group.MessageGroupMembers.Remove(group.MessageGroupMembers.Single(a => a.UserId.Equals(group.OwnerUserId)));
+
+            ViewData["GroupInfo"] = group;
+            return View("~/Views/Chat/Edit/Group.cshtml");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> RemoveGroupMember(string id)
+        {
+            var item = await db.MessageGroupMember.FirstOrDefaultAsync(a => a.RowId.Equals(id));
+            if (item == null) return NotFound();
+
+            item.ValidTo = DateTime.Now;
+            db.Update(item);
+            try
+            {
+                await db.SaveChangesAsync();
+                TempData.Put("Notification", _notification.GlobalSuccess());
+            }
+            catch (Exception e)
+            {
+                TempData.Put("Notification", _notification.GlobalException(e));
+            }
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateGroupMember(string groupRowId, string userId)
+        {
+            var member = new MessageGroupMember
+            {
+                UserId = userId,
+                MessageGroupId = await db.MessageGroup.AsNoTracking().Where(a => a.RowId.Equals(groupRowId)).Select(a => a.Id).FirstAsync()
+            };
+
+            db.Add(member);
+
+            try
+            {
+                await db.SaveChangesAsync();
+                return Json(new { rowId = member.RowId });
+            }
+            catch (Exception e)
+            {
+                TempData.Put("Notification", _notification.GlobalException(e));
+            }
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditGroup(EditGroupChatVM m)
+        {
+            if (!ModelState.IsValid)
+            {
+                TempData.Put("Notification", _notification.GlobalFormInvalid());
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            var group = await db.MessageGroup.FirstOrDefaultAsync(a => a.RowId.Equals(m.RowId));
+
+            group.Title = m.Title;
+            if (m.Avatar != null)
+            {
+                //uploading file without size and type limit for now
+                var path = Path.Combine(_environment.WebRootPath, "img", "chat-groups");
+
+                if (!Directory.Exists(path))
+                    Directory.CreateDirectory(path);
+
+                var fileName = Path.GetRandomFileName() + Path.GetExtension(m.Avatar.FileName).ToLower();
+
+                using var stream = new FileStream(Path.Combine(path, fileName), FileMode.Create);
+                await m.Avatar.CopyToAsync(stream);
+
+                if (!string.IsNullOrEmpty(group.Avatar))
+                {
+                    if (System.IO.File.Exists(Path.Combine(path, group.Avatar)))
+                        System.IO.File.Delete(Path.Combine(path, group.Avatar));
+                }
+
+                group.Avatar = fileName;
+            }
+
+            db.Update(group);
+            try
+            {
+                await db.SaveChangesAsync();
+                TempData.Put("Notification", _notification.GlobalSuccess());
+                return RedirectToAction(nameof(UserGroups));
+            }
+            catch (Exception e)
+            {
+                TempData.Put("Notification", _notification.GlobalException(e));
+            }
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> RemoveGroup(string id)
+        {
+            var group = await db.MessageGroup.FirstOrDefaultAsync(a => a.RowId.Equals(id));
+            if (group == null) return Redirect(Request.Headers["Referer"].ToString());
+
+            group.ValidTo = DateTime.Now;
+            db.Update(group);
+            try
+            {
+                await db.SaveChangesAsync();
+                TempData.Put("Notification", _notification.GlobalSuccess());
+                return RedirectToAction(nameof(UserGroups));
+            }
+            catch (Exception e)
+            {
+                TempData.Put("Notification", _notification.GlobalException(e));
+            }
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+        #endregion
+
+        #region AdminGroupManagement
+        public IActionResult GroupManager()
+        {
+            return View();
+        }
+
+        public async Task<IActionResult> GroupManager_Read([DataSourceRequest] DataSourceRequest request)
+        {
+            return Json(await db.MessageGroup.AsNoTracking().Include(a => a.ApplicationUser).Where(a => a.Type.Equals((byte)MessageGroupTypes.Public)).Select(a => new GroupManagerVM
+            {
+                Avatar = a.Avatar,
+                OwnerName = a.ApplicationUser.Firstname + " " + a.ApplicationUser.Lastname,
+                RowId = a.RowId,
+                Title = a.Title,
+                ValidFrom = a.ValidFrom
+            }).OrderBy(a => a.Title).ToDataSourceResultAsync(request));
+        }
+
+        [HttpGet]
+        public IActionResult CreatePublicGroup()
+        {
+            return View("~/Views/Chat/Create/PublicGroup.cshtml");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreatePublicGroup(CreateGroupChatVM m)
+        {
+            if (!ModelState.IsValid)
+            {
+                TempData.Put("Notification", _notification.GlobalFormInvalid());
+                return View("~/Views/Chat/Create/PublicGroup.cshtml", m);
+            }
+
+            string userId = _userManager.GetUserId(User);
+
+            List<string> selectedUsers = new();
+            if (!string.IsNullOrWhiteSpace(m.SelectedUsers))
+                selectedUsers = m.SelectedUsers.Split(',').ToList();
+
+            selectedUsers.Add(userId);
+
+            var room = new MessageRoom
+            {
+                StartedByUserId = userId
+            };
+
+            var group = new MessageGroup
+            {
+                MessageRoomId = room.Id,
+                Type = (byte)MessageGroupTypes.Public,
+                OwnerUserId = userId,
+                Title = m.Title
+            };
+            room.MessageGroup = group;
+            room.GroupId = group.Id;
+
+
+            room.MessageRoomUsers = new List<MessageRoomUser>();
+            group.MessageGroupMembers = new List<MessageGroupMember>();
+
+            foreach (var user in selectedUsers)
+            {
+                group.MessageGroupMembers.Add(new MessageGroupMember
+                {
+                    UserId = user,
+                    MessageGroupId = group.Id
+                });
+
+                room.MessageRoomUsers.Add(new MessageRoomUser
+                {
+                    MessageRoomId = room.Id,
+                    UserId = user
+                });
+            }
+
+            db.Add(room);
+
+            if (m.Avatar != null)
+            {
+                //uploading file without size and type limit for now
+                var path = Path.Combine(_environment.WebRootPath, "img", "chat-groups");
+
+                if (!Directory.Exists(path))
+                    Directory.CreateDirectory(path);
+
+                var fileName = Path.GetRandomFileName() + Path.GetExtension(m.Avatar.FileName).ToLower();
+
+                using var stream = new FileStream(Path.Combine(path, fileName), FileMode.Create);
+                await m.Avatar.CopyToAsync(stream);
+
+                group.Avatar = fileName;
+            }
+
+            db.Add(group);
+
+            try
+            {
+                await db.SaveChangesAsync();
+                TempData.Put("Notification", _notification.GlobalSuccess());
+                return RedirectToAction(nameof(GroupManager));
+            }
+            catch (Exception e)
+            {
+                TempData.Put("Notification", _notification.GlobalException(e));
+            }
+            return View("~/Views/Chat/Create/PublicGroup.cshtml");
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditPublicGroup(string id)
+        {
+            var group = await db.MessageGroup.Include(a => a.MessageGroupMembers.Where(b => !b.ValidTo.HasValue)).ThenInclude(a => a.ApplicationUser).FirstOrDefaultAsync(a => a.RowId.Equals(id));
+
+            group.MessageGroupMembers.Remove(group.MessageGroupMembers.Single(a => a.UserId.Equals(group.OwnerUserId)));
+
+            ViewData["GroupInfo"] = group;
+            return View("~/Views/Chat/Edit/Group.cshtml");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditPublicGroup(EditGroupChatVM m)
+        {
+            if (!ModelState.IsValid)
+            {
+                TempData.Put("Notification", _notification.GlobalFormInvalid());
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            var group = await db.MessageGroup.FirstOrDefaultAsync(a => a.RowId.Equals(m.RowId));
+
+            group.Title = m.Title;
+            if (m.Avatar != null)
+            {
+                //uploading file without size and type limit for now
+                var path = Path.Combine(_environment.WebRootPath, "img", "chat-groups");
+
+                if (!Directory.Exists(path))
+                    Directory.CreateDirectory(path);
+
+                var fileName = Path.GetRandomFileName() + Path.GetExtension(m.Avatar.FileName).ToLower();
+
+                using var stream = new FileStream(Path.Combine(path, fileName), FileMode.Create);
+                await m.Avatar.CopyToAsync(stream);
+
+                if (!string.IsNullOrEmpty(group.Avatar))
+                {
+                    if (System.IO.File.Exists(Path.Combine(path, group.Avatar)))
+                        System.IO.File.Delete(Path.Combine(path, group.Avatar));
+                }
+
+                group.Avatar = fileName;
+            }
+
+            db.Update(group);
+            try
+            {
+                await db.SaveChangesAsync();
+                TempData.Put("Notification", _notification.GlobalSuccess());
+                return RedirectToAction(nameof(GroupManager));
+            }
+            catch (Exception e)
+            {
+                TempData.Put("Notification", _notification.GlobalException(e));
+            }
+            return Redirect(Request.Headers["Referer"].ToString());
         }
         #endregion
     }

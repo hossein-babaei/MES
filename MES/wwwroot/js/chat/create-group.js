@@ -4,7 +4,7 @@ var selectedUsers = [];
 
 function onAdditionalData() {
     return {
-        text: $("#Users").val(),
+        text: $('#Users').val(),
         selected: form.find('#SelectedUsers').val()
     };
 }

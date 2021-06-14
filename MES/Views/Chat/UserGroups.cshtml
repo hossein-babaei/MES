@@ -29,7 +29,7 @@
 @section Scripts{
     <script src="~/js/chat/user-groups.min.js" asp-append-version="true"></script>
     <script type="text/x-kendo-template" id="AvatarTemplate">
-        #if (Avatar == '') {#
+        #if (Avatar == null) {#
         <div class="text-center"><img class="rounded-circle" src="/img/group-chat.png" width="40" height="40" /></div>
         #} else {#
         <div class="text-center"><img class="rounded-circle" src="/img/chat-groups/#: Avatar #" width="40" height="40" /></div>
@@ -66,7 +66,7 @@
     columns.Bound(a => a.Avatar).Filterable(false).Sortable(false).ClientTemplateId("AvatarTemplate");
     columns.Bound(a => a.Title).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
     columns.Bound(a => a.RowId).Title(Localizer["Edit"]).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-info btn-sm' href='/Chat/EditGroup/#: RowId #'><i class='fa fa-edit'></i></a>");
-    columns.Bound(a => a.RowId).Title(Localizer["Delete"]).Filterable(false).Sortable(false).ClientTemplate("<button data-rowid='#: RowId #' onclick='removeFunc(this)' class='btn btn-danger btn-sm'><i class='fa fa-trash'></i></button>");
+    columns.Bound(a => a.RowId).Title(Localizer["Delete"]).Filterable(false).Sortable(false).ClientTemplate("<button data-row-id='#: RowId #' onclick='removeFunc(this)' class='btn btn-danger btn-sm'><i class='fa fa-trash'></i></button>");
 })
 .Pageable(pager => pager
 .Input(true)
@@ -103,3 +103,5 @@
         </div>
     </div>
 </div>
+
+<input id="remove-group-url" value="@Url.Action("RemoveGroup")" type="hidden" />
