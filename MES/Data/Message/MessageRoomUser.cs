@@ -11,6 +11,9 @@ namespace MES.Data.Message
         [Key]
         public long Id { get; set; }
 
+        public DateTime ValidFrom { get; set; } = DateTime.Now;
+        public DateTime? ValidTo { get; set; }
+
         public long MessageRoomId { get; set; }
         public MessageRoom MessageRoom { get; set; }
 

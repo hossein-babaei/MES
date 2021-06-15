@@ -99,86 +99,54 @@ namespace MES.Controllers
 
             string userId = _userManager.GetUserId(User);
 
-            //var q = await (from a in db.MessageRoom
-            //               join b in db.MessageGroup on a.GroupId equals b.Id into bb
-            //               from mg in bb.DefaultIfEmpty()
-            //               join c in db.MessageRoomUser on a.Id equals c.MessageRoomId
-            //               where !c.UserId.Equals(userId) && (from m in db.MessageRoomUser
-            //                                                  where m.UserId == userId && m.MessageRoomId == a.Id
-            //                                                  select m).Any()
-            //               join d in db.ApplicationUser on c.UserId equals d.Id
-            //               join e in db.MessageUsersStatuses on c.UserId equals e.UserId into ee
-            //               from f in ee.DefaultIfEmpty()
-            //               select new ChatSidebarVM
-            //               {
-            //                   IsOnline = f == null ? false : f.IsOnline,
-            //                   RoomRowId = a.RowId,
-            //                   ChatPartnerName = d.Firstname + " " + d.Lastname,
-            //                   ChatPartnerId = d.Id,
-            //                   UpdatedAt = a.UpdatedAt,
-            //                   Avatar = mg == null ? d.Avatar : mg.Avatar,
-            //                   GroupRowId = mg == null ? "" : mg.RowId,
-            //                   GroupTitle = mg == null ? "" : mg.Title,
-            //                   IsGroup = mg != null,
-            //                   UnreadMessageCount = ((from h in db.Message
-            //                                          join i in db.MessageRecipient on new { messageId = h.Id, roomId = h.MessageRoomId } equals new { messageId = i.MessageId, roomId = a.Id }
-            //                                          where i.UserId == userId && i.IsRead == false
-            //                                          select i.Id).Count())
-            //               }).OrderByDescending(a => a.UpdatedAt).ToListAsync();
-
-            //var thisUserRooms = await (from b in db.MessageRoom
-            //                           join c in db.MessageRoomUser on b.Id equals c.MessageRoomId
-            //                           where !c.UserId.Equals(userId) && (from m in db.MessageRoomUser
-            //                                                              where m.UserId == userId && m.MessageRoomId == b.Id
-            //                                                              select m).Any()
-            //                           join d in db.ApplicationUser on c.UserId equals d.Id
-            //                           join e in db.MessageUsersStatuses on c.UserId equals e.UserId into ee
-            //                           from f in ee.DefaultIfEmpty()
-            //                           select new ChatSidebarVM
-            //                           {
-            //                               IsOnline = f == null ? false : f.IsOnline,
-            //                               RoomRowId = b.RowId,
-            //                               ChatPartnerName = d.Firstname + " " + d.Lastname,
-            //                               ChatPartnerId = d.Id,
-            //                               UpdatedAt = b.UpdatedAt,
-            //                               Avatar = d.Avatar,
-            //                               GroupRowId = "",
-            //                               GroupTitle = "",
-            //                               IsGroup = true,
-            //                               UnreadMessageCount = ((from h in db.Message
-            //                                                      join i in db.MessageRecipient on new { messageId = h.Id, roomId = h.MessageRoomId } equals new { messageId = i.MessageId, roomId = b.Id }
-            //                                                      where i.UserId == userId && i.IsRead == false
-            //                                                      select i.Id).Count())
-            //                           }).OrderByDescending(a => a.UpdatedAt).ToListAsync();
-
             var thisUserRooms = await (from b in db.MessageRoom
                                        join c in db.MessageRoomUser on b.Id equals c.MessageRoomId
                                        where !c.UserId.Equals(userId) && (from m in db.MessageRoomUser
                                                                           where m.UserId == userId && m.MessageRoomId == b.Id
-                                                                          select m).Any()
+                                                                          select m).Any() && !b.GroupId.HasValue
                                        join d in db.ApplicationUser on c.UserId equals d.Id
                                        join e in db.MessageUsersStatuses on c.UserId equals e.UserId into ee
                                        from f in ee.DefaultIfEmpty()
-                                       join g in db.MessageGroup on b.GroupId equals g.Id into gg
-                                       from mg in gg.DefaultIfEmpty()
                                        select new ChatSidebarVM
                                        {
                                            IsOnline = f == null ? false : f.IsOnline,
+                                           IsGroup = b.GroupId.HasValue,
                                            RoomRowId = b.RowId,
-                                           ChatPartnerName = d.Firstname + " " + d.Lastname,
-                                           ChatPartnerId = d.Id,
+                                           SidebarItemName = d.Firstname + " " + d.Lastname,
+                                           SidebarItemId = d.Id,
+                                           Avatar = d.Avatar,
+                                           Type = "User",
                                            UpdatedAt = b.UpdatedAt,
-                                           Avatar = mg == null ? d.Avatar : mg.Avatar,
-                                           GroupRowId = mg == null ? "" : mg.RowId,
-                                           GroupTitle = mg == null ? "" : mg.Title,
-                                           IsGroup = mg != null,
                                            UnreadMessageCount = ((from h in db.Message
                                                                   join i in db.MessageRecipient on new { messageId = h.Id, roomId = h.MessageRoomId } equals new { messageId = i.MessageId, roomId = b.Id }
                                                                   where i.UserId == userId && i.IsRead == false
                                                                   select i.Id).Count())
-                                       }).OrderByDescending(a => a.UpdatedAt).ToListAsync();
+                                       }).ToListAsync();
 
-            return View("Chat", thisUserRooms);
+
+            var thisUserGroups = await (from b in db.MessageRoom
+                                  join c in db.MessageRoomUser on b.Id equals c.MessageRoomId
+                                  where c.UserId.Equals(userId) && b.GroupId.HasValue
+                                  join g in db.MessageGroup on b.GroupId equals g.Id
+                                  select new ChatSidebarVM
+                                  {
+                                      IsOnline = true,
+                                      IsGroup = b.GroupId.HasValue,
+                                      RoomRowId = b.RowId,
+                                      SidebarItemName = g.Title,
+                                      SidebarItemId = g.RowId,
+                                      Avatar = g.Avatar,
+                                      Type = "Group",
+                                      UpdatedAt = b.UpdatedAt,
+                                      UnreadMessageCount = ((from h in db.Message
+                                                             join i in db.MessageRecipient on new { messageId = h.Id, roomId = h.MessageRoomId } equals new { messageId = i.MessageId, roomId = b.Id }
+                                                             where i.UserId == userId && i.IsRead == false
+                                                             select i.Id).Count())
+                                  }).ToListAsync();
+
+            thisUserRooms.AddRange(thisUserGroups);
+
+            return View("Chat", thisUserRooms.OrderByDescending(a => a.UpdatedAt));
         }
 
         public async Task<JsonResult> ChatSidebarFilter(string text, string type)
@@ -228,7 +196,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> ChatHistory(string messageRoomRowId, string userId, string lastMessageInPageRowId)
+        public async Task<IActionResult> ChatHistory(string messageRoomRowId, string itemId, string type, string lastMessageInPageRowId)
         {
             ViewData["MessageRoomId"] = messageRoomRowId;
 
@@ -236,7 +204,14 @@ namespace MES.Controllers
             var thisUserId = _userManager.GetUserId(User);
             ViewData["UserId"] = thisUserId;
 
-            ViewData["ChatPartnerInfo"] = await _userManager.FindByIdAsync(userId);
+            ViewData["Type"] = type;
+            ViewData["ItemId"] = itemId;
+
+            if (type == "User")
+                ViewData["ItemInfo"] = await _userManager.FindByIdAsync(itemId);
+            else
+                ViewData["ItemInfo"] = await db.MessageGroup.AsNoTracking().FirstAsync(a => a.RowId.Equals(itemId));
+
 
             var unreads = await (from a in db.MessageRecipient
                                  join b in db.Message on a.MessageId equals b.Id
@@ -256,14 +231,14 @@ namespace MES.Controllers
 
             if (unreads.Count > 20)
             {
-                data = await db.Message.Include(a => a.MessageRecipients).Include(a => a.ReplyMessage).Where(a => a.MessageRoomId.Equals(roomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId)) && a.Id >= unreads.First()).OrderByDescending(a => a.CreatedAt).ToListAsync();
-                data.AddRange(await db.Message.Include(a => a.MessageRecipients).Include(a => a.ReplyMessage).Where(a => a.MessageRoomId.Equals(roomId) && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId)) && a.Id < unreads.First()).OrderByDescending(a => a.CreatedAt).Take(20).ToListAsync());
+                data = await db.Message.Include(a => a.MessageRecipients).Include(a => a.ReplyMessage).Where(a => a.MessageRoomId.Equals(roomId) && a.Id >= unreads.First()).OrderByDescending(a => a.CreatedAt).ToListAsync();
+                data.AddRange(await db.Message.Include(a => a.MessageRecipients).Include(a => a.ReplyMessage).Where(a => a.MessageRoomId.Equals(roomId) && a.Id < unreads.First()).OrderByDescending(a => a.CreatedAt).Take(20).ToListAsync());
                 data = data.OrderByDescending(a => a.CreatedAt).ToList();
             }
             else
                 data = await db.Message.Include(a => a.MessageRecipients).Include(a => a.ReplyMessage)
-                    .Where(a => a.MessageRoomId.Equals(roomId) && lastMessageId.Equals(0L) ? true : a.Id < lastMessageId && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId)))
-                    .OrderByDescending(a => a.CreatedAt).Take(20).ToListAsync();
+                            .Where(a => a.MessageRoomId.Equals(roomId) && lastMessageId.Equals(0L) ? true : a.Id < lastMessageId)
+                            .OrderByDescending(a => a.CreatedAt).Take(20).ToListAsync();
 
             List<Message> unTouchedData = new();
             foreach (var item in data.ToArray())
@@ -326,7 +301,7 @@ namespace MES.Controllers
                 throw;
             }
 
-            ViewData["RemainingMessages"] = await db.Message.AsNoTracking().CountAsync(a => a.MessageRoomId.Equals(roomId) && lastMessageId.Equals(0L) ? true : a.Id < lastMessageId && (a.SenderId.Equals(userId) || a.SenderId.Equals(thisUserId))) - 20;
+            ViewData["RemainingMessages"] = await db.Message.AsNoTracking().CountAsync(a => a.MessageRoomId.Equals(roomId) && lastMessageId.Equals(0L) ? true : a.Id < lastMessageId) - 20;
 
             return PartialView("~/Views/Chat/_Chat.cshtml", unTouchedData);
         }
@@ -709,6 +684,7 @@ namespace MES.Controllers
             }).ToListAsync());
         }
 
+        [HttpPost]
         public async Task<IActionResult> CreateGroup(CreateGroupChatVM m)
         {
             if (!ModelState.IsValid)
@@ -730,36 +706,24 @@ namespace MES.Controllers
                 StartedByUserId = userId
             };
 
-            var group = new MessageGroup
+            room.MessageGroup = new MessageGroup
             {
                 MessageRoomId = room.Id,
                 Type = (byte)MessageGroupTypes.Private,
                 OwnerUserId = userId,
                 Title = m.Title
             };
-            room.MessageGroup = group;
-            room.GroupId = group.Id;
-
 
             room.MessageRoomUsers = new List<MessageRoomUser>();
-            group.MessageGroupMembers = new List<MessageGroupMember>();
 
             foreach (var user in selectedUsers)
             {
-                group.MessageGroupMembers.Add(new MessageGroupMember
-                {
-                    UserId = user,
-                    MessageGroupId = group.Id
-                });
-
                 room.MessageRoomUsers.Add(new MessageRoomUser
                 {
                     MessageRoomId = room.Id,
                     UserId = user
                 });
             }
-
-            db.Add(room);
 
             if (m.Avatar != null)
             {
@@ -774,14 +738,19 @@ namespace MES.Controllers
                 using var stream = new FileStream(Path.Combine(path, fileName), FileMode.Create);
                 await m.Avatar.CopyToAsync(stream);
 
-                group.Avatar = fileName;
+                room.MessageGroup.Avatar = fileName;
             }
 
-            db.Add(group);
+            db.Add(room);
 
             try
             {
                 await db.SaveChangesAsync();
+
+                room.GroupId = room.MessageGroup.Id;
+
+                await db.SaveChangesAsync();
+
                 TempData.Put("Notification", _notification.GlobalSuccess());
                 return RedirectToAction(nameof(UserGroups));
             }
@@ -795,9 +764,9 @@ namespace MES.Controllers
         [HttpGet]
         public async Task<IActionResult> EditGroup(string id)
         {
-            var group = await db.MessageGroup.Include(a => a.MessageGroupMembers.Where(b => !b.ValidTo.HasValue)).ThenInclude(a => a.ApplicationUser).FirstOrDefaultAsync(a => a.RowId.Equals(id));
+            var group = await db.MessageGroup.Include(a => a.MessageRoom).ThenInclude(a => a.MessageRoomUsers.Where(b => !b.ValidTo.HasValue)).ThenInclude(a => a.ApplicationUser).FirstOrDefaultAsync(a => a.RowId.Equals(id));
 
-            group.MessageGroupMembers.Remove(group.MessageGroupMembers.Single(a => a.UserId.Equals(group.OwnerUserId)));
+            group.MessageRoom.MessageRoomUsers.Remove(group.MessageRoom.MessageRoomUsers.Single(a => a.UserId.Equals(group.OwnerUserId)));
 
             ViewData["GroupInfo"] = group;
             return View("~/Views/Chat/Edit/Group.cshtml");
@@ -806,7 +775,7 @@ namespace MES.Controllers
         [HttpPost]
         public async Task<IActionResult> RemoveGroupMember(string id)
         {
-            var item = await db.MessageGroupMember.FirstOrDefaultAsync(a => a.RowId.Equals(id));
+            var item = await db.MessageRoomUser.FirstOrDefaultAsync(a => a.RowId.Equals(id));
             if (item == null) return NotFound();
 
             item.ValidTo = DateTime.Now;
@@ -826,10 +795,11 @@ namespace MES.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateGroupMember(string groupRowId, string userId)
         {
-            var member = new MessageGroupMember
+            var messageGroup = await db.MessageGroup.AsNoTracking().FirstAsync(a => a.RowId.Equals(groupRowId));
+            var member = new MessageRoomUser
             {
                 UserId = userId,
-                MessageGroupId = await db.MessageGroup.AsNoTracking().Where(a => a.RowId.Equals(groupRowId)).Select(a => a.Id).FirstAsync()
+                MessageRoomId = messageGroup.Id
             };
 
             db.Add(member);
@@ -962,28 +932,19 @@ namespace MES.Controllers
                 StartedByUserId = userId
             };
 
-            var group = new MessageGroup
+            room.MessageGroup = new MessageGroup
             {
                 MessageRoomId = room.Id,
                 Type = (byte)MessageGroupTypes.Public,
                 OwnerUserId = userId,
                 Title = m.Title
             };
-            room.MessageGroup = group;
-            room.GroupId = group.Id;
 
 
             room.MessageRoomUsers = new List<MessageRoomUser>();
-            group.MessageGroupMembers = new List<MessageGroupMember>();
 
             foreach (var user in selectedUsers)
             {
-                group.MessageGroupMembers.Add(new MessageGroupMember
-                {
-                    UserId = user,
-                    MessageGroupId = group.Id
-                });
-
                 room.MessageRoomUsers.Add(new MessageRoomUser
                 {
                     MessageRoomId = room.Id,
@@ -991,7 +952,6 @@ namespace MES.Controllers
                 });
             }
 
-            db.Add(room);
 
             if (m.Avatar != null)
             {
@@ -1006,13 +966,17 @@ namespace MES.Controllers
                 using var stream = new FileStream(Path.Combine(path, fileName), FileMode.Create);
                 await m.Avatar.CopyToAsync(stream);
 
-                group.Avatar = fileName;
+                room.MessageGroup.Avatar = fileName;
             }
 
-            db.Add(group);
+            db.Add(room);
 
             try
             {
+                await db.SaveChangesAsync();
+
+                room.GroupId = room.MessageGroup.Id;
+
                 await db.SaveChangesAsync();
                 TempData.Put("Notification", _notification.GlobalSuccess());
                 return RedirectToAction(nameof(GroupManager));
@@ -1027,9 +991,9 @@ namespace MES.Controllers
         [HttpGet]
         public async Task<IActionResult> EditPublicGroup(string id)
         {
-            var group = await db.MessageGroup.Include(a => a.MessageGroupMembers.Where(b => !b.ValidTo.HasValue)).ThenInclude(a => a.ApplicationUser).FirstOrDefaultAsync(a => a.RowId.Equals(id));
+            var group = await db.MessageGroup.Include(a => a.MessageRoom).ThenInclude(a => a.MessageRoomUsers.Where(b => !b.ValidTo.HasValue)).ThenInclude(a => a.ApplicationUser).FirstOrDefaultAsync(a => a.RowId.Equals(id));
 
-            group.MessageGroupMembers.Remove(group.MessageGroupMembers.Single(a => a.UserId.Equals(group.OwnerUserId)));
+            group.MessageRoom.MessageRoomUsers.Remove(group.MessageRoom.MessageRoomUsers.Single(a => a.UserId.Equals(group.OwnerUserId)));
 
             ViewData["GroupInfo"] = group;
             return View("~/Views/Chat/Edit/Group.cshtml");

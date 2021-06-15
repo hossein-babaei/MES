@@ -83,6 +83,7 @@ namespace MES
                 options.AccessDeniedPath = $"/Home/AccessDenied";
             });
 
+            services.AddDistributedMemoryCache();
             services.AddSession();
             services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
             services.AddSingleton(HtmlEncoder.Create(allowedRanges: new[] { UnicodeRanges.BasicLatin, UnicodeRanges.Arabic }));

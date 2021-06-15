@@ -19,7 +19,6 @@ namespace MES.Data
         public DbSet<SystemLoginSlider> SystemLoginSlider { get; set; }
         public DbSet<Message.Message> Message { get; set; }
         public DbSet<MessageGroup> MessageGroup { get; set; }
-        public DbSet<MessageGroupMember> MessageGroupMember { get; set; }
         public DbSet<MessageRecipient> MessageRecipient { get; set; }
         public DbSet<MessageRoom> MessageRoom { get; set; }
         public DbSet<MessageRoomUser> MessageRoomUser { get; set; }
@@ -79,9 +78,6 @@ namespace MES.Data
 
             modelBuilder.Entity<MessageGroup>().HasOne(i => i.ApplicationUser).WithMany(a => a.MessageGroups).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<MessageGroup>().HasOne(i => i.MessageRoom).WithOne(a => a.MessageGroup).OnDelete(DeleteBehavior.NoAction);
-
-            modelBuilder.Entity<MessageGroupMember>().HasOne(i => i.ApplicationUser).WithMany(a => a.MessageGroupMembers).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<MessageGroupMember>().HasOne(i => i.MessageGroup).WithMany(a => a.MessageGroupMembers).OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<MessageRecipient>().HasOne(i => i.ApplicationUser).WithMany(a => a.MessageRecipients).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<MessageRecipient>().HasOne(i => i.Message).WithMany(a => a.MessageRecipients).OnDelete(DeleteBehavior.NoAction);

@@ -7,6 +7,21 @@ namespace MES.Data.Migrations
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.AddColumn<DateTime>(
+                name: "ValidFrom",
+                schema: "dbo",
+                table: "MessageRoomUser",
+                type: "datetime2",
+                nullable: false,
+                defaultValue: new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified));
+
+            migrationBuilder.AddColumn<DateTime>(
+                name: "ValidTo",
+                schema: "dbo",
+                table: "MessageRoomUser",
+                type: "datetime2",
+                nullable: true);
+
             migrationBuilder.AddColumn<long>(
                 name: "GroupId",
                 schema: "dbo",
@@ -48,37 +63,6 @@ namespace MES.Data.Migrations
                         principalColumn: "Id");
                 });
 
-            migrationBuilder.CreateTable(
-                name: "MessageGroupMember",
-                schema: "dbo",
-                columns: table => new
-                {
-                    Id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    ValidFrom = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    ValidTo = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    UserId = table.Column<string>(type: "nvarchar(450)", maxLength: 450, nullable: true),
-                    MessageGroupId = table.Column<long>(type: "bigint", nullable: false),
-                    RowId = table.Column<string>(type: "nvarchar(36)", maxLength: 36, nullable: true),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_MessageGroupMember", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_MessageGroupMember_AspNetUsers_UserId",
-                        column: x => x.UserId,
-                        principalSchema: "dbo",
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_MessageGroupMember_MessageGroup_MessageGroupId",
-                        column: x => x.MessageGroupId,
-                        principalSchema: "dbo",
-                        principalTable: "MessageGroup",
-                        principalColumn: "Id");
-                });
-
             migrationBuilder.CreateIndex(
                 name: "IX_MessageGroup_MessageRoomId",
                 schema: "dbo",
@@ -93,27 +77,27 @@ namespace MES.Data.Migrations
                 column: "OwnerUserId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_MessageGroupMember_MessageGroupId",
+                name: "IX_MessageGroup_RowId",
                 schema: "dbo",
-                table: "MessageGroupMember",
-                column: "MessageGroupId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_MessageGroupMember_UserId",
-                schema: "dbo",
-                table: "MessageGroupMember",
-                column: "UserId");
+                table: "MessageGroup",
+                column: "RowId");
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "MessageGroupMember",
-                schema: "dbo");
-
-            migrationBuilder.DropTable(
                 name: "MessageGroup",
                 schema: "dbo");
+
+            migrationBuilder.DropColumn(
+                name: "ValidFrom",
+                schema: "dbo",
+                table: "MessageRoomUser");
+
+            migrationBuilder.DropColumn(
+                name: "ValidTo",
+                schema: "dbo",
+                table: "MessageRoomUser");
 
             migrationBuilder.DropColumn(
                 name: "GroupId",

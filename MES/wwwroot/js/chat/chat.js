@@ -238,7 +238,7 @@ function UserSelect(e) {
     var id = DataItem.Id;
 
     var url = "/Chat/IsUserInHistory";
-    if (searchType == 'group') {
+    if (searchType == 'Group') {
         url = "/Chat/IsGroupInChat";
     }
 
@@ -251,13 +251,13 @@ function UserSelect(e) {
             preloader();
         },
         success: function (r) {
-            if (searchType == 'group') {
+            if (searchType == 'Group') {
                 if (r) {
-                    selectGroupChatRemote(id);
+                    selectChatRemote(id, searchType);
                 }
             } else {
                 if (r) {
-                    selectChatRemote(id);
+                    selectChatRemote(id, searchType);
                 } else {
                     openNewChat(id);
                 }
@@ -272,14 +272,14 @@ function UserSelect(e) {
     });
 }
 
-function selectChatRemote(userId) {
+function selectChatRemote(itemId, type) {
     $('#chat-sidebar .list-group-item').removeClass('active');
-    $('#' + userId).addClass('active');
+    $('#' + itemId).addClass('active');
 
     $.ajax({
         type: 'POST',
         url: '/Chat/ChatHistory',
-        data: { 'messageRoomRowId': $('#' + userId).data('message-room-id'), 'userId': userId },
+        data: { 'messageRoomRowId': $('#' + itemId).data('message-room-id'), 'itemId': itemId, 'type': type },
         dataType: 'html',
         success: function (r) {
             $('#chat-content .card-body').html(r);
@@ -343,11 +343,11 @@ function sidebarClick(tag) {
         $('#chat-sidebar .list-group-item').removeClass('active');
         clickedItem.addClass('active');
 
-        const messgeRoomId = clickedItem.data('message-room-id'), userId = clickedItem.attr('id');
+        const messgeRoomId = clickedItem.data('message-room-id'), itemId = clickedItem.attr('id'), type = clickedItem.data('type');
         $.ajax({
             type: 'POST',
             url: '/Chat/ChatHistory',
-            data: { 'messageRoomRowId': messgeRoomId, 'userId': userId },
+            data: { 'messageRoomRowId': messgeRoomId, 'itemId': itemId, 'type': type },
             dataType: 'html',
             beforeSend: function () {
                 preloader();
@@ -364,7 +364,17 @@ function sidebarClick(tag) {
                 $('#chat-content .user-name').text($('#chat-content #chat-partner-name').val());
                 var avatar = $('#chat-content #chat-partner-avatar').val();
                 if (avatar != '') {
-                    $('#chat-content .user-avatar').prop('src', '/img/avatar/' + avatar);
+                    if (type == 'Group') {
+                        $('#chat-content .user-avatar').prop('src', '/img/group-chats/' + avatar);
+                    } else {
+                        $('#chat-content .user-avatar').prop('src', '/img/avatar/' + avatar);
+                    }
+                } else {
+                    if (type == 'Group') {
+                        $('#chat-content .user-avatar').prop('src', '/img/group-chat.png');
+                    } else {
+                        $('#chat-content .user-avatar').prop('src', '/img/user-icon.png');
+                    }
                 }
 
                 setTimerForChatBallon();
@@ -677,11 +687,11 @@ function transferFailed() {
 }
 //------------------------------------attachment upload--------------------------------------------
 
-function chatPager(roomId, userId, lastMessageInPageRowId, button) {
+function chatPager(roomId, itemId, type, lastMessageInPageRowId, button) {
     $.ajax({
         type: 'POST',
         url: '/Chat/ChatHistory',
-        data: { 'messageRoomRowId': roomId, 'userId': userId, 'lastMessageInPageRowId': lastMessageInPageRowId },
+        data: { 'messageRoomRowId': roomId, 'itemId': itemId, 'type': type, 'lastMessageInPageRowId': lastMessageInPageRowId },
         dataType: 'html',
         beforeSend: function () {
             preloader();
@@ -792,12 +802,12 @@ $(document).ready(function () {
 
     if (activeItem.length > 0) {
 
-        const messgeRoomId = activeItem.data('message-room-id'), userId = activeItem.attr('id');
+        const messgeRoomId = activeItem.data('message-room-id'), itemId = activeItem.attr('id'), type = activeItem.data('type');
 
         $.ajax({
             type: 'POST',
             url: '/Chat/ChatHistory',
-            data: { 'messageRoomRowId': messgeRoomId, 'userId': userId },
+            data: { 'messageRoomRowId': messgeRoomId, 'itemId': itemId, 'type': type },
             dataType: 'html',
             beforeSend: function () {
                 preloader();
@@ -807,7 +817,17 @@ $(document).ready(function () {
                 $('#chat-content .user-name').text($('#chat-content #chat-partner-name').val());
                 var avatar = $('#chat-content #chat-partner-avatar').val();
                 if (avatar != '') {
-                    $('#chat-content .user-avatar').prop('src', '/img/avatar/' + avatar);;
+                    if (type == 'Group') {
+                        $('#chat-content .user-avatar').prop('src', '/img/group-chats/' + avatar);
+                    } else {
+                        $('#chat-content .user-avatar').prop('src', '/img/avatar/' + avatar);
+                    }
+                } else {
+                    if (type == 'Group') {
+                        $('#chat-content .user-avatar').prop('src', '/img/group-chat.png');
+                    } else {
+                        $('#chat-content .user-avatar').prop('src', '/img/user-icon.png');
+                    }
                 }
 
                 //scroll to unread message if exist

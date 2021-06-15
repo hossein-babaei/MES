@@ -1,4 +1,4 @@
-﻿@model List<ChatSidebarVM>
+﻿@model IEnumerable<ChatSidebarVM>
 
 @{
     ViewData["Title"] = PgLocalizer["Chat"];
@@ -100,7 +100,7 @@
                             {
                                 TimeSpan time = DateTime.Now - item.UpdatedAt;
 
-                                <a id="@(item.IsGroup ? item.GroupRowId : item.ChatPartnerId)" data-message-room-id="@item.RoomRowId" href="#" class="list-group-item list-group-item-action @(item.Equals(Model.First()) ? "active" : "")">
+                                <a id="@item.SidebarItemId" data-message-room-id="@item.RoomRowId" data-type="@item.Type" href="#" class="list-group-item list-group-item-action @(item.Equals(Model.First()) ? "active" : "")">
 
                                     @if (item.UnreadMessageCount > 0)
                                     {
@@ -120,7 +120,7 @@
                                             }
                                         </div>
                                         <div class="col">
-                                            <h5 class="mb-1">@(item.IsGroup ? item.GroupTitle : item.ChatPartnerName)</h5>
+                                            <h5 class="mb-1">@item.SidebarItemName</h5>
                                             @if (time.TotalMinutes < 1)
                                             {
                                                 <small data-year="@item.UpdatedAt.Year" data-month="@item.UpdatedAt.Month" data-day="@item.UpdatedAt.Day" data-hour="@item.UpdatedAt.Hour" data-minute="@item.UpdatedAt.Minute" data-second="@item.UpdatedAt.Second"
@@ -166,7 +166,36 @@
                 <div class="card-header">
                     <div class="row">
                         <div class="col-auto">
-                            <img src="~/img/user-icon.png" class="user-avatar" />
+                            @if (Model.Any())
+                            {
+                                var firstItem = Model.First();
+                                if (string.IsNullOrEmpty(firstItem.Avatar))
+                                {
+                                    if (firstItem.Type.Equals("Group"))
+                                    {
+                                        <img src="~/img/group-chat.png" class="user-avatar" />
+                                    }
+                                    else
+                                    {
+                                        <img src="~/img/user-icon.png" class="user-avatar" />
+                                    }
+                                }
+                                else
+                                {
+                                    if (firstItem.Type.Equals("Group"))
+                                    {
+                                        <img src="/img/chat-groups/@firstItem.Avatar" class="user-avatar" />
+                                    }
+                                    else
+                                    {
+                                        <img src="/img/avatar/@firstItem.Avatar" class="user-avatar" />
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                <img src="~/img/user-icon.png" class="user-avatar" />
+                            }
                         </div>
                         <div class="col-auto">
                             <p class="mb-0 user-name">@Localizer["Select or create new chat from sidebar"]</p>

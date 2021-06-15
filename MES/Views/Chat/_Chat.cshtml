@@ -5,21 +5,33 @@
     var lastMesageId = (long)ViewData["LastMessageId"];
     var roomId = ViewData["MessageRoomId"].ToString();
     var thisUserId = ViewData["UserId"].ToString();
-    var chatPartnerInfo = (ApplicationUser)ViewData["ChatPartnerInfo"];
+    var type = ViewData["Type"].ToString();
+    string itemId = ViewData["ItemId"].ToString();
 
     var firstUnread = Model.OrderBy(a => a.CreatedAt).FirstOrDefault(a => !a.SenderId.Equals(thisUserId) && !a.MessageRecipients.Single(a => a.UserId.Equals(thisUserId)).IsRead);
 }
 
 @if (lastMesageId == 0)
 {
-    <input type="hidden" id="chat-partner-avatar" value="@chatPartnerInfo.Avatar" />
-    <input type="hidden" id="chat-partner-name" value="@chatPartnerInfo.Firstname @chatPartnerInfo.Lastname" />
+    if (type == "Group")
+    {
+        var itemInfo = (MES.Data.Message.MessageGroup)ViewData["ItemInfo"];
+        <input type="hidden" id="chat-partner-avatar" value="@itemInfo.Avatar" />
+        <input type="hidden" id="chat-partner-name" value="@itemInfo.Title" />
+    }
+    else
+    {
+        var itemInfo = (ApplicationUser)ViewData["ItemInfo"];
+        <input type="hidden" id="chat-partner-avatar" value="@itemInfo.Avatar" />
+        <input type="hidden" id="chat-partner-name" value="@itemInfo.Firstname @itemInfo.Lastname" />
+    }
+
 }
 
 @if (remainingMessages > 0)
 {
     <div class="w-100 float-left text-center mt-2 mb-2 load-more-container">
-        <button class="btn btn-dark btn-sm" onclick="chatPager('@roomId', '@chatPartnerInfo.Id', '@Model.OrderBy(a => a.CreatedAt).First().RowId', this)">@Localizer["Load more"]</button>
+        <button class="btn btn-dark btn-sm" onclick="chatPager('@roomId', '@itemId', '@type', '@Model.OrderBy(a => a.CreatedAt).First().RowId', this)">@Localizer["Load more"]</button>
     </div>
 }
 

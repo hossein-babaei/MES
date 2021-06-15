@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace MES.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20210613070145_GroupMessage")]
+    [Migration("20210615072515_GroupMessage")]
     partial class GroupMessage
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -204,45 +204,9 @@ namespace MES.Data.Migrations
 
                     b.HasIndex("OwnerUserId");
 
+                    b.HasIndex("RowId");
+
                     b.ToTable("MessageGroup");
-                });
-
-            modelBuilder.Entity("MES.Data.Message.MessageGroupMember", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
-
-                    b.Property<long>("MessageGroupId")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("RowId")
-                        .HasMaxLength(36)
-                        .HasColumnType("nvarchar(36)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<string>("UserId")
-                        .HasMaxLength(450)
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<DateTime>("ValidFrom")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("ValidTo")
-                        .HasColumnType("datetime2");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("MessageGroupId");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("MessageGroupMember");
                 });
 
             modelBuilder.Entity("MES.Data.Message.MessageRecipient", b =>
@@ -346,6 +310,12 @@ namespace MES.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("ValidFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ValidTo")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
@@ -1355,24 +1325,6 @@ namespace MES.Data.Migrations
                     b.Navigation("MessageRoom");
                 });
 
-            modelBuilder.Entity("MES.Data.Message.MessageGroupMember", b =>
-                {
-                    b.HasOne("MES.Data.Message.MessageGroup", "MessageGroup")
-                        .WithMany("MessageGroupMembers")
-                        .HasForeignKey("MessageGroupId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.HasOne("MES.Data.ApplicationUser", "ApplicationUser")
-                        .WithMany("MessageGroupMembers")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.NoAction);
-
-                    b.Navigation("ApplicationUser");
-
-                    b.Navigation("MessageGroup");
-                });
-
             modelBuilder.Entity("MES.Data.Message.MessageRecipient", b =>
                 {
                     b.HasOne("MES.Data.Message.Message", "Message")
@@ -1664,8 +1616,6 @@ namespace MES.Data.Migrations
 
             modelBuilder.Entity("MES.Data.ApplicationUser", b =>
                 {
-                    b.Navigation("MessageGroupMembers");
-
                     b.Navigation("MessageGroups");
 
                     b.Navigation("MessageRecipients");
@@ -1688,11 +1638,6 @@ namespace MES.Data.Migrations
             modelBuilder.Entity("MES.Data.Message.Message", b =>
                 {
                     b.Navigation("MessageRecipients");
-                });
-
-            modelBuilder.Entity("MES.Data.Message.MessageGroup", b =>
-                {
-                    b.Navigation("MessageGroupMembers");
                 });
 
             modelBuilder.Entity("MES.Data.Message.MessageRoom", b =>

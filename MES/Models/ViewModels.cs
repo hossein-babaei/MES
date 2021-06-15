@@ -72,15 +72,14 @@ namespace MES.Models
     public class ChatSidebarVM
     {
         public string RoomRowId { get; set; }
-        public string ChatPartnerName { get; set; }
-        public string ChatPartnerId { get; set; }
+        public string SidebarItemName { get; set; }
+        public string SidebarItemId { get; set; }
         public DateTime UpdatedAt { get; set; }
         public bool IsOnline { get; set; }
         public int UnreadMessageCount { get; set; }
         public string Avatar { get; set; }
-        public string GroupRowId { get; set; }
-        public string GroupTitle { get; set; }
         public bool IsGroup { get; set; }
+        public string Type { get; set; }
     }
 
     public class ChatOnlineUsersVM
