@@ -4,6 +4,13 @@ using System.ComponentModel.DataAnnotations;
 
 namespace MES.Models
 {
+    public class MessageReceiversJsonVM
+    {
+        public bool IsRead { get; set; }
+        public string UserId { get; set; }
+        public DateTime? ReadDateTime { get; set; }
+    }
+
     public class RoomStatusVM
     {
         public string UserId { get; set; }
@@ -80,6 +87,7 @@ namespace MES.Models
         public string Avatar { get; set; }
         public bool IsGroup { get; set; }
         public string Type { get; set; }
+        public string RoomRecipient { get; set; }
     }
 
     public class ChatOnlineUsersVM

@@ -1,9 +1,13 @@
 ﻿@model IEnumerable<ChatSidebarVM>
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
 
 @{
     ViewData["Title"] = PgLocalizer["Chat"];
     var lang = CultureInfo.CurrentCulture.Name;
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+
+    string fullName = HttpContextAccessor.HttpContext.Session.GetString("Name");
 }
 
 @section TelerikCss{
@@ -100,7 +104,8 @@
                             {
                                 TimeSpan time = DateTime.Now - item.UpdatedAt;
 
-                                <a id="@item.SidebarItemId" data-message-room-id="@item.RoomRowId" data-type="@item.Type" href="#" class="list-group-item list-group-item-action @(item.Equals(Model.First()) ? "active" : "")">
+                                <a id="@item.SidebarItemId" data-message-room-id="@item.RoomRowId" data-type="@item.Type" data-receivers="@item.RoomRecipient"
+                                   href="#" class="list-group-item list-group-item-action @(item.Equals(Model.First()) ? "active" : "")">
 
                                     @if (item.UnreadMessageCount > 0)
                                     {
@@ -221,6 +226,7 @@
     </div>
 </div>
 
+<input id="user-fullname" type="hidden" value="@fullName" />
 <input id="is-rtl" type="hidden" value="@Convert.ToInt32(isRtl)" />
 <input id="ckeditor-lang" type="hidden" value="@CultureInfo.CurrentCulture.TwoLetterISOLanguageName" />
 @*translates for js:*@

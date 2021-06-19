@@ -65,8 +65,8 @@ connection.on("SetClientMessgeRead", function () {
 })
 
 //ReceiveMessage real time
-connection.on("ReceiveMessage", function (message, userId) {
-    if ($('#' + userId).hasClass('active')) {
+connection.on("ReceiveMessage", function (message, itemId) {
+    if ($('#' + itemId).hasClass('active')) {
         $('#chat-content .card-body').append(message);
         $('#chat-content .card-body').animate({ scrollTop: $('#chat-content .card-body')[0].scrollHeight }, 1000);
         setTimerForChatBallon();
@@ -74,8 +74,8 @@ connection.on("ReceiveMessage", function (message, userId) {
 });
 
 //UpdateSidebar real time
-connection.on("UpdateSidebar", function (roomId, senderId) {
-    var sidebarItem = $('#' + senderId);
+connection.on("UpdateSidebar", function (roomId, itemId) {
+    var sidebarItem = $('#' + itemId);
     if (sidebarItem.length > 0) {
 
         var itemRoomId = sidebarItem.data('message-room-id');
@@ -108,12 +108,12 @@ connection.on("UpdateSidebar", function (roomId, senderId) {
             $('#chat-sidebar .list-group').prepend(html);
 
             var newTimer = setInterval(function () {
-                myTimer(now, $('#' + senderId + ' small'));
+                myTimer(now, $('#' + itemId + ' small'));
             }, 1000);
-            $('#' + senderId + ' small').data('timer', newTimer);
+            $('#' + itemId + ' small').data('timer', newTimer);
 
             //click listener
-            $('#' + senderId).on('click', function (e) {
+            $('#' + itemId).on('click', function (e) {
                 e.preventDefault();
                 sidebarClick(this);
             });
@@ -421,13 +421,17 @@ $('#chat-send-btn').on('click', function (e) {
         return false;
     }
 
-    var chatPartnerId = activeItem.attr('id');
+    var itemId = activeItem.attr('id');
     var msg = chatInput.getData();
+    var receivers = activeItem.data('receivers');
+    var type = activeItem.data('type');
 
     var data = {
         'roomId': activeItem.data('message-room-id'),
         'message': msg,
-        'chatPartnerId': chatPartnerId
+        'itemId': itemId,
+        'type': type,
+        'messageReceivers': receivers
     };
 
     var isReplay = false;
@@ -436,7 +440,9 @@ $('#chat-send-btn').on('click', function (e) {
         data = {
             'roomId': activeItem.data('message-room-id'),
             'message': msg,
-            'chatPartnerId': chatPartnerId,
+            'itemId': itemId,
+            'type': type,
+            'messageReceivers': receivers,
             'replyMessageRowId': $('.reply-preview').data('row-id')
         };
         $('.reply-preview').data('row-id', '').removeClass('active').fadeOut(200);
@@ -478,13 +484,16 @@ $('#chat-send-btn').on('click', function (e) {
                 setTimerForChatBallon();
 
                 //send message to users
+
+                let userFullname = $('#user-fullname').val();
                 if (isReplay == true) {
                     var replyMessageContent = $('.reply-preview .d-none').get(0).outerHTML;
-                    connection.invoke("SendMessageToGroup", JSON.stringify(activeItem.data('message-room-id')), '<div class="chat-ballon other">' + replyMessageContent.replace('d-none ', '').replace('other', 'self') + '<div class="mb-1">' + msg + '</div><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '">' + $('#tr-just-now').val() + '</small><div class="reply-btn" onclick="reply(\'' + r.messageRowId + '\', this)"><span class="fa fa-mail-reply pointer"></span></div></div>');
+                    connection.invoke("SendMessageToGroup", JSON.stringify(activeItem.data('message-room-id')), type, itemId, '<div class="chat-ballon other">' + replyMessageContent.replace('d-none ', '').replace('other', 'self') + '<div class="mb-1 chat-user-name"><a href="#" class="font-xxs">' + userFullname + '</a></div><div class="mb-1">' + msg + '</div><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '">' + $('#tr-just-now').val() + '</small><div class="reply-btn" onclick="reply(\'' + r.messageRowId + '\', this)"><span class="fa fa-mail-reply pointer"></span></div></div>');
                 } else {
-                    connection.invoke("SendMessageToGroup", JSON.stringify(activeItem.data('message-room-id')), '<div class="chat-ballon other"><div class="mb-1">' + msg + '</div><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '">' + $('#tr-just-now').val() + '</small><div class="reply-btn" onclick="reply(\'' + r.messageRowId + '\', this)"><span class="fa fa-mail-reply pointer"></span></div></div>');
+                    connection.invoke("SendMessageToGroup", JSON.stringify(activeItem.data('message-room-id')), type, itemId, '<div class="chat-ballon other"><div class="mb-1 chat-user-name"><a href="#" class="font-xxs">' + userFullname + '</a></div><div class="mb-1">' + msg + '</div><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '">' + $('#tr-just-now').val() + '</small><div class="reply-btn" onclick="reply(\'' + r.messageRowId + '\', this)"><span class="fa fa-mail-reply pointer"></span></div></div>');
                 }
-                connection.invoke("UpdateSidebar", JSON.stringify(activeItem.data('message-room-id')));
+
+                connection.invoke("UpdateSidebar", type, itemId, activeItem.data('message-room-id'));
 
                 //updating sidebar
                 var newTime = '<small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '">' + $('#tr-just-now').val() + '</small>';
@@ -548,8 +557,14 @@ $('#chat-attachment-input').on('change', function (e) {
     notify(realFileName + ' ' + $('#file-selected').val(), 'success');
 
     var roomId = activeItem.data('message-room-id');
+    var itemId = activeItem.attr('id');
+    var receivers = activeItem.data('receivers');
+    var type = activeItem.data('type');
+
     var formData = new FormData();
-    formData.append('chatPartnerId', activeItem.attr('id'));
+    formData.append('itemId', itemId);
+    formData.append('type', type);
+    formData.append('receivers', receivers);
     formData.append('roomId', activeItem.data('message-room-id'));
     formData.append('file', $(this).prop('files')[0]);
 
@@ -591,13 +606,14 @@ $('#chat-attachment-input').on('change', function (e) {
             console.log(response);
 
             //sending to receivers
+            let userFullname = $('#user-fullname').val();
             if (isReplay == true) {
                 var replyMessageContent = $('.reply-preview .d-none').get(0).outerHTML;
-                connection.invoke("SendMessageToGroup", JSON.stringify(roomId), '<div class="chat-ballon other">' + replyMessageContent.replace('d-none ', '').replace('other', 'self') + '<div class="mb-1"><a href="' + response.downloadLink + '" class="btn btn-outline-dark btn-sm rounded-circle mr-2"><i class="fa fa-download"></i></a><a href="' + response.downloadLink + '">' + realFileName + '</a></div><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '" >' + $('#tr-just-now').val() + '</small><div class="reply-btn" onclick="reply(\'' + response.messageRowId + '\', this)"><span class="fa fa-mail-reply pointer"></span></div></div>');
+                connection.invoke("SendMessageToGroup", JSON.stringify(roomId), type, itemId, '<div class="chat-ballon other">' + replyMessageContent.replace('d-none ', '').replace('other', 'self') + '<div class="mb-1 chat-user-name"><a href="#" class="font-xxs">' + userFullname + '</a></div><div class="mb-1"><a href="' + response.downloadLink + '" class="btn btn-outline-dark btn-sm rounded-circle mr-2"><i class="fa fa-download"></i></a><a href="' + response.downloadLink + '">' + realFileName + '</a></div><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '" >' + $('#tr-just-now').val() + '</small><div class="reply-btn" onclick="reply(\'' + response.messageRowId + '\', this)"><span class="fa fa-mail-reply pointer"></span></div></div>');
             } else {
-                connection.invoke("SendMessageToGroup", JSON.stringify(roomId), '<div class="chat-ballon other"><div class="mb-1"><a href="' + response.downloadLink + '" class="btn btn-outline-dark btn-sm rounded-circle mr-2"><i class="fa fa-download"></i></a><a href="' + response.downloadLink + '">' + realFileName + '</a></div><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '" >' + $('#tr-just-now').val() + '</small><div class="reply-btn" onclick="reply(\'' + response.messageRowId + '\', this)"><span class="fa fa-mail-reply pointer"></span></div></div>');
+                connection.invoke("SendMessageToGroup", JSON.stringify(roomId), type, itemId, '<div class="chat-ballon other"><div class="mb-1 chat-user-name"><a href="#" class="font-xxs">' + userFullname + '</a></div><div class="mb-1"><a href="' + response.downloadLink + '" class="btn btn-outline-dark btn-sm rounded-circle mr-2"><i class="fa fa-download"></i></a><a href="' + response.downloadLink + '">' + realFileName + '</a></div><small data-year="' + now.getFullYear() + '" data-month="' + (parseInt(now.getMonth()) + 1) + '" data-day="' + now.getDate() + '" data-hour="' + now.getHours() + '" data-minute="' + now.getMinutes() + '" data-second="' + now.getSeconds() + '" >' + $('#tr-just-now').val() + '</small><div class="reply-btn" onclick="reply(\'' + response.messageRowId + '\', this)"><span class="fa fa-mail-reply pointer"></span></div></div>');
             }
-            connection.invoke("UpdateSidebar", JSON.stringify(roomId));
+            connection.invoke("UpdateSidebar", type, itemId, roomId);
 
             //updating link of file in sender browser
             $('#' + tagId + ' a').each(function () {
@@ -723,9 +739,15 @@ function reply(messageRowId, t) {
     var message = $(t).parent().get(0).outerHTML;
     messageAppendTag.html(message);
 
+    if (isRtl == true) {
+        messageAppendTag.addClass("ml-3");
+    } else {
+        messageAppendTag.addClass("mr-3");
+    }
     messageAppendTag.find('> div').removeAttr('id').addClass('w-100').addClass('m-0');
     messageAppendTag.find('small').removeAttr('class');
     messageAppendTag.find('.reply-btn').remove();
+    messageAppendTag.find('.chat-user-name').removeClass('d-none');
 
     if (messageAppendTag.find('.mb-3').length > 0) {
         messageAppendTag.find('.mb-3').remove();
@@ -751,7 +773,7 @@ function scrollToMessage(t) {
     var scrollToItem = '#msg-' + rowId;
     if ($(scrollToItem).length == 0) {
         const activeItem = $('#chat-sidebar .list-group-item.active');
-        var messgeRoomId = activeItem.data('message-room-id'), userId = activeItem.attr('id');
+        var messgeRoomId = activeItem.data('message-room-id'), itemId = activeItem.attr('id'), type = activeItem.data('type');
         var x = $('#chat-content .card-body .chat-ballon')[0];
         var lastMessageInPageRowId = $(x).data('row-id');
         $.ajax({
@@ -759,7 +781,8 @@ function scrollToMessage(t) {
             url: '/Chat/FindMessageInHistory',
             data: {
                 'messageRoomRowId': messgeRoomId,
-                'userId': userId,
+                'itemId': itemId,
+                'type': type,
                 'messageRowId': rowId,
                 'lastMessageInPageRowId': lastMessageInPageRowId
             },
@@ -795,6 +818,11 @@ function scrollToMessage(t) {
 
 function toBottom() {
     $('#chat-content .card-body').animate({ scrollTop: $('#chat-content .card-body')[0].scrollHeight }, 250);
+}
+
+function showSeenStatus(msgTagId) {
+    var receivers = $('#' + msgTagId).data('receivers');
+    console.log(receivers);
 }
 
 $(document).ready(function () {

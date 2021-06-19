@@ -4,6 +4,7 @@
     var remainingMessages = (int)ViewData["RemainingMessages"];
     var lastMesageId = (long)ViewData["LastMessageId"];
     var roomId = ViewData["MessageRoomId"].ToString();
+    bool isGroup = (bool)ViewData["IsGroup"];
     var thisUserId = ViewData["UserId"].ToString();
     var type = ViewData["Type"].ToString();
     string itemId = ViewData["ItemId"].ToString();
@@ -37,6 +38,13 @@
 
 @foreach (var item in Model.OrderBy(a => a.CreatedAt))
 {
+    var recieversData = Json.Serialize(item.MessageRecipients.Select(a => new MessageReceiversJsonVM
+    {
+        IsRead = a.IsRead,
+        UserId = a.UserId,
+        ReadDateTime = a.ReadDateTime
+    })).ToString();
+
     TimeSpan time = DateTime.Now - item.CreatedAt;
 
     if (firstUnread != null && item.Id.Equals(firstUnread.Id))
@@ -47,15 +55,20 @@
         </div>
     }
 
-    <div id="msg-@item.RowId" data-row-id="@item.RowId" class="chat-ballon @(item.SenderId.Equals(thisUserId) ? "self" : "other")">
+    <div id="msg-@item.RowId" data-row-id="@item.RowId" data-receivers="@recieversData"
+         class="chat-ballon @(item.SenderId.Equals(thisUserId) ? "self" : "other")">
 
 
         @if (item.ReplyMessageId.HasValue)
         {
             var repliedMessage = item.ReplyMessage;
             TimeSpan replyTime = DateTime.Now - repliedMessage.CreatedAt;
-            <div class="mb-3 clearfix pointer" data-row-id="@repliedMessage.RowId" onclick="scrollToMessage(this)">
+            <div class="mb-3 clearfix pointer @(CultureInfo.CurrentCulture.TextInfo.IsRightToLeft ? "ml-3" : "mr-3")" data-row-id="@repliedMessage.RowId" onclick="scrollToMessage(this)">
                 <div class="chat-ballon @(repliedMessage.SenderId.Equals(thisUserId) ? "self" : "other") w-100 m-0">
+
+                    <div class="mb-1">
+                        <a class="font-xxs" href="#">@repliedMessage.ApplicationUser.Firstname @repliedMessage.ApplicationUser.Lastname</a>
+                    </div>
 
                     @if (!string.IsNullOrWhiteSpace(repliedMessage.MessageFile))
                     {
@@ -94,6 +107,10 @@
         }
 
 
+        <div class="mb-1 chat-user-name @(item.SenderId.Equals(thisUserId) ? "d-none" : "")">
+            <a href="#" class="font-xxs">@item.ApplicationUser.Firstname @item.ApplicationUser.Lastname</a>
+        </div>
+
         @if (!string.IsNullOrWhiteSpace(item.MessageFile))
         {
             <div class="mb-1 chat-content-container">
@@ -127,12 +144,13 @@
                                data-toggle="tooltip" data-placement="bottom" title="@item.CreatedAt.ToString("yy/MM/dd HH:mm")">@Math.Floor(time.TotalDays) @Localizer["days ago"] @item.CreatedAt.ToString("HH:mm")</small>
                         }
 
-        @if (item.SenderId.Equals(thisUserId) && item.MessageRecipients.Count == 1)
+        @if (item.SenderId.Equals(thisUserId))
         {
-            var receiver = item.MessageRecipients.Single();
-            <span class="ml-1 @(receiver.IsRead ? "read" : "unread")">
+            var isRead = item.MessageRecipients.All(a => a.IsRead);
+
+            <span class="ml-1 @(isRead ? "read" : "unread")" @if (isGroup) { <text>onclick="showSeenStatus('msg-@item.RowId')"</text> }>
                 <img width="10" src="~/img/tick.svg" />
-                @if (receiver.IsRead)
+                @if (isRead)
                 {
                     <img class="second-tick" width="10" src="/img/tick.svg" />
                 }

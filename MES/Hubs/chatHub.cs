@@ -26,14 +26,14 @@ namespace MES.Hubs
             _userManager = userManager;
         }
 
-        public async Task SendMessageToGroup(string groupName, string message)
+        public async Task SendMessageToGroup(string groupName, string type, string itemId, string message)
         {
-            await Clients.OthersInGroup(groupName).SendAsync("ReceiveMessage", message, _userManager.GetUserId(Context.User));
+            await Clients.OthersInGroup(groupName).SendAsync("ReceiveMessage", message, type == "Group" ? itemId : _userManager.GetUserId(Context.User));
         }
 
-        public async Task UpdateSidebar(string roomId)
+        public async Task UpdateSidebar(string type, string itemId, string roomId)
         {
-            await Clients.Others.SendAsync("UpdateSidebar", roomId, _userManager.GetUserId(Context.User));
+            await Clients.Others.SendAsync("UpdateSidebar", roomId, type == "Group" ? itemId : _userManager.GetUserId(Context.User));
         }
 
         public async Task SetClientMessgeRead(string roomId)
@@ -71,10 +71,11 @@ namespace MES.Hubs
             var connId = Context.ConnectionId;
             var userId = _userManager.GetUserId(Context.User);
 
+            // expired
             var statusDetail = await db.MessageUsersStatuses.SingleOrDefaultAsync(a => a.UserId.Equals(userId));
 
             statusDetail.ConnectionId = connId;
-            statusDetail.LastSeen = DateTime.Now; 
+            statusDetail.LastSeen = DateTime.Now;
             statusDetail.IsOnline = false;
 
             db.Update(statusDetail);
@@ -84,6 +85,7 @@ namespace MES.Hubs
                 await UserStatus(connId, userId, false);
             }
             catch (Exception) { }
+            //
 
             await Groups.RemoveFromGroupAsync(connId, Context.User.Identity.Name);
 
@@ -126,7 +128,7 @@ namespace MES.Hubs
                 await db.SaveChangesAsync();
                 await UserStatus(connId, userId, true);
             }
-            catch (Exception) {  }
+            catch (Exception) { }
 
             await Groups.AddToGroupAsync(connId, Context.User.Identity.Name);
 
