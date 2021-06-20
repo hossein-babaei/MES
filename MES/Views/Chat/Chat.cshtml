@@ -226,6 +226,28 @@
     </div>
 </div>
 
+<div class="modal fade" id="seen-status-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">@Localizer["Seen Status"]</h4>
+                <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <ul class="list-group">
+                    <li class="list-group-item"></li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<input id="this-user-id" type="hidden" value="@ViewData["UserId"].ToString()" />
 <input id="user-fullname" type="hidden" value="@fullName" />
 <input id="is-rtl" type="hidden" value="@Convert.ToInt32(isRtl)" />
 <input id="ckeditor-lang" type="hidden" value="@CultureInfo.CurrentCulture.TwoLetterISOLanguageName" />
@@ -234,6 +256,8 @@
 <input id="tr-minutes-ago" type="hidden" value="@Localizer["minutes ago"]" />
 <input id="tr-hours-ago" type="hidden" value="@Localizer["hours ago"]" />
 <input id="tr-days-ago" type="hidden" value="@Localizer["days ago"]" />
+<input id="seen-translate" type="hidden" value="@Localizer["has seen this message"]" />
+<input id="not-seen-translate" type="hidden" value="@Localizer["has not yet seen this message"]" />
 
 <input id="file-selected" type="hidden" value="@Localizer["has been selected"]" />
 <input id="file-complete-handler" type="hidden" value="@Localizer["Your file has been uploaded successfully"]" />

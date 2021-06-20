@@ -67,7 +67,7 @@
                 <div class="chat-ballon @(repliedMessage.SenderId.Equals(thisUserId) ? "self" : "other") w-100 m-0">
 
                     <div class="mb-1">
-                        <a class="font-xxs" href="#">@repliedMessage.ApplicationUser.Firstname @repliedMessage.ApplicationUser.Lastname</a>
+                        <a class="font-xxs">@repliedMessage.ApplicationUser.Firstname @repliedMessage.ApplicationUser.Lastname</a>
                     </div>
 
                     @if (!string.IsNullOrWhiteSpace(repliedMessage.MessageFile))
@@ -108,7 +108,7 @@
 
 
         <div class="mb-1 chat-user-name @(item.SenderId.Equals(thisUserId) ? "d-none" : "")">
-            <a href="#" class="font-xxs">@item.ApplicationUser.Firstname @item.ApplicationUser.Lastname</a>
+            <a onclick="goToUserChat(event, '@item.SenderId')" class="font-xxs">@item.ApplicationUser.Firstname @item.ApplicationUser.Lastname</a>
         </div>
 
         @if (!string.IsNullOrWhiteSpace(item.MessageFile))
@@ -148,7 +148,7 @@
         {
             var isRead = item.MessageRecipients.All(a => a.IsRead);
 
-            <span class="ml-1 @(isRead ? "read" : "unread")" @if (isGroup) { <text>onclick="showSeenStatus('msg-@item.RowId')"</text> }>
+            <span class="ml-1 @(isGroup ? "pointer" : "") @(isRead ? "read" : "unread")" @if (isGroup) { <text>onclick="showSeenStatus('msg-@item.RowId')"</text> }>
                 <img width="10" src="~/img/tick.svg" />
                 @if (isRead)
                 {

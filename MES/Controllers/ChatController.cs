@@ -99,6 +99,7 @@ namespace MES.Controllers
             //}, "test@2");
 
             string userId = _userManager.GetUserId(User);
+            ViewData["UserId"] = userId;
 
             var thisUserRooms = await (from b in db.MessageRoom
                                        join c in db.MessageRoomUser on b.Id equals c.MessageRoomId
@@ -323,7 +324,10 @@ namespace MES.Controllers
             ViewData["Type"] = type;
             ViewData["ItemId"] = itemId;
 
-            var roomId = await db.MessageRoom.AsNoTracking().Where(a => a.RowId.Equals(messageRoomRowId)).Select(a => a.Id).FirstAsync();
+            var room = await db.MessageRoom.AsNoTracking().Where(a => a.RowId.Equals(messageRoomRowId)).Select(a => new { a.Id, a.GroupId }).FirstAsync();
+            ViewData["IsGroup"] = room.GroupId.HasValue;
+
+            var roomId = room.Id;
             var messageId = await db.Message.AsNoTracking().Where(a => a.RowId.Equals(messageRowId)).Select(a => a.Id).FirstAsync();
             var lastMessageId = await db.Message.AsNoTracking().Where(a => a.RowId.Equals(lastMessageInPageRowId)).Select(a => a.Id).FirstAsync();
 
@@ -778,6 +782,24 @@ namespace MES.Controllers
                 await _notificationHub.Clients.Group(itemId).SendAsync("IncreaseUnreadMessageQuantity", 1);
 
             return Json(new { roomId, isRead, messageRowId, downloadLink = Url.Action("MessageAttachment", "Download", new { id = messageRowId }) });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> GetUsernames(string input)
+        {
+            var data = JsonConvert.DeserializeObject<List<MessageReceiversJsonVM>>(input);
+
+            List<string> userIdList = data.Select(a => a.UserId).ToList();
+            var userData = await _userManager.Users.AsNoTracking().Where(a => userIdList.Contains(a.Id)).Select(a => new { a.Id, a.Firstname, a.Lastname, a.Avatar }).ToListAsync();
+
+            var x = new List<Tuple<string, string, string, bool, DateTime?>>();
+            foreach (var item in data)
+            {
+                var userDataItem = userData.Where(a => a.Id.Equals(item.UserId)).Single();
+                x.Add(new(item.UserId, userDataItem.Firstname + " " + userDataItem.Lastname, userDataItem.Avatar, item.IsRead, item.ReadDateTime));
+            }
+
+            return Json(x);
         }
 
         /// <summary>

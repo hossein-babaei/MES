@@ -302,6 +302,7 @@ $(document).ready(function () {
             btn.click();
         }
     });
+    //ctrl+enter key shortcut in chat.js and ticket detail.js
 
     setTimeout(function () {
         $('#support-button').fadeIn(600)

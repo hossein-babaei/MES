@@ -60,30 +60,22 @@ ClassicEditor
     });
 //-------------ckeditor init-------------------
 
-$(document).ready(function () {
-    $('.ticket-box').animate({ scrollTop: $('.ticket-box')[0].scrollHeight }, 10);
-});
-
-$('#ticket-send-btn').on('click', function (e) {
-    e.preventDefault();
-    var thisBtn = $(this);
-    var msg = ticketInput.getData();
-
+function sendMessage(message) {
     var saidTranslate = $('#said-translate').val();
     var userFullName = $('#user-full-name').val();
 
-    if ($.trim(msg) != '') {
+    if ($.trim(message) != '') {
         $.ajax({
             type: 'POST',
             url: '/SupportTicketing/SaveMessage',
             data:
             {
                 'roomId': roomId,
-                'message': msg
+                'message': message
             },
             dataType: 'json',
             beforeSend: function () {
-                thisBtn.attr('disabled', true);
+                $('#ticket-send-btn').attr('disabled', true);
                 ticketInput.isReadOnly = true;
             },
             success: function (r) {
@@ -93,28 +85,34 @@ $('#ticket-send-btn').on('click', function (e) {
                 var now = new Date();
 
                 if (isRtl == 1) {
-                    $('.ticket-box').append('<div class="ticket-item self"><small>' + userFullName + ' ' + saidTranslate + ':</small><div class="mt-2">' + msg + '</div><div class="text-md-left"><small>' + fYear.format(now) + '/' + fMonth.format(now) + '/' + fDay.format(now) + ' ' + fTime.format(now) + '</small></div></div>');
+                    $('.ticket-box').append('<div class="ticket-item self"><small>' + userFullName + ' ' + saidTranslate + ':</small><div class="mt-2">' + message + '</div><div class="text-md-left"><small>' + fYear.format(now) + '/' + fMonth.format(now) + '/' + fDay.format(now) + ' ' + fTime.format(now) + '</small></div></div>');
                 } else {
-                    $('.ticket-box').append('<div class="ticket-item self"><small>' + userFullName + ' ' + saidTranslate + ':</small><div class="mt-2">' + msg + '</div><div class="text-md-right"><small>' + fYear.format(now) + '/' + fMonth.format(now) + '/' + fDay.format(now) + ' ' + fTime.format(now) + '</small></div></div>');
+                    $('.ticket-box').append('<div class="ticket-item self"><small>' + userFullName + ' ' + saidTranslate + ':</small><div class="mt-2">' + message + '</div><div class="text-md-right"><small>' + fYear.format(now) + '/' + fMonth.format(now) + '/' + fDay.format(now) + ' ' + fTime.format(now) + '</small></div></div>');
                 }
 
                 $('.ticket-box').animate({ scrollTop: $('.ticket-box')[0].scrollHeight }, 1000);
 
-                ticketConnection.invoke("SendTextMessage", JSON.stringify(roomId), msg, userFullName);
+                ticketConnection.invoke("SendTextMessage", JSON.stringify(roomId), message, userFullName);
 
-                ticketConnection.invoke("SendToDialog", receiverId, msg, roomId);
+                ticketConnection.invoke("SendToDialog", receiverId, message, roomId);
             },
             error: function (e) {
                 notify(e.responseText, 'error');
             },
             complete: function () {
-                thisBtn.attr('disabled', false);
+                $('#ticket-send-btn').attr('disabled', false);
                 ticketInput.isReadOnly = false;
             }
         });
     } else {
         ticketInput.focus();
     }
+}
+
+$('#ticket-send-btn').on('click', function (e) {
+    e.preventDefault();
+
+    sendMessage(ticketInput.getData());
 });
 
 //---------------------------------------------attachment upload---------------------------------------------
@@ -159,7 +157,7 @@ $('#ticket-attachment-input').on('change', function (e) {
             var response = JSON.parse(readBody(ajax));
             console.log(response);
 
-            //sending to reciever
+            //sending to receiver
             ticketConnection.invoke("SendFile", JSON.stringify(roomId), userFullName, realFileName, response.downloadLink);
 
             ticketConnection.invoke("SendFileToDialog", receiverId, realFileName, response.downloadLink, roomId);
@@ -243,3 +241,21 @@ function ticketDetailPager(roomId, pageNum, button) {
         }
     });
 }
+
+$(document).ready(function () {
+
+    $('.ticket-box').animate({ scrollTop: $('.ticket-box')[0].scrollHeight }, 10);
+
+    //ctrl+enter key shortcut
+    shortcut.add('ctrl+enter', function () {
+        var isFocused = ticketInput.editing.view.document.isFocused;
+        if (isFocused == true) {
+            var data = ticketInput.getData();
+            if (data != '') {
+                var message = data.substring(0, data.length - 13);
+                sendMessage(message);
+            }
+        }
+    });
+
+});

@@ -276,6 +276,16 @@
         color: #333
     }
 
+    .chat-ballon .chat-user-name a {
+        color: dodgerblue;
+        cursor: pointer
+    }
+
+        .chat-ballon .chat-user-name a:hover {
+            text-decoration: underline;
+            text-decoration-color: dodgerblue
+        }
+
 .reply-preview {
     position: absolute;
     padding: 0 20px;
