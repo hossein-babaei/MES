@@ -89,7 +89,7 @@ namespace MES.Helpers
                     }
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 //LogException("Failed to ExecuteNonQuery for " + procedureName, ex, parameters);
                 throw;
@@ -112,7 +112,7 @@ namespace MES.Helpers
 
                 returnValue = cmd.ExecuteNonQuery();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 //LogException("Failed to ExecuteNonQuery for " + procedureName, ex, parameters);
                 throw;
@@ -137,7 +137,7 @@ namespace MES.Helpers
 
                 returnValue = cmd.ExecuteScalar();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 //LogException("Failed to ExecuteScalar for " + procedureName, ex, parameters);
                 throw;
@@ -164,7 +164,7 @@ namespace MES.Helpers
                     ds = cmd.ExecuteReader(CommandBehavior.CloseConnection);
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 //LogException("Failed to GetDataReader for " + procedureName, ex, parameters);
                 throw;

@@ -1,4 +1,5 @@
 ﻿using MES.Data.Message;
+using MES.Data.Scheduler;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -26,6 +27,8 @@ namespace MES.Data
         public DbSet<SystemNavigationMap> NavigationMap { get; set; }
         public DbSet<SystemNavigationMapIconGallery> NavigationMapIconGallery { get; set; }
         public DbSet<SystemNavigationMapType> NavigationMapType { get; set; }
+        public DbSet<SchedulerAction> SchedulerAction { get; set; }
+        public DbSet<SchedulerPlan> SchedulerPlan { get; set; }
         public DbSet<SupportTicketingMessage> SupportTicketingMessage { get; set; }
         public DbSet<SupportTicketingRoom> SupportTicketingRoom { get; set; }
         public DbSet<SupportTicketingSupporter> SupportTicketingSupporter { get; set; }

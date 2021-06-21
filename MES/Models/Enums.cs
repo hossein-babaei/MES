@@ -51,4 +51,30 @@
         Public,
         Private
     }
+
+    public enum SchedulerPlanTypes
+    {
+        OneTime,
+        Recurring
+    }
+
+    public enum SchedulerPlanFrequency
+    {
+        Daily,
+        Weekly,
+        Monthly
+    }
+
+    public enum SchedulerPlanDailyFrequence
+    {
+        OccursOnce,
+        OccursEvery
+    }
+
+    public enum SchedulerPlanDailyEveryTimeType
+    {
+        Seconds,
+        Minutes,
+        Hours
+    }
 }

@@ -184,5 +184,17 @@
     "inputFiles": [
       "wwwroot/js/chat/group-manager.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/scheduler/scheduler-action.min.js",
+    "inputFiles": [
+      "wwwroot/js/scheduler/scheduler-action.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/scheduler/create-scheduler.min.js",
+    "inputFiles": [
+      "wwwroot/js/scheduler/create-scheduler.js"
+    ]
   }
 ]
