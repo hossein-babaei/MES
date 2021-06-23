@@ -71,10 +71,16 @@
         OccursEvery
     }
 
-    public enum SchedulerPlanDailyEveryTimeType
+    public enum SchedulerPlanDailyEveryTimeTypes
     {
         Seconds,
         Minutes,
         Hours
+    }
+
+    public enum SchedulerActionTypes
+    {
+        ApiCall,
+        ExecuteQuery
     }
 }

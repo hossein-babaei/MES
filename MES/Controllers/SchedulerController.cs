@@ -37,5 +37,21 @@ namespace MES.Controllers
         {
             return View("/Views/Scheduler/Create/Scheduler.cshtml");
         }
+
+        public IActionResult SchedulerPlan()
+        {
+            return View();
+        }
+
+        public async Task<IActionResult> SchedulerPlan_Read([DataSourceRequest] DataSourceRequest request)
+        {
+            return Json(await db.SchedulerPlan.AsNoTracking().OrderByDescending(a => a.Id).ToDataSourceResultAsync(request));
+        }
+
+        [HttpGet]
+        public IActionResult CreateSchedulerPlan()
+        {
+            return View("/Views/Scheduler/Create/SchedulerPlan.cshtml");
+        }
     }
 }

@@ -28,6 +28,7 @@ namespace MES.Data
         public DbSet<SystemNavigationMapIconGallery> NavigationMapIconGallery { get; set; }
         public DbSet<SystemNavigationMapType> NavigationMapType { get; set; }
         public DbSet<SchedulerAction> SchedulerAction { get; set; }
+        public DbSet<SchedulerActionPlan> SchedulerActionPlan { get; set; }
         public DbSet<SchedulerPlan> SchedulerPlan { get; set; }
         public DbSet<SupportTicketingMessage> SupportTicketingMessage { get; set; }
         public DbSet<SupportTicketingRoom> SupportTicketingRoom { get; set; }
@@ -101,6 +102,10 @@ namespace MES.Data
             modelBuilder.Entity<SupportTicketingSupporterAccess>().HasOne(i => i.SupportTicketingSupporter).WithMany(a => a.SupportTicketingSupporterAccesses).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<SupportTicketingSupporterAccess>().HasOne(i => i.SystemFunction).WithMany(a => a.SupportTicketingSupporterAccesses).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<SupportTicketingSupporterAccess>().HasOne(i => i.SystemSubModule).WithMany(a => a.SupportTicketingSupporterAccesses).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<SchedulerAction>().HasMany(i => i.SchedulerActionPlans).WithOne(a => a.SchedulerAction).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SchedulerAction>().HasOne(i => i.ApplicationUser).WithMany(a => a.SchedulerActions).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SchedulerPlan>().HasMany(i => i.SchedulerActionPlans).WithOne(a => a.SchedulerPlan).OnDelete(DeleteBehavior.NoAction);
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder builder)

@@ -366,6 +366,155 @@ namespace MES.Data.Migrations
                     b.ToTable("MessageUsersStatuses");
                 });
 
+            modelBuilder.Entity("MES.Data.Scheduler.SchedulerAction", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("ActionName")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<byte>("ActionType")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("BaseUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsSystemic")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("QueryString")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RowId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("SchedulerAction");
+                });
+
+            modelBuilder.Entity("MES.Data.Scheduler.SchedulerActionPlan", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<long>("SchdulerActionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("SchdulerPlanId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("SchedulerActionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("SchedulerPlanId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SchedulerActionId");
+
+                    b.HasIndex("SchedulerPlanId");
+
+                    b.ToTable("SchedulerActionPlan");
+                });
+
+            modelBuilder.Entity("MES.Data.Scheduler.SchedulerPlan", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int>("DailyEveryEndingAtTime")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DailyEveryStartingAtTime")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DailyEveryTime")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("DailyEveryType")
+                        .HasColumnType("tinyint");
+
+                    b.Property<byte>("DailyFrequenceType")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("DailyOnceTime")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DayOfMonth")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte>("Frequency")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTime?>("LastRun")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("OneTimeOccurrenceTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("RecursEvery")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<byte>("Type")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("Weekdays")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RowId");
+
+                    b.ToTable("SchedulerPlan");
+                });
+
             modelBuilder.Entity("MES.Data.SupportTicketingMessage", b =>
                 {
                     b.Property<long>("Id")
@@ -1372,6 +1521,33 @@ namespace MES.Data.Migrations
                     b.Navigation("ApplicationUser");
                 });
 
+            modelBuilder.Entity("MES.Data.Scheduler.SchedulerAction", b =>
+                {
+                    b.HasOne("MES.Data.ApplicationUser", "ApplicationUser")
+                        .WithMany("SchedulerActions")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("ApplicationUser");
+                });
+
+            modelBuilder.Entity("MES.Data.Scheduler.SchedulerActionPlan", b =>
+                {
+                    b.HasOne("MES.Data.Scheduler.SchedulerAction", "SchedulerAction")
+                        .WithMany("SchedulerActionPlans")
+                        .HasForeignKey("SchedulerActionId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("MES.Data.Scheduler.SchedulerPlan", "SchedulerPlan")
+                        .WithMany("SchedulerActionPlans")
+                        .HasForeignKey("SchedulerPlanId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("SchedulerAction");
+
+                    b.Navigation("SchedulerPlan");
+                });
+
             modelBuilder.Entity("MES.Data.SupportTicketingMessage", b =>
                 {
                     b.HasOne("MES.Data.ApplicationUser", "ApplicationUser")
@@ -1624,6 +1800,8 @@ namespace MES.Data.Migrations
 
                     b.Navigation("MessageUsersStatus");
 
+                    b.Navigation("SchedulerActions");
+
                     b.Navigation("SupportTicketingMessages");
 
                     b.Navigation("SupportTicketingSupporters");
@@ -1645,6 +1823,16 @@ namespace MES.Data.Migrations
                     b.Navigation("MessageRoomUsers");
 
                     b.Navigation("Messages");
+                });
+
+            modelBuilder.Entity("MES.Data.Scheduler.SchedulerAction", b =>
+                {
+                    b.Navigation("SchedulerActionPlans");
+                });
+
+            modelBuilder.Entity("MES.Data.Scheduler.SchedulerPlan", b =>
+                {
+                    b.Navigation("SchedulerActionPlans");
                 });
 
             modelBuilder.Entity("MES.Data.SupportTicketingRoom", b =>
