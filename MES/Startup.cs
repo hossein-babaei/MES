@@ -14,6 +14,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Middlewares;
 using Newtonsoft.Json.Serialization;
+using Quartz;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -82,6 +83,39 @@ namespace MES
                 options.LogoutPath = $"/Account/Logout";
                 options.AccessDeniedPath = $"/Home/AccessDenied";
             });
+
+            #region Quartz
+            services.Configure<QuartzOptions>(Configuration.GetSection("Quartz"));
+
+            // if you are using persistent job store, you might want to alter some options
+            services.Configure<QuartzOptions>(options =>
+            {
+                options.Scheduling.IgnoreDuplicates = true; // default: false
+                options.Scheduling.OverWriteExistingData = true; // default: true
+            });
+
+            services.AddQuartz(q =>
+            {
+                // handy when part of cluster or you want to otherwise identify multiple schedulers
+                q.SchedulerId = "Scheduler-Core";
+
+                // we take this from appsettings.json, just show it's possible
+                // q.SchedulerName = "Quartz ASP.NET Core Sample Scheduler";
+
+                // this is default configuration if you don't alter it
+                q.UseMicrosoftDependencyInjectionJobFactory();
+
+                // these are the defaults
+                q.UseSimpleTypeLoader();
+                q.UseInMemoryStore();
+                q.UseDefaultThreadPool(tp =>
+                {
+                    tp.MaxConcurrency = 10;
+                });
+            });
+            #endregion
+
+
 
             services.AddDistributedMemoryCache();
             services.AddSession();

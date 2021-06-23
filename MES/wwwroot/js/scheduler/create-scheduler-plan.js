@@ -22,7 +22,7 @@
             initialValueType: initialValType,
             initialValue: true,
             autoClose: true,
-            minDate: new persianDate().unix(),
+            minDate: new persianDate().unix() * 1000,
             timePicker: {
                 enabled: false
             },
@@ -32,10 +32,6 @@
                 enabled: true,
                 scroll: {
                     "enabled": false
-                },
-                text: {
-                    btnNextText: '>',
-                    btnPrevText: '<'
                 }
             },
             toolbox: {
@@ -49,7 +45,7 @@
             calendarType: calType,
             initialValue: false,
             autoClose: true,
-            minDate: new persianDate().unix(),
+            minDate: new persianDate().unix() * 1000,
             timePicker: {
                 enabled: false
             },
@@ -59,10 +55,6 @@
                 enabled: true,
                 scroll: {
                     "enabled": false
-                },
-                text: {
-                    btnNextText: '>',
-                    btnPrevText: '<'
                 }
             },
             toolbox: {
@@ -77,7 +69,7 @@
             initialValueType: initialValType,
             initialValue: true,
             autoClose: true,
-            minDate: new persianDate().unix(),
+            minDate: new persianDate().unix() * 1000,
             timePicker: {
                 enabled: true
             },
@@ -87,10 +79,6 @@
                 enabled: true,
                 scroll: {
                     "enabled": false
-                },
-                text: {
-                    btnNextText: '>',
-                    btnPrevText: '<'
                 }
             },
             toolbox: {
@@ -118,11 +106,11 @@ $('#type-select').change(function () {
 function schedulerPlanFrequencyChange(t) {
     let value = $(t).val();
     if (value == 0) {
-        $('#append2').html('');
+        $('#append2').html($('#daily-recurs').html());
     } else if (value == 1) {
         $('#append2').html($('#weekdays-content').html());
     } else {
-
+        $('#append2').html($('#monthly-content').html());
     }
 }
 
@@ -137,8 +125,34 @@ function dailyFrequenceTypeChange(t) {
     }
 }
 
+function submitForm() {
+    var form = $('#create-form');
+    if (form.valid() == true) {
+
+        let type = form.find('#type-select').val();
+        if (type == 1 && form.find('#Frequency').val() == 1) {
+
+            var selectedWeekdays = [];
+            form.find('input[name=Weekday]:checked').each(function () {
+                selectedWeekdays.push(this.value);
+            });
+
+            //if (selectedWeekdays.length == 0) {
+            //    notify($('#weekdays-not-selected-msg').val(), 'error');
+            //}
+
+            form.find('#Weekdays').val(selectedWeekdays);
+        }
+
+        preloader();
+        form.submit();
+    }
+}
+
 
 
 $(document).ready(function () {
-    initializeDateTimePicker('datetime', '.datetime-picker');
+    initializeDateTimePicker('time', '.time-picker');
+    initializeDateTimePicker('date', '.date-picker');
+    initializeDateTimePicker('nullable-date', '.nullable-date-picker');
 });

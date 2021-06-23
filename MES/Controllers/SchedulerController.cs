@@ -1,8 +1,17 @@
-﻿using Kendo.Mvc.Extensions;
+﻿using Helpers;
+using Kendo.Mvc.Extensions;
 using Kendo.Mvc.UI;
+using MD.PersianDateTime.Standard;
 using MES.Data;
+using MES.Data.Scheduler;
+using MES.Models;
+using MES.Scheduler;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
+using Quartz;
+using System;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -11,10 +20,23 @@ namespace MES.Controllers
     public class SchedulerController : Controller
     {
         private readonly ApplicationDbContext db;
+        private readonly ISchedulerFactory _scheduler;
+        private readonly GenerateViewNotification _notification;
+        private readonly IStringLocalizer<MessageResource> _localizer;
 
-        public SchedulerController(ApplicationDbContext context)
+        public SchedulerController(ApplicationDbContext context, ISchedulerFactory scheduler, GenerateViewNotification notification, IStringLocalizer<MessageResource> localizer)
         {
             db = context;
+            _scheduler = scheduler;
+            _notification = notification;
+            _localizer = localizer;
+        }
+
+        public async Task<IActionResult> Run()
+        {
+            await Execute.Run(_scheduler);
+
+            return Ok();
         }
 
         public IActionResult Index()
@@ -52,6 +74,55 @@ namespace MES.Controllers
         public IActionResult CreateSchedulerPlan()
         {
             return View("/Views/Scheduler/Create/SchedulerPlan.cshtml");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateSchedulerPlan(CreateSchedulerPlanVM s)
+        {
+            if (string.IsNullOrWhiteSpace(s.Title))
+            {
+                TempData.Put("Notification", _notification.CustomError(_localizer["Please enter the title"]));
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            if (s.Type.Equals((byte)SchedulerPlanTypes.OneTime))
+            {
+                if (string.IsNullOrEmpty(s.OneTimeOccurrenceTime))
+                {
+                    TempData.Put("Notification", _notification.CustomError(_localizer["Please enter valid date and time"]));
+                    return Redirect(Request.Headers["Referer"].ToString());
+                }
+
+                var oneTime = s.OneTimeOccurrenceTime.PersianToEnglish().Split('-');
+                var left = oneTime[0].Split('/');
+                var right = oneTime[1].Split(':');
+                var d = new DateTime(Convert.ToInt32(left[0]), Convert.ToInt32(left[1]), Convert.ToInt32(left[2]), Convert.ToInt32(right[0]), Convert.ToInt32(right[1]), Convert.ToInt32(right[2]), CultureInfo.CurrentCulture.Calendar);
+                
+                db.Add(new SchedulerPlan
+                {
+                    Title = s.Title,
+                    Type = s.Type,
+                    OneTimeOccurrenceTime = d,
+                    StartDate = d
+                });
+            }
+            else
+            {
+
+            }
+
+            try
+            {
+                await db.SaveChangesAsync();
+
+                TempData.Put("Notification", _notification.GlobalSuccess());
+            }
+            catch (Exception e)
+            {
+                TempData.Put("Notification", _notification.GlobalException(e));
+            }
+
+            return Redirect(Request.Headers["Referer"].ToString());
         }
     }
 }

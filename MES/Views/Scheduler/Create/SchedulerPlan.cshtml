@@ -29,14 +29,20 @@
 <div class="container-fluid">
     <div class="card" id="append">
         <div class="card-body">
-            <form id="create-from" method="post">
+            <form id="create-form" method="post">
                 <div class="row d-flex align-items-end">
 
-                    <div class="form-group col-12">
+                    <div class="form-group col-12 col-md-6">
+                        <label asp-for="Title"></label>
+                        <input asp-for="Title" class="form-control form-control-sm">
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group col-12 col-md-6">
                         <label asp-for="Type"></label>
                         <select asp-for="Type" class="form-control form-control-sm" id="type-select">
-                            <option value="@((byte)SchedulerPlanTypes.OneTime)" selected="selected">@Localizer["One Time"]</option>
-                            <option value="@((byte)SchedulerPlanTypes.Recurring)">@Localizer["Recurring"]</option>
+                            <option value="@((byte)SchedulerPlanTypes.OneTime)">@Localizer["One Time"]</option>
+                            <option value="@((byte)SchedulerPlanTypes.Recurring)" selected="selected">@Localizer["Recurring"]</option>
                         </select>
                         <span asp-validation-for="Type" class="text-danger"></span>
                     </div>
@@ -46,10 +52,61 @@
                     </div>
 
                     <div class="col-12" id="append1">
-                        <div class="form-group">
-                            <label asp-for="OneTimeOccurrenceTime"></label>
-                            <input asp-for="OneTimeOccurrenceTime" class="form-control form-control-sm datetime-picker" dir="ltr" readonly>
-                            <span asp-validation-for="OneTimeOccurrenceTime" class="text-danger"></span>
+                        <div class="row">
+                            <div class="form-group col-12">
+                                <label asp-for="Frequency"></label>
+                                <select asp-for="Frequency" class="form-control form-control-sm" onchange="schedulerPlanFrequencyChange(this)">
+                                    <option value="@((byte)SchedulerPlanFrequency.Daily)" selected="selected">@Localizer["Daily"]</option>
+                                    <option value="@((byte)SchedulerPlanFrequency.Weekly)">@Localizer["Weekly"]</option>
+                                    <option value="@((byte)SchedulerPlanFrequency.Monthly)">@Localizer["Monthly"]</option>
+                                </select>
+                                <span asp-validation-for="Frequency" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-12" id="append2">
+
+                                <div class="row">
+                                    <div class="form-group col-12">
+                                        <label asp-for="RecursEvery"></label>
+                                        <input asp-for="RecursEvery" class="form-control form-control-sm" type="number" min="1" value="1" dir="ltr">
+                                        <span asp-validation-for="RecursEvery" class="text-danger"></span>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="form-group col-12">
+                                <label asp-for="DailyFrequenceType"></label>
+                                <select asp-for="DailyFrequenceType" class="form-control form-control-sm" onchange="dailyFrequenceTypeChange(this)">
+                                    <option value="@((byte)SchedulerPlanDailyFrequence.OccursOnce)" selected="selected">@Localizer["Occurs Once"]</option>
+                                    <option value="@((byte)SchedulerPlanDailyFrequence.OccursEvery)">@Localizer["Occurs Every"]</option>
+                                </select>
+                                <span asp-validation-for="DailyFrequenceType" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-12" id="append3">
+                                <div class="form-group">
+                                    <label asp-for="DailyOnceTime"></label>
+                                    <input asp-for="DailyOnceTime" class="form-control time-picker form-control-sm" value="00:00:00" dir="ltr" readonly>
+                                    <span asp-validation-for="DailyOnceTime" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <hr />
+                            </div>
+
+                            <div class="col-12 col-md-6 form-group">
+                                <label asp-for="StartDate"></label>
+                                <input asp-for="StartDate" class="form-control date-picker form-control-sm" dir="ltr" readonly>
+                                <span asp-validation-for="StartDate" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-12 col-md-6 form-group">
+                                <label asp-for="EndDate"></label>
+                                <input asp-for="EndDate" class="form-control form-control-sm nullable-date-picker" dir="ltr" readonly>
+                                <span asp-validation-for="EndDate" class="text-danger"></span>
+                            </div>
                         </div>
                     </div>
 
@@ -57,7 +114,7 @@
             </form>
 
             <div class="text-center mt-4">
-                <button class="btn btn-primary">@Localizer["Submit"]</button>
+                <button class="btn btn-primary" onclick="submitForm()">@Localizer["Submit"]</button>
             </div>
 
         </div>
@@ -79,14 +136,24 @@
             <div class="form-group col-12">
                 <label asp-for="Frequency"></label>
                 <select asp-for="Frequency" class="form-control form-control-sm" onchange="schedulerPlanFrequencyChange(this)">
-                    <option value="@((byte)SchedulerPlanFrequency.Daily)">@Localizer["Daily"]</option>
+                    <option value="@((byte)SchedulerPlanFrequency.Daily)" selected="selected">@Localizer["Daily"]</option>
                     <option value="@((byte)SchedulerPlanFrequency.Weekly)">@Localizer["Weekly"]</option>
                     <option value="@((byte)SchedulerPlanFrequency.Monthly)">@Localizer["Monthly"]</option>
                 </select>
                 <span asp-validation-for="Frequency" class="text-danger"></span>
             </div>
 
-            <div class="col-12" id="append2"></div>
+            <div class="col-12" id="append2">
+
+                <div class="row">
+                    <div class="form-group col-12">
+                        <label asp-for="RecursEvery"></label>
+                        <input asp-for="RecursEvery" class="form-control form-control-sm" type="number" min="1" value="1" dir="ltr">
+                        <span asp-validation-for="RecursEvery" class="text-danger"></span>
+                    </div>
+                </div>
+
+            </div>
 
             <div class="form-group col-12">
                 <label asp-for="DailyFrequenceType"></label>
@@ -100,7 +167,7 @@
             <div class="col-12" id="append3">
                 <div class="form-group">
                     <label asp-for="DailyOnceTime"></label>
-                    <input asp-for="DailyOnceTime" class="form-control time-picker form-control-sm" dir="ltr" readonly>
+                    <input asp-for="DailyOnceTime" class="form-control time-picker form-control-sm" value="00:00:00" dir="ltr" readonly>
                     <span asp-validation-for="DailyOnceTime" class="text-danger"></span>
                 </div>
             </div>
@@ -126,7 +193,7 @@
     <div id="occurs-once-daily-content">
         <div class="form-group">
             <label asp-for="DailyOnceTime"></label>
-            <input asp-for="DailyOnceTime" class="form-control form-control-sm time-picker" dir="ltr" readonly>
+            <input asp-for="DailyOnceTime" class="form-control form-control-sm time-picker" dir="ltr" value="00:00:00" readonly>
             <span asp-validation-for="DailyOnceTime" class="text-danger"></span>
         </div>
     </div>
@@ -135,7 +202,7 @@
         <div class="row">
             <div class="col">
                 <label asp-for="DailyEveryTime"></label>
-                <input asp-for="DailyEveryTime" class="form-control form-control-sm" />
+                <input asp-for="DailyEveryTime" class="form-control form-control-sm" type="number" min="1" max="60" value="1" dir="ltr">
             </div>
             <div class="col">
                 <label asp-for="DailyEveryType"></label>
@@ -148,53 +215,99 @@
             <div class="col">
                 <div class="form-group">
                     <label asp-for="DailyEveryStartingAtTime"></label>
-                    <input asp-for="DailyEveryStartingAtTime" class="form-control form-control-sm time-picker" dir="ltr" readonly>
+                    <input asp-for="DailyEveryStartingAtTime" class="form-control form-control-sm time-picker" value="00:00:00" dir="ltr" readonly>
                     <span asp-validation-for="DailyEveryStartingAtTime" class="text-danger"></span>
                 </div>
             </div>
             <div class="col">
                 <div class="form-group">
                     <label asp-for="DailyEveryEndingAtTime"></label>
-                    <input asp-for="DailyEveryEndingAtTime" class="form-control form-control-sm time-picker" dir="ltr" readonly>
+                    <input asp-for="DailyEveryEndingAtTime" class="form-control form-control-sm time-picker" value="23:59:59" dir="ltr" readonly>
                     <span asp-validation-for="DailyEveryEndingAtTime" class="text-danger"></span>
                 </div>
             </div>
         </div>
     </div>
 
+    <div id="daily-recurs">
+        <div class="row">
+            <div class="form-group col-12">
+                <label asp-for="RecursEvery"></label>
+                <input asp-for="RecursEvery" class="form-control form-control-sm" type="number" min="1" value="1" dir="ltr">
+                <span asp-validation-for="RecursEvery" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+
     <div id="weekdays-content">
-        <div class="mb-3">
-            <label>@Localizer["Recurs every weeks on"]: </label>
-            <br />
-            <div class="form-check form-check-inline">
-                <input class="form-check-input" type="checkbox" name="Weekdays" value="1" />
-                <label class="form-check-label">@Localizer["Saturday"]</label>
+        <div class="row mb-3">
+
+            <div class="form-group col-12">
+                <label asp-for="RecursEvery"></label>
+                <input asp-for="RecursEvery" class="form-control form-control-sm" type="number" min="1" value="1" dir="ltr">
+                <span asp-validation-for="RecursEvery" class="text-danger"></span>
             </div>
-            <div class="form-check form-check-inline">
-                <input class="form-check-input" type="checkbox" name="Weekdays" value="2" />
-                <label class="form-check-label">@Localizer["Sunday"]</label>
+
+            <div class="col-12">
+                <input asp-for="Weekdays" type="hidden" />
+
+                <label>@Localizer["Recurs every weeks on"]: </label>
+                <br />
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="Weekday" value="1" />
+                    <label class="form-check-label">@Localizer["Saturday"]</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="Weekday" value="2" />
+                    <label class="form-check-label">@Localizer["Sunday"]</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="Weekday" value="3" />
+                    <label class="form-check-label">@Localizer["Monday"]</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="Weekday" value="4" />
+                    <label class="form-check-label">@Localizer["Tuesday"]</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="Weekday" value="5" />
+                    <label class="form-check-label">@Localizer["Wednesday"]</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="Weekday" value="6" />
+                    <label class="form-check-label">@Localizer["Thursday"]</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="Weekday" value="7" />
+                    <label class="form-check-label">@Localizer["Friday"]</label>
+                </div>
             </div>
-            <div class="form-check form-check-inline">
-                <input class="form-check-input" type="checkbox" name="Weekdays" value="3" />
-                <label class="form-check-label">@Localizer["Monday"]</label>
+
+        </div>
+    </div>
+
+    <div id="monthly-content">
+        <div class="row mt-2">
+            <div class="col-auto text-center">
+                <span>@Localizer["Day"]</span>
             </div>
-            <div class="form-check form-check-inline">
-                <input class="form-check-input" type="checkbox" name="Weekdays" value="4" />
-                <label class="form-check-label">@Localizer["Tuesday"]</label>
+            <div class="form-group col">
+                <input asp-for="DayOfMonth" class="form-control form-control-sm" type="number" min="1" max="31" value="1" dir="ltr">
+                <span asp-validation-for="DayOfMonth" class="text-danger"></span>
             </div>
-            <div class="form-check form-check-inline">
-                <input class="form-check-input" type="checkbox" name="Weekdays" value="5" />
-                <label class="form-check-label">@Localizer["Wednesday"]</label>
+            <div class="col-auto text-center">
+                <span>@Localizer["of every"]</span>
             </div>
-            <div class="form-check form-check-inline">
-                <input class="form-check-input" type="checkbox" name="Weekdays" value="6" />
-                <label class="form-check-label">@Localizer["Thursday"]</label>
+            <div class="form-group col">
+                <input asp-for="RecursEvery" class="form-control form-control-sm" type="number" min="1" value="1" dir="ltr">
+                <span asp-validation-for="RecursEvery" class="text-danger"></span>
             </div>
-            <div class="form-check form-check-inline">
-                <input class="form-check-input" type="checkbox" name="Weekdays" value="7" />
-                <label class="form-check-label">@Localizer["Friday"]</label>
+            <div class="col-auto text-center">
+                <span>@Localizer["month (s)"]</span>
             </div>
         </div>
     </div>
 
 </div>
+
+<input id="weekdays-not-selected-msg" type="hidden" value="@Localizer["Please select at last one week day."]" />

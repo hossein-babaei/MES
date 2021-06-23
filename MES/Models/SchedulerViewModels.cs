@@ -5,55 +5,57 @@ namespace MES.Models
 {
     public class CreateSchedulerPlanVM
     {
-        [Display(Name = "CreateSchedulerVM**Type")]
+        [Display(Name = "SchedulerPlan**Title")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string Title { get; set; }
+
+        [Display(Name = "CreateSchedulerPlanVM**Type")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public byte Type { get; set; } = (byte)SchedulerPlanTypes.OneTime;
 
-        [Display(Name = "CreateSchedulerVM**Frequency")]
-        [Required(ErrorMessage = "Filling {0} is required.")]
+        [Display(Name = "CreateSchedulerPlanVM**Frequency")]
         public byte Frequency { get; set; } = (byte)SchedulerPlanFrequency.Daily;
 
-        [Display(Name = "CreateSchedulerVM**OneTimeOccurrenceTime")]
-        public DateTime? OneTimeOccurrenceTime { get; set; }
+        [Display(Name = "CreateSchedulerPlanVM**OneTimeOccurrenceTime")]
+        public string OneTimeOccurrenceTime { get; set; }
+
+        [Display(Name = "CreateSchedulerPlanVM**RecursEvery")]
+        public int RecursEvery { get; set; }
 
 
-        [Display(Name = "CreateSchedulerVM**Weekdays")]
+        [Display(Name = "CreateSchedulerPlanVM**Weekdays")]
         public string Weekdays { get; set; }
 
 
-        [Display(Name = "CreateSchedulerVM**DayOfMonth")]
+        [Display(Name = "CreateSchedulerPlanVM**DayOfMonth")]
         public int DayOfMonth { get; set; }
 
-        [Display(Name = "CreateSchedulerVM**OfEveryMonth")]
-        public int OfEveryMonth { get; set; }
 
-
-        [Display(Name = "CreateSchedulerVM**DailyFrequenceType")]
-        [Required(ErrorMessage = "Filling {0} is required.")]
+        [Display(Name = "CreateSchedulerPlanVM**DailyFrequenceType")]
         public byte DailyFrequenceType { get; set; } = (byte)SchedulerPlanDailyFrequence.OccursOnce;
 
-        [Display(Name = "CreateSchedulerVM**DailyOnceTime")]
+        [Display(Name = "CreateSchedulerPlanVM**DailyOnceTime")]
         public string DailyOnceTime { get; set; }
 
 
-        [Display(Name = "CreateSchedulerVM**DailyEveryTime")]
-        public string DailyEveryTime { get; set; }
+        [Display(Name = "CreateSchedulerPlanVM**DailyEveryTime")]
+        public int DailyEveryTime { get; set; }
 
-        [Display(Name = "CreateSchedulerVM**DailyEveryType")]
+        [Display(Name = "CreateSchedulerPlanVM**DailyEveryType")]
         public byte DailyEveryType { get; set; } = (byte)SchedulerPlanDailyEveryTimeTypes.Hours;
 
-        [Display(Name = "CreateSchedulerVM**DailyEveryStartingAtTime")]
+        [Display(Name = "CreateSchedulerPlanVM**DailyEveryStartingAtTime")]
         public string DailyEveryStartingAtTime { get; set; }
 
-        [Display(Name = "CreateSchedulerVM**DailyEveryEndingAtTime")]
+        [Display(Name = "CreateSchedulerPlanVM**DailyEveryEndingAtTime")]
         public string DailyEveryEndingAtTime { get; set; }
 
 
-        [Display(Name = "CreateSchedulerVM**StartDate")]
-        [Required(ErrorMessage = "Filling {0} is required.")]
-        public DateTime StartDate { get; set; }
+        [Display(Name = "CreateSchedulerPlanVM**StartDate")]
+        public string StartDate { get; set; }
 
-        [Display(Name = "CreateSchedulerVM**EndDate")]
-        public DateTime? EndDate { get; set; }
+        [Display(Name = "CreateSchedulerPlanVM**EndDate")]
+        public string EndDate { get; set; }
     }
 }

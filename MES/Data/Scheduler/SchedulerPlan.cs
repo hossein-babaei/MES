@@ -13,6 +13,7 @@ namespace MES.Data.Scheduler
         public long Id { get; set; }
 
         [Display(Name = "SchedulerPlan**Title")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Title { get; set; }
 
@@ -24,11 +25,9 @@ namespace MES.Data.Scheduler
         public byte Type { get; set; } = (byte)SchedulerPlanTypes.OneTime;
 
         [Display(Name = "SchedulerPlan**Frequency")]
-        [Required(ErrorMessage = "Filling {0} is required.")]
         public byte Frequency { get; set; } = (byte)SchedulerPlanFrequency.Daily;
 
         [Display(Name = "SchedulerPlan**RecursEvery")]
-        [Required(ErrorMessage = "Filling {0} is required.")]
         public int RecursEvery { get; set; }
 
         [Display(Name = "SchedulerPlan**Type")]
@@ -43,7 +42,6 @@ namespace MES.Data.Scheduler
 
 
         [Display(Name = "SchedulerPlan**DailyFrequenceType")]
-        [Required(ErrorMessage = "Filling {0} is required.")]
         public byte DailyFrequenceType { get; set; } = (byte)SchedulerPlanDailyFrequence.OccursOnce;
 
         public string DailyOnceTime { get; set; }
@@ -59,7 +57,6 @@ namespace MES.Data.Scheduler
 
 
         [Display(Name = "SchedulerPlan**StartDate")]
-        [Required(ErrorMessage = "Filling {0} is required.")]
         public DateTime StartDate { get; set; }
         public DateTime? EndDate { get; set; }
 
