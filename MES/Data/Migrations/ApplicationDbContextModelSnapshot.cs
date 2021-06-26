@@ -465,8 +465,8 @@ namespace MES.Data.Migrations
                     b.Property<byte>("DailyFrequenceType")
                         .HasColumnType("tinyint");
 
-                    b.Property<string>("DailyOnceTime")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("DailyOnceTime")
+                        .HasColumnType("int");
 
                     b.Property<int>("DayOfMonth")
                         .HasColumnType("int");
@@ -476,6 +476,9 @@ namespace MES.Data.Migrations
 
                     b.Property<byte>("Frequency")
                         .HasColumnType("tinyint");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime?>("LastRun")
                         .HasColumnType("datetime2");
@@ -499,6 +502,7 @@ namespace MES.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Title")
+                        .IsRequired()
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)");
 

@@ -42,7 +42,7 @@ namespace MES.Data.Migrations
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    Title = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true),
+                    Title = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: false),
                     LastRun = table.Column<DateTime>(type: "datetime2", nullable: true),
                     Type = table.Column<byte>(type: "tinyint", nullable: false),
                     Frequency = table.Column<byte>(type: "tinyint", nullable: false),
@@ -51,13 +51,14 @@ namespace MES.Data.Migrations
                     Weekdays = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     DayOfMonth = table.Column<int>(type: "int", nullable: false),
                     DailyFrequenceType = table.Column<byte>(type: "tinyint", nullable: false),
-                    DailyOnceTime = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    DailyOnceTime = table.Column<int>(type: "int", nullable: false),
                     DailyEveryTime = table.Column<int>(type: "int", nullable: false),
                     DailyEveryType = table.Column<byte>(type: "tinyint", nullable: false),
                     DailyEveryStartingAtTime = table.Column<int>(type: "int", nullable: false),
                     DailyEveryEndingAtTime = table.Column<int>(type: "int", nullable: false),
                     StartDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     EndDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
                     RowId = table.Column<string>(type: "nvarchar(36)", maxLength: 36, nullable: true),
                     RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)
                 },
