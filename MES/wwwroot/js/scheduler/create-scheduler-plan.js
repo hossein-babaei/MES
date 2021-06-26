@@ -14,7 +14,12 @@
             onlyTimePicker: true,
             autoClose: true,
             position: "auto",
-            format: 'H:m:s'
+            format: 'H:m',
+            timePicker: {
+                second: {
+                    enabled: false
+                }
+            }
         });
     } else if (type == 'date') {
         $(selector).persianDatepicker({

@@ -1,7 +1,7 @@
 ﻿@model CreateSchedulerPlanVM
 
 @{
-    ViewData["Title"] = PgLocalizer["Create Scheduler"];
+    ViewData["Title"] = PgLocalizer["Create Scheduler Plan"];
     var lang = CultureInfo.CurrentCulture.Name;
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
 }
@@ -87,7 +87,7 @@
                             <div class="col-12" id="append3">
                                 <div class="form-group">
                                     <label asp-for="DailyOnceTime"></label>
-                                    <input asp-for="DailyOnceTime" class="form-control time-picker form-control-sm" value="00:00:00" dir="ltr" readonly>
+                                    <input asp-for="DailyOnceTime" class="form-control time-picker form-control-sm" value="00:00" dir="ltr" readonly>
                                     <span asp-validation-for="DailyOnceTime" class="text-danger"></span>
                                 </div>
                             </div>
@@ -108,6 +108,20 @@
                                 <span asp-validation-for="EndDate" class="text-danger"></span>
                             </div>
                         </div>
+                    </div>
+
+                    <div class="form-group col-12">
+                        <label asp-for="IsActive"></label>
+                        <br />
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="IsActive" value="true" checked />
+                            <label class="form-check-label">@Localizer["Active"]</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="IsActive" value="false" />
+                            <label class="form-check-label">@Localizer["Inactive"]</label>
+                        </div>
+                        <span asp-validation-for="IsActive" class="text-danger"></span>
                     </div>
 
                 </div>
@@ -167,7 +181,7 @@
             <div class="col-12" id="append3">
                 <div class="form-group">
                     <label asp-for="DailyOnceTime"></label>
-                    <input asp-for="DailyOnceTime" class="form-control time-picker form-control-sm" value="00:00:00" dir="ltr" readonly>
+                    <input asp-for="DailyOnceTime" class="form-control time-picker form-control-sm" value="00:00" dir="ltr" readonly>
                     <span asp-validation-for="DailyOnceTime" class="text-danger"></span>
                 </div>
             </div>
@@ -193,7 +207,7 @@
     <div id="occurs-once-daily-content">
         <div class="form-group">
             <label asp-for="DailyOnceTime"></label>
-            <input asp-for="DailyOnceTime" class="form-control form-control-sm time-picker" dir="ltr" value="00:00:00" readonly>
+            <input asp-for="DailyOnceTime" class="form-control form-control-sm time-picker" dir="ltr" value="00:00" readonly>
             <span asp-validation-for="DailyOnceTime" class="text-danger"></span>
         </div>
     </div>
@@ -215,7 +229,7 @@
             <div class="col">
                 <div class="form-group">
                     <label asp-for="DailyEveryStartingAtTime"></label>
-                    <input asp-for="DailyEveryStartingAtTime" class="form-control form-control-sm time-picker" value="00:00:00" dir="ltr" readonly>
+                    <input asp-for="DailyEveryStartingAtTime" class="form-control form-control-sm time-picker" value="00:00" dir="ltr" readonly>
                     <span asp-validation-for="DailyEveryStartingAtTime" class="text-danger"></span>
                 </div>
             </div>
@@ -254,31 +268,31 @@
                 <label>@Localizer["Recurs every weeks on"]: </label>
                 <br />
                 <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="checkbox" name="Weekday" value="1" />
+                    <input class="form-check-input" type="checkbox" name="Weekday" value="6" />
                     <label class="form-check-label">@Localizer["Saturday"]</label>
                 </div>
                 <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="checkbox" name="Weekday" value="2" />
+                    <input class="form-check-input" type="checkbox" name="Weekday" value="0" />
                     <label class="form-check-label">@Localizer["Sunday"]</label>
                 </div>
                 <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="checkbox" name="Weekday" value="3" />
+                    <input class="form-check-input" type="checkbox" name="Weekday" value="1" />
                     <label class="form-check-label">@Localizer["Monday"]</label>
                 </div>
                 <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="checkbox" name="Weekday" value="4" />
+                    <input class="form-check-input" type="checkbox" name="Weekday" value="2" />
                     <label class="form-check-label">@Localizer["Tuesday"]</label>
                 </div>
                 <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="checkbox" name="Weekday" value="5" />
+                    <input class="form-check-input" type="checkbox" name="Weekday" value="3" />
                     <label class="form-check-label">@Localizer["Wednesday"]</label>
                 </div>
                 <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="checkbox" name="Weekday" value="6" />
+                    <input class="form-check-input" type="checkbox" name="Weekday" value="4" />
                     <label class="form-check-label">@Localizer["Thursday"]</label>
                 </div>
                 <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="checkbox" name="Weekday" value="7" />
+                    <input class="form-check-input" type="checkbox" name="Weekday" value="5" />
                     <label class="form-check-label">@Localizer["Friday"]</label>
                 </div>
             </div>
@@ -309,5 +323,3 @@
     </div>
 
 </div>
-
-<input id="weekdays-not-selected-msg" type="hidden" value="@Localizer["Please select at last one week day."]" />

@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace MES.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20210623055634_Scheduler")]
+    [Migration("20210626122547_Scheduler")]
     partial class Scheduler
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -467,8 +467,8 @@ namespace MES.Data.Migrations
                     b.Property<byte>("DailyFrequenceType")
                         .HasColumnType("tinyint");
 
-                    b.Property<string>("DailyOnceTime")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("DailyOnceTime")
+                        .HasColumnType("int");
 
                     b.Property<int>("DayOfMonth")
                         .HasColumnType("int");
@@ -478,6 +478,9 @@ namespace MES.Data.Migrations
 
                     b.Property<byte>("Frequency")
                         .HasColumnType("tinyint");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime?>("LastRun")
                         .HasColumnType("datetime2");
@@ -501,6 +504,7 @@ namespace MES.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Title")
+                        .IsRequired()
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)");
 

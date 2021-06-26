@@ -44,7 +44,7 @@ namespace MES.Data.Scheduler
         [Display(Name = "SchedulerPlan**DailyFrequenceType")]
         public byte DailyFrequenceType { get; set; } = (byte)SchedulerPlanDailyFrequence.OccursOnce;
 
-        public string DailyOnceTime { get; set; }
+        public int DailyOnceTime { get; set; } //h * 60 + m
 
 
         public int DailyEveryTime { get; set; }
@@ -53,12 +53,16 @@ namespace MES.Data.Scheduler
 
         public int DailyEveryStartingAtTime { get; set; } //h * 60 + m
 
-        public int DailyEveryEndingAtTime { get; set; }
+        public int DailyEveryEndingAtTime { get; set; } //h * 60 + m
 
 
         [Display(Name = "SchedulerPlan**StartDate")]
         public DateTime StartDate { get; set; }
         public DateTime? EndDate { get; set; }
+
+        [Display(Name = "SchedulerPlan**IsActive")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public bool IsActive { get; set; } = true;
 
         public ICollection<SchedulerActionPlan> SchedulerActionPlans { get; set; }
 
