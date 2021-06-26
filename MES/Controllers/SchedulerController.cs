@@ -34,7 +34,7 @@ namespace MES.Controllers
 
         public async Task<IActionResult> Run()
         {
-            await Execute.Run(_scheduler, db);
+            await Execute.Run(_scheduler);
 
             return Ok();
         }
@@ -108,64 +108,7 @@ namespace MES.Controllers
             }
             else
             {
-                if (s.RecursEvery < 1)
-                {
-                    TempData.Put("Notification", _notification.CustomError(_localizer["Recurs step must be a positive number and greater than zero"]));
-                    return Redirect(Request.Headers["Referer"].ToString());
-                }
 
-                var plan = new SchedulerPlan
-                {
-                    Title = s.Title,
-                    Type= s.Type,
-                    Frequency = s.Frequency,
-                    RecursEvery = s.RecursEvery
-                };
-
-                if (s.DailyFrequenceType.Equals((byte)SchedulerPlanDailyFrequence.OccursEvery))
-                {
-                    if (s.DailyEveryTime < 1)
-                    {
-                        TempData.Put("Notification", _notification.CustomError(_localizer["The daily occurs time must be a positive number and greater than zero"]));
-                        return Redirect(Request.Headers["Referer"].ToString());
-                    }
-
-                    if (s.Frequency.Equals((byte)SchedulerPlanFrequency.Monthly) && (s.DayOfMonth < 1 && s.DayOfMonth > 12))
-                    {
-                        TempData.Put("Notification", _notification.CustomError(_localizer["The day of the month must be between 1 and 12"]));
-                        return Redirect(Request.Headers["Referer"].ToString());
-                    }
-
-                    var startAt = s.DailyEveryStartingAtTime.Split(':');
-                    var endAt = s.DailyEveryEndingAtTime.Split(':');
-
-                    var startAtDateTime = new DateTime(1, 1, 1, Convert.ToInt32(startAt[0]), Convert.ToInt32(startAt[1]), Convert.ToInt32(startAt[2]));
-                    var endAtDateTime = new DateTime(1, 1, 1, Convert.ToInt32(endAt[0]), Convert.ToInt32(endAt[1]), Convert.ToInt32(endAt[2]));
-                    if (endAtDateTime <= startAtDateTime)
-                    {
-                        TempData.Put("Notification", _notification.CustomError(_localizer["The Daily start time must be smaller than daily end time"]));
-                        return Redirect(Request.Headers["Referer"].ToString());
-                    }
-
-                    plan.DailyEveryTime = s.DailyEveryTime;
-                    plan.Frequency = s.Frequency;
-                    plan.DailyEveryStartingAtTime = startAtDateTime;
-                    plan.DailyEveryEndingAtTime
-                }
-
-                var startDate = s.StartDate.Split('/');
-                var startDateTime = new DateTime(Convert.ToInt32(startDate[0]), Convert.ToInt32(startDate[1]), Convert.ToInt32(startDate[2]));
-
-                if (!string.IsNullOrEmpty(s.EndDate))
-                {
-                    var endDate = s.EndDate.Split('/');
-                    var endDateTime = new DateTime(Convert.ToInt32(endDate[0]), Convert.ToInt32(endDate[1]), Convert.ToInt32(endDate[2]));
-                    if (endDateTime < startDateTime)
-                    {
-                        TempData.Put("Notification", _notification.CustomError(_localizer["The start date must be smaller than end date"]));
-                        return Redirect(Request.Headers["Referer"].ToString());
-                    }
-                }
             }
 
             try
