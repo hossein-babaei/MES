@@ -57,7 +57,12 @@ namespace MES.Controllers
         [HttpGet]
         public IActionResult CreateScheduler()
         {
-            return View("/Views/Scheduler/Create/Scheduler.cshtml");
+            return View("/Views/Scheduler/Create/SchedulerAction.cshtml");
+        }
+
+        public async Task<JsonResult> SchedulerPlanFilter(string text)
+        {
+            return Json(await db.SchedulerPlan.AsNoTracking().Where(a => a.Title.Contains(text)).Select(a => new { a.Title }).ToListAsync());
         }
 
         public IActionResult SchedulerPlan()
@@ -93,11 +98,10 @@ namespace MES.Controllers
                     return Redirect(Request.Headers["Referer"].ToString());
                 }
 
-                var oneTime = s.OneTimeOccurrenceTime.PersianToEnglish().Split('-');
-                var left = oneTime[0].Split('/');
-                var right = oneTime[1].Split(':');
-                var d = new DateTime(Convert.ToInt32(left[0]), Convert.ToInt32(left[1]), Convert.ToInt32(left[2]), Convert.ToInt32(right[0]), Convert.ToInt32(right[1]), Convert.ToInt32(right[2]), CultureInfo.CurrentCulture.Calendar);
-                
+                var date = s.OneTimeOccurrenceDate.PersianToEnglish().Split('/');
+                var time = s.OneTimeOccurrenceTime.PersianToEnglish().Split(':');
+                var d = new DateTime(Convert.ToInt32(date[0]), Convert.ToInt32(date[1]), Convert.ToInt32(date[2]), Convert.ToInt32(time[0]), Convert.ToInt32(time[1]), 0, CultureInfo.CurrentCulture.Calendar);
+
                 db.Add(new SchedulerPlan
                 {
                     Title = s.Title,
@@ -222,8 +226,9 @@ namespace MES.Controllers
                 Title = item.Title,
                 Type = item.Type,
                 StartDate = item.StartDate.ToString("yyyy/MM/dd"),
-                EndDate = item.EndDate.HasValue ? item.EndDate.Value.ToString("yyyy/MM/dd") : "",
-                OneTimeOccurrenceTime = item.OneTimeOccurrenceTime.HasValue ? item.OneTimeOccurrenceTime.Value.ToString("yyyy/MM/dd - HH:mm") : ""
+                EndDate = item.EndDate.HasValue ? item.EndDate.Value.ToString("yyyy/MM/dd", CultureInfo.GetCultureInfo("en-US")) : "",
+                OneTimeOccurrenceDate = item.OneTimeOccurrenceTime.HasValue ? item.OneTimeOccurrenceTime.Value.ToString("yyyy/MM/dd") : "",
+                OneTimeOccurrenceTime = item.OneTimeOccurrenceTime.HasValue ? item.OneTimeOccurrenceTime.Value.ToString("HH:mm:ss") : ""
             };
 
             if (item.DailyEveryEndingAtTime != 0)
@@ -282,10 +287,9 @@ namespace MES.Controllers
                     return Redirect(Request.Headers["Referer"].ToString());
                 }
 
-                var oneTime = s.OneTimeOccurrenceTime.PersianToEnglish().Split('-');
-                var left = oneTime[0].Split('/');
-                var right = oneTime[1].Split(':');
-                var d = new DateTime(Convert.ToInt32(left[0]), Convert.ToInt32(left[1]), Convert.ToInt32(left[2]), Convert.ToInt32(right[0]), Convert.ToInt32(right[1]), Convert.ToInt32(right[2]), CultureInfo.CurrentCulture.Calendar);
+                var date = s.OneTimeOccurrenceDate.PersianToEnglish().Split('/');
+                var time = s.OneTimeOccurrenceTime.PersianToEnglish().Split(':');
+                var d = new DateTime(Convert.ToInt32(date[0]), Convert.ToInt32(date[1]), Convert.ToInt32(date[2]), Convert.ToInt32(time[0]), Convert.ToInt32(time[1]), 0, CultureInfo.CurrentCulture.Calendar);
 
 
                 item.Title = s.Title;
@@ -351,8 +355,8 @@ namespace MES.Controllers
                             item.DayOfMonth = s.DayOfMonth;
                     }
 
-                    var startAt = s.DailyEveryStartingAtTime.Split(':');
-                    var endAt = s.DailyEveryEndingAtTime.Split(':');
+                    var startAt = s.DailyEveryStartingAtTime.PersianToEnglish().Split(':');
+                    var endAt = s.DailyEveryEndingAtTime.PersianToEnglish().Split(':');
 
                     var startAtDateTime = new DateTime(1, 1, 1, Convert.ToInt32(startAt[0]), Convert.ToInt32(startAt[1]), 0);
                     var endAtDateTime = new DateTime(1, 1, 1, Convert.ToInt32(endAt[0]), Convert.ToInt32(endAt[1]), 0);
@@ -370,17 +374,17 @@ namespace MES.Controllers
                 }
                 else
                 {
-                    var dailyOnce = s.DailyOnceTime.Split(':');
+                    var dailyOnce = s.DailyOnceTime.PersianToEnglish().Split(':');
 
                     item.DailyOnceTime = (Convert.ToInt32(dailyOnce[0]) * 60) + Convert.ToInt32(dailyOnce[1]);
                 }
 
-                var startDate = s.StartDate.Split('/');
+                var startDate = s.StartDate.PersianToEnglish().Split('/');
                 item.StartDate = new DateTime(Convert.ToInt32(startDate[0]), Convert.ToInt32(startDate[1]), Convert.ToInt32(startDate[2]), CultureInfo.CurrentCulture.Calendar);
 
                 if (!string.IsNullOrEmpty(s.EndDate))
                 {
-                    var endDate = s.EndDate.Split('/');
+                    var endDate = s.EndDate.PersianToEnglish().Split('/');
                     item.EndDate = new DateTime(Convert.ToInt32(endDate[0]), Convert.ToInt32(endDate[1]), Convert.ToInt32(endDate[2]), CultureInfo.CurrentCulture.Calendar);
                     if (item.EndDate.Value < item.StartDate)
                     {

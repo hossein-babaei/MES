@@ -43,7 +43,6 @@ namespace MES.Data.Migrations
                     Id = table.Column<long>(type: "bigint", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Title = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: false),
-                    LastRun = table.Column<DateTime>(type: "datetime2", nullable: true),
                     Type = table.Column<byte>(type: "tinyint", nullable: false),
                     Frequency = table.Column<byte>(type: "tinyint", nullable: false),
                     RecursEvery = table.Column<int>(type: "int", nullable: false),
@@ -74,6 +73,7 @@ namespace MES.Data.Migrations
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
+                    LastRun = table.Column<DateTime>(type: "datetime2", nullable: true),
                     SchdulerActionId = table.Column<long>(type: "bigint", nullable: false),
                     SchedulerActionId = table.Column<long>(type: "bigint", nullable: true),
                     SchdulerPlanId = table.Column<long>(type: "bigint", nullable: false),

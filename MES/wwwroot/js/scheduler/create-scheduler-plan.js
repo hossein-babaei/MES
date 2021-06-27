@@ -14,7 +14,7 @@
             onlyTimePicker: true,
             autoClose: true,
             position: "auto",
-            format: 'H:m',
+            format: 'HH:mm',
             timePicker: {
                 second: {
                     enabled: false
@@ -45,7 +45,7 @@
                 }
             }
         });
-    } else if (type == 'nullable-date') {
+    } else { //nullable date
         $(selector).persianDatepicker({
             calendarType: calType,
             initialValue: false,
@@ -68,30 +68,6 @@
                 }
             }
         });
-    } else {
-        $(selector).persianDatepicker({
-            calendarType: calType,
-            initialValueType: initialValType,
-            initialValue: true,
-            autoClose: true,
-            minDate: new persianDate().unix() * 1000,
-            timePicker: {
-                enabled: true
-            },
-            format: 'YYYY/MM/DD - H:m:s',
-            position: "auto",
-            navigator: {
-                enabled: true,
-                scroll: {
-                    "enabled": false
-                }
-            },
-            toolbox: {
-                calendarSwitch: {
-                    enabled: false
-                }
-            }
-        });
     }
 }
 
@@ -99,7 +75,8 @@ $('#type-select').change(function () {
     let value = $(this).val();
     if (value == 0) {
         $('#append1').html($('#one-time-picker-input').html());
-        initializeDateTimePicker('datetime', '.datetime-picker');
+        initializeDateTimePicker('date', '.date-picker');
+        initializeDateTimePicker('time', '.time-picker');
     } else {
         $('#append1').html($('#recurring-type-content').html());
         initializeDateTimePicker('time', '.time-picker');

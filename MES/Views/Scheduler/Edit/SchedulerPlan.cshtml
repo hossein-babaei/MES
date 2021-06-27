@@ -164,10 +164,17 @@
 <div class="d-none">
 
     <div id="one-time-picker-input">
-        <div class="form-group">
-            <label asp-for="OneTimeOccurrenceTime"></label>
-            <input asp-for="OneTimeOccurrenceTime" class="form-control form-control-sm datetime-picker" dir="ltr" readonly>
-            <span asp-validation-for="OneTimeOccurrenceTime" class="text-danger"></span>
+        <div class="row">
+            <div class="form-group col-12 col-md-6">
+                <label asp-for="OneTimeOccurrenceDate"></label>
+                <input asp-for="OneTimeOccurrenceDate" class="form-control form-control-sm date-picker" dir="ltr" readonly>
+                <span asp-validation-for="OneTimeOccurrenceDate" class="text-danger"></span>
+            </div>
+            <div class="form-group col-12 col-md-6">
+                <label asp-for="OneTimeOccurrenceTime"></label>
+                <input asp-for="OneTimeOccurrenceTime" class="form-control form-control-sm time-picker" dir="ltr" readonly>
+                <span asp-validation-for="OneTimeOccurrenceTime" class="text-danger"></span>
+            </div>
         </div>
     </div>
 
@@ -260,7 +267,14 @@
         <div class="row">
             <div class="col">
                 <label asp-for="DailyEveryTime"></label>
-                <input asp-for="DailyEveryTime" class="form-control form-control-sm" type="number" min="1" max="60" dir="ltr">
+                @if (Model.DailyEveryTime == 0)
+                {
+                    <input asp-for="DailyEveryTime" class="form-control form-control-sm" value="1" type="number" min="1" max="60" dir="ltr">
+                }
+                else
+                {
+                    <input asp-for="DailyEveryTime" class="form-control form-control-sm" type="number" min="1" max="60" dir="ltr">
+                }
             </div>
             <div class="col">
                 <label asp-for="DailyEveryType"></label>

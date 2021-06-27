@@ -6,6 +6,25 @@
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
 }
 
+@section TelerikCss{
+    <link href="~/lib/kendo/css/web/kendo.bootstrap-v4.min.css" rel="stylesheet" />
+    @if (isRtl)
+    {
+        <link href="~/lib/kendo/css/web/kendo.rtl.min.css" rel="stylesheet" />
+    }
+}
+
+@section TelerikJs{
+    <script src="~/lib/kendo/js/kendo.all.min.js"></script>
+    <script src="~/lib/kendo/js/kendo.aspnetmvc.min.js"></script>
+    <script src="@Url.Content("~/lib/kendo/js/cultures/kendo.culture." + lang + ".min.js")"></script>
+    <script src="@Url.Content("~/lib/kendo/js/messages/kendo.messages." + lang + ".min.js")"></script>
+    <script type="text/javascript">
+        //set the Kendo UI culture
+        kendo.culture("@lang");
+    </script>
+}
+
 @section Links{
     <link href="~/lib/persian-date/persian-datepicker.min.css" rel="stylesheet" />
 }
@@ -13,7 +32,7 @@
 @section Scripts{
     <script src="~/lib/persian-date/persian-date.min.js"></script>
     <script src="~/lib/persian-date/persian-datepicker.min.js"></script>
-    <script src="~/js/scheduler/create-scheduler.min.js" asp-append-version="true"></script>
+    <script src="~/js/scheduler/create-scheduler-action.min.js" asp-append-version="true"></script>
 }
 
 <ol class="breadcrumb">
@@ -27,37 +46,10 @@
 </ol>
 
 <div class="container-fluid">
-    <div class="card" id="append">
+    <div class="card">
         <div class="card-body">
-            <form id="create-from" method="post">
+            <form id="create-form" method="post">
                 <div class="row d-flex align-items-end">
-
-                    <div class="form-group col-12">
-                        <label asp-for="ActionName"></label>
-                        <input asp-for="ActionName" class="form-control form-control-sm" />
-                        <span asp-validation-for="ActionName" class="text-danger"></span>
-                    </div>
-
-                    <div class="form-group col-12">
-                        <label asp-for="BaseUrl"></label>
-                        <input asp-for="BaseUrl" class="form-control form-control-sm">
-                        <span asp-validation-for="BaseUrl" class="text-danger"></span>
-                    </div>
-
-                    <div class="form-group col-12">
-                        <label asp-for="QueryString"></label>
-                        <input asp-for="QueryString" class="form-control form-control-sm">
-                        <span asp-validation-for="QueryString" class="text-danger"></span>
-                    </div>
-
-                    <div class="form-group col-12 col-md-6">
-                        <label asp-for="ActionType"></label>
-                        <select asp-for="ActionType" class="form-control form-control-sm">
-                            <option value="@((byte)SchedulerActionTypes.ApiCall)" selected="selected">@Localizer["One Time"]</option>
-                            <option value="@((byte)SchedulerActionTypes.ExecuteQuery)">@Localizer["Recurring"]</option>
-                        </select>
-                        <span asp-validation-for="ActionType" class="text-danger"></span>
-                    </div>
 
                     <div class="form-group col-12 col-md-6">
                         <label asp-for="IsActive"></label>
@@ -87,6 +79,91 @@
                         <span asp-validation-for="IsSystemic" class="text-danger"></span>
                     </div>
 
+                    <div class="form-group col-12">
+                        <label asp-for="ActionName"></label>
+                        <input asp-for="ActionName" class="form-control form-control-sm" />
+                        <span asp-validation-for="ActionName" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group col-12">
+                        <label asp-for="ActionType"></label>
+                        <select asp-for="ActionType" class="form-control form-control-sm">
+                            <option value="@((byte)SchedulerActionTypes.ApiCall)" selected="selected">@Localizer["Api Call"]</option>
+                            <option value="@((byte)SchedulerActionTypes.ExecuteQuery)">@Localizer["Execute Query"]</option>
+                        </select>
+                        <span asp-validation-for="ActionType" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group col-12">
+                        <label asp-for="BaseUrl"></label>
+                        <input asp-for="BaseUrl" class="form-control form-control-sm">
+                        <span asp-validation-for="BaseUrl" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <div @if (isRtl) { <text> class="k-rtl" </text> }>
+
+
+                            @(Html.Kendo().AutoComplete()
+    .Name("SchedulerPlans")
+    .DataTextField("Name")
+    .Filter("contains")
+    .MinLength(3).Delay(300)
+    .HtmlAttributes(new { style = "width:100%; height:35px;" })
+    .Placeholder($"{Localizer["Search in scheduler plan titles"]}")
+    .Events(e =>
+    {
+        e.DataBound("onDataBound");
+        e.Select("planSelected");
+    })
+    .DataSource(source =>
+    {
+        source
+        .Read(read =>
+        {
+            read.Action("SchedulerPlanFilter", "Scheduler")
+            .Data("onAdditionalData");
+        })
+        .ServerFiltering(true);
+    })
+)
+
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div id="append">
+                            <input asp-for="QueryString" type="hidden" />
+
+                            <div class="p-3 border rounded">
+                                <div class="row d-flex align-items-end">
+
+                                    <div class="form-group col">
+                                        <label>@Localizer["Url Parameter Name"]</label>
+                                        <input class="form-control form-control-sm" id="param-name">
+                                    </div>
+
+                                    <div class="form-group col">
+                                        <label>@Localizer["Url Parameter Value"]</label>
+                                        <input class="form-control form-control-sm" id="param-value">
+                                    </div>
+
+                                    <div class="form-group col-auto">
+                                        <div class="btn btn-outline-success pointer" onclick="addToParameters()">@Localizer["Add Parameter"]</div>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <h5 class="text-center">@Localizer["Url Parameter(s) List"] (<span>0</span>)</h5>
+                                        <ul class="list-group">
+                                            <li class="list-group-item">@Localizer["Use the above to add a parameter."]</li>
+                                        </ul>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
             </form>
 
@@ -96,4 +173,51 @@
 
         </div>
     </div>
-</div> 
+</div>
+
+<div class="d-none">
+
+    <div id="query-string-input">
+        <div class="form-group">
+            <label asp-for="QueryString"></label>
+            <input asp-for="QueryString" class="form-control form-control-sm">
+            <span asp-validation-for="QueryString" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div id="parameter-input">
+        <input asp-for="QueryString" type="hidden" />
+
+        <div class="p-3 border rounded">
+            <div class="row d-flex align-items-end">
+
+                <div class="form-group col">
+                    <label>@Localizer["Url Parameter Name"]</label>
+                    <input class="form-control form-control-sm" id="param-name">
+                </div>
+
+                <div class="form-group col">
+                    <label>@Localizer["Url Parameter Value"]</label>
+                    <input class="form-control form-control-sm" id="param-value">
+                </div>
+
+                <div class="form-group col-auto">
+                    <div class="btn btn-outline-success pointer" onclick="addToParameters()">@Localizer["Add Parameter"]</div>
+                </div>
+
+                <div class="col-12">
+                    <h5 class="text-center">@Localizer["Url Parameter(s) List"] (<span>0</span>)</h5>
+                    <ul class="list-group">
+                        <li class="list-group-item">@Localizer["Use the above to add a parameter."]</li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<input id="param-name-translate" value="@Localizer["Parameter name"]" type="hidden" />
+<input id="param-value-translate" value="@Localizer["Parameter value"]" type="hidden" />
+<input id="no-param-translate" value="@Localizer["Use the above to add a parameter."]" type="hidden" />

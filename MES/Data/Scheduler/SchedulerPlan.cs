@@ -17,9 +17,6 @@ namespace MES.Data.Scheduler
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Title { get; set; }
 
-        [Display(Name = "SchedulerPlan**LastRun")]
-        public DateTime? LastRun { get; set; }
-
         [Display(Name = "SchedulerPlan**Type")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public byte Type { get; set; } = (byte)SchedulerPlanTypes.OneTime;
