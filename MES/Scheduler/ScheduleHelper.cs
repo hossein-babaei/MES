@@ -10,7 +10,7 @@ namespace MES.Scheduler
 {
     public class ScheduleHelper
     {
-        public static TimeSpan CalculateInterval(SchedulerPlan plan, DateTime? lastRunDate)
+        public static TimeSpan CalculateInterval(SchedulerPlan plan,ref DateTime? lastRunDate)
         {
             DateTime lastRun = lastRunDate ?? plan.StartDate;
             DateTime executableDate = lastRun;
@@ -24,7 +24,7 @@ namespace MES.Scheduler
                     if (plan.Frequency == (byte)SchedulerPlanFrequency.Weekly)
                         CalclateFirstExecuteDate(plan, ref executableDate);
 
-                    CalculateOccuresOnce(plan, ref executableDate);
+                    CalculateOccuresOnce(plan, lastRunDate, ref executableDate);
                 }
                 else if (plan.DailyFrequenceType == (byte)SchedulerPlanDailyFrequence.OccursEvery)
                 {
@@ -141,6 +141,7 @@ namespace MES.Scheduler
                 }
             }
             Console.WriteLine(executableDate);
+            lastRunDate = executableDate;
             return executableDate.Subtract(lastRun);
         }
 
@@ -199,7 +200,7 @@ namespace MES.Scheduler
         private static void CalculateOccuresEvery(SchedulerPlan plan, ref DateTime executableDate, List<string> weekDays, int recursEveryDays, int recursEveryMonths)
         {
 
-            if (plan.DailyEveryStartingAtTime != 0 || plan.DailyEveryEndingAtTime != (11 * 60 + 59))
+            if (plan.DailyEveryStartingAtTime != 0 || plan.DailyEveryEndingAtTime != (23 * 60 + 59))
             {
                 int totalMinutes = 0;
 
@@ -249,7 +250,7 @@ namespace MES.Scheduler
             }
         }
 
-        private static void CalculateOccuresOnce(SchedulerPlan plan, ref DateTime executableDate)
+        private static void CalculateOccuresOnce(SchedulerPlan plan, DateTime? lastrun, ref DateTime executableDate)
         {
             if (executableDate > DateTime.Now)
                 return;
@@ -296,7 +297,7 @@ namespace MES.Scheduler
                     if (executableDate > DateTime.Now && _executableDate > DateTime.Now)
                     {
                         executableDate = _executableDate;
-                        _executableDate = plan.LastRun ?? plan.StartDate;
+                        _executableDate = lastrun ?? plan.StartDate;
                     }
 
                     RecursEveryDays = (int)executableDate.Subtract(_executableDate).TotalDays * plan.RecursEvery;

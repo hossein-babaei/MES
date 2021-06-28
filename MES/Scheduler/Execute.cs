@@ -17,38 +17,17 @@ namespace MES.Scheduler
         {
             IScheduler sched = await scheduler.GetScheduler();
 
+            await sched.Clear();
+
             var actionPlanData = (from actionPlan in db.SchedulerActionPlan
                                   join plan in db.SchedulerPlan on actionPlan.SchdulerPlanId equals plan.Id
                                   join action in db.SchedulerAction on actionPlan.SchdulerActionId equals action.Id
                                   where action.IsActive && plan.IsActive
                                   select new { Plan = plan, ActionPlan = actionPlan, Action = action }).AsNoTracking();
 
-
             foreach (var p in actionPlanData)
             {
-                JobDataMap jobDataMap = new();
-                jobDataMap.Add("DataMap", actionPlanData);
-
-                IJobDetail job = JobBuilder.Create<Job>()
-                    .WithIdentity($"{p.Action.ActionName}_Job", $"{p.ActionPlan.Id}_Group")
-                    .UsingJobData(jobDataMap)
-                    //.UsingJobData("ActionType",p.Action.ActionType)
-                    //.UsingJobData("BaseUrl", p.Action.BaseUrl)
-                    //.UsingJobData("QueryString", p.Action.QueryString)
-                    //.UsingJobData("ActionType",)
-                    .RequestRecovery()
-                    .Build();
-
-                ITrigger trigger = TriggerBuilder.Create()
-                  .WithIdentity($"{p.Action.ActionName}_Trigger", $"{p.ActionPlan.Id}_Group")
-                  .StartNow()
-                  .WithSimpleSchedule(x => x
-                      .WithInterval(ScheduleHelper.CalculateInterval(p.Plan, p.Plan.LastRun))
-                      .WithRepeatCount(0))
-                  .Build();
-
-                await sched.ScheduleJob(job, trigger);
-                sched.ListenerManager.AddJobListener(new JobListener() { Name = $"{p.Action.ActionName}_Job" });
+                AddJob(sched, p.Plan, p.Action, p.ActionPlan);
             }
 
             if (!sched.IsStarted)
@@ -56,6 +35,44 @@ namespace MES.Scheduler
 
         }
 
+        public static void AddJob(IScheduler scheduler, SchedulerPlan plan, SchedulerAction action, SchedulerActionPlan actionPlan)
+        {
+            var lastRunDate = actionPlan.LastRun;
+            var timeSpan = ScheduleHelper.CalculateInterval(plan, ref lastRunDate);
+
+            JobDataMap jobDataMap = new();
+            jobDataMap.Add("PlanData", plan);
+            jobDataMap.Add("ActionData", action);
+            jobDataMap.Add("ActionPlanData", actionPlan);
+
+            IJobDetail job = JobBuilder.Create<Job>()
+                .WithIdentity($"{action.ActionName}_Job", $"{actionPlan.Id}_Group")
+                .UsingJobData(jobDataMap)
+                .RequestRecovery()
+                .Build();
+
+            ITrigger trigger = TriggerBuilder.Create()
+              .WithIdentity($"{action.ActionName}_Trigger", $"{actionPlan.Id}_Group")
+              .StartAt(lastRunDate.Value)
+              .WithSimpleSchedule(x => x
+                  .WithInterval(timeSpan)
+                  .WithRepeatCount(0))
+              .Build();
+
+            scheduler.ScheduleJob(job, trigger);
+            scheduler.ListenerManager.AddJobListener(new JobListener() { Name = $"{action.ActionName}_Job" });
+        }
+
+        public static void RemoveJob(IScheduler scheduler, string actionName, long actionPlanId)
+        {
+            scheduler.DeleteJob(new JobKey($"{actionName}_Job", $"{actionPlanId}_Group"));
+        }
+
+        public static void RefreshJobSchedule(IScheduler scheduler, SchedulerPlan plan, SchedulerAction action, SchedulerActionPlan actionPlan)
+        {
+            RemoveJob(scheduler, action.ActionName, actionPlan.Id);
+            AddJob(scheduler, plan, action, actionPlan);
+        }
 
     }
 }
