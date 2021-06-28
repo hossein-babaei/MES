@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace MES.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20210627122314_Scheduler")]
+    [Migration("20210628041454_Scheduler")]
     partial class Scheduler
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -376,6 +376,7 @@ namespace MES.Data.Migrations
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<string>("ActionName")
+                        .IsRequired()
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)");
 
@@ -383,7 +384,6 @@ namespace MES.Data.Migrations
                         .HasColumnType("tinyint");
 
                     b.Property<string>("BaseUrl")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsActive")

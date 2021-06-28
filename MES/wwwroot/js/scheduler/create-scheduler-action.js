@@ -1,4 +1,5 @@
 ﻿var parameters = [];
+var selectedPlans = [];
 
 $('#ActionType').on('change', function () {
     var value = $(this).val();
@@ -60,7 +61,8 @@ function removeParam(t) {
 
 function onAdditionalData() {
     return {
-        text: $('#SchedulerPlans').val()
+        text: $('#SchedulerPlans').val(),
+        selected: selectedPlans.serializeArray()
     };
 }
 

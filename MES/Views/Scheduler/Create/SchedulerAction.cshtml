@@ -1,4 +1,4 @@
-﻿@model MES.Data.Scheduler.SchedulerAction
+﻿@model CreateSchedulerActionVM
 
 @{
     ViewData["Title"] = PgLocalizer["Create Scheduler Action"];
@@ -100,7 +100,8 @@
                         <span asp-validation-for="BaseUrl" class="text-danger"></span>
                     </div>
 
-                    <div class="col-12">
+                    <div class="form-group col-12">
+                        <label asp-for="SelectedPlansId"></label>
                         <div @if (isRtl) { <text> class="k-rtl" </text> }>
 
 
@@ -128,6 +129,14 @@
     })
 )
 
+                        </div>
+
+                        <div id="append-plan">
+                            <div class="row mt-3">
+                                <div class="col-auto">
+                                    <div class="btn btn-secondary pointer" data-row-id="" onclick="removePlan(this)">Plan number 1 <span class="badge badge-light">Recurring</span></div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -180,7 +189,7 @@
     <div id="query-string-input">
         <div class="form-group">
             <label asp-for="QueryString"></label>
-            <input asp-for="QueryString" class="form-control form-control-sm">
+            <textarea asp-for="QueryString" class="form-control form-control-sm" rows="3"></textarea>
             <span asp-validation-for="QueryString" class="text-danger"></span>
         </div>
     </div>

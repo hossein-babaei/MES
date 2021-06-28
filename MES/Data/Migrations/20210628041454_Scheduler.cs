@@ -14,8 +14,8 @@ namespace MES.Data.Migrations
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    BaseUrl = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    ActionName = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true),
+                    BaseUrl = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ActionName = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: false),
                     QueryString = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     IsActive = table.Column<bool>(type: "bit", nullable: false),
                     IsSystemic = table.Column<bool>(type: "bit", nullable: false),
