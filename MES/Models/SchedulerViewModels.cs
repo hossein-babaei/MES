@@ -3,6 +3,36 @@ using System.ComponentModel.DataAnnotations;
 
 namespace MES.Models
 {
+    public class CreateSchedulerActionVM
+    {
+        [Display(Name = "CreateSchedulerActionVM**SelectedPlansId")]
+        public string SelectedPlansId { get; set; }
+
+        [Display(Name = "CreateSchedulerActionVM**BaseUrl")]
+        public string BaseUrl { get; set; }
+
+        [Display(Name = "CreateSchedulerActionVM**ActionName")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string ActionName { get; set; }
+
+        [Display(Name = "CreateSchedulerActionVM**QueryString")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string QueryString { get; set; }
+
+        [Display(Name = "CreateSchedulerActionVM**IsActive")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public bool IsActive { get; set; } = false;
+
+        [Display(Name = "CreateSchedulerActionVM**IsSystemic")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public bool IsSystemic { get; set; } = false;
+
+        [Display(Name = "CreateSchedulerActionVM**ActionType")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public byte ActionType { get; set; } = (byte)SchedulerActionTypes.ApiCall;
+    }
+
     public class EditSchedulerPlanVM
     {
         [Required]

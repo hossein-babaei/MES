@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Quartz;
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
@@ -60,9 +61,9 @@ namespace MES.Controllers
             return View("/Views/Scheduler/Create/SchedulerAction.cshtml");
         }
 
-        public async Task<JsonResult> SchedulerPlanFilter(string text)
+        public async Task<JsonResult> SchedulerPlanFilter(string text, List<string> selected)
         {
-            return Json(await db.SchedulerPlan.AsNoTracking().Where(a => a.Title.Contains(text)).Select(a => new { a.Title }).ToListAsync());
+            return Json(await db.SchedulerPlan.AsNoTracking().Where(a => a.Title.Contains(text) && !selected.Contains(a.RowId)).Select(a => new { a.Title, a.RowId, a.Type, a.Frequency }).ToListAsync());
         }
 
         public IActionResult SchedulerPlan()
