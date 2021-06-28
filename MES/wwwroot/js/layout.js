@@ -232,6 +232,14 @@ function redirectToFunction() {
     }
 }
 
+//remove item from array
+//usage: arr = arrayRemove(arr, item);
+function arrayRemove(arr, value) {
+    return arr.filter(function (ele) {
+        return ele != value;
+    });
+}
+
 // Replace all SVG images with inline SVG
 
 $('img.svg').each(function () {

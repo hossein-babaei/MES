@@ -1,11 +1,11 @@
 ﻿using Helpers;
 using Kendo.Mvc.Extensions;
 using Kendo.Mvc.UI;
-using MD.PersianDateTime.Standard;
 using MES.Data;
 using MES.Data.Scheduler;
 using MES.Models;
 using MES.Scheduler;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
@@ -23,13 +23,15 @@ namespace MES.Controllers
         private readonly ApplicationDbContext db;
         private readonly ISchedulerFactory _scheduler;
         private readonly GenerateViewNotification _notification;
+        private readonly UserManager<ApplicationUser> _userManager;
         private readonly IStringLocalizer<MessageResource> _localizer;
 
-        public SchedulerController(ApplicationDbContext context, ISchedulerFactory scheduler, GenerateViewNotification notification, IStringLocalizer<MessageResource> localizer)
+        public SchedulerController(ApplicationDbContext context, ISchedulerFactory scheduler, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer)
         {
             db = context;
             _scheduler = scheduler;
             _notification = notification;
+            _userManager = userManager;
             _localizer = localizer;
         }
 
@@ -56,16 +58,142 @@ namespace MES.Controllers
         }
 
         [HttpGet]
-        public IActionResult CreateScheduler()
+        public async Task<IActionResult> CreateScheduler()
         {
+            if (!await db.SchedulerPlan.AsNoTracking().AnyAsync())
+            {
+                TempData.Put("Notification", _notification.CustomError(_localizer["Please insert at least one item in the plans before adding a new action."].ToString()));
+                return RedirectToAction(nameof(CreateSchedulerPlan));
+            }
+
             return View("/Views/Scheduler/Create/SchedulerAction.cshtml");
         }
 
-        public async Task<JsonResult> SchedulerPlanFilter(string text, List<string> selected)
+        public async Task<JsonResult> SchedulerPlanFilter(string text, string selected)
         {
-            return Json(await db.SchedulerPlan.AsNoTracking().Where(a => a.Title.Contains(text) && !selected.Contains(a.RowId)).Select(a => new { a.Title, a.RowId, a.Type, a.Frequency }).ToListAsync());
+            var selectedArray = Array.Empty<string>();
+
+            if (!string.IsNullOrEmpty(selected))
+                selectedArray = selected.Split(',');
+
+            return Json(await db.SchedulerPlan.AsNoTracking().Where(a => a.Title.Contains(text) && !selectedArray.Contains(a.RowId)).Select(a => new { a.Title, a.RowId, a.Type, a.Frequency }).ToListAsync());
         }
 
+        [HttpPost]
+        public async Task<IActionResult> CreateScheduler(CreateSchedulerActionVM s)
+        {
+            if (!ModelState.IsValid)
+            {
+                TempData.Put("Notification", _notification.GlobalFormInvalid());
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            else if (s.ActionType.Equals((byte)SchedulerActionTypes.ApiCall))
+            {
+                if (string.IsNullOrWhiteSpace(s.BaseUrl))
+                {
+                    TempData.Put("Notification", _notification.CustomError(_localizer["Base url filling is required."].ToString()));
+                    return Redirect(Request.Headers["Referer"].ToString());
+                }
+                else if (!string.IsNullOrWhiteSpace(s.QueryString))
+                {
+                    var qArray = s.QueryString.Split(',');
+                    if (qArray.Length > 1)
+                    {
+                        s.QueryString = "";
+                        foreach (var q in qArray)
+                        {
+                            if (q.Equals(qArray.Last()))
+                                s.QueryString += q;
+                            else
+                                s.QueryString += $"{q}&";
+                        }
+                    }
+                }
+            }
+
+            else if (s.ActionType.Equals((byte)SchedulerActionTypes.ExecuteQuery) && string.IsNullOrWhiteSpace(s.QueryString))
+            {
+                TempData.Put("Notification", _notification.CustomError(_localizer["Query filling is required."].ToString()));
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            var item = new SchedulerAction
+            {
+                ActionName = s.ActionName,
+                ActionType = s.ActionType,
+                BaseUrl = string.IsNullOrEmpty(s.BaseUrl) ? null : s.BaseUrl.EndsWith('/') ? s.BaseUrl : s.BaseUrl + "/",
+                IsActive = s.IsActive,
+                IsSystemic = s.IsSystemic,
+                QueryString = s.QueryString,
+                UserId = _userManager.GetUserId(User)
+            };
+
+            item.SchedulerActionPlans = new List<SchedulerActionPlan>();
+
+            var planIds = s.SelectedPlansId.Split(',');
+            var plans = await db.SchedulerPlan.AsNoTracking().Where(a => planIds.Contains(a.RowId)).Select(a => a.Id).ToListAsync();
+            foreach (var planId in plans)
+            {
+                item.SchedulerActionPlans.Add(new SchedulerActionPlan
+                {
+                    SchedulerActionId = item.Id,
+                    SchedulerPlanId = planId,
+                });
+            }
+
+            db.Add(item);
+
+            try
+            {
+                await db.SaveChangesAsync();
+
+                TempData.Put("Notification", _notification.GlobalSuccess());
+                return RedirectToAction(nameof(SchedulerAction));
+            }
+            catch (Exception e)
+            {
+                TempData.Put("Notification", _notification.GlobalException(e));
+            }
+
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditScheduler(string id)
+        {
+            var item = await db.SchedulerAction.AsNoTracking().FirstOrDefaultAsync(a => a.RowId.Equals(id));
+
+            if (item == null)
+                return NotFound();
+
+            var vm = new EditSchedulerActionVM
+            {
+                ActionName = item.ActionName,
+                RowId = item.RowId,
+                ActionType = item.ActionType,
+                BaseUrl = item.BaseUrl,
+                IsActive = item.IsActive,
+                IsSystemic = item.IsSystemic,
+                QueryString = item.QueryString,
+                SchedulerPlans = await db.SchedulerPlan.AsNoTracking()
+                .Where(a => db.SchedulerActionPlan.AsNoTracking().Where(a => a.SchedulerActionId.Equals(item.Id)).Select(a => a.SchedulerPlanId).ToList().Contains(a.Id))
+                .ToListAsync()
+            };
+
+            foreach (var plan in item.SchedulerActionPlans)
+            {
+                if (plan.Equals(item.SchedulerActionPlans.Last()))
+                    vm.SelectedPlansId += plan.SchedulerPlan.RowId;
+                else
+                    vm.SelectedPlansId += $"{plan.SchedulerPlan.RowId},";
+            }
+
+            return View("~/Views/Scheduler/Edit/SchedulerAction.cshtml", vm);
+        }
+
+
+        #region SchedulerPlan
         public IActionResult SchedulerPlan()
         {
             return View();
@@ -402,6 +530,7 @@ namespace MES.Controllers
                 await db.SaveChangesAsync();
 
                 TempData.Put("Notification", _notification.GlobalSuccess());
+                return RedirectToAction(nameof(SchedulerPlan));
             }
             catch (Exception e)
             {
@@ -410,5 +539,6 @@ namespace MES.Controllers
 
             return Redirect(Request.Headers["Referer"].ToString());
         }
+        #endregion
     }
 }

@@ -24,6 +24,15 @@ function addToParameters() {
         return false;
     }
 
+    paramName = paramName.replace(',', '');
+    paramVal = paramVal.replace(',', '');
+
+    paramName = paramName.replace('&', '');
+    paramVal = paramVal.replace('&', '');
+
+    paramName = paramName.replace('=', '');
+    paramVal = paramVal.replace('=', '');
+
     var listTag = $('#append ul');
 
     if (parameters.length == 0) {
@@ -35,7 +44,7 @@ function addToParameters() {
     $('#append #QueryString').val(parameters);
     $('#append h5 span').text(parameters.length);
 
-    $('#append input').val('');
+    $('#append input:not(#QueryString)').val('');
 
     listTag.append('<li class="list-group-item text-center" data-param="' + paramStr + '"><div class="row"><div class="col"><strong>' + $('#param-name-translate').val() + ': </strong> ' + paramName + '</div><div class="col"><strong>' + $('#param-value-translate').val() + ': </strong> ' + paramVal + '</div><div class="col-auto"><button onclick="removeParam(this)" class="btn btn-danger btn-sm"><i class="fa fa-trash"></i></button></div></div></li>');
 
@@ -62,7 +71,7 @@ function removeParam(t) {
 function onAdditionalData() {
     return {
         text: $('#SchedulerPlans').val(),
-        selected: selectedPlans.serializeArray()
+        selected: $('#SelectedPlansId').val()
     };
 }
 
@@ -70,6 +79,74 @@ function onDataBound(e) {
     console.log(e);
 }
 
+function onChange(e) {
+    $('#SchedulerPlans').data('kendoAutoComplete').value('');
+}
+
 function planSelected(e) {
     var DataItem = this.dataItem(e.item.index());
+    var rowId = DataItem.RowId;
+    var title = DataItem.Title;
+    var frequency = DataItem.Frequency;
+    var type = DataItem.Type;
+
+    var frequncyTitle;
+    switch (frequency) {
+        case 0:
+            frequncyTitle = $('#daily-translate').val();
+            break;
+        case 1:
+            frequncyTitle = $('#weekly-translate').val();
+            break;
+        case 2:
+            frequncyTitle = $('#monthly-translate').val();
+            break;
+        default:
+            frequncyTitle = $('#daily-translate').val();
+            break;
+    }
+
+    var typeTitle;
+    if (type == 0)
+        typeTitle = $('#one-time-translate').val();
+    else
+        typeTitle = $('#recurring-translate').val();
+
+    if (selectedPlans.length == 0) 
+        $('#append-plan').html('<div class="row mt-3"></div>');
+
+    selectedPlans.push(rowId);
+    $('#SelectedPlansId').val(selectedPlans);
+
+    $('#append-plan > div').append('<div class="col-auto"><div class="btn btn-secondary pointer" data-row-id="' + rowId + '" onclick="removePlan(this)">' + title + ' <span class="badge badge-light">' + typeTitle + '</span> <span class="badge badge-light">' + frequncyTitle + '</span></div></div>');
+}
+
+function removePlan(t) {
+    var rowId = $(t).data('row-id');
+
+    selectedPlans = arrayRemove(selectedPlans, rowId);
+    $('#SelectedPlansId').val(selectedPlans);
+
+    $(t).parent().fadeOut(200);
+    setTimeout(function () {
+        $(t).parent().remove();
+    }, 201);
+}
+
+function submitForm() {
+    var form = $('#create-form');
+    if (form.valid() == true) {
+        if ($('#ActionType').val() == 0) {
+            if ($.trim(form.find('#BaseUrl').val()) == '') {
+                form.find('#BaseUrl').get(0).focus();
+                return false;
+            }
+        } else {
+            if ($.trim(form.find('#QueryString').val()) == '') {
+                form.find('#QueryString').get(0).focus();
+                return false;
+            }
+        }
+        form.submit();
+    }
 }

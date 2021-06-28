@@ -1,0 +1,266 @@
+﻿@model EditSchedulerActionVM
+
+@{
+    ViewData["Title"] = PgLocalizer["Edit Scheduler Action"];
+    var lang = CultureInfo.CurrentCulture.Name;
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+
+    var queryString = Array.Empty<string>();
+    if (Model.ActionType.Equals((byte)SchedulerActionTypes.ApiCall) && !string.IsNullOrWhiteSpace(Model.QueryString))
+    {
+        Model.QueryString = Model.QueryString.Replace('&', ',');
+        queryString = Model.QueryString.Split(',');
+    }
+}
+
+@section TelerikCss{
+    <link href="~/lib/kendo/css/web/kendo.bootstrap-v4.min.css" rel="stylesheet" />
+    @if (isRtl)
+    {
+        <link href="~/lib/kendo/css/web/kendo.rtl.min.css" rel="stylesheet" />
+    }
+}
+
+@section TelerikJs{
+    <script src="~/lib/kendo/js/kendo.all.min.js"></script>
+    <script src="~/lib/kendo/js/kendo.aspnetmvc.min.js"></script>
+    <script src="@Url.Content("~/lib/kendo/js/cultures/kendo.culture." + lang + ".min.js")"></script>
+    <script src="@Url.Content("~/lib/kendo/js/messages/kendo.messages." + lang + ".min.js")"></script>
+    <script type="text/javascript">
+        //set the Kendo UI culture
+        kendo.culture("@lang");
+    </script>
+}
+
+@section Links{
+    <link href="~/lib/persian-date/persian-datepicker.min.css" rel="stylesheet" />
+}
+
+@section Scripts{
+    <script src="~/lib/persian-date/persian-date.min.js"></script>
+    <script src="~/lib/persian-date/persian-datepicker.min.js"></script>
+    <script src="~/js/scheduler/edit-scheduler-action.min.js" asp-append-version="true"></script>
+}
+
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a asp-action="SchedulerAction" asp-controller="Scheduler">@PgLocalizer["Scheduler Action"]</a>
+    </li>
+    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+</ol>
+
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-body">
+            <form id="edit-form" method="post">
+                <input asp-for="RowId" type="hidden" />
+                <div class="row d-flex align-items-end">
+
+                    <div class="form-group col-12 col-md-6">
+                        <label asp-for="IsActive"></label>
+                        <br />
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="IsActive" value="true" @(Model.IsActive ? "checked" : "") />
+                            <label class="form-check-label" for="inlineRadio1">@Localizer["Active"]</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="IsActive" value="false" @(!Model.IsActive ? "checked" : "") />
+                            <label class="form-check-label" for="inlineRadio2">@Localizer["Inactive"]</label>
+                        </div>
+                        <span asp-validation-for="IsActive" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group col-12 col-md-6">
+                        <label asp-for="IsSystemic"></label>
+                        <br />
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="IsSystemic" value="false" @(Model.IsSystemic ? "checked" : "") />
+                            <label class="form-check-label" for="inlineRadio2">@Localizer["Normal"]</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="IsSystemic" value="true" @(!Model.IsSystemic ? "checked" : "") />
+                            <label class="form-check-label" for="inlineRadio1">@Localizer["Systemic"]</label>
+                        </div>
+                        <span asp-validation-for="IsSystemic" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group col-12">
+                        <label asp-for="ActionName"></label>
+                        <input asp-for="ActionName" class="form-control form-control-sm" />
+                        <span asp-validation-for="ActionName" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group col-12">
+                        <label asp-for="ActionType"></label>
+                        <select asp-for="ActionType" class="form-control form-control-sm">
+                            <!option value="@((byte)SchedulerActionTypes.ApiCall)" @(Model.ActionType.Equals((byte)SchedulerActionTypes.ApiCall) ? "selected" : "")>@Localizer["Api Call"]</!option>
+                            <!option value="@((byte)SchedulerActionTypes.ExecuteQuery)" @(Model.ActionType.Equals((byte)SchedulerActionTypes.ExecuteQuery) ? "selected" : "")>@Localizer["Execute Query"]</!option>
+                        </select>
+                        <span asp-validation-for="ActionType" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group col-12">
+                        <label asp-for="BaseUrl"></label>
+                        <input asp-for="BaseUrl" class="form-control form-control-sm">
+                        <span asp-validation-for="BaseUrl" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group col-12">
+                        <label asp-for="SelectedPlansId"></label>
+                        <input asp-for="SelectedPlansId" type="hidden" />
+                        <div @if (isRtl) { <text> class="k-rtl" </text> }>
+
+
+                            @(Html.Kendo().AutoComplete()
+    .Name("SchedulerPlans")
+    .DataTextField("Title")
+    .Filter("contains")
+    .MinLength(3).Delay(300)
+    .HtmlAttributes(new { style = "width:100%; height:35px;" })
+    .Placeholder($"{Localizer["Search in scheduler plan titles"]}")
+    .Events(e =>
+    {
+        e.DataBound("onDataBound");
+        e.Select("planSelected");
+        e.Change("onChange");
+    })
+    .DataSource(source =>
+    {
+        source
+        .Read(read =>
+        {
+            read.Action("SchedulerPlanFilter", "Scheduler")
+            .Data("onAdditionalData");
+        })
+        .ServerFiltering(true);
+    })
+)
+
+                        </div>
+
+                        <div id="append-plan">
+                            @foreach (var item in Model.SchedulerPlans)
+                            {
+                                string type = Localizer["Recurring"];
+                                if (item.Type.Equals((byte)SchedulerPlanTypes.OneTime))
+                                {
+                                    type = Localizer["One Time"];
+                                }
+
+                                string frequency = Localizer["Daily"];
+                                if (item.Frequency.Equals((byte)SchedulerPlanFrequency.Weekly))
+                                {
+                                    frequency = Localizer["Weekly"];
+                                }
+                                else if (item.Frequency.Equals((byte)SchedulerPlanFrequency.Monthly))
+                                {
+                                    frequency = Localizer["Monthly"];
+                                }
+
+                                <div class="row mt-3">
+                                    <div class="col-auto">
+                                        <div class="btn btn-secondary pointer" data-row-id="@item.RowId" onclick="removePlan(this)">
+                                            @item.Title
+                                            <span class="badge badge-light">@type</span>
+                                            <span class="badge badge-light">@frequency</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div id="append"></div>
+                    </div>
+
+                </div>
+            </form>
+
+            <div class="text-center mt-4">
+                <button class="btn btn-primary" onclick="submitForm()">@Localizer["Submit"]</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="d-none">
+
+    <div id="query-string-input">
+        <div class="form-group">
+            <label asp-for="QueryString"></label>
+            <textarea asp-for="QueryString" class="form-control form-control-sm" rows="3"></textarea>
+            <span asp-validation-for="QueryString" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div id="parameter-input">
+        <input asp-for="QueryString" type="hidden" />
+
+        <div class="p-3 border rounded">
+            <div class="row d-flex align-items-end">
+
+                <div class="form-group col">
+                    <label>@Localizer["Url Parameter Name"]</label>
+                    <input class="form-control form-control-sm" id="param-name">
+                </div>
+
+                <div class="form-group col">
+                    <label>@Localizer["Url Parameter Value"]</label>
+                    <input class="form-control form-control-sm" id="param-value">
+                </div>
+
+                <div class="form-group col-auto">
+                    <div class="btn btn-outline-success pointer" onclick="addToParameters()">@Localizer["Add Parameter"]</div>
+                </div>
+
+                <div class="col-12">
+                    <h5 class="text-center">@Localizer["Url Parameter(s) List"] (<span>@queryString.Length</span>)</h5>
+                    <ul class="list-group">
+                        @if (Model.ActionType.Equals((byte)SchedulerActionTypes.ApiCall) && !string.IsNullOrWhiteSpace(Model.QueryString))
+                        {
+                            foreach (var qs in queryString)
+                            {
+                                var nameValue = qs.Split('=');
+                                string name = nameValue[0];
+                                string value = nameValue[1];
+
+                                <li class="list-group-item text-center" data-param="@qs">
+                                    <div class="row">
+                                        <div class="col"><strong>@Localizer["Parameter name"]: </strong> @name</div>
+                                        <div class="col"><strong>@Localizer["Parameter value"]: </strong> @value</div>
+                                        <div class="col-auto">
+                                            <button onclick="removeParam(this)" class="btn btn-danger btn-sm">
+                                                <i class="fa fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </li>
+                            }
+                        }
+                        else
+                        {
+                            <li class="list-group-item">@Localizer["Use the above to add a parameter."]</li>
+                        }
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<input id="daily-translate" value="@Localizer["Daily"]" type="hidden" />
+<input id="weekly-translate" value="@Localizer["Weekly"]" type="hidden" />
+<input id="monthly-translate" value="@Localizer["Monthly"]" type="hidden" />
+<input id="one-time-translate" value="@Localizer["One Time"]" type="hidden" />
+<input id="recurring-translate" value="@Localizer["Recurring"]" type="hidden" />
+<input id="param-name-translate" value="@Localizer["Parameter name"]" type="hidden" />
+<input id="param-value-translate" value="@Localizer["Parameter value"]" type="hidden" />
+<input id="no-param-translate" value="@Localizer["Use the above to add a parameter."]" type="hidden" />

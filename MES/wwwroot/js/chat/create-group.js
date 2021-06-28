@@ -46,12 +46,6 @@ function removeTr(t) {
     }, 210);
 }
 
-function arrayRemove(arr, value) {
-    return arr.filter(function (ele) {
-        return ele != value;
-    });
-}
-
 
 $('#form-submit-btn').click(function () {
     if (form.valid() == true) {

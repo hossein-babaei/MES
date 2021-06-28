@@ -74,10 +74,10 @@ namespace MES.Data.Migrations
                     Id = table.Column<long>(type: "bigint", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     LastRun = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    SchdulerActionId = table.Column<long>(type: "bigint", nullable: false),
-                    SchedulerActionId = table.Column<long>(type: "bigint", nullable: true),
-                    SchdulerPlanId = table.Column<long>(type: "bigint", nullable: false),
-                    SchedulerPlanId = table.Column<long>(type: "bigint", nullable: true)
+                    SchedulerActionId = table.Column<long>(type: "bigint", nullable: false),
+                    SchedulerPlanId = table.Column<long>(type: "bigint", nullable: false),
+                    RowId = table.Column<string>(type: "nvarchar(36)", maxLength: 36, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -107,6 +107,12 @@ namespace MES.Data.Migrations
                 schema: "dbo",
                 table: "SchedulerAction",
                 column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SchedulerActionPlan_RowId",
+                schema: "dbo",
+                table: "SchedulerActionPlan",
+                column: "RowId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_SchedulerActionPlan_SchedulerActionId",

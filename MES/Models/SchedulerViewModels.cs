@@ -1,8 +1,44 @@
-﻿using System;
+﻿using MES.Data.Scheduler;
+using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace MES.Models
 {
+    public class EditSchedulerActionVM
+    {
+        public string RowId { get; set; }
+
+        public List<SchedulerPlan> SchedulerPlans { get; set; }
+
+        [Display(Name = "EditSchedulerActionVM**SelectedPlansId")]
+        public string SelectedPlansId { get; set; }
+
+        [Display(Name = "EditSchedulerActionVM**BaseUrl")]
+        public string BaseUrl { get; set; }
+
+        [Display(Name = "EditSchedulerActionVM**ActionName")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string ActionName { get; set; }
+
+        [Display(Name = "EditSchedulerActionVM**QueryString")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string QueryString { get; set; }
+
+        [Display(Name = "EditSchedulerActionVM**IsActive")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public bool IsActive { get; set; } = false;
+
+        [Display(Name = "EditSchedulerActionVM**IsSystemic")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public bool IsSystemic { get; set; } = false;
+
+        [Display(Name = "EditSchedulerActionVM**ActionType")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public byte ActionType { get; set; } = (byte)SchedulerActionTypes.ApiCall;
+    }
+
     public class CreateSchedulerActionVM
     {
         [Display(Name = "CreateSchedulerActionVM**SelectedPlansId")]

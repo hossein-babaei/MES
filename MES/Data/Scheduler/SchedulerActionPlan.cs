@@ -1,8 +1,10 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace MES.Data.Scheduler
 {
+    [Index(nameof(RowId))]
     public class SchedulerActionPlan
     {
         [Key]
@@ -10,10 +12,16 @@ namespace MES.Data.Scheduler
 
         public DateTime? LastRun { get; set; }
 
-        public long SchdulerActionId { get; set; }
+        public long SchedulerActionId { get; set; }
         public SchedulerAction SchedulerAction { get; set; }
 
-        public long SchdulerPlanId { get; set; }
+        public long SchedulerPlanId { get; set; }
         public SchedulerPlan SchedulerPlan { get; set; }
+
+        [StringLength(36)]
+        public string RowId { get; set; } = Guid.NewGuid().ToString();
+
+        [Timestamp]
+        public byte[] RowVersion { get; set; }
     }
 }

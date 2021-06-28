@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace MES.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20210628041454_Scheduler")]
+    [Migration("20210628080054_Scheduler")]
     partial class Scheduler
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -427,19 +427,24 @@ namespace MES.Data.Migrations
                     b.Property<DateTime?>("LastRun")
                         .HasColumnType("datetime2");
 
-                    b.Property<long>("SchdulerActionId")
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<long>("SchedulerActionId")
                         .HasColumnType("bigint");
 
-                    b.Property<long>("SchdulerPlanId")
-                        .HasColumnType("bigint");
-
-                    b.Property<long?>("SchedulerActionId")
-                        .HasColumnType("bigint");
-
-                    b.Property<long?>("SchedulerPlanId")
+                    b.Property<long>("SchedulerPlanId")
                         .HasColumnType("bigint");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("RowId");
 
                     b.HasIndex("SchedulerActionId");
 
@@ -1542,12 +1547,14 @@ namespace MES.Data.Migrations
                     b.HasOne("MES.Data.Scheduler.SchedulerAction", "SchedulerAction")
                         .WithMany("SchedulerActionPlans")
                         .HasForeignKey("SchedulerActionId")
-                        .OnDelete(DeleteBehavior.NoAction);
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
 
                     b.HasOne("MES.Data.Scheduler.SchedulerPlan", "SchedulerPlan")
                         .WithMany("SchedulerActionPlans")
                         .HasForeignKey("SchedulerPlanId")
-                        .OnDelete(DeleteBehavior.NoAction);
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
 
                     b.Navigation("SchedulerAction");
 

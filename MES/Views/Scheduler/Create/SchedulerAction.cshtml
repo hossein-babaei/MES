@@ -102,12 +102,13 @@
 
                     <div class="form-group col-12">
                         <label asp-for="SelectedPlansId"></label>
+                        <input asp-for="SelectedPlansId" type="hidden" />
                         <div @if (isRtl) { <text> class="k-rtl" </text> }>
 
 
                             @(Html.Kendo().AutoComplete()
     .Name("SchedulerPlans")
-    .DataTextField("Name")
+    .DataTextField("Title")
     .Filter("contains")
     .MinLength(3).Delay(300)
     .HtmlAttributes(new { style = "width:100%; height:35px;" })
@@ -116,6 +117,7 @@
     {
         e.DataBound("onDataBound");
         e.Select("planSelected");
+        e.Change("onChange");
     })
     .DataSource(source =>
     {
@@ -132,11 +134,11 @@
                         </div>
 
                         <div id="append-plan">
-                            <div class="row mt-3">
-                                <div class="col-auto">
-                                    <div class="btn btn-secondary pointer" data-row-id="" onclick="removePlan(this)">Plan number 1 <span class="badge badge-light">Recurring</span></div>
-                                </div>
-                            </div>
+                            @*<div class="row mt-3">
+                                    <div class="col-auto">
+                                        <div class="btn btn-secondary pointer" data-row-id="" onclick="removePlan(this)">Plan number 1 <span class="badge badge-light">Recurring</span> <span class="badge badge-light">Weekly</span></div>
+                                    </div>
+                                </div>*@
                         </div>
                     </div>
 
@@ -177,7 +179,7 @@
             </form>
 
             <div class="text-center mt-4">
-                <button class="btn btn-primary">@Localizer["Submit"]</button>
+                <button class="btn btn-primary" onclick="submitForm()">@Localizer["Submit"]</button>
             </div>
 
         </div>
@@ -227,6 +229,11 @@
 
 </div>
 
+<input id="daily-translate" value="@Localizer["Daily"]" type="hidden" />
+<input id="weekly-translate" value="@Localizer["Weekly"]" type="hidden" />
+<input id="monthly-translate" value="@Localizer["Monthly"]" type="hidden" />
+<input id="one-time-translate" value="@Localizer["One Time"]" type="hidden" />
+<input id="recurring-translate" value="@Localizer["Recurring"]" type="hidden" />
 <input id="param-name-translate" value="@Localizer["Parameter name"]" type="hidden" />
 <input id="param-value-translate" value="@Localizer["Parameter value"]" type="hidden" />
 <input id="no-param-translate" value="@Localizer["Use the above to add a parameter."]" type="hidden" />
