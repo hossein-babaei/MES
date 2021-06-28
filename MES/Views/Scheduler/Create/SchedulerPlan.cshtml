@@ -138,10 +138,17 @@
 <div class="d-none">
 
     <div id="one-time-picker-input">
-        <div class="form-group">
-            <label asp-for="OneTimeOccurrenceTime"></label>
-            <input asp-for="OneTimeOccurrenceTime" class="form-control form-control-sm datetime-picker" dir="ltr" readonly>
-            <span asp-validation-for="OneTimeOccurrenceTime" class="text-danger"></span>
+        <div class="row">
+            <div class="form-group col-12 col-md-6">
+                <label asp-for="OneTimeOccurrenceDate"></label>
+                <input asp-for="OneTimeOccurrenceDate" class="form-control form-control-sm date-picker" dir="ltr" readonly>
+                <span asp-validation-for="OneTimeOccurrenceDate" class="text-danger"></span>
+            </div>
+            <div class="form-group col-12 col-md-6">
+                <label asp-for="OneTimeOccurrenceTime"></label>
+                <input asp-for="OneTimeOccurrenceTime" class="form-control form-control-sm time-picker" dir="ltr" readonly>
+                <span asp-validation-for="OneTimeOccurrenceTime" class="text-danger"></span>
+            </div>
         </div>
     </div>
 

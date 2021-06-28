@@ -38,6 +38,14 @@
         # } #
     </script>
 
+    <script type="text/x-kendo-template" id="IsActiveTemplate">
+        #if (IsActive == true) { #
+          <span class="badge badge-success">@Localizer["Active"]</span>
+        # } else { #
+          <span class="badge badge-primary">@Localizer["Inactive"]</span>
+        # } #
+    </script>
+
     <script type="text/x-kendo-template" id="FrequencyTemplate">
         #if (Frequency == @((byte)SchedulerPlanFrequency.Daily)) { #
           <span class="badge badge-success">@Localizer["Daily"]</span>
@@ -77,6 +85,7 @@
     columns.Bound(a => a.Title).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
     columns.Bound(a => a.Type).ClientTemplateId("TypeTemplate");
     columns.Bound(a => a.Frequency).ClientTemplateId("FrequencyTemplate");
+    columns.Bound(a => a.IsActive).ClientTemplateId("IsActiveTemplate");
 
     columns.Bound(a => a.RowId).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Scheduler/EditSchedulerPlan/#: RowId #'><i class='fa fa-pencil'></i></a>").Title(Localizer["Edit"]);
 })

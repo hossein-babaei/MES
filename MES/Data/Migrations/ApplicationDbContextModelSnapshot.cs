@@ -422,6 +422,9 @@ namespace MES.Data.Migrations
                         .HasColumnType("bigint")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<DateTime?>("LastRun")
+                        .HasColumnType("datetime2");
+
                     b.Property<long>("SchdulerActionId")
                         .HasColumnType("bigint");
 
@@ -479,9 +482,6 @@ namespace MES.Data.Migrations
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
-
-                    b.Property<DateTime?>("LastRun")
-                        .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("OneTimeOccurrenceTime")
                         .HasColumnType("datetime2");

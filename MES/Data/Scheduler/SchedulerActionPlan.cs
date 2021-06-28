@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.ComponentModel.DataAnnotations;
 
 namespace MES.Data.Scheduler
 {
@@ -6,6 +7,8 @@ namespace MES.Data.Scheduler
     {
         [Key]
         public long Id { get; set; }
+
+        public DateTime? LastRun { get; set; }
 
         public long SchdulerActionId { get; set; }
         public SchedulerAction SchedulerAction { get; set; }

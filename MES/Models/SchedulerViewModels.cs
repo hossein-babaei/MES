@@ -20,6 +20,9 @@ namespace MES.Models
         [Display(Name = "EditSchedulerPlanVM**Frequency")]
         public byte Frequency { get; set; } = (byte)SchedulerPlanFrequency.Daily;
 
+        [Display(Name = "EditSchedulerPlanVM**OneTimeOccurrenceDate")]
+        public string OneTimeOccurrenceDate { get; set; }
+
         [Display(Name = "EditSchedulerPlanVM**OneTimeOccurrenceTime")]
         public string OneTimeOccurrenceTime { get; set; }
 
@@ -78,6 +81,9 @@ namespace MES.Models
 
         [Display(Name = "CreateSchedulerPlanVM**Frequency")]
         public byte Frequency { get; set; } = (byte)SchedulerPlanFrequency.Daily;
+
+        [Display(Name = "CreateSchedulerPlanVM**OneTimeOccurrenceDate")]
+        public string OneTimeOccurrenceDate { get; set; }
 
         [Display(Name = "CreateSchedulerPlanVM**OneTimeOccurrenceTime")]
         public string OneTimeOccurrenceTime { get; set; }
