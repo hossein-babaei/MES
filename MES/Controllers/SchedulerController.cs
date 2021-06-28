@@ -34,7 +34,7 @@ namespace MES.Controllers
 
         public async Task<IActionResult> Run()
         {
-            await Execute.Run(_scheduler);
+            await Execute.Run(_scheduler, db);
 
             return Ok();
         }
@@ -97,7 +97,7 @@ namespace MES.Controllers
                 var left = oneTime[0].Split('/');
                 var right = oneTime[1].Split(':');
                 var d = new DateTime(Convert.ToInt32(left[0]), Convert.ToInt32(left[1]), Convert.ToInt32(left[2]), Convert.ToInt32(right[0]), Convert.ToInt32(right[1]), Convert.ToInt32(right[2]), CultureInfo.CurrentCulture.Calendar);
-                
+
                 db.Add(new SchedulerPlan
                 {
                     Title = s.Title,
