@@ -4,6 +4,10 @@
     ViewData["Title"] = PgLocalizer["Edit Scheduler Plan"];
     var lang = CultureInfo.CurrentCulture.Name;
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+
+    var weekDays = "";
+    if (Model.Weekdays != null)
+        weekDays = Model.Weekdays;
 }
 
 @section Links{
@@ -338,39 +342,40 @@
 
                             <label>@Localizer["Recurs every weeks on"]: </label>
                             <br />
+
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="checkbox" name="Weekday" value="6"
-                                       @(Model.Weekdays.Contains("6") ? "checked" : "") />
+                                       @(weekDays.Contains("6") ? "checked" : "") />
                                 <label class="form-check-label">@Localizer["Saturday"]</label>
                             </div>
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="checkbox" name="Weekday" value="0"
-                                       @(Model.Weekdays.Contains("0") ? "checked" : "") />
+                                       @(weekDays.Contains("0") ? "checked" : "") />
                                 <label class="form-check-label">@Localizer["Sunday"]</label>
                             </div>
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="checkbox" name="Weekday" value="1"
-                                       @(Model.Weekdays.Contains("1") ? "checked" : "") />
+                                       @(weekDays.Contains("1") ? "checked" : "") />
                                 <label class="form-check-label">@Localizer["Monday"]</label>
                             </div>
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="checkbox" name="Weekday" value="2"
-                                       @(Model.Weekdays.Contains("2") ? "checked" : "") />
+                                       @weekDays.Contains("2") ? "checked" : "") />
                                 <label class="form-check-label">@Localizer["Tuesday"]</label>
                             </div>
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="checkbox" name="Weekday" value="3"
-                                       @(Model.Weekdays.Contains("3") ? "checked" : "") />
+                                       @(weekDays.Contains("3") ? "checked" : "") />
                                 <label class="form-check-label">@Localizer["Wednesday"]</label>
                             </div>
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="checkbox" name="Weekday" value="4"
-                                       @(Model.Weekdays.Contains("4") ? "checked" : "") />
+                                       @(weekDays.Contains("4") ? "checked" : "") />
                                 <label class="form-check-label">@Localizer["Thursday"]</label>
                             </div>
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="checkbox" name="Weekday" value="5"
-                                       @(Model.Weekdays.Contains("5") ? "checked" : "") />
+                                       @(weekDays.Contains("5") ? "checked" : "") />
                                 <label class="form-check-label">@Localizer["Friday"]</label>
                             </div>
                         </div>

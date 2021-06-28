@@ -37,7 +37,7 @@ namespace MES.Controllers
 
         public async Task<IActionResult> Run()
         {
-            await Execute.Run(_scheduler);
+            await Execute.Run(_scheduler, db);
 
             return Ok();
         }
