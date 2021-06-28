@@ -18,6 +18,7 @@ namespace MES.Scheduler
         private readonly ApplicationDbContext db;
         private readonly ILogger<Job> logger;
 
+
         public Job(ILogger<Job> logger, ApplicationDbContext db)
         {
             this.logger = logger;
