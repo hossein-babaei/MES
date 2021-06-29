@@ -46,25 +46,24 @@ namespace MES.Scheduler
                 {
                     db.Database.ExecuteSqlRaw(actionData.QueryString);
                 }
-
                 UpdateLastRunDatetime(actionPlanData.Id);
 
+
             }
-            catch (Exception)
+            catch (Exception ex)
             {
 
-
+                return Task.FromException(ex);
             }
 
             Scheduler.Execute.RefreshJobSchedule(context.Scheduler, planData, actionData, actionPlanData);
-
             return Task.CompletedTask;
         }
-
         private void UpdateLastRunDatetime(long actionPlanId)
         {
             db.SchedulerActionPlan.AsNoTracking().Where(o => o.Id == actionPlanId).First().LastRun = DateTime.Now;
             db.SaveChanges();
         }
+
     }
 }

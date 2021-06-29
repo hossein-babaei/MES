@@ -3,6 +3,8 @@ using MES.Data.Scheduler;
 using MES.Models;
 using Microsoft.EntityFrameworkCore;
 using Quartz;
+using Quartz.Impl.Matchers;
+using Quartz.Listener;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,17 +13,20 @@ using System.Threading.Tasks;
 
 namespace MES.Scheduler
 {
-    public static class Execute
+    public class Execute
     {
+
+
         public static async Task Run(ISchedulerFactory scheduler, ApplicationDbContext db)
         {
+
             IScheduler sched = await scheduler.GetScheduler();
 
             await sched.Clear();
 
             var actionPlanData = (from actionPlan in db.SchedulerActionPlan
-                                  join plan in db.SchedulerPlan on actionPlan.SchdulerPlanId equals plan.Id
-                                  join action in db.SchedulerAction on actionPlan.SchdulerActionId equals action.Id
+                                  join plan in db.SchedulerPlan on actionPlan.SchedulerPlanId equals plan.Id
+                                  join action in db.SchedulerAction on actionPlan.SchedulerActionId equals action.Id
                                   where action.IsActive && plan.IsActive
                                   select new { Plan = plan, ActionPlan = actionPlan, Action = action }).AsNoTracking();
 
@@ -39,6 +44,7 @@ namespace MES.Scheduler
         {
             var lastRunDate = actionPlan.LastRun;
             var timeSpan = ScheduleHelper.CalculateInterval(plan, ref lastRunDate);
+            JobKey jobKey = new JobKey($"{action.ActionName}_Job", $"{actionPlan.Id}_Group");
 
             JobDataMap jobDataMap = new();
             jobDataMap.Add("PlanData", plan);
@@ -46,7 +52,7 @@ namespace MES.Scheduler
             jobDataMap.Add("ActionPlanData", actionPlan);
 
             IJobDetail job = JobBuilder.Create<Job>()
-                .WithIdentity($"{action.ActionName}_Job", $"{actionPlan.Id}_Group")
+                .WithIdentity(jobKey)
                 .UsingJobData(jobDataMap)
                 .RequestRecovery()
                 .Build();
@@ -59,8 +65,10 @@ namespace MES.Scheduler
                   .WithRepeatCount(0))
               .Build();
 
+            
             scheduler.ScheduleJob(job, trigger);
-            scheduler.ListenerManager.AddJobListener(new JobListener() { Name = $"{action.ActionName}_Job" });
+            //scheduler.ListenerManager.AddJobListener(new JobListener() { Name = $"{action.ActionName}_Job" });
+            //scheduler.ListenerManager.AddJobListener<JobListener>(GroupMatcher<JobKey>.GroupEquals(jobKey.Group));
         }
 
         public static void RemoveJob(IScheduler scheduler, string actionName, long actionPlanId)

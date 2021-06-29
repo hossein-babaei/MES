@@ -112,6 +112,7 @@ namespace MES
                 {
                     tp.MaxConcurrency = 10;
                 });
+                //q.AddJobListener<Scheduler.JobListener>();
             });
 
             services.AddQuartzServer(options =>
