@@ -38,22 +38,18 @@ namespace MES.Scheduler
             {
                 if (actionData.ActionType == (byte)SchedulerActionTypes.ApiCall)
                     using (var httpClient = new HttpClient())
-                    {
                         httpClient.GetAsync($"{actionData.BaseUrl}{actionData.QueryString}");
-                    }
+
 
                 else if (actionData.ActionType == (byte)SchedulerActionTypes.ExecuteQuery)
-                {
                     db.Database.ExecuteSqlRaw(actionData.QueryString);
-                }
-                UpdateLastRunDatetime(actionPlanData.Id);
 
+                UpdateLastRunDatetime(actionPlanData.Id);
 
             }
             catch (Exception ex)
             {
 
-                return Task.FromException(ex);
             }
 
             Scheduler.Execute.RefreshJobSchedule(context.Scheduler, planData, actionData, actionPlanData);
@@ -61,7 +57,7 @@ namespace MES.Scheduler
         }
         private void UpdateLastRunDatetime(long actionPlanId)
         {
-            db.SchedulerActionPlan.AsNoTracking().Where(o => o.Id == actionPlanId).First().LastRun = DateTime.Now;
+            db.SchedulerActionPlan.Where(o => o.Id == actionPlanId).First().LastRun = DateTime.Now;
             db.SaveChanges();
         }
 
