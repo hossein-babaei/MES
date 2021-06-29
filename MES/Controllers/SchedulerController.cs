@@ -47,6 +47,7 @@ namespace MES.Controllers
             return RedirectToActionPermanent(nameof(SchedulerAction));
         }
 
+        #region SchedulerAction
         public IActionResult SchedulerAction()
         {
             return View();
@@ -177,21 +178,128 @@ namespace MES.Controllers
                 IsSystemic = item.IsSystemic,
                 QueryString = item.QueryString,
                 SchedulerPlans = await db.SchedulerPlan.AsNoTracking()
-                .Where(a => db.SchedulerActionPlan.AsNoTracking().Where(a => a.SchedulerActionId.Equals(item.Id)).Select(a => a.SchedulerPlanId).ToList().Contains(a.Id))
+                .Where(a => db.SchedulerActionPlan.Where(a => a.SchedulerActionId.Equals(item.Id)).Select(a => a.SchedulerPlanId).ToList().Contains(a.Id))
                 .ToListAsync()
             };
 
-            foreach (var plan in item.SchedulerActionPlans)
+            foreach (var plan in vm.SchedulerPlans)
             {
-                if (plan.Equals(item.SchedulerActionPlans.Last()))
-                    vm.SelectedPlansId += plan.SchedulerPlan.RowId;
+                if (plan.Equals(vm.SchedulerPlans.Last()))
+                    vm.SelectedPlansId += plan.RowId;
                 else
-                    vm.SelectedPlansId += $"{plan.SchedulerPlan.RowId},";
+                    vm.SelectedPlansId += $"{plan.RowId},";
             }
 
             return View("~/Views/Scheduler/Edit/SchedulerAction.cshtml", vm);
         }
 
+        [HttpPost]
+        public async Task<IActionResult> EditScheduler(EditSchedulerActionVM s)
+        {
+            if (!ModelState.IsValid)
+            {
+                TempData.Put("Notification", _notification.GlobalFormInvalid());
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            else if (s.ActionType.Equals((byte)SchedulerActionTypes.ApiCall))
+            {
+                if (string.IsNullOrWhiteSpace(s.BaseUrl))
+                {
+                    TempData.Put("Notification", _notification.CustomError(_localizer["Base url filling is required."].ToString()));
+                    return Redirect(Request.Headers["Referer"].ToString());
+                }
+                else if (!string.IsNullOrWhiteSpace(s.QueryString))
+                {
+                    var qArray = s.QueryString.Split(',');
+                    if (qArray.Length > 1)
+                    {
+                        s.QueryString = "";
+                        foreach (var q in qArray)
+                        {
+                            if (q.Equals(qArray.Last()))
+                                s.QueryString += q;
+                            else
+                                s.QueryString += $"{q}&";
+                        }
+                    }
+                }
+            }
+
+            else if (s.ActionType.Equals((byte)SchedulerActionTypes.ExecuteQuery) && string.IsNullOrWhiteSpace(s.QueryString))
+            {
+                TempData.Put("Notification", _notification.CustomError(_localizer["Query filling is required."].ToString()));
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+            var item = await db.SchedulerAction.Include(a => a.SchedulerActionPlans).ThenInclude(a => a.SchedulerPlan).FirstOrDefaultAsync(a => a.RowId.Equals(s.RowId));
+            if (item == null)
+                return NotFound();
+
+            s.BaseUrl = string.IsNullOrEmpty(s.BaseUrl) ? null : s.BaseUrl.EndsWith('/') ? s.BaseUrl : s.BaseUrl + "/";
+
+            item.ActionName = s.ActionName;
+            item.ActionType = s.ActionType;
+            item.BaseUrl = s.BaseUrl;
+            item.IsActive = s.IsActive;
+            item.IsSystemic = s.IsSystemic;
+            item.QueryString = s.QueryString;
+
+            var currentPlanIds = item.SchedulerActionPlans.Select(a => a.SchedulerPlan.RowId).ToList();
+            var planIds = s.SelectedPlansId.Split(',');
+
+            var addedPlans = planIds.Where(a => !currentPlanIds.Contains(a)).ToList();
+            var removedPlans = currentPlanIds.Where(a => !planIds.Contains(a)).ToList();
+
+            if (addedPlans.Any())
+            {
+                var scheduler = await _scheduler.GetScheduler();
+
+                var addedPlan = await db.SchedulerPlan.Include(a => a.SchedulerActionPlans).Where(a => addedPlans.Contains(a.RowId)).ToListAsync();
+                foreach (var added in addedPlan)
+                {
+                    db.Add(new SchedulerActionPlan
+                    {
+                        SchedulerActionId = item.Id,
+                        SchedulerPlanId = added.Id
+                    });
+
+                    Execute.AddJob(scheduler, added, item, added.SchedulerActionPlans.Single(a => a.SchedulerActionId.Equals(item.Id)));
+                }
+            }
+
+            if (removedPlans.Any())
+            {
+                var scheduler = await _scheduler.GetScheduler();
+
+                var removedPlanIds = await db.SchedulerPlan.AsNoTracking().Where(a => removedPlans.Contains(a.RowId)).Select(a => a.Id).ToListAsync();
+                var actionPlans = await db.SchedulerActionPlan.Where(a => removedPlanIds.Contains(a.SchedulerPlanId) && a.SchedulerActionId.Equals(item.Id)).ToListAsync();
+                foreach (var actionPlan in actionPlans)
+                {
+                    Execute.RemoveJob(scheduler, item.ActionName, actionPlan.Id);
+                }
+
+                db.RemoveRange(actionPlans.AsEnumerable());
+
+            }
+
+            db.Update(item);
+
+            try
+            {
+                await db.SaveChangesAsync();
+
+                TempData.Put("Notification", _notification.GlobalSuccess());
+                return RedirectToAction(nameof(SchedulerAction));
+            }
+            catch (Exception e)
+            {
+                TempData.Put("Notification", _notification.GlobalException(e));
+            }
+
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+        #endregion
 
         #region SchedulerPlan
         public IActionResult SchedulerPlan()
@@ -357,8 +465,18 @@ namespace MES.Controllers
                 StartDate = item.StartDate.ToString("yyyy/MM/dd"),
                 EndDate = item.EndDate.HasValue ? item.EndDate.Value.ToString("yyyy/MM/dd", CultureInfo.GetCultureInfo("en-US")) : "",
                 OneTimeOccurrenceDate = item.OneTimeOccurrenceTime.HasValue ? item.OneTimeOccurrenceTime.Value.ToString("yyyy/MM/dd") : "",
-                OneTimeOccurrenceTime = item.OneTimeOccurrenceTime.HasValue ? item.OneTimeOccurrenceTime.Value.ToString("HH:mm:ss") : ""
+                OneTimeOccurrenceTime = item.OneTimeOccurrenceTime.HasValue ? item.OneTimeOccurrenceTime.Value.ToString("HH:mm:ss") : "",
+                SchedulerActions = await db.SchedulerAction.AsNoTracking()
+                .Where(a => db.SchedulerActionPlan.Where(a => a.SchedulerPlanId.Equals(item.Id)).Select(a => a.SchedulerActionId).ToList().Contains(a.Id)).ToListAsync()
             };
+
+            foreach (var action in model.SchedulerActions)
+            {
+                if (action.Equals(model.SchedulerActions.Last()))
+                    model.SelectedeActionIds += action.RowId;
+                else
+                    model.SelectedeActionIds += $"{action.RowId},";
+            }
 
             if (item.DailyEveryEndingAtTime != 0)
             {
@@ -538,6 +656,23 @@ namespace MES.Controllers
             }
 
             return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetActionsRelatedToPlan(string rowId)
+        {
+            var data = await (from a in db.SchedulerActionPlan
+                              join b in db.SchedulerAction on a.SchedulerActionId equals b.Id
+                              join c in db.SchedulerPlan on a.SchedulerPlanId equals c.Id
+                              where c.RowId.Equals(rowId)
+                              select new
+                              {
+                                  name = b.ActionName,
+                                  type = b.ActionType.Equals((byte)SchedulerActionTypes.ApiCall) ? _localizer["Api Call"].ToString() : _localizer["Execute Query"].ToString(),
+                                  status = b.IsActive ? _localizer["Active"].ToString() : _localizer["Deactive"].ToString()
+                              }).AsNoTracking().OrderBy(a => a.name).ToListAsync();
+
+            return Json(data);
         }
         #endregion
     }

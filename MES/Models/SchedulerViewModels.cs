@@ -132,6 +132,10 @@ namespace MES.Models
 
         [Display(Name = "EditSchedulerPlanVM**IsActive")]
         public bool IsActive { get; set; }
+
+        [Display(Name = "EditSchedulerPlanVM**SelectedeActionIds")]
+        public string SelectedeActionIds { get; set; }
+        public List<SchedulerAction> SchedulerActions { get; set; }
     }
 
     public class CreateSchedulerPlanVM

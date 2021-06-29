@@ -220,5 +220,11 @@
     "inputFiles": [
       "wwwroot/js/scheduler/create-scheduler-action.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/scheduler/edit-scheduler-action.min.js",
+    "inputFiles": [
+      "wwwroot/js/scheduler/edit-scheduler-action.js"
+    ]
   }
 ]

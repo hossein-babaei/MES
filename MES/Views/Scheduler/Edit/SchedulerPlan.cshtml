@@ -10,6 +10,25 @@
         weekDays = Model.Weekdays;
 }
 
+@section TelerikCss{
+    <link href="~/lib/kendo/css/web/kendo.bootstrap-v4.min.css" rel="stylesheet" />
+    @if (isRtl)
+    {
+        <link href="~/lib/kendo/css/web/kendo.rtl.min.css" rel="stylesheet" />
+    }
+}
+
+@section TelerikJs{
+    <script src="~/lib/kendo/js/kendo.all.min.js"></script>
+    <script src="~/lib/kendo/js/kendo.aspnetmvc.min.js"></script>
+    <script src="@Url.Content("~/lib/kendo/js/cultures/kendo.culture." + lang + ".min.js")"></script>
+    <script src="@Url.Content("~/lib/kendo/js/messages/kendo.messages." + lang + ".min.js")"></script>
+    <script type="text/javascript">
+        //set the Kendo UI culture
+        kendo.culture("@lang");
+    </script>
+}
+
 @section Links{
     <link href="~/lib/persian-date/persian-datepicker.min.css" rel="stylesheet" />
 }
@@ -144,20 +163,84 @@
                         <label asp-for="IsActive"></label>
                         <br />
                         <div class="form-check form-check-inline">
-                            <input class="form-check-input" type="radio" name="IsActive" value="true" @if (Model.IsActive) { <text>checked</text> } />
+                            <input class="form-check-input" type="radio" name="IsActive" value="true" @if (Model.IsActive) { <text> checked</text> } />
                             <label class="form-check-label">@Localizer["Active"]</label>
                         </div>
                         <div class="form-check form-check-inline">
-                            <input class="form-check-input" type="radio" name="IsActive" value="false" @if (!Model.IsActive) { <text>checked</text> } />
+                            <input class="form-check-input" type="radio" name="IsActive" value="false" @if (!Model.IsActive) { <text> checked</text> } />
                             <label class="form-check-label">@Localizer["Inactive"]</label>
                         </div>
                         <span asp-validation-for="IsActive" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group col-12">
+                        <label asp-for="SelectedeActionIds"></label>
+                        <input asp-for="SelectedeActionIds" type="hidden" />
+                        <div @if (isRtl) { <text> class="k-rtl" </text> }>
+
+
+                            @(Html.Kendo().AutoComplete()
+    .Name("SchedulerActions")
+    .DataTextField("Title")
+    .Filter("contains")
+    .MinLength(3).Delay(300)
+    .HtmlAttributes(new { style = "width:100%; height:35px;" })
+    .Placeholder($"{Localizer["Search in scheduler action titles"]}")
+    .Events(e =>
+    {
+        e.DataBound("onDataBound");
+        e.Select("actionSelected");
+        e.Change("onChange");
+    })
+    .DataSource(source =>
+    {
+        source
+        .Read(read =>
+        {
+            read.Action("SchedulerActionFilter", "Scheduler")
+            .Data("onAdditionalData");
+        })
+        .ServerFiltering(true);
+    })
+)
+
+                        </div>
+
+                        <div id="append-plan">
+
+                            <div class="row mt-3">
+                                @foreach (var item in Model.SchedulerActions)
+                                {
+                                    string type = Localizer["Execute Query"];
+                                    if (item.ActionType.Equals((byte)SchedulerActionTypes.ApiCall))
+                                    {
+                                        type = Localizer["Api Call"];
+                                    }
+
+                                    string status = Localizer["Active"];
+                                    if (!item.IsActive)
+                                    {
+                                        status = Localizer["Inactive"];
+                                    }
+
+                                    <div class="col-auto">
+                                        <div class="btn btn-secondary pointer" data-row-id="@item.RowId" onclick="removePlan(this)">
+                                            @item.ActionName
+                                            <span class="badge badge-light">@type</span>
+                                            <span class="badge badge-light">@status</span>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                        </div>
                     </div>
 
                 </div>
             </form>
 
             <div class="text-center mt-4">
+                <button class="btn btn-secondary" data-row-id="@Model.RowId" onclick="getActions(this)">@Localizer["Related Actions"]</button>
                 <button class="btn btn-primary" onclick="submitForm()">@Localizer["Submit"]</button>
             </div>
 
@@ -287,129 +370,157 @@
                     <!option value="@((byte)SchedulerPlanDailyEveryTimeTypes.Hours)"
                              @((byte)SchedulerPlanDailyEveryTimeTypes.Hours == Model.DailyEveryType ? "selected" : "")>
                         @Localizer["Hours"]
-                        </!option>
+                    </!option>
 
-                        <!option value="@((byte)SchedulerPlanDailyEveryTimeTypes.Minutes)"
-                                 @((byte)SchedulerPlanDailyEveryTimeTypes.Minutes == Model.DailyEveryType ? "selected" : "")>
-                            @Localizer["Minutes"]
-                            </!option>
+                    <!option value="@((byte)SchedulerPlanDailyEveryTimeTypes.Minutes)"
+                             @((byte)SchedulerPlanDailyEveryTimeTypes.Minutes == Model.DailyEveryType ? "selected" : "")>
+                        @Localizer["Minutes"]
+                    </!option>
 
-                            <!option value="@((byte)SchedulerPlanDailyEveryTimeTypes.Seconds)"
-                                     @((byte)SchedulerPlanDailyEveryTimeTypes.Seconds == Model.DailyEveryType ? "selected" : "")>
-                                @Localizer["Seconds"]
-                                </!option>
+                    <!option value="@((byte)SchedulerPlanDailyEveryTimeTypes.Seconds)"
+                             @((byte)SchedulerPlanDailyEveryTimeTypes.Seconds == Model.DailyEveryType ? "selected" : "")>
+                        @Localizer["Seconds"]
+                    </!option>
 
-                            </select>
-                        </div>
-                        <div class="col">
-                            <div class="form-group">
-                                <label asp-for="DailyEveryStartingAtTime"></label>
-                                <input asp-for="DailyEveryStartingAtTime" class="form-control form-control-sm time-picker" value="@(string.IsNullOrEmpty(Model.DailyEveryStartingAtTime) ? "00:00" : Model.DailyEveryStartingAtTime)" dir="ltr" readonly>
-                                <span asp-validation-for="DailyEveryStartingAtTime" class="text-danger"></span>
-                            </div>
-                        </div>
-                        <div class="col">
-                            <div class="form-group">
-                                <label asp-for="DailyEveryEndingAtTime"></label>
-                                <input asp-for="DailyEveryEndingAtTime" class="form-control form-control-sm time-picker" value="@(string.IsNullOrEmpty(Model.DailyEveryEndingAtTime) ? "23:59:59" : Model.DailyEveryEndingAtTime)" dir="ltr" readonly>
-                                <span asp-validation-for="DailyEveryEndingAtTime" class="text-danger"></span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="daily-recurs">
-                    <div class="row">
-                        <div class="form-group col-12">
-                            <label asp-for="RecursEvery"></label>
-                            <input asp-for="RecursEvery" class="form-control form-control-sm" type="number" min="1" dir="ltr">
-                            <span asp-validation-for="RecursEvery" class="text-danger"></span>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="weekdays-content">
-                    <div class="row mb-3">
-
-                        <div class="form-group col-12">
-                            <label asp-for="RecursEvery"></label>
-                            <input asp-for="RecursEvery" class="form-control form-control-sm" type="number" min="1" dir="ltr">
-                            <span asp-validation-for="RecursEvery" class="text-danger"></span>
-                        </div>
-
-                        <div class="col-12">
-                            <input asp-for="Weekdays" type="hidden" />
-
-                            <label>@Localizer["Recurs every weeks on"]: </label>
-                            <br />
-
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" name="Weekday" value="6"
-                                       @(weekDays.Contains("6") ? "checked" : "") />
-                                <label class="form-check-label">@Localizer["Saturday"]</label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" name="Weekday" value="0"
-                                       @(weekDays.Contains("0") ? "checked" : "") />
-                                <label class="form-check-label">@Localizer["Sunday"]</label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" name="Weekday" value="1"
-                                       @(weekDays.Contains("1") ? "checked" : "") />
-                                <label class="form-check-label">@Localizer["Monday"]</label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" name="Weekday" value="2"
-                                       @weekDays.Contains("2") ? "checked" : "") />
-                                <label class="form-check-label">@Localizer["Tuesday"]</label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" name="Weekday" value="3"
-                                       @(weekDays.Contains("3") ? "checked" : "") />
-                                <label class="form-check-label">@Localizer["Wednesday"]</label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" name="Weekday" value="4"
-                                       @(weekDays.Contains("4") ? "checked" : "") />
-                                <label class="form-check-label">@Localizer["Thursday"]</label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" name="Weekday" value="5"
-                                       @(weekDays.Contains("5") ? "checked" : "") />
-                                <label class="form-check-label">@Localizer["Friday"]</label>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-
-                <div id="monthly-content">
-                    <div class="row mt-2">
-                        <div class="col-auto text-center">
-                            <span>@Localizer["Day"]</span>
-                        </div>
-                        <div class="form-group col">
-                            @if (Model.DayOfMonth == 0)
-                            {
-                                <input asp-for="DayOfMonth" class="form-control form-control-sm" type="number" min="1" max="31" dir="ltr" value="1">
-                            }
-                            else
-                            {
-                                <input asp-for="DayOfMonth" class="form-control form-control-sm" type="number" min="1" max="31" dir="ltr">
-                            }
-                            <span asp-validation-for="DayOfMonth" class="text-danger"></span>
-                        </div>
-                        <div class="col-auto text-center">
-                            <span>@Localizer["of every"]</span>
-                        </div>
-                        <div class="form-group col">
-                            <input asp-for="RecursEvery" class="form-control form-control-sm" type="number" min="1" dir="ltr">
-                            <span asp-validation-for="RecursEvery" class="text-danger"></span>
-                        </div>
-                        <div class="col-auto text-center">
-                            <span>@Localizer["month (s)"]</span>
-                        </div>
-                    </div>
-                </div>
-
+                </select>
             </div>
+            <div class="col">
+                <div class="form-group">
+                    <label asp-for="DailyEveryStartingAtTime"></label>
+                    <input asp-for="DailyEveryStartingAtTime" class="form-control form-control-sm time-picker" value="@(string.IsNullOrEmpty(Model.DailyEveryStartingAtTime) ? "00:00" : Model.DailyEveryStartingAtTime)" dir="ltr" readonly>
+                    <span asp-validation-for="DailyEveryStartingAtTime" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col">
+                <div class="form-group">
+                    <label asp-for="DailyEveryEndingAtTime"></label>
+                    <input asp-for="DailyEveryEndingAtTime" class="form-control form-control-sm time-picker" value="@(string.IsNullOrEmpty(Model.DailyEveryEndingAtTime) ? "23:59:59" : Model.DailyEveryEndingAtTime)" dir="ltr" readonly>
+                    <span asp-validation-for="DailyEveryEndingAtTime" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="daily-recurs">
+        <div class="row">
+            <div class="form-group col-12">
+                <label asp-for="RecursEvery"></label>
+                <input asp-for="RecursEvery" class="form-control form-control-sm" type="number" min="1" dir="ltr">
+                <span asp-validation-for="RecursEvery" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+
+    <div id="weekdays-content">
+        <div class="row mb-3">
+
+            <div class="form-group col-12">
+                <label asp-for="RecursEvery"></label>
+                <input asp-for="RecursEvery" class="form-control form-control-sm" type="number" min="1" dir="ltr">
+                <span asp-validation-for="RecursEvery" class="text-danger"></span>
+            </div>
+
+            <div class="col-12">
+                <input asp-for="Weekdays" type="hidden" />
+
+                <label>@Localizer["Recurs every weeks on"]: </label>
+                <br />
+
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="Weekday" value="6"
+                           @(weekDays.Contains("6") ? "checked" : "") />
+                    <label class="form-check-label">@Localizer["Saturday"]</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="Weekday" value="0"
+                           @(weekDays.Contains("0") ? "checked" : "") />
+                    <label class="form-check-label">@Localizer["Sunday"]</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="Weekday" value="1"
+                           @(weekDays.Contains("1") ? "checked" : "") />
+                    <label class="form-check-label">@Localizer["Monday"]</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="Weekday" value="2"
+                           @weekDays.Contains("2") ? "checked" : "" ) />
+                    <label class="form-check-label">@Localizer["Tuesday"]</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="Weekday" value="3"
+                           @(weekDays.Contains("3") ? "checked" : "") />
+                    <label class="form-check-label">@Localizer["Wednesday"]</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="Weekday" value="4"
+                           @(weekDays.Contains("4") ? "checked" : "") />
+                    <label class="form-check-label">@Localizer["Thursday"]</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="Weekday" value="5"
+                           @(weekDays.Contains("5") ? "checked" : "") />
+                    <label class="form-check-label">@Localizer["Friday"]</label>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="monthly-content">
+        <div class="row mt-2">
+            <div class="col-auto text-center">
+                <span>@Localizer["Day"]</span>
+            </div>
+            <div class="form-group col">
+                @if (Model.DayOfMonth == 0)
+                {
+                    <input asp-for="DayOfMonth" class="form-control form-control-sm" type="number" min="1" max="31" dir="ltr" value="1">
+                }
+                else
+                {
+                    <input asp-for="DayOfMonth" class="form-control form-control-sm" type="number" min="1" max="31" dir="ltr">
+                }
+                <span asp-validation-for="DayOfMonth" class="text-danger"></span>
+            </div>
+            <div class="col-auto text-center">
+                <span>@Localizer["of every"]</span>
+            </div>
+            <div class="form-group col">
+                <input asp-for="RecursEvery" class="form-control form-control-sm" type="number" min="1" dir="ltr">
+                <span asp-validation-for="RecursEvery" class="text-danger"></span>
+            </div>
+            <div class="col-auto text-center">
+                <span>@Localizer["month (s)"]</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="modal fade" id="actions-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">@Localizer["Scheduler Actions"]</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+
+                <div id="append-section"></div>
+
+                <div class="text-center mt-3">
+                    <button class="btn btn-danger" type="button" data-dismiss="modal" aria-label="Close">@Localizer["Close"]</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<input id="get-actions-url" value="@Url.Action("GetActionsRelatedToPlan")" type="hidden" />
+
+<input id="active-translate" value="@Localizer["Active"]" type="hidden" />
+<input id="inactive-translate" value="@Localizer["Inactive"]" type="hidden" />
+<input id="api-call-translate" value="@Localizer["Api Call"]" type="hidden" />
+<input id="execute-query-translate" value="@Localizer["Execute Query"]" type="hidden" />
