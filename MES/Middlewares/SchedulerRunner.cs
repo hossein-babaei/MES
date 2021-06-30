@@ -21,6 +21,7 @@ namespace Middlewares
         {
 
             await MES.Scheduler.Execute.Run(scheduler, db);
+            await db.SaveChangesAsync();
             await _next(httpContext);
         }
     }

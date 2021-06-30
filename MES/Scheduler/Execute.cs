@@ -67,7 +67,10 @@ namespace MES.Scheduler
 
                 foreach (var p in actionPlanData)
                 {
-                    AddJob(sched, p.Plan, p.Action, p.ActionPlan);
+                    if (p.Plan.Type == (byte)SchedulerPlanTypes.OneTime && p.Plan.OneTimeOccurrenceTime <= DateTime.Now)
+                        UpdatePlanAsInactive(db, p.Plan.Id);
+                    else
+                        AddJob(sched, p.Plan, p.Action, p.ActionPlan);
                 }
 
                 if (!sched.IsStarted)
@@ -117,6 +120,11 @@ namespace MES.Scheduler
             RemoveJob(scheduler, action.ActionName, actionPlan.Id);
             AddJob(scheduler, plan, action, actionPlan);
         }
+        private static void UpdatePlanAsInactive(ApplicationDbContext db, long planId)
+        {
+            db.SchedulerPlan.Where(o => o.Id == planId).First().IsActive = false;
+        }
+
 
     }
 }
