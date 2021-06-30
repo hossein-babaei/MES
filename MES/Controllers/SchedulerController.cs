@@ -70,16 +70,6 @@ namespace MES.Controllers
             return View("/Views/Scheduler/Create/SchedulerAction.cshtml");
         }
 
-        public async Task<JsonResult> SchedulerPlanFilter(string text, string selected)
-        {
-            var selectedArray = Array.Empty<string>();
-
-            if (!string.IsNullOrEmpty(selected))
-                selectedArray = selected.Split(',');
-
-            return Json(await db.SchedulerPlan.AsNoTracking().Where(a => a.Title.Contains(text) && !selectedArray.Contains(a.RowId)).Select(a => new { a.Title, a.RowId, a.Type, a.Frequency }).ToListAsync());
-        }
-
         [HttpPost]
         public async Task<IActionResult> CreateScheduler(CreateSchedulerActionVM s)
         {
@@ -473,9 +463,9 @@ namespace MES.Controllers
             foreach (var action in model.SchedulerActions)
             {
                 if (action.Equals(model.SchedulerActions.Last()))
-                    model.SelectedeActionIds += action.RowId;
+                    model.SelectedActionIds += action.RowId;
                 else
-                    model.SelectedeActionIds += $"{action.RowId},";
+                    model.SelectedActionIds += $"{action.RowId},";
             }
 
             if (item.DailyEveryEndingAtTime != 0)
@@ -514,7 +504,7 @@ namespace MES.Controllers
         [HttpPost]
         public async Task<IActionResult> EditSchedulerPlan(EditSchedulerPlanVM s)
         {
-            var item = await db.SchedulerPlan.FirstOrDefaultAsync(a => a.RowId.Equals(s.RowId));
+            var item = await db.SchedulerPlan.Include(a => a.SchedulerActionPlans).ThenInclude(a => a.SchedulerAction).FirstOrDefaultAsync(a => a.RowId.Equals(s.RowId));
             if (item == null)
                 return NotFound();
 
@@ -555,7 +545,6 @@ namespace MES.Controllers
                 item.Frequency = 0;
                 item.RecursEvery = 1;
                 item.Weekdays = "";
-                db.Update(item);
             }
             else
             {
@@ -639,9 +628,48 @@ namespace MES.Controllers
                         return Redirect(Request.Headers["Referer"].ToString());
                     }
                 }
-
-                db.Update(item);
             }
+
+            var currentActionIds = item.SchedulerActionPlans.Select(a => a.SchedulerAction.RowId).ToList();
+            var actionIds = s.SelectedActionIds.Split(',');
+
+            var addedActions = actionIds.Where(a => !currentActionIds.Contains(a)).ToList();
+            var removedActions = currentActionIds.Where(a => !actionIds.Contains(a)).ToList();
+
+            if (addedActions.Any())
+            {
+                var scheduler = await _scheduler.GetScheduler();
+
+                var addedAction = await db.SchedulerAction.Include(a => a.SchedulerActionPlans).Where(a => addedActions.Contains(a.RowId)).ToListAsync();
+                foreach (var added in addedAction)
+                {
+                    db.Add(new SchedulerActionPlan
+                    {
+                        SchedulerActionId = added.Id,
+                        SchedulerPlanId = item.Id
+                    });
+
+                    Execute.AddJob(scheduler, item, added, added.SchedulerActionPlans.Single(a => a.SchedulerPlanId.Equals(item.Id)));
+                }
+            }
+
+            if (removedActions.Any())
+            {
+                var scheduler = await _scheduler.GetScheduler();
+
+                var removedActionIds = await db.SchedulerAction.AsNoTracking().Where(a => removedActions.Contains(a.RowId)).Select(a => new { a.Id, a.ActionName }).ToListAsync();
+                var actionPlans = await db.SchedulerActionPlan.Where(a => removedActionIds.Select(a => a.Id).Contains(a.SchedulerActionId) && a.SchedulerPlanId.Equals(item.Id)).ToListAsync();
+                foreach (var actionPlan in actionPlans)
+                {
+
+                    Execute.RemoveJob(scheduler, removedActionIds.Single(a => a.Id.Equals(actionPlan.SchedulerActionId)).ActionName, actionPlan.Id);
+                }
+
+                db.RemoveRange(actionPlans.AsEnumerable());
+
+            }
+
+            db.Update(item);
 
             try
             {
@@ -673,6 +701,55 @@ namespace MES.Controllers
                               }).AsNoTracking().OrderBy(a => a.name).ToListAsync();
 
             return Json(data);
+        }
+        #endregion
+
+        #region ActionPlan
+        public IActionResult SchedulerActionPlan()
+        {
+            return View();
+        }
+
+        public async Task<IActionResult> SchedulerActionPlan_Read([DataSourceRequest] DataSourceRequest request)
+        {
+            var query = from a in db.SchedulerActionPlan
+                        join b in db.SchedulerAction on a.SchedulerActionId equals b.Id
+                        join c in db.SchedulerPlan on a.SchedulerPlanId equals c.Id
+                        select new SchedulerActionPlanVM
+                        {
+                            Id = a.Id,
+                            ActionRowId = b.RowId,
+                            PlanRowId = c.RowId,
+                            ActionName = b.ActionName,
+                            ActionType = b.ActionType.Equals((byte)SchedulerActionTypes.ApiCall) ? _localizer["Api Call"].ToString() : _localizer["Execute Query"].ToString(),
+                            IsActive = b.IsActive || c.IsActive,
+                            LastRun = a.LastRun,
+                            PlanName = c.Title
+                        };
+
+            return Json(await query.AsNoTracking().OrderByDescending(a => a.Id).ToDataSourceResultAsync(request));
+        }
+        #endregion
+
+        #region AutoCompleteFilter
+        public async Task<JsonResult> SchedulerPlanFilter(string text, string selected)
+        {
+            var selectedArray = Array.Empty<string>();
+
+            if (!string.IsNullOrEmpty(selected))
+                selectedArray = selected.Split(',');
+
+            return Json(await db.SchedulerPlan.AsNoTracking().Where(a => a.Title.Contains(text) && !selectedArray.Contains(a.RowId)).Select(a => new { a.Title, a.RowId, a.Type, a.Frequency }).ToListAsync());
+        }
+
+        public async Task<JsonResult> SchedulerActionFilter(string text, string selected)
+        {
+            var selectedArray = Array.Empty<string>();
+
+            if (!string.IsNullOrEmpty(selected))
+                selectedArray = selected.Split(',');
+
+            return Json(await db.SchedulerAction.AsNoTracking().Where(a => a.ActionName.Contains(text) && !selectedArray.Contains(a.RowId)).Select(a => new { a.ActionName, a.RowId, a.ActionType, a.IsActive }).ToListAsync());
         }
         #endregion
     }
