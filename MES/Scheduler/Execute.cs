@@ -11,13 +11,14 @@ using System.Diagnostics;
 using System.Linq;
 
 using System.Threading.Tasks;
+using X.PagedList;
 
 namespace MES.Scheduler
 {
     public class Execute
     {
 
-        public static async Task<List<SchedulerReportVM>> GetAllJobs(IScheduler scheduler)
+        public static async Task<IPagedList<SchedulerReportVM>> GetAllJobs(IScheduler scheduler, int pageNumber, int pageSize)
         {
             List<SchedulerReportVM> reportVmList = new();
             var jobGroups = await scheduler.GetJobGroupNames();
@@ -43,7 +44,7 @@ namespace MES.Scheduler
                 }
             }
 
-            return reportVmList;
+            return reportVmList.OrderBy(a => a.Title).ToPagedList(pageNumber, pageSize);
         }
         public static async Task Run(ISchedulerFactory scheduler, ApplicationDbContext db)
         {

@@ -36,9 +36,12 @@ namespace MES.Controllers
         }
 
         
-        public async Task<IActionResult> SchedulerReport()
+        public async Task<IActionResult> SchedulerReport(int? p, int? size)
         {
-            return View(await Execute.GetAllJobs(await _scheduler.GetScheduler()));
+            int pageNumber = p ?? 1;
+            int pageSize = size ?? 50;
+
+            return View(await Execute.GetAllJobs(await _scheduler.GetScheduler(), pageNumber, pageSize));
         }
 
         public IActionResult Index()
