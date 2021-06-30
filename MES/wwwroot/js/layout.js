@@ -133,7 +133,7 @@ function onSort(e) {
     });
 }
 
-$('.nav').on('submit', '#nav-search > form', function (e) {
+$('nav.sidebar-nav').on('submit', '#nav-search > form', function (e) {
     e.preventDefault();
     var appendTag = $(this).parents('.nav');
     const formHtml = '<li id="nav-search" class="nav-item">' + $(this).parent().html() + '</li>';
@@ -155,6 +155,10 @@ $('.nav').on('submit', '#nav-search > form', function (e) {
             } else {
                 appendTag.html(r);
             }
+
+            $('img.svg').each(function () {
+                imgToSvg(this);
+            });
         },
         error: function (e) {
             notify(e.responseText, 'error');
@@ -170,7 +174,7 @@ function resetNavbarSearch() {
     if ($.trim(form.find('input').val()) == '') {
         return false;
     }
-    var appendTag = form.parents('.nav');
+    var appendTag = form.parents('nav.sidebar-nav');
     $.ajax({
         type: 'POST',
         url: form.attr('action'),
@@ -181,6 +185,10 @@ function resetNavbarSearch() {
         },
         success: function (r) {
             appendTag.html(r);
+
+            $('img.svg').each(function () {
+                imgToSvg(this);
+            });
         },
         error: function (e) {
             notify(e.responseText, 'error');
@@ -241,9 +249,8 @@ function arrayRemove(arr, value) {
 }
 
 // Replace all SVG images with inline SVG
-
-$('img.svg').each(function () {
-    var $img = $(this);
+function imgToSvg(tag) {
+    var $img = $(tag);
     var imgID = $img.attr('id');
     var imgClass = $img.attr('class');
     var imgURL = $img.data('src');
@@ -277,7 +284,10 @@ $('img.svg').each(function () {
         $img.replaceWith($svg);
 
     }, 'xml');
+}
 
+$('img.svg').each(function () {
+    imgToSvg(this);
 });
 
 $(document).ready(function () {
