@@ -1,4 +1,6 @@
-﻿function initializeDateTimePicker(type, selector) {
+﻿var selectedActions = [];
+
+function initializeDateTimePicker(type, selector) {
     let calType = 'persian';
     let initialValType = 'persian';
     if (isRtl == 0) {
@@ -149,9 +151,64 @@ function submitForm() {
     }
 }
 
+function onAdditionalData() {
+    return {
+        text: $('#SchedulerActions').val(),
+        selected: $('#SelectedActionIds').val()
+    };
+}
 
+function onDataBound(e) {
+    console.log(e);
+}
+
+function onChange(e) {
+    $('#SchedulerActions').data('kendoAutoComplete').value('');
+}
+
+function actionSelected(e) {
+    var DataItem = this.dataItem(e.item.index());
+    var rowId = DataItem.RowId;
+    var title = DataItem.ActionName;
+    var status = DataItem.IsActive;
+    var type = DataItem.ActionType;
+
+    var typeTitle;
+    if (type == 0)
+        typeTitle = $('#api-call-translate').val();
+    else
+        typeTitle = $('#execute-query-translate').val();
+
+    var statusTitle;
+    if (status)
+        statusTitle = $('#active-translate').val();
+    else
+        statusTitle = $('#inactive-translate').val();
+
+    if (selectedActions.length == 0)
+        $('#append-action').html('<div class="row mt-3"></div>');
+
+    selectedActions.push(rowId);
+    $('#SelectedActionIds').val(selectedActions);
+
+    $('#append-action > div').append('<div class="col-auto"><div class="btn btn-secondary pointer" data-row-id="' + rowId + '" onclick="removePlan(this)">' + title + ' <span class="badge badge-light">' + typeTitle + '</span> <span class="badge badge-light">' + statusTitle + '</span></div></div>');
+}
+
+function removePlan(t) {
+    var rowId = $(t).data('row-id');
+
+    selectedActions = arrayRemove(selectedActions, rowId);
+    $('#SelectedActionIds').val(selectedActions);
+
+    $(t).parent().fadeOut(200);
+    setTimeout(function () {
+        $(t).parent().remove();
+    }, 201);
+}
 
 $(document).ready(function () {
+    selectedActions = $('#SelectedActionIds').val().split(',');
+
     var type = $('#type-select').val();
     if (type == 0) {
         $('#append1').html($('#one-time-picker-input').html());
@@ -182,3 +239,17 @@ $(document).ready(function () {
         }
     }
 });
+
+//function getActions(t) {
+//    preloader();
+//    var rowId = $(t).data('row-id');
+//    $.get($('#get-actions-url').val(), { 'rowId': rowId }, function (r) {
+//        $('#actions-modal #append-section').html('<div class="row"></div>');
+//        $.each(r, function (i, v) {
+//            $('#actions-modal #append-section .row').append('<div class="col-auto mb-3"><div class="btn btn-secondary">' + v.name + ' <span class="badge badge-light">' + v.type + '</span> <span class="badge badge-light">' + v.status + '</span></div></div>');
+//        });
+//    }, 'json').then(function () {
+//        preloader();
+//        $('#actions-modal').modal('show');
+//    });
+//}

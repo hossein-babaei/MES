@@ -77,7 +77,7 @@
     columns.Bound(a => a.IsActive).ClientTemplateId("IsActiveTemplate");
     columns.Bound(a => a.IsSystemic).ClientTemplateId("IsSystemicTemplate");
 
-    columns.Bound(a => a.RowId).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Scheduler/EditScheduler/#: RowId #'><i class='fa fa-pencil'></i></a>").Title(Localizer["Edit"]);
+    columns.Bound(a => a.RowId).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Scheduler/EditScheduler/#: RowId #'><i class='fa fa-pencil'></i></a>").Title(Localizer["Edit"]);
 })
 .Pageable(pager => pager
 .Input(true)

@@ -5,6 +5,32 @@ using System.ComponentModel.DataAnnotations;
 
 namespace MES.Models
 {
+    public class SchedulerActionPlanVM
+    {
+        public long Id { get; set; }
+
+        [Display(Name = "SchedulerActionPlanVM**ActionRowId")]
+        public string ActionRowId { get; set; }
+
+        [Display(Name = "SchedulerActionPlanVM**PlanRowId")]
+        public string PlanRowId { get; set; }
+
+        [Display(Name = "SchedulerActionPlanVM**ActionName")]
+        public string ActionName { get; set; }
+
+        [Display(Name = "SchedulerActionPlanVM**PlanName")]
+        public string PlanName { get; set; }
+
+        [Display(Name = "SchedulerActionPlanVM**ActionType")]
+        public string ActionType { get; set; }
+
+        [Display(Name = "SchedulerActionPlanVM**LastRun")]
+        public DateTime? LastRun { get; set; }
+
+        [Display(Name = "SchedulerActionPlanVM**IsActive")]
+        public bool IsActive { get; set; }
+    }
+
     public class EditSchedulerActionVM
     {
         public string RowId { get; set; }
@@ -132,6 +158,10 @@ namespace MES.Models
 
         [Display(Name = "EditSchedulerPlanVM**IsActive")]
         public bool IsActive { get; set; }
+
+        [Display(Name = "EditSchedulerPlanVM**SelectedeActionIds")]
+        public string SelectedActionIds { get; set; }
+        public List<SchedulerAction> SchedulerActions { get; set; }
     }
 
     public class CreateSchedulerPlanVM

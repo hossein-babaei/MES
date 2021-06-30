@@ -1,0 +1,114 @@
+﻿@model SchedulerActionPlanVM
+
+@{
+    ViewData["Title"] = PgLocalizer["Scheduler Action Plan"];
+    var lang = CultureInfo.CurrentCulture.Name;
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+@section TelerikCss{
+    <link href="~/lib/kendo/css/web/kendo.bootstrap-v4.min.css" rel="stylesheet" />
+    @if (isRtl)
+    {
+        <link href="~/lib/kendo/css/web/kendo.rtl.min.css" rel="stylesheet" />
+    }
+}
+
+@section TelerikJs{
+    <script src="~/lib/kendo/js/kendo.all.min.js"></script>
+    <script src="~/lib/kendo/js/kendo.aspnetmvc.min.js"></script>
+    <script src="@Url.Content("~/lib/kendo/js/cultures/kendo.culture." + lang + ".min.js")"></script>
+    <script src="@Url.Content("~/lib/kendo/js/messages/kendo.messages." + lang + ".min.js")"></script>
+    <script type="text/javascript">
+        //set the Kendo UI culture
+        kendo.culture("@lang");
+    </script>
+}
+
+@section Scripts{
+    <script src="~/lib/jquery-ajax-unobtrusive/dist/jquery.unobtrusive-ajax.min.js"></script>
+    <script src="~/js/scheduler/scheduler-action-plan.min.js" asp-append-version="true"></script>
+
+    <script type="text/x-kendo-template" id="IsActiveTemplate">
+        #if (IsActive == true) { #
+            <span class="badge badge-success">@Localizer["Active"]</span>
+        # } else { #
+            <span class="badge badge-primary">@Localizer["Inactive"]</span>
+        # } #
+    </script>
+
+    <script type="text/x-kendo-template" id="LastRunTemplate">
+        #if (LastRun != null) { #
+            <span>#: LastRun.toLocaleDateString('@lang') #</span>
+        # } else { #
+            <span>---</span>
+        # } #
+    </script>
+}
+
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+</ol>
+
+<div class="container-fluid">
+    <div class="card" id="append">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-auto">
+                    <button class="btn btn-secondary" onclick="resetFilter()">@Localizer["Reset filter"]</button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div @if (isRtl) { <text> class="k-rtl" </text> }>
+                @(Html.Kendo().Grid<SchedulerActionPlanVM>()
+.Name("SchedulerActionPlan")
+.Columns(columns =>
+{
+    columns.Bound(a => a.ActionName).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
+    columns.Bound(a => a.PlanName).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
+    columns.Bound(a => a.ActionType).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
+    columns.Bound(a => a.LastRun).Filterable(false).Sortable(false).ClientTemplateId("LastRunTemplate");
+    columns.Bound(a => a.IsActive).Filterable(false).Sortable(false).ClientTemplateId("IsActiveTemplate");
+
+    columns.Bound(a => a.ActionRowId).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Scheduler/EditScheduler/#: ActionRowId #'><i class='fa fa-info'></i></a>");
+    columns.Bound(a => a.PlanRowId).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Scheduler/EditSchedulerPlan/#: PlanRowId #'><i class='fa fa-clipboard'></i></a>");
+})
+.Pageable(pager => pager
+.Input(true)
+.Numeric(true)
+.Info(true)
+.PreviousNext(true)
+.Refresh(true)
+.PageSizes(true)
+)
+.Filterable(ftb => ftb.Extra(true).Operators(ops => ops.ForString(str => str.Clear().Contains(Localizer["Contains"]).DoesNotContain(Localizer["Does not contain"]).IsEqualTo(Localizer["Is equal to"]).IsNotEqualTo(Localizer["Is not equals to"]).StartsWith(Localizer["Starts with"]).EndsWith("Ends with"))))
+.Sortable(s => s.AllowUnsort(true))
+.Navigatable()
+.Resizable(resize => resize.Columns(true))
+.Events(e => e.DataBound("onDataBound"))
+.DataSource(dataSource => dataSource
+.Ajax()
+.Batch(false)
+.PageSize(20)
+.Events(events =>
+{
+    events.Error("error_handler");
+    events.RequestStart("onKendoReqStart");
+})
+.Model(model =>
+{
+    model.Id(p => p.Id);
+    model.Field(p => p.Id).Editable(false);
+})
+.Read("SchedulerActionPlan_Read", "Scheduler")
+)
+        )
+            </div>
+
+        </div>
+    </div>
+</div>

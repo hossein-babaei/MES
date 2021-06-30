@@ -87,7 +87,8 @@
     columns.Bound(a => a.Frequency).ClientTemplateId("FrequencyTemplate");
     columns.Bound(a => a.IsActive).ClientTemplateId("IsActiveTemplate");
 
-    columns.Bound(a => a.RowId).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Scheduler/EditSchedulerPlan/#: RowId #'><i class='fa fa-pencil'></i></a>").Title(Localizer["Edit"]);
+    columns.Bound(a => a.RowId).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-primary btn-sm pointer' data-row-id='#: RowId #' onclick='getActions(this)'><i class='fa fa-info'></i></a>").Title(Localizer["Actions"]);
+    columns.Bound(a => a.RowId).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Scheduler/EditSchedulerPlan/#: RowId #'><i class='fa fa-pencil'></i></a>").Title(Localizer["Edit"]);
 })
 .Pageable(pager => pager
 .Input(true)
@@ -124,3 +125,26 @@
         </div>
     </div>
 </div>
+
+<div class="modal fade" id="actions-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">@Localizer["Scheduler Actions"]</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+
+                <div id="append-section"></div>
+               
+                <div class="text-center mt-3">
+                    <button class="btn btn-danger" type="button" data-dismiss="modal" aria-label="Close">@Localizer["Close"]</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<input id="get-actions-url" value="@Url.Action("GetActionsRelatedToPlan")" type="hidden" />
