@@ -225,4 +225,14 @@ namespace MES.Models
         [Display(Name = "CreateSchedulerPlanVM**IsActive")]
         public bool IsActive { get; set; }
     }
+
+    public class SchedulerReportVM
+    {
+        [Display(Name = "SchedulerReportVM**Title")]
+
+        public string Title { get; set; }
+
+        [Display(Name = "SchedulerReportVM**NextRunDateTime")]
+        public DateTime NextRunDateTime { get; set; }
+    }
 }

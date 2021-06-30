@@ -1,0 +1,67 @@
+﻿@using MES.Data.Scheduler
+@model IEnumerable<SchedulerReportVM>
+
+@{
+    ViewData["Title"] = PgLocalizer["Scheduler Report"];
+    var lang = CultureInfo.CurrentCulture.Name;
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+
+
+@section Scripts{
+    <script src="~/lib/jquery-ajax-unobtrusive/dist/jquery.unobtrusive-ajax.min.js"></script>
+    <script src="~/js/scheduler/scheduler-plan.min.js" asp-append-version="true"></script>
+
+}
+
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+</ol>
+
+<div class="container-fluid">
+    <div class="card" id="append">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-auto">
+                    <a class="btn btn-primary" asp-action="SchedulerReport">@Localizer["Refresh"]</a>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">@Localizer["Title"] </th>
+
+                        <th scope="col"> @Localizer["NextRunDate"] </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+                    @{ var counter = 1;
+                        foreach (var r in Model)
+                        {
+
+                            <tr>
+                                <td>@counter</td>
+                                <td>@r.Title</td>
+                                <td>@r.NextRunDateTime</td>
+                            </tr>
+                            counter += 1;
+                        }
+                    }
+                </tbody>
+            </table>
+
+
+
+        </div>
+    </div>
+</div>

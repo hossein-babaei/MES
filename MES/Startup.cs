@@ -64,7 +64,7 @@ namespace MES
             }).AddEntityFrameworkStores<ApplicationDbContext>().AddDefaultTokenProviders();
 
             services.AddLocalization(options => options.ResourcesPath = "Resources");
-
+            
             services.AddControllersWithViews()
                 .AddViewLocalization()
                 .AddDataAnnotationsLocalization(opt => { opt.DataAnnotationLocalizerProvider = (type, factory) => factory.Create(typeof(DataAnnotationResource)); });
@@ -187,10 +187,16 @@ namespace MES
             app.UseAuthentication();
             app.UseAuthorization();
 
+            app.SchedulerRunner();
+
             app.UseSession();
 
             //Add user fullname and avatar to session memory
             app.UseUserFullnameSession();
+
+        
+
+
 
             app.UseEndpoints(endpoints =>
             {

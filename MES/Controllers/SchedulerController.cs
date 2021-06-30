@@ -35,11 +35,10 @@ namespace MES.Controllers
             _localizer = localizer;
         }
 
-        public async Task<IActionResult> Run()
+        
+        public async Task<IActionResult> SchedulerReport()
         {
-            await Execute.Run(_scheduler, db);
-
-            return Ok();
+            return View(await Execute.GetAllJobs(await _scheduler.GetScheduler()));
         }
 
         public IActionResult Index()

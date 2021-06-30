@@ -7,6 +7,7 @@ using Quartz.Impl.Matchers;
 using Quartz.Listener;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 
 using System.Threading.Tasks;
@@ -16,28 +17,56 @@ namespace MES.Scheduler
     public class Execute
     {
 
-
-        public static async Task Run(ISchedulerFactory scheduler, ApplicationDbContext db)
+        public static async Task<List<SchedulerReportVM>> GetAllJobs(IScheduler scheduler)
         {
+            List<SchedulerReportVM> reportVmList = new();
+            var jobGroups = await scheduler.GetJobGroupNames();
 
-            IScheduler sched = await scheduler.GetScheduler();
-
-            await sched.Clear();
-
-            var actionPlanData = (from actionPlan in db.SchedulerActionPlan
-                                  join plan in db.SchedulerPlan on actionPlan.SchedulerPlanId equals plan.Id
-                                  join action in db.SchedulerAction on actionPlan.SchedulerActionId equals action.Id
-                                  where action.IsActive && plan.IsActive
-                                  select new { Plan = plan, ActionPlan = actionPlan, Action = action }).AsNoTracking();
-
-            foreach (var p in actionPlanData)
+            foreach (var group in jobGroups)
             {
-                AddJob(sched, p.Plan, p.Action, p.ActionPlan);
+                var groupMatcher = GroupMatcher<JobKey>.GroupContains(group);
+                var jobKeys = await scheduler.GetJobKeys(groupMatcher);
+
+                foreach (var jobKey in jobKeys)
+                {
+                    var detail = await scheduler.GetJobDetail(jobKey);
+                    var triggers = await scheduler.GetTriggersOfJob(jobKey);
+                    foreach (ITrigger trigger in triggers)
+                    {
+                        DateTimeOffset? nextFireTime = trigger.GetNextFireTimeUtc();
+                        if (nextFireTime.HasValue)
+                        {
+                            reportVmList.Add(new SchedulerReportVM() { Title = detail.Description, NextRunDateTime = nextFireTime.Value.LocalDateTime });
+                            Debug.WriteLine(nextFireTime.Value.LocalDateTime.ToString());
+                        }
+                    }
+                }
             }
 
-            if (!sched.IsStarted)
-                await sched.Start();
+            return reportVmList;
+        }
+        public static async Task Run(ISchedulerFactory scheduler, ApplicationDbContext db)
+        {
+            IScheduler sched = await scheduler.GetScheduler();
 
+            if (!sched.GetJobGroupNames().Result.Any())
+            {
+
+                var actionPlanData = (from actionPlan in db.SchedulerActionPlan
+                                      join plan in db.SchedulerPlan on actionPlan.SchedulerPlanId equals plan.Id
+                                      join action in db.SchedulerAction on actionPlan.SchedulerActionId equals action.Id
+                                      where action.IsActive && plan.IsActive
+                                      select new { Plan = plan, ActionPlan = actionPlan, Action = action }).AsNoTracking();
+
+                foreach (var p in actionPlanData)
+                {
+                    AddJob(sched, p.Plan, p.Action, p.ActionPlan);
+                }
+
+                if (!sched.IsStarted)
+                    await sched.Start();
+
+            }
         }
 
         public static void AddJob(IScheduler scheduler, SchedulerPlan plan, SchedulerAction action, SchedulerActionPlan actionPlan)
@@ -53,6 +82,7 @@ namespace MES.Scheduler
 
             IJobDetail job = JobBuilder.Create<Job>()
                 .WithIdentity(jobKey)
+                .WithDescription($"{action.ActionName} - {plan.Title}")
                 .UsingJobData(jobDataMap)
                 .RequestRecovery()
                 .Build();
@@ -65,10 +95,8 @@ namespace MES.Scheduler
                   .WithRepeatCount(0))
               .Build();
 
-            
+
             scheduler.ScheduleJob(job, trigger);
-            //scheduler.ListenerManager.AddJobListener(new JobListener() { Name = $"{action.ActionName}_Job" });
-            //scheduler.ListenerManager.AddJobListener<JobListener>(GroupMatcher<JobKey>.GroupEquals(jobKey.Group));
         }
 
         public static void RemoveJob(IScheduler scheduler, string actionName, long actionPlanId)
