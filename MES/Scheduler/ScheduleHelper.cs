@@ -140,7 +140,7 @@ namespace MES.Scheduler
                     }
                 }
             }
-            Console.WriteLine(executableDate);
+            
             lastRunDate = executableDate;
             return executableDate.Subtract(lastRun);
         }

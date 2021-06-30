@@ -23,7 +23,7 @@ namespace MES.Scheduler
             List<SchedulerReportVM> reportVmList = new();
             var jobGroups = scheduler.GetJobGroupNames().Result.OrderBy(a => a);
 
-            
+
             foreach (var group in jobGroups.ToPagedListAsync(pageNumber, pageSize).Result.AsParallel())
             {
                 var groupMatcher = GroupMatcher<JobKey>.GroupEquals(group);
@@ -48,7 +48,7 @@ namespace MES.Scheduler
             result.TotalItemCount = jobGroups.Count();
             result.PageNumber = pageNumber;
             result.PageCount = (int)Math.Ceiling((decimal)(result.TotalItemCount / pageSize));
-            
+
             return result;
 
         }
@@ -99,7 +99,8 @@ namespace MES.Scheduler
               .StartAt(lastRunDate.Value)
               .WithDescription($"{action.ActionName} - {plan.Title}")
               .WithSimpleSchedule(x => x
-                  .WithInterval(timeSpan))
+                  .WithInterval(timeSpan)
+                  .WithRepeatCount(0))
               .Build();
 
 

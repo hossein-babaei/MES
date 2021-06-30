@@ -44,6 +44,7 @@ namespace MES.Scheduler
                 else if (actionData.ActionType == (byte)SchedulerActionTypes.ExecuteQuery)
                     db.Database.ExecuteSqlRaw(actionData.QueryString);
 
+
                 UpdateLastRunDatetime(actionPlanData.Id);
 
             }
@@ -52,12 +53,24 @@ namespace MES.Scheduler
 
             }
 
+            if (planData.Type == (byte)SchedulerPlanTypes.OneTime && planData.OneTimeOccurrenceTime <= DateTime.Now)
+            {
+                UpdatePlanAsInactive(actionPlanData.SchedulerPlanId);
+                Scheduler.Execute.RemoveJob(scheduler, actionData.ActionName, actionPlanData.Id);
+                return Task.CompletedTask;
+            }
+
             Scheduler.Execute.RefreshJobSchedule(context.Scheduler, planData, actionData, actionPlanData);
             return Task.CompletedTask;
         }
         private void UpdateLastRunDatetime(long actionPlanId)
         {
             db.SchedulerActionPlan.Where(o => o.Id == actionPlanId).First().LastRun = DateTime.Now;
+            db.SaveChanges();
+        }
+        private void UpdatePlanAsInactive(long planId)
+        {
+            db.SchedulerPlan.Where(o => o.Id == planId).First().IsActive = false;
             db.SaveChanges();
         }
 

@@ -83,8 +83,11 @@ namespace MES.Helpers
                     {
                         while (reader.Read())
                         {
-                            Console.WriteLine(String.Format("{0}, {1}",
-                                reader[0], reader[1]));
+                            var a = 0;
+                            if (a==0)
+                            { }
+                            //Console.WriteLine(String.Format("{0}, {1}",
+                            //    reader[0], reader[1]));
                         }
                     }
                 }
@@ -122,7 +125,7 @@ namespace MES.Helpers
         }
 
         public object ExecuteScalar(string procedureName, List<SqlParameter> parameters, CommandType commandType = CommandType.Text)
-        { 
+        {
             object returnValue = null;
 
             try
