@@ -35,7 +35,7 @@ namespace MES.Controllers
             _localizer = localizer;
         }
 
-        
+
         public async Task<IActionResult> SchedulerReport(int? p, int? size)
         {
             int pageNumber = p ?? 1;
@@ -640,9 +640,7 @@ namespace MES.Controllers
 
             if (addedActions.Any())
             {
-                var scheduler = await _scheduler.GetScheduler();
-
-                var addedAction = await db.SchedulerAction.Include(a => a.SchedulerActionPlans).Where(a => addedActions.Contains(a.RowId)).ToListAsync();
+                var addedAction = await db.SchedulerAction.Where(a => addedActions.Contains(a.RowId)).ToListAsync();
                 foreach (var added in addedAction)
                 {
                     db.Add(new SchedulerActionPlan
@@ -650,8 +648,6 @@ namespace MES.Controllers
                         SchedulerActionId = added.Id,
                         SchedulerPlanId = item.Id
                     });
-
-                    Execute.AddJob(scheduler, item, added, added.SchedulerActionPlans.Single(a => a.SchedulerPlanId.Equals(item.Id)));
                 }
             }
 
@@ -671,11 +667,22 @@ namespace MES.Controllers
 
             }
 
+
             db.Update(item);
 
             try
             {
+
                 await db.SaveChangesAsync();
+
+                var actionPlanData = await db.SchedulerActionPlan.Where(ap => ap.SchedulerPlanId == item.Id).Include(o => o.SchedulerAction).Include(o => o.SchedulerPlan).AsNoTracking().ToListAsync();
+                var scheduler = await _scheduler.GetScheduler();
+                foreach (var ap in actionPlanData.AsParallel())
+                {
+                    Execute.RemoveJob(scheduler, ap.SchedulerAction.ActionName, ap.Id);
+                    Execute.AddJob(scheduler, ap.SchedulerPlan, ap.SchedulerAction, ap);
+                }
+
 
                 TempData.Put("Notification", _notification.GlobalSuccess());
                 return RedirectToAction(nameof(SchedulerPlan));

@@ -21,11 +21,12 @@ namespace MES.Scheduler
         public static async Task<IPagedList<SchedulerReportVM>> GetAllJobs(IScheduler scheduler, int pageNumber, int pageSize)
         {
             List<SchedulerReportVM> reportVmList = new();
-            var jobGroups = await scheduler.GetJobGroupNames();
+            var jobGroups = scheduler.GetJobGroupNames().Result.OrderBy(a => a);
 
-            foreach (var group in jobGroups.AsParallel())
+            
+            foreach (var group in jobGroups.ToPagedListAsync(pageNumber, pageSize).Result.AsParallel())
             {
-                var groupMatcher = GroupMatcher<JobKey>.GroupContains(group);
+                var groupMatcher = GroupMatcher<JobKey>.GroupEquals(group);
                 var jobKeys = await scheduler.GetJobKeys(groupMatcher);
 
                 foreach (var jobKey in jobKeys.AsParallel())
@@ -38,13 +39,18 @@ namespace MES.Scheduler
                         if (nextFireTime.HasValue)
                         {
                             reportVmList.Add(new SchedulerReportVM() { Title = detail.Description, NextRunDateTime = nextFireTime.Value.LocalDateTime });
-                            //Debug.WriteLine(nextFireTime.Value.LocalDateTime.ToString());
                         }
                     }
                 }
             }
 
-            return reportVmList.OrderBy(a => a.Title).ToPagedList(pageNumber, pageSize);
+            var result = reportVmList.OrderBy(a => a.NextRunDateTime).ThenBy(o => o.Title).ToPagedList(1, pageSize);
+            result.TotalItemCount = jobGroups.Count();
+            result.PageNumber = pageNumber;
+            result.PageCount = (int)Math.Ceiling((decimal)(result.TotalItemCount / pageSize));
+            
+            return result;
+
         }
         public static async Task Run(ISchedulerFactory scheduler, ApplicationDbContext db)
         {
@@ -91,9 +97,9 @@ namespace MES.Scheduler
             ITrigger trigger = TriggerBuilder.Create()
               .WithIdentity($"{action.ActionName}_Trigger", $"{actionPlan.Id}_Group")
               .StartAt(lastRunDate.Value)
+              .WithDescription($"{action.ActionName} - {plan.Title}")
               .WithSimpleSchedule(x => x
-                  .WithInterval(timeSpan)
-                  .WithRepeatCount(0))
+                  .WithInterval(timeSpan))
               .Build();
 
 

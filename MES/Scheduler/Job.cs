@@ -47,7 +47,7 @@ namespace MES.Scheduler
                 UpdateLastRunDatetime(actionPlanData.Id);
 
             }
-            catch (Exception ex)
+            catch (Exception)
             {
 
             }
