@@ -64,7 +64,7 @@ namespace MES
             }).AddEntityFrameworkStores<ApplicationDbContext>().AddDefaultTokenProviders();
 
             services.AddLocalization(options => options.ResourcesPath = "Resources");
-            
+
             services.AddControllersWithViews()
                 .AddViewLocalization()
                 .AddDataAnnotationsLocalization(opt => { opt.DataAnnotationLocalizerProvider = (type, factory) => factory.Create(typeof(DataAnnotationResource)); });
@@ -73,7 +73,8 @@ namespace MES
                 .AddMvc(options => options.EnableEndpointRouting = false).SetCompatibilityVersion(CompatibilityVersion.Version_3_0)
                 .AddNewtonsoftJson(options => options.SerializerSettings.ContractResolver = new DefaultContractResolver());
 
-            services.AddSignalR(opt => {
+            services.AddSignalR(opt =>
+            {
                 opt.EnableDetailedErrors = true;
             });
 
@@ -108,10 +109,13 @@ namespace MES
                 // these are the defaults
                 q.UseSimpleTypeLoader();
                 q.UseInMemoryStore();
+
+                
                 q.UseDefaultThreadPool(tp =>
                 {
                     tp.MaxConcurrency = 10;
                 });
+                
                 //q.AddJobListener<Scheduler.JobListener>();
             });
 
@@ -194,7 +198,7 @@ namespace MES
             //Add user fullname and avatar to session memory
             app.UseUserFullnameSession();
 
-        
+
 
 
 

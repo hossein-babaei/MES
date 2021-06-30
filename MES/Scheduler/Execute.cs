@@ -22,22 +22,22 @@ namespace MES.Scheduler
             List<SchedulerReportVM> reportVmList = new();
             var jobGroups = await scheduler.GetJobGroupNames();
 
-            foreach (var group in jobGroups)
+            foreach (var group in jobGroups.AsParallel())
             {
                 var groupMatcher = GroupMatcher<JobKey>.GroupContains(group);
                 var jobKeys = await scheduler.GetJobKeys(groupMatcher);
 
-                foreach (var jobKey in jobKeys)
+                foreach (var jobKey in jobKeys.AsParallel())
                 {
                     var detail = await scheduler.GetJobDetail(jobKey);
                     var triggers = await scheduler.GetTriggersOfJob(jobKey);
-                    foreach (ITrigger trigger in triggers)
+                    foreach (ITrigger trigger in triggers.AsParallel())
                     {
                         DateTimeOffset? nextFireTime = trigger.GetNextFireTimeUtc();
                         if (nextFireTime.HasValue)
                         {
                             reportVmList.Add(new SchedulerReportVM() { Title = detail.Description, NextRunDateTime = nextFireTime.Value.LocalDateTime });
-                            Debug.WriteLine(nextFireTime.Value.LocalDateTime.ToString());
+                            //Debug.WriteLine(nextFireTime.Value.LocalDateTime.ToString());
                         }
                     }
                 }

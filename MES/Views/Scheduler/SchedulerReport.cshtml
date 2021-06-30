@@ -46,7 +46,7 @@
 
                 <tbody>
                     @{ var counter = 1;
-                        foreach (var r in Model)
+                        foreach (var r in Model.OrderBy(o => o.NextRunDateTime).ThenBy(o => o.Title))
                         {
 
                             <tr>
