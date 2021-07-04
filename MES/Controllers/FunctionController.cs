@@ -83,7 +83,7 @@ namespace MES.Controllers
                            Name = a.Name,
                            Predecessor = a.Predecessor,
                            TranslateId = b.Id,
-                           Url = a.Url,
+                           //Url = a.Url,
                            HelpLastEdit = d == null ? null : d.ValidFrom
                        };
 
@@ -116,7 +116,7 @@ namespace MES.Controllers
                     Name = f.Name,
                     Predecessor = f.Predecessor,
                     SubModuleId = f.SubModuleId,
-                    Url = f.Url,
+                    //Url = f.Url,
                     TableId = f.TableId,
                     TableName = f.TableName
                 });
@@ -211,7 +211,7 @@ namespace MES.Controllers
                 SubModuleId = item.SubModuleId,
                 TableId = item.TableId,
                 TableName = item.TableName,
-                Url = item.Url,
+                //Url = item.Url,
                 TranslatedName = translateInfo == null ? "" : translateInfo.Value
             });
         }
@@ -284,7 +284,7 @@ namespace MES.Controllers
                 item.SubModuleId = f.SubModuleId;
                 item.TableId = f.TableId;
                 item.TableName = f.TableName;
-                item.Url = f.Url;
+                //item.Url = f.Url;
                 db.Update(item);
 
                 try
@@ -306,10 +306,12 @@ namespace MES.Controllers
         [HttpPost]
         public async Task<IActionResult> RedirectByCode(string code)
         {
-            var function = await db.SystemFunction.AsNoTracking().FirstOrDefaultAsync(a => a.Code.Equals(code));
+            var function = await db.SystemFunction.Include(a => a.SystemSecurityRoutes).AsNoTracking().FirstOrDefaultAsync(a => 
+            a.Code.Equals(code) && a.SystemSecurityRoutes == null ? false : a.SystemSecurityRoutes.Any(a => a.Type.Equals((byte)SystemRouteTypes.Read) || a.Type.Equals((byte)SystemRouteTypes.Execute)));
 
+            var route = function.SystemSecurityRoutes.FirstOrDefault(a => a.Type.Equals((byte)SystemRouteTypes.Read) || a.Type.Equals((byte)SystemRouteTypes.Execute));
             if (function != null)
-                return Redirect(function.Url);
+                return Redirect($"{route.ControllerName}/{route.ActionName}{(route.QueryString.Contains('=') ? "?" : "/")}{route.QueryString}");
 
             TempData.Put("Notification", _notification.CustomError(_localizer["The code entered did not contain any results."].ToString()));
             return Redirect(Request.Headers["Referer"].ToString());

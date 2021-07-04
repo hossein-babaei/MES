@@ -21,7 +21,7 @@ namespace MES
                 try
                 {
                     var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-                    var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+                    var roleManager = serviceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
                     AdminUserAndRoleInit.SeedData(userManager, roleManager);
 
                     //var ctx = serviceProvider.GetRequiredService<IHttpContextAccessor>();

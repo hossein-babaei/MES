@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = PgLocalizer["Edit User"];
     var userRoles = (IList<string>)ViewData["UserRoles"];
-    var roles = (List<Microsoft.AspNetCore.Identity.IdentityRole>)ViewData["Roles"];
+    var roles = (List<ApplicationRole>)ViewData["Roles"];
 }
 
 @section Scripts{ 

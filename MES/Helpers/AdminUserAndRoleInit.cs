@@ -6,7 +6,7 @@ namespace Helpers
 {
     public static class AdminUserAndRoleInit
     {
-        public static void SeedData(UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager)
+        public static void SeedData(UserManager<ApplicationUser> userManager, RoleManager<ApplicationRole> roleManager)
         {
             SeedRoles(roleManager);
             SeedUsers(userManager);
@@ -45,11 +45,11 @@ namespace Helpers
         /// Seeding the required roles to db
         /// </summary>
         /// <param name="roleManager">RoleManager<T></param>
-        private static void SeedRoles(RoleManager<IdentityRole> roleManager)
+        private static void SeedRoles(RoleManager<ApplicationRole> roleManager)
         {
             if (!roleManager.RoleExistsAsync("Admin").Result)
             {
-                IdentityRole role = new IdentityRole
+                ApplicationRole role = new ApplicationRole
                 {
                     Name = "Admin"
                 };
@@ -59,7 +59,7 @@ namespace Helpers
 
             if (!roleManager.RoleExistsAsync("User").Result)
             {
-                IdentityRole role = new IdentityRole
+                ApplicationRole role = new ApplicationRole
                 {
                     Name = "User"
                 };

@@ -23,7 +23,7 @@ namespace MES.Controllers
         private readonly ApplicationDbContext db;
         private readonly IWebHostEnvironment _environment;
         private readonly GenerateViewNotification _notification;
-        private readonly RoleManager<IdentityRole> _roleManager;
+        private readonly RoleManager<ApplicationRole> _roleManager;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IStringLocalizer<MessageResource> _localizer;
         private readonly string culture = CultureInfo.CurrentCulture.Name;
@@ -32,7 +32,7 @@ namespace MES.Controllers
             ApplicationDbContext context,
             IWebHostEnvironment environment,
             GenerateViewNotification notification,
-            RoleManager<IdentityRole> roleManager,
+            RoleManager<ApplicationRole> roleManager,
             UserManager<ApplicationUser> userManager,
             IStringLocalizer<MessageResource> localizer)
         {

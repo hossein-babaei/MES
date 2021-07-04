@@ -36,7 +36,7 @@ namespace MES.Data
         [Required(ErrorMessage = "Filling {0} is required.")]
         public bool IsChild { get; set; }
 
-        public HierarchyId TreeId { get; set; }
+        public HierarchyId TreeId { get; set; } //re-factor
 
         [ForeignKey(nameof(NavigationMapType))]
         public long TypeId { get; set; }

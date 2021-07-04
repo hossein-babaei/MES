@@ -1,0 +1,79 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace MES.Models
+{
+    public class SecurityAccess
+    {
+        public string ControllerName { get; set; }
+        public string ActionName { get; set; }
+        public string QueryString { get; set; }
+    }
+
+    public class CreateSecurityPermissionVM
+    {
+        [Display(Name = "CreateSecurityPermissionVM**ItemId")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string ItemId { get; set; } // role or user id
+
+        public string SelectedItems { get; set; }
+    }
+
+    public class CreateSecurityPermissionTreeVM
+    {
+        [Display(Name = "CreateSecurityPermissionTreeVM**Title")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string Title { get; set; }
+
+        [Display(Name = "CreateSecurityPermissionTreeVM**Id")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public long Id { get; set; }
+
+        [Display(Name = "CreateSecurityPermissionTreeVM**Type")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public byte Type { get; set; } // PermissionVMRelationType
+
+        [Display(Name = "CreateSecurityPermissionTreeVM**ParentId")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public long? ParentId { get; set; }
+
+        [Display(Name = "CreateSecurityPermissionTreeVM**PermissionTypeTitle")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string PermissionTypeTitle { get; set; } // title of permission type
+    }
+
+    public class EditSecurityPermissionVM
+    {
+        [Required]
+        public string RowId { get; set; }
+
+        [Display(Name = "EditSecurityPermissionVM**ItemId")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string ItemId { get; set; } // role or user id
+
+        public string SelectedItems { get; set; }
+    }
+
+    public class EditSecurityPermissionTreeVM
+    {
+
+        [Display(Name = "EditSecurityPermissionTreeVM**Title")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string Title { get; set; }
+
+        [Display(Name = "EditSecurityPermissionTreeVM**Id")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public long Id { get; set; }
+
+        [Display(Name = "EditSecurityPermissionTreeVM**Type")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public byte Type { get; set; } // PermissionVMRelationType
+
+        [Display(Name = "EditSecurityPermissionTreeVM**ParentId")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public long? ParentId { get; set; }
+
+        [Display(Name = "EditSecurityPermissionTreeVM**PermissionTypeTitle")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string PermissionTypeTitle { get; set; } // title of permission type
+    }
+}

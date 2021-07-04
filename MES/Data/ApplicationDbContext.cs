@@ -1,5 +1,6 @@
 ﻿using MES.Data.Message;
 using MES.Data.Scheduler;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -42,12 +43,25 @@ namespace MES.Data
         public DbSet<SystemColumn> SystemColumn { get; set; }
         public DbSet<SystemFunction> SystemFunction { get; set; }
         public DbSet<SystemTranslate> SystemTranslate { get; set; }
+        public DbSet<SystemSecurityRoute> SystemSecurityRoutes { get; set; }
+        public DbSet<SystemSecurityRolePermission> SystemSecurityRolePermissions { get; set; }
+        public DbSet<SystemSecurityUserPermission> SystemSecurityUserPermissions { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
             modelBuilder.HasDefaultSchema("dbo");
+
+
+            modelBuilder.Entity<ApplicationUser>().ToTable("SystemUser");
+            modelBuilder.Entity<IdentityUserRole<string>>().ToTable("SystemUserRole");
+            modelBuilder.Entity<IdentityUserLogin<string>>().ToTable("SystemUserLogin");
+            modelBuilder.Entity<IdentityUserClaim<string>>().ToTable("SystemUserClaim");
+            modelBuilder.Entity<IdentityRole>().ToTable("SystemRole");
+            modelBuilder.Entity<IdentityRoleClaim<string>>().ToTable("SystemRoleClaim");
+            modelBuilder.Entity<IdentityUserToken<string>>().ToTable("SystemUserToken");
+
 
             modelBuilder.Entity<SystemLanguage>().HasData(new SystemLanguage[]
             {
@@ -106,6 +120,20 @@ namespace MES.Data
             modelBuilder.Entity<SchedulerAction>().HasMany(i => i.SchedulerActionPlans).WithOne(a => a.SchedulerAction).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<SchedulerAction>().HasOne(i => i.ApplicationUser).WithMany(a => a.SchedulerActions).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<SchedulerPlan>().HasMany(i => i.SchedulerActionPlans).WithOne(a => a.SchedulerPlan).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<SystemSecurityRoute>().HasOne(i => i.SystemFunction).WithMany(a => a.SystemSecurityRoutes).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<SystemFunction>().HasMany(i => i.SystemSecurityRolePermissions).WithOne(a => a.SystemFunction).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemFunction>().HasMany(i => i.SystemSecurityUserPermissions).WithOne(a => a.SystemFunction).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<SystemModule>().HasMany(i => i.SystemSecurityRolePermissions).WithOne(a => a.SystemModule).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemModule>().HasMany(i => i.SystemSecurityUserPermissions).WithOne(a => a.SystemModule).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<SystemSubModule>().HasMany(i => i.SystemSecurityRolePermissions).WithOne(a => a.SystemSubModule).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemSubModule>().HasMany(i => i.SystemSecurityUserPermissions).WithOne(a => a.SystemSubModule).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<SystemSecurityRolePermission>().HasOne(i => i.ApplicationRole).WithMany(a => a.SystemSecurityRolePermissions).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemSecurityUserPermission>().HasOne(i => i.ApplicationUser).WithMany(a => a.SystemSecurityUserPermissions).OnDelete(DeleteBehavior.NoAction);
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder builder)

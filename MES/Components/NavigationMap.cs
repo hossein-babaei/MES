@@ -2,8 +2,6 @@
 using MES.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -35,7 +33,7 @@ namespace MES.Components
 
             var navigationMapTypeId = await _context.NavigationMapType.AsNoTracking().Where(a => a.RowId.Equals(navigationMapTypeRowId)).Select(a => a.Id).SingleAsync();
 
-            return View(await _context.NavigationMap.Include(a => a.SystemFunction).Where(a => a.TypeId.Equals(navigationMapTypeId) && a.TreeId.GetLevel() <= 4).Select(a => new NavigationMapVM
+            return View(await _context.NavigationMap.Where(a => a.TypeId.Equals(navigationMapTypeId) && a.TreeId.GetLevel() <= 4).Select(a => new NavigationMapVM
             {
                 Id = a.Id,
                 RowId = a.RowId,
@@ -45,7 +43,7 @@ namespace MES.Components
                 Sequence = a.Sequence,
                 Title = a.Title,
                 Type = a.Type,
-                Url = a.Type.Equals((byte)NavigationMapTypes.Function) ? a.SystemFunction.Url : a.Url
+                Url = a.Url
             }).ToListAsync());
         }
     }

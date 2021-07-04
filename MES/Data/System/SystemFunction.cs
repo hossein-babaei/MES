@@ -24,9 +24,9 @@ namespace MES.Data
         [Display(Name = "SystemFunction**TableId")]
         public long? TableId { get; set; }
 
-        [Display(Name = "SystemFunction**Url")]
-        [Required(ErrorMessage = "Filling {0} is required.")]
-        public string Url { get; set; }
+        //[Display(Name = "SystemFunction**Url")]
+        //[Required(ErrorMessage = "Filling {0} is required.")]
+        //public string Url { get; set; }
 
         [Display(Name = "SystemFunction**Code")]
         [StringLength(8, MinimumLength = 4, ErrorMessage = "{0} must be between {2} and {1} characters.")]
@@ -52,8 +52,12 @@ namespace MES.Data
 
         public ICollection<SystemNavigationMap> NavigationMaps { get; set; }
         public ICollection<SystemColumn> SystemColumns { get; set; }
+        public ICollection<SystemSecurityRoute> SystemSecurityRoutes { get; set; }
         public ICollection<SupportTicketingRoom> SupportTicketingRooms { get; set; }
         public ICollection<SupportTicketingSupporterAccess> SupportTicketingSupporterAccesses { get; set; }
+
+        public ICollection<SystemSecurityUserPermission> SystemSecurityUserPermissions { get; set; }
+        public ICollection<SystemSecurityRolePermission> SystemSecurityRolePermissions { get; set; }
 
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();

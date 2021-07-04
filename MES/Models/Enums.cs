@@ -83,4 +83,41 @@
         ApiCall,
         ExecuteQuery
     }
+
+    public enum SystemRouteTypes
+    {
+        Read,
+        Delete,
+        Create,
+        GetUpdate,
+        PostUpdate,
+        Print,
+        Export,
+        Email,
+        Execute,
+        Other
+    }
+
+    public enum SystemPermissionTypes
+    {
+        Read,
+        Delete,
+        Create,
+        GetUpdate,
+        PostUpdate,
+        Print,
+        Export,
+        Email,
+        Execute,
+        Other,
+        Full,
+        Deny
+    }
+
+    public enum PermissionVMRelationType
+    {
+        Module,
+        Submodule,
+        Function
+    }
 }

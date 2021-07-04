@@ -39,6 +39,9 @@ namespace MES.Data
         public ICollection<SupportTicketingRoom> SupportTicketingRooms { get; set; }
         public ICollection<SupportTicketingSupporterAccess> SupportTicketingSupporterAccesses { get; set; }
 
+        public ICollection<SystemSecurityUserPermission> SystemSecurityUserPermissions { get; set; }
+        public ICollection<SystemSecurityRolePermission> SystemSecurityRolePermissions { get; set; }
+
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();
 

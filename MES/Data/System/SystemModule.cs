@@ -28,6 +28,9 @@ namespace MES.Data
             
         public ICollection<SystemSubModule> SubModules { get; set; }
 
+        public ICollection<SystemSecurityUserPermission> SystemSecurityUserPermissions { get; set; }
+        public ICollection<SystemSecurityRolePermission> SystemSecurityRolePermissions { get; set; }
+
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();
 

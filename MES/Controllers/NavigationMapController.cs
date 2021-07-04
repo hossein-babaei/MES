@@ -83,8 +83,6 @@ namespace MES.Controllers
                        join b in db.SystemTranslate on a.Title equals b.Key into bb
                        from c in bb.DefaultIfEmpty()
                        where a.TypeId.Equals(type.Id) && (c == null ? true : (c.Type.Equals((byte)SystemTranslateTypes.NavigationMap) && c.LanguageId.Equals(languageId)))
-                       join d in db.SystemFunction on a.FunctionId equals d.Id into dd
-                       from e in dd.DefaultIfEmpty()
                        select new NavigationMapWithTranslateVM
                        {
                            Id = a.Id,
@@ -94,7 +92,7 @@ namespace MES.Controllers
                            Title = a.Title,
                            TranslatedTitle = string.IsNullOrEmpty(c.Value) ? "---" : c.Value,
                            Type = a.Type,
-                           Url = e.Url != null ? e.Url : a.Url
+                           Url = a.Url
                        };
 
 
@@ -139,6 +137,7 @@ namespace MES.Controllers
                     IsChild = false,
                     Type = n.Type
                 };
+
                 db.Add(nMap);
 
                 //translation section
@@ -426,7 +425,7 @@ namespace MES.Controllers
                 Url = a.Url
             }).ToListAsync();
 
-            return View(await db.NavigationMap.Include(a => a.SystemFunction).Where(a => a.ParentId.Equals(item.Id)).Select(a => new NavigationMapVM
+            return View(await db.NavigationMap.Where(a => a.ParentId.Equals(item.Id)).Select(a => new NavigationMapVM
             {
                 Id = a.Id,
                 RowId = a.RowId,
@@ -436,7 +435,7 @@ namespace MES.Controllers
                 Sequence = a.Sequence,
                 Title = a.Title,
                 Type = a.Type,
-                Url = a.Type.Equals((byte)NavigationMapTypes.Function) ? a.SystemFunction.Url : a.Url
+                Url = a.Url
             }).OrderBy(a => a.Sequence).ToListAsync());
         }
 
@@ -471,7 +470,7 @@ namespace MES.Controllers
 
             if (string.IsNullOrWhiteSpace(keyword))
             {
-                return PartialView("~/Views/Shared/Components/NavigationMap/Default.cshtml", await db.NavigationMap.Include(a => a.SystemFunction).Where(a => a.TypeId.Equals(navigationMapTypeId) && a.TreeId.GetLevel() <= 4).Select(a => new NavigationMapVM
+                return PartialView("~/Views/Shared/Components/NavigationMap/Default.cshtml", await db.NavigationMap.Where(a => a.TypeId.Equals(navigationMapTypeId) && a.TreeId.GetLevel() <= 4).Select(a => new NavigationMapVM
                 {
                     Id = a.Id,
                     RowId = a.RowId,
@@ -481,7 +480,7 @@ namespace MES.Controllers
                     Sequence = a.Sequence,
                     Title = a.Title,
                     Type = a.Type,
-                    Url = a.Type.Equals((byte)NavigationMapTypes.Function) ? a.SystemFunction.Url : a.Url
+                    Url = a.Url
                 }).ToListAsync());
             }
             else
@@ -504,7 +503,7 @@ namespace MES.Controllers
                                       Sequence = a.Sequence,
                                       Title = a.Title,
                                       Type = a.Type,
-                                      Url = a.Type.Equals((byte)NavigationMapTypes.Function) ? a.SystemFunction.Url : a.Url
+                                      Url = a.Url
                                   }).AsNoTracking().Distinct().ToListAsync();
 
 
