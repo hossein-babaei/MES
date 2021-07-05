@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 using System.IO;
 using System.Threading.Tasks;
 
@@ -21,6 +22,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [Display(Name = "Download Message Attachment")]
         public async Task<IActionResult> MessageAttachment(string id)
         {
             if (string.IsNullOrWhiteSpace(id))
@@ -39,6 +41,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [Display(Name = "Download Ticket Attachment")]
         public async Task<IActionResult> TicketAttachment(string id)
         {
             if (string.IsNullOrWhiteSpace(id))

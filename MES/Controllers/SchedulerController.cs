@@ -12,6 +12,7 @@ using Microsoft.Extensions.Localization;
 using Quartz;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
@@ -35,7 +36,8 @@ namespace MES.Controllers
             _localizer = localizer;
         }
 
-
+        [HttpGet]
+        [Display(Name = "Scheduler Report")]
         public async Task<IActionResult> SchedulerReport(int? p, int? size)
         {
             int pageNumber = p ?? 1;
@@ -50,6 +52,8 @@ namespace MES.Controllers
         }
 
         #region SchedulerAction
+        [HttpGet]
+        [Display(Name = "Scheduler Action List")]
         public IActionResult SchedulerAction()
         {
             return View();
@@ -61,6 +65,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [Display(Name = "Create Scheduler Action")]
         public async Task<IActionResult> CreateScheduler()
         {
             if (!await db.SchedulerPlan.AsNoTracking().AnyAsync())
@@ -73,6 +78,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Create Scheduler Action")]
         public async Task<IActionResult> CreateScheduler(CreateSchedulerActionVM s)
         {
             if (!ModelState.IsValid)
@@ -153,6 +159,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [Display(Name = "Edit Scheduler")]
         public async Task<IActionResult> EditScheduler(string id)
         {
             var item = await db.SchedulerAction.AsNoTracking().FirstOrDefaultAsync(a => a.RowId.Equals(id));
@@ -186,6 +193,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Save Edit Scheduler")]
         public async Task<IActionResult> EditScheduler(EditSchedulerActionVM s)
         {
             if (!ModelState.IsValid)
@@ -294,6 +302,8 @@ namespace MES.Controllers
         #endregion
 
         #region SchedulerPlan
+        [HttpGet]
+        [Display(Name = "Scheduler Plan List")]
         public IActionResult SchedulerPlan()
         {
             return View();
@@ -305,12 +315,14 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [Display(Name = "Create Scheduler Plan")]
         public IActionResult CreateSchedulerPlan()
         {
             return View("/Views/Scheduler/Create/SchedulerPlan.cshtml");
         }
 
         [HttpPost]
+        [Display(Name = "Create Scheduler Plan")]
         public async Task<IActionResult> CreateSchedulerPlan(CreateSchedulerPlanVM s)
         {
             if (string.IsNullOrWhiteSpace(s.Title))
@@ -435,6 +447,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [Display(Name = "Edit Scheduler Plan")]
         public async Task<IActionResult> EditSchedulerPlan(string id)
         {
             var item = await db.SchedulerPlan.FirstOrDefaultAsync(a => a.RowId.Equals(id));
@@ -504,6 +517,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Save Edit Scheduler Plan")]
         public async Task<IActionResult> EditSchedulerPlan(EditSchedulerPlanVM s)
         {
             var item = await db.SchedulerPlan.Include(a => a.SchedulerActionPlans).ThenInclude(a => a.SchedulerAction).FirstOrDefaultAsync(a => a.RowId.Equals(s.RowId));
@@ -696,6 +710,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [Display(Name = "Get Actions Related To Plan (Ajax)")]
         public async Task<IActionResult> GetActionsRelatedToPlan(string rowId)
         {
             var data = await (from a in db.SchedulerActionPlan
@@ -714,6 +729,8 @@ namespace MES.Controllers
         #endregion
 
         #region ActionPlan
+        [HttpGet]
+        [Display(Name = "Scheduler Action Plan List")]
         public IActionResult SchedulerActionPlan()
         {
             return View();

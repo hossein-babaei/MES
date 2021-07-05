@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
 
 namespace MES.Controllers
@@ -17,16 +18,19 @@ namespace MES.Controllers
         {
             _logger = logger;
         }
+
+        [HttpGet]
+        [Display(Name = "Home Page")]
         public IActionResult Index()
         {
-            SqlDataAccess sql = new();
-            var result = sql.GetDataReader("Select * From Message", null, System.Data.CommandType.Text);
+           // SqlDataAccess sql = new();
+           // var result = sql.GetDataReader("Select * From Message", null, System.Data.CommandType.Text);
 
-           while(result.Read())
-            {
-                var a = result[0];
-                var b = result[1];
-            }
+           //while(result.Read())
+           // {
+           //     var a = result[0];
+           //     var b = result[1];
+           // }
 
 
 

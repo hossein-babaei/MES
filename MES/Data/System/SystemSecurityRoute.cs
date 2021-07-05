@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MES.Data
 {
@@ -12,22 +13,29 @@ namespace MES.Data
         public long Id { get; set; }
 
         [StringLength(128)]
+        [Display(Name = "SystemSecurityRoute**ControllerName")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public string ControllerName { get; set; }
 
         [StringLength(128)]
+        [Display(Name = "SystemSecurityRoute**ActionName")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public string ActionName { get; set; }
 
+        [Display(Name = "SystemSecurityRoute**QueryString")]
         public string QueryString { get; set; }
 
         [StringLength(128)]
+        [Display(Name = "SystemSecurityRoute**DisplayName")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public string DisplayName { get; set; }
 
+        [Display(Name = "SystemSecurityRoute**Type")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
         public byte Type { get; set; } = (byte)SystemRouteTypes.Other;
 
-        public long FunctionId { get; set; }
+        [ForeignKey(nameof(SystemFunction))]
+        public long? FunctionId { get; set; }
         public SystemFunction SystemFunction { get; set; }
 
         [StringLength(36)]

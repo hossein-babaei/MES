@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using System;
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
@@ -61,6 +62,8 @@ namespace MES.Controllers
         //    return View();
         //}
 
+        [HttpGet]
+        [Display(Name = "System Functions")]
         public IActionResult Index()
         {
             return View();
@@ -91,6 +94,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [Display(Name = "Create System Function")]
         public async Task<IActionResult> CreateSystemFunction()
         {
             ViewData["SubModules"] = await db.SystemSubModule.AsNoTracking().OrderBy(a => a.Code).ToListAsync();
@@ -98,6 +102,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Create System Function")]
         public async Task<IActionResult> CreateSystemFunction(CreateSystemFunctionVM f)
         {
             if (ModelState.IsValid)
@@ -193,6 +198,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [Display(Name = "Edit System Function")]
         public async Task<IActionResult> EditSystemFunction(long id)
         {
             var item = await db.SystemFunction.FindAsync(id);
@@ -217,6 +223,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Save Edit System Function")]
         public async Task<IActionResult> EditSystemFunction(EditSystemFunctionVM f)
         {
             if (ModelState.IsValid)
@@ -304,6 +311,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Redirect To Function Route By Code (Ajax)")]
         public async Task<IActionResult> RedirectByCode(string code)
         {
             var function = await db.SystemFunction.Include(a => a.SystemSecurityRoutes).AsNoTracking().FirstOrDefaultAsync(a => 

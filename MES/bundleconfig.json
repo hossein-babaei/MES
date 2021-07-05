@@ -232,5 +232,11 @@
     "inputFiles": [
       "wwwroot/js/scheduler/scheduler-action-plan.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/security/security-route.min.js",
+    "inputFiles": [
+      "wwwroot/js/security/security-route.js"
+    ]
   }
 ]

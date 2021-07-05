@@ -12,6 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -39,6 +40,8 @@ namespace MES.Controllers
         }
 
         #region Management
+        [HttpGet]
+        [Display(Name = "User Ticket List")]
         public async Task<IActionResult> Index()
         {
             string userId = _userManager.GetUserId(User);
@@ -78,6 +81,8 @@ namespace MES.Controllers
             return Json(await data.AsNoTracking().OrderByDescending(a => a.UpdatedAt).ThenBy(a => a.Status).ToDataSourceResultAsync(request));
         }
 
+        [HttpGet]
+        [Display(Name = "Ticket Detail")]
         public async Task<IActionResult> TicketDetail(string id)
         {
             var data = await (from a in db.SupportTicketingRoom
@@ -121,6 +126,8 @@ namespace MES.Controllers
             return View(data);
         }
 
+        [HttpPost]
+        [Display(Name = "Get Ticket Detail With Page (Ajax)")]
         public async Task<IActionResult> GetTicketDetialWithPage(string rowId, int? p)
         {
             int pageNum = p ?? 1;
@@ -147,6 +154,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Save Ticket Text (Ajax)")]
         public async Task<IActionResult> SaveMessage(string message, string roomId)
         {
             var room = await db.SupportTicketingRoom.FirstOrDefaultAsync(a => a.RowId.Equals(roomId));
@@ -176,6 +184,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Save Ticket With Attachment (Ajax)")]
         public async Task<IActionResult> SaveTicketAttachment(IFormFile file, string roomId)
         {
             var userId = _userManager.GetUserId(User);
@@ -220,6 +229,8 @@ namespace MES.Controllers
         #endregion
 
         #region TicketDialog
+        [HttpPost]
+        [Display(Name = "Get Ticket Dialog (Ajax)")]
         public async Task<IActionResult> GetTicketDialog()
         {
             var userId = _userManager.GetUserId(User);
@@ -237,12 +248,15 @@ namespace MES.Controllers
 
         }
 
+        [HttpPost]
+        [Display(Name = "Get New Ticket Form For Dialog (Ajax)")]
         public async Task<IActionResult> GetNewTicketFormDialog()
         {
             return await CreateTicketDialog();
         }
 
         [HttpPost]
+        [Display(Name = "Save New Ticket From Dialog (Ajax)")]
         public async Task<IActionResult> SaveNewTicketFromDialog(NewTicketVM input)
         {
             if (!ModelState.IsValid)
@@ -292,6 +306,8 @@ namespace MES.Controllers
             }
         }
 
+        [HttpPost]
+        [Display(Name = "Ticket Conversation (Ajax)")]
         public async Task<IActionResult> GetTicketConversation(string rowId)
         {
             var roomInfo = await db.SupportTicketingRoom.Include(a => a.SupportTicketingType).Include(a => a.Supporter).FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
@@ -302,6 +318,8 @@ namespace MES.Controllers
             return PartialView("_TicketDialog", await query.OrderByDescending(a => a.CreatedAt).Take(20).ToListAsync());
         }
 
+        [HttpPost]
+        [Display(Name = "Ticket Conversation With Page (Ajax)")]
         public async Task<IActionResult> GetTicketConversationWithPage(string rowId, int? p)
         {
             int pageNum = p ?? 1;
@@ -314,6 +332,8 @@ namespace MES.Controllers
             return PartialView("_TicketDialogWithPage", await db.SupportTicketingMessage.AsNoTracking().Where(a => a.SupportTicketingRoomId.Equals(roomInfo.Id)).OrderByDescending(a => a.CreatedAt).Skip(skip).Take(20).ToListAsync());
         }
 
+        [HttpPost]
+        [Display(Name = "Close Ticket (Ajax)")]
         public async Task<IActionResult> CloseTicketAjax(string rowId)
         {
             var roomInfo = await db.SupportTicketingRoom.FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
@@ -338,6 +358,8 @@ namespace MES.Controllers
         #endregion
 
         #region MyTickets
+        [HttpGet]
+        [Display(Name = "My Tickets")]
         public IActionResult MyTickets(byte? status)
         {
             ViewData["Status"] = status;
@@ -374,6 +396,8 @@ namespace MES.Controllers
             return Json(await data.AsNoTracking().OrderByDescending(a => a.UpdatedAt).ThenBy(a => a.Status).ToDataSourceResultAsync(request));
         }
 
+        [HttpGet]
+        [Display(Name = "Create New Ticket")]
         public async Task<IActionResult> NewTicket()
         {
             ViewData["Types"] = await db.SupportTicketingType.AsNoTracking().Where(a => !a.ValidTo.HasValue).ToListAsync();
@@ -385,6 +409,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Get Function List As Json (Ajax)")]
         public async Task<JsonResult> GetFunctionListJson(long subModuleId)
         {
             var functions = await db.SystemFunction.AsNoTracking().Where(a => a.SubModuleId.Equals(subModuleId)).Select(a => new
@@ -397,6 +422,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Create New Ticket")]
         public async Task<IActionResult> CreateNewTicket(NewTicketVM input)
         {
             if (!ModelState.IsValid)
@@ -473,6 +499,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Close Ticket")]
         public async Task<IActionResult> CloseTicket(string id)
         {
             var roomInfo = await db.SupportTicketingRoom.FirstOrDefaultAsync(a => a.RowId.Equals(id));
@@ -498,6 +525,8 @@ namespace MES.Controllers
         #endregion
 
         #region Supporters
+        [HttpGet]
+        [Display(Name = "Ticket Supporters")]
         public IActionResult Supporters()
         {
             return View();
@@ -522,12 +551,15 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [Display(Name = "Supporter History")]
         public async Task<IActionResult> SupporterHistory(string rowId)
         {
             var item = await db.SupportTicketingSupporter.AsNoTracking().FirstAsync(a => a.RowId.Equals(rowId));
             return PartialView("_SupporterHistory", await db.SupportTicketingSupporter.AsNoTracking().Where(a => a.ValidTo.HasValue && a.UserId.Equals(item.UserId)).AsNoTracking().OrderBy(a => a.ValidFrom).ToListAsync());
         }
 
+        [HttpGet]
+        [Display(Name = "Filter Users By AutoComplete")]
         public async Task<JsonResult> FilterUsers(string text)
         {
             var data = await _userManager.Users.Where(a => (a.Firstname + " " + a.Lastname).Contains(text)).Select(a => new
@@ -539,6 +571,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [Display(Name = "Create Supporter")]
         public IActionResult CreateSupporter()
         {
             return View("~/Views/SupportTicketing/Create/Supporter.cshtml");
@@ -595,6 +628,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Create Supporter")]
         public async Task<IActionResult> CreateSupporter(CreateSupporterVM s)
         {
             if (!ModelState.IsValid)
@@ -648,6 +682,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [Display(Name = "Edit Supporter")]
         public async Task<IActionResult> EditSupporter(string id)
         {
             return View("~/Views/SupportTicketing/Edit/Supporter.cshtml", await db.SupportTicketingSupporter.Include(a => a.ApplicationUser).AsNoTracking().Select(a => new EditSupporterVM
@@ -722,6 +757,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Save Edit Supporter")]
         public async Task<IActionResult> EditSupporter(EditSupporterVM s)
         {
             if (!ModelState.IsValid)
@@ -835,6 +871,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Delete Supporter")]
         public async Task<IActionResult> DropSupporter(string rowId)
         {
             var item = await db.SupportTicketingSupporter.Include(a => a.SupportTicketingSupporterAccesses).FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
@@ -864,6 +901,8 @@ namespace MES.Controllers
         #endregion
 
         #region SupportTicketingType
+        [HttpGet]
+        [Display(Name = "Ticket Types")]
         public IActionResult TypeManagement()
         {
             return View();
@@ -875,6 +914,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Create Ticket Type")]
         public async Task<IActionResult> CreateType(SupportTicketingType s)
         {
             if (!ModelState.IsValid)
@@ -898,12 +938,14 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [Display(Name = "Edit Ticket Type")]
         public async Task<IActionResult> EditType(string rowId)
         {
             return PartialView("~/Views/SupportTicketing/Edit/Type.cshtml", await db.SupportTicketingType.AsNoTracking().FirstOrDefaultAsync(a => a.RowId.Equals(rowId)));
         }
 
         [HttpPost]
+        [Display(Name = "Save Edit Ticket Type")]
         public async Task<IActionResult> EditType(SupportTicketingType s)
         {
             if (!ModelState.IsValid)
@@ -932,6 +974,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Delete Ticket Type")]
         public async Task<IActionResult> DropType(string rowid)
         {
             var item = await db.SupportTicketingType.FirstAsync(a => a.RowId.Equals(rowid));

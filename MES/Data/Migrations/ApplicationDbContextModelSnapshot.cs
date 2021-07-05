@@ -1293,7 +1293,7 @@ namespace MES.Data.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)");
 
-                    b.Property<long>("FunctionId")
+                    b.Property<long?>("FunctionId")
                         .HasColumnType("bigint");
 
                     b.Property<string>("QueryString")
@@ -1308,17 +1308,14 @@ namespace MES.Data.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
-                    b.Property<long?>("SystemFunctionId")
-                        .HasColumnType("bigint");
-
                     b.Property<byte>("Type")
                         .HasColumnType("tinyint");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("FunctionId");
 
-                    b.HasIndex("SystemFunctionId");
+                    b.HasIndex("RowId");
 
                     b.ToTable("SystemSecurityRoutes");
                 });
@@ -1949,7 +1946,7 @@ namespace MES.Data.Migrations
                 {
                     b.HasOne("MES.Data.SystemFunction", "SystemFunction")
                         .WithMany("SystemSecurityRoutes")
-                        .HasForeignKey("SystemFunctionId")
+                        .HasForeignKey("FunctionId")
                         .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("SystemFunction");

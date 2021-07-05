@@ -8,8 +8,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
-using ResizeImageASPNETCore;
-using System.Drawing;
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -44,6 +43,8 @@ namespace MES.Controllers
             _localizer = localizer;
         }
 
+        [HttpGet]
+        [Display(Name = "Edit User Info")]
         public async Task<IActionResult> Index()
         {
             var userId = _userManager.GetUserId(User);
@@ -60,6 +61,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Upload Avatar")]
         public async Task<IActionResult> UploadAvatar(string id, IFormFile inputImage)
         {
             string referer = Request.Headers["Referer"].ToString();
@@ -112,6 +114,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Save Edit User Info")]
         public async Task<IActionResult> EditUserInfo(ProfileVM input)
         {
             string referer = Request.Headers["Referer"].ToString();
@@ -152,6 +155,7 @@ namespace MES.Controllers
 
         [HttpGet]
         [AllowAnonymous]
+        [Display(Name = "Login Form")]
         public async Task<IActionResult> Login()
         {
             var languageId = await db.SystemLanguage.Where(a => a.Name.Equals(culture)).Select(a => a.Id).SingleAsync();
@@ -161,6 +165,7 @@ namespace MES.Controllers
 
         [HttpPost]
         [AllowAnonymous]
+        [Display(Name = "Login Operation")]
         public async Task<IActionResult> Login(LoginVM Input)
         {
             if (ModelState.IsValid)
@@ -220,12 +225,14 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [Display(Name = "Change Password Form")]
         public IActionResult ChangePassword()
         {
             return View();
         }
 
         [HttpPost]
+        [Display(Name = "Change Password Operation")]
         public async Task<IActionResult> ChangePassword(ChangePasswordVM m)
         {
             if (!ModelState.IsValid)

@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace MES.Data.Migrations
 {
-    public partial class IdentitySecurityAndRenameTheme : Migration
+    public partial class IdentitySecurityAndRenameThem : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
@@ -304,8 +304,7 @@ namespace MES.Data.Migrations
                     QueryString = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     DisplayName = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: false),
                     Type = table.Column<byte>(type: "tinyint", nullable: false),
-                    FunctionId = table.Column<long>(type: "bigint", nullable: false),
-                    SystemFunctionId = table.Column<long>(type: "bigint", nullable: true),
+                    FunctionId = table.Column<long>(type: "bigint", nullable: true),
                     RowId = table.Column<string>(type: "nvarchar(36)", maxLength: 36, nullable: true),
                     RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)
                 },
@@ -313,8 +312,8 @@ namespace MES.Data.Migrations
                 {
                     table.PrimaryKey("PK_SystemSecurityRoutes", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_SystemSecurityRoutes_SystemFunction_SystemFunctionId",
-                        column: x => x.SystemFunctionId,
+                        name: "FK_SystemSecurityRoutes_SystemFunction_FunctionId",
+                        column: x => x.FunctionId,
                         principalSchema: "dbo",
                         principalTable: "SystemFunction",
                         principalColumn: "Id");
@@ -400,16 +399,16 @@ namespace MES.Data.Migrations
                 column: "SystemSubModuleId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_SystemSecurityRoutes_FunctionId",
+                schema: "dbo",
+                table: "SystemSecurityRoutes",
+                column: "FunctionId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_SystemSecurityRoutes_RowId",
                 schema: "dbo",
                 table: "SystemSecurityRoutes",
                 column: "RowId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_SystemSecurityRoutes_SystemFunctionId",
-                schema: "dbo",
-                table: "SystemSecurityRoutes",
-                column: "SystemFunctionId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_SystemSecurityUserPermissions_ApplicationUserId",

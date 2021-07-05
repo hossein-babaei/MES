@@ -10,8 +10,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace MES.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20210704091426_IdentitySecurityAndRenameTheme")]
-    partial class IdentitySecurityAndRenameTheme
+    [Migration("20210705120532_IdentitySecurityAndRenameThem")]
+    partial class IdentitySecurityAndRenameThem
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
@@ -1295,7 +1295,7 @@ namespace MES.Data.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)");
 
-                    b.Property<long>("FunctionId")
+                    b.Property<long?>("FunctionId")
                         .HasColumnType("bigint");
 
                     b.Property<string>("QueryString")
@@ -1310,17 +1310,14 @@ namespace MES.Data.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
-                    b.Property<long?>("SystemFunctionId")
-                        .HasColumnType("bigint");
-
                     b.Property<byte>("Type")
                         .HasColumnType("tinyint");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("FunctionId");
 
-                    b.HasIndex("SystemFunctionId");
+                    b.HasIndex("RowId");
 
                     b.ToTable("SystemSecurityRoutes");
                 });
@@ -1951,7 +1948,7 @@ namespace MES.Data.Migrations
                 {
                     b.HasOne("MES.Data.SystemFunction", "SystemFunction")
                         .WithMany("SystemSecurityRoutes")
-                        .HasForeignKey("SystemFunctionId")
+                        .HasForeignKey("FunctionId")
                         .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("SystemFunction");

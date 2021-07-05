@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -44,6 +45,8 @@ namespace MES.Controllers
             _localizer = localizer;
         }
 
+        [HttpGet]
+        [Display(Name = "User List")]
         public IActionResult Users()
         {
             ViewData["DefaultPassword"] = ConfigurationManager.AppSetting["Config:DefaultPassword"];
@@ -56,6 +59,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [Display(Name = "Create User")]
         public async Task<IActionResult> CreateUser()
         {
             ViewData["Roles"] = await _roleManager.Roles.OrderBy(a => a.Name).ToListAsync();
@@ -63,6 +67,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Create User")]
         public async Task<IActionResult> CreateUser(CreateUserVM input)
         {
             if (!ModelState.IsValid)
@@ -144,6 +149,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [Display(Name = "Edit User")]
         public async Task<IActionResult> EditUser(string id)
         {
             var user = await _userManager.FindByIdAsync(id);
@@ -167,6 +173,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Save Edit User")]
         public async Task<IActionResult> EditUser(EditUserVM u, IFormFile pic)
         {
             if (ModelState.IsValid)
@@ -253,6 +260,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Edit User Role (Ajax)")]
         public async Task<JsonResult> EditUserRole(string userId, string roleName, bool Value)
         {
             var appUser = await _userManager.FindByIdAsync(userId);
@@ -276,6 +284,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "User Lock (Ajax)")]
         public async Task<IActionResult> UserLock(string id, string note)
         {
             if (!string.IsNullOrEmpty(id))
@@ -310,6 +319,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "User Unlock (Ajax)")]
         public async Task<IActionResult> UserUnlock(string id)
         {
             if (!string.IsNullOrEmpty(id))
@@ -340,6 +350,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Reset Password (Ajax)")]
         public async Task<IActionResult> ResetPassword(string id)
         {
             var userInfo = await _userManager.FindByIdAsync(id);

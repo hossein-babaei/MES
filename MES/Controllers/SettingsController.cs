@@ -11,9 +11,11 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
+using ReadDirectoryTag;
 using ResourceGenerator.Resx;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -50,6 +52,11 @@ namespace MES.Controllers
             _localizer = localizer;
         }
 
+        public IActionResult Index()
+        {
+            return Content("");
+        }
+
         /// <summary>
         /// Changing culture cookie
         /// </summary>
@@ -76,12 +83,14 @@ namespace MES.Controllers
 
         #region SystemLanguage
         [HttpGet]
+        [Display(Name = "System Language List")]
         public async Task<IActionResult> SystemLanguage()
         {
             return View(await db.SystemLanguage.OrderBy(a => a.Id).ToListAsync());
         }
 
         [HttpGet]
+        [Display(Name = "Create System Language")]
         public async Task<IActionResult> CreateSystemLanguage()
         {
             var currentLanguages = await db.SystemLanguage.AsNoTracking().Select(a => a.Name).ToListAsync();
@@ -106,6 +115,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Create System Language")]
         public async Task<IActionResult> CreateSystemLanguage(SystemLanguage s)
         {
             if (ModelState.IsValid)
@@ -150,6 +160,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [Display(Name = "Edit System Language")]
         public async Task<IActionResult> EditSystemLanguage(long id)
         {
             var currentLanguages = await db.SystemLanguage.AsNoTracking().Where(a => !a.Id.Equals(id)).Select(a => a.Name).ToListAsync();
@@ -161,6 +172,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Save Edit System Language")]
         public async Task<IActionResult> EditSystemLanguage(SystemLanguage s)
         {
             if (ModelState.IsValid)
@@ -193,6 +205,7 @@ namespace MES.Controllers
 
         #region SystemTranslate
         [HttpGet]
+        [Display(Name = "System Translate List")]
         public async Task<IActionResult> SystemTranslate(int? p, int? size)
         {
             ViewData["Languages"] = await db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).ToListAsync();
@@ -204,6 +217,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [Display(Name = "Create System Translate")]
         public async Task<IActionResult> CreateSystemTranslate()
         {
             ViewData["Languages"] = await db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).ToListAsync();
@@ -211,6 +225,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Create System Translate")]
         public async Task<IActionResult> CreateSystemTranslate(SystemTranslate t)
         {
             if (ModelState.IsValid)
@@ -241,6 +256,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [Display(Name = "Edit System Translate")]
         public async Task<IActionResult> EditSystemTranslate(long id)
         {
             ViewData["Languages"] = await db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).ToListAsync();
@@ -248,6 +264,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Save Edit System Translate")]
         public async Task<IActionResult> EditSystemTranslate(SystemTranslate t)
         {
             if (ModelState.IsValid)
@@ -285,6 +302,7 @@ namespace MES.Controllers
         /// The task of this method is to read the keys inserted in the program and save them in the database.
         /// </summary>
         [HttpPost]
+        [Display(Name = "Update System Translate Keys ")]
         public async Task<IActionResult> UpdateSystemTranslateKeys()
         {
             await _rt.ReadAsync();
@@ -297,6 +315,7 @@ namespace MES.Controllers
         /// </summary>
         /// <param name="languageId">0 for all</param>
         [HttpPost]
+        [Display(Name = "Update Language Resource Files")]
         public async Task<IActionResult> UpdateResources(int languageId)
         {
             //getting system translate as list
@@ -403,6 +422,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Get Group Annotation Translate (Ajax)")]
         public async Task<IActionResult> GetGroupAnnotationTranslate(string keyword, int languageId)
         {
             if (string.IsNullOrWhiteSpace(keyword))
@@ -433,6 +453,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Save Group Annotation Translate")]
         public async Task<IActionResult> SaveGroupAnnotationTranslate(string idList, string newTranslate)
         {
             var arr = idList.Split(',');
@@ -473,6 +494,7 @@ namespace MES.Controllers
         /// <param name="size">Page size</param>
         /// <returns>partial view of result</returns>
         [HttpPost]
+        [Display(Name = "Search Translate")]
         public async Task<IActionResult> SearchTranslate(string[] input, long languageId, byte translateType, int? p, int? size)
         {
             int pageNum = p ?? 1;
@@ -554,7 +576,8 @@ namespace MES.Controllers
         //        .OrderByDescending(a => a.Id).ToPagedListAsync(pageNum, pageSize);
         //    return View();
         //}
-
+        [HttpGet]
+        [Display(Name = "System Help List")]
         public IActionResult SystemHelp()
         {
             return View();
@@ -577,12 +600,15 @@ namespace MES.Controllers
                 }).OrderByDescending(a => a.Id).ToDataSourceResultAsync(request));
         }
 
+        [HttpGet]
+        [Display(Name = "Get Help History (Ajax)")]
         public async Task<IActionResult> GetHelpHistory(long id)
         {
             return PartialView("_SystemHelpHistory", await db.SystemHelp.Include(a => a.ApplicationUser).Where(a => a.SystemTranslateId.Equals(id)).OrderBy(a => a.ValidFrom).ToListAsync());
         }
 
         [HttpGet]
+        [Display(Name = "Create System Help")]
         public async Task<IActionResult> CreateSystemHelp(long? translateId, string returnUrl)
         {
             if (!translateId.HasValue) return BadRequest();
@@ -598,6 +624,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Create System Help")]
         public async Task<IActionResult> CreateSystemHelp(SystemHelp h)
         {
             if (ModelState.IsValid)
@@ -634,6 +661,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [Display(Name = "Edit System Help")]
         public async Task<IActionResult> EditSystemHelp(long? id)
         {
             if (!id.HasValue) return BadRequest();
@@ -645,6 +673,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Save Edit System Help")]
         public async Task<IActionResult> EditSystemHelp(SystemHelp h)
         {
             if (ModelState.IsValid)
@@ -670,6 +699,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Delete System Help")]
         public async Task<IActionResult> DeleteSystemHelp(long? id)
         {
             if (!id.HasValue) return BadRequest();
@@ -694,6 +724,7 @@ namespace MES.Controllers
 
         #region LoginSlider
         [HttpGet]
+        [Display(Name = "Login Page Slider")]
         public async Task<IActionResult> LoginSlider()
         {
             var languages = await db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).ToListAsync();
@@ -709,6 +740,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Create Login Page Slide")]
         public async Task<IActionResult> CreateLoginSlider(SystemLoginSlider s, IFormFile picture)
         {
             if (!ModelState.IsValid)
@@ -764,12 +796,14 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [Display(Name = "Edit Login Page Slide")]
         public async Task<IActionResult> EditLoginSlider(long id)
         {
             return PartialView("~/Views/Settings/Edit/LoginSlider.cshtml", await db.SystemLoginSlider.FindAsync(id));
         }
 
         [HttpPost]
+        [Display(Name = "Save Edit Login Page Slide")]
         public async Task<IActionResult> EditLoginSlider(SystemLoginSlider s, IFormFile picture)
         {
             if (!ModelState.IsValid)
@@ -840,6 +874,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Delete Login Slide")]
         public async Task<IActionResult> DeleteLoginSlide(long? id)
         {
             if (!id.HasValue) return BadRequest();

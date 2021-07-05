@@ -12,6 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -66,6 +67,7 @@ namespace MES.Controllers
 
         #region NavigationMap
         [HttpGet("{controller}/{action}/{typeRowId}")]
+        [Display(Name = "Navigation Map Tree")]
         public async Task<IActionResult> NavigationMap(string typeRowId)
         {
             ViewData["NavigaitonMapTypes"] = await db.NavigationMapType.AsNoTracking().OrderBy(a => a.Title).ToListAsync();
@@ -106,6 +108,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [Display(Name = "Create Navigation Map")]
         public async Task<IActionResult> CreateNavigationMap(long parentId, string typeRowId)
         {
             ViewData["Parent"] = parentId;
@@ -122,6 +125,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Create Navigation Map")]
         public async Task<IActionResult> CreateNavigationMap(CreateNavigationMapVM n)
         {
             if (ModelState.IsValid)
@@ -210,6 +214,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [Display(Name = "Get System Functions As Json (Ajax)")]
         public async Task<JsonResult> GetFunctionsJson()
         {
             return Json(await db.SystemFunction.AsNoTracking().Select(a => new
@@ -221,6 +226,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [Display(Name = "Edit Navigation Map")]
         public async Task<IActionResult> EditNavigationMap(long id)
         {
             var item = await db.NavigationMap.FindAsync(id);
@@ -247,6 +253,8 @@ namespace MES.Controllers
             });
         }
 
+        [HttpPost]
+        [Display(Name = "Save Edit Navigation Map")]
         public async Task<IActionResult> EditNavigationMap(EditNavigationMapVM n)
         {
             if (ModelState.IsValid)
@@ -384,6 +392,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Delete Navigation Map")]
         public async Task<IActionResult> DeleteNavigationMap(long? id)
         {
             if (!id.HasValue) return BadRequest();
@@ -412,6 +421,7 @@ namespace MES.Controllers
         }
 
         [HttpGet("{controller}/{action}/{rowId}")]
+        [Display(Name = "Navigation Map List")]
         public async Task<IActionResult> List(string rowId)
         {
             var item = await db.NavigationMap.AsNoTracking().Where(a => a.RowId.Equals(rowId)).SingleOrDefaultAsync();
@@ -444,6 +454,8 @@ namespace MES.Controllers
         //    return Json(await db.NavigationMap.AsNoTracking().Where(a => a.ParentId.Equals(id)).Select(a => new { a.Title, a.RowId, a.Url }).OrderBy(a => a.Title).ToListAsync());
         //}
 
+        [HttpGet]
+        [Display(Name = "Navigation Map List Children (Ajax)")]
         public async Task<IActionResult> GetNavChildrenPartial(long id)
         {
             return PartialView("_NavigationMapChildren", await db.NavigationMap.AsNoTracking().Where(a => a.ParentId.Equals(id)).Select(a => new NavigationMapPartialVM
@@ -455,6 +467,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Search Navigation Map (Ajax)")]
         public async Task<IActionResult> SearchNavigationMap(string keyword)
         {
             string navigationMapTypeRowId = "";
@@ -526,6 +539,8 @@ namespace MES.Controllers
         #endregion
 
         #region NavigationMapType
+        [HttpGet]
+        [Display(Name = "Navigation Map Type List")]
         public IActionResult NavigationMapType()
         {
             return View();
@@ -537,6 +552,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Create Navigation Map Type")]
         public async Task<IActionResult> CreateNavigationMapType(SystemNavigationMapType n)
         {
             if (ModelState.IsValid)
@@ -559,12 +575,14 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [Display(Name = "Edit Navigation Map Type")]
         public async Task<IActionResult> EditNavigationMapType(string rowId)
         {
             return PartialView("~/Views/NavigationMap/Edit/NavigationMapType.cshtml", await db.NavigationMapType.FirstOrDefaultAsync(o => o.RowId == rowId));
         }
 
         [HttpPost]
+        [Display(Name = "Save Edit Navigation Map Type")]
         public async Task<IActionResult> EditNavigationMapType(SystemNavigationMapType n)
         {
             if (ModelState.IsValid)
@@ -591,6 +609,8 @@ namespace MES.Controllers
         #endregion
 
         #region NavigationMapIconGallery
+        [HttpGet]
+        [Display(Name = "Navigation Map Icon Gallery")]
         public IActionResult NavigationMapIconGallery()
         {
             return View();
@@ -602,6 +622,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Create Navigation Map Icon")]
         public async Task<IActionResult> CreateNavigationMapIconGallery(IFormFile picture)
         {
             if (picture == null)
@@ -651,6 +672,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [Display(Name = "Edit Navigation Map Icon")]
         public async Task<IActionResult> EditNavigationMapIconGallery(string rowId, IFormFile picture)
         {
             var item = await db.NavigationMapIconGallery.FirstOrDefaultAsync(a => a.RowId.Equals(rowId));

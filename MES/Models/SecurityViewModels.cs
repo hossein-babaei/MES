@@ -2,6 +2,30 @@
 
 namespace MES.Models
 {
+    public class SecurityRouteDataGridVM
+    {
+        [Display(Name = "SecurityRouteDataGridVM**ControllerName")]
+        public string ControllerName { get; set; }
+
+        [Display(Name = "SecurityRouteDataGridVM**ActionName")]
+        public string ActionName { get; set; }
+
+        [Display(Name = "SecurityRouteDataGridVM**QueryString")]
+        public string QueryString { get; set; }
+
+        [Display(Name = "SecurityRouteDataGridVM**DisplayName")]
+        public string DisplayName { get; set; }
+
+        [Display(Name = "SecurityRouteDataGridVM**Type")]
+        public byte Type { get; set; }
+
+        [Display(Name = "SecurityRouteDataGridVM**RelatedFunctionTitle")]
+        public string RelatedFunctionTitle { get; set; }
+
+        [Display(Name = "SecurityRouteDataGridVM**RowId")]
+        public string RowId { get; set; }
+    }
+
     public class SecurityAccess
     {
         public string ControllerName { get; set; }
