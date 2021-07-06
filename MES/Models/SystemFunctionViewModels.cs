@@ -49,9 +49,9 @@ namespace MES.Models
         [Display(Name = "SystemFunction**TableId")]
         public long? TableId { get; set; }
 
-        [Display(Name = "SystemFunction**Url")]
+        [Display(Name = "SystemFunction**Routes")]
         [Required(ErrorMessage = "Filling {0} is required.")]
-        public string Url { get; set; }
+        public long[] Routes { get; set; }
 
         [Display(Name = "SystemFunction**Code")]
         [StringLength(8, MinimumLength = 4, ErrorMessage = "{0} must be between {2} and {1} characters.")]
@@ -88,9 +88,9 @@ namespace MES.Models
         [Display(Name = "SystemFunction**TableId")]
         public long? TableId { get; set; }
 
-        [Display(Name = "SystemFunction**Url")]
+        [Display(Name = "SystemFunction**Routes")]
         [Required(ErrorMessage = "Filling {0} is required.")]
-        public string Url { get; set; }
+        public long[] Routes { get; set; }
 
         [Display(Name = "SystemFunction**Code")]
         [StringLength(8, MinimumLength = 4, ErrorMessage = "{0} must be between {2} and {1} characters.")]

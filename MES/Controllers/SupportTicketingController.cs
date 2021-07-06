@@ -1,6 +1,7 @@
 ﻿using Helpers;
 using Kendo.Mvc.Extensions;
 using Kendo.Mvc.UI;
+using MES.Attributes;
 using MES.Data;
 using MES.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -41,6 +42,7 @@ namespace MES.Controllers
 
         #region Management
         [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "User Ticket List")]
         public async Task<IActionResult> Index()
         {
@@ -82,6 +84,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Ticket Detail")]
         public async Task<IActionResult> TicketDetail(string id)
         {
@@ -127,6 +130,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Get Ticket Detail With Page (Ajax)")]
         public async Task<IActionResult> GetTicketDetialWithPage(string rowId, int? p)
         {
@@ -154,6 +158,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Save Ticket Text (Ajax)")]
         public async Task<IActionResult> SaveMessage(string message, string roomId)
         {
@@ -184,6 +189,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Save Ticket With Attachment (Ajax)")]
         public async Task<IActionResult> SaveTicketAttachment(IFormFile file, string roomId)
         {
@@ -230,6 +236,7 @@ namespace MES.Controllers
 
         #region TicketDialog
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Get Ticket Dialog (Ajax)")]
         public async Task<IActionResult> GetTicketDialog()
         {
@@ -249,6 +256,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Get New Ticket Form For Dialog (Ajax)")]
         public async Task<IActionResult> GetNewTicketFormDialog()
         {
@@ -256,6 +264,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Save New Ticket From Dialog (Ajax)")]
         public async Task<IActionResult> SaveNewTicketFromDialog(NewTicketVM input)
         {
@@ -333,6 +342,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Close Ticket (Ajax)")]
         public async Task<IActionResult> CloseTicketAjax(string rowId)
         {
@@ -359,6 +369,7 @@ namespace MES.Controllers
 
         #region MyTickets
         [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "My Tickets")]
         public IActionResult MyTickets(byte? status)
         {
@@ -422,6 +433,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create New Ticket")]
         public async Task<IActionResult> CreateNewTicket(NewTicketVM input)
         {
@@ -499,6 +511,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Close Ticket")]
         public async Task<IActionResult> CloseTicket(string id)
         {
@@ -526,6 +539,7 @@ namespace MES.Controllers
 
         #region Supporters
         [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Ticket Supporters")]
         public IActionResult Supporters()
         {
@@ -551,6 +565,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Supporter History")]
         public async Task<IActionResult> SupporterHistory(string rowId)
         {
@@ -628,6 +643,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Supporter")]
         public async Task<IActionResult> CreateSupporter(CreateSupporterVM s)
         {
@@ -682,6 +698,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit Supporter")]
         public async Task<IActionResult> EditSupporter(string id)
         {
@@ -757,6 +774,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Supporter")]
         public async Task<IActionResult> EditSupporter(EditSupporterVM s)
         {
@@ -871,6 +889,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Delete)]
         [Display(Name = "Delete Supporter")]
         public async Task<IActionResult> DropSupporter(string rowId)
         {
@@ -902,6 +921,7 @@ namespace MES.Controllers
 
         #region SupportTicketingType
         [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Ticket Types")]
         public IActionResult TypeManagement()
         {
@@ -914,6 +934,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Ticket Type")]
         public async Task<IActionResult> CreateType(SupportTicketingType s)
         {
@@ -938,6 +959,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit Ticket Type")]
         public async Task<IActionResult> EditType(string rowId)
         {
@@ -945,6 +967,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Ticket Type")]
         public async Task<IActionResult> EditType(SupportTicketingType s)
         {
@@ -974,6 +997,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Delete)]
         [Display(Name = "Delete Ticket Type")]
         public async Task<IActionResult> DropType(string rowid)
         {

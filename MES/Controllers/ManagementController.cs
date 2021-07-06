@@ -1,6 +1,7 @@
 ﻿using Helpers;
 using Kendo.Mvc.Extensions;
 using Kendo.Mvc.UI;
+using MES.Attributes;
 using MES.Data;
 using MES.Models;
 using Microsoft.AspNetCore.Hosting;
@@ -46,6 +47,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "User List")]
         public IActionResult Users()
         {
@@ -67,6 +69,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create User")]
         public async Task<IActionResult> CreateUser(CreateUserVM input)
         {
@@ -149,6 +152,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit User")]
         public async Task<IActionResult> EditUser(string id)
         {
@@ -173,6 +177,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit User")]
         public async Task<IActionResult> EditUser(EditUserVM u, IFormFile pic)
         {
@@ -260,6 +265,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Edit User Role (Ajax)")]
         public async Task<JsonResult> EditUserRole(string userId, string roleName, bool Value)
         {
@@ -284,6 +290,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "User Lock (Ajax)")]
         public async Task<IActionResult> UserLock(string id, string note)
         {
@@ -319,6 +326,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "User Unlock (Ajax)")]
         public async Task<IActionResult> UserUnlock(string id)
         {
@@ -350,6 +358,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Reset Password (Ajax)")]
         public async Task<IActionResult> ResetPassword(string id)
         {

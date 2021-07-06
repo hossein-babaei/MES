@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MES.Data
 {
-    public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
+    public class ApplicationDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, string>
     {
         public ApplicationDbContext()
         {

@@ -1,6 +1,7 @@
 ﻿using Helpers;
 using Kendo.Mvc.Extensions;
 using Kendo.Mvc.UI;
+using MES.Attributes;
 using MES.Data;
 using MES.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -21,7 +22,7 @@ using System.Threading.Tasks;
 
 namespace MES.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    [Authorize]
     public class NavigationMapController : Controller
     {
         private readonly ApplicationDbContext db;
@@ -67,6 +68,7 @@ namespace MES.Controllers
 
         #region NavigationMap
         [HttpGet("{controller}/{action}/{typeRowId}")]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Navigation Map Tree")]
         public async Task<IActionResult> NavigationMap(string typeRowId)
         {
@@ -125,11 +127,24 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Navigation Map")]
-        public async Task<IActionResult> CreateNavigationMap(CreateNavigationMapVM n)
+        public async Task<IActionResult> CreateNavigationMap(CreateNavigationMapVM n, string QueryString)
         {
             if (ModelState.IsValid)
             {
+                if (n.Type.Equals((byte)NavigationMapTypes.Function))
+                {
+                    var route = await db.SystemSecurityRoutes.AsNoTracking().Where(a => a.FunctionId.HasValue && a.FunctionId.Value.Equals(n.FunctionId) && (a.Type.Equals((byte)SystemRouteTypes.Read) || a.Type.Equals((byte)SystemRouteTypes.Execute))).OrderBy(a => a.Type).FirstOrDefaultAsync();
+                    if (route == null)
+                    {
+                        TempData.Put("Notification", _notification.CustomError(_localizer["The selected function has no route."]));
+                        return Redirect(Request.Headers["Referer"].ToString());
+                    }
+
+                    n.Url = $"/{route.ControllerName}/{route.ActionName}{route.QueryString}{QueryString}";
+                }
+
                 var nMap = new SystemNavigationMap
                 {
                     FunctionId = n.FunctionId,
@@ -221,11 +236,14 @@ namespace MES.Controllers
             {
                 a.Name,
                 a.Id,
-                a.Code
+                a.Code,
+                Url = db.SystemSecurityRoutes.Where(route => route.FunctionId.HasValue && route.FunctionId.Value.Equals(a.Id) && (route.Type.Equals((byte)SystemRouteTypes.Read) || route.Type.Equals((byte)SystemRouteTypes.Execute)))
+                           .OrderBy(route => route.Type).Select(route => $"/{route.ControllerName}/{route.ActionName}{route.QueryString}").FirstOrDefault()
             }).OrderBy(a => a.Name).ToListAsync());
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit Navigation Map")]
         public async Task<IActionResult> EditNavigationMap(long id)
         {
@@ -254,6 +272,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Navigation Map")]
         public async Task<IActionResult> EditNavigationMap(EditNavigationMapVM n)
         {
@@ -392,6 +411,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Delete)]
         [Display(Name = "Delete Navigation Map")]
         public async Task<IActionResult> DeleteNavigationMap(long? id)
         {
@@ -421,6 +441,7 @@ namespace MES.Controllers
         }
 
         [HttpGet("{controller}/{action}/{rowId}")]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Navigation Map List")]
         public async Task<IActionResult> List(string rowId)
         {
@@ -540,6 +561,7 @@ namespace MES.Controllers
 
         #region NavigationMapType
         [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Navigation Map Type List")]
         public IActionResult NavigationMapType()
         {
@@ -552,6 +574,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Navigation Map Type")]
         public async Task<IActionResult> CreateNavigationMapType(SystemNavigationMapType n)
         {
@@ -575,6 +598,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit Navigation Map Type")]
         public async Task<IActionResult> EditNavigationMapType(string rowId)
         {
@@ -582,6 +606,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Navigation Map Type")]
         public async Task<IActionResult> EditNavigationMapType(SystemNavigationMapType n)
         {
@@ -610,6 +635,7 @@ namespace MES.Controllers
 
         #region NavigationMapIconGallery
         [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Navigation Map Icon Gallery")]
         public IActionResult NavigationMapIconGallery()
         {
@@ -622,6 +648,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Navigation Map Icon")]
         public async Task<IActionResult> CreateNavigationMapIconGallery(IFormFile picture)
         {
@@ -672,6 +699,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Edit Navigation Map Icon")]
         public async Task<IActionResult> EditNavigationMapIconGallery(string rowId, IFormFile picture)
         {

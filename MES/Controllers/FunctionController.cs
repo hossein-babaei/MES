@@ -1,6 +1,7 @@
 ﻿using Helpers;
 using Kendo.Mvc.Extensions;
 using Kendo.Mvc.UI;
+using MES.Attributes;
 using MES.Data;
 using MES.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -17,7 +18,7 @@ using X.PagedList;
 
 namespace MES.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    [Authorize]
     public class FunctionController : Controller
     {
         private readonly ApplicationDbContext db;
@@ -63,6 +64,7 @@ namespace MES.Controllers
         //}
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "System Functions")]
         public IActionResult Index()
         {
@@ -78,7 +80,7 @@ namespace MES.Controllers
                        where b.LanguageId.Value.Equals(languageId) && b.Type.Equals((byte)SystemTranslateTypes.Function)
                        join c in db.SystemHelp on b.Id equals c.SystemTranslateId into cc
                        from d in cc.DefaultIfEmpty()
-                       where d == null ? true : !d.ValidTo.HasValue
+                       where d == null || !d.ValidTo.HasValue
                        select new SystemFunctionVM
                        {
                            Code = a.Code,
@@ -86,7 +88,8 @@ namespace MES.Controllers
                            Name = a.Name,
                            Predecessor = a.Predecessor,
                            TranslateId = b.Id,
-                           //Url = a.Url,
+                           Url = db.SystemSecurityRoutes.Where(route => route.FunctionId.HasValue && route.FunctionId.Value.Equals(a.Id) && (route.Type.Equals((byte)SystemRouteTypes.Read) || route.Type.Equals((byte)SystemRouteTypes.Execute)))
+                           .OrderBy(route => route.Type).Select(route => $"/{route.ControllerName}/{route.ActionName}{route.QueryString}").FirstOrDefault(),
                            HelpLastEdit = d == null ? null : d.ValidFrom
                        };
 
@@ -98,15 +101,24 @@ namespace MES.Controllers
         public async Task<IActionResult> CreateSystemFunction()
         {
             ViewData["SubModules"] = await db.SystemSubModule.AsNoTracking().OrderBy(a => a.Code).ToListAsync();
+            ViewData["Routes"] = await db.SystemSecurityRoutes.AsNoTracking().Where(a => !a.FunctionId.HasValue).OrderBy(a => a.DisplayName).ToListAsync();
             return PartialView("~/Views/Function/Create/SystemFunction.cshtml");
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Function")]
         public async Task<IActionResult> CreateSystemFunction(CreateSystemFunctionVM f)
         {
             if (ModelState.IsValid)
             {
+                //checking route
+                if (f.Routes.Length == 0)
+                {
+                    TempData.Put("Notification", _notification.CustomError(_localizer["Please select at least one route."].ToString()));
+                    return Redirect(Request.Headers["Referer"].ToString());
+                }
+
                 // checking duplicate code
                 if (await db.SystemFunction.AnyAsync(a => a.Code.Equals(f.Code)))
                 {
@@ -114,17 +126,19 @@ namespace MES.Controllers
                     return Redirect(Request.Headers["Referer"].ToString());
                 }
 
-                db.Add(new SystemFunction
+                var func = new SystemFunction
                 {
                     Code = f.Code,
                     CreatorId = _userManager.GetUserId(User),
                     Name = f.Name,
                     Predecessor = f.Predecessor,
                     SubModuleId = f.SubModuleId,
-                    //Url = f.Url,
                     TableId = f.TableId,
                     TableName = f.TableName
-                });
+                };
+
+                db.Add(func);
+
 
                 //translation section
                 var languages = await db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).ToListAsync();
@@ -184,6 +198,15 @@ namespace MES.Controllers
                 try
                 {
                     await db.SaveChangesAsync();
+
+                    var routes = await db.SystemSecurityRoutes.Where(a => f.Routes.Contains(a.Id)).ToListAsync();
+                    foreach (var route in routes)
+                    {
+                        route.FunctionId = func.Id;
+                    }
+
+                    await db.SaveChangesAsync();
+
                     TempData.Put("Notification", _notification.GlobalSuccess());
                 }
                 catch (Exception e)
@@ -198,15 +221,17 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit System Function")]
         public async Task<IActionResult> EditSystemFunction(long id)
         {
-            var item = await db.SystemFunction.FindAsync(id);
+            var item = await db.SystemFunction.Include(a => a.SystemSecurityRoutes).FirstAsync(a => a.Id.Equals(id));
 
             var translateInfo = await db.SystemTranslate.AsNoTracking().FirstOrDefaultAsync(
                a => a.Key.Equals(item.Name) && a.Type.Equals((byte)SystemTranslateTypes.Function) && a.LanguageId.Equals(db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id));
 
             ViewData["SubModules"] = await db.SystemSubModule.AsNoTracking().OrderBy(a => a.Code).ToListAsync();
+            ViewData["Routes"] = await db.SystemSecurityRoutes.AsNoTracking().Where(a => !a.FunctionId.HasValue || item.SystemSecurityRoutes.Select(a => a.Id).Contains(a.Id)).OrderBy(a => a.DisplayName).ToListAsync();
 
             return PartialView("~/Views/Function/Edit/SystemFunction.cshtml", new EditSystemFunctionVM
             {
@@ -217,17 +242,25 @@ namespace MES.Controllers
                 SubModuleId = item.SubModuleId,
                 TableId = item.TableId,
                 TableName = item.TableName,
-                //Url = item.Url,
+                Routes = item.SystemSecurityRoutes.Select(a => a.Id).ToArray(),
                 TranslatedName = translateInfo == null ? "" : translateInfo.Value
             });
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit System Function")]
         public async Task<IActionResult> EditSystemFunction(EditSystemFunctionVM f)
         {
             if (ModelState.IsValid)
             {
+                //checking route
+                if (f.Routes.Length == 0)
+                {
+                    TempData.Put("Notification", _notification.CustomError(_localizer["Please select at least one route."].ToString()));
+                    return Redirect(Request.Headers["Referer"].ToString());
+                }
+
                 // checking duplicate code
                 if (await db.SystemFunction.AnyAsync(a => a.Code.Equals(f.Code) && !a.Id.Equals(f.Id)))
                 {
@@ -235,7 +268,7 @@ namespace MES.Controllers
                     return Redirect(Request.Headers["Referer"].ToString());
                 }
 
-                var item = await db.SystemFunction.FindAsync(f.Id);
+                var item = await db.SystemFunction.Include(a => a.SystemSecurityRoutes).FirstAsync(a => a.Id.Equals(f.Id));
 
                 //translate section
                 var languageId = db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id;
@@ -291,8 +324,33 @@ namespace MES.Controllers
                 item.SubModuleId = f.SubModuleId;
                 item.TableId = f.TableId;
                 item.TableName = f.TableName;
-                //item.Url = f.Url;
+
                 db.Update(item);
+
+                //routes
+                var routes = item.SystemSecurityRoutes;
+                var deletedRoutes = routes.Where(a => !f.Routes.Contains(a.Id));
+                var addedRoutes = f.Routes.Where(a => !routes.Select(r => r.Id).Contains(a));
+
+                if (deletedRoutes.Any())
+                {
+                    foreach (var deleted in deletedRoutes)
+                    {
+                        deleted.FunctionId = null;
+                    }
+                    db.UpdateRange(deletedRoutes);
+                }
+
+                if (addedRoutes.Any())
+                {
+                    var newRoutes = await db.SystemSecurityRoutes.Where(a => addedRoutes.Contains(a.Id)).ToListAsync();
+                    foreach (var added in newRoutes)
+                    {
+                        added.FunctionId = item.Id;
+                    }
+                    db.UpdateRange(newRoutes);
+                }
+                //routes
 
                 try
                 {
@@ -311,10 +369,11 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Redirect To Function Route By Code (Ajax)")]
         public async Task<IActionResult> RedirectByCode(string code)
         {
-            var function = await db.SystemFunction.Include(a => a.SystemSecurityRoutes).AsNoTracking().FirstOrDefaultAsync(a => 
+            var function = await db.SystemFunction.Include(a => a.SystemSecurityRoutes).AsNoTracking().FirstOrDefaultAsync(a =>
             a.Code.Equals(code) && a.SystemSecurityRoutes == null ? false : a.SystemSecurityRoutes.Any(a => a.Type.Equals((byte)SystemRouteTypes.Read) || a.Type.Equals((byte)SystemRouteTypes.Execute)));
 
             var route = function.SystemSecurityRoutes.FirstOrDefault(a => a.Type.Equals((byte)SystemRouteTypes.Read) || a.Type.Equals((byte)SystemRouteTypes.Execute));

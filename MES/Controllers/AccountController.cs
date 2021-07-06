@@ -1,4 +1,5 @@
 ﻿using Helpers;
+using MES.Attributes;
 using MES.Data;
 using MES.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -44,6 +45,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit User Info")]
         public async Task<IActionResult> Index()
         {
@@ -61,6 +63,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Upload Avatar")]
         public async Task<IActionResult> UploadAvatar(string id, IFormFile inputImage)
         {
@@ -114,6 +117,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit User Info")]
         public async Task<IActionResult> EditUserInfo(ProfileVM input)
         {
@@ -225,6 +229,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Change Password Form")]
         public IActionResult ChangePassword()
         {

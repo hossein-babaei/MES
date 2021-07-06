@@ -14,7 +14,14 @@ function getCreate(action) {
     preloader();
     $.get(action, {}, function (r) {
         $('#create-modal').html(r);
-        $('.select2-single').select2(
+        $('#create-modal .select2-single').select2(
+            {
+                width: '100%',
+                theme: 'bootstrap',
+                dropdownParent: $('#create-modal')
+            }
+        );
+        $('#create-modal .select2-multiple').select2(
             {
                 width: '100%',
                 theme: 'bootstrap',
@@ -32,7 +39,14 @@ function getEdit(action, id) {
     preloader();
     $.get(action, { 'id': id }, function (r) {
         $('#edit-modal').html(r);
-        $('.select2-single').select2(
+        $('#edit-modal .select2-single').select2(
+            {
+                width: '100%',
+                theme: 'bootstrap',
+                dropdownParent: $('#edit-modal')
+            }
+        );
+        $('#edit-modal .select2-multiple').select2(
             {
                 width: '100%',
                 theme: 'bootstrap',

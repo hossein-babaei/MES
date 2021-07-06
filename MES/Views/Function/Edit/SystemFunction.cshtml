@@ -1,6 +1,7 @@
 ﻿@model EditSystemFunctionVM
 
-@{ 
+@{
+    var routes = (List<SystemSecurityRoute>)ViewData["Routes"];
     var subModules = (List<SystemSubModule>)ViewData["SubModules"];
 }
 
@@ -28,8 +29,10 @@
                             </select>
                         </fieldset>
                         <div class="form-group col-md-6 form-check form-switch">
-                            <label asp-for="TranslateNavigationMap" class="form-check-label"></label>
-                            <input asp-for="TranslateNavigationMap" class="form-check-input" type="checkbox">
+                            <div class="form-check form-check-inline">
+                                <input asp-for="TranslateNavigationMap" class="form-check-input" type="checkbox" />
+                                <label asp-for="TranslateNavigationMap" class="form-check-label"></label>
+                            </div>
                             <span asp-validation-for="TranslateNavigationMap" class="text-danger"></span>
                         </div>
 
@@ -46,9 +49,16 @@
                         </div>
 
                         <div class="form-group col-md-12">
-                            <label asp-for="Url"></label>
-                            <input asp-for="Url" class="form-control">
-                            <span asp-validation-for="Url" class="text-danger"></span>
+                            <label asp-for="Routes"></label>
+                            <select asp-for="Routes" class="form-control select2-multiple" multiple>
+                                @foreach (var item in routes)
+                                {
+                                    <!option value="@item.Id" @if (Model.Routes.Contains(item.Id)) { <text> selected="selected" </text> }>
+                                        @item.DisplayName {/@item.ControllerName/@item.ActionName@(!string.IsNullOrWhiteSpace(item.QueryString) ? item.QueryString : "")}
+                                    </!option>
+                                }
+                            </select>
+                            <span asp-validation-for="Routes" class="text-danger"></span>
                         </div>
 
                         <div class="form-group col-md-6">
