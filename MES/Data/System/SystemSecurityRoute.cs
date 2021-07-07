@@ -1,6 +1,7 @@
 ﻿using MES.Models;
 using Microsoft.EntityFrameworkCore;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -37,6 +38,8 @@ namespace MES.Data
         [ForeignKey(nameof(SystemFunction))]
         public long? FunctionId { get; set; }
         public SystemFunction SystemFunction { get; set; }
+
+        public ICollection<SystemNavigationMap> SystemNavigationMaps { get; set; }
 
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();

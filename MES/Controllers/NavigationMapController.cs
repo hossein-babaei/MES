@@ -129,20 +129,20 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Navigation Map")]
-        public async Task<IActionResult> CreateNavigationMap(CreateNavigationMapVM n, string QueryString)
+        public async Task<IActionResult> CreateNavigationMap(CreateNavigationMapVM n)
         {
             if (ModelState.IsValid)
             {
                 if (n.Type.Equals((byte)NavigationMapTypes.Function))
                 {
-                    var route = await db.SystemSecurityRoutes.AsNoTracking().Where(a => a.FunctionId.HasValue && a.FunctionId.Value.Equals(n.FunctionId) && (a.Type.Equals((byte)SystemRouteTypes.Read) || a.Type.Equals((byte)SystemRouteTypes.Execute))).OrderBy(a => a.Type).FirstOrDefaultAsync();
+                    var route = await db.SystemSecurityRoutes.AsNoTracking().Where(a => a.FunctionId.HasValue && a.FunctionId.Value.Equals(n.FunctionId) && a.Type.Equals(n.FunctionRouteType) && a.RowId.Equals(n.FunctionRouteRowId)).OrderBy(a => a.Type).FirstOrDefaultAsync();
                     if (route == null)
                     {
                         TempData.Put("Notification", _notification.CustomError(_localizer["The selected function has no route."]));
                         return Redirect(Request.Headers["Referer"].ToString());
                     }
 
-                    n.Url = $"/{route.ControllerName}/{route.ActionName}{route.QueryString}{QueryString}";
+                    n.Url = $"{n.Url}{n.FunctionRouteQueryString}";
                 }
 
                 var nMap = new SystemNavigationMap
@@ -154,7 +154,8 @@ namespace MES.Controllers
                     TypeId = n.TypeId,
                     Url = n.Url,
                     IsChild = false,
-                    Type = n.Type
+                    Type = n.Type,
+                    RouteId = n.Type.Equals((byte)NavigationMapTypes.Function) ? await db.SystemSecurityRoutes.Where(a => a.RowId.Equals(n.FunctionRouteRowId)).Select(a => a.Id).FirstAsync() : null
                 };
 
                 db.Add(nMap);
@@ -238,8 +239,20 @@ namespace MES.Controllers
                 a.Id,
                 a.Code,
                 Url = db.SystemSecurityRoutes.Where(route => route.FunctionId.HasValue && route.FunctionId.Value.Equals(a.Id) && (route.Type.Equals((byte)SystemRouteTypes.Read) || route.Type.Equals((byte)SystemRouteTypes.Execute)))
-                           .OrderBy(route => route.Type).Select(route => $"/{route.ControllerName}/{route.ActionName}{route.QueryString}").FirstOrDefault()
+                           .OrderBy(route => route.Type).Select(route => $"/{route.ControllerName}/{route.ActionName}{route.QueryString}|{route.Type}|{route.RowId}").FirstOrDefault()
             }).OrderBy(a => a.Name).ToListAsync());
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> GetFunctionRouteByType(byte type, long id)
+        {
+            var item = await db.SystemSecurityRoutes.AsNoTracking().Where(a => a.FunctionId.Equals(id) && a.Type.Equals(type)).Select(a => new
+            { Url = $"/{a.ControllerName}/{a.ActionName}{a.QueryString}", RowId = a.RowId }).FirstOrDefaultAsync();
+
+            if (item == null)
+                return Json(new { msg = _localizer["Your selected system function has no url with this type."].ToString(), status = "error" });
+            else
+                return Json(new { url = item.Url, rowId = item.RowId, status = "success" });
         }
 
         [HttpGet]
@@ -249,15 +262,12 @@ namespace MES.Controllers
         {
             var item = await db.NavigationMap.FindAsync(id);
 
-            if (item.Type.Equals((byte)NavigationMapTypes.Function))
-                ViewData["Functions"] = await db.SystemFunction.AsNoTracking().OrderBy(a => a.Name).ToListAsync();
-
             var translateInfo = await db.SystemTranslate.AsNoTracking().SingleOrDefaultAsync(
                 a => a.Key.Equals(item.Title) && a.Type.Equals((byte)SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id));
 
             ViewData["Icons"] = await db.NavigationMapIconGallery.AsNoTracking().Select(a => a.IconName).ToListAsync();
 
-            return PartialView("~/Views/NavigationMap/Edit/NavigationMap.cshtml", new EditNavigationMapVM
+            var model = new EditNavigationMapVM
             {
                 FunctionId = item.FunctionId,
                 Type = item.Type,
@@ -267,8 +277,23 @@ namespace MES.Controllers
                 Sequence = item.Sequence,
                 Url = item.Url,
                 Icon = item.Icon,
-                TranslatedTitle = translateInfo == null ? "" : translateInfo.Value
-            });
+                TranslatedTitle = translateInfo == null ? "" : translateInfo.Value,
+                FunctionRouteType = byte.MaxValue
+            };
+
+            var functionRoute = new SystemSecurityRoute();
+            if (item.Type.Equals((byte)NavigationMapTypes.Function))
+            {
+                //ViewData["Functions"] = await db.SystemFunction.AsNoTracking().OrderBy(a => a.Name).ToListAsync();
+                if (item.RouteId.HasValue)
+                {
+                    functionRoute = await db.SystemSecurityRoutes.AsNoTracking().FirstOrDefaultAsync(a => a.Id.Equals(item.RouteId.Value));
+                    model.FunctionRouteQueryString = item.Url.Replace($"/{functionRoute.ControllerName}/{functionRoute.ActionName}", "");
+                    model.FunctionRouteRowId = functionRoute.RowId;
+                    model.FunctionRouteType = functionRoute.Type;
+                }
+            }
+            return PartialView("~/Views/NavigationMap/Edit/NavigationMap.cshtml", model);
         }
 
         [HttpPost]
@@ -320,7 +345,19 @@ namespace MES.Controllers
                 }
                 //end of translate section
 
-                if (item.Type.Equals((byte)NavigationMapTypes.Url) && n.Type != (byte)NavigationMapTypes.Url)
+                if (n.Type.Equals((byte)NavigationMapTypes.Function))
+                {
+                    var route = await db.SystemSecurityRoutes.AsNoTracking().Where(a => a.FunctionId.HasValue && a.FunctionId.Value.Equals(n.FunctionId) && a.Type.Equals(n.FunctionRouteType) && a.RowId.Equals(n.FunctionRouteRowId)).OrderBy(a => a.Type).FirstOrDefaultAsync();
+                    if (route == null)
+                    {
+                        TempData.Put("Notification", _notification.CustomError(_localizer["The selected function has no route."]));
+                        return Redirect(Request.Headers["Referer"].ToString());
+                    }
+
+                    n.Url = $"{n.Url}{n.FunctionRouteQueryString}";
+                }
+
+                if ((item.Type.Equals((byte)NavigationMapTypes.Url) || item.Type.Equals((byte)NavigationMapTypes.Function)) && (n.Type != (byte)NavigationMapTypes.Url && n.Type != (byte)NavigationMapTypes.Function))
                     item.Url = null;
                 else
                     item.Url = n.Url;
@@ -330,6 +367,7 @@ namespace MES.Controllers
                 item.ParentId = n.ParentId;
                 item.Sequence = n.Sequence;
                 item.Icon = n.Icon;
+                item.RouteId = n.Type.Equals((byte)NavigationMapTypes.Function) ? await db.SystemSecurityRoutes.Where(a => a.RowId.Equals(n.FunctionRouteRowId)).Select(a => a.Id).FirstAsync() : null;
                 db.Update(item);
 
                 try

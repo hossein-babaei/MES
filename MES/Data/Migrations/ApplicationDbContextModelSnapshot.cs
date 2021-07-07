@@ -1128,6 +1128,9 @@ namespace MES.Data.Migrations
                     b.Property<long>("ParentId")
                         .HasColumnType("bigint");
 
+                    b.Property<long?>("RouteId")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("RowId")
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
@@ -1160,6 +1163,8 @@ namespace MES.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("FunctionId");
+
+                    b.HasIndex("RouteId");
 
                     b.HasIndex("RowId");
 
@@ -1906,6 +1911,11 @@ namespace MES.Data.Migrations
                         .HasForeignKey("FunctionId")
                         .OnDelete(DeleteBehavior.NoAction);
 
+                    b.HasOne("MES.Data.SystemSecurityRoute", "SystemSecurityRoute")
+                        .WithMany("SystemNavigationMaps")
+                        .HasForeignKey("RouteId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("MES.Data.SystemNavigationMapType", "NavigationMapType")
                         .WithMany("Navigations")
                         .HasForeignKey("TypeId")
@@ -1915,6 +1925,8 @@ namespace MES.Data.Migrations
                     b.Navigation("NavigationMapType");
 
                     b.Navigation("SystemFunction");
+
+                    b.Navigation("SystemSecurityRoute");
                 });
 
             modelBuilder.Entity("MES.Data.SystemSecurityRolePermission", b =>
@@ -2168,6 +2180,11 @@ namespace MES.Data.Migrations
             modelBuilder.Entity("MES.Data.SystemNavigationMapType", b =>
                 {
                     b.Navigation("Navigations");
+                });
+
+            modelBuilder.Entity("MES.Data.SystemSecurityRoute", b =>
+                {
+                    b.Navigation("SystemNavigationMaps");
                 });
 
             modelBuilder.Entity("MES.Data.SystemSubModule", b =>

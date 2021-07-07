@@ -69,3 +69,29 @@
         </div>
     </div>
 </div> 
+
+<div class="d-none">
+    <div id="url-input">
+        <label asp-for="Url"></label>
+        <input asp-for="Url" class="form-control">
+        <span asp-validation-for="Url" class="text-danger"></span>
+    </div>
+    <div id="route-type-tag">
+        <input asp-for="FunctionRouteRowId" type="hidden" />
+
+        <label asp-for="FunctionRouteType"></label>
+        <select asp-for="FunctionRouteType" class="form-control" data-func-id="" onchange="changeFunctionRouteType(this)">
+            <option value="@((byte)SystemRouteTypes.Read)">@Localizer["Read"]</option>
+            <option value="@((byte)SystemRouteTypes.Execute)">@Localizer["Execute"]</option>
+            <option value="@((byte)SystemRouteTypes.Create)">@Localizer["Create"]</option>
+        </select>
+    </div>
+    <div id="function-query-string-input">
+        <label asp-for="FunctionRouteQueryString"></label>
+        <input asp-for="FunctionRouteQueryString" class="form-control">
+        <span asp-validation-for="FunctionRouteQueryString" class="text-danger"></span>
+    </div>
+    <div id="functions-label">
+        <label asp-for="FunctionId"></label>
+    </div>
+</div>

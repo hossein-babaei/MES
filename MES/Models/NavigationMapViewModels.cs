@@ -100,6 +100,14 @@ namespace MES.Models
 
         [Display(Name = "NavigationMap**Icon")]
         public string Icon { get; set; }
+
+        [Display(Name = "NavigationMap**FunctionRouteType")]
+        public byte FunctionRouteType { get; set; }
+
+        [Display(Name = "NavigationMap**FunctionRouteQueryString")]
+        public string FunctionRouteQueryString { get; set; }
+
+        public string FunctionRouteRowId { get; set; }
     }
 
     public class EditNavigationMapVM
@@ -134,6 +142,14 @@ namespace MES.Models
 
         [Display(Name = "NavigationMap**Icon")]
         public string Icon { get; set; }
+
+        [Display(Name = "NavigationMap**FunctionRouteType")]
+        public byte FunctionRouteType { get; set; }
+
+        [Display(Name = "NavigationMap**FunctionRouteQueryString")]
+        public string FunctionRouteQueryString { get; set; }
+
+        public string FunctionRouteRowId { get; set; }
     }
 
     public class ChangeNavigationMapDropDownVM
