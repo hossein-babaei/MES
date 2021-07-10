@@ -71,7 +71,8 @@ namespace MES.Controllers
         [Display(Name = "Create Scheduler Action")]
         public async Task<IActionResult> CreateScheduler()
         {
-            if (!await db.SchedulerPlan.AsNoTracking().AnyAsync())
+
+            if (!await db.SchedulerPlan.FromSqlRaw("").AsNoTracking().AnyAsync())
             {
                 TempData.Put("Notification", _notification.CustomError(_localizer["Please insert at least one item in the plans before adding a new action."].ToString()));
                 return RedirectToAction(nameof(CreateSchedulerPlan));
@@ -85,6 +86,7 @@ namespace MES.Controllers
         [Display(Name = "Create Scheduler Action")]
         public async Task<IActionResult> CreateScheduler(CreateSchedulerActionVM s)
         {
+
             if (!ModelState.IsValid)
             {
                 TempData.Put("Notification", _notification.GlobalFormInvalid());

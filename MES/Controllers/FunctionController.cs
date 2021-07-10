@@ -68,6 +68,10 @@ namespace MES.Controllers
         [Display(Name = "System Functions")]
         public IActionResult Index()
         {
+            var b = db.SchedulerPlan.Where(o => o.IsActive == true );
+            var q = $"{b.ToQueryString()} and RecursEvery = 1";
+            var r = db.SchedulerPlan.FromSqlRaw(q);
+
             return View();
         }
 
