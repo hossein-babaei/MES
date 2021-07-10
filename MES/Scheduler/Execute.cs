@@ -23,7 +23,6 @@ namespace MES.Scheduler
             List<SchedulerReportVM> reportVmList = new();
             var jobGroups = scheduler.GetJobGroupNames().Result.OrderBy(a => a);
 
-
             foreach (var group in jobGroups.ToPagedListAsync(pageNumber, pageSize).Result.AsParallel())
             {
                 var groupMatcher = GroupMatcher<JobKey>.GroupEquals(group);
@@ -37,17 +36,13 @@ namespace MES.Scheduler
                     {
                         DateTimeOffset? nextFireTime = trigger.GetNextFireTimeUtc();
                         if (nextFireTime.HasValue)
-                        {
                             reportVmList.Add(new SchedulerReportVM() { Title = detail.Description, NextRunDateTime = nextFireTime.Value.LocalDateTime });
-                        }
                     }
                 }
             }
 
             var result = reportVmList.OrderBy(a => a.NextRunDateTime).ThenBy(o => o.Title).ToPagedList(1, pageSize);
-            result.TotalItemCount = jobGroups.Count();
-            result.PageNumber = pageNumber;
-            result.PageCount = (int)Math.Ceiling((decimal)(result.TotalItemCount / pageSize));
+            result.RefreshPageInfo(pageNumber, pageSize, jobGroups.Count());
 
             return result;
 
@@ -110,20 +105,15 @@ namespace MES.Scheduler
             scheduler.ScheduleJob(job, trigger);
         }
 
-        public static void RemoveJob(IScheduler scheduler, string actionName, long actionPlanId)
-        {
-            scheduler.DeleteJob(new JobKey($"{actionName}_Job", $"{actionPlanId}_Group"));
-        }
+        public static void RemoveJob(IScheduler scheduler, string actionName, long actionPlanId) => scheduler.DeleteJob(new JobKey($"{actionName}_Job", $"{actionPlanId}_Group"));
 
         public static void RefreshJobSchedule(IScheduler scheduler, SchedulerPlan plan, SchedulerAction action, SchedulerActionPlan actionPlan)
         {
             RemoveJob(scheduler, action.ActionName, actionPlan.Id);
             AddJob(scheduler, plan, action, actionPlan);
         }
-        private static void UpdatePlanAsInactive(ApplicationDbContext db, long planId)
-        {
-            db.SchedulerPlan.Where(o => o.Id == planId).First().IsActive = false;
-        }
+        private static void UpdatePlanAsInactive(ApplicationDbContext db, long planId) => db.SchedulerPlan.Where(o => o.Id == planId).First().IsActive = false;
+
 
 
     }
