@@ -184,7 +184,7 @@
             if (type == @((byte)NavigationMapTypes.Folder)) {
                 $('#append-row').html('');
             } else if (type == @((byte)NavigationMapTypes.Url)) {
-                $('#append-row').html($('#' + modal + '#url-input').html());
+                $('#append-row').html($('#' + modal + ' #url-input').html());
                 $('#' + modal + ' #Url').val('#');
             } else {
                 preloader();
@@ -276,7 +276,7 @@
 
                     }, 'json');
 
-                    $('#' + modal + ' #append-row').html('<div class="row"><div class="col-12 form-group">' + $('#' + modal + ' #functions-label').html() + '<select name="FunctionId" onchange="functionIdChanged(this)" class="form-control select2-single">' + options + '</select></div><div class="col-12 col-md-6 form-group">' + $('#' + modal + ' #route-type-tag').html() + '</div><div class="col-12 col-md-6 form-group">' + $('#' + modal + ' #url-input').html() + '</div><div class="col-12 form-group">' + $('#' + modal + ' #function-query-string-input').html() + '</div></div>');
+                    $('#' + modal + ' #append-row').html('<div class="row"><div class="col-12 form-group">' + $('#' + modal + ' #functions-label').html() + '<select name="FunctionId" onchange="functionIdChanged(this)" class="form-control select2-single">' + options + '</select></div><div class="col-12 col-md-6 form-group">' + $('#' + modal + ' #route-type-tag').html() + '</div><div class="col-12 col-md-6 form-group">' + $('#' + modal + ' #url-input').html() + '</div><div class="col-12 form-group">' + $('#' + modal + ' #function-query-string-input').html() + '</div><div class="col-12 form-group">' + $('#' + modal + ' #query-string-hint').html() + '</div></div>');
                     $('#' + modal + ' #append-row #Url').val(firstUrl).attr('readonly', true);
                     $('#' + modal + ' #append-row #FunctionRouteType').val(firstUrlType).data('func-id', firstFunctionId);
                     $('#' + modal + ' #append-row #FunctionRouteRowId').val(firstUrlRowId);
