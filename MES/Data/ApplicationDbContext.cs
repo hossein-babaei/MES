@@ -58,7 +58,7 @@ namespace MES.Data
             modelBuilder.Entity<IdentityUserRole<string>>().ToTable("SystemUserRole");
             modelBuilder.Entity<IdentityUserLogin<string>>().ToTable("SystemUserLogin");
             modelBuilder.Entity<IdentityUserClaim<string>>().ToTable("SystemUserClaim");
-            modelBuilder.Entity<IdentityRole>().ToTable("SystemRole");
+            modelBuilder.Entity<ApplicationRole>().ToTable("SystemRole");
             modelBuilder.Entity<IdentityRoleClaim<string>>().ToTable("SystemRoleClaim");
             modelBuilder.Entity<IdentityUserToken<string>>().ToTable("SystemUserToken");
 

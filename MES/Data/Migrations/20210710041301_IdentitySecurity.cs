@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace MES.Data.Migrations
 {
-    public partial class IdentitySecurityAndRenameThem : Migration
+    public partial class IdentitySecurity : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
@@ -86,6 +86,10 @@ namespace MES.Data.Migrations
                 name: "FK_SystemHelp_AspNetUsers_UserId",
                 schema: "dbo",
                 table: "SystemHelp");
+
+            migrationBuilder.DropTable(
+                name: "AspNetRoles",
+                schema: "dbo");
 
             migrationBuilder.DropPrimaryKey(
                 name: "PK_AspNetUserTokens",
@@ -182,6 +186,13 @@ namespace MES.Data.Migrations
                 table: "SystemRoleClaim",
                 newName: "IX_SystemRoleClaim_RoleId");
 
+            migrationBuilder.AddColumn<long>(
+                name: "RouteId",
+                schema: "dbo",
+                table: "NavigationMap",
+                type: "bigint",
+                nullable: true);
+
             migrationBuilder.AddPrimaryKey(
                 name: "PK_SystemUserToken",
                 schema: "dbo",
@@ -224,62 +235,13 @@ namespace MES.Data.Migrations
                 columns: table => new
                 {
                     Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    NormalizedName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Name = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    NormalizedName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     ConcurrencyStamp = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_SystemRole", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "SystemSecurityRolePermissions",
-                schema: "dbo",
-                columns: table => new
-                {
-                    Id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    RoleId = table.Column<string>(type: "nvarchar(450)", maxLength: 450, nullable: false),
-                    ApplicationRoleId = table.Column<string>(type: "nvarchar(450)", nullable: true),
-                    ModuleId = table.Column<long>(type: "bigint", nullable: true),
-                    SystemModuleId = table.Column<long>(type: "bigint", nullable: true),
-                    SubModuleId = table.Column<long>(type: "bigint", nullable: true),
-                    SystemSubModuleId = table.Column<long>(type: "bigint", nullable: true),
-                    FunctionId = table.Column<long>(type: "bigint", nullable: true),
-                    SystemFunctionId = table.Column<long>(type: "bigint", nullable: true),
-                    ParentId = table.Column<long>(type: "bigint", nullable: true),
-                    PermissionType = table.Column<byte>(type: "tinyint", nullable: false),
-                    RowId = table.Column<string>(type: "nvarchar(36)", maxLength: 36, nullable: true),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_SystemSecurityRolePermissions", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_SystemSecurityRolePermissions_AspNetRoles_ApplicationRoleId",
-                        column: x => x.ApplicationRoleId,
-                        principalSchema: "dbo",
-                        principalTable: "AspNetRoles",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_SystemSecurityRolePermissions_SystemFunction_SystemFunctionId",
-                        column: x => x.SystemFunctionId,
-                        principalSchema: "dbo",
-                        principalTable: "SystemFunction",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_SystemSecurityRolePermissions_SystemModule_SystemModuleId",
-                        column: x => x.SystemModuleId,
-                        principalSchema: "dbo",
-                        principalTable: "SystemModule",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_SystemSecurityRolePermissions_SystemSubModule_SystemSubModuleId",
-                        column: x => x.SystemSubModuleId,
-                        principalSchema: "dbo",
-                        principalTable: "SystemSubModule",
-                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -357,6 +319,69 @@ namespace MES.Data.Migrations
                         principalTable: "SystemUser",
                         principalColumn: "Id");
                 });
+
+            migrationBuilder.CreateTable(
+                name: "SystemSecurityRolePermissions",
+                schema: "dbo",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    RoleId = table.Column<string>(type: "nvarchar(450)", maxLength: 450, nullable: false),
+                    ApplicationRoleId = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    ModuleId = table.Column<long>(type: "bigint", nullable: true),
+                    SystemModuleId = table.Column<long>(type: "bigint", nullable: true),
+                    SubModuleId = table.Column<long>(type: "bigint", nullable: true),
+                    SystemSubModuleId = table.Column<long>(type: "bigint", nullable: true),
+                    FunctionId = table.Column<long>(type: "bigint", nullable: true),
+                    SystemFunctionId = table.Column<long>(type: "bigint", nullable: true),
+                    ParentId = table.Column<long>(type: "bigint", nullable: true),
+                    PermissionType = table.Column<byte>(type: "tinyint", nullable: false),
+                    RowId = table.Column<string>(type: "nvarchar(36)", maxLength: 36, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SystemSecurityRolePermissions", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_SystemSecurityRolePermissions_SystemFunction_SystemFunctionId",
+                        column: x => x.SystemFunctionId,
+                        principalSchema: "dbo",
+                        principalTable: "SystemFunction",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_SystemSecurityRolePermissions_SystemModule_SystemModuleId",
+                        column: x => x.SystemModuleId,
+                        principalSchema: "dbo",
+                        principalTable: "SystemModule",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_SystemSecurityRolePermissions_SystemRole_ApplicationRoleId",
+                        column: x => x.ApplicationRoleId,
+                        principalSchema: "dbo",
+                        principalTable: "SystemRole",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_SystemSecurityRolePermissions_SystemSubModule_SystemSubModuleId",
+                        column: x => x.SystemSubModuleId,
+                        principalSchema: "dbo",
+                        principalTable: "SystemSubModule",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_NavigationMap_RouteId",
+                schema: "dbo",
+                table: "NavigationMap",
+                column: "RouteId");
+
+            migrationBuilder.CreateIndex(
+                name: "RoleNameIndex",
+                schema: "dbo",
+                table: "SystemRole",
+                column: "NormalizedName",
+                unique: true,
+                filter: "[NormalizedName] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
                 name: "IX_SystemSecurityRolePermissions_ApplicationRoleId",
@@ -477,6 +502,15 @@ namespace MES.Data.Migrations
                 onDelete: ReferentialAction.Cascade);
 
             migrationBuilder.AddForeignKey(
+                name: "FK_NavigationMap_SystemSecurityRoutes_RouteId",
+                schema: "dbo",
+                table: "NavigationMap",
+                column: "RouteId",
+                principalSchema: "dbo",
+                principalTable: "SystemSecurityRoutes",
+                principalColumn: "Id");
+
+            migrationBuilder.AddForeignKey(
                 name: "FK_SchedulerAction_SystemUser_UserId",
                 schema: "dbo",
                 table: "SchedulerAction",
@@ -522,12 +556,12 @@ namespace MES.Data.Migrations
                 principalColumn: "Id");
 
             migrationBuilder.AddForeignKey(
-                name: "FK_SystemRoleClaim_AspNetRoles_RoleId",
+                name: "FK_SystemRoleClaim_SystemRole_RoleId",
                 schema: "dbo",
                 table: "SystemRoleClaim",
                 column: "RoleId",
                 principalSchema: "dbo",
-                principalTable: "AspNetRoles",
+                principalTable: "SystemRole",
                 principalColumn: "Id",
                 onDelete: ReferentialAction.Cascade);
 
@@ -552,12 +586,12 @@ namespace MES.Data.Migrations
                 onDelete: ReferentialAction.Cascade);
 
             migrationBuilder.AddForeignKey(
-                name: "FK_SystemUserRole_AspNetRoles_RoleId",
+                name: "FK_SystemUserRole_SystemRole_RoleId",
                 schema: "dbo",
                 table: "SystemUserRole",
                 column: "RoleId",
                 principalSchema: "dbo",
-                principalTable: "AspNetRoles",
+                principalTable: "SystemRole",
                 principalColumn: "Id",
                 onDelete: ReferentialAction.Cascade);
 
@@ -610,6 +644,11 @@ namespace MES.Data.Migrations
                 table: "MessageUsersStatuses");
 
             migrationBuilder.DropForeignKey(
+                name: "FK_NavigationMap_SystemSecurityRoutes_RouteId",
+                schema: "dbo",
+                table: "NavigationMap");
+
+            migrationBuilder.DropForeignKey(
                 name: "FK_SchedulerAction_SystemUser_UserId",
                 schema: "dbo",
                 table: "SchedulerAction");
@@ -635,7 +674,7 @@ namespace MES.Data.Migrations
                 table: "SystemHelp");
 
             migrationBuilder.DropForeignKey(
-                name: "FK_SystemRoleClaim_AspNetRoles_RoleId",
+                name: "FK_SystemRoleClaim_SystemRole_RoleId",
                 schema: "dbo",
                 table: "SystemRoleClaim");
 
@@ -650,7 +689,7 @@ namespace MES.Data.Migrations
                 table: "SystemUserLogin");
 
             migrationBuilder.DropForeignKey(
-                name: "FK_SystemUserRole_AspNetRoles_RoleId",
+                name: "FK_SystemUserRole_SystemRole_RoleId",
                 schema: "dbo",
                 table: "SystemUserRole");
 
@@ -665,10 +704,6 @@ namespace MES.Data.Migrations
                 table: "SystemUserToken");
 
             migrationBuilder.DropTable(
-                name: "SystemRole",
-                schema: "dbo");
-
-            migrationBuilder.DropTable(
                 name: "SystemSecurityRolePermissions",
                 schema: "dbo");
 
@@ -679,6 +714,15 @@ namespace MES.Data.Migrations
             migrationBuilder.DropTable(
                 name: "SystemSecurityUserPermissions",
                 schema: "dbo");
+
+            migrationBuilder.DropTable(
+                name: "SystemRole",
+                schema: "dbo");
+
+            migrationBuilder.DropIndex(
+                name: "IX_NavigationMap_RouteId",
+                schema: "dbo",
+                table: "NavigationMap");
 
             migrationBuilder.DropPrimaryKey(
                 name: "PK_SystemUserToken",
@@ -709,6 +753,11 @@ namespace MES.Data.Migrations
                 name: "PK_SystemRoleClaim",
                 schema: "dbo",
                 table: "SystemRoleClaim");
+
+            migrationBuilder.DropColumn(
+                name: "RouteId",
+                schema: "dbo",
+                table: "NavigationMap");
 
             migrationBuilder.RenameTable(
                 name: "SystemUserToken",
@@ -813,6 +862,29 @@ namespace MES.Data.Migrations
                 schema: "dbo",
                 table: "AspNetRoleClaims",
                 column: "Id");
+
+            migrationBuilder.CreateTable(
+                name: "AspNetRoles",
+                schema: "dbo",
+                columns: table => new
+                {
+                    Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    ConcurrencyStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Name = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    NormalizedName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AspNetRoles", x => x.Id);
+                });
+
+            migrationBuilder.CreateIndex(
+                name: "RoleNameIndex",
+                schema: "dbo",
+                table: "AspNetRoles",
+                column: "NormalizedName",
+                unique: true,
+                filter: "[NormalizedName] IS NOT NULL");
 
             migrationBuilder.AddForeignKey(
                 name: "FK_AspNetRoleClaims_AspNetRoles_RoleId",
