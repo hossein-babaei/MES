@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MES.Data
 {
-    public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
+    public class ApplicationDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, string>
     {
         public ApplicationDbContext()
         {
@@ -87,6 +87,7 @@ namespace MES.Data
 
             modelBuilder.Entity<SystemNavigationMap>().HasOne(i => i.NavigationMapType).WithMany(a => a.Navigations).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<SystemNavigationMap>().HasOne(i => i.SystemFunction).WithMany(a => a.NavigationMaps).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemNavigationMap>().HasOne(i => i.SystemSecurityRoute).WithMany(a => a.SystemNavigationMaps).OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<SystemLoginSlider>().HasOne(i => i.SystemLanguage).WithMany(a => a.SystemLoginSlider).OnDelete(DeleteBehavior.NoAction);
 

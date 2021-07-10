@@ -1,6 +1,7 @@
 ﻿using Helpers;
 using Kendo.Mvc.Extensions;
 using Kendo.Mvc.UI;
+using MES.Attributes;
 using MES.Data;
 using MES.Data.Scheduler;
 using MES.Models;
@@ -37,6 +38,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Scheduler Report")]
         public async Task<IActionResult> SchedulerReport(int? p, int? size)
         {
@@ -53,6 +55,7 @@ namespace MES.Controllers
 
         #region SchedulerAction
         [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Scheduler Action List")]
         public IActionResult SchedulerAction()
         {
@@ -79,6 +82,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Scheduler Action")]
         public async Task<IActionResult> CreateScheduler(CreateSchedulerActionVM s)
         {
@@ -161,6 +165,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit Scheduler")]
         public async Task<IActionResult> EditScheduler(string id)
         {
@@ -195,6 +200,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Scheduler")]
         public async Task<IActionResult> EditScheduler(EditSchedulerActionVM s)
         {
@@ -305,6 +311,7 @@ namespace MES.Controllers
 
         #region SchedulerPlan
         [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Scheduler Plan List")]
         public IActionResult SchedulerPlan()
         {
@@ -324,6 +331,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Scheduler Plan")]
         public async Task<IActionResult> CreateSchedulerPlan(CreateSchedulerPlanVM s)
         {
@@ -449,6 +457,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit Scheduler Plan")]
         public async Task<IActionResult> EditSchedulerPlan(string id)
         {
@@ -519,6 +528,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Scheduler Plan")]
         public async Task<IActionResult> EditSchedulerPlan(EditSchedulerPlanVM s)
         {
@@ -712,6 +722,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Get Actions Related To Plan (Ajax)")]
         public async Task<IActionResult> GetActionsRelatedToPlan(string rowId)
         {
@@ -732,6 +743,7 @@ namespace MES.Controllers
 
         #region ActionPlan
         [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Scheduler Action Plan List")]
         public IActionResult SchedulerActionPlan()
         {

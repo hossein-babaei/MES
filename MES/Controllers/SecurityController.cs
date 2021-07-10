@@ -1,6 +1,7 @@
 ﻿using Helpers;
 using Kendo.Mvc.Extensions;
 using Kendo.Mvc.UI;
+using MES.Attributes;
 using MES.Data;
 using MES.Models;
 using Microsoft.AspNetCore.Identity;
@@ -35,6 +36,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Security Route List")]
         public IActionResult SecurityRoute()
         {
@@ -56,6 +58,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit Security Route")]
         public async Task<IActionResult> EditSecurityRoute(string id)
         {
@@ -63,6 +66,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Security Route")]
         public async Task<IActionResult> EditSecurityRoute(SystemSecurityRoute s)
         {

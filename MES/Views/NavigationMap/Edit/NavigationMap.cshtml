@@ -65,29 +65,7 @@
                             </select>
                             <span asp-validation-for="Type" class="text-danger"></span>
                         </div>
-                        <div id="append-row" class="form-group col-12">
-                            @if (Model.Type.Equals((byte)NavigationMapTypes.Function))
-                            {
-                                var functions = (List<SystemFunction>)ViewData["Functions"];
-                                <label asp-for="FunctionId"></label>
-                                <select asp-for="FunctionId" class="form-control select2-single">
-                                    @foreach (var item in functions)
-                                    {
-                                        <!option value="@item.Id"
-                                                 @if (Model.FunctionId.Equals(item.Id)) { <text> selected="selected" </text> }>
-                                            @item.Code - @item.Name
-                                        </!option>
-                                    }
-                                </select>
-                                <span asp-validation-for="FunctionId" class="text-danger"></span>
-                            }
-                            else if (Model.Type.Equals((byte)NavigationMapTypes.Url))
-                            {
-                                <label asp-for="Url"></label>
-                                <input asp-for="Url" class="form-control">
-                                <span asp-validation-for="Url" class="text-danger"></span>
-                            }
-                        </div>
+                        <div id="append-row" class="form-group col-12"></div>
                     </div>
                 </div>
             </form>
@@ -97,4 +75,69 @@
             <button class="btn btn-primary submit-btn" type="button" onclick="submitGeneral('#edit-form')">@Localizer["Submit"]</button>
         </div>
     </div>
-</div> 
+</div>
+
+
+<input id="function-id" type="hidden" value="@(Model.FunctionId.HasValue ? Model.FunctionId.Value : 0)" />
+<input id="function-route-query-string" type="hidden" value="@Model.FunctionRouteQueryString" />
+<input id="function-route-row-id" type="hidden" value="@Model.FunctionRouteRowId" />
+<input id="edit-route-type" type="hidden" value="@Model.FunctionRouteType" />
+<input id="edit-route-url" type="hidden" value="@(string.IsNullOrEmpty(Model.Url) ? "" : string.IsNullOrWhiteSpace(Model.FunctionRouteQueryString) ? Model.Url : Model.Url.Replace(Model.FunctionRouteQueryString, ""))" />
+
+<div class="d-none">
+    <div id="url-input">
+        <label asp-for="Url"></label>
+        <input asp-for="Url" class="form-control">
+        <span asp-validation-for="Url" class="text-danger"></span>
+    </div>
+    <div id="route-type-tag">
+        <input asp-for="FunctionRouteRowId" type="hidden" />
+        @if (!Model.FunctionRouteType.Equals(byte.MaxValue))
+        {
+            <label asp-for="FunctionRouteType"></label>
+            <select asp-for="FunctionRouteType" class="form-control" data-func-id="@Model.FunctionId" onchange="changeFunctionRouteType(this)">
+                <!option value="@((byte)SystemRouteTypes.Read)"
+                         @if (Model.FunctionRouteType.Equals((byte)SystemRouteTypes.Read)) { <text> selected="selected" </text> }>
+                    @Localizer["Read"]
+                </!option>
+                <!option value="@((byte)SystemRouteTypes.Execute)"
+                         @if (Model.FunctionRouteType.Equals((byte)SystemRouteTypes.Execute)) { <text> selected="selected" </text> }>
+                    @Localizer["Execute"]
+                </!option>
+                <!option value="@((byte)SystemRouteTypes.Create)"
+                         @if (Model.FunctionRouteType.Equals((byte)SystemRouteTypes.Create)) { <text> selected="selected" </text> }>
+                    @Localizer["Create"]
+                </!option>
+            </select>
+        }
+        else
+        {
+            <label asp-for="FunctionRouteType"></label>
+            <select asp-for="FunctionRouteType" class="form-control" data-func-id="" onchange="changeFunctionRouteType(this)">
+                <option value="@((byte)SystemRouteTypes.Read)">@Localizer["Read"]</option>
+                <option value="@((byte)SystemRouteTypes.Execute)">@Localizer["Execute"]</option>
+                <option value="@((byte)SystemRouteTypes.Create)">@Localizer["Create"]</option>
+            </select>
+        }
+    </div>
+    <div id="function-query-string-input">
+        <label asp-for="FunctionRouteQueryString"></label>
+        <input asp-for="FunctionRouteQueryString" class="form-control">
+        <span asp-validation-for="FunctionRouteQueryString" class="text-danger"></span>
+    </div>
+    <div id="functions-label">
+        <label asp-for="FunctionId"></label>
+    </div>
+    <div id="query-string-hint">
+        <div class="form-group col">
+            <div class="alert alert-primary mb-0" role="alert">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">@Localizer["Rules of query string:"]</li>
+                    <li class="list-group-item">@Localizer["If you want to pass a query with id name you can write it like this: /{your id}"]</li>
+                    <li class="list-group-item">@Localizer["If the url in top has an id (3 slash like : /controller/action/id) you can not pass a scond id with slash"]</li>
+                    <li class="list-group-item">@Localizer["Other query strings after id or action must start with one question mark (?) with name=value pair format and must seprate with (&) like this: ?a=1&b=2&c=3 . we have three parameters here."]</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

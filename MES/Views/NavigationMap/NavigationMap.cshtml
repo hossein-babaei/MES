@@ -30,6 +30,8 @@
 @section Scripts{
     <script>
         var tree;
+        //result array used to store object of SystemFunction information after recieved from formChangeHandler function
+        var resultArray = [];
         var kendoReqCounter = 1;
         var storageName = 'navigation-map-tree-options';
 
@@ -64,6 +66,7 @@
             var data = this.dataItem(tr);
             $.get($('#edit-url').val(), { 'id': data.Id }, function (r) {
                 $('#edit-modal').html(r);
+
                 $('.select2-icon').select2(
                     {
                         templateSelection: formatIconSelect,
@@ -80,6 +83,10 @@
                         dropdownParent: $('#edit-modal')
                     }
                 );
+
+                var navigationMapType = $('#edit-modal #Type').val();
+                formChangeHandler(null, 'edit-modal', navigationMapType);
+
             }, 'html').then(function () {
                 preloader();
                 parseValidator('#edit-form');
@@ -128,24 +135,153 @@
             }
         }
 
-        function formChangeHandler(t, modal) {
+        //fires when function id is changed in create or edit form
+        //it takes select element as input and extract the function id from selected element
+        function functionIdChanged(t) {
+            var id = $(t).val();
+            var selectedFunctionUrl = resultArray.find(a => a.id == id).url;
+            if (selectedFunctionUrl == null)
+                selectedFunctionUrl = '#';
+
+            $('#append-row #Url').val(selectedFunctionUrl);
+
+            var selectedFunctionRouteType = resultArray.find(a => a.id == id).type;
+            $('#append-row #FunctionRouteType').val(selectedFunctionRouteType).data('func-id', id);
+
+            var selectedFunctionRouteRowId = resultArray.find(a => a.id == id).routeRowId;
+            $('#append-row #FunctionRouteRowId').val(selectedFunctionRouteRowId);
+        }
+
+        //fires when function route type is changed in create or edit form and it takes url of function system route
+        function changeFunctionRouteType(t) {
             var type = $(t).val();
+            preloader();
+            $.post($('#get-functions-route-url').val(), { 'id': $(t).data('func-id'), 'type': type }, function (r) {
+                if (r.status == 'error')
+                    notify(r.msg, r.status);
+                else {
+                    $('#append-row #Url').val(r.url);
+                    $('#append-row #FunctionRouteRowId').val(r.rowId);
+                }
+            }, 'json').then(function () {
+                preloader();
+            });
+        }
+
+        //Navigation map type change handler in create or edit forms
+
+        //t: this is caller select tag (value of t is null when called from edit function)
+        //modal: modal id without #
+        //inputType: NavigationMapType as byte (value of inputType is null when called from create function)
+        function formChangeHandler(t, modal, inputType) {
+            var type;
+            if (inputType != null) {
+                var type = inputType;
+            } else {
+                var type = $(t).val();
+            }
+
             if (type == @((byte)NavigationMapTypes.Folder)) {
                 $('#append-row').html('');
             } else if (type == @((byte)NavigationMapTypes.Url)) {
-                $('#append-row').html($('#url-input').html());
+                $('#append-row').html($('#' + modal + ' #url-input').html());
                 $('#' + modal + ' #Url').val('#');
             } else {
                 preloader();
                 $.get($('#get-functions-url').val(), {}, function (r) {
+                    var firstUrl = '#';
+                    var firstUrlType = '0';
+                    var firstUrlRowId = '';
+                    var firstFunctionId = '';
                     var options = '';
+
+                    //used in edit form
+                    var functionId = 0;
+                    if (inputType != null) {
+                        functionId = $('#' + modal + ' #function-id').val();
+                    }
+
+                    //clear resultArray from old values
+                    resultArray = [];
                     $.each(r, function (i, v) {
-                        options += '<option value="' + v.Id + '">' + '(' + v.Id + ') ' + v.Name + ' - ' +  v.Code + '</option>';
-                    });
 
-                    $('#append-row').html($('#functions-label').html() + '<select name="FunctionId" class="form-control select2-single">' + options + '</select>');
+                        //inputType not null means we are in edit form
+                        if (inputType != null) {
+                            if ($.trim(v.Url) == '') {
+                                //function id equals to zero if is not set
+                                if (functionId > 0) {
+                                    firstFunctionId = functionId;
+                                    if (functionId == v.Id)
+                                        options += '<option selected="selected" value="' + v.Id + '">' + '(' + v.Id + ') ' + v.Name + ' - ' + v.Code + '</option>';
+                                    else
+                                        options += '<option value="' + v.Id + '">' + '(' + v.Id + ') ' + v.Name + ' - ' + v.Code + '</option>';
 
-                    $('.select2-single').select2(
+                                    //getting initial values from edit form
+                                    firstUrl = $('#edit-route-url').val();
+                                    firstUrlType = $('#edit-route-type').val();
+                                    firstUrlRowId = $('#function-route-row-id').val();
+
+                                } else {
+                                    firstFunctionId = v.Id;
+                                    options += '<option value="' + v.Id + '">' + '(' + v.Id + ') ' + v.Name + ' - ' + v.Code + '</option>';
+
+                                }
+
+                                resultArray.push({ 'id': v.Id, 'url': v.Url, 'type': 0, 'routeRowId': '' });
+                            } else {
+                                var fArr = v.Url.split('|');
+                                if (functionId > 0) {
+                                    firstFunctionId = functionId;
+                                    if (functionId == v.Id)
+                                        options += '<option selected="selected" value="' + v.Id + '">' + '(' + v.Id + ') ' + v.Name + ' - ' + v.Code + ' {' + fArr[0] + '}</option>';
+                                    else
+                                        options += '<option value="' + v.Id + '">' + '(' + v.Id + ') ' + v.Name + ' - ' + v.Code + ' {' + fArr[0] + '}</option>';
+
+                                    firstUrl = $('#edit-route-url').val();
+                                    firstUrlType = $('#edit-route-type').val();
+                                    firstUrlRowId = $('#function-route-row-id').val();
+
+                                } else {
+                                    firstFunctionId = v.Id;
+                                    options += '<option value="' + v.Id + '">' + '(' + v.Id + ') ' + v.Name + ' - ' + v.Code + ' {' + fArr[0] + '}</option>';
+
+                                    if (i == 0) {
+                                        firstUrl = fArr[0];
+                                        firstUrlType = fArr[1];
+                                        firstUrlRowId = fArr[2];
+                                    }
+                                }
+
+                                resultArray.push({ 'id': v.Id, 'url': fArr[0], 'type': fArr[1], 'routeRowId': fArr[2] });
+                            }
+                        } else {
+                            firstFunctionId = v.Id;
+
+                            if ($.trim(v.Url) == '') {
+                                options += '<option value="' + v.Id + '">' + '(' + v.Id + ') ' + v.Name + ' - ' + v.Code + '</option>';
+                                resultArray.push({ 'id': v.Id, 'url': v.Url, 'type': 0, 'routeRowId': '' });
+                            } else {
+                                var fArr = v.Url.split('|');
+                                options += '<option value="' + v.Id + '">' + '(' + v.Id + ') ' + v.Name + ' - ' + v.Code + ' {' + fArr[0] + '}</option>';
+
+                                if (i == 0) {
+                                    firstUrl = fArr[0];
+                                    firstUrlType = fArr[1];
+                                    firstUrlRowId = fArr[2];
+                                }
+
+                                resultArray.push({ 'id': v.Id, 'url': fArr[0], 'type': fArr[1], 'routeRowId': fArr[2] });
+                            }
+                        }
+
+                    }, 'json');
+
+                    $('#' + modal + ' #append-row').html('<div class="row"><div class="col-12 form-group">' + $('#' + modal + ' #functions-label').html() + '<select name="FunctionId" onchange="functionIdChanged(this)" class="form-control select2-single">' + options + '</select></div><div class="col-12 col-md-6 form-group">' + $('#' + modal + ' #route-type-tag').html() + '</div><div class="col-12 col-md-6 form-group">' + $('#' + modal + ' #url-input').html() + '</div><div class="col-12 form-group">' + $('#' + modal + ' #function-query-string-input').html() + '</div><div class="col-12 form-group">' + $('#' + modal + ' #query-string-hint').html() + '</div></div>');
+                    $('#' + modal + ' #append-row #Url').val(firstUrl).attr('readonly', true);
+                    $('#' + modal + ' #append-row #FunctionRouteType').val(firstUrlType).data('func-id', firstFunctionId);
+                    $('#' + modal + ' #append-row #FunctionRouteRowId').val(firstUrlRowId);
+
+                    $('#' + modal + ' #append-row .select2-single').select2(
                         {
                             width: '100%',
                             theme: 'bootstrap',
@@ -174,7 +310,7 @@
             e.preventDefault();
             var tr = $(e.target).closest("tr");
             var data = this.dataItem(tr);
-            getCreate(data.Id);
+            getCreate(Localizerata.Id);
         }
 
                 function deleteRow(e) {
@@ -225,6 +361,17 @@
                 return false;
             }
         }
+
+        //this will remove content from modals on hidden event. this prevent conflict between elements naming
+        $('#create-modal').on('hidden.bs.modal', function (event) {
+            console.log('create modal is hidden');
+            $('#create-modal').html('');
+        });
+
+        $('#edit-modal').on('hidden.bs.modal', function (event) {
+            console.log('edit modal is hidden');
+            $('#edit-modal').html('');
+        });
 
         $(document).ready(function () {
             tree = $("#NavigationMap").data("kendoTreeList");
@@ -378,11 +525,4 @@
 <input id="create-url" type="hidden" value="@Url.Action("CreateNavigationMap")" />
 <input id="edit-url" type="hidden" value="@Url.Action("EditNavigationMap")" />
 <input id="get-functions-url" type="hidden" value="@Url.Action("GetFunctionsJson")" />
-<div id="url-input" style="display: none">
-    <label asp-for="Url"></label>
-    <input asp-for="Url" class="form-control">
-    <span asp-validation-for="Url" class="text-danger"></span>
-</div>
-<div id="functions-label" style="display: none">
-    <label asp-for="FunctionId"></label>
-</div>
+<input id="get-functions-route-url" type="hidden" value="@Url.Action("GetFunctionRouteByType")" />

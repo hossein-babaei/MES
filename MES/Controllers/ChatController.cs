@@ -1,6 +1,7 @@
 ﻿using Helpers;
 using Kendo.Mvc.Extensions;
 using Kendo.Mvc.UI;
+using MES.Attributes;
 using MES.Data;
 using MES.Data.Message;
 using MES.Hubs;
@@ -82,6 +83,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Chat")]
         public async Task<IActionResult> Index()
         {
@@ -155,6 +157,7 @@ namespace MES.Controllers
 
             return View("Chat", thisUserRooms.OrderByDescending(a => a.UpdatedAt));
         }
+
 
         [Display(Name = "Search User Or Group From Chat Sidebar (Ajax)")]
         public async Task<JsonResult> ChatSidebarFilter(string text, string type)
@@ -365,6 +368,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Save Text Only Message (Ajax)")]
         public async Task<IActionResult> SaveMessage(string roomId, string message, string itemId, string type, string replyMessageRowId, List<string> messageReceivers)
         {
@@ -572,6 +576,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Save Message With Attachment (Ajax)")]
         public async Task<IActionResult> SaveMessageAttachment(IFormFile file, string roomId, string itemId, string type, string replyMessageRowId, List<string> messageReceivers)
         {
@@ -842,6 +847,7 @@ namespace MES.Controllers
 
         #region UserGroupManagement
         [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "User Group Chat List")]
         public IActionResult UserGroups()
         {
@@ -855,6 +861,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        
         [Display(Name = "Create New Chat Group")]
         public IActionResult CreateGroup()
         {
@@ -881,6 +888,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create New Chat Group")]
         public async Task<IActionResult> CreateGroup(CreateGroupChatVM m)
         {
@@ -959,6 +967,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit Chat Group")]
         public async Task<IActionResult> EditGroup(string id)
         {
@@ -971,6 +980,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Delete)]
         [Display(Name = "Delete Member From Chat Group")]
         public async Task<IActionResult> RemoveGroupMember(string id)
         {
@@ -992,6 +1002,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Chat Group Member")]
         public async Task<IActionResult> CreateGroupMember(string groupRowId, string userId)
         {
@@ -1017,6 +1028,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Chat Group")]
         public async Task<IActionResult> EditGroup(EditGroupChatVM m)
         {
@@ -1066,6 +1078,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Delete)]
         [Display(Name = "Delete Chat Group")]
         public async Task<IActionResult> RemoveGroup(string id)
         {
@@ -1091,6 +1104,7 @@ namespace MES.Controllers
         #region AdminGroupManagement
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Chat Group Manager")]
         public IActionResult GroupManager()
         {
@@ -1117,6 +1131,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Public Chat Group")]
         public async Task<IActionResult> CreatePublicGroup(CreateGroupChatVM m)
         {
@@ -1196,6 +1211,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit Public Chat Group Page")]
         public async Task<IActionResult> EditPublicGroup(string id)
         {
@@ -1208,6 +1224,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Public Chat Group")]
         public async Task<IActionResult> EditPublicGroup(EditGroupChatVM m)
         {

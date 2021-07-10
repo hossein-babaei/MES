@@ -10,8 +10,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace MES.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20210705120532_IdentitySecurityAndRenameThem")]
-    partial class IdentitySecurityAndRenameThem
+    [Migration("20210707071552_NavigationMapRelWithRoutes")]
+    partial class NavigationMapRelWithRoutes
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
@@ -21,6 +21,33 @@ namespace MES.Data.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128)
                 .HasAnnotation("ProductVersion", "5.0.4")
                 .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+            modelBuilder.Entity("MES.Data.ApplicationRole", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("NormalizedName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedName")
+                        .IsUnique()
+                        .HasDatabaseName("RoleNameIndex")
+                        .HasFilter("[NormalizedName] IS NOT NULL");
+
+                    b.ToTable("AspNetRoles");
+                });
 
             modelBuilder.Entity("MES.Data.ApplicationUser", b =>
                 {
@@ -1103,6 +1130,9 @@ namespace MES.Data.Migrations
                     b.Property<long>("ParentId")
                         .HasColumnType("bigint");
 
+                    b.Property<long?>("RouteId")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("RowId")
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
@@ -1135,6 +1165,8 @@ namespace MES.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("FunctionId");
+
+                    b.HasIndex("RouteId");
 
                     b.HasIndex("RowId");
 
@@ -1485,31 +1517,17 @@ namespace MES.Data.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("ConcurrencyStamp")
-                        .IsConcurrencyToken()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Discriminator")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Name")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("NormalizedName")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("NormalizedName")
-                        .IsUnique()
-                        .HasDatabaseName("RoleNameIndex")
-                        .HasFilter("[NormalizedName] IS NOT NULL");
-
                     b.ToTable("SystemRole");
-
-                    b.HasDiscriminator<string>("Discriminator").HasValue("IdentityRole");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -1614,13 +1632,6 @@ namespace MES.Data.Migrations
                     b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("SystemUserToken");
-                });
-
-            modelBuilder.Entity("MES.Data.ApplicationRole", b =>
-                {
-                    b.HasBaseType("Microsoft.AspNetCore.Identity.IdentityRole");
-
-                    b.HasDiscriminator().HasValue("ApplicationRole");
                 });
 
             modelBuilder.Entity("MES.Data.Message.Message", b =>
@@ -1902,6 +1913,11 @@ namespace MES.Data.Migrations
                         .HasForeignKey("FunctionId")
                         .OnDelete(DeleteBehavior.NoAction);
 
+                    b.HasOne("MES.Data.SystemSecurityRoute", "SystemSecurityRoute")
+                        .WithMany("SystemNavigationMaps")
+                        .HasForeignKey("RouteId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("MES.Data.SystemNavigationMapType", "NavigationMapType")
                         .WithMany("Navigations")
                         .HasForeignKey("TypeId")
@@ -1911,6 +1927,8 @@ namespace MES.Data.Migrations
                     b.Navigation("NavigationMapType");
 
                     b.Navigation("SystemFunction");
+
+                    b.Navigation("SystemSecurityRoute");
                 });
 
             modelBuilder.Entity("MES.Data.SystemSecurityRolePermission", b =>
@@ -2008,7 +2026,7 @@ namespace MES.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
-                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
+                    b.HasOne("MES.Data.ApplicationRole", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2035,7 +2053,7 @@ namespace MES.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
                 {
-                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
+                    b.HasOne("MES.Data.ApplicationRole", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2055,6 +2073,11 @@ namespace MES.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("MES.Data.ApplicationRole", b =>
+                {
+                    b.Navigation("SystemSecurityRolePermissions");
                 });
 
             modelBuilder.Entity("MES.Data.ApplicationUser", b =>
@@ -2161,6 +2184,11 @@ namespace MES.Data.Migrations
                     b.Navigation("Navigations");
                 });
 
+            modelBuilder.Entity("MES.Data.SystemSecurityRoute", b =>
+                {
+                    b.Navigation("SystemNavigationMaps");
+                });
+
             modelBuilder.Entity("MES.Data.SystemSubModule", b =>
                 {
                     b.Navigation("SupportTicketingRooms");
@@ -2177,11 +2205,6 @@ namespace MES.Data.Migrations
             modelBuilder.Entity("MES.Data.SystemTranslate", b =>
                 {
                     b.Navigation("SystemHelps");
-                });
-
-            modelBuilder.Entity("MES.Data.ApplicationRole", b =>
-                {
-                    b.Navigation("SystemSecurityRolePermissions");
                 });
 #pragma warning restore 612, 618
         }

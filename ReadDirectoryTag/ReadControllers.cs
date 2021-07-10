@@ -38,18 +38,14 @@ namespace ReadDirectoryTag
                 var lines = File.ReadAllLines(path).AsParallel();
                 for (int i = 0; i < lines.Count(); i++)
                 {
-                    var ll = lines.ElementAt(i).Trim();
+                    string type = "";
 
-                    string actionMethod = "";
-                    if (!(ll.Contains("[HttpGet") || ll.Contains("[HttpPost")))
+                    var ll = lines.ElementAt(i).Trim();
+                    if (!ll.Contains("[ActionType"))
                         continue;
                     else
-                    {
-                        if (ll.Contains("[HttpGet]"))
-                            actionMethod = "Get";
-                        else
-                            actionMethod = "Post";
-                    }
+                        type = ll.Replace("[ActionType(SystemRouteTypes.", "").Replace(")]", "");
+
                     i++;
 
                     var displayName = "";
@@ -74,18 +70,18 @@ namespace ReadDirectoryTag
                     else
                         item.DisplayName = displayName;
 
-                    if ((item.ActionName.Contains("Edit") || displayName.Contains("Edit")) && actionMethod.Equals("Get"))
+                    if (type == "GetUpdate")
                         item.Type = (byte)SystemRouteTypes.GetUpdate;
-                    else if ((item.ActionName.Contains("Edit") || displayName.Contains("Edit")) && actionMethod.Equals("Post"))
+                    else if (type == "PostUpdate")
                         item.Type = (byte)SystemRouteTypes.PostUpdate;
-                    else if ((item.ActionName.Contains("Create") || displayName.Contains("Create")) && actionMethod.Equals("Get"))
-                        continue;
-                    else if ((item.ActionName.Contains("Create") || displayName.Contains("Create")) && actionMethod.Equals("Post"))
+                    else if (type == "Create")
                         item.Type = (byte)SystemRouteTypes.Create;
-                    else if (item.ActionName.Contains("Delete") || item.ActionName.Contains("Remove") || displayName.Contains("Delete"))
+                    else if (type == "Delete")
                         item.Type = (byte)SystemRouteTypes.Delete;
-                    else if (actionMethod.Equals("Get"))
+                    else if (type == "Read")
                         item.Type = (byte)SystemRouteTypes.Read;
+                    else if (type == "Execute")
+                        item.Type = (byte)SystemRouteTypes.Execute;
                     else
                         item.Type = (byte)SystemRouteTypes.Other;
 

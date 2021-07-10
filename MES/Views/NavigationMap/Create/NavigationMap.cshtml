@@ -69,3 +69,41 @@
         </div>
     </div>
 </div> 
+
+<div class="d-none">
+    <div id="url-input">
+        <label asp-for="Url"></label>
+        <input asp-for="Url" class="form-control">
+        <span asp-validation-for="Url" class="text-danger"></span>
+    </div>
+    <div id="route-type-tag">
+        <input asp-for="FunctionRouteRowId" type="hidden" />
+
+        <label asp-for="FunctionRouteType"></label>
+        <select asp-for="FunctionRouteType" class="form-control" data-func-id="" onchange="changeFunctionRouteType(this)">
+            <option value="@((byte)SystemRouteTypes.Read)">@Localizer["Read"]</option>
+            <option value="@((byte)SystemRouteTypes.Execute)">@Localizer["Execute"]</option>
+            <option value="@((byte)SystemRouteTypes.Create)">@Localizer["Create"]</option>
+        </select>
+    </div>
+    <div id="function-query-string-input">
+        <label asp-for="FunctionRouteQueryString"></label>
+        <input asp-for="FunctionRouteQueryString" class="form-control">
+        <span asp-validation-for="FunctionRouteQueryString" class="text-danger"></span>
+    </div>
+    <div id="functions-label">
+        <label asp-for="FunctionId"></label>
+    </div>
+    <div id="query-string-hint">
+        <div class="form-group col">
+            <div class="alert alert-primary mb-0" role="alert">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">@Localizer["Rules of query string:"]</li>
+                    <li class="list-group-item">@Localizer["If you want to pass a query with id name you can write it like this: /{your id}"]</li>
+                    <li class="list-group-item">@Localizer["If the url in top has an id (3 slash like : /controller/action/id) you can not pass a scond id with slash"]</li>
+                    <li class="list-group-item">@Localizer["Other query strings after id or action must start with one question mark (?) with name=value pair format and must seprate with (&) like this: ?a=1&b=2&c=3 . we have three parameters here."]</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

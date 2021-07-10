@@ -47,6 +47,10 @@ namespace MES.Data
         public long? FunctionId { get; set; }
         public SystemFunction SystemFunction { get; set; }
 
+        [ForeignKey(nameof(SystemSecurityRoute))]
+        public long? RouteId { get; set; }
+        public SystemSecurityRoute SystemSecurityRoute { get; set; }
+
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();
 

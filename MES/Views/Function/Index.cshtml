@@ -44,6 +44,14 @@
         <span>---</span>
         # } #
     </script>
+
+    <script type="text/x-kendo-template" id="UrlTemplate">
+        #if (Url != null) { #
+          <a class="btn btn-sm btn-primary" href="#: Url #">@Localizer["Navigate to"]</a>
+        # } else { #
+        <span>---</span>
+        # } #
+    </script>
 }
 
 <ol class="breadcrumb">
@@ -75,7 +83,7 @@
     columns.Bound(a => a.Code).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
     columns.Bound(a => a.Name);
     columns.Bound(a => a.Predecessor);
-    columns.Bound(a => a.Url).ClientTemplate("<a class='btn btn-sm btn-primary' href='#: Url #'>" + Localizer["Navigate to"] + "</a>").HtmlAttributes(new { @class = "text-center" });
+    columns.Bound(a => a.Url).ClientTemplateId("UrlTemplate").HtmlAttributes(new { @class = "text-center" });
 
     columns.Bound(a => a.HelpLastEdit).ClientTemplateId("HasHelp").Filterable(false).Title(Localizer["Has help?"]).HtmlAttributes(new { @class = "text-center" });
     columns.Bound(a => a.HelpLastEdit).ClientTemplateId("HelpLastEdit").Filterable(false).HtmlAttributes(new { @class = "text-center" });

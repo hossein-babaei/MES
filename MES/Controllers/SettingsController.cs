@@ -1,6 +1,7 @@
 ﻿using Helpers;
 using Kendo.Mvc.Extensions;
 using Kendo.Mvc.UI;
+using MES.Attributes;
 using MES.Data;
 using MES.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -83,6 +84,7 @@ namespace MES.Controllers
 
         #region SystemLanguage
         [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "System Language List")]
         public async Task<IActionResult> SystemLanguage()
         {
@@ -115,6 +117,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Language")]
         public async Task<IActionResult> CreateSystemLanguage(SystemLanguage s)
         {
@@ -160,6 +163,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit System Language")]
         public async Task<IActionResult> EditSystemLanguage(long id)
         {
@@ -172,6 +176,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit System Language")]
         public async Task<IActionResult> EditSystemLanguage(SystemLanguage s)
         {
@@ -205,6 +210,7 @@ namespace MES.Controllers
 
         #region SystemTranslate
         [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "System Translate List")]
         public async Task<IActionResult> SystemTranslate(int? p, int? size)
         {
@@ -225,6 +231,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Translate")]
         public async Task<IActionResult> CreateSystemTranslate(SystemTranslate t)
         {
@@ -256,6 +263,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit System Translate")]
         public async Task<IActionResult> EditSystemTranslate(long id)
         {
@@ -264,6 +272,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit System Translate")]
         public async Task<IActionResult> EditSystemTranslate(SystemTranslate t)
         {
@@ -302,6 +311,7 @@ namespace MES.Controllers
         /// The task of this method is to read the keys inserted in the program and save them in the database.
         /// </summary>
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Update System Translate Keys ")]
         public async Task<IActionResult> UpdateSystemTranslateKeys()
         {
@@ -315,6 +325,7 @@ namespace MES.Controllers
         /// </summary>
         /// <param name="languageId">0 for all</param>
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Update Language Resource Files")]
         public async Task<IActionResult> UpdateResources(int languageId)
         {
@@ -422,6 +433,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Get Group Annotation Translate (Ajax)")]
         public async Task<IActionResult> GetGroupAnnotationTranslate(string keyword, int languageId)
         {
@@ -453,6 +465,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Group Annotation Translate")]
         public async Task<IActionResult> SaveGroupAnnotationTranslate(string idList, string newTranslate)
         {
@@ -577,6 +590,7 @@ namespace MES.Controllers
         //    return View();
         //}
         [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "System Help List")]
         public IActionResult SystemHelp()
         {
@@ -601,6 +615,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Get Help History (Ajax)")]
         public async Task<IActionResult> GetHelpHistory(long id)
         {
@@ -624,6 +639,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Help")]
         public async Task<IActionResult> CreateSystemHelp(SystemHelp h)
         {
@@ -661,6 +677,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit System Help")]
         public async Task<IActionResult> EditSystemHelp(long? id)
         {
@@ -673,6 +690,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit System Help")]
         public async Task<IActionResult> EditSystemHelp(SystemHelp h)
         {
@@ -699,6 +717,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Delete)]
         [Display(Name = "Delete System Help")]
         public async Task<IActionResult> DeleteSystemHelp(long? id)
         {
@@ -724,6 +743,7 @@ namespace MES.Controllers
 
         #region LoginSlider
         [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Login Page Slider")]
         public async Task<IActionResult> LoginSlider()
         {
@@ -740,6 +760,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Login Page Slide")]
         public async Task<IActionResult> CreateLoginSlider(SystemLoginSlider s, IFormFile picture)
         {
@@ -796,6 +817,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit Login Page Slide")]
         public async Task<IActionResult> EditLoginSlider(long id)
         {
@@ -803,6 +825,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Login Page Slide")]
         public async Task<IActionResult> EditLoginSlider(SystemLoginSlider s, IFormFile picture)
         {
@@ -874,6 +897,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Delete)]
         [Display(Name = "Delete Login Slide")]
         public async Task<IActionResult> DeleteLoginSlide(long? id)
         {

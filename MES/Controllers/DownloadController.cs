@@ -1,4 +1,6 @@
-﻿using MES.Data;
+﻿using MES.Attributes;
+using MES.Data;
+using MES.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
@@ -22,6 +24,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Download Message Attachment")]
         public async Task<IActionResult> MessageAttachment(string id)
         {
@@ -41,6 +44,7 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Download Ticket Attachment")]
         public async Task<IActionResult> TicketAttachment(string id)
         {
