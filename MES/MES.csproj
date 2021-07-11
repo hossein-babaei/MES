@@ -47,6 +47,7 @@
     <Folder Include="wwwroot\img\avatar\" />
     <Folder Include="wwwroot\img\chat-groups\" />
     <Folder Include="wwwroot\img\navigation-map\" />
+    <Folder Include="wwwroot\js\management\" />
     <Folder Include="wwwroot\lib\kendo\" />
   </ItemGroup>
 

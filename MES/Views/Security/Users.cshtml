@@ -31,7 +31,7 @@
 
 @section Scripts{
     <script src="~/core-ui/vendors/select2/js/select2.min.js"></script>
-    <script src="~/js/management/users.min.js" asp-append-version="true"></script>
+    <script src="~/js/security/users.min.js" asp-append-version="true"></script>
 }
 
 <ol class="breadcrumb">
@@ -63,8 +63,9 @@
     columns.Bound(a => a.Lastname).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
     columns.Bound(a => a.UserName).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
     columns.Bound(a => a.RegisterDate).ClientTemplate("<span>#: RegisterDate.toLocaleDateString('" + lang + "') #</span>").Filterable(false).HtmlAttributes(new { @class = "text-center" });
+    columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Security/UserPermission/#: Id #'><i class='fa fa-user-secret'></i></a>").Title(Localizer["Permissons"]);
     columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<a class='btn btn-secondary btn-sm' data-id='#: Id #' onclick='resetPassword(this)'><i class='fa fa-refresh'></i></a>").Title(Localizer["Reset Password"]);
-    columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Management/EditUser/#: Id #'><i class='fa fa-pencil'></i></a>").Title(Localizer["Edit"]);
+    columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Security/EditUser/#: Id #'><i class='fa fa-pencil'></i></a>").Title(Localizer["Edit"]);
 })
 .Pageable(pager => pager
 .Input(true)
@@ -93,7 +94,7 @@
     model.Id(p => p.Id);
     model.Field(p => p.Id).Editable(false);
 })
-.Read("Users_Read", "Management")
+.Read("Users_Read", "Security")
 )
         )
             </div>

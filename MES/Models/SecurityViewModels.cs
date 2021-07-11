@@ -2,6 +2,17 @@
 
 namespace MES.Models
 {
+    public class RoleVM
+    {
+        public string Id { get; set; }
+
+        [Display(Name = "RoleVM**Name")]
+        public string Name { get; set; }
+
+        [Display(Name = "RoleVM**Selected")]
+        public bool Selected { get; set; }
+    }
+
     public class SecurityRouteDataGridVM
     {
         [Display(Name = "SecurityRouteDataGridVM**ControllerName")]
@@ -60,9 +71,11 @@ namespace MES.Models
         [Required(ErrorMessage = "Filling {0} is required.")]
         public long? ParentId { get; set; }
 
-        [Display(Name = "CreateSecurityPermissionTreeVM**PermissionTypeTitle")]
+        [Display(Name = "CreateSecurityPermissionTreeVM**PermissionTypes")]
         [Required(ErrorMessage = "Filling {0} is required.")]
-        public string PermissionTypeTitle { get; set; } // title of permission type
+        public string PermissionTypes{ get; set; }
+
+        public long ItemId { get; set; }
     }
 
     public class EditSecurityPermissionVM

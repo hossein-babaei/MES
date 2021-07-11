@@ -238,5 +238,17 @@
     "inputFiles": [
       "wwwroot/js/security/security-route.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/security/create-user-permission.min.js",
+    "inputFiles": [
+      "wwwroot/js/security/create-user-permission.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/security/roles.min.js",
+    "inputFiles": [
+      "wwwroot/js/security/roles.js"
+    ]
   }
 ]
