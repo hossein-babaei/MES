@@ -130,81 +130,15 @@ namespace MES.Controllers
                 {
                     TempData.Put("Notification", _notification.GlobalSuccess());
 
-
-                    //creating user security permission
-                    var data = await (from a in db.SystemModule
-                                      join b in db.SystemSubModule on a.Id equals b.ModuleId
-                                      join c in db.SystemFunction on b.Id equals c.SubModuleId
-                                      select new { a, b, c }).ToListAsync();
-
-                    var modules = data.Select(a => a.a).Distinct().ToList();
-                    var subs = data.Select(a => a.b).Distinct().ToList();
-                    var funcs = data.Select(a => a.c).Distinct().ToList();
-
-                    List<SystemSecurityUserPermission> moduleList = new();
-                    foreach (var module in modules)
-                    {
-                        moduleList.Add(new SystemSecurityUserPermission
-                        {
-                            ModuleId = module.Id,
-                            PermissionType = ((byte)SystemPermissionTypes.Deny).ToString(),
-                            UserId = user.Id
-                        });
-                    }
-                    db.AddRange(moduleList.AsEnumerable());
                     try
                     {
-                        await db.SaveChangesAsync();
+                        await CreateDefaultSecurityUserPermission(user.Id);
                     }
-                    catch (Exception)
+                    catch (Exception e)
                     {
-                        throw;
+                        TempData.Put("Notification", _notification.GlobalException(e));
+                        return Redirect(Request.Headers["Referer"].ToString());
                     }
-
-                    List<SystemSecurityUserPermission> subModuleList = new();
-                    foreach (var sub in subs)
-                    {
-                        var module = moduleList.Single(a => a.ModuleId.Equals(sub.ModuleId));
-                        subModuleList.Add(new SystemSecurityUserPermission
-                        {
-                            ParentId = module.Id,
-                            SubModuleId = sub.Id,
-                            PermissionType = ((byte)SystemPermissionTypes.Deny).ToString(),
-                            UserId = user.Id
-                        });
-                    }
-                    db.AddRange(subModuleList.AsEnumerable());
-                    try
-                    {
-                        await db.SaveChangesAsync();
-                    }
-                    catch (Exception)
-                    {
-                        throw;
-                    }
-
-                    List<SystemSecurityUserPermission> functionList = new();
-                    foreach (var func in funcs)
-                    {
-                        var subModule = subModuleList.Single(a => a.SubModuleId.Equals(func.SubModuleId));
-                        functionList.Add(new SystemSecurityUserPermission
-                        {
-                            ParentId = subModule.Id,
-                            FunctionId = func.Id,
-                            PermissionType = ((byte)SystemPermissionTypes.Deny).ToString(),
-                            UserId = user.Id
-                        });
-                    }
-                    db.AddRange(functionList.AsEnumerable());
-                    try
-                    {
-                        await db.SaveChangesAsync();
-                    }
-                    catch (Exception)
-                    {
-                        throw;
-                    }
-                    //end of creating user security permission
                 }
                 else
                     TempData.Put("Notification", _notification.CustomError(_localizer["The user was successfully registered but an error occurred while assigning the role to the user."].ToString()));
@@ -315,6 +249,20 @@ namespace MES.Controllers
                 if (update.Succeeded)
                 {
                     TempData.Put("Notification", _notification.GlobalSuccess());
+
+                    if (!await db.SystemSecurityUserPermissions.AnyAsync(a => a.UserId.Equals(user.Id)))
+                    {
+                        try
+                        {
+                            await CreateDefaultSecurityUserPermission(user.Id);
+                        }
+                        catch (Exception e)
+                        {
+                            TempData.Put("Notification", _notification.GlobalException(e));
+                            return Redirect(Request.Headers["Referer"].ToString());
+                        }
+                    }
+
                     return RedirectToAction(nameof(Users));
                 }
                 else
@@ -449,6 +397,28 @@ namespace MES.Controllers
 
             return Json(new { msg = _localizer["The opration was not successful."].ToString(), status = "error" });
         }
+
+        [HttpGet]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Get User Role")]
+        public async Task<IActionResult> GetUserRoles(string id)
+        {
+            ViewData["UserInfo"] = await _userManager.FindByIdAsync(id);
+            return PartialView("~/Views/Security/_GetUserRoles.cshtml");
+        }
+
+
+        public async Task<IActionResult> GetUserRoles_Read([DataSourceRequest] DataSourceRequest request, string userId)
+        {
+            var currenRoles = await db.UserRoles.AsNoTracking().Where(a => a.UserId.Equals(userId)).Select(a => a.RoleId).ToListAsync();
+            var data = _roleManager.Roles.AsNoTracking().Select(a => new RoleVM 
+            { 
+                Id = a.Id,
+                Name = a.Name, 
+                Selected = currenRoles.Contains(a.Id) 
+            });
+            return Json(await data.ToDataSourceResultAsync(request));
+        }
         #endregion
 
         #region Roles
@@ -483,10 +453,23 @@ namespace MES.Controllers
         {
             if (ModelState.IsValid)
             {
-                var result = await _roleManager.CreateAsync(new ApplicationRole { Name = r.Name });
+                var role = new ApplicationRole { Name = r.Name };
+                var result = await _roleManager.CreateAsync(role);
 
                 if (result.Succeeded)
+                {
+                    try
+                    {
+                        await CreateDefaultSecurityRolePermission(role.Id);
+                    }
+                    catch (Exception e)
+                    {
+                        TempData.Put("Notification", _notification.GlobalException(e));
+                        return Redirect(Request.Headers["Referer"].ToString());
+                    }
+
                     TempData.Put("Notification", _notification.GlobalSuccess());
+                }
                 else
                 {
                     string err = "";
@@ -532,7 +515,22 @@ namespace MES.Controllers
                 var result = await _roleManager.UpdateAsync(role);
 
                 if (result.Succeeded)
+                {
+                    if (!await db.SystemSecurityRolePermissions.AnyAsync(a => a.RoleId.Equals(role.Id)))
+                    {
+                        try
+                        {
+                            await CreateDefaultSecurityRolePermission(role.Id);
+                        }
+                        catch (Exception e)
+                        {
+                            TempData.Put("Notification", _notification.GlobalException(e));
+                            return Redirect(Request.Headers["Referer"].ToString());
+                        }
+                    }
+
                     TempData.Put("Notification", _notification.GlobalSuccess());
+                }
                 else
                 {
                     string err = "";
@@ -548,6 +546,55 @@ namespace MES.Controllers
             }
             else
                 TempData.Put("Notification", _notification.GlobalFormInvalid());
+
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpGet]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Get Users In Specific Role")]
+        public async Task<IActionResult> GetUsersInRole(string id)
+        {
+            var role = await _roleManager.FindByIdAsync(id);
+            ViewData["RoleInfo"] = role;
+
+            return PartialView("~/Views/Security/_UsersInRole.cshtml");
+        }
+
+        public async Task<IActionResult> GetUsersInRole_Read([DataSourceRequest] DataSourceRequest request, string roleName)
+        {
+            var data = from a in db.UserRoles
+                       join b in db.ApplicationRole on a.RoleId equals b.Id
+                       join c in db.ApplicationUser on a.UserId equals c.Id
+                       where b.Name.Equals(roleName)
+                       select new UsersInRoleVM { Id = c.Id, Fullname = c.Firstname + " " + c.Lastname };
+
+            return Json(await data.ToDataSourceResultAsync(request));
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Delete)]
+        [Display(Name = "Remove User From Specific Role")]
+        public async Task<IActionResult> RemoveFromRole(string roleId, string userId)
+        {
+            var role = await _roleManager.FindByIdAsync(roleId);
+            var user = await _userManager.FindByIdAsync(userId);
+
+            var result = await _userManager.RemoveFromRoleAsync(user, role.Name);
+            if (result.Succeeded)
+                TempData.Put("Notification", _notification.GlobalSuccess());
+            else
+            {
+                string err = "";
+                foreach (var item in result.Errors)
+                {
+                    if (item.Equals(result.Errors.Last()))
+                        err += $"{item.Code} - {item.Description}";
+                    else
+                        err += $"{item.Code} - {item.Description} | ";
+                }
+                TempData.Put("Notification", _notification.CustomError(err));
+            }
 
             return Redirect(Request.Headers["Referer"].ToString());
         }
@@ -691,5 +738,232 @@ namespace MES.Controllers
             return Redirect(Request.Headers["Referer"].ToString());
         }
         #endregion
+
+        #region RolePermission
+        [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
+        [Display(Name = "Role Permission")]
+        public IActionResult RolePermission(string id)
+        {
+            ViewData["RoleId"] = id;
+            return View();
+        }
+
+        public async Task<IActionResult> RolePermission_Read([DataSourceRequest] DataSourceRequest request, string roleId)
+        {
+            var data = await db.SystemSecurityRolePermissions.Include(a => a.SystemModule).Include(a => a.SystemSubModule).Include(a => a.SystemFunction)
+                .Where(a => a.RoleId.Equals(roleId))
+                .Select(a => new CreateSecurityPermissionTreeVM
+                {
+                    Id = a.Id,
+                    Type = a.ModuleId.HasValue ? (byte)PermissionVMRelationType.Module : a.SubModuleId.HasValue ? (byte)PermissionVMRelationType.Submodule : a.FunctionId.HasValue ? (byte)PermissionVMRelationType.Function : byte.MaxValue,
+                    ItemId = a.ModuleId.HasValue ? a.ModuleId.Value : a.SubModuleId.HasValue ? a.SubModuleId.Value : a.FunctionId.HasValue ? a.FunctionId.Value : 0,
+                    ParentId = a.ParentId,
+                    PermissionTypes = a.PermissionType,
+                    Title = a.ModuleId.HasValue ? a.SystemModule.Name : a.SubModuleId.HasValue ? a.SystemSubModule.Name : a.FunctionId.HasValue ? a.SystemFunction.Name : ""
+                }).ToTreeDataSourceResultAsync(request,
+                    e => e.Id,
+                    e => e.ParentId,
+                    e => e
+                );
+
+            if (data == null)
+                return NotFound();
+
+            return Json(data);
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.PostUpdate)]
+        [Display(Name = "Save Role Permission")]
+        public async Task<IActionResult> SaveRolePermission(string RoleId)
+        {
+            var inputData = Request.Form.Where(a => a.Key.Contains("item"));
+            if (!inputData.Any())
+            {
+                TempData.Put("Notification", _notification.GlobalSuccess());
+                return RedirectToAction(nameof(RolePermission), new { id = RoleId });
+            }
+
+            var data = await db.SystemSecurityRolePermissions.Where(a => a.RoleId.Equals(RoleId)).ToListAsync();
+
+            foreach (var item in inputData)
+            {
+                long id = Convert.ToInt64(item.Key.Replace("item[", "").Replace("]", ""));
+
+                string permissions = item.Value;
+
+                var dataItem = data.Single(a => a.Id.Equals(id));
+                dataItem.PermissionType = permissions;
+            }
+
+            db.UpdateRange(data.AsEnumerable());
+
+            try
+            {
+                await db.SaveChangesAsync();
+                TempData.Put("Notification", _notification.GlobalSuccess());
+                return RedirectToAction(nameof(RolePermission), new { id = RoleId });
+            }
+            catch (Exception e)
+            {
+                TempData.Put("Notification", _notification.GlobalException(e));
+            }
+
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+        #endregion
+
+        public async Task CreateDefaultSecurityUserPermission(string userId)
+        {
+            var data = await (from a in db.SystemModule
+                              join b in db.SystemSubModule on a.Id equals b.ModuleId
+                              join c in db.SystemFunction on b.Id equals c.SubModuleId
+                              select new { a, b, c }).ToListAsync();
+
+            var modules = data.Select(a => a.a).Distinct().ToList();
+            var subs = data.Select(a => a.b).Distinct().ToList();
+            var funcs = data.Select(a => a.c).Distinct().ToList();
+
+            List<SystemSecurityUserPermission> moduleList = new();
+            foreach (var module in modules)
+            {
+                moduleList.Add(new SystemSecurityUserPermission
+                {
+                    ModuleId = module.Id,
+                    PermissionType = ((byte)SystemPermissionTypes.Deny).ToString(),
+                    UserId = userId
+                });
+            }
+            db.AddRange(moduleList.AsEnumerable());
+            try
+            {
+                await db.SaveChangesAsync();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            List<SystemSecurityUserPermission> subModuleList = new();
+            foreach (var sub in subs)
+            {
+                var module = moduleList.Single(a => a.ModuleId.Equals(sub.ModuleId));
+                subModuleList.Add(new SystemSecurityUserPermission
+                {
+                    ParentId = module.Id,
+                    SubModuleId = sub.Id,
+                    PermissionType = ((byte)SystemPermissionTypes.Deny).ToString(),
+                    UserId = userId
+                });
+            }
+            db.AddRange(subModuleList.AsEnumerable());
+            try
+            {
+                await db.SaveChangesAsync();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            List<SystemSecurityUserPermission> functionList = new();
+            foreach (var func in funcs)
+            {
+                var subModule = subModuleList.Single(a => a.SubModuleId.Equals(func.SubModuleId));
+                functionList.Add(new SystemSecurityUserPermission
+                {
+                    ParentId = subModule.Id,
+                    FunctionId = func.Id,
+                    PermissionType = ((byte)SystemPermissionTypes.Deny).ToString(),
+                    UserId = userId
+                });
+            }
+            db.AddRange(functionList.AsEnumerable());
+            try
+            {
+                await db.SaveChangesAsync();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        public async Task CreateDefaultSecurityRolePermission(string roleId)
+        {
+            var data = await (from a in db.SystemModule
+                              join b in db.SystemSubModule on a.Id equals b.ModuleId
+                              join c in db.SystemFunction on b.Id equals c.SubModuleId
+                              select new { a, b, c }).ToListAsync();
+
+            var modules = data.Select(a => a.a).Distinct().ToList();
+            var subs = data.Select(a => a.b).Distinct().ToList();
+            var funcs = data.Select(a => a.c).Distinct().ToList();
+
+            List<SystemSecurityRolePermission> moduleList = new();
+            foreach (var module in modules)
+            {
+                moduleList.Add(new SystemSecurityRolePermission
+                {
+                    ModuleId = module.Id,
+                    PermissionType = ((byte)SystemPermissionTypes.Deny).ToString(),
+                    RoleId = roleId
+                });
+            }
+            db.AddRange(moduleList.AsEnumerable());
+            try
+            {
+                await db.SaveChangesAsync();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            List<SystemSecurityRolePermission> subModuleList = new();
+            foreach (var sub in subs)
+            {
+                var module = moduleList.Single(a => a.ModuleId.Equals(sub.ModuleId));
+                subModuleList.Add(new SystemSecurityRolePermission
+                {
+                    ParentId = module.Id,
+                    SubModuleId = sub.Id,
+                    PermissionType = ((byte)SystemPermissionTypes.Deny).ToString(),
+                    RoleId = roleId
+                });
+            }
+            db.AddRange(subModuleList.AsEnumerable());
+            try
+            {
+                await db.SaveChangesAsync();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            List<SystemSecurityRolePermission> functionList = new();
+            foreach (var func in funcs)
+            {
+                var subModule = subModuleList.Single(a => a.SubModuleId.Equals(func.SubModuleId));
+                functionList.Add(new SystemSecurityRolePermission
+                {
+                    ParentId = subModule.Id,
+                    FunctionId = func.Id,
+                    PermissionType = ((byte)SystemPermissionTypes.Deny).ToString(),
+                    RoleId = roleId
+                });
+            }
+            db.AddRange(functionList.AsEnumerable());
+            try
+            {
+                await db.SaveChangesAsync();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
     }
 }

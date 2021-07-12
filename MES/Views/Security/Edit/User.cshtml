@@ -15,7 +15,7 @@
         <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
     </li>
     <li class="breadcrumb-item">
-        <a asp-action="Users" asp-controller="Management">@PgLocalizer["User Management"]</a>
+        <a asp-action="Users" asp-controller="Security">@PgLocalizer["User Management"]</a>
     </li>
     <li class="breadcrumb-item active">@ViewData["Title"]</li>
 </ol>
@@ -38,7 +38,7 @@
                     }
                 </div>
                 <div class="col-auto">
-                    <a class="btn btn-secondary" asp-action="Users" asp-controller="Management">@Localizer["Back"]</a>
+                    <a class="btn btn-secondary" asp-action="Users" asp-controller="Security">@Localizer["Back"]</a>
                 </div>
             </div>
         </div>

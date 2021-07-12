@@ -1,35 +1,12 @@
 ﻿var tree;
-var kendoReqCounter = 1;
-var storageName = 'create-permission-tree-options';
 
 function treeListBound(e) {
-    var treeList = e.sender;
-    var items = treeList.items();
-
-    for (i = 0; i < items.length; i++) {
-        var dataItem = treeList.dataItem(items[i]);
-        if (dataItem.Url != null) {
-            $(items[i]).find(".createChildBtn").parent().hide();
-        }
-    }
-
-    localStorage[storageName] = kendo.stringify(tree.getOptions());
-
-
     $('.select2-multiple').select2(
         {
             width: '100%',
             theme: 'bootstrap'
         }
     );
-}
-
-function onKendoReqStart(arg) {
-    if (kendoReqCounter == 1 && localStorage[storageName] != undefined) {
-        kendoReqCounter++;
-        arg.preventDefault();
-        return false;
-    }
 }
 
 var previouslySelected = [];
@@ -127,17 +104,15 @@ function processTree(node, value) {
         $('#submit-btn').attr('disabled', true);
 }
 
+$('#submit-btn').on('click', function () {
+    if ($('#permission-form').data('valid') == 1) {
+        if ($('#permission-form').valid() == true) {
+            preloader();
+            $('#permission-form').submit();
+        }
+    }
+});
+
 $(document).ready(function () {
     tree = $("#CreateUserPermission").data("kendoTreeList");
-
-    var options = JSON.parse(localStorage[storageName]);
-    if (options) {
-        var originalOptions = tree.getOptions();
-
-        options.dataSource.transport.read.url = originalOptions.dataSource.transport.read.url;
-
-        options.columns[2].template = originalOptions.columns[2].template;
-
-        tree.setOptions(options);
-    }
 });

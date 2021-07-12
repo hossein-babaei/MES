@@ -55,9 +55,9 @@
     columns.Bound(a => a.Name).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
 
     columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Security/RolePermission/#: Id #'><i class='fa fa-user-secret'></i></a>").Title(Localizer["Permissons"]);
-    columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm' ><i class='fa fa-users'></i></a>").Title(Localizer["Users In Role"]);
+    columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm pointer' data-id='#: Id #' onclick='getUsersInRole(this)' ><i class='fa fa-users'></i></a>").Title(Localizer["Users In Role"]);
 
-    columns.Bound(a => a.Id).ClientTemplate("<button class='btn btn-secondary' data-id='#: Id #' onclick='getEdit(this)'>" + Localizer["Edit"] + "</button>")
+    columns.Bound(a => a.Id).ClientTemplate("<button class='btn btn-secondary btn-sm' data-id='#: Id #' onclick='getEdit(this)'>" + Localizer["Edit"] + "</button>")
     .Title(Localizer["Edit"]).HtmlAttributes(new { @class = "text-center" }).Filterable(false).Sortable(false);
 })
 .Pageable(pager => pager
@@ -98,4 +98,30 @@
 
 <partial name="~/Views/Security/Create/Role.cshtml" model="@new RoleVM()" />
 <div class="modal fade" id="edit-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
+<div class="modal fade" id="remove-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">@Localizer["Delete"]</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form method="post" asp-action="RemoveFromRole">
+                    <input type="hidden" name="roleId" />
+                    <input type="hidden" name="userId" />
+                </form>
+                <h3>@Localizer["Are you sure you want to remove user from this role?"]</h3>
+                <p>@Localizer["This operation is not reversible."]</p>
+                <div class="text-center mt-3">
+                    <button class="btn btn-primary" onclick="submitRemoveFromRole()" type="button">@Localizer["Yes"]</button>
+                    <button class="btn btn-danger" type="button" data-dismiss="modal" aria-label="Close">@Localizer["No"]</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <input id="edit-url" type="hidden" value="@Url.Action("EditRole")" />
+<input id="users-in-role-url" type="hidden" value="@Url.Action("GetUsersInRole")" />

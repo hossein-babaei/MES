@@ -250,5 +250,17 @@
     "inputFiles": [
       "wwwroot/js/security/roles.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/security/create-role-permission.min.js",
+    "inputFiles": [
+      "wwwroot/js/security/create-role-permission.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/security/users.min.js",
+    "inputFiles": [
+      "wwwroot/js/security/users.js"
+    ]
   }
 ]

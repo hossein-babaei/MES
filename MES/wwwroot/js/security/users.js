@@ -98,3 +98,19 @@ function submitReset() {
         }
     });
 }
+
+function getUserRoles(t) {
+    var userId = $(t).data('id');
+    preloader();
+    $.get($('#get-user-roles-url').val(), { 'id': userId }, function (r) {
+        $('#create-modal').html(r);
+    }, 'html').then(function () {
+        preloader();
+        $('#create-modal').modal('show');
+    });
+}
+
+function editUserRole(t) {
+    var value = $(t).is(':checked');
+    var thisGrid = $('#UserRoles').data('kendoGrid');
+}

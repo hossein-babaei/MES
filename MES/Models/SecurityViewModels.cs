@@ -2,6 +2,12 @@
 
 namespace MES.Models
 {
+    public class UsersInRoleVM
+    {
+        public string Id { get; set; }
+        public string Fullname { get; set; }
+    }
+
     public class RoleVM
     {
         public string Id { get; set; }

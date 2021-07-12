@@ -98,7 +98,7 @@
         <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
     </li>
     <li class="breadcrumb-item">
-        <a asp-action="NavigationMapType">@PgLocalizer["User Management"]</a>
+        <a asp-action="Users">@PgLocalizer["User Management"]</a>
     </li>
     <li class="breadcrumb-item active">@ViewData["Title"]</li>
 </ol>
@@ -117,13 +117,12 @@
 {
     columns.Add().Field(f => f.Id);
     columns.Add().Field(f => f.Title);
-    columns.Add().Field(f => f.PermissionTypes).TemplateId("PermissionTypeTemplate");
+    columns.Add().Field(f => f.PermissionTypes).TemplateId("PermissionTypeTemplate").Filterable(false);
     columns.Add().Field(f => f.ParentId).Hidden(true).HtmlAttributes(new { @class = "parent-id" });
 })
 .Events(o => o.DataBound("treeListBound"))
 .Selectable(true)
 .Filterable()
-.Sortable()
 .DataSource(dataSource => dataSource
 .Batch(true)
 .Read(read => read.Action("UserPermission_Read", "Security", new { userId }))
@@ -131,7 +130,6 @@
 .Events(events =>
 {
     events.Error("error_handler");
-    events.RequestStart("onKendoReqStart");
 })
 .Model(m =>
 {
@@ -148,7 +146,7 @@
 
         </div>
         <div class="card-footer text-center">
-            <button id="submit-btn" class="btn btn-primary" onclick="submitGeneral('permission-form')" disabled>@Localizer["Submit"]</button>
+            <button id="submit-btn" class="btn btn-primary" disabled>@Localizer["Submit"]</button>
         </div>
     </div>
 </div>
