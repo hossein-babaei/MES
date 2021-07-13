@@ -4,6 +4,7 @@ using Kendo.Mvc.UI;
 using MES.Attributes;
 using MES.Data;
 using MES.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -19,6 +20,7 @@ using System.Threading.Tasks;
 
 namespace MES.Controllers
 {
+    [Authorize("Authorization")]
     public class SecurityController : Controller
     {
         private readonly ApplicationDbContext db;
@@ -167,9 +169,6 @@ namespace MES.Controllers
         public async Task<IActionResult> EditUser(string id)
         {
             var user = await _userManager.FindByIdAsync(id);
-
-            ViewData["UserRoles"] = await _userManager.GetRolesAsync(user);
-            ViewData["Roles"] = await _roleManager.Roles.OrderBy(a => a.Name).ToListAsync();
 
             return View("~/Views/Security/Edit/User.cshtml", new EditUserVM
             {
@@ -407,7 +406,6 @@ namespace MES.Controllers
             return PartialView("~/Views/Security/_GetUserRoles.cshtml");
         }
 
-
         public async Task<IActionResult> GetUserRoles_Read([DataSourceRequest] DataSourceRequest request, string userId)
         {
             var currenRoles = await db.UserRoles.AsNoTracking().Where(a => a.UserId.Equals(userId)).Select(a => a.RoleId).ToListAsync();
@@ -418,6 +416,39 @@ namespace MES.Controllers
                 Selected = currenRoles.Contains(a.Id) 
             });
             return Json(await data.ToDataSourceResultAsync(request));
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Change User Role")]
+        public async Task<IActionResult> ChangeUserRole(string userId, string roleId, bool value)
+        {
+            var user = await _userManager.FindByIdAsync(userId);
+            var role = await _roleManager.FindByIdAsync(roleId);
+
+            IdentityResult result;
+            if (value)
+                result = await _userManager.AddToRoleAsync(user, role.Name);
+            else
+                result = await _userManager.RemoveFromRoleAsync(user, role.Name);
+
+            if (result.Succeeded)
+            {
+                await HttpContext.RefreshLoginAsync();
+                return Json(new { msg = _localizer["The operation was successful."].ToString(), status = "success" });
+            }
+            else
+            {
+                string err = "";
+                foreach (var item in result.Errors)
+                {
+                    if (item.Equals(result.Errors.Last()))
+                        err += $"{item.Code} - {item.Description}";
+                    else
+                        err += $"{item.Code} - {item.Description} | ";
+                }
+                return Json(new { msg = err, status = "error" });
+            }
         }
         #endregion
 

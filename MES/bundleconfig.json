@@ -262,5 +262,11 @@
     "inputFiles": [
       "wwwroot/js/security/users.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/security/edit-user.min.js",
+    "inputFiles": [
+      "wwwroot/js/security/edit-user.js"
+    ]
   }
 ]

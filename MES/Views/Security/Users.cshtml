@@ -63,10 +63,10 @@
     columns.Bound(a => a.Lastname).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
     columns.Bound(a => a.UserName).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
     columns.Bound(a => a.RegisterDate).ClientTemplate("<span>#: RegisterDate.toLocaleDateString('" + lang + "') #</span>").Filterable(false).HtmlAttributes(new { @class = "text-center" });
-    columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Security/UserPermission/#: Id #'><i class='fa fa-user-secret'></i></a>").Title(Localizer["Permissons"]);
-    columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<button class='btn btn-primary btn-sm' data-id='#: Id #' onclick='getUserRoles(this)'><i class='fa fa-user'></i></button>").Title(Localizer["Roles"]);
-    columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<a class='btn btn-secondary btn-sm' data-id='#: Id #' onclick='resetPassword(this)'><i class='fa fa-refresh'></i></a>").Title(Localizer["Reset Password"]);
-    columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Security/EditUser/#: Id #'><i class='fa fa-pencil'></i></a>").Title(Localizer["Edit"]);
+    columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Security/UserPermission/#: Id #'><i class='fa fa-user-secret'></i></a>").Title(Localizer["Permissons"]).HtmlAttributes(new { @class = "text-center" });
+    columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<button class='btn btn-primary btn-sm' data-id='#: Id #' onclick='getUserRoles(this)'><i class='fa fa-user'></i></button>").Title(Localizer["Roles"]).HtmlAttributes(new { @class = "text-center" });
+    columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<a class='btn btn-secondary btn-sm' data-id='#: Id #' onclick='resetPassword(this)'><i class='fa fa-refresh'></i></a>").Title(Localizer["Reset Password"]).HtmlAttributes(new { @class = "text-center" });
+    columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Security/EditUser/#: Id #'><i class='fa fa-pencil'></i></a>").Title(Localizer["Edit"]).HtmlAttributes(new { @class = "text-center" });
 })
 .Pageable(pager => pager
 .Input(true)
@@ -96,7 +96,7 @@
     model.Field(p => p.Id).Editable(false);
 })
 .Read("Users_Read", "Security")
-)
+).HtmlAttributes(new { @class = "overflow-auto" })
         )
             </div>
 
@@ -163,3 +163,4 @@
 
 <input id="create-user-role-message" type="hidden" value="@Localizer["You must select at least one role for the new user."]" />
 <input id="get-user-roles-url" type="hidden" value="@Url.Action("GetUserRoles")" />
+<input id="change-user-role-url" type="hidden" value="@Url.Action("ChangeUserRole")" />

@@ -48,7 +48,7 @@
     model.Field(p => p.Id).Editable(false);
 })
 .Read("GetUsersInRole_Read", "Security", new { roleName = role.Name })
-)
+).HtmlAttributes(new { @class = "overflow-auto" })
         )
             </div>
         </div>

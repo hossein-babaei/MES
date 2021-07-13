@@ -53,9 +53,9 @@
 {
     columns.Bound(p => p.Title).ClientTemplate(@"<div class='text-center'>#: Title #</div>").Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
     columns.Bound(a => a.IsSystemic).ClientTemplate(@"<p class='text-center'>#if(IsSystemic == true) {#" + Localizer["Systemic"] + "#} else {#" + Localizer["Normal"] + "#}#</p>");
-    columns.Bound(a => a.RowId).ClientTemplate("<a class='btn btn-primary' href='" + Url.Action("NavigationMap") + "/#= RowId #'><i class='fa fa-eye'></i></a>")
+    columns.Bound(a => a.RowId).ClientTemplate("<a class='btn btn-primary btn-sm' href='" + Url.Action("NavigationMap") + "/#= RowId #'><i class='fa fa-eye'></i></a>")
     .Title(Localizer["Navigation map"]).HtmlAttributes(new { @class = "text-center" });
-    columns.Bound(a => a.RowId).ClientTemplate("<button class='btn btn-secondary' data-rowid='#: RowId #' data-url='" + Url.Action("EditNavigationMapType") + "' onclick='getEdit(this)'>" + Localizer["Edit"] + "</button>")
+    columns.Bound(a => a.RowId).ClientTemplate("<button class='btn btn-secondary btn-sm' data-rowid='#: RowId #' data-url='" + Url.Action("EditNavigationMapType") + "' onclick='getEdit(this)'>" + Localizer["Edit"] + "</button>")
     .Title(Localizer["Edit"]).HtmlAttributes(new { @class = "text-center" });
 }).HtmlAttributes(new { @class = "text-center" })
 .Pageable(pager => pager
@@ -89,7 +89,7 @@
     model.Field(p => p.IsSystemic).Editable(false);
 })
 .Read("NavigationMapType_Read", "NavigationMap")
-)
+).HtmlAttributes(new { @class = "overflow-auto" })
         )
             </div>
         </div>

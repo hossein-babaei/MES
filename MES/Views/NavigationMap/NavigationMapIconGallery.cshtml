@@ -80,7 +80,7 @@
     model.Field(p => p.RowVersion).Editable(false);
 })
 .Read("NavigationMapIconGallery_Read", "NavigationMap")
-)
+).HtmlAttributes(new { @class = "overflow-auto" })
         )
             </div>
         </div>

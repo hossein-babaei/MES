@@ -66,8 +66,8 @@
     columns.Bound(a => a.Title).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
     columns.Bound(a => a.OwnerName).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
     columns.Bound(a => a.ValidFrom).Filterable(false).Sortable(false).ClientTemplate("<span>#: ValidFrom.toLocaleDateString('" + lang + "') #</span>");
-    columns.Bound(a => a.RowId).Title(Localizer["Edit"]).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-info btn-sm' href='/Chat/EditPublicGroup/#: RowId #'><i class='fa fa-edit'></i></a>");
-    columns.Bound(a => a.RowId).Title(Localizer["Delete"]).Filterable(false).Sortable(false).ClientTemplate("<button data-row-id='#: RowId #' onclick='removeFunc(this)' class='btn btn-danger btn-sm'><i class='fa fa-trash'></i></button>");
+    columns.Bound(a => a.RowId).Title(Localizer["Edit"]).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-info btn-sm' href='/Chat/EditPublicGroup/#: RowId #'><i class='fa fa-edit'></i></a>").HtmlAttributes(new { @class = "text-center" });
+    columns.Bound(a => a.RowId).Title(Localizer["Delete"]).Filterable(false).Sortable(false).ClientTemplate("<button data-row-id='#: RowId #' onclick='removeFunc(this)' class='btn btn-danger btn-sm'><i class='fa fa-trash'></i></button>").HtmlAttributes(new { @class = "text-center" });
 })
 .Pageable(pager => pager
 .Input(true)
@@ -97,7 +97,7 @@
     model.Field(p => p.RowId).Editable(false);
 })
 .Read("GroupManager_Read", "Chat")
-)
+).HtmlAttributes(new { @class = "overflow-auto" })
         )
                 </div>
             </div>

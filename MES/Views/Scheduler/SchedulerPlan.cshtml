@@ -87,8 +87,8 @@
     columns.Bound(a => a.Frequency).ClientTemplateId("FrequencyTemplate");
     columns.Bound(a => a.IsActive).ClientTemplateId("IsActiveTemplate");
 
-    columns.Bound(a => a.RowId).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-primary btn-sm pointer' data-row-id='#: RowId #' onclick='getActions(this)'><i class='fa fa-info'></i></a>").Title(Localizer["Actions"]);
-    columns.Bound(a => a.RowId).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Scheduler/EditSchedulerPlan/#: RowId #'><i class='fa fa-pencil'></i></a>").Title(Localizer["Edit"]);
+    columns.Bound(a => a.RowId).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-primary btn-sm pointer' data-row-id='#: RowId #' onclick='getActions(this)'><i class='fa fa-info'></i></a>").Title(Localizer["Actions"]).HtmlAttributes(new { @class = "text-center" });
+    columns.Bound(a => a.RowId).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Scheduler/EditSchedulerPlan/#: RowId #'><i class='fa fa-pencil'></i></a>").Title(Localizer["Edit"]).HtmlAttributes(new { @class = "text-center" });
 })
 .Pageable(pager => pager
 .Input(true)
@@ -118,7 +118,7 @@
     model.Field(p => p.Id).Editable(false);
 })
 .Read("SchedulerPlan_Read", "Scheduler")
-)
+).HtmlAttributes(new { @class = "overflow-auto" })
         )
             </div>
 

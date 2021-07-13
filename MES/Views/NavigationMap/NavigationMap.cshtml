@@ -470,7 +470,7 @@
     columns.Add().Field(e => e.Type).TemplateId("NavType").Editor("typeEditor").Editable("isEditable");
     columns.Add().Field(f => f.Url).Editable("isUrlEditable")
         .Template(@"<div class='text-center'>#if($.trim(Url) == '') {#---#} else {#<a class='btn btn-primary btn-small' target='_blank' href='#=Url#'>" + Localizer["Navigate to"] + "</a>#}#</div>")
-        .Sortable(false);
+        .Sortable(false).HtmlAttributes(new { @class = "text-center" });
     columns.Add().Field(f => f.Icon).Editor("isEditable").Sortable(false).Filterable(false)
     .Template(@"<div class='text-center'>#if($.trim(Icon) == '') {#---#} else {#<img class='svg' src='/img/navigation-map/#=Icon#' width='25' height='25' />#}#</div>");
     columns.Add().Command(c =>
@@ -509,7 +509,7 @@
 
     m.Expanded(true);
 })
-)
+).HtmlAttributes(new { @class = "overflow-auto" })
     //.Pageable(p => p.PageSize(15)
     //.PageSizes(true))
     )

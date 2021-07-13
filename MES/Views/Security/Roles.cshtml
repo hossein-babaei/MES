@@ -54,8 +54,8 @@
 {
     columns.Bound(a => a.Name).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
 
-    columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Security/RolePermission/#: Id #'><i class='fa fa-user-secret'></i></a>").Title(Localizer["Permissons"]);
-    columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm pointer' data-id='#: Id #' onclick='getUsersInRole(this)' ><i class='fa fa-users'></i></a>").Title(Localizer["Users In Role"]);
+    columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Security/RolePermission/#: Id #'><i class='fa fa-user-secret'></i></a>").Title(Localizer["Permissons"]).HtmlAttributes(new { @class = "text-center" });
+    columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm pointer' data-id='#: Id #' onclick='getUsersInRole(this)' ><i class='fa fa-users'></i></a>").Title(Localizer["Users In Role"]).HtmlAttributes(new { @class = "text-center" });
 
     columns.Bound(a => a.Id).ClientTemplate("<button class='btn btn-secondary btn-sm' data-id='#: Id #' onclick='getEdit(this)'>" + Localizer["Edit"] + "</button>")
     .Title(Localizer["Edit"]).HtmlAttributes(new { @class = "text-center" }).Filterable(false).Sortable(false);
@@ -88,7 +88,7 @@
     model.Field(p => p.Id).Editable(false);
 })
 .Read("Roles_Read", "Security")
-)
+).HtmlAttributes(new { @class = "overflow-auto" })
         )
             </div>
 

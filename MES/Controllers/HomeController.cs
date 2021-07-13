@@ -37,6 +37,11 @@ namespace MES.Controllers
             return View();
         }
 
+        public IActionResult AccessDenied()
+        {
+            return StatusCode(403);
+        }
+
         public IActionResult Privacy()
         {
             return View();

@@ -89,7 +89,7 @@
     columns.Bound(a => a.HelpLastEdit).ClientTemplateId("HelpLastEdit").Filterable(false).HtmlAttributes(new { @class = "text-center" });
 
     columns.Command(c => c.Custom("edit-btn").IconClass("k-icon k-i-edit").Click("editRow").Text(" ").HtmlAttributes(new { @class = "text-center kendo-custom-col" })).Title(Localizer["Edit"]);
-    columns.Bound(a => a.TranslateId).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Settings/CreateSystemHelp?translateId=#: TranslateId #&returnUrl=/Function'><i class='fa fa-info'></i></a>").Title(Localizer["Help"]);
+    columns.Bound(a => a.TranslateId).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Settings/CreateSystemHelp?translateId=#: TranslateId #&returnUrl=/Function'><i class='fa fa-info'></i></a>").Title(Localizer["Help"]).HtmlAttributes(new { @class = "text-center" });
 })
 .Pageable(pager => pager
 .Input(true)
@@ -119,7 +119,7 @@
     model.Field(p => p.Id).Editable(false);
 })
 .Read("Function_Read", "Function")
-)
+).HtmlAttributes(new { @class = "overflow-auto" })
         )
             </div>
 

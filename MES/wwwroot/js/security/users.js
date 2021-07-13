@@ -111,6 +111,23 @@ function getUserRoles(t) {
 }
 
 function editUserRole(t) {
-    var value = $(t).is(':checked');
     var thisGrid = $('#UserRoles').data('kendoGrid');
+    var tr = $(t).closest("tr");
+    var data = thisGrid.dataItem(tr);
+    var roleId = data.Id;
+    var userId = $('#user-id').val();
+    var value = $(t).is(':checked');
+
+    preloader();
+    $.post($('#change-user-role-url').val(), { 'userId': userId, 'roleId': roleId, 'value': value }, function (r) {
+        notify(r.msg, r.status);
+        if (r.status == 'error') {
+            if (value)
+                $(t).prop("checked", false);
+            else
+                $(t).prop("checked", true);
+        }
+    }, 'json').then(function () {
+        preloader();
+    });
 }

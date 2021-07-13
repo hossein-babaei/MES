@@ -74,8 +74,8 @@
     columns.Bound(a => a.LastRun).Filterable(false).Sortable(false).ClientTemplateId("LastRunTemplate");
     columns.Bound(a => a.IsActive).Filterable(false).Sortable(false).ClientTemplateId("IsActiveTemplate");
 
-    columns.Bound(a => a.ActionRowId).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Scheduler/EditScheduler/#: ActionRowId #'><i class='fa fa-info'></i></a>");
-    columns.Bound(a => a.PlanRowId).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Scheduler/EditSchedulerPlan/#: PlanRowId #'><i class='fa fa-clipboard'></i></a>");
+    columns.Bound(a => a.ActionRowId).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Scheduler/EditScheduler/#: ActionRowId #'><i class='fa fa-info'></i></a>").HtmlAttributes(new { @class = "text-center" });
+    columns.Bound(a => a.PlanRowId).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Scheduler/EditSchedulerPlan/#: PlanRowId #'><i class='fa fa-clipboard'></i></a>").HtmlAttributes(new { @class = "text-center" });
 })
 .Pageable(pager => pager
 .Input(true)
@@ -105,7 +105,7 @@
     model.Field(p => p.Id).Editable(false);
 })
 .Read("SchedulerActionPlan_Read", "Scheduler")
-)
+).HtmlAttributes(new { @class = "overflow-auto" })
         )
             </div>
 
