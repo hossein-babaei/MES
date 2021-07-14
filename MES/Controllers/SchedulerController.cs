@@ -72,7 +72,7 @@ namespace MES.Controllers
         public async Task<IActionResult> CreateScheduler()
         {
 
-            if (!await db.SchedulerPlan.FromSqlRaw("").AsNoTracking().AnyAsync())
+            if (!await db.SchedulerPlan.AsNoTracking().AnyAsync())
             {
                 TempData.Put("Notification", _notification.CustomError(_localizer["Please insert at least one item in the plans before adding a new action."].ToString()));
                 return RedirectToAction(nameof(CreateSchedulerPlan));

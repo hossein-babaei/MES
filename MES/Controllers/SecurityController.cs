@@ -20,7 +20,6 @@ using System.Threading.Tasks;
 
 namespace MES.Controllers
 {
-    [Authorize("Authorization")]
     public class SecurityController : Controller
     {
         private readonly ApplicationDbContext db;

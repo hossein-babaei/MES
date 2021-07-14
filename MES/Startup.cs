@@ -63,19 +63,17 @@ namespace MES
                 options.SignIn.RequireConfirmedPhoneNumber = true;
                 options.Tokens.PasswordResetTokenProvider = TokenOptions.DefaultPhoneProvider;
             })
-                .AddRoles<ApplicationRole>()
                 .AddEntityFrameworkStores<ApplicationDbContext>().AddDefaultTokenProviders();
-
-            System.AppContext.SetSwitch("Microsoft.AspNetCore.Authorization.SuppressUseHttpContextAsAuthorizationResource", isEnabled: true);
 
             services.AddLocalization(options => options.ResourcesPath = "Resources");
 
             services.AddControllersWithViews()
+                .AddRazorRuntimeCompilation()
                 .AddViewLocalization()
                 .AddDataAnnotationsLocalization(opt => { opt.DataAnnotationLocalizerProvider = (type, factory) => factory.Create(typeof(DataAnnotationResource)); });
 
             services
-                .AddMvc(options => options.EnableEndpointRouting = false).SetCompatibilityVersion(CompatibilityVersion.Version_3_0)
+                .AddMvc(options => options.EnableEndpointRouting = false).SetCompatibilityVersion(CompatibilityVersion.Latest)
                 .AddNewtonsoftJson(options => options.SerializerSettings.ContractResolver = new DefaultContractResolver());
 
             services.AddSignalR(opt =>
@@ -132,19 +130,9 @@ namespace MES
             #endregion
 
 
-
-            services.AddScoped<IAuthorizationHandler, PermissionHandler>();
-            services.AddAuthorization(options =>
-            {
-                options.AddPolicy("Authorization", policyCorrectUser =>
-                {
-                    policyCorrectUser.Requirements.Add(new AuthorizationRequirement());
-                });
-            });
-
-
             services.AddDistributedMemoryCache();
             services.AddSession();
+
             services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
             services.AddSingleton(HtmlEncoder.Create(allowedRanges: new[] { UnicodeRanges.BasicLatin, UnicodeRanges.Arabic }));
             services.AddSingleton<GenerateViewNotification>();
@@ -152,6 +140,15 @@ namespace MES
 
             // Add Kendo UI services to the services container
             services.AddKendo();
+
+            services.AddAuthorization(options =>
+            {
+                options.AddPolicy("Authorization", policyCorrectUser =>
+                {
+                    policyCorrectUser.Requirements.Add(new AuthorizationRequirement());
+                });
+            });
+            services.AddScoped<IAuthorizationHandler, PermissionHandler>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
