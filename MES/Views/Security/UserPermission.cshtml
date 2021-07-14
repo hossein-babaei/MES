@@ -26,6 +26,47 @@
 
 @section Scripts{
     <script src="~/js/security/create-user-permission.js" asp-append-version="true"></script>
+
+    <script type="text/x-kendo-template" id="RolePermissionTypeTemplate">
+        #
+        if (RolePermissionType == null) {#
+            <span class="badge badge-info">@Localizer["Not Set"]</span>
+        #} else {
+            var typeArr = RolePermissionType.split(',');
+            #
+        <div class="row" onclick="showRolesForItem(this)">
+        #if (typeArr.includes('@((byte)SystemPermissionTypes.Deny)')) { #
+            <div class='col-auto'><span class="badge badge-info">@Localizer["Deny"]</span></div>
+        #} else if (typeArr.includes('@((byte)SystemPermissionTypes.Full)')) {#
+            <div class='col-auto'><span class="badge badge-info">@Localizer["Full"]</span></div>
+        #} else if (typeArr.includes('@((byte)SystemPermissionTypes.Read)')) {#
+            <div class='col-auto'><span class="badge badge-info">@Localizer["Read"]</span></div>
+        #} else if (typeArr.includes('@((byte)SystemPermissionTypes.Create)')) {#
+            <div class='col-auto'><span class="badge badge-info">@Localizer["Create"]</span></div>
+        #} else if (typeArr.includes('@((byte)SystemPermissionTypes.Delete)')) {#
+            <div class='col-auto'><span class="badge badge-info">@Localizer["Delete"]</span></div>
+        #} else if (typeArr.includes('@((byte)SystemPermissionTypes.GetUpdate)')) {#
+            <div class='col-auto'><span class="badge badge-info">@Localizer["Edit Form"]</span></div>
+        #} else if (typeArr.includes('@((byte)SystemPermissionTypes.PostUpdate)')) {#
+            <div class='col-auto'><span class="badge badge-info">@Localizer["Save Edit"]</span></div>
+        #} else if (typeArr.includes('@((byte)SystemPermissionTypes.Email)')) {#
+            <div class='col-auto'><span class="badge badge-info">@Localizer["Email"]</span></div>
+        #} else if (typeArr.includes('@((byte)SystemPermissionTypes.Execute)')) {#
+            <div class='col-auto'><span class="badge badge-info">@Localizer["Execute"]</span></div>
+        #} else if (typeArr.includes('@((byte)SystemPermissionTypes.Export)')) {#
+            <div class='col-auto'><span class="badge badge-info">@Localizer["Export"]</span></div>
+        #} else if (typeArr.includes('@((byte)SystemPermissionTypes.Other)')) {#
+            <div class='col-auto'><span class="badge badge-info">@Localizer["Other"]</span></div>
+        #} else {#
+            <div class='col-auto'><span class="badge badge-info">@Localizer["Print"]</span></div>
+        #}#
+        </div>
+        #
+        }
+        #
+
+    </script>
+
     <script type="text/x-kendo-template" id="PermissionTypeTemplate">
         #var typeArr = PermissionTypes.split(',');#
         <select class="select2-multiple" onchange="typeChanged(event, this)" multiple>
@@ -88,6 +129,11 @@
         <option selected="selected" value="@((byte)SystemPermissionTypes.Print)">@Localizer["Print"]</option>
         # } else {#
         <option value="@((byte)SystemPermissionTypes.Print)">@Localizer["Print"]</option>
+        #}
+        if (typeArr.includes('@((byte)SystemPermissionTypes.NotSet)')) {#
+        <option selected="selected" value="@((byte)SystemPermissionTypes.NotSet)">@Localizer["Not Set"]</option>
+        # } else {#
+        <option value="@((byte)SystemPermissionTypes.NotSet)">@Localizer["Not Set"]</option>
         #}#
         </select>
     </script>
@@ -111,12 +157,13 @@
         </div>
         <div class="card-body">
             <div @if (isRtl) { <text> class="k-rtl" </text> }>
-                @(Html.Kendo().TreeList<CreateSecurityPermissionTreeVM>()
+                @(Html.Kendo().TreeList<CreateSecurityUserPermissionTreeVM>()
 .Name("CreateUserPermission")
 .Columns(columns =>
 {
     columns.Add().Field(f => f.Id);
     columns.Add().Field(f => f.Title);
+    columns.Add().Field(f => f.RolePermissionType).TemplateId("RolePermissionTypeTemplate").Filterable(false);
     columns.Add().Field(f => f.PermissionTypes).TemplateId("PermissionTypeTemplate").Filterable(false);
     columns.Add().Field(f => f.ParentId).Hidden(true).HtmlAttributes(new { @class = "parent-id" });
 })

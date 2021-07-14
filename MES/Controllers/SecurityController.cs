@@ -708,13 +708,14 @@ namespace MES.Controllers
         {
             var data = await db.SystemSecurityUserPermissions.Include(a => a.SystemModule).Include(a => a.SystemSubModule).Include(a => a.SystemFunction)
                 .Where(a => a.UserId.Equals(userId))
-                .Select(a => new CreateSecurityPermissionTreeVM
+                .Select(a => new CreateSecurityUserPermissionTreeVM
                 {
                     Id = a.Id,
                     Type = a.ModuleId.HasValue ? (byte)PermissionVMRelationType.Module : a.SubModuleId.HasValue ? (byte)PermissionVMRelationType.Submodule : a.FunctionId.HasValue ? (byte)PermissionVMRelationType.Function : byte.MaxValue,
                     ItemId = a.ModuleId.HasValue ? a.ModuleId.Value : a.SubModuleId.HasValue ? a.SubModuleId.Value : a.FunctionId.HasValue ? a.FunctionId.Value : 0,
                     ParentId = a.ParentId,
                     PermissionTypes = a.PermissionType,
+                    RolePermissionType = a.RolePermissionType,
                     Title = a.ModuleId.HasValue ? a.SystemModule.Name : a.SubModuleId.HasValue ? a.SystemSubModule.Name : a.FunctionId.HasValue ? a.SystemFunction.Name : ""
                 }).ToTreeDataSourceResultAsync(request,
                     e => e.Id,
@@ -861,7 +862,7 @@ namespace MES.Controllers
                 moduleList.Add(new SystemSecurityUserPermission
                 {
                     ModuleId = module.Id,
-                    PermissionType = ((byte)SystemPermissionTypes.Deny).ToString(),
+                    PermissionType = ((byte)SystemPermissionTypes.NotSet).ToString(),
                     UserId = userId
                 });
             }
@@ -883,7 +884,7 @@ namespace MES.Controllers
                 {
                     ParentId = module.Id,
                     SubModuleId = sub.Id,
-                    PermissionType = ((byte)SystemPermissionTypes.Deny).ToString(),
+                    PermissionType = ((byte)SystemPermissionTypes.NotSet).ToString(),
                     UserId = userId
                 });
             }
@@ -905,7 +906,7 @@ namespace MES.Controllers
                 {
                     ParentId = subModule.Id,
                     FunctionId = func.Id,
-                    PermissionType = ((byte)SystemPermissionTypes.Deny).ToString(),
+                    PermissionType = ((byte)SystemPermissionTypes.NotSet).ToString(),
                     UserId = userId
                 });
             }

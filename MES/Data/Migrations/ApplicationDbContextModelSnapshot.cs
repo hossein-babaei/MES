@@ -1359,6 +1359,9 @@ namespace MES.Data.Migrations
                     b.Property<string>("PermissionType")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("RolePermissionType")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("RowId")
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");

@@ -34,7 +34,9 @@ namespace MES.Data
 
         public long? ParentId { get; set; }
 
-        public string PermissionType { get; set; } //(byte)SystemPermissionTypes.Deny;
+        public string PermissionType { get; set; } //(byte)SystemPermissionTypes.NotSet;
+
+        public string RolePermissionType { get; set; }
 
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();
