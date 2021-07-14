@@ -993,4 +993,40 @@
     <value>درخت محصول / سرویس</value>
     <comment>Type = 3</comment>
   </data>
+  <data name="System Language" xml:space="preserve">
+    <value>زبان سیستم</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="System Translage" xml:space="preserve">
+    <value>لغت نامه سیستم</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Navigation Map" xml:space="preserve">
+    <value>منوی سیستم</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="System Translate" xml:space="preserve">
+    <value>لغت نامه سیستم</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Create System Help" xml:space="preserve">
+    <value>ایجاد راهنمای سیستم</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Edit System Help" xml:space="preserve">
+    <value>ویرایش راهنمای سیستم</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Login slider" xml:space="preserve">
+    <value>اسلایدر صفحه ورود</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Chat" xml:space="preserve">
+    <value>چت</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="System Function" xml:space="preserve">
+    <value>عملکرد سیستم</value>
+    <comment>Type = 3</comment>
+  </data>
 </root>

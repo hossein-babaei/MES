@@ -373,4 +373,1208 @@
     <value>Sequence</value>
     <comment>Type = 0</comment>
   </data>
+  <data name="LoginVM**Username" xml:space="preserve">
+    <value>Username</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="LoginVM**Password" xml:space="preserve">
+    <value>Password</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="LoginVM**TrustThisDevice" xml:space="preserve">
+    <value>TrustThisDevice</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="ProfileVM**FirstName" xml:space="preserve">
+    <value>FirstName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="ProfileVM**LastName" xml:space="preserve">
+    <value>LastName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="ProfileVM**PhoneNumber" xml:space="preserve">
+    <value>PhoneNumber</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="ProfileVM**Email" xml:space="preserve">
+    <value>Email</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="ChangePasswordVM**CurrentPassword" xml:space="preserve">
+    <value>CurrentPassword</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="ChangePasswordVM**NewPassword" xml:space="preserve">
+    <value>NewPassword</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="ChangePasswordVM**ConfirmNewPassword" xml:space="preserve">
+    <value>ConfirmNewPassword</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditUserVM**FirstName" xml:space="preserve">
+    <value>FirstName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditUserVM**LastName" xml:space="preserve">
+    <value>LastName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditUserVM**PhoneNumber" xml:space="preserve">
+    <value>PhoneNumber</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemSecurityRoute**Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditUserVM**PhoneNumberConfirmed" xml:space="preserve">
+    <value>PhoneNumberConfirmed</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingSupporterAccess**ValidFrom" xml:space="preserve">
+    <value>ValidFrom</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingSupporterAccess**ValidTo" xml:space="preserve">
+    <value>ValidTo</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingSupporterAccess**SupporterId" xml:space="preserve">
+    <value>SupporterId</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingSupporterAccess**SubModuleId" xml:space="preserve">
+    <value>SubModuleId</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingSupporterAccess**FunctionId" xml:space="preserve">
+    <value>FunctionId</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingType**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingType**DefaultMessage" xml:space="preserve">
+    <value>DefaultMessage</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingType**CloseTicketAfterHours" xml:space="preserve">
+    <value>CloseTicketAfterHours</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingType**ValidFrom" xml:space="preserve">
+    <value>ValidFrom</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingType**ValidTo" xml:space="preserve">
+    <value>ValidTo</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Icon" xml:space="preserve">
+    <value>Icon</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemSecurityRoute**ControllerName" xml:space="preserve">
+    <value>ControllerName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemSecurityRoute**ActionName" xml:space="preserve">
+    <value>ActionName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemSecurityRoute**QueryString" xml:space="preserve">
+    <value>QueryString</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemSecurityRoute**DisplayName" xml:space="preserve">
+    <value>DisplayName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SchedulerActionPlanVM**LastRun" xml:space="preserve">
+    <value>LastRun</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SchedulerActionPlanVM**IsActive" xml:space="preserve">
+    <value>IsActive</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSchedulerActionVM**SelectedPlansId" xml:space="preserve">
+    <value>SelectedPlansId</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSchedulerActionVM**BaseUrl" xml:space="preserve">
+    <value>BaseUrl</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSchedulerActionVM**ActionName" xml:space="preserve">
+    <value>ActionName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSchedulerActionVM**QueryString" xml:space="preserve">
+    <value>QueryString</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSchedulerActionVM**IsActive" xml:space="preserve">
+    <value>IsActive</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSchedulerActionVM**IsSystemic" xml:space="preserve">
+    <value>IsSystemic</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSchedulerActionVM**ActionType" xml:space="preserve">
+    <value>ActionType</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSchedulerActionVM**SelectedPlansId" xml:space="preserve">
+    <value>SelectedPlansId</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSchedulerActionVM**BaseUrl" xml:space="preserve">
+    <value>BaseUrl</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSchedulerActionVM**ActionName" xml:space="preserve">
+    <value>ActionName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSchedulerActionVM**QueryString" xml:space="preserve">
+    <value>QueryString</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SchedulerActionPlanVM**ActionType" xml:space="preserve">
+    <value>ActionType</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditUserVM**Email" xml:space="preserve">
+    <value>Email</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditUserVM**EmailConfirmed" xml:space="preserve">
+    <value>EmailConfirmed</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditUserVM**ProfileAvatar" xml:space="preserve">
+    <value>ProfileAvatar</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateUserVM**UserRole" xml:space="preserve">
+    <value>UserRole</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateUserVM**UserName" xml:space="preserve">
+    <value>UserName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateUserVM**FirstName" xml:space="preserve">
+    <value>FirstName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateUserVM**LastName" xml:space="preserve">
+    <value>LastName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateUserVM**PhoneNumber" xml:space="preserve">
+    <value>PhoneNumber</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateUserVM**Email" xml:space="preserve">
+    <value>Email</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateUserVM**Password" xml:space="preserve">
+    <value>Password</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="NavigationMap**FunctionRouteType" xml:space="preserve">
+    <value>FunctionRouteType</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="NavigationMap**FunctionRouteQueryString" xml:space="preserve">
+    <value>FunctionRouteQueryString</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SchedulerActionPlanVM**ActionRowId" xml:space="preserve">
+    <value>ActionRowId</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SchedulerActionPlanVM**PlanRowId" xml:space="preserve">
+    <value>PlanRowId</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SchedulerActionPlanVM**ActionName" xml:space="preserve">
+    <value>ActionName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SchedulerActionPlanVM**PlanName" xml:space="preserve">
+    <value>PlanName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingSupporter**ValidTo" xml:space="preserve">
+    <value>ValidTo</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingSupporter**ValidFrom" xml:space="preserve">
+    <value>ValidFrom</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Get New Ticket Form For Dialog (Ajax)" xml:space="preserve">
+    <value>Get New Ticket Form For Dialog (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Save New Ticket From Dialog (Ajax)" xml:space="preserve">
+    <value>Save New Ticket From Dialog (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Ticket Conversation (Ajax)" xml:space="preserve">
+    <value>Ticket Conversation (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Ticket Conversation With Page (Ajax)" xml:space="preserve">
+    <value>Ticket Conversation With Page (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Close Ticket (Ajax)" xml:space="preserve">
+    <value>Close Ticket (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Create New Ticket" xml:space="preserve">
+    <value>Create New Ticket</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Get Function List As Json (Ajax)" xml:space="preserve">
+    <value>Get Function List As Json (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Ticket Supporters" xml:space="preserve">
+    <value>Ticket Supporters</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Supporter History" xml:space="preserve">
+    <value>Supporter History</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Filter Users By AutoComplete" xml:space="preserve">
+    <value>Filter Users By AutoComplete</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Create Supporter" xml:space="preserve">
+    <value>Create Supporter</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Edit Supporter" xml:space="preserve">
+    <value>Edit Supporter</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Save Edit Supporter" xml:space="preserve">
+    <value>Save Edit Supporter</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Delete Supporter" xml:space="preserve">
+    <value>Delete Supporter</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Get Ticket Dialog (Ajax)" xml:space="preserve">
+    <value>Get Ticket Dialog (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Save Ticket With Attachment (Ajax)" xml:space="preserve">
+    <value>Save Ticket With Attachment (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Search Translate" xml:space="preserve">
+    <value>Search Translate</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="System Help List" xml:space="preserve">
+    <value>System Help List</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Get Help History (Ajax)" xml:space="preserve">
+    <value>Get Help History (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Save Edit System Help" xml:space="preserve">
+    <value>Save Edit System Help</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Delete System Help" xml:space="preserve">
+    <value>Delete System Help</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Login Page Slider" xml:space="preserve">
+    <value>Login Page Slider</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Create Login Page Slide" xml:space="preserve">
+    <value>Create Login Page Slide</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Edit Login Page Slide" xml:space="preserve">
+    <value>Edit Login Page Slide</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Save Edit Login Page Slide" xml:space="preserve">
+    <value>Save Edit Login Page Slide</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Delete Login Slide" xml:space="preserve">
+    <value>Delete Login Slide</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="User Ticket List" xml:space="preserve">
+    <value>User Ticket List</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Get Ticket Detail With Page (Ajax)" xml:space="preserve">
+    <value>Get Ticket Detail With Page (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Save Ticket Text (Ajax)" xml:space="preserve">
+    <value>Save Ticket Text (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Ticket Types" xml:space="preserve">
+    <value>Ticket Types</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Create Ticket Type" xml:space="preserve">
+    <value>Create Ticket Type</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SchedulerPlan**Frequency" xml:space="preserve">
+    <value>Frequency</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SchedulerPlan**RecursEvery" xml:space="preserve">
+    <value>RecursEvery</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SchedulerPlan**DailyFrequenceType" xml:space="preserve">
+    <value>DailyFrequenceType</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SchedulerPlan**StartDate" xml:space="preserve">
+    <value>StartDate</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SchedulerPlan**IsActive" xml:space="preserve">
+    <value>IsActive</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketing**Content" xml:space="preserve">
+    <value>Content</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketing**Attachment" xml:space="preserve">
+    <value>Attachment</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketing**AttachmentName" xml:space="preserve">
+    <value>AttachmentName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingRoom**TicketCode" xml:space="preserve">
+    <value>TicketCode</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingRoom**Subject" xml:space="preserve">
+    <value>Subject</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingRoom**Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingRoom**SupportTicketingTypeId" xml:space="preserve">
+    <value>SupportTicketingTypeId</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingSupporter**NickName" xml:space="preserve">
+    <value>NickName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SchedulerPlan**Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SchedulerPlan**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Edit Ticket Type" xml:space="preserve">
+    <value>Edit Ticket Type</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Save Edit Ticket Type" xml:space="preserve">
+    <value>Save Edit Ticket Type</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Delete Ticket Type" xml:space="preserve">
+    <value>Delete Ticket Type</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Message**File" xml:space="preserve">
+    <value>File</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="MessageGroup**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="MessageGroup**Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSchedulerActionVM**IsActive" xml:space="preserve">
+    <value>IsActive</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="MessageGroup**Avatar" xml:space="preserve">
+    <value>Avatar</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="MessageGroup**OwnerUserId" xml:space="preserve">
+    <value>OwnerUserId</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SchedulerAction**BaseUrl" xml:space="preserve">
+    <value>BaseUrl</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SchedulerAction**ActionName" xml:space="preserve">
+    <value>ActionName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SchedulerAction**QueryString" xml:space="preserve">
+    <value>QueryString</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SchedulerAction**IsActive" xml:space="preserve">
+    <value>IsActive</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SchedulerAction**IsSystemic" xml:space="preserve">
+    <value>IsSystemic</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SchedulerAction**ActionType" xml:space="preserve">
+    <value>ActionType</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSchedulerActionVM**IsSystemic" xml:space="preserve">
+    <value>IsSystemic</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingListVM**UpdatedAt" xml:space="preserve">
+    <value>UpdatedAt</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingDetailVM**TicketCode" xml:space="preserve">
+    <value>TicketCode</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingDetailVM**Subject" xml:space="preserve">
+    <value>Subject</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingDetailVM**Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingDetailVM**SupportTicketingTypeTitle" xml:space="preserve">
+    <value>SupportTicketingTypeTitle</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingDetailVM**FunctionName" xml:space="preserve">
+    <value>FunctionName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingDetailVM**CreatedAt" xml:space="preserve">
+    <value>CreatedAt</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingDetailVM**UpdatedAt" xml:space="preserve">
+    <value>UpdatedAt</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Select User" xml:space="preserve">
+    <value>Select User</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemFunction**Routes" xml:space="preserve">
+    <value>Routes</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateGroupChatVM**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateGroupChatVM**Avatar" xml:space="preserve">
+    <value>Avatar</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateGroupChatVM**Users" xml:space="preserve">
+    <value>Users</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditGroupChatVM**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingListVM**FunctionName" xml:space="preserve">
+    <value>FunctionName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingListVM**SubModuleName" xml:space="preserve">
+    <value>SubModuleName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="MyTicketListVM**TicketCode" xml:space="preserve">
+    <value>TicketCode</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="MyTicketListVM**Subject" xml:space="preserve">
+    <value>Subject</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="MyTicketListVM**Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="MyTicketListVM**SupporterNickName" xml:space="preserve">
+    <value>SupporterNickName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="MyTicketListVM**SupportTicketingTypeTitle" xml:space="preserve">
+    <value>SupportTicketingTypeTitle</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="MyTicketListVM**SubModuleName" xml:space="preserve">
+    <value>SubModuleName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="MyTicketListVM**FunctionName" xml:space="preserve">
+    <value>FunctionName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="MyTicketListVM**UpdatedAt" xml:space="preserve">
+    <value>UpdatedAt</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingListVM**TicketCode" xml:space="preserve">
+    <value>TicketCode</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingListVM**Subject" xml:space="preserve">
+    <value>Subject</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingListVM**Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingListVM**StarterName" xml:space="preserve">
+    <value>StarterName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SupportTicketingListVM**SupportTicketingTypeTitle" xml:space="preserve">
+    <value>SupportTicketingTypeTitle</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditGroupChatVM**Avatar" xml:space="preserve">
+    <value>Avatar</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="{0} must be {1} digits." xml:space="preserve">
+    <value>{0} must be {1} digits.</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="NewTicketVM**Attachment" xml:space="preserve">
+    <value>Attachment</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Save Group Annotation Translate" xml:space="preserve">
+    <value>Save Group Annotation Translate</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSchedulerPlanVM**EndDate" xml:space="preserve">
+    <value>EndDate</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSchedulerPlanVM**IsActive" xml:space="preserve">
+    <value>IsActive</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSchedulerPlanVM**SelectedeActionIds" xml:space="preserve">
+    <value>SelectedeActionIds</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSchedulerPlanVM**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSchedulerPlanVM**Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSchedulerPlanVM**Frequency" xml:space="preserve">
+    <value>Frequency</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSchedulerPlanVM**OneTimeOccurrenceDate" xml:space="preserve">
+    <value>OneTimeOccurrenceDate</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSchedulerPlanVM**OneTimeOccurrenceTime" xml:space="preserve">
+    <value>OneTimeOccurrenceTime</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSchedulerPlanVM**RecursEvery" xml:space="preserve">
+    <value>RecursEvery</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSchedulerPlanVM**Weekdays" xml:space="preserve">
+    <value>Weekdays</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSchedulerPlanVM**DayOfMonth" xml:space="preserve">
+    <value>DayOfMonth</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSchedulerPlanVM**DailyFrequenceType" xml:space="preserve">
+    <value>DailyFrequenceType</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSchedulerPlanVM**DailyOnceTime" xml:space="preserve">
+    <value>DailyOnceTime</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSchedulerPlanVM**StartDate" xml:space="preserve">
+    <value>StartDate</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSchedulerPlanVM**DailyEveryTime" xml:space="preserve">
+    <value>DailyEveryTime</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSchedulerActionVM**ActionType" xml:space="preserve">
+    <value>ActionType</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSchedulerPlanVM**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSchedulerPlanVM**Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSchedulerPlanVM**Frequency" xml:space="preserve">
+    <value>Frequency</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSchedulerPlanVM**OneTimeOccurrenceDate" xml:space="preserve">
+    <value>OneTimeOccurrenceDate</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSchedulerPlanVM**OneTimeOccurrenceTime" xml:space="preserve">
+    <value>OneTimeOccurrenceTime</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSchedulerPlanVM**RecursEvery" xml:space="preserve">
+    <value>RecursEvery</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSchedulerPlanVM**Weekdays" xml:space="preserve">
+    <value>Weekdays</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSchedulerPlanVM**DayOfMonth" xml:space="preserve">
+    <value>DayOfMonth</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSchedulerPlanVM**DailyFrequenceType" xml:space="preserve">
+    <value>DailyFrequenceType</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSchedulerPlanVM**DailyOnceTime" xml:space="preserve">
+    <value>DailyOnceTime</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSchedulerPlanVM**DailyEveryTime" xml:space="preserve">
+    <value>DailyEveryTime</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSchedulerPlanVM**DailyEveryType" xml:space="preserve">
+    <value>DailyEveryType</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSchedulerPlanVM**DailyEveryStartingAtTime" xml:space="preserve">
+    <value>DailyEveryStartingAtTime</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSchedulerPlanVM**DailyEveryEndingAtTime" xml:space="preserve">
+    <value>DailyEveryEndingAtTime</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSchedulerPlanVM**DailyEveryType" xml:space="preserve">
+    <value>DailyEveryType</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSecurityPermissionTreeVM**Id" xml:space="preserve">
+    <value>Id</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSecurityPermissionTreeVM**Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSecurityPermissionTreeVM**ParentId" xml:space="preserve">
+    <value>ParentId</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSecurityPermissionTreeVM**PermissionTypeTitle" xml:space="preserve">
+    <value>PermissionTypeTitle</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSecurityPermissionVM**ItemId" xml:space="preserve">
+    <value>ItemId</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSecurityPermissionTreeVM**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSecurityPermissionTreeVM**Id" xml:space="preserve">
+    <value>Id</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSecurityPermissionTreeVM**Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSecurityPermissionTreeVM**ParentId" xml:space="preserve">
+    <value>ParentId</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="EditSecurityPermissionTreeVM**PermissionTypeTitle" xml:space="preserve">
+    <value>PermissionTypeTitle</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="NewTicketVM**Subject" xml:space="preserve">
+    <value>Subject</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="NewTicketVM**SupportTicketingTypeId" xml:space="preserve">
+    <value>SupportTicketingTypeId</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="NewTicketVM**SubModuleId" xml:space="preserve">
+    <value>SubModuleId</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="NewTicketVM**FunctionId" xml:space="preserve">
+    <value>FunctionId</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSecurityPermissionTreeVM**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSecurityPermissionVM**ItemId" xml:space="preserve">
+    <value>ItemId</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSchedulerPlanVM**DailyEveryStartingAtTime" xml:space="preserve">
+    <value>DailyEveryStartingAtTime</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSchedulerPlanVM**DailyEveryEndingAtTime" xml:space="preserve">
+    <value>DailyEveryEndingAtTime</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSchedulerPlanVM**StartDate" xml:space="preserve">
+    <value>StartDate</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSchedulerPlanVM**EndDate" xml:space="preserve">
+    <value>EndDate</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="CreateSchedulerPlanVM**IsActive" xml:space="preserve">
+    <value>IsActive</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SchedulerReportVM**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SchedulerReportVM**NextRunDateTime" xml:space="preserve">
+    <value>NextRunDateTime</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="NewTicketVM**Content" xml:space="preserve">
+    <value>Content</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SecurityRouteDataGridVM**ActionName" xml:space="preserve">
+    <value>ActionName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SecurityRouteDataGridVM**QueryString" xml:space="preserve">
+    <value>QueryString</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SecurityRouteDataGridVM**DisplayName" xml:space="preserve">
+    <value>DisplayName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SecurityRouteDataGridVM**Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SecurityRouteDataGridVM**RelatedFunctionTitle" xml:space="preserve">
+    <value>RelatedFunctionTitle</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SecurityRouteDataGridVM**RowId" xml:space="preserve">
+    <value>RowId</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SecurityRouteDataGridVM**ControllerName" xml:space="preserve">
+    <value>ControllerName</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Get Group Annotation Translate (Ajax)" xml:space="preserve">
+    <value>Get Group Annotation Translate (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Save Edit System Function" xml:space="preserve">
+    <value>Save Edit System Function</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Redirect To Function Route By Code (Ajax)" xml:space="preserve">
+    <value>Redirect To Function Route By Code (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Home Page" xml:space="preserve">
+    <value>Home Page</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="User List" xml:space="preserve">
+    <value>User List</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Create User" xml:space="preserve">
+    <value>Create User</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Save Edit User" xml:space="preserve">
+    <value>Save Edit User</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Edit User Role (Ajax)" xml:space="preserve">
+    <value>Edit User Role (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="User Lock (Ajax)" xml:space="preserve">
+    <value>User Lock (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="User Unlock (Ajax)" xml:space="preserve">
+    <value>User Unlock (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Reset Password (Ajax)" xml:space="preserve">
+    <value>Reset Password (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Navigation Map Tree" xml:space="preserve">
+    <value>Navigation Map Tree</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Create Navigation Map" xml:space="preserve">
+    <value>Create Navigation Map</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Get System Functions As Json (Ajax)" xml:space="preserve">
+    <value>Get System Functions As Json (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Edit System Function" xml:space="preserve">
+    <value>Edit System Function</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Edit Navigation Map" xml:space="preserve">
+    <value>Edit Navigation Map</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Edit Chat Group" xml:space="preserve">
+    <value>Edit Chat Group</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Delete Member From Chat Group" xml:space="preserve">
+    <value>Delete Member From Chat Group</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Create Chat Group Member" xml:space="preserve">
+    <value>Create Chat Group Member</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Save Edit Chat Group" xml:space="preserve">
+    <value>Save Edit Chat Group</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Delete Chat Group" xml:space="preserve">
+    <value>Delete Chat Group</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Chat Group Manager" xml:space="preserve">
+    <value>Chat Group Manager</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Create Public Group Page" xml:space="preserve">
+    <value>Create Public Group Page</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Create Public Chat Group" xml:space="preserve">
+    <value>Create Public Chat Group</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Edit Public Chat Group Page" xml:space="preserve">
+    <value>Edit Public Chat Group Page</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Save Edit Public Chat Group" xml:space="preserve">
+    <value>Save Edit Public Chat Group</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Update System Security Route" xml:space="preserve">
+    <value>Update System Security Route</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Download Message Attachment" xml:space="preserve">
+    <value>Download Message Attachment</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Download Ticket Attachment" xml:space="preserve">
+    <value>Download Ticket Attachment</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="System Functions" xml:space="preserve">
+    <value>System Functions</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Create System Function" xml:space="preserve">
+    <value>Create System Function</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Save Edit Navigation Map" xml:space="preserve">
+    <value>Save Edit Navigation Map</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Scheduler Action Plan List" xml:space="preserve">
+    <value>Scheduler Action Plan List</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Security Route List" xml:space="preserve">
+    <value>Security Route List</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Edit Security Route" xml:space="preserve">
+    <value>Edit Security Route</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Save Edit Security Route" xml:space="preserve">
+    <value>Save Edit Security Route</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="System Language List" xml:space="preserve">
+    <value>System Language List</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Create System Language" xml:space="preserve">
+    <value>Create System Language</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Edit System Language" xml:space="preserve">
+    <value>Edit System Language</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Save Edit System Language" xml:space="preserve">
+    <value>Save Edit System Language</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="System Translate List" xml:space="preserve">
+    <value>System Translate List</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Create System Translate" xml:space="preserve">
+    <value>Create System Translate</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Edit System Translate" xml:space="preserve">
+    <value>Edit System Translate</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Save Edit System Translate" xml:space="preserve">
+    <value>Save Edit System Translate</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Update System Translate Keys " xml:space="preserve">
+    <value>Update System Translate Keys </value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Update Language Resource Files" xml:space="preserve">
+    <value>Update Language Resource Files</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Get Actions Related To Plan (Ajax)" xml:space="preserve">
+    <value>Get Actions Related To Plan (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Save Edit Scheduler Plan" xml:space="preserve">
+    <value>Save Edit Scheduler Plan</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Delete Navigation Map" xml:space="preserve">
+    <value>Delete Navigation Map</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Navigation Map List" xml:space="preserve">
+    <value>Navigation Map List</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Navigation Map List Children (Ajax)" xml:space="preserve">
+    <value>Navigation Map List Children (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Search Navigation Map (Ajax)" xml:space="preserve">
+    <value>Search Navigation Map (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Navigation Map Type List" xml:space="preserve">
+    <value>Navigation Map Type List</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Create Navigation Map Type" xml:space="preserve">
+    <value>Create Navigation Map Type</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Edit Navigation Map Type" xml:space="preserve">
+    <value>Edit Navigation Map Type</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Create Navigation Map Icon" xml:space="preserve">
+    <value>Create Navigation Map Icon</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Edit Navigation Map Icon" xml:space="preserve">
+    <value>Edit Navigation Map Icon</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Scheduler Action List" xml:space="preserve">
+    <value>Scheduler Action List</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Edit Scheduler" xml:space="preserve">
+    <value>Edit Scheduler</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Save Edit Scheduler" xml:space="preserve">
+    <value>Save Edit Scheduler</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Scheduler Plan List" xml:space="preserve">
+    <value>Scheduler Plan List</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Save Edit Navigation Map Type" xml:space="preserve">
+    <value>Save Edit Navigation Map Type</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Filter Users From Create Chat Group Form (Ajax)" xml:space="preserve">
+    <value>Filter Users From Create Chat Group Form (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Create New Chat Group" xml:space="preserve">
+    <value>Create New Chat Group</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Change Password Form" xml:space="preserve">
+    <value>Change Password Form</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Change Password Operation" xml:space="preserve">
+    <value>Change Password Operation</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Search User Or Group From Chat Sidebar (Ajax)" xml:space="preserve">
+    <value>Search User Or Group From Chat Sidebar (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Is User Exist In Chat (Ajax)" xml:space="preserve">
+    <value>Is User Exist In Chat (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Is Group Exist In Chat (Ajax)" xml:space="preserve">
+    <value>Is Group Exist In Chat (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Chat History (Ajax)" xml:space="preserve">
+    <value>Chat History (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Find Message In Chat History (Ajax)" xml:space="preserve">
+    <value>Find Message In Chat History (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Get User Info For New Room (Ajax)" xml:space="preserve">
+    <value>Get User Info For New Room (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Save Text Only Message (Ajax)" xml:space="preserve">
+    <value>Save Text Only Message (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Save Message With Attachment (Ajax)" xml:space="preserve">
+    <value>Save Message With Attachment (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Get User Names For Chat (Ajax)" xml:space="preserve">
+    <value>Get User Names For Chat (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Get User Room Status (Ajax)" xml:space="preserve">
+    <value>Get User Room Status (Ajax)</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="User Group Chat List" xml:space="preserve">
+    <value>User Group Chat List</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Login Operation" xml:space="preserve">
+    <value>Login Operation</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Login Form" xml:space="preserve">
+    <value>Login Form</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Edit User Info" xml:space="preserve">
+    <value>Edit User Info</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Upload Avatar" xml:space="preserve">
+    <value>Upload Avatar</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Save Edit User Info" xml:space="preserve">
+    <value>Save Edit User Info</value>
+    <comment>Type = 0</comment>
+  </data>
 </root>
