@@ -77,7 +77,7 @@
     columns.Bound(a => a.IsActive).ClientTemplateId("IsActiveTemplate");
     columns.Bound(a => a.IsSystemic).ClientTemplateId("IsSystemicTemplate");
 
-    columns.Bound(a => a.RowId).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Scheduler/EditScheduler/#: RowId #'><i class='fa fa-pencil'></i></a>").Title(Localizer["Edit"]);
+    columns.Bound(a => a.RowId).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Scheduler/EditScheduler/#: RowId #'><i class='fa fa-pencil'></i></a>").Title(Localizer["Edit"]).HtmlAttributes(new { @class = "text-center" });
 })
 .Pageable(pager => pager
 .Input(true)
@@ -107,7 +107,7 @@
     model.Field(p => p.Id).Editable(false);
 })
 .Read("SchedulerAction_Read", "Scheduler")
-)
+).HtmlAttributes(new { @class = "overflow-auto" })
         )
             </div>
 

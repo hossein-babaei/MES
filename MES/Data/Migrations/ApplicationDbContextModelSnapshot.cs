@@ -1247,9 +1247,6 @@ namespace MES.Data.Migrations
                         .HasColumnType("bigint")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
-                    b.Property<string>("ApplicationRoleId")
-                        .HasColumnType("nvarchar(450)");
-
                     b.Property<long?>("FunctionId")
                         .HasColumnType("bigint");
 
@@ -1259,8 +1256,8 @@ namespace MES.Data.Migrations
                     b.Property<long?>("ParentId")
                         .HasColumnType("bigint");
 
-                    b.Property<byte>("PermissionType")
-                        .HasColumnType("tinyint");
+                    b.Property<string>("PermissionType")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RoleId")
                         .IsRequired()
@@ -1279,26 +1276,17 @@ namespace MES.Data.Migrations
                     b.Property<long?>("SubModuleId")
                         .HasColumnType("bigint");
 
-                    b.Property<long?>("SystemFunctionId")
-                        .HasColumnType("bigint");
-
-                    b.Property<long?>("SystemModuleId")
-                        .HasColumnType("bigint");
-
-                    b.Property<long?>("SystemSubModuleId")
-                        .HasColumnType("bigint");
-
                     b.HasKey("Id");
 
-                    b.HasIndex("ApplicationRoleId");
+                    b.HasIndex("FunctionId");
+
+                    b.HasIndex("ModuleId");
+
+                    b.HasIndex("RoleId");
 
                     b.HasIndex("RowId");
 
-                    b.HasIndex("SystemFunctionId");
-
-                    b.HasIndex("SystemModuleId");
-
-                    b.HasIndex("SystemSubModuleId");
+                    b.HasIndex("SubModuleId");
 
                     b.ToTable("SystemSecurityRolePermissions");
                 });
@@ -1359,9 +1347,6 @@ namespace MES.Data.Migrations
                         .HasColumnType("bigint")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
-                    b.Property<string>("ApplicationUserId")
-                        .HasColumnType("nvarchar(450)");
-
                     b.Property<long?>("FunctionId")
                         .HasColumnType("bigint");
 
@@ -1371,8 +1356,8 @@ namespace MES.Data.Migrations
                     b.Property<long?>("ParentId")
                         .HasColumnType("bigint");
 
-                    b.Property<byte>("PermissionType")
-                        .HasColumnType("tinyint");
+                    b.Property<string>("PermissionType")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RowId")
                         .HasMaxLength(36)
@@ -1386,15 +1371,6 @@ namespace MES.Data.Migrations
                     b.Property<long?>("SubModuleId")
                         .HasColumnType("bigint");
 
-                    b.Property<long?>("SystemFunctionId")
-                        .HasColumnType("bigint");
-
-                    b.Property<long?>("SystemModuleId")
-                        .HasColumnType("bigint");
-
-                    b.Property<long?>("SystemSubModuleId")
-                        .HasColumnType("bigint");
-
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasMaxLength(450)
@@ -1402,15 +1378,15 @@ namespace MES.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ApplicationUserId");
+                    b.HasIndex("FunctionId");
+
+                    b.HasIndex("ModuleId");
 
                     b.HasIndex("RowId");
 
-                    b.HasIndex("SystemFunctionId");
+                    b.HasIndex("SubModuleId");
 
-                    b.HasIndex("SystemModuleId");
-
-                    b.HasIndex("SystemSubModuleId");
+                    b.HasIndex("UserId");
 
                     b.ToTable("SystemSecurityUserPermissions");
                 });
@@ -1912,24 +1888,25 @@ namespace MES.Data.Migrations
 
             modelBuilder.Entity("MES.Data.SystemSecurityRolePermission", b =>
                 {
-                    b.HasOne("MES.Data.ApplicationRole", "ApplicationRole")
-                        .WithMany("SystemSecurityRolePermissions")
-                        .HasForeignKey("ApplicationRoleId")
-                        .OnDelete(DeleteBehavior.NoAction);
-
                     b.HasOne("MES.Data.SystemFunction", "SystemFunction")
                         .WithMany("SystemSecurityRolePermissions")
-                        .HasForeignKey("SystemFunctionId")
+                        .HasForeignKey("FunctionId")
                         .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("MES.Data.SystemModule", "SystemModule")
                         .WithMany("SystemSecurityRolePermissions")
-                        .HasForeignKey("SystemModuleId")
+                        .HasForeignKey("ModuleId")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("MES.Data.ApplicationRole", "ApplicationRole")
+                        .WithMany("SystemSecurityRolePermissions")
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
 
                     b.HasOne("MES.Data.SystemSubModule", "SystemSubModule")
                         .WithMany("SystemSecurityRolePermissions")
-                        .HasForeignKey("SystemSubModuleId")
+                        .HasForeignKey("SubModuleId")
                         .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("ApplicationRole");
@@ -1953,25 +1930,26 @@ namespace MES.Data.Migrations
 
             modelBuilder.Entity("MES.Data.SystemSecurityUserPermission", b =>
                 {
-                    b.HasOne("MES.Data.ApplicationUser", "ApplicationUser")
-                        .WithMany("SystemSecurityUserPermissions")
-                        .HasForeignKey("ApplicationUserId")
-                        .OnDelete(DeleteBehavior.NoAction);
-
                     b.HasOne("MES.Data.SystemFunction", "SystemFunction")
                         .WithMany("SystemSecurityUserPermissions")
-                        .HasForeignKey("SystemFunctionId")
+                        .HasForeignKey("FunctionId")
                         .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("MES.Data.SystemModule", "SystemModule")
                         .WithMany("SystemSecurityUserPermissions")
-                        .HasForeignKey("SystemModuleId")
+                        .HasForeignKey("ModuleId")
                         .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("MES.Data.SystemSubModule", "SystemSubModule")
                         .WithMany("SystemSecurityUserPermissions")
-                        .HasForeignKey("SystemSubModuleId")
+                        .HasForeignKey("SubModuleId")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("MES.Data.ApplicationUser", "ApplicationUser")
+                        .WithMany("SystemSecurityUserPermissions")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
 
                     b.Navigation("ApplicationUser");
 

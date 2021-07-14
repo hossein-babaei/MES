@@ -2,12 +2,31 @@
 
 @{
     ViewData["Title"] = PgLocalizer["Edit User"];
-    var userRoles = (IList<string>)ViewData["UserRoles"];
-    var roles = (List<ApplicationRole>)ViewData["Roles"];
+    var lang = CultureInfo.CurrentCulture.Name;
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
 }
 
-@section Scripts{ 
-    <script src="~/js/management/edit-user.min.js" asp-append-version="true"></script>
+@section TelerikCss{
+    <link href="~/lib/kendo/css/web/kendo.bootstrap-v4.min.css" rel="stylesheet" />
+    @if (isRtl)
+    {
+        <link href="~/lib/kendo/css/web/kendo.rtl.min.css" rel="stylesheet" />
+    }
+}
+
+@section TelerikJs{
+    <script src="~/lib/kendo/js/kendo.all.min.js"></script>
+    <script src="~/lib/kendo/js/kendo.aspnetmvc.min.js"></script>
+    <script src="@Url.Content("~/lib/kendo/js/cultures/kendo.culture." + lang + ".min.js")"></script>
+    <script src="@Url.Content("~/lib/kendo/js/messages/kendo.messages." + lang + ".min.js")"></script>
+    <script type="text/javascript">
+        //set the Kendo UI culture
+        kendo.culture("@lang");
+    </script>
+}
+
+@section Scripts{
+    <script src="~/js/security/edit-user.min.js" asp-append-version="true"></script>
 }
 
 <ol class="breadcrumb">
@@ -15,7 +34,7 @@
         <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
     </li>
     <li class="breadcrumb-item">
-        <a asp-action="Users" asp-controller="Management">@PgLocalizer["User Management"]</a>
+        <a asp-action="Users" asp-controller="Security">@PgLocalizer["User Management"]</a>
     </li>
     <li class="breadcrumb-item active">@ViewData["Title"]</li>
 </ol>
@@ -25,7 +44,7 @@
         <div class="card-header">
             <div class="row">
                 <div class="col-auto">
-                    <a class="btn btn-primary" data-toggle="modal" data-target="#role-modal">@Localizer["User role manager"]</a>
+                    <a class="btn btn-primary" onclick="getUserRoles('@Model.Id')">@Localizer["User role manager"]</a>
                 </div>
                 <div class="col-auto">
                     @if (Model.LockoutEnd.HasValue && Model.LockoutEnd.Value > DateTime.Now)
@@ -38,7 +57,7 @@
                     }
                 </div>
                 <div class="col-auto">
-                    <a class="btn btn-secondary" asp-action="Users" asp-controller="Management">@Localizer["Back"]</a>
+                    <a class="btn btn-secondary" asp-action="Users" asp-controller="Security">@Localizer["Back"]</a>
                 </div>
             </div>
         </div>
@@ -196,43 +215,10 @@
         </div>
     </div>
 </div>
-<div id="role-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h4 class="modal-title">@Localizer["User roles"]</h4>
-                <button class="close" type="button" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">×</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                @foreach (var item in roles)
-                {
-                    string check = "";
-                    if (userRoles.Contains(item.Name))
-                    {
-                        check = "checked";
-                    }
-                    else
-                    {
-                        check = "";
-                    }
-                    <div class="form-check">
-                        <input class="form-check-input" onclick="change(this)" type="checkbox" name="@item.Name" @check>
-                        <label class="form-check-label">
-                            @item.Name
-                        </label>
-                    </div>
-                }
-            </div>
-            <p></p>
+<div id="role-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true"></div>
 
-            <div class="modal-footer">
-                <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
-            </div>
-        </div>
-    </div>
-</div>
+<input id="get-user-roles-url" type="hidden" value="@Url.Action("GetUserRoles")" />
+<input id="change-user-role-url" type="hidden" value="@Url.Action("ChangeUserRole")" />
 
 <input id="edit-user-role-url" value="@Url.Action("EditUserRole")" type="hidden" />
 <input id="edit-user-role-success" value="@Localizer["The user role change was successful."]" type="hidden" />

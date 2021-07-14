@@ -2,6 +2,7 @@ using Helpers;
 using MES.Data;
 using MES.Hubs;
 using MES.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -61,7 +62,11 @@ namespace MES
                 options.SignIn.RequireConfirmedEmail = false;
                 options.SignIn.RequireConfirmedPhoneNumber = true;
                 options.Tokens.PasswordResetTokenProvider = TokenOptions.DefaultPhoneProvider;
-            }).AddEntityFrameworkStores<ApplicationDbContext>().AddDefaultTokenProviders();
+            })
+                .AddRoles<ApplicationRole>()
+                .AddEntityFrameworkStores<ApplicationDbContext>().AddDefaultTokenProviders();
+
+            System.AppContext.SetSwitch("Microsoft.AspNetCore.Authorization.SuppressUseHttpContextAsAuthorizationResource", isEnabled: true);
 
             services.AddLocalization(options => options.ResourcesPath = "Resources");
 
@@ -126,6 +131,16 @@ namespace MES
             });
             #endregion
 
+
+
+            services.AddScoped<IAuthorizationHandler, PermissionHandler>();
+            services.AddAuthorization(options =>
+            {
+                options.AddPolicy("Authorization", policyCorrectUser =>
+                {
+                    policyCorrectUser.Requirements.Add(new AuthorizationRequirement());
+                });
+            });
 
 
             services.AddDistributedMemoryCache();

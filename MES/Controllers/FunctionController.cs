@@ -18,7 +18,7 @@ using X.PagedList;
 
 namespace MES.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     public class FunctionController : Controller
     {
         private readonly ApplicationDbContext db;

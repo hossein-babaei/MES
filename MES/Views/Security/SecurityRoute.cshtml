@@ -85,7 +85,7 @@
     columns.Bound(a => a.RelatedFunctionTitle);
     columns.Bound(a => a.Type).ClientTemplateId("TypeTemplate");
 
-    columns.Bound(a => a.RowId).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm pointer' data-row-id='#: RowId #' onclick='getEdit(this)'><i class='fa fa-pencil'></i></a>").Title(Localizer["Edit"]);
+    columns.Bound(a => a.RowId).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm pointer' data-row-id='#: RowId #' onclick='getEdit(this)'><i class='fa fa-pencil'></i></a>").Title(Localizer["Edit"]).HtmlAttributes(new { @class = "text-center" });
 })
 .Pageable(pager => pager
 .Input(true)
@@ -115,7 +115,7 @@
     model.Field(p => p.RowId).Editable(false);
 })
 .Read("SecurityRoute_Read", "Security")
-)
+).HtmlAttributes(new { @class = "overflow-auto" })
         )
             </div>
 

@@ -17,6 +17,7 @@ namespace MES.Data
         {
         }
 
+        public DbSet<ApplicationRole> ApplicationRole { get; set; }
         public DbSet<ApplicationUser> ApplicationUser { get; set; }
         public DbSet<SystemLoginSlider> SystemLoginSlider { get; set; }
         public DbSet<Message.Message> Message { get; set; }

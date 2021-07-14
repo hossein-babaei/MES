@@ -17,7 +17,6 @@ using System.Threading.Tasks;
 
 namespace MES.Controllers
 {
-    [Authorize]
     public class AccountController : Controller
     {
         private readonly ApplicationDbContext db;

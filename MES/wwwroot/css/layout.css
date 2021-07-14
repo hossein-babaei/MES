@@ -661,11 +661,6 @@ nav .svg {
         color: #fff
     }
 
-.k-grid table {
-    overflow-x: auto;
-    display: block
-}
-
 #to-bottom-chat, #to-bottom-ticket-dialog {
     position: absolute;
     right: 40px;
@@ -783,7 +778,22 @@ nav .svg {
     }
 }
 
+.k-grid {
+    font-size: 0.9rem
+}
 
+    .k-grid td {
+        padding: .25rem .75rem
+    }
+
+.k-pager-nav, .k-pager-numbers .k-link, .k-pager-refresh{
+    min-width:30px;
+    height: 30px
+}
+
+.k-grid-pager .k-textbox, .k-grid-pager .k-input {
+    height: 30px
+}
 
 
 

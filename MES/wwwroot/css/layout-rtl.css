@@ -673,11 +673,6 @@ nav .svg {
         color: #fff
     }
 
-.k-grid table {
-    overflow-x: auto;
-    display: block
-}
-
 #to-bottom-chat, #to-bottom-ticket-dialog {
     position: absolute;
     left: 40px;
@@ -851,6 +846,14 @@ nav .svg {
 .list-group {
     padding-right: 0;
 }
+
+.k-grid{
+    font-size: 0.9rem
+}
+
+    .k-grid td {
+        padding: .25rem .75rem
+    }
 
 
 

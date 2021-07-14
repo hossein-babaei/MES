@@ -31,7 +31,7 @@
 
 @section Scripts{
     <script src="~/core-ui/vendors/select2/js/select2.min.js"></script>
-    <script src="~/js/management/users.min.js" asp-append-version="true"></script>
+    <script src="~/js/security/users.min.js" asp-append-version="true"></script>
 }
 
 <ol class="breadcrumb">
@@ -63,8 +63,10 @@
     columns.Bound(a => a.Lastname).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
     columns.Bound(a => a.UserName).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
     columns.Bound(a => a.RegisterDate).ClientTemplate("<span>#: RegisterDate.toLocaleDateString('" + lang + "') #</span>").Filterable(false).HtmlAttributes(new { @class = "text-center" });
-    columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<a class='btn btn-secondary btn-sm' data-id='#: Id #' onclick='resetPassword(this)'><i class='fa fa-refresh'></i></a>").Title(Localizer["Reset Password"]);
-    columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Management/EditUser/#: Id #'><i class='fa fa-pencil'></i></a>").Title(Localizer["Edit"]);
+    columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Security/UserPermission/#: Id #'><i class='fa fa-user-secret'></i></a>").Title(Localizer["Permissons"]).HtmlAttributes(new { @class = "text-center" });
+    columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<button class='btn btn-primary btn-sm' data-id='#: Id #' onclick='getUserRoles(this)'><i class='fa fa-user'></i></button>").Title(Localizer["Roles"]).HtmlAttributes(new { @class = "text-center" });
+    columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<a class='btn btn-secondary btn-sm' data-id='#: Id #' onclick='resetPassword(this)'><i class='fa fa-refresh'></i></a>").Title(Localizer["Reset Password"]).HtmlAttributes(new { @class = "text-center" });
+    columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Security/EditUser/#: Id #'><i class='fa fa-pencil'></i></a>").Title(Localizer["Edit"]).HtmlAttributes(new { @class = "text-center" });
 })
 .Pageable(pager => pager
 .Input(true)
@@ -93,8 +95,8 @@
     model.Id(p => p.Id);
     model.Field(p => p.Id).Editable(false);
 })
-.Read("Users_Read", "Management")
-)
+.Read("Users_Read", "Security")
+).HtmlAttributes(new { @class = "overflow-auto" })
         )
             </div>
 
@@ -134,5 +136,31 @@
         </div>
     </div>
 </div>
+<div class="modal fade" id="remove-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">@Localizer["Delete"]</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form method="post" asp-action="RemoveFromRole">
+                    <input type="hidden" name="roleId" />
+                    <input type="hidden" name="userId" />
+                </form>
+                <h3>@Localizer["Are you sure you want to remove user from this role?"]</h3>
+                <p>@Localizer["This operation is not reversible."]</p>
+                <div class="text-center mt-3">
+                    <button class="btn btn-primary" onclick="submitRemoveFromRole()" type="button">@Localizer["Yes"]</button>
+                    <button class="btn btn-danger" type="button" data-dismiss="modal" aria-label="Close">@Localizer["No"]</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 <input id="create-user-role-message" type="hidden" value="@Localizer["You must select at least one role for the new user."]" />
+<input id="get-user-roles-url" type="hidden" value="@Url.Action("GetUserRoles")" />
+<input id="change-user-role-url" type="hidden" value="@Url.Action("ChangeUserRole")" />
