@@ -105,4 +105,56 @@
     <value>فیلد ترتیب تکراری می باشد، لطفا عدد دیگری را انتخاب نمایید.</value>
     <comment>Type = 1</comment>
   </data>
+  <data name="The operation was not successful. Details: {0} |danger" xml:space="preserve">
+    <value>عملیات با موفقیت انجام نشد. جزئیات {0} |danger</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="The operation was successful." xml:space="preserve">
+    <value>عملیات با موفقیت انجام شد.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="The operation was not successful. Details: Form validation error, please review posted data." xml:space="preserve">
+    <value>عملیات با موفقیت انجام نشد. خطای ورود اطلاعات، لطفا ورودی ها رو مجدد چک نمایید.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="The operation was not successful. Details: {0}" xml:space="preserve">
+    <value>عملیات با موفقیت انجام نشد. جزئیات: {0}</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="This translation has already been inserted." xml:space="preserve">
+    <value>این ترجمه قبلا وارده شده است.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="Your entered code is duplicate." xml:space="preserve">
+    <value>کد وارد شده تکراری می باشد.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="Keyword is null." xml:space="preserve">
+    <value>کلمه کلیدی خالی می باشد.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="Your content is duplicate." xml:space="preserve">
+    <value>محتوای وارد شده تکراری است.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="This image type is not allowed." xml:space="preserve">
+    <value>نوع تصویر انتخاب شده مجاز نیست</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="The maximum size allowed for this image is 1 MB." xml:space="preserve">
+    <value>حداکثر حجم فایل مجاز 1 مگابایت میباشد</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="Please select an image." xml:space="preserve">
+    <value>لطفا یک تصویر انتخاب کنید.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="You have successfully logged out." xml:space="preserve">
+    <value>با موفقیت از سیستم خارج شدید.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="There is no changes detected" xml:space="preserve">
+    <value>تغییر جدیدی مشاهده نشد.</value>
+    <comment>Type = 1</comment>
+  </data>
 </root>

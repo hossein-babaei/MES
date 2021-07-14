@@ -165,4 +165,124 @@
     <value>The sequence field is duplicate.</value>
     <comment>Type = 1</comment>
   </data>
+  <data name="Please insert at least one item in the plans before adding a new action." xml:space="preserve">
+    <value>Please insert at least one item in the plans before adding a new action.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="Base url filling is required." xml:space="preserve">
+    <value>Base url filling is required.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="Query filling is required." xml:space="preserve">
+    <value>Query filling is required.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="Please enter the title" xml:space="preserve">
+    <value>Please enter the title</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="Please enter valid date and time" xml:space="preserve">
+    <value>Please enter valid date and time</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="Recurs step must be a positive number and greater than zero" xml:space="preserve">
+    <value>Recurs step must be a positive number and greater than zero</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="The daily occurs time must be a positive number and greater than zero" xml:space="preserve">
+    <value>The daily occurs time must be a positive number and greater than zero</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="The day of the month must be between 1 and 12" xml:space="preserve">
+    <value>The day of the month must be between 1 and 12</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="The Daily start time must be smaller than daily end time" xml:space="preserve">
+    <value>The Daily start time must be smaller than daily end time</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="The start date must be smaller than end date" xml:space="preserve">
+    <value>The start date must be smaller than end date</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="Deactive" xml:space="preserve">
+    <value>Deactive</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="Your new ticket has been sent." xml:space="preserve">
+    <value>Your new ticket has been sent.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="Your ticket has been closed." xml:space="preserve">
+    <value>Your ticket has been closed.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="Your selected system function has no url with this type." xml:space="preserve">
+    <value>Your selected system function has no url with this type.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="The selected function has no route." xml:space="preserve">
+    <value>The selected function has no route.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="Your request is not valid." xml:space="preserve">
+    <value>Your request is not valid.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="The opration was not successful." xml:space="preserve">
+    <value>The opration was not successful.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="Please select at least one route." xml:space="preserve">
+    <value>Please select at least one route.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="The code entered did not contain any results." xml:space="preserve">
+    <value>The code entered did not contain any results.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="This image type is not allowed. |danger" xml:space="preserve">
+    <value>This image type is not allowed. |danger</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="The user was successfully registered but an error occurred while assigning the role to the user." xml:space="preserve">
+    <value>The user was successfully registered but an error occurred while assigning the role to the user.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="New user registration encountered an error." xml:space="preserve">
+    <value>New user registration encountered an error.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="The entered mobile number must be a number." xml:space="preserve">
+    <value>The entered mobile number must be a number.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="The mobile number entered in the system is registered." xml:space="preserve">
+    <value>The mobile number entered in the system is registered.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="The operation was not successful. Error in note update." xml:space="preserve">
+    <value>The operation was not successful. Error in note update.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="The operation was not successful." xml:space="preserve">
+    <value>The operation was not successful.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="The user not found." xml:space="preserve">
+    <value>The user not found.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="The request not valid." xml:space="preserve">
+    <value>The request not valid.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="The opration was successful." xml:space="preserve">
+    <value>The opration was successful.</value>
+    <comment>Type = 1</comment>
+  </data>
+  <data name="There is no changes detected" xml:space="preserve">
+    <value>There is no changes detected</value>
+    <comment>Type = 1</comment>
+  </data>
 </root>

@@ -1029,4 +1029,108 @@
     <value>درخت محصول / سرویس</value>
     <comment>Type = 3</comment>
   </data>
+  <data name="User Groups" xml:space="preserve">
+    <value>User Groups</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Create Scheduler Action" xml:space="preserve">
+    <value>Create Scheduler Action</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Create Scheduler Plan" xml:space="preserve">
+    <value>Create Scheduler Plan</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Edit Scheduler Action" xml:space="preserve">
+    <value>Edit Scheduler Action</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Edit Scheduler Plan" xml:space="preserve">
+    <value>Edit Scheduler Plan</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="System Security Route" xml:space="preserve">
+    <value>System Security Route</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Support Ticketing" xml:space="preserve">
+    <value>Support Ticketing</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="New Ticket" xml:space="preserve">
+    <value>New Ticket</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Ticket Detail" xml:space="preserve">
+    <value>Ticket Detail</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Create Support Ticketing Supporter" xml:space="preserve">
+    <value>Create Support Ticketing Supporter</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Edit Support Ticketing Supporter" xml:space="preserve">
+    <value>Edit Support Ticketing Supporter</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Scheduler Report" xml:space="preserve">
+    <value>Scheduler Report</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Scheduler Action Plan" xml:space="preserve">
+    <value>Scheduler Action Plan</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Group Manager" xml:space="preserve">
+    <value>Group Manager</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="User Management" xml:space="preserve">
+    <value>User Management</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Scheduler Action" xml:space="preserve">
+    <value>Scheduler Action</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Scheduler Plan" xml:space="preserve">
+    <value>Scheduler Plan</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="My Tickets" xml:space="preserve">
+    <value>My Tickets</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Support Ticketing Supporters" xml:space="preserve">
+    <value>Support Ticketing Supporters</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Change Password" xml:space="preserve">
+    <value>Change Password</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Profile Info" xml:space="preserve">
+    <value>Profile Info</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Create New Group" xml:space="preserve">
+    <value>Create New Group</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Create New Public Group" xml:space="preserve">
+    <value>Create New Public Group</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Edit Group" xml:space="preserve">
+    <value>Edit Group</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Edit User" xml:space="preserve">
+    <value>Edit User</value>
+    <comment>Type = 3</comment>
+  </data>
+  <data name="Navigation Map Icon Gallery" xml:space="preserve">
+    <value>Navigation Map Icon Gallery</value>
+    <comment>Type = 3</comment>
+  </data>
 </root>

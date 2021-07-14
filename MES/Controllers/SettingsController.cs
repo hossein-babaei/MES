@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Localization;
 using ReadDirectoryTag;
 using ResourceGenerator.Resx;
@@ -36,6 +37,8 @@ namespace MES.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IStringLocalizer<MessageResource> _localizer;
         private readonly string culture = CultureInfo.CurrentCulture.Name;
+        private readonly IMemoryCache _memoryCache;
+
 
         public SettingsController(
             ReadTranslates rt,
@@ -43,7 +46,8 @@ namespace MES.Controllers
             IWebHostEnvironment environment,
             GenerateViewNotification notification,
             UserManager<ApplicationUser> userManager,
-            IStringLocalizer<MessageResource> localizer)
+            IStringLocalizer<MessageResource> localizer,
+            IMemoryCache memoryCache)
         {
             _rt = rt;
             db = context;
@@ -51,6 +55,7 @@ namespace MES.Controllers
             _notification = notification;
             _userManager = userManager;
             _localizer = localizer;
+            _memoryCache = memoryCache;
         }
 
         public IActionResult Index()
@@ -212,13 +217,22 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "System Translate List")]
-        public async Task<IActionResult> SystemTranslate(int? p, int? size)
+        public async Task<IActionResult> SystemTranslate(int? p, int? size, bool clearSearch = false)
         {
+           
             ViewData["Languages"] = await db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).ToListAsync();
             int pageNum = p ?? 1;
             int pageSize = size ?? 15;
 
-            ViewData["Data"] = await db.SystemTranslate.Include(a => a.SystemLanguage).OrderByDescending(a => a.Id).ToPagedListAsync(pageNum, pageSize);
+            if (clearSearch)
+                _memoryCache.Remove("TranslateSearchQuery");
+
+            var searchQuery = _memoryCache.Get("TranslateSearchQuery");
+
+            if (searchQuery != null)
+                ViewData["Data"] = await db.SystemTranslate.FromSqlRaw(searchQuery.ToString()).Include(a => a.SystemLanguage).OrderByDescending(a => a.Id).ToPagedListAsync(pageNum, pageSize);
+            else
+                ViewData["Data"] = await db.SystemTranslate.Include(a => a.SystemLanguage).OrderByDescending(a => a.Id).ToPagedListAsync(pageNum, pageSize);
             return View();
         }
 
@@ -513,7 +527,7 @@ namespace MES.Controllers
             int pageNum = p ?? 1;
             int pageSize = size ?? 15;
 
-            string query = "select * from SystemTranslate where ";
+            string query = "select * from SystemTranslate with(nolock) where ";
 
             foreach (var item in input)
             {
@@ -567,7 +581,11 @@ namespace MES.Controllers
             if (languageId != 0)
                 query += $" and LanguageId={languageId}";
 
+
+
             var data = await db.SystemTranslate.FromSqlRaw(query).Include(a => a.SystemLanguage).OrderByDescending(a => a.Id).ToPagedListAsync(pageNum, pageSize);
+
+            _memoryCache.Set("TranslateSearchQuery", query);
 
             ViewData["Data"] = data;
             ViewData["Input"] = input;
