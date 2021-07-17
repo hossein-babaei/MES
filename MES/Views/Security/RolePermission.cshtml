@@ -136,8 +136,6 @@
 {
     m.Id(f => f.Id);
     m.ParentId(f => f.ParentId).Nullable(true).DefaultValue(null).Editable(false);
-
-    m.Expanded(true);
 })
 ).HtmlAttributes(new { @class = "overflow-auto" })
     //.Pageable(p => p.PageSize(15)

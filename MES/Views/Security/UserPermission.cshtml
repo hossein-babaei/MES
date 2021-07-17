@@ -68,7 +68,7 @@
     </script>
 
     <script type="text/x-kendo-template" id="PermissionTypeTemplate">
-        #var typeArr = PermissionTypes.split(',');#
+        #var typeArr = PermissionTypes;#
         <select class="select2-multiple" onchange="typeChanged(event, this)" multiple>
         #if (typeArr.includes('@((byte)SystemPermissionTypes.Deny)')) {#
         <option selected="selected" value="@((byte)SystemPermissionTypes.Deny)">@Localizer["Deny"]</option>
@@ -167,6 +167,7 @@
     columns.Add().Field(f => f.PermissionTypes).TemplateId("PermissionTypeTemplate").Filterable(false);
     columns.Add().Field(f => f.ParentId).Hidden(true).HtmlAttributes(new { @class = "parent-id" });
 })
+.AutoBind(false)
 .Events(o => o.DataBound("treeListBound"))
 .Selectable(true)
 .Filterable()
@@ -182,8 +183,6 @@
 {
     m.Id(f => f.Id);
     m.ParentId(f => f.ParentId).Nullable(true).DefaultValue(null).Editable(false);
-
-    m.Expanded(true);
 })
 ).HtmlAttributes(new { @class = "overflow-auto" })
     //.Pageable(p => p.PageSize(15)

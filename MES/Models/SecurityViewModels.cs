@@ -82,6 +82,7 @@ namespace MES.Models
         public string PermissionTypes{ get; set; }
 
         public long ItemId { get; set; }
+        public bool expanded { get; set; }
     }
 
     public class CreateSecurityUserPermissionTreeVM
@@ -110,6 +111,8 @@ namespace MES.Models
         public string RolePermissionType { get; set; }
 
         public long ItemId { get; set; }
+
+        public bool expanded { get; set; }
     }
 
     public class EditSecurityPermissionVM

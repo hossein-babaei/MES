@@ -1,6 +1,7 @@
 ﻿using MES.Models;
 using Microsoft.EntityFrameworkCore;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -34,9 +35,11 @@ namespace MES.Data
 
         public long? ParentId { get; set; }
 
-        public string PermissionType { get; set; } //(byte)SystemPermissionTypes.NotSet;
+        /*public string PermissionType { get; set; }*/ //(byte)SystemPermissionTypes.NotSet;
 
         public string RolePermissionType { get; set; }
+
+        public ICollection<SystemSecurityUserPermissionType> Types { get; set; }
 
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();
