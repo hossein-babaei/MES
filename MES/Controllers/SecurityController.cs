@@ -408,11 +408,11 @@ namespace MES.Controllers
         public async Task<IActionResult> GetUserRoles_Read([DataSourceRequest] DataSourceRequest request, string userId)
         {
             var currenRoles = await db.UserRoles.AsNoTracking().Where(a => a.UserId.Equals(userId)).Select(a => a.RoleId).ToListAsync();
-            var data = _roleManager.Roles.AsNoTracking().Select(a => new RoleVM 
-            { 
+            var data = _roleManager.Roles.AsNoTracking().Select(a => new RoleVM
+            {
                 Id = a.Id,
-                Name = a.Name, 
-                Selected = currenRoles.Contains(a.Id) 
+                Name = a.Name,
+                Selected = currenRoles.Contains(a.Id)
             });
             return Json(await data.ToDataSourceResultAsync(request));
         }
@@ -433,6 +433,15 @@ namespace MES.Controllers
 
             if (result.Succeeded)
             {
+                try
+                {
+                    await Functions.UpdateRolePermissionTypeOnRoleChanged(userId, db);
+                }
+                catch (Exception e)
+                {
+                    return Json(new { msg = e.Message, status = "error" });
+                }
+
                 await HttpContext.RefreshLoginAsync();
                 return Json(new { msg = _localizer["The operation was successful."].ToString(), status = "success" });
             }
@@ -717,6 +726,7 @@ namespace MES.Controllers
                     PermissionTypes = string.Join(',', a.Types.Select(a => a.Type)),
                     expanded = !a.Types.Any(a => a.Type.Equals((byte)SystemPermissionTypes.Deny)),
                     RolePermissionType = a.RolePermissionType,
+                    UserId = a.UserId,
                     Title = a.ModuleId.HasValue ? a.SystemModule.Name : a.SubModuleId.HasValue ? a.SystemSubModule.Name : a.FunctionId.HasValue ? a.SystemFunction.Name : ""
                 }).ToTreeDataSourceResultAsync(request,
                     e => e.Id,
@@ -782,6 +792,32 @@ namespace MES.Controllers
             }
 
             return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        public async Task<IActionResult> GetRelatedRolePermissions(string userId, byte itemType, long itemId)
+        {
+            var userRoles = await db.UserRoles.AsNoTracking().Where(a => a.UserId.Equals(userId)).Select(a => a.RoleId).ToListAsync();
+            if (!userRoles.Any())
+                return NotFound();
+
+            var rolePermissions = db.SystemSecurityRolePermissions.Include(a => a.Types).Include(a => a.ApplicationRole).AsNoTracking().Where(a => userRoles.Contains(a.RoleId));
+
+            switch (itemType)
+            {
+                case (byte)PermissionVMRelationType.Module:
+                    rolePermissions = rolePermissions.Where(a => a.ModuleId.HasValue && a.ModuleId.Value.Equals(itemId));
+                    break;
+                case (byte)PermissionVMRelationType.Submodule:
+                    rolePermissions = rolePermissions.Where(a => a.SubModuleId.HasValue && a.SubModuleId.Value.Equals(itemId));
+                    break;
+                case (byte)PermissionVMRelationType.Function:
+                    rolePermissions = rolePermissions.Where(a => a.FunctionId.HasValue && a.FunctionId.Value.Equals(itemId));
+                    break;
+                default:
+                    break;
+            }
+
+            return PartialView("_RelatedRolePermissions", await rolePermissions.ToListAsync());
         }
         #endregion
 
@@ -868,6 +904,8 @@ namespace MES.Controllers
 
             try
             {
+                await db.SaveChangesAsync();
+
                 await Functions.UpdateRolePermissionTypeForUserPermission(RoleId, data, db);
 
                 TempData.Put("Notification", _notification.GlobalSuccess());

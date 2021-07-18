@@ -123,9 +123,34 @@ $('#submit-btn').on('click', function () {
 });
 
 function showRolesForItem(t) {
-    preloader();
+    //preloader();
     var node = tree.dataItem($(t).parents('tr'));
+    var userId = node.UserId;
+    var type = node.Type;
+    var itemId = node.ItemId;
+    var permissionType = node.RolePermissionType;
+    if (permissionType == '11')
+        return false;
 
+    $.ajax({
+        type: 'POST',
+        url: $('#related-role-url').val(),
+        data: { 'userId': userId, 'itemType': type, 'itemId': itemId },
+        dataType: 'html',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            $('#related-role-modal').html(r);
+            $('#related-role-modal').modal('show');
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            preloader();
+        }
+    });
 }
 
 $(document).ready(function () {

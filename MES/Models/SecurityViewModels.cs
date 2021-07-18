@@ -112,6 +112,8 @@ namespace MES.Models
 
         public long ItemId { get; set; }
 
+        public string UserId { get; set; }
+
         public bool expanded { get; set; }
     }
 
