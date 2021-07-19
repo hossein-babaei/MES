@@ -140,6 +140,7 @@ namespace MES
 
             // Add Kendo UI services to the services container
             services.AddKendo();
+            services.AddScoped<IAuthorizationHandler, PermissionHandler>();
 
             services.AddAuthorization(options =>
             {
@@ -148,7 +149,6 @@ namespace MES
                     policyCorrectUser.Requirements.Add(new AuthorizationRequirement());
                 });
             });
-            services.AddScoped<IAuthorizationHandler, PermissionHandler>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

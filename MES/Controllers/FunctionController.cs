@@ -34,46 +34,47 @@ namespace MES.Controllers
             _userManager = userManager;
             _localizer = localizer;
         }
-
-        //public async Task<IActionResult> Index(int? p, int? size)
-        //{
-        //    int pageNum = p ?? 1;
-        //    int pageSize = size ?? 15;
-
-        //    var languageId = await db.SystemLanguage.AsNoTracking().Where(a => a.Name.Equals(culture)).Select(a => a.Id).SingleAsync();
-
-        //    var data = from a in db.SystemFunction
-        //               join b in db.SystemTranslate on a.Name equals b.Key
-        //               where b.LanguageId.Value.Equals(languageId) && b.Type.Equals((byte)SystemTranslateTypes.Function)
-        //               join c in db.SystemHelp on b.Id equals c.SystemTranslateId into cc
-        //               from d in cc.DefaultIfEmpty()
-        //               where d == null ? true : !d.ValidTo.HasValue
-        //               select new SystemFunctionVM
-        //               {
-        //                   Code = a.Code,
-        //                   Id = a.Id,
-        //                   Name = a.Name,
-        //                   Predecessor = a.Predecessor,
-        //                   TranslateId = b.Id,
-        //                   Url = a.Url,
-        //                   HelpLastEdit = d == null ? null : d.ValidFrom
-        //               };
-
-        //    ViewData["Data"] = await data.AsNoTracking().OrderBy(a => a.Code).ToPagedListAsync(pageNum, pageSize);
-        //    return View();
-        //}
-
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "System Functions")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index(int? p, int? size)
         {
-            var b = db.SchedulerPlan.Where(o => o.IsActive == true );
-            var q = $"{b.ToQueryString()} and RecursEvery = 1";
-            var r = db.SchedulerPlan.FromSqlRaw(q);
+            int pageNum = p ?? 1;
+            int pageSize = size ?? 15;
 
+            var languageId = await db.SystemLanguage.AsNoTracking().Where(a => a.Name.Equals(culture)).Select(a => a.Id).SingleAsync();
+
+            var data = from a in db.SystemFunction
+                       join b in db.SystemTranslate on a.Name equals b.Key
+                       where b.LanguageId.Value.Equals(languageId) && b.Type.Equals((byte)SystemTranslateTypes.Function)
+                       join c in db.SystemHelp on b.Id equals c.SystemTranslateId into cc
+                       from d in cc.DefaultIfEmpty()
+                       where d == null ? true : !d.ValidTo.HasValue
+                       select new SystemFunctionVM
+                       {
+                           Code = a.Code,
+                           Id = a.Id,
+                           Name = a.Name,
+                           Predecessor = a.Predecessor,
+                           TranslateId = b.Id,
+                           HelpLastEdit = d == null ? null : d.ValidFrom
+                       };
+
+            ViewData["Data"] = await data.AsNoTracking().OrderBy(a => a.Code).ToPagedListAsync(pageNum, pageSize);
             return View();
         }
+
+        //[HttpGet]
+        //[ActionType(SystemRouteTypes.Read)]
+        //[Display(Name = "System Functions")]
+        //public IActionResult Index()
+        //{
+        //    var b = db.SchedulerPlan.Where(o => o.IsActive == true );
+        //    var q = $"{b.ToQueryString()} and RecursEvery = 1";
+        //    var r = db.SchedulerPlan.FromSqlRaw(q);
+
+        //    return View();
+        //}
 
         public async Task<IActionResult> Function_Read([DataSourceRequest] DataSourceRequest request)
         {
