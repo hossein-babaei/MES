@@ -1,5 +1,4 @@
 using Helpers;
-using MES;
 using MES.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
@@ -7,43 +6,52 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using System;
 using System.Diagnostics;
-var host = CreateHostBuilder(args).Build();
 
-using (var scope = host.Services.CreateScope())
+namespace MES
 {
-    var serviceProvider = scope.ServiceProvider;
-    try
+    public class Program
     {
-        var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-        var roleManager = serviceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
-        AdminUserAndRoleInit.SeedData(userManager, roleManager);
+        public static void Main(string[] args)
+        {
+            var host = CreateHostBuilder(args).Build();
 
-        //var ctx = serviceProvider.GetRequiredService<IHttpContextAccessor>();
+            using (var scope = host.Services.CreateScope())
+            {
+                var serviceProvider = scope.ServiceProvider;
+                try
+                {
+                    var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+                    var roleManager = serviceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
+                    AdminUserAndRoleInit.SeedData(userManager, roleManager);
 
-        //if (!ctx.HttpContext.Request.Cookies.ContainsKey("NavigationMapType"))
-        //{
-        //    var db = serviceProvider.GetRequiredService<ApplicationDbContext>();
-        //    var defaultNavigationMap = db.NavigationMapType.AsNoTracking().Single(a => a.IsSystemic).RowId;
-        //    ctx.HttpContext.Response.Cookies.Append("NavigationMapType", defaultNavigationMap, new CookieOptions
-        //    {
-        //        Expires = DateTimeOffset.Now.AddDays(365),
-        //        IsEssential = true,
-        //        SameSite = SameSiteMode.Strict
-        //    });
-        //}
-    }
-    catch (Exception ex)
-    {
-        Debug.WriteLine(ex.Message);
-    }
-}
+                    //var ctx = serviceProvider.GetRequiredService<IHttpContextAccessor>();
 
-host.Run();
+                    //if (!ctx.HttpContext.Request.Cookies.ContainsKey("NavigationMapType"))
+                    //{
+                    //    var db = serviceProvider.GetRequiredService<ApplicationDbContext>();
+                    //    var defaultNavigationMap = db.NavigationMapType.AsNoTracking().Single(a => a.IsSystemic).RowId;
+                    //    ctx.HttpContext.Response.Cookies.Append("NavigationMapType", defaultNavigationMap, new CookieOptions
+                    //    {
+                    //        Expires = DateTimeOffset.Now.AddDays(365),
+                    //        IsEssential = true,
+                    //        SameSite = SameSiteMode.Strict
+                    //    });
+                    //}
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine(ex.Message);
+                }
+            }
 
- static IHostBuilder CreateHostBuilder(string[] args) =>
+            host.Run();
+        }
+
+        public static IHostBuilder CreateHostBuilder(string[] args) =>
             Host.CreateDefaultBuilder(args)
                 .ConfigureWebHostDefaults(webBuilder =>
                 {
-                    webBuilder.UseStartup< Startup>();
+                    webBuilder.UseStartup<Startup>();
                 });
-    
+    }
+}
