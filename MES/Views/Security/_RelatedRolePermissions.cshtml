@@ -1,0 +1,83 @@
+﻿@model List<SystemSecurityRolePermission>
+
+<div class="modal-dialog" role="document">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 class="modal-title">@Localizer["Related Role Permissions"]</h4>
+            <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+            </button>
+        </div>
+        <div class="modal-body overflow-auto">
+            <div class="row">
+                @foreach (var item in Model)
+                {
+                    <div class="col-12">
+                        <div class="jumbotron">
+                            <div class="row">
+                                <div class="col-auto">
+                                    <h4>@item.ApplicationRole.Name</h4>
+                                </div>
+                                @foreach (var type in item.Types)
+                                {
+                                    string title = "";
+                                    switch (type.Type)
+                                    {
+                                        case (byte)SystemPermissionTypes.Deny:
+                                            title = Localizer["Deny"];
+                                            break;
+                                        case (byte)SystemPermissionTypes.Create:
+                                            title = Localizer["Create"];
+                                            break;
+                                        case (byte)SystemPermissionTypes.Delete:
+                                            title = Localizer["Delete"];
+                                            break;
+                                        case (byte)SystemPermissionTypes.Email:
+                                            title = Localizer["Email"];
+                                            break;
+                                        case (byte)SystemPermissionTypes.Execute:
+                                            title = Localizer["Execute"];
+                                            break;
+                                        case (byte)SystemPermissionTypes.Export:
+                                            title = Localizer["Export"];
+                                            break;
+                                        case (byte)SystemPermissionTypes.Full:
+                                            title = Localizer["Full"];
+                                            break;
+                                        case (byte)SystemPermissionTypes.GetUpdate:
+                                            title = Localizer["Edit Form"];
+                                            break;
+                                        case (byte)SystemPermissionTypes.NotSet:
+                                            title = Localizer["Not Set"];
+                                            break;
+                                        case (byte)SystemPermissionTypes.Other:
+                                            title = Localizer["Other"];
+                                            break;
+                                        case (byte)SystemPermissionTypes.PostUpdate:
+                                            title = Localizer["Save Edit"];
+                                            break;
+                                        case (byte)SystemPermissionTypes.Print:
+                                            title = Localizer["Print"];
+                                            break;
+                                        case (byte)SystemPermissionTypes.Read:
+                                            title = Localizer["Read"];
+                                            break;
+                                        default:
+                                            break;
+                                    }
+                                    <div class="col-auto"><span class="badge badge-info">@title</span></div>
+                                }
+                            </div>
+                            <div class="text-right">
+                                <a class="btn btn-secondary btn-sm mt-2" asp-action="RolePermission" asp-route-id="@item.RoleId" target="_blank">@Localizer["Edit"]</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+        </div>
+    </div>
+</div>

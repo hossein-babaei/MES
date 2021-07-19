@@ -46,7 +46,9 @@ namespace MES.Data
         public DbSet<SystemTranslate> SystemTranslate { get; set; }
         public DbSet<SystemSecurityRoute> SystemSecurityRoutes { get; set; }
         public DbSet<SystemSecurityRolePermission> SystemSecurityRolePermissions { get; set; }
+        public DbSet<SystemSecurityRolePermissionType> SystemSecurityRolePermissionType { get; set; }
         public DbSet<SystemSecurityUserPermission> SystemSecurityUserPermissions { get; set; }
+        public DbSet<SystemSecurityUserPermissionType> SystemSecurityUserPermissionType { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -135,7 +137,9 @@ namespace MES.Data
             modelBuilder.Entity<SystemSubModule>().HasMany(i => i.SystemSecurityUserPermissions).WithOne(a => a.SystemSubModule).OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<SystemSecurityRolePermission>().HasOne(i => i.ApplicationRole).WithMany(a => a.SystemSecurityRolePermissions).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemSecurityRolePermission>().HasMany(i => i.Types).WithOne(a => a.SystemSecurityRolePermission).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<SystemSecurityUserPermission>().HasOne(i => i.ApplicationUser).WithMany(a => a.SystemSecurityUserPermissions).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemSecurityUserPermission>().HasMany(i => i.Types).WithOne(a => a.SystemSecurityUserPermission).OnDelete(DeleteBehavior.NoAction);
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder builder)

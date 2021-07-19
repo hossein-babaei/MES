@@ -1256,9 +1256,6 @@ namespace MES.Data.Migrations
                     b.Property<long?>("ParentId")
                         .HasColumnType("bigint");
 
-                    b.Property<string>("PermissionType")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("RoleId")
                         .IsRequired()
                         .HasMaxLength(450)
@@ -1289,6 +1286,37 @@ namespace MES.Data.Migrations
                     b.HasIndex("SubModuleId");
 
                     b.ToTable("SystemSecurityRolePermissions");
+                });
+
+            modelBuilder.Entity("MES.Data.SystemSecurityRolePermissionType", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<long>("RolePermissionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<byte>("Type")
+                        .HasColumnType("tinyint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RolePermissionId");
+
+                    b.HasIndex("RowId");
+
+                    b.ToTable("SystemSecurityRolePermissionType");
                 });
 
             modelBuilder.Entity("MES.Data.SystemSecurityRoute", b =>
@@ -1356,7 +1384,7 @@ namespace MES.Data.Migrations
                     b.Property<long?>("ParentId")
                         .HasColumnType("bigint");
 
-                    b.Property<string>("PermissionType")
+                    b.Property<string>("RolePermissionType")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RowId")
@@ -1389,6 +1417,37 @@ namespace MES.Data.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("SystemSecurityUserPermissions");
+                });
+
+            modelBuilder.Entity("MES.Data.SystemSecurityUserPermissionType", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<byte>("Type")
+                        .HasColumnType("tinyint");
+
+                    b.Property<long>("UserPermissionId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RowId");
+
+                    b.HasIndex("UserPermissionId");
+
+                    b.ToTable("SystemSecurityUserPermissionType");
                 });
 
             modelBuilder.Entity("MES.Data.SystemSubModule", b =>
@@ -1918,6 +1977,17 @@ namespace MES.Data.Migrations
                     b.Navigation("SystemSubModule");
                 });
 
+            modelBuilder.Entity("MES.Data.SystemSecurityRolePermissionType", b =>
+                {
+                    b.HasOne("MES.Data.SystemSecurityRolePermission", "SystemSecurityRolePermission")
+                        .WithMany("Types")
+                        .HasForeignKey("RolePermissionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("SystemSecurityRolePermission");
+                });
+
             modelBuilder.Entity("MES.Data.SystemSecurityRoute", b =>
                 {
                     b.HasOne("MES.Data.SystemFunction", "SystemFunction")
@@ -1958,6 +2028,17 @@ namespace MES.Data.Migrations
                     b.Navigation("SystemModule");
 
                     b.Navigation("SystemSubModule");
+                });
+
+            modelBuilder.Entity("MES.Data.SystemSecurityUserPermissionType", b =>
+                {
+                    b.HasOne("MES.Data.SystemSecurityUserPermission", "SystemSecurityUserPermission")
+                        .WithMany("Types")
+                        .HasForeignKey("UserPermissionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("SystemSecurityUserPermission");
                 });
 
             modelBuilder.Entity("MES.Data.SystemSubModule", b =>
@@ -2141,9 +2222,19 @@ namespace MES.Data.Migrations
                     b.Navigation("Navigations");
                 });
 
+            modelBuilder.Entity("MES.Data.SystemSecurityRolePermission", b =>
+                {
+                    b.Navigation("Types");
+                });
+
             modelBuilder.Entity("MES.Data.SystemSecurityRoute", b =>
                 {
                     b.Navigation("SystemNavigationMaps");
+                });
+
+            modelBuilder.Entity("MES.Data.SystemSecurityUserPermission", b =>
+                {
+                    b.Navigation("Types");
                 });
 
             modelBuilder.Entity("MES.Data.SystemSubModule", b =>

@@ -111,7 +111,8 @@
         Execute,
         Other,
         Full,
-        Deny
+        Deny,
+        NotSet // used only in user permission
     }
 
     public enum PermissionVMRelationType

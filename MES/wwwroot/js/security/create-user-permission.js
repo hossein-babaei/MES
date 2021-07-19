@@ -27,16 +27,25 @@ function typeChanged(e, t) {
     var node = tree.dataItem($(t).parents('tr'));
 
     if (value.length == 0) {
-        $(t).val('11');
+        $(t).val('12');
         $(t).trigger('change');
         return false;
     }
 
+    var indexOfNotSet = value.indexOf('12');
     var indexOfDeny = value.indexOf('11');
     var indexOfFull = value.indexOf('10');
 
-    if (lastSelected !== undefined && (lastSelected == '10' || lastSelected == '11') && value.length > 1) {
+    if (lastSelected !== undefined && (lastSelected == '10' || lastSelected == '11' || lastSelected == '12') && value.length > 1) {
         $(t).val(lastSelected);
+        $(t).trigger('change');
+        return false;
+    }
+
+    if (indexOfNotSet > -1 && value.length > 1) {
+        value = arrayRemove(value, '12');
+
+        $(t).val(value);
         $(t).trigger('change');
         return false;
     }
@@ -95,7 +104,7 @@ function processTree(node, value) {
     if (input.length > 0)
         input.remove();
 
-    if (value != '11')
+    if (value != '12')
         form.append('<input id="input-' + id + '" type="hidden" name="item[' + id + ']" value="' + value + '" />');
 
     if (form.find('input').length > 2) 
@@ -112,6 +121,37 @@ $('#submit-btn').on('click', function () {
         }
     }
 });
+
+function showRolesForItem(t) {
+    //preloader();
+    var node = tree.dataItem($(t).parents('tr'));
+    var userId = node.UserId;
+    var type = node.Type;
+    var itemId = node.ItemId;
+    var permissionType = node.RolePermissionType;
+    if (permissionType == '11')
+        return false;
+
+    $.ajax({
+        type: 'POST',
+        url: $('#related-role-url').val(),
+        data: { 'userId': userId, 'itemType': type, 'itemId': itemId },
+        dataType: 'html',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            $('#related-role-modal').html(r);
+            $('#related-role-modal').modal('show');
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+}
 
 $(document).ready(function () {
     tree = $("#CreateUserPermission").data("kendoTreeList");

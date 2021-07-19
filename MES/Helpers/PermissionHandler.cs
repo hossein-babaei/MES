@@ -1,8 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Controllers;
-using Microsoft.AspNetCore.Routing;
-using Microsoft.AspNetCore.Routing.Patterns;
+using Microsoft.AspNetCore.Mvc.Filters;
 using System.Threading.Tasks;
 
 namespace Helpers
@@ -11,13 +10,6 @@ namespace Helpers
 
     public class PermissionHandler : AuthorizationHandler<AuthorizationRequirement>
     {
-        //private readonly IHttpContextAccessor _httpContext;
-
-        //public PermissionHandler(IHttpContextAccessor httpContext)
-        //{
-        //    _httpContext = httpContext;
-        //}
-
         protected override Task HandleRequirementAsync(AuthorizationHandlerContext context, AuthorizationRequirement requirement)
         {
             if (context.Resource is HttpContext httpContext)
@@ -25,19 +17,11 @@ namespace Helpers
                 var endpoint = httpContext.GetEndpoint();
                 var actionDescriptor = endpoint.Metadata.GetMetadata<ControllerActionDescriptor>();
 
-                //var requiredValues = actionDescriptor.RequiredValues;
+                string controller = actionDescriptor.ControllerName;
+                string action = actionDescriptor.ActionName;
+                var query = httpContext.Request.Query;
 
-                //requiredValues.TryGetValue("controller", out var _controller);
-                //requiredValues.TryGetValue("action", out var _action);
-
-                //requiredValues.TryGetValue("page", out var _page);
-                //requiredValues.TryGetValue("area", out var _area);
-
-                //requiredValues.TryGetValue("id?", out var _id);
-
-                //var query = _httpContext.HttpContext.Request.Query;
-
-                //var isAuthenticated = context.User.Identity.IsAuthenticated;
+                bool isAuthenticated = context.User.Identity.IsAuthenticated;
 
                 context.Succeed(requirement);
 
@@ -46,6 +30,10 @@ namespace Helpers
                 //{
                 //     context.Succeed(requirement);
                 //}
+            }
+            else if (context.Resource is AuthorizationFilterContext filterContext)
+            {
+                context.Succeed(requirement);
             }
 
             return Task.FromResult(0);

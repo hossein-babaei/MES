@@ -25,7 +25,60 @@
 }
 
 @section Scripts{
-    <script src="~/js/security/create-user-permission.js" asp-append-version="true"></script>
+    <script src="~/js/security/create-user-permission.min.js" asp-append-version="true"></script>
+
+    <script type="text/x-kendo-template" id="RolePermissionTypeTemplate">
+        #
+        if (RolePermissionType == null) {#
+            <span class="badge badge-info">@Localizer["Not Set"]</span>
+        #} else {
+            var typeArr = RolePermissionType.split(',');
+
+            #
+            <div class="row" onclick="showRolesForItem(this)">
+            #if (typeArr.includes('@((byte)SystemPermissionTypes.Deny)')) { #
+                <div class='col-auto'><span class="badge badge-info">@Localizer["Deny"]</span></div>
+            #}
+            if (typeArr.includes('@((byte)SystemPermissionTypes.Full)')) {#
+                <div class='col-auto'><span class="badge badge-info">@Localizer["Full"]</span></div>
+            #}
+            if (typeArr.includes('@((byte)SystemPermissionTypes.Read)')) {#
+                <div class='col-auto'><span class="badge badge-info">@Localizer["Read"]</span></div>
+            #}
+            if (typeArr.includes('@((byte)SystemPermissionTypes.Create)')) {#
+                <div class='col-auto'><span class="badge badge-info">@Localizer["Create"]</span></div>
+            #}
+            if (typeArr.includes('@((byte)SystemPermissionTypes.Delete)')) {#
+                <div class='col-auto'><span class="badge badge-info">@Localizer["Delete"]</span></div>
+            #}
+            if (typeArr.includes('@((byte)SystemPermissionTypes.GetUpdate)')) {#
+                <div class='col-auto'><span class="badge badge-info">@Localizer["Edit Form"]</span></div>
+            #}
+            if (typeArr.includes('@((byte)SystemPermissionTypes.PostUpdate)')) {#
+                <div class='col-auto'><span class="badge badge-info">@Localizer["Save Edit"]</span></div>
+            #}
+            if (typeArr.includes('@((byte)SystemPermissionTypes.Email)')) {#
+                <div class='col-auto'><span class="badge badge-info">@Localizer["Email"]</span></div>
+            #}
+            if (typeArr.includes('@((byte)SystemPermissionTypes.Execute)')) {#
+                <div class='col-auto'><span class="badge badge-info">@Localizer["Execute"]</span></div>
+            #}
+            if (typeArr.includes('@((byte)SystemPermissionTypes.Export)')) {#
+                <div class='col-auto'><span class="badge badge-info">@Localizer["Export"]</span></div>
+            #}
+            if (typeArr.includes('@((byte)SystemPermissionTypes.Other)')) {#
+                <div class='col-auto'><span class="badge badge-info">@Localizer["Other"]</span></div>
+            #}
+            if (typeArr.includes('@((byte)SystemPermissionTypes.Print)')) {#
+                <div class='col-auto'><span class="badge badge-info">@Localizer["Print"]</span></div>
+            #}#
+         </div>
+        #
+        }
+        #
+
+    </script>
+
     <script type="text/x-kendo-template" id="PermissionTypeTemplate">
         #var typeArr = PermissionTypes.split(',');#
         <select class="select2-multiple" onchange="typeChanged(event, this)" multiple>
@@ -88,10 +141,30 @@
         <option selected="selected" value="@((byte)SystemPermissionTypes.Print)">@Localizer["Print"]</option>
         # } else {#
         <option value="@((byte)SystemPermissionTypes.Print)">@Localizer["Print"]</option>
+        #}
+        if (typeArr.includes('@((byte)SystemPermissionTypes.NotSet)')) {#
+        <option selected="selected" value="@((byte)SystemPermissionTypes.NotSet)">@Localizer["Not Set"]</option>
+        # } else {#
+        <option value="@((byte)SystemPermissionTypes.NotSet)">@Localizer["Not Set"]</option>
         #}#
         </select>
     </script>
 }
+
+<style>
+    .badge.badge-info {
+        padding: 7px 10px;
+        cursor: pointer
+    }
+
+    table .col-auto {
+        padding: 0 10px
+    }
+
+    .jumbotron {
+        padding: 1rem 2rem;
+    }
+</style>
 
 <ol class="breadcrumb">
     <li class="breadcrumb-item">
@@ -111,14 +184,17 @@
         </div>
         <div class="card-body">
             <div @if (isRtl) { <text> class="k-rtl" </text> }>
-                @(Html.Kendo().TreeList<CreateSecurityPermissionTreeVM>()
+                @(Html.Kendo().TreeList<CreateSecurityUserPermissionTreeVM>()
 .Name("CreateUserPermission")
 .Columns(columns =>
 {
     columns.Add().Field(f => f.Id);
     columns.Add().Field(f => f.Title);
+    columns.Add().Field(f => f.RolePermissionType).TemplateId("RolePermissionTypeTemplate").Filterable(false);
     columns.Add().Field(f => f.PermissionTypes).TemplateId("PermissionTypeTemplate").Filterable(false);
     columns.Add().Field(f => f.ParentId).Hidden(true).HtmlAttributes(new { @class = "parent-id" });
+    columns.Add().Field(f => f.Type).Hidden(true);
+    columns.Add().Field(f => f.UserId).Hidden(true);
 })
 .Events(o => o.DataBound("treeListBound"))
 .Selectable(true)
@@ -135,8 +211,6 @@
 {
     m.Id(f => f.Id);
     m.ParentId(f => f.ParentId).Nullable(true).DefaultValue(null).Editable(false);
-
-    m.Expanded(true);
 })
 ).HtmlAttributes(new { @class = "overflow-auto" })
     //.Pageable(p => p.PageSize(15)
@@ -153,3 +227,5 @@
 <form id="permission-form" method="post" asp-action="SaveUserPermission" data-valid="1">
     <input type="hidden" value="@userId" name="UserId" />
 </form>
+<div class="modal fade" id="related-role-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
+<input type="hidden" value="@Url.Action("GetRelatedRolePermissions")" id="related-role-url" />

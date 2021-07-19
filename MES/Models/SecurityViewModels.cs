@@ -82,6 +82,39 @@ namespace MES.Models
         public string PermissionTypes{ get; set; }
 
         public long ItemId { get; set; }
+        public bool expanded { get; set; }
+    }
+
+    public class CreateSecurityUserPermissionTreeVM
+    {
+        [Display(Name = "CreateSecurityUserPermissionTreeVM**Title")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string Title { get; set; }
+
+        [Display(Name = "CreateSecurityUserPermissionTreeVM**Id")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public long Id { get; set; }
+
+        [Display(Name = "CreateSecurityUserPermissionTreeVM**Type")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public byte Type { get; set; } // PermissionVMRelationType
+
+        [Display(Name = "CreateSecurityUserPermissionTreeVM**ParentId")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public long? ParentId { get; set; }
+
+        [Display(Name = "CreateSecurityUserPermissionTreeVM**PermissionTypes")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string PermissionTypes { get; set; }
+
+        [Display(Name = "CreateSecurityUserPermissionTreeVM**RolePermissionType")]
+        public string RolePermissionType { get; set; }
+
+        public long ItemId { get; set; }
+
+        public string UserId { get; set; }
+
+        public bool expanded { get; set; }
     }
 
     public class EditSecurityPermissionVM
