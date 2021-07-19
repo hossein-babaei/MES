@@ -162,26 +162,16 @@ namespace Helpers.Controller
                 {
                     new SystemSecurityUserPermissionType
                     {
-                        UserPermissionId = userPermission.Id,
+                        SystemSecurityUserPermission = userPermission,
                         Type = (byte)SystemPermissionTypes.NotSet
                     }
                 };
                 moduleList.Add(userPermission);
             }
-            db.AddRange(moduleList.AsEnumerable());
-            try
-            {
-                await db.SaveChangesAsync();
-            }
-            catch (Exception)
-            {
-                throw;
-            }
 
-            List<SystemSecurityUserPermission> subModuleList = new();
             foreach (var sub in subs)
             {
-                var module = moduleList.Single(a => a.ModuleId.Equals(sub.ModuleId));
+                var module = moduleList.Single(a => a.ModuleId.HasValue && a.ModuleId.Equals(sub.ModuleId));
 
                 var userPermission = new SystemSecurityUserPermission
                 {
@@ -195,26 +185,16 @@ namespace Helpers.Controller
                 {
                     new SystemSecurityUserPermissionType
                     {
-                        UserPermissionId = userPermission.Id,
+                        SystemSecurityUserPermission = userPermission,
                         Type = (byte)SystemPermissionTypes.NotSet
                     }
                 };
-                subModuleList.Add(userPermission);
-            }
-            db.AddRange(subModuleList.AsEnumerable());
-            try
-            {
-                await db.SaveChangesAsync();
-            }
-            catch (Exception)
-            {
-                throw;
+                moduleList.Add(userPermission);
             }
 
-            List<SystemSecurityUserPermission> functionList = new();
             foreach (var func in funcs)
             {
-                var subModule = subModuleList.Single(a => a.SubModuleId.Equals(func.SubModuleId));
+                var subModule = moduleList.Single(a => a.SubModuleId.HasValue && a.SubModuleId.Equals(func.SubModuleId));
 
                 var userPermission = new SystemSecurityUserPermission
                 {
@@ -228,14 +208,14 @@ namespace Helpers.Controller
                 {
                     new SystemSecurityUserPermissionType
                     {
-                        UserPermissionId = userPermission.Id,
+                        SystemSecurityUserPermission = userPermission,
                         Type = (byte)SystemPermissionTypes.NotSet
                     }
                 };
-                functionList.Add(userPermission);
+                moduleList.Add(userPermission);
             }
-            db.AddRange(functionList.AsEnumerable());
 
+            db.AddRange(moduleList.AsEnumerable());
             try
             {
                 await db.SaveChangesAsync();
@@ -257,7 +237,7 @@ namespace Helpers.Controller
             var subs = data.Select(a => a.b).Distinct().ToList();
             var funcs = data.Select(a => a.c).Distinct().ToList();
 
-            List<SystemSecurityRolePermission> moduleList = new();
+            List<SystemSecurityRolePermission> rolePermissionsToBeAdd = new();
             foreach (var module in modules)
             {
                 var rolePermission = new SystemSecurityRolePermission
@@ -270,29 +250,19 @@ namespace Helpers.Controller
                 {
                     new SystemSecurityRolePermissionType
                     {
-                        RolePermissionId = rolePermission.Id,
+                        SystemSecurityRolePermission = rolePermission,
                         Type = (byte)SystemPermissionTypes.Deny
                     }
                 };
-                moduleList.Add(rolePermission);
-            }
-            db.AddRange(moduleList.AsEnumerable());
-            try
-            {
-                await db.SaveChangesAsync();
-            }
-            catch (Exception)
-            {
-                throw;
+                rolePermissionsToBeAdd.Add(rolePermission);
             }
 
-            List<SystemSecurityRolePermission> subModuleList = new();
             foreach (var sub in subs)
             {
-                var module = moduleList.Single(a => a.ModuleId.Equals(sub.ModuleId));
+                var module = rolePermissionsToBeAdd.Single(a => a.ModuleId.HasValue && a.ModuleId.Equals(sub.ModuleId));
                 var rolePermission = new SystemSecurityRolePermission
                 {
-                    ParentId = module.Id,
+                    Parent = module,
                     SubModuleId = sub.Id,
                     RoleId = roleId
                 };
@@ -301,30 +271,20 @@ namespace Helpers.Controller
                 {
                     new SystemSecurityRolePermissionType
                     {
-                        RolePermissionId = rolePermission.Id,
+                        SystemSecurityRolePermission = rolePermission,
                         Type = (byte)SystemPermissionTypes.Deny
                     }
                 };
-                subModuleList.Add(rolePermission);
-            }
-            db.AddRange(subModuleList.AsEnumerable());
-            try
-            {
-                await db.SaveChangesAsync();
-            }
-            catch (Exception)
-            {
-                throw;
+                rolePermissionsToBeAdd.Add(rolePermission);
             }
 
-            List<SystemSecurityRolePermission> functionList = new();
             foreach (var func in funcs)
             {
-                var subModule = subModuleList.Single(a => a.SubModuleId.Equals(func.SubModuleId));
+                var subModule = rolePermissionsToBeAdd.Single(a => a.SubModuleId.HasValue && a.SubModuleId.Equals(func.SubModuleId));
 
                 var rolePermission = new SystemSecurityRolePermission
                 {
-                    ParentId = subModule.Id,
+                    Parent = subModule,
                     FunctionId = func.Id,
                     RoleId = roleId
                 };
@@ -333,13 +293,14 @@ namespace Helpers.Controller
                 {
                     new SystemSecurityRolePermissionType
                     {
-                        RolePermissionId = rolePermission.Id,
+                        SystemSecurityRolePermission = rolePermission,
                         Type = (byte)SystemPermissionTypes.Deny
                     }
                 };
-                functionList.Add(rolePermission);
+                rolePermissionsToBeAdd.Add(rolePermission);
             }
-            db.AddRange(functionList.AsEnumerable());
+
+            db.AddRange(rolePermissionsToBeAdd.AsEnumerable());
             try
             {
                 await db.SaveChangesAsync();

@@ -33,9 +33,11 @@ namespace MES.Data
         public long? FunctionId { get; set; }
         public SystemFunction SystemFunction { get; set; }
 
+        [ForeignKey(nameof(Parent))]
         public long? ParentId { get; set; }
+        public SystemSecurityRolePermission Parent { get; set; }
 
-       /* public string PermissionType { get; set; }*/ //(byte)SystemPermissionTypes.Deny;
+        /* public string PermissionType { get; set; }*/ //(byte)SystemPermissionTypes.Deny;
 
         public ICollection<SystemSecurityRolePermissionType> Types { get; set; }
 

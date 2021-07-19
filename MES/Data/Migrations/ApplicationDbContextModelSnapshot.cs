@@ -17,7 +17,7 @@ namespace MES.Data.Migrations
             modelBuilder
                 .HasDefaultSchema("dbo")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128)
-                .HasAnnotation("ProductVersion", "5.0.4")
+                .HasAnnotation("ProductVersion", "5.0.8")
                 .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
             modelBuilder.Entity("MES.Data.ApplicationRole", b =>
@@ -1279,6 +1279,8 @@ namespace MES.Data.Migrations
 
                     b.HasIndex("ModuleId");
 
+                    b.HasIndex("ParentId");
+
                     b.HasIndex("RoleId");
 
                     b.HasIndex("RowId");
@@ -1409,6 +1411,8 @@ namespace MES.Data.Migrations
                     b.HasIndex("FunctionId");
 
                     b.HasIndex("ModuleId");
+
+                    b.HasIndex("ParentId");
 
                     b.HasIndex("RowId");
 
@@ -1957,6 +1961,10 @@ namespace MES.Data.Migrations
                         .HasForeignKey("ModuleId")
                         .OnDelete(DeleteBehavior.NoAction);
 
+                    b.HasOne("MES.Data.SystemSecurityRolePermission", "Parent")
+                        .WithMany()
+                        .HasForeignKey("ParentId");
+
                     b.HasOne("MES.Data.ApplicationRole", "ApplicationRole")
                         .WithMany("SystemSecurityRolePermissions")
                         .HasForeignKey("RoleId")
@@ -1969,6 +1977,8 @@ namespace MES.Data.Migrations
                         .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("ApplicationRole");
+
+                    b.Navigation("Parent");
 
                     b.Navigation("SystemFunction");
 
@@ -2010,6 +2020,10 @@ namespace MES.Data.Migrations
                         .HasForeignKey("ModuleId")
                         .OnDelete(DeleteBehavior.NoAction);
 
+                    b.HasOne("MES.Data.SystemSecurityUserPermission", "Parent")
+                        .WithMany()
+                        .HasForeignKey("ParentId");
+
                     b.HasOne("MES.Data.SystemSubModule", "SystemSubModule")
                         .WithMany("SystemSecurityUserPermissions")
                         .HasForeignKey("SubModuleId")
@@ -2022,6 +2036,8 @@ namespace MES.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("ApplicationUser");
+
+                    b.Navigation("Parent");
 
                     b.Navigation("SystemFunction");
 
