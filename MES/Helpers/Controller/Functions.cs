@@ -1,5 +1,6 @@
-﻿using MES.Data;
-using MES.Models;
+﻿using MES.Domain.Enums;
+using MES.Domain.Models;
+using MES.Infra.Data.Context;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;

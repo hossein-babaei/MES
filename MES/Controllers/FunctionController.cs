@@ -2,7 +2,10 @@
 using Kendo.Mvc.Extensions;
 using Kendo.Mvc.UI;
 using MES.Attributes;
-using MES.Data;
+using MES.Domain;
+using MES.Domain.Enums;
+using MES.Domain.Models;
+using MES.Infra.Data.Context;
 using MES.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;

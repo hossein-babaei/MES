@@ -2,8 +2,10 @@
 using Kendo.Mvc.Extensions;
 using Kendo.Mvc.UI;
 using MES.Attributes;
-using MES.Data;
-using MES.Data.Scheduler;
+using MES.Domain.Enums;
+using MES.Domain.Models;
+using MES.Domain.Models.Scheduler;
+using MES.Infra.Data.Context;
 using MES.Models;
 using MES.Scheduler;
 using Microsoft.AspNetCore.Identity;

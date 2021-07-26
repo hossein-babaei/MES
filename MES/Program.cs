@@ -1,5 +1,5 @@
 using Helpers;
-using MES.Data;
+using MES.Domain.Models;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;

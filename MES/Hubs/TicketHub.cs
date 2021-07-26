@@ -1,4 +1,4 @@
-﻿using MES.Data;
+﻿using MES.Domain.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.SignalR;

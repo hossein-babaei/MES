@@ -1,4 +1,6 @@
-﻿using MES.Api.Data;
+﻿using MES.Domain.Models;
+using MES.Infra.Data.Context;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -9,12 +11,13 @@ using System.Threading.Tasks;
 
 namespace MES.Api.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class SecurityTreeUpdateController : ControllerBase
     {
-        private readonly ApiDbContext db;
-        public SecurityTreeUpdateController(ApiDbContext context)
+        private readonly ApplicationDbContext db;
+        public SecurityTreeUpdateController(ApplicationDbContext context)
         {
             db = context;
         }
@@ -44,8 +47,8 @@ namespace MES.Api.Controllers
             var subModules = await db.SystemSubModule.AsNoTracking().ToListAsync();
             var functions = await db.SystemFunction.AsNoTracking().ToListAsync();
 
-            var userPermissions = await db.SystemSecurityUserPermissions.Include(a => a.Parent).AsNoTracking().ToListAsync();
-            var users = await db.SystemUser.AsNoTracking().ToListAsync();
+            var userPermissions = await db.SystemSecurityUserPermissions.Include(a => a.Parent).Include(a => a.Types).ToListAsync();
+            var users = await db.Users.AsNoTracking().ToListAsync();
             bool isSave = false;
 
             var userPermissionsToAdd = new List<SystemSecurityUserPermission>();
@@ -73,7 +76,16 @@ namespace MES.Api.Controllers
                     }
                     else if (userPermission.FunctionId.HasValue)
                     {
-
+                        var func = functions.SingleOrDefault(a => a.Id.Equals(userPermission.FunctionId.Value) && !a.SubModuleId.Equals(userPermission.Parent.SubModuleId.Value));
+                        if (func != null)
+                        {
+                            var up = thisUserPermissions.SingleOrDefault(a => a.SubModuleId.HasValue && a.SubModuleId.Value.Equals(func.SubModuleId));
+                            if (up != null)
+                            {
+                                userPermission.ParentId = up.Id;
+                                userPermissionsToUpdate.Add(userPermission);
+                            }
+                        }
                     }
                 }
 
@@ -176,19 +188,61 @@ namespace MES.Api.Controllers
             if (userPermissionsToRemove.Any())
             {
                 isSave = true;
+                foreach (var item in userPermissionsToRemove)
+                    db.RemoveRange(item.Types.AsEnumerable());
+
                 db.RemoveRange(userPermissionsToRemove.AsEnumerable());
             }
 
+            if (userPermissionsToUpdate.Any())
+            {
+                isSave = true;
+                db.UpdateRange(userPermissionsToUpdate.AsEnumerable());
+            }
 
-            var rolePermissions = await db.SystemSecurityRolePermissions.AsNoTracking().ToListAsync();
-            var roles = await db.SystemRole.AsNoTracking().ToListAsync();
+
+            var rolePermissions = await db.SystemSecurityRolePermissions.Include(a => a.Parent).Include(a => a.Types).ToListAsync();
+            var roles = await db.Roles.AsNoTracking().ToListAsync();
 
             var rolePermissionsToAdd = new List<SystemSecurityRolePermission>();
             var rolePermissionsToRemove = new List<SystemSecurityRolePermission>();
+            var rolePermissionsToUpdate = new List<SystemSecurityRolePermission>();
 
             foreach (var role in roles)
             {
                 var thisRolePermissions = rolePermissions.Where(a => a.RoleId.Equals(role.Id)).ToList();
+
+                //handling changes
+                foreach (var rolePermission in thisRolePermissions)
+                {
+                    if (rolePermission.SubModuleId.HasValue)
+                    {
+                        var sub = subModules.SingleOrDefault(a => a.Id.Equals(rolePermission.SubModuleId.Value) && !a.ModuleId.Equals(rolePermission.Parent.ModuleId.Value));
+                        if (sub != null)
+                        {
+                            var up = thisRolePermissions.SingleOrDefault(a => a.ModuleId.HasValue && a.ModuleId.Value.Equals(sub.ModuleId));
+                            if (up != null)
+                            {
+                                rolePermission.ParentId = up.Id;
+                                rolePermissionsToUpdate.Add(rolePermission);
+                            }
+                        }
+                    }
+                    else if (rolePermission.FunctionId.HasValue)
+                    {
+                        var func = functions.SingleOrDefault(a => a.Id.Equals(rolePermission.FunctionId.Value) && !a.SubModuleId.Equals(rolePermission.Parent.SubModuleId.Value));
+                        if (func != null)
+                        {
+                            var up = thisRolePermissions.SingleOrDefault(a => a.SubModuleId.HasValue && a.SubModuleId.Value.Equals(func.SubModuleId));
+                            if (up != null)
+                            {
+                                rolePermission.ParentId = up.Id;
+                                rolePermissionsToUpdate.Add(rolePermission);
+                            }
+                        }
+                    }
+                }
+
                 //handling remove
                 var deprecedPermissionsWithModule = thisRolePermissions.Where(a => a.ModuleId.HasValue && modules.Select(a => a.Id).Contains(a.ModuleId.Value));
                 if (deprecedPermissionsWithModule.Any())
@@ -283,7 +337,16 @@ namespace MES.Api.Controllers
             if (rolePermissionsToRemove.Any())
             {
                 isSave = true;
+                foreach (var item in rolePermissionsToRemove)
+                    db.RemoveRange(item.Types.AsEnumerable());
+
                 db.RemoveRange(rolePermissionsToRemove.AsEnumerable());
+            }
+
+            if (rolePermissionsToUpdate.Any())
+            {
+                isSave = true;
+                db.UpdateRange(rolePermissionsToUpdate.AsEnumerable());
             }
 
             if (isSave)

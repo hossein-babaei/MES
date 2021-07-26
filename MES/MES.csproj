@@ -60,6 +60,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\MES.Infra.Data\MES.Infra.Data.csproj" />
     <ProjectReference Include="..\ReadDirectoryTag\ReadDirectoryTag.csproj" />
     <ProjectReference Include="..\src\X.PagedList.Mvc.Bootstrap4.Core\X.PagedList.Mvc.Bootstrap4.Core.csproj" />
     <ProjectReference Include="..\src\X.PagedList.Mvc.Core\X.PagedList.Mvc.Core.csproj" />

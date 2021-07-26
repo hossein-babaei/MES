@@ -1,4 +1,4 @@
-﻿@model IEnumerable<MES.Data.Message.Message>
+﻿@model IEnumerable<MES.Domain.Models.Message.Message>
 
 @{
     var remainingMessages = (int)ViewData["RemainingMessages"];
@@ -16,7 +16,7 @@
 {
     if (type == "Group")
     {
-        var itemInfo = (MES.Data.Message.MessageGroup)ViewData["ItemInfo"];
+        var itemInfo = (MES.Domain.Models.Message.MessageGroup)ViewData["ItemInfo"];
         <input type="hidden" id="chat-partner-avatar" value="@itemInfo.Avatar" />
         <input type="hidden" id="chat-partner-name" value="@itemInfo.Title" />
     }

@@ -1,4 +1,6 @@
-﻿using MES.Data.Scheduler;
+﻿using MES.Domain;
+using MES.Domain.Enums;
+using MES.Domain.Models.Scheduler;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;

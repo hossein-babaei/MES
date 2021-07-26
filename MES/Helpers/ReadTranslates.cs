@@ -1,5 +1,7 @@
-﻿using MES.Data;
-using MES.Models;
+﻿using MES.Domain;
+using MES.Domain.Enums;
+using MES.Domain.Models;
+using MES.Infra.Data.Context;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using ReadDirectoryTag;

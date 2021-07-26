@@ -1,13 +1,13 @@
-﻿using MES.Data;
-using MES.Data.Scheduler;
+﻿using MES.Domain;
+using MES.Domain.Enums;
+using MES.Domain.Models.Scheduler;
+using MES.Infra.Data.Context;
 using MES.Models;
 using Microsoft.EntityFrameworkCore;
 using Quartz;
 using Quartz.Impl.Matchers;
-using Quartz.Listener;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 
 using System.Threading.Tasks;

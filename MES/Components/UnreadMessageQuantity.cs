@@ -1,4 +1,5 @@
-﻿using MES.Data;
+﻿using MES.Domain.Models;
+using MES.Infra.Data.Context;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;

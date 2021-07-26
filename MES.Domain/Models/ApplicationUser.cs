@@ -1,0 +1,42 @@
+﻿using MES.Domain.Models.Message;
+using MES.Domain.Models.Scheduler;
+using Microsoft.AspNetCore.Identity;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+
+namespace MES.Domain.Models
+{
+    public class ApplicationUser : IdentityUser
+    {
+        [PersonalData]
+        [Display(Name = "ApplicationUser**First Name")]
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string Firstname { get; set; }
+
+        [PersonalData]
+        [Display(Name = "ApplicationUser**Last Name")]
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string Lastname { get; set; }
+
+        public DateTime RegisterDate { get; set; } = DateTime.Now;
+
+        [StringLength(256)]
+        public string LockoutReason { get; set; }
+
+        [StringLength(50)]
+        public string Avatar { get; set; }
+
+        public ICollection<SystemHelp> SystemHelps { get; set; }
+        public ICollection<SystemFunction> SystemFunctions { get; set; }
+        public MessageUsersStatus MessageUsersStatus { get; set; }
+        public ICollection<Message.Message> Messages { get; set; }
+        public ICollection<MessageRecipient> MessageRecipients { get; set; }
+        public ICollection<MessageRoomUser> MessageRoomUsers { get; set; }
+        public ICollection<MessageGroup> MessageGroups { get; set; }
+        public ICollection<SchedulerAction> SchedulerActions { get; set; }
+        public ICollection<SupportTicketingMessage> SupportTicketingMessages { get; set; }
+        public ICollection<SupportTicketingSupporter> SupportTicketingSupporters { get; set; }
+        public ICollection<SystemSecurityUserPermission> SystemSecurityUserPermissions { get; set; }
+    }
+}

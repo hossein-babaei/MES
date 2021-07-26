@@ -6,33 +6,40 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
+using System.Net.Http;
+using System.Threading.Tasks;
 
 namespace MES.Controllers
 {
     [Authorize]
     public class HomeController : Controller
     {
+        private readonly IHttpClientFactory _clientFactory;
         private readonly ILogger<HomeController> _logger;
 
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController(IHttpClientFactory clientFactory, ILogger<HomeController> logger)
         {
+            _clientFactory = clientFactory;
             _logger = logger;
         }
 
         [HttpGet]
         [Display(Name = "Home Page")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-           // SqlDataAccess sql = new();
-           // var result = sql.GetDataReader("Select * From Message", null, System.Data.CommandType.Text);
+            // SqlDataAccess sql = new();
+            // var result = sql.GetDataReader("Select * From Message", null, System.Data.CommandType.Text);
 
-           //while(result.Read())
-           // {
-           //     var a = result[0];
-           //     var b = result[1];
-           // }
+            //while(result.Read())
+            // {
+            //     var a = result[0];
+            //     var b = result[1];
+            // }
 
-
+            using (var client = _clientFactory.CreateClient())
+            {
+                var response = await client.GetAsync("https://localhost:44387/api/Authenticate");
+            }
 
             return View();
         }

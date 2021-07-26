@@ -1,12 +1,12 @@
-﻿using MES.Data;
-using MES.Models;
+﻿using MES.Domain.Enums;
+using MES.Domain.Models.Scheduler;
+using MES.Infra.Data.Context;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 //using Microsoft.EntityFrameworkCore.Infrastructure;
 //using Microsoft.EntityFrameworkCore;
 using Quartz;
 using System;
-using System.Data.SqlClient;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -30,9 +30,9 @@ namespace MES.Scheduler
             JobDataMap jobMap = context.JobDetail.JobDataMap;
             var scheduler = context.Scheduler;
 
-            var planData = (Data.Scheduler.SchedulerPlan)jobMap.Where(o => o.Key == "PlanData").FirstOrDefault().Value;
-            var actionData = (Data.Scheduler.SchedulerAction)jobMap.Where(o => o.Key == "ActionData").FirstOrDefault().Value;
-            var actionPlanData = (Data.Scheduler.SchedulerActionPlan)jobMap.Where(o => o.Key == "ActionPlanData").FirstOrDefault().Value;
+            var planData = (SchedulerPlan)jobMap.Where(o => o.Key == "PlanData").FirstOrDefault().Value;
+            var actionData = (SchedulerAction)jobMap.Where(o => o.Key == "ActionData").FirstOrDefault().Value;
+            var actionPlanData = (SchedulerActionPlan)jobMap.Where(o => o.Key == "ActionPlanData").FirstOrDefault().Value;
 
             try
             {

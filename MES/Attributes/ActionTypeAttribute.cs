@@ -1,4 +1,4 @@
-﻿using MES.Models;
+﻿using MES.Domain.Enums;
 using System;
 
 namespace MES.Attributes

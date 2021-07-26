@@ -1,4 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using MES.Domain;
+using MES.Domain.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace MES.Models
 {
