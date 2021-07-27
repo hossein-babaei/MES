@@ -1,6 +1,6 @@
 ﻿using MES.Attributes;
-using MES.Data;
-using MES.Models;
+using MES.Domain.Enums;
+using MES.Infra.Data.Context;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;

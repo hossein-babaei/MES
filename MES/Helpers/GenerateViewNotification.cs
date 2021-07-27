@@ -1,4 +1,6 @@
-﻿using MES.Models;
+﻿using MES.Domain;
+using MES.Domain.Enums;
+using MES.Models;
 using Microsoft.Extensions.Localization;
 using System;
 using System.Collections.Generic;

@@ -4,7 +4,7 @@
     ViewData["Title"] = PgLocalizer["Edit Group"];
     var lang = CultureInfo.CurrentCulture.Name;
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
-    var groupInfo = (MES.Data.Message.MessageGroup)ViewData["GroupInfo"];
+    var groupInfo = (MES.Domain.Models.Message.MessageGroup)ViewData["GroupInfo"];
     string selectedUsers = "";
     foreach (var item in groupInfo.MessageRoom.MessageRoomUsers.OrderBy(a => a.Id))
     {

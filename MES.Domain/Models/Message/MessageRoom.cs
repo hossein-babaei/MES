@@ -1,0 +1,34 @@
+﻿using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+
+namespace MES.Domain.Models.Message
+{
+    [Index(nameof(RowId))]
+    public class MessageRoom
+    {
+        [Key]
+        public long Id { get; set; }
+
+        public DateTime CreatedAt { get; set; } = DateTime.Now;
+        public DateTime UpdatedAt { get; set; } = DateTime.Now;
+
+        [Required]
+        [StringLength(450)]
+        public string StartedByUserId { get; set; }
+
+        public long? GroupId { get; set; }
+        public MessageGroup MessageGroup { get; set; }
+
+        public ICollection<Message> Messages { get; set; }
+        public ICollection<MessageRoomUser> MessageRoomUsers { get; set; }
+
+
+        [StringLength(36)]
+        public string RowId { get; set; } = Guid.NewGuid().ToString();
+
+        [Timestamp]
+        public byte[] RowVersion { get; set; }
+    }
+}

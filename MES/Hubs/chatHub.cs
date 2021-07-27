@@ -1,6 +1,7 @@
 ﻿using MES.Controllers;
-using MES.Data;
-using MES.Data.Message;
+using MES.Domain.Models;
+using MES.Domain.Models.Message;
+using MES.Infra.Data.Context;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.SignalR;

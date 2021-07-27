@@ -1,5 +1,4 @@
-﻿@using MES.Data.Message
-@model MessageGroup
+﻿@model MES.Domain.Models.Message.MessageGroup
 
 @{
     ViewData["Title"] = PgLocalizer["User Groups"];
@@ -59,7 +58,7 @@
         <div class="card-body">
             <div class="card-body">
                 <div @if (isRtl) { <text> class="k-rtl" </text> }>
-                    @(Html.Kendo().Grid<MessageGroup>()
+                    @(Html.Kendo().Grid<MES.Domain.Models.Message.MessageGroup>()
 .Name("MessageGroupGrid")
 .Columns(columns =>
 {

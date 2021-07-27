@@ -1,6 +1,7 @@
 using Helpers;
-using MES.Data;
+using MES.Domain.Models;
 using MES.Hubs;
+using MES.Infra.Data.Context;
 using MES.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;

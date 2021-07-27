@@ -1,4 +1,4 @@
-﻿using MES.Data;
+﻿using MES.Infra.Data.Context;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Quartz;

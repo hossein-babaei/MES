@@ -1,10 +1,9 @@
-﻿using MES.Data.Scheduler;
-using MES.Models;
+﻿using MES.Domain.Enums;
+using MES.Domain.Models.Scheduler;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using System.Threading.Tasks;
 
 namespace MES.Scheduler
 {

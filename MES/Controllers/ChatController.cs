@@ -2,9 +2,11 @@
 using Kendo.Mvc.Extensions;
 using Kendo.Mvc.UI;
 using MES.Attributes;
-using MES.Data;
-using MES.Data.Message;
+using MES.Domain.Enums;
+using MES.Domain.Models;
+using MES.Domain.Models.Message;
 using MES.Hubs;
+using MES.Infra.Data.Context;
 using MES.Models;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
