@@ -90,21 +90,21 @@ namespace MES.Api.Controllers
                 }
 
                 //handling remove
-                var deprecedPermissionsWithModule = thisUserPermissions.Where(a => a.ModuleId.HasValue && modules.Select(a => a.Id).Contains(a.ModuleId.Value));
+                var deprecedPermissionsWithModule = thisUserPermissions.Where(a => a.ModuleId.HasValue && !modules.Select(a => a.Id).Contains(a.ModuleId.Value));
                 if (deprecedPermissionsWithModule.Any())
                     userPermissionsToRemove.AddRange(deprecedPermissionsWithModule);
 
-                var deprecedPermissionsWithSub = thisUserPermissions.Where(a => a.SubModuleId.HasValue && subModules.Select(a => a.Id).Contains(a.SubModuleId.Value));
+                var deprecedPermissionsWithSub = thisUserPermissions.Where(a => a.SubModuleId.HasValue && !subModules.Select(a => a.Id).Contains(a.SubModuleId.Value));
                 if (deprecedPermissionsWithSub.Any())
                     userPermissionsToRemove.AddRange(deprecedPermissionsWithSub);
 
-                var deprecedPermissionsWithFunc = thisUserPermissions.Where(a => a.FunctionId.HasValue && functions.Select(a => a.Id).Contains(a.FunctionId.Value));
+                var deprecedPermissionsWithFunc = thisUserPermissions.Where(a => a.FunctionId.HasValue && !functions.Select(a => a.Id).Contains(a.FunctionId.Value));
                 if (deprecedPermissionsWithFunc.Any())
                     userPermissionsToRemove.AddRange(deprecedPermissionsWithFunc);
 
 
                 //handling create
-                var newModules = modules.Where(a => thisUserPermissions.Where(a => a.ModuleId.HasValue).Select(a => a.ModuleId.Value).Contains(a.Id)).Select(a => a.Id);
+                var newModules = modules.Where(a => !thisUserPermissions.Where(a => a.ModuleId.HasValue).Select(a => a.ModuleId.Value).Contains(a.Id)).Select(a => a.Id);
                 
                 if (newModules.Any())
                 {
@@ -128,7 +128,7 @@ namespace MES.Api.Controllers
                     }
                 }
 
-                var newSubs = subModules.Where(a => thisUserPermissions.Where(a => a.SubModuleId.HasValue).Select(a => a.SubModuleId.Value).Contains(a.Id)).Select(a => new { a.Id, a.ModuleId });
+                var newSubs = subModules.Where(a => !thisUserPermissions.Where(a => a.SubModuleId.HasValue).Select(a => a.SubModuleId.Value).Contains(a.Id)).Select(a => new { a.Id, a.ModuleId });
                 if (newSubs.Any())
                 {
                     foreach (var ns in newSubs)
@@ -153,7 +153,7 @@ namespace MES.Api.Controllers
                     }
                 }
 
-                var newFunctions = functions.Where(a => thisUserPermissions.Where(a => a.FunctionId.HasValue).Select(a => a.FunctionId.Value).Contains(a.Id)).Select(a => new { a.Id, a.SubModuleId });
+                var newFunctions = functions.Where(a => !thisUserPermissions.Where(a => a.FunctionId.HasValue).Select(a => a.FunctionId.Value).Contains(a.Id)).Select(a => new { a.Id, a.SubModuleId });
                 if (newFunctions.Any())
                 {
                     foreach (var nf in newFunctions)
@@ -244,20 +244,20 @@ namespace MES.Api.Controllers
                 }
 
                 //handling remove
-                var deprecedPermissionsWithModule = thisRolePermissions.Where(a => a.ModuleId.HasValue && modules.Select(a => a.Id).Contains(a.ModuleId.Value));
+                var deprecedPermissionsWithModule = thisRolePermissions.Where(a => a.ModuleId.HasValue && !modules.Select(a => a.Id).Contains(a.ModuleId.Value));
                 if (deprecedPermissionsWithModule.Any())
                     rolePermissionsToRemove.AddRange(deprecedPermissionsWithModule);
 
-                var deprecedPermissionsWithSub = thisRolePermissions.Where(a => a.SubModuleId.HasValue && subModules.Select(a => a.Id).Contains(a.SubModuleId.Value));
+                var deprecedPermissionsWithSub = thisRolePermissions.Where(a => a.SubModuleId.HasValue && !subModules.Select(a => a.Id).Contains(a.SubModuleId.Value));
                 if (deprecedPermissionsWithSub.Any())
                     rolePermissionsToRemove.AddRange(deprecedPermissionsWithSub);
 
-                var deprecedPermissionsWithFunc = thisRolePermissions.Where(a => a.FunctionId.HasValue && functions.Select(a => a.Id).Contains(a.FunctionId.Value));
+                var deprecedPermissionsWithFunc = thisRolePermissions.Where(a => a.FunctionId.HasValue && !functions.Select(a => a.Id).Contains(a.FunctionId.Value));
                 if (deprecedPermissionsWithFunc.Any())
                     rolePermissionsToRemove.AddRange(deprecedPermissionsWithFunc);
 
                 //handling create
-                var newModules = modules.Where(a => thisRolePermissions.Where(a => a.ModuleId.HasValue).Select(a => a.ModuleId.Value).Contains(a.Id)).Select(a => a.Id);
+                var newModules = modules.Where(a => !thisRolePermissions.Where(a => a.ModuleId.HasValue).Select(a => a.ModuleId.Value).Contains(a.Id)).Select(a => a.Id);
                 if (newModules.Any())
                 {
                     foreach (var nm in newModules)
@@ -279,7 +279,7 @@ namespace MES.Api.Controllers
                     }
                 }
 
-                var newSubs = subModules.Where(a => thisRolePermissions.Where(a => a.SubModuleId.HasValue).Select(a => a.SubModuleId.Value).Contains(a.Id)).Select(a => new { a.Id, a.ModuleId });
+                var newSubs = subModules.Where(a => !thisRolePermissions.Where(a => a.SubModuleId.HasValue).Select(a => a.SubModuleId.Value).Contains(a.Id)).Select(a => new { a.Id, a.ModuleId });
                 if (newSubs.Any())
                 {
                     foreach (var ns in newSubs)
@@ -303,7 +303,7 @@ namespace MES.Api.Controllers
                     }
                 }
 
-                var newFunctions = functions.Where(a => thisRolePermissions.Where(a => a.FunctionId.HasValue).Select(a => a.FunctionId.Value).Contains(a.Id)).Select(a => new { a.Id, a.SubModuleId });
+                var newFunctions = functions.Where(a => !thisRolePermissions.Where(a => a.FunctionId.HasValue).Select(a => a.FunctionId.Value).Contains(a.Id)).Select(a => new { a.Id, a.SubModuleId });
                 if (newFunctions.Any())
                 {
                     foreach (var nf in newFunctions)
@@ -357,7 +357,7 @@ namespace MES.Api.Controllers
                 }
                 catch (Exception)
                 {
-                    return StatusCode(500);
+                    return StatusCode(502);
                 }
             }
 
