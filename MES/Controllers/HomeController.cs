@@ -1,11 +1,19 @@
-﻿using MES.Helpers;
+﻿using Helpers;
+using MES.Domain.Models;
+using MES.Helpers;
 using MES.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using RestSharp;
+using RestSharp.Authenticators;
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
+using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 
@@ -14,13 +22,13 @@ namespace MES.Controllers
     [Authorize]
     public class HomeController : Controller
     {
-        private readonly IHttpClientFactory _clientFactory;
         private readonly ILogger<HomeController> _logger;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public HomeController(IHttpClientFactory clientFactory, ILogger<HomeController> logger)
+        public HomeController(ILogger<HomeController> logger, UserManager<ApplicationUser> userManager)
         {
-            _clientFactory = clientFactory;
             _logger = logger;
+            _userManager = userManager;
         }
 
         [HttpGet]
@@ -36,10 +44,7 @@ namespace MES.Controllers
             //     var b = result[1];
             // }
 
-            using (var client = _clientFactory.CreateClient())
-            {
-                var response = await client.GetAsync("https://localhost:44387/api/Authenticate");
-            }
+            string token = await ApiHelper.GetAuthToken(_userManager, User);
 
             return View();
         }

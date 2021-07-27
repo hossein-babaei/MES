@@ -27,6 +27,11 @@ namespace MES.Domain.Models
         [StringLength(50)]
         public string Avatar { get; set; }
 
+        [StringLength(36)]
+        public string ApiAccessKey { get; set; }
+
+        public DateTime? ApiAccessKeyGenerateTime { get; set; }
+
         public ICollection<SystemHelp> SystemHelps { get; set; }
         public ICollection<SystemFunction> SystemFunctions { get; set; }
         public MessageUsersStatus MessageUsersStatus { get; set; }
