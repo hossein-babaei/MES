@@ -1803,9 +1803,9 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.SupportTicketingRoom", b =>
                 {
                     b.HasOne("MES.Domain.Models.SystemFunction", "SystemFunction")
-                        .WithMany("SupportTicketingRooms")
+                        .WithMany()
                         .HasForeignKey("FunctionId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("MES.Domain.Models.SystemSubModule", "SystemSubModule")
@@ -1848,9 +1848,9 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.SupportTicketingSupporterAccess", b =>
                 {
                     b.HasOne("MES.Domain.Models.SystemFunction", "SystemFunction")
-                        .WithMany("SupportTicketingSupporterAccesses")
+                        .WithMany()
                         .HasForeignKey("FunctionId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("MES.Domain.Models.SystemSubModule", "SystemSubModule")
@@ -1875,9 +1875,9 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.SystemColumn", b =>
                 {
                     b.HasOne("MES.Domain.Models.SystemFunction", "SystemFunction")
-                        .WithMany("SystemColumns")
+                        .WithMany()
                         .HasForeignKey("SystemFunctionId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("SystemFunction");
@@ -1934,9 +1934,8 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.SystemNavigationMap", b =>
                 {
                     b.HasOne("MES.Domain.Models.SystemFunction", "SystemFunction")
-                        .WithMany("NavigationMaps")
-                        .HasForeignKey("FunctionId")
-                        .OnDelete(DeleteBehavior.NoAction);
+                        .WithMany()
+                        .HasForeignKey("FunctionId");
 
                     b.HasOne("MES.Domain.Models.SystemSecurityRoute", "SystemSecurityRoute")
                         .WithMany("SystemNavigationMaps")
@@ -1959,9 +1958,8 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.SystemSecurityRolePermission", b =>
                 {
                     b.HasOne("MES.Domain.Models.SystemFunction", "SystemFunction")
-                        .WithMany("SystemSecurityRolePermissions")
-                        .HasForeignKey("FunctionId")
-                        .OnDelete(DeleteBehavior.NoAction);
+                        .WithMany()
+                        .HasForeignKey("FunctionId");
 
                     b.HasOne("MES.Domain.Models.SystemModule", "SystemModule")
                         .WithMany("SystemSecurityRolePermissions")
@@ -2009,8 +2007,7 @@ namespace MES.Infra.Data.Migrations
                 {
                     b.HasOne("MES.Domain.Models.SystemFunction", "SystemFunction")
                         .WithMany("SystemSecurityRoutes")
-                        .HasForeignKey("FunctionId")
-                        .OnDelete(DeleteBehavior.NoAction);
+                        .HasForeignKey("FunctionId");
 
                     b.Navigation("SystemFunction");
                 });
@@ -2018,9 +2015,8 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.SystemSecurityUserPermission", b =>
                 {
                     b.HasOne("MES.Domain.Models.SystemFunction", "SystemFunction")
-                        .WithMany("SystemSecurityUserPermissions")
-                        .HasForeignKey("FunctionId")
-                        .OnDelete(DeleteBehavior.NoAction);
+                        .WithMany()
+                        .HasForeignKey("FunctionId");
 
                     b.HasOne("MES.Domain.Models.SystemModule", "SystemModule")
                         .WithMany("SystemSecurityUserPermissions")
@@ -2209,19 +2205,7 @@ namespace MES.Infra.Data.Migrations
 
             modelBuilder.Entity("MES.Domain.Models.SystemFunction", b =>
                 {
-                    b.Navigation("NavigationMaps");
-
-                    b.Navigation("SupportTicketingRooms");
-
-                    b.Navigation("SupportTicketingSupporterAccesses");
-
-                    b.Navigation("SystemColumns");
-
-                    b.Navigation("SystemSecurityRolePermissions");
-
                     b.Navigation("SystemSecurityRoutes");
-
-                    b.Navigation("SystemSecurityUserPermissions");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.SystemLanguage", b =>

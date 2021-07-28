@@ -1,15 +1,19 @@
-﻿using MES.Domain.Models;
+﻿using Helpers;
+using MES.Domain.Models;
 using MES.Infra.Data.Context;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ReadDirectoryTag;
 using ReadDirectoryTag.Models;
+using RestSharp;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
+using System.Net;
 using System.Threading.Tasks;
 
 namespace MES.Controllers
@@ -19,11 +23,28 @@ namespace MES.Controllers
     {
         private readonly ApplicationDbContext db;
         private readonly IWebHostEnvironment _environment;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public DevelopmentController(ApplicationDbContext context, IWebHostEnvironment environment)
+        public DevelopmentController(ApplicationDbContext context, IWebHostEnvironment environment, UserManager<ApplicationUser> userManager)
         {
             db = context;
             _environment = environment;
+            _userManager = userManager;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> UpdateSecurityTree()
+        {
+            var client = new RestClient("https://localhost:44387");
+
+            string token = await ApiHelper.GetAuthToken(_userManager, User);
+            var request = new RestRequest("api/SecurityTreeUpdate", Method.PUT).AddHeader("Authorization", token);
+            var response = await client.ExecuteAsync(request);
+
+            if (response.IsSuccessful && response.StatusCode.Equals(HttpStatusCode.OK))
+                return Ok("Done");
+            else
+                return BadRequest();
         }
 
         [HttpGet]

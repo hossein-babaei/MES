@@ -14,7 +14,7 @@ namespace Helpers
         {
             var userInfo = await userManager.GetUserAsync(user);
             var now = DateTime.Now;
-            if (userInfo.ApiAccessKeyGenerateTime.HasValue && userInfo.ApiAccessKeyGenerateTime.Value.AddMinutes(Convert.ToDouble(ConfigurationManager.AppSetting["ApiAccessExpiryTime"])) <= now)
+            if ((userInfo.ApiAccessKeyGenerateTime.HasValue && userInfo.ApiAccessKeyGenerateTime.Value.AddMinutes(Convert.ToDouble(ConfigurationManager.AppSetting["ApiAccessExpiryTime"])) <= now) || string.IsNullOrEmpty(userInfo.ApiAccessKey))
             {
                 userInfo.ApiAccessKey = Guid.NewGuid().ToString();
                 userInfo.ApiAccessKeyGenerateTime = now;
@@ -23,7 +23,7 @@ namespace Helpers
 
             var client = new RestClient("https://localhost:44387");
 
-            var request = new RestRequest("api/Authenticate", Method.POST).AddJsonBody(new { UserName = userInfo.UserName, ApiAccessKey = userInfo.ApiAccessKey });
+            var request = new RestRequest("api/Authenticate", Method.POST).AddJsonBody(new { userName = userInfo.UserName, apiAccessKey = userInfo.ApiAccessKey });
             var response = await client.ExecuteAsync(request);
 
             string token = "";
@@ -36,18 +36,18 @@ namespace Helpers
                     userInfo.ApiAccessKeyGenerateTime = now;
                     await userManager.UpdateAsync(userInfo);
 
-                    var req = new RestRequest("api/Authenticate", Method.POST).AddJsonBody(new { UserName = userInfo.UserName, ApiAccessKey = userInfo.ApiAccessKey });
+                    var req = new RestRequest("api/Authenticate", Method.POST).AddJsonBody(new { userName = userInfo.UserName, apiAccessKey = userInfo.ApiAccessKey });
                     var res = await client.ExecuteAsync(req);
 
                     if (res.IsSuccessful && res.StatusCode.Equals(HttpStatusCode.OK))
-                        token = res.Headers[0].ToString();
+                        token = response.Content.Split(',')[0].Split(':')[1];
                 }
-
+                
                 if (response.StatusCode.Equals(HttpStatusCode.OK))
-                    token = response.Headers[0].ToString();
+                    token = response.Content.Split(',')[0].Split(':')[1];
             }
 
-            return token;
+            return "Bearer " + token.Replace("\"", "");
         } 
     }
 }
