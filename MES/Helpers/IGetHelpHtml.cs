@@ -1,16 +1,18 @@
 ﻿using DocumentFormat.OpenXml.Packaging;
+using MES.Infra.Data.Context;
 using Microsoft.AspNetCore.Html;
 
 namespace Helpers
 {
     public interface IGetHelpHtml : IExportToPdf
     {
-        public void GetHelpFunctionHtmlDoc(MES.Data.ApplicationDbContext _db, int functionId);
-        public void GetHelpFeildHtmlDoc(MES.Data.ApplicationDbContext _db, int functionId);
+        public void GetHelpFunctionHtmlDoc(ApplicationDbContext _db, int functionId);
+        public void GetHelpFeildHtmlDoc(ApplicationDbContext _db, int functionId);
+        
     }
     
     public interface IExportToPdf
     {
-        IExportToPdf ExportToPdf();
+        public string ExportToPdf();
     }
 }

@@ -1,5 +1,6 @@
 ﻿using DocumentFormat.OpenXml.Packaging;
-using MES.Data;
+using MES.Infra.Data;
+using MES.Infra.Data.Context;
 using Microsoft.AspNetCore.Html;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -13,7 +14,7 @@ namespace Helpers
     {
         private WordprocessingDocument wordDocument;
 
-        public IExportToPdf ExportToPdf()
+        public string ExportToPdf()
         {
             throw new NotImplementedException();
         }
