@@ -197,6 +197,8 @@ namespace MES
                 }
             });
 
+            app.UseStatusCodePagesWithReExecute("/error/{0}");
+
             app.UseStaticFiles();
 
             app.UseRouting();

@@ -268,5 +268,23 @@
     "inputFiles": [
       "wwwroot/js/security/edit-user.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/custom-error.min.js",
+    "inputFiles": [
+      "wwwroot/js/custom-error.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/css/custom-error.min.css",
+    "inputFiles": [
+      "wwwroot/css/custom-error.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/css/custom-error-rtl.min.css",
+    "inputFiles": [
+      "wwwroot/css/custom-error-rtl.css"
+    ]
   }
 ]

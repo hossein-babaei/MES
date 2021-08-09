@@ -43,6 +43,7 @@ namespace MES.Models
         public string Icon { get; set; }
         public long ParentId { get; set; }
         public bool IsChild { get; set; }
+        public long? RouteId { get; set; }
     }
 
     public class NavigationMapWithTranslateVM

@@ -1,7 +1,16 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using MES.Domain.Enums;
+using MES.Domain.Models;
+using MES.Infra.Data.Context;
+using MES.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Helpers
@@ -10,26 +19,37 @@ namespace Helpers
 
     public class PermissionHandler : AuthorizationHandler<AuthorizationRequirement>
     {
+        private readonly IMemoryCache _memoryCache;
+
+        public PermissionHandler(IMemoryCache memoryCache)
+        {
+            _memoryCache = memoryCache;
+        }
+
         protected override Task HandleRequirementAsync(AuthorizationHandlerContext context, AuthorizationRequirement requirement)
         {
             if (context.Resource is HttpContext httpContext)
             {
                 var endpoint = httpContext.GetEndpoint();
                 var actionDescriptor = endpoint.Metadata.GetMetadata<ControllerActionDescriptor>();
-
                 string controller = actionDescriptor.ControllerName;
                 string action = actionDescriptor.ActionName;
-                var query = httpContext.Request.Query;
+                IQueryCollection query = httpContext.Request.Query;
+                string method = httpContext.Request.Method;
 
                 bool isAuthenticated = context.User.Identity.IsAuthenticated;
 
-                context.Succeed(requirement);
+                if (isAuthenticated)
+                {
+                    var permissionData = _memoryCache.Get<List<UserSecurityTreeModel>>("UserPermissionTree");
 
-                //if (isAuthenticated && _controller != null && _action != null &&
-                //    true) // handle permission for access to this route
-                //{
-                //     context.Succeed(requirement);
-                //}
+                    if (permissionData != null)
+                    {
+                        var routeItem = permissionData.Where(a => a.Action.Equals(action) && a.Controller.Equals(controller)).ToList();
+                        if (routeItem.Any())
+                            context.Succeed(requirement);
+                    }
+                }
             }
             else if (context.Resource is AuthorizationFilterContext filterContext)
             {
@@ -37,6 +57,144 @@ namespace Helpers
             }
 
             return Task.FromResult(0);
+        }
+    }
+
+    public class UserSecurityTreeModel
+    {
+        public string Controller { get; set; }
+        public string Action { get; set; }
+        public string Query { get; set; }
+        public string Route { get; set; }
+        public long RouteId { get; set; }
+        public long FunctionId { get; set; }
+        public byte AccessType { get; set; }
+    }
+
+    public static class BuildSecurityTree
+    {
+        private record PermissionType(long UserPermissionId, byte Type);
+
+        /// <summary>
+        /// This method build and cache security tree and navigation map per user
+        /// </summary>
+        /// <param name="db">Application db context instance object</param>
+        /// <param name="userId">Current user id</param>
+        /// <param name="memoryCache">ImemoryCache instance</param>
+        /// <param name="navigationMapTypeId">Id of navigation map type</param>
+        /// <returns>Void</returns>
+        public static async Task Build(IMemoryCache memoryCache, long navigationMapTypeId, ApplicationDbContext db, string userId)
+        {
+            var userPermissions = await db.SystemSecurityUserPermissions.Include(a => a.Types).AsNoTracking().Where(a => a.UserId.Equals(userId) && a.FunctionId.HasValue).ToListAsync();
+
+            var rolePermList = new List<PermissionType>();
+            var userPermList = new List<PermissionType>();
+            foreach (var item in userPermissions)
+            {
+                var itemArr = item.RolePermissionType.Split(',', StringSplitOptions.RemoveEmptyEntries);
+                foreach (var i in itemArr)
+                    rolePermList.Add(new PermissionType(item.Id, Convert.ToByte(i)));
+
+
+                foreach (var type in item.Types.Where(a => !a.Type.Equals((byte)SystemPermissionTypes.NotSet)))
+                    userPermList.Add(new PermissionType(type.UserPermissionId, type.Type));
+            }
+
+            var routes = await db.SystemSecurityRoutes.AsNoTracking().ToListAsync();
+            var finalList = new List<UserSecurityTreeModel>();
+            foreach (var userPermission in userPermissions)
+            {
+                var rolePerm = rolePermList.Where(a => a.UserPermissionId.Equals(userPermission.Id)).Select(a => a.Type).ToList();
+                var userPerm = userPermList.Where(a => a.UserPermissionId.Equals(userPermission.Id)).Select(a => a.Type).ToList();
+
+                var thisFunctionRoute = routes.Where(a => a.FunctionId.Equals(userPermission.FunctionId.Value)).ToList();
+
+                if (userPerm.Any())
+                    foreach (var perm in userPerm)
+                        if (perm.Equals((byte)SystemPermissionTypes.Full))
+                            foreach (var route in thisFunctionRoute)
+                                AddToFinalList(finalList, userPermission, route);
+                        else
+                        {
+                            var route = thisFunctionRoute.SingleOrDefault(a => a.Type.Equals(perm));
+                            if (route != null)
+                                AddToFinalList(finalList, userPermission, route);
+                        }
+                else
+                    foreach (var perm in rolePerm)
+                        if (perm.Equals((byte)SystemPermissionTypes.Full))
+                            foreach (var route in thisFunctionRoute)
+                                AddToFinalList(finalList, userPermission, route);
+                        else
+                        {
+                            var route = thisFunctionRoute.SingleOrDefault(a => a.Type.Equals(perm));
+                            if (route != null)
+                                AddToFinalList(finalList, userPermission, route);
+                        }
+            }
+
+            //handling navigation map
+            int nodeLevel = 4;
+            var navigationMap = await db.NavigationMap.AsNoTracking().Where(a => a.TypeId.Equals(navigationMapTypeId) && a.TreeId.GetLevel() <= nodeLevel).ToListAsync();
+
+            foreach (var nav in navigationMap.Where(a => a.FunctionId.HasValue && a.Type.Equals((byte)NavigationMapTypes.Function)).ToList())
+            {
+                var denyPermission = finalList.Any(a => a.AccessType.Equals((byte)SystemPermissionTypes.Deny) && a.FunctionId.Equals(nav.FunctionId.Value));
+
+                if (denyPermission)
+                    navigationMap.Remove(nav);
+            }
+
+            while (nodeLevel > 0)
+            {
+                foreach (var nav in navigationMap.Where(a => a.TreeId.GetLevel() == nodeLevel && !a.FunctionId.HasValue && !a.Type.Equals((byte)NavigationMapTypes.Function) && !a.Type.Equals((byte)NavigationMapTypes.Url)).ToList())
+                {
+                    if (!navigationMap.Any(a => a.TreeId.GetAncestor(1) == nav.TreeId))
+                        navigationMap.Remove(nav);
+                }
+                nodeLevel--;
+            }
+
+            var finalNavigationMap = navigationMap.Select(a => new NavigationMapVM
+            {
+                Id = a.Id,
+                RowId = a.RowId,
+                Icon = a.Icon,
+                IsChild = a.IsChild,
+                ParentId = a.ParentId,
+                Sequence = a.Sequence,
+                Title = a.Title,
+                Type = a.Type,
+                Url = a.Url,
+                RouteId = a.RouteId
+            }).ToList();
+
+            //set to cache
+            memoryCache.Set("UserPermissionTree", finalList, new MemoryCacheEntryOptions
+            {
+                SlidingExpiration = TimeSpan.FromMinutes(20),
+                Priority = CacheItemPriority.High,
+            });
+
+            memoryCache.Set($"NavigationMap-{navigationMapTypeId}", finalNavigationMap, new MemoryCacheEntryOptions
+            {
+                SlidingExpiration = TimeSpan.FromMinutes(20),
+                Priority = CacheItemPriority.High,
+            });
+        }
+
+        private static void AddToFinalList(List<UserSecurityTreeModel> finalList, SystemSecurityUserPermission userPermission, SystemSecurityRoute route)
+        {
+            finalList.Add(new UserSecurityTreeModel
+            {
+                AccessType = route.Type,
+                Action = route.ActionName,
+                Controller = route.ControllerName,
+                Query = route.QueryString,
+                Route = $"/{route.ControllerName}/{route.ActionName}/{route.QueryString}",
+                RouteId = route.Id,
+                FunctionId = userPermission.FunctionId.Value
+            });
         }
     }
 }

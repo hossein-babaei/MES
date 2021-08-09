@@ -1,0 +1,139 @@
+﻿@model StatusCodeErrorModel
+ 
+@{
+    Layout = null;
+
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+
+    string cssName = "custom-error.min.css";
+    if (isRtl) cssName = "custom-error-rtl.min.css";
+}
+
+<!DOCTYPE html>
+
+<html dir="@(isRtl ? "rtl" : "ltr")">
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>@Model.Code - @Model.Message</title>
+    <link href="~/css/@cssName" rel="stylesheet" asp-append-version="true" />
+</head>
+<body>
+    <div class="container">
+        <div class="error">
+            <h1>@Model.Code</h1>
+            <h2>@Model.Message</h2>
+            <p>@Model.Description</p>
+            <div class="link-container">
+                <a class="link left" asp-controller="Home" asp-action="Index">@Localizer["Back To System"]</a>
+                <a class="link right" href="@Model.OriginalPath@(string.IsNullOrEmpty(Model.OriginalQueryString) ? "" : Model.OriginalQueryString)">@Localizer["Retry"]</a>
+            </div>
+        </div>
+        <div class="stack-container">
+            <div class="card-container">
+                <div class="perspec" style="--spreaddist: @(isRtl ? "-125px" : "125px") ; --scaledist: .75; --vertdist: -25px;">
+                    <div class="card">
+                        <div class="writing">
+                            <div class="topbar">
+                                <div class="red"></div>
+                                <div class="yellow"></div>
+                                <div class="green"></div>
+                            </div>
+                            <div class="code">
+                                <ul>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-container">
+                <div class="perspec" style="--spreaddist: @(isRtl ? "-100px" : "100px"); --scaledist: .8; --vertdist: -20px;">
+                    <div class="card">
+                        <div class="writing">
+                            <div class="topbar">
+                                <div class="red"></div>
+                                <div class="yellow"></div>
+                                <div class="green"></div>
+                            </div>
+                            <div class="code">
+                                <ul>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-container">
+                <div class="perspec" style="--spreaddist: @(isRtl ? "-75px" : "75px"); --scaledist: .85; --vertdist: -15px;">
+                    <div class="card">
+                        <div class="writing">
+                            <div class="topbar">
+                                <div class="red"></div>
+                                <div class="yellow"></div>
+                                <div class="green"></div>
+                            </div>
+                            <div class="code">
+                                <ul>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-container">
+                <div class="perspec" style="--spreaddist: @(isRtl ? "-50px" : "50px"); --scaledist: .9; --vertdist: -10px;">
+                    <div class="card">
+                        <div class="writing">
+                            <div class="topbar">
+                                <div class="red"></div>
+                                <div class="yellow"></div>
+                                <div class="green"></div>
+                            </div>
+                            <div class="code">
+                                <ul>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-container">
+                <div class="perspec" style="--spreaddist: @(isRtl ? "-25px" : "25px"); --scaledist: .95; --vertdist: -5px;">
+                    <div class="card">
+                        <div class="writing">
+                            <div class="topbar">
+                                <div class="red"></div>
+                                <div class="yellow"></div>
+                                <div class="green"></div>
+                            </div>
+                            <div class="code">
+                                <ul>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-container">
+                <div class="perspec" style="--spreaddist: 0px; --scaledist: 1; --vertdist: 0px;">
+                    <div class="card">
+                        <div class="writing">
+                            <div class="topbar">
+                                <div class="red"></div>
+                                <div class="yellow"></div>
+                                <div class="green"></div>
+                            </div>
+                            <div class="code">
+                                <ul>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <script src="~/js/custom-error.min.js" asp-append-version="true"></script>
+</body>
+</html>

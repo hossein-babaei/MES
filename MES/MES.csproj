@@ -112,4 +112,10 @@
     </Reference>
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Update="wwwroot\css\custom-error - Copy.min.css">
+      <DependentUpon>custom-error.min.css</DependentUpon>
+    </Content>
+  </ItemGroup>
+
 </Project>
