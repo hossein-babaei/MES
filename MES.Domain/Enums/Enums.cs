@@ -121,4 +121,18 @@
         Submodule,
         Function
     }
+
+    public enum StandardSearchFormInputType
+    {
+        text,
+        password,
+        number,
+        radio,
+        checkbox,
+        select,
+        multipleSelect,
+        date,
+        datetime,
+        textarea
+    }
 }

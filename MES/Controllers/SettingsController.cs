@@ -60,6 +60,43 @@ namespace MES.Controllers
             _memoryCache = memoryCache;
         }
 
+        [HttpPost]
+        public IActionResult GetSearchForm(string action)
+        {
+            StandardSearchModel model = new();
+
+            switch (action)
+            {
+                case "SystemLanguage":
+                    model.FormItems = new List<StandardSearchFormModel>
+                    {
+                        new StandardSearchFormModel
+                        {
+                            InputId = "s-LanguageName",
+                            InputName = "LanguageName",
+                            FieldLabel = "Language Name",
+                            InputContainerClass = "form-group col-12 col-md-6",
+                            InputType = StandardSearchFormInputType.text,
+                            IsRequired = true
+                        },
+                        new StandardSearchFormModel
+                        {
+                            InputId = "s-LanguageShortName",
+                            InputName = "LanguageShortName",
+                            FieldLabel = "Language Short Name",
+                            InputContainerClass = "form-group col-12 col-md-6",
+                            InputType = StandardSearchFormInputType.select,
+                            DefaultValue = "en,fa",
+                            IsRequired = true
+                        }
+                    };
+                    break;
+                default:
+                    break;
+            }
+            return PartialView("_StandardSearch", model);
+        }
+
         public IActionResult Index()
         {
             return Content("");

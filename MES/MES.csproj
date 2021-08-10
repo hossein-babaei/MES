@@ -6,6 +6,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="wwwroot\js\management\**" />
+    <Content Remove="wwwroot\js\management\**" />
+    <EmbeddedResource Remove="wwwroot\js\management\**" />
+    <None Remove="wwwroot\js\management\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Content Remove="bundleconfig.json" />
     <Content Remove="wwwroot\js\layout.min.js" />
     <Content Remove="wwwroot\js\support-ticketing\supporters.min.js" />
@@ -51,7 +58,6 @@
     <Folder Include="wwwroot\img\avatar\" />
     <Folder Include="wwwroot\img\chat-groups\" />
     <Folder Include="wwwroot\img\navigation-map\" />
-    <Folder Include="wwwroot\js\management\" />
     <Folder Include="wwwroot\lib\kendo\" />
   </ItemGroup>
 

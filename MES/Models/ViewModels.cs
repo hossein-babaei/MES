@@ -1,9 +1,32 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using MES.Domain.Enums;
+using Microsoft.AspNetCore.Http;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace MES.Models
 {
+    public class StandardSearchModel
+    {
+        public string ActionMethod { get; set; }
+        public string ControllerName { get; set; }
+        public string ActionName { get; set; }
+        public List<StandardSearchFormModel> FormItems { get; set; }
+    }
+
+    public class StandardSearchFormModel
+    {
+        public string FieldLabel { get; set; }
+        public string DefaultValue { get; set; } //comma seperated for select
+        public string InputId { get; set; }
+        public string InputName { get; set; }
+        public bool IsRequired { get; set; } = true;
+        public bool? IsChecked { get; set; }
+        public string AdditionalInputClass { get; set; }
+        public string InputContainerClass { get; set; } = "form-group col-12";
+        public StandardSearchFormInputType InputType { get; set; }
+    }
+
     public class MessageReceiversJsonVM
     {
         public bool IsRead { get; set; }

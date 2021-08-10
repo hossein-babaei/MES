@@ -1,0 +1,101 @@
+﻿@model StandardSearchModel
+
+<div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 class="modal-title">@Localizer["Search Modal"]</h4>
+            <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form asp-action="@Model.ActionName" asp-controller="@Model.ControllerName" method="@Model.ActionMethod" autocomplete="off" data-valid="1">
+                <div class="row d-flex align-items-end">
+                    @foreach (var item in Model.FormItems)
+                    {
+                        <div class="@item.InputContainerClass">
+
+                            @switch (item.InputType)
+                            {
+                                case StandardSearchFormInputType.text:
+                                    <label>@item.FieldLabel</label>
+                                    <input name="@item.InputName" data-is-required="@item.IsRequired" @(item.IsRequired ? "required" : "") type="text" @(string.IsNullOrEmpty(item.InputId) ? "" : $"id='{item.InputId}'")
+                                           class="form-control@(string.IsNullOrEmpty(item.AdditionalInputClass) ? "" : $" {item.AdditionalInputClass}")">
+                                    break;
+                                case StandardSearchFormInputType.password:
+                                    <label>@item.FieldLabel</label>
+                                    <input name="@item.InputName" data-is-required="@item.IsRequired" @(item.IsRequired ? "required" : "") type="password" @(string.IsNullOrEmpty(item.InputId) ? "" : $"id='{item.InputId}'")
+                                           class="form-control@(string.IsNullOrEmpty(item.AdditionalInputClass) ? "" : $" {item.AdditionalInputClass}")">
+                                    break;
+                                case StandardSearchFormInputType.number:
+                                    <label>@item.FieldLabel</label>
+                                    <input name="@item.InputName" data-is-required="@item.IsRequired" @(item.IsRequired ? "required" : "") type="number" @(string.IsNullOrEmpty(item.InputId) ? "" : $"id='{item.InputId}'")
+                                           class="form-control@(string.IsNullOrEmpty(item.AdditionalInputClass) ? "" : $" {item.AdditionalInputClass}")">
+                                    break;
+                                case StandardSearchFormInputType.radio:
+                                    <div class="form-check">
+                                        <input class="form-check-input@(string.IsNullOrEmpty(item.AdditionalInputClass) ? "" : $" {item.AdditionalInputClass}")"
+                                               type="radio" name="@item.InputName" id="@item.InputId" value="@item.DefaultValue" @(item.IsChecked.HasValue ? item.IsChecked.Value ? "checked" : "" : "")>
+                                        <label class="form-check-label" for="@item.InputId">@item.FieldLabel</label>
+                                    </div>
+                                    break;
+                                case StandardSearchFormInputType.checkbox:
+                                    <div class="form-check">
+                                        <input class="form-check-input@(string.IsNullOrEmpty(item.AdditionalInputClass) ? "" : $" {item.AdditionalInputClass}")"
+                                               type="checkbox" name="@item.InputName" id="@item.InputId" value="@item.DefaultValue" @(item.IsChecked.HasValue ? item.IsChecked.Value ? "checked" : "" : "")>
+                                        <label class="form-check-label" for="@item.InputId">@item.FieldLabel</label>
+                                    </div>
+                                    break;
+                                case StandardSearchFormInputType.select:
+                                    var values = item.DefaultValue.Split(',');
+
+                                    <label>@item.FieldLabel</label>
+                                    <select data-is-required="@item.IsRequired" @(string.IsNullOrEmpty(item.InputId) ? "" : $"id='{item.InputId}'")
+                                            class="form-control select2-single@(string.IsNullOrEmpty(item.AdditionalInputClass) ? "" : $" {item.AdditionalInputClass}")">
+                                        @foreach (var value in values)
+                                        {
+                                            <option value="@value">@value</option>
+                                        }
+                                    </select>
+                                    break;
+                                case StandardSearchFormInputType.multipleSelect:
+                                    values = item.DefaultValue.Split(',');
+
+                                    <label>@item.FieldLabel</label>
+                                    <select data-is-required="@item.IsRequired" @(string.IsNullOrEmpty(item.InputId) ? "" : $"id='{item.InputId}'")
+                                            multiple class="form-control select2-multiple@(string.IsNullOrEmpty(item.AdditionalInputClass) ? "" : $" {item.AdditionalInputClass}")">
+                                        @foreach (var value in values)
+                                        {
+                                            <option value="@value">@value</option>
+                                        }
+                                    </select>
+                                    break;
+                                case StandardSearchFormInputType.date:
+                                    <label>@item.FieldLabel</label>
+                                    <input name="@item.InputName" data-is-required="@item.IsRequired" @(item.IsRequired ? "required" : "") readonly type="text" @(string.IsNullOrEmpty(item.InputId) ? "" : $"id='{item.InputId}'")
+                                           class="form-control date-picker@(string.IsNullOrEmpty(item.AdditionalInputClass) ? "" : $" {item.AdditionalInputClass}")">
+                                    break;
+                                case StandardSearchFormInputType.datetime:
+                                    <label>@item.FieldLabel</label>
+                                    <input name="@item.InputName" data-is-required="@item.IsRequired" @(item.IsRequired ? "required" : "") readonly type="text" @(string.IsNullOrEmpty(item.InputId) ? "" : $"id='{item.InputId}'")
+                                           class="form-control datetime-picker@(string.IsNullOrEmpty(item.AdditionalInputClass) ? "" : $" {item.AdditionalInputClass}")">
+                                    break;
+                                case StandardSearchFormInputType.textarea:
+                                    <label>@item.FieldLabel</label>
+                                    <textarea name="@item.InputName" data-is-required="@item.IsRequired" @(item.IsRequired ? "required" : "") @(string.IsNullOrEmpty(item.InputId) ? "" : $"id='{item.InputId}'")
+                                              class="form-control@(string.IsNullOrEmpty(item.AdditionalInputClass) ? "" : $" {item.AdditionalInputClass}")">@item.DefaultValue</textarea>
+                                    break;
+                                default:
+                                    break;
+                            }
+                        </div>
+                    }
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+            <button class="btn btn-primary submit-btn" type="button" onclick="submitGeneral('#create-form')">@Localizer["Submit"]</button>
+        </div>
+    </div>
+</div>

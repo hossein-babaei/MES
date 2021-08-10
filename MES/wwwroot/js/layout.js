@@ -290,6 +290,98 @@ $('img.svg').each(function () {
     imgToSvg(this);
 });
 
+function systemSearch(url, modalId) {
+    if ($.trim(url) == '' || $.trim(modalId) == '')
+        return false;
+
+    let path = window.location.pathname.split('/');
+
+    $.ajax({
+        type: 'POST',
+        url: url,
+        data: { 'action': path[2] },
+        dataType: 'html',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            $(modalId).html(r);
+
+            //handling datepicker
+            let calType = 'persian';
+            let initialValType = 'persian';
+            if (isRtl == 0) {
+                calType = 'gregorian';
+                initialValType = 'gregorian';
+            }
+
+            var datePicker = $(modalId).find('.date-picker');
+            var dateTimePicker = $(modalId).find('.datetime-picker');
+
+            if (datePicker.length > 0) {
+                datePicker.persianDatepicker({
+                    calendarType: calType,
+                    initialValueType: initialValType,
+                    initialValue: true,
+                    autoClose: true,
+                    minDate: new persianDate().unix() * 1000,
+                    timePicker: {
+                        enabled: false
+                    },
+                    format: 'YYYY/MM/DD',
+                    position: "auto",
+                    navigator: {
+                        enabled: true,
+                        scroll: {
+                            "enabled": false
+                        }
+                    },
+                    toolbox: {
+                        calendarSwitch: {
+                            enabled: false
+                        }
+                    }
+                });
+            }
+            if (dateTimePicker.length) {
+                dateTimePicker.persianDatepicker({
+                    calendarType: calType,
+                    initialValueType: initialValType,
+                    initialValue: true,
+                    autoClose: true,
+                    minDate: new persianDate().unix() * 1000,
+                    timePicker: {
+                        second: {
+                            enabled: false
+                        }
+                    },
+                    format: 'YYYY/MM/DD HH:mm',
+                    position: "auto",
+                    navigator: {
+                        enabled: true,
+                        scroll: {
+                            "enabled": false
+                        }
+                    },
+                    toolbox: {
+                        calendarSwitch: {
+                            enabled: false
+                        }
+                    }
+                });
+            }
+
+            $(modalId).modal('show');
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+}
+
 $(document).ready(function () {
     //getting all cookies with help of js-cookie lib to use or set sidebar style
     var cookies = Cookies.get();
