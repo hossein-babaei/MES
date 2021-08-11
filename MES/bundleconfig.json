@@ -286,5 +286,11 @@
     "inputFiles": [
       "wwwroot/css/custom-error-rtl.css"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/settings/system-model.min.js",
+    "inputFiles": [
+      "wwwroot/js/settings/system-model.js"
+    ]
   }
 ]

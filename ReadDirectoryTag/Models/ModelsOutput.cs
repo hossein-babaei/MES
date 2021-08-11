@@ -1,0 +1,17 @@
+﻿using System.Collections.Generic;
+
+namespace ReadDirectoryTag.Models
+{
+    public class ModelsOutput
+    {
+        public string Name { get; set; }
+        public string Path { get; set; }
+        public List<ModelProperties> Properties { get; set; }
+    }
+
+    public class ModelProperties
+    {
+        public string Type { get; set; }
+        public string Name { get; set; }
+    }
+}

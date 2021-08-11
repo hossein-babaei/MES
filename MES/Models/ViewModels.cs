@@ -6,15 +6,15 @@ using System.ComponentModel.DataAnnotations;
 
 namespace MES.Models
 {
-    public class StandardSearchModel
+    public class SystemSearchModel
     {
         public string ActionMethod { get; set; }
         public string ControllerName { get; set; }
         public string ActionName { get; set; }
-        public List<StandardSearchFormModel> FormItems { get; set; }
+        public List<SystemSearchFormModel> FormItems { get; set; }
     }
 
-    public class StandardSearchFormModel
+    public class SystemSearchFormModel
     {
         public string FieldLabel { get; set; }
         public string DefaultValue { get; set; } //comma seperated for select

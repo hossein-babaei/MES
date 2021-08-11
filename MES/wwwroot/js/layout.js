@@ -290,7 +290,7 @@ $('img.svg').each(function () {
     imgToSvg(this);
 });
 
-function systemSearch(url, modalId) {
+function standardSearch(url, modalId) {
     if ($.trim(url) == '' || $.trim(modalId) == '')
         return false;
 

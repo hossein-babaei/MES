@@ -63,14 +63,14 @@ namespace MES.Controllers
         [HttpPost]
         public IActionResult GetSearchForm(string action)
         {
-            StandardSearchModel model = new();
+            SystemSearchModel model = new();
 
             switch (action)
             {
                 case "SystemLanguage":
-                    model.FormItems = new List<StandardSearchFormModel>
+                    model.FormItems = new List<SystemSearchFormModel>
                     {
-                        new StandardSearchFormModel
+                        new SystemSearchFormModel
                         {
                             InputId = "s-LanguageName",
                             InputName = "LanguageName",
@@ -79,7 +79,7 @@ namespace MES.Controllers
                             InputType = StandardSearchFormInputType.text,
                             IsRequired = true
                         },
-                        new StandardSearchFormModel
+                        new SystemSearchFormModel
                         {
                             InputId = "s-LanguageShortName",
                             InputName = "LanguageShortName",
@@ -980,6 +980,21 @@ namespace MES.Controllers
             }
 
             return Redirect(Request.Headers["Referer"].ToString());
+        }
+        #endregion
+
+        #region SystemModel
+        [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
+        [Display(Name = "System Models")]
+        public IActionResult SystemModel()
+        {
+            return View();
+        }
+
+        public async Task<IActionResult> SystemModel_Read([DataSourceRequest] DataSourceRequest request)
+        {
+            return Json(await db.SystemModel.AsNoTracking().OrderBy(a => a.Name).ToDataSourceResultAsync(request));
         }
         #endregion
     }

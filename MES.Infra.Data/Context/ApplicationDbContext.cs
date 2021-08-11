@@ -40,6 +40,9 @@ namespace MES.Infra.Data.Context
         public DbSet<SupportTicketingType> SupportTicketingType { get; set; }
         public DbSet<SystemHelp> SystemHelp { get; set; }
         public DbSet<SystemLanguage> SystemLanguage { get; set; }
+        public DbSet<SystemModel> SystemModel { get; set; }
+        public DbSet<SystemModelProperty> SystemModelProperties { get; set; }
+        public DbSet<SystemModelSearchDefault> SystemModelSearchDefaults { get; set; }
         public DbSet<SystemModule> SystemModule { get; set; }
         public DbSet<SystemSubModule> SystemSubModule { get; set; }
         public DbSet<SystemColumn> SystemColumn { get; set; }
@@ -141,6 +144,10 @@ namespace MES.Infra.Data.Context
             modelBuilder.Entity<SystemSecurityRolePermission>().HasMany(i => i.Types).WithOne(a => a.SystemSecurityRolePermission).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<SystemSecurityUserPermission>().HasOne(i => i.ApplicationUser).WithMany(a => a.SystemSecurityUserPermissions).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<SystemSecurityUserPermission>().HasMany(i => i.Types).WithOne(a => a.SystemSecurityUserPermission).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<SystemModel>().HasMany(i => i.SearchDefaults).WithOne(a => a.SystemModel).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemModel>().HasMany(i => i.Properties).WithOne(a => a.SystemModel).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemModelSearchDefault>().HasOne(i => i.ApplicationUser).WithMany(a => a.SearchDefaults).OnDelete(DeleteBehavior.NoAction);
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder builder)

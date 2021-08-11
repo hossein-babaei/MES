@@ -99,5 +99,75 @@ namespace MES.Controllers
             else
                 return Redirect(Request.Headers["Referer"].ToString());
         }
+
+        [HttpGet]
+        [Display(Name = "Update Models")]
+        public async Task<IActionResult> UpdateModels()
+        {
+            bool isChanged = false;
+            var freshData = new List<ModelsOutput>();
+
+            freshData.AddRange(ReadModels.GetAll(_environment.ContentRootPath + "\\Models"));
+            ReadModels.Outputs = new List<ModelsOutput>();
+
+            freshData.AddRange(ReadModels.GetAll(_environment.ContentRootPath.Replace("\\MES", "") + "\\MES\\MES.Domain\\Models"));
+            ReadModels.Outputs = new List<ModelsOutput>();
+
+            freshData = freshData.Where(a => a.Properties.Any()).ToList();
+            var currentData = await db.SystemModel.Where(a => a.IsSystemic).Include(a => a.Properties).AsNoTracking().ToListAsync();
+
+            foreach (var item in freshData)
+            {
+                if (currentData.Any(a => a.Name.Equals(item.Name) && a.Path.Equals(item.Path)))
+                    currentData.Remove(currentData.Single(a => a.Name.Equals(item.Name) && a.Path.Equals(item.Path)));
+                else
+                {
+                    var itemToAdd = new SystemModel
+                    {
+                        IsSystemic = true,
+                        Name = item.Name,
+                        Path = item.Path,
+                        Properties = new List<SystemModelProperty>(),
+                        DefaultSelectedProperty = item.Properties.First().Name
+                    };
+
+                    foreach (var prop in item.Properties)
+                    {
+                        itemToAdd.Properties.Add(new SystemModelProperty
+                        {
+                            Name = prop.Name,
+                            Type = prop.Type,
+                            SystemModelId = itemToAdd.Id
+                        });
+                    }
+
+                    db.Add(itemToAdd);
+                    isChanged = true;
+                }
+            }
+
+            if (currentData.Any())
+            {
+                db.RemoveRange(currentData.AsEnumerable());
+                isChanged = true;
+            }
+
+            if (isChanged)
+            {
+                try
+                {
+                    await db.SaveChangesAsync();
+                }
+                catch (Exception)
+                {
+                    throw;
+                }
+            }
+
+            if (Request.Headers["Referer"] == "")
+                return Ok("Done");
+            else
+                return Redirect(Request.Headers["Referer"].ToString());
+        }
     }
 }

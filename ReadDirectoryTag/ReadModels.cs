@@ -1,0 +1,107 @@
+﻿using ReadDirectoryTag.Models;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+
+namespace ReadDirectoryTag
+{
+    public static class ReadModels
+    {
+        public static List<ModelsOutput> Outputs = new List<ModelsOutput>();
+        public static List<ModelsOutput> GetAll(string directoryPath)
+        {
+            ProcessDirectory(directoryPath);
+            return Outputs;
+        }
+
+        private static void ProcessDirectory(string targetDirectory)
+        {
+            // Process the list of files found in the directory.
+            string[] fileEntries = Directory.GetFiles(targetDirectory);
+            foreach (string fileName in fileEntries.AsParallel())
+                ProcessFile(fileName);
+
+            // Recurse into subdirectories of this directory.
+            string[] subdirectoryEntries = Directory.GetDirectories(targetDirectory);
+            foreach (string subdirectory in subdirectoryEntries.AsParallel())
+                ProcessDirectory(subdirectory);
+        }
+
+        private static void ProcessFile(string path)
+        {
+            string endsWith = "";
+            if (path.Contains("\\MES\\MES.Domain"))
+                endsWith = ".cs";
+            else
+                endsWith = "ViewModels.cs";
+
+            if (path.EndsWith(endsWith))
+            {
+                string relativePath = path.Replace("\\", "/");
+
+                var lines = File.ReadAllLines(path).AsParallel();
+
+                int startingBrace = 0;
+                int endingBrace = 0;
+                string modelName = "";
+                var item = new ModelsOutput();
+                bool classFinded = false;
+
+                for (int i = 0; i < lines.Count(); i++)
+                {
+                    if (!classFinded)
+                    {
+                        var ll = lines.ElementAt(i).Trim();
+                        if (!ll.Contains("public class"))
+                            continue;
+                        else
+                        {
+                            modelName = ll.Replace("public class ", "");
+                            item = new ModelsOutput
+                            {
+                                Name = modelName,
+                                Path = relativePath,
+                                Properties = new List<ModelProperties>()
+                            };
+                            classFinded = true;
+                            continue;
+                        }
+                    }
+
+
+                    var thisLine = lines.ElementAt(i).Trim();
+
+                    if (thisLine.Trim().StartsWith("//"))
+                        continue;
+
+                    if (thisLine.Contains("{"))
+                        startingBrace++;
+
+                    if (thisLine.Contains("}"))
+                        endingBrace++;
+
+                    if (thisLine.Contains("{ get; set; }") || thisLine.Contains("{ set; }") || thisLine.Contains("{ get; }"))
+                    {
+                        var itemArr = thisLine.Replace("{", "").Replace("}", "").Replace("get;", "").Replace("set;", "").Replace("public", "").Trim().Split(" ");
+
+                        item.Properties.Add(new ModelProperties
+                        {
+                            Name = itemArr[1],
+                            Type = itemArr[0]
+                        });
+                    }
+
+                    if (startingBrace > 0 && startingBrace == endingBrace)
+                    {
+                        startingBrace = 0;
+                        endingBrace = 0;
+                        classFinded = false;
+                        Outputs.Add(item);
+                    }
+
+                }
+            }
+
+        }
+    }
+}

@@ -40,6 +40,7 @@ namespace MES.Domain.Models
         public ICollection<MessageRoomUser> MessageRoomUsers { get; set; }
         public ICollection<MessageGroup> MessageGroups { get; set; }
         public ICollection<SchedulerAction> SchedulerActions { get; set; }
+        public ICollection<SystemModelSearchDefault> SearchDefaults { get; set; }
         public ICollection<SupportTicketingMessage> SupportTicketingMessages { get; set; }
         public ICollection<SupportTicketingSupporter> SupportTicketingSupporters { get; set; }
         public ICollection<SystemSecurityUserPermission> SystemSecurityUserPermissions { get; set; }
