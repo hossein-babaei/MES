@@ -36,6 +36,16 @@ namespace MES.Controllers
             _userManager = userManager;
         }
 
+        [HttpPost("/advanced-search")]
+        public async Task<IActionResult> AdvancedSearch(string modelName)
+        {
+            var data = await db.SystemModel.Include(a => a.Properties).AsNoTracking().FirstOrDefaultAsync(a => a.Name.ToLower().Equals(modelName.ToLower()));
+
+            if (data == null) return NotFound();
+
+            return PartialView("_AdvancedSearch", data);
+        }
+
         [HttpGet]
         [Display(Name = "Home Page")]
         public async Task<IActionResult> Index()

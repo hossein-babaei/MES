@@ -382,6 +382,31 @@ function standardSearch(url, modalId) {
     });
 }
 
+function advancedSearch(modelName, modalId) {
+    if ($.trim(url) == '' || $.trim(modalId) == '')
+        return false;
+
+    $.ajax({
+        type: 'POST',
+        url: url,
+        data: { 'action': '/advanced-search' },
+        dataType: 'html',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            $(modalId).html(r);
+            $(modalId).modal('show');
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+}
+
 $(document).ready(function () {
     //getting all cookies with help of js-cookie lib to use or set sidebar style
     var cookies = Cookies.get();

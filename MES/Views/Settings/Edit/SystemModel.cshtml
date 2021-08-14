@@ -1,0 +1,60 @@
+﻿@model SystemModel
+
+@{ 
+    var properties = (List<SystemModelProperty>)ViewData["Properties"];
+}
+
+<div class="modal-dialog" role="document">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 class="modal-title">@Localizer["Edit system model"]</h4>
+            <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form asp-action="EditSystemModel" data-valid="1" method="post" id="edit-form" autocomplete="off">
+                <input asp-for="Id" type="hidden" value="@Model.Id" />
+                <div class="container">
+                    <div class="row d-flex align-items-end">
+
+                        <div class="form-group col-12">
+                            <label asp-for="Name"></label>
+                            <input asp-for="Name" class="form-control">
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-12">
+                            <label asp-for="Path"></label>
+                            @if (Model.IsSystemic)
+                            {
+                                <input asp-for="Path" class="form-control" readonly>
+                            }
+                            else
+                            {
+                                <input asp-for="Path" class="form-control">
+                            }
+                            <span asp-validation-for="Path" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-12">
+                            <label asp-for="DefaultSelectedProperty"></label>
+                            <select asp-for="DefaultSelectedProperty" class="form-control select2-single">
+                                @foreach (var prop in properties)
+                                {
+                                    <option value="@prop.Name">@prop.Name</option>
+                                }
+                            </select>
+                            <span asp-validation-for="DefaultSelectedProperty" class="text-danger"></span>
+                        </div>
+
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+            <button class="btn btn-primary" type="button" onclick="submitGeneral('#edit-form')">@Localizer["Submit"]</button>
+        </div>
+    </div>
+</div>

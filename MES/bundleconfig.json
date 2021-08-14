@@ -292,5 +292,11 @@
     "inputFiles": [
       "wwwroot/js/settings/system-model.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/settings/system-model-properties.min.js",
+    "inputFiles": [
+      "wwwroot/js/settings/system-model-properties.js"
+    ]
   }
 ]

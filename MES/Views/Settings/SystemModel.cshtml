@@ -31,6 +31,20 @@
 @section Scripts{
     <script src="~/core-ui/vendors/select2/js/select2.min.js"></script>
     <script src="~/js/settings/system-model.min.js" asp-append-version="true"></script>
+    <script type="text/x-kendo-template" id="PathTemplate">
+        #if ($.trim(Path) == '') { #
+        <div>---</div>
+        # } else { #
+        <div>#: Path #</div>
+        # } #
+    </script>
+    <script type="text/x-kendo-template" id="IsSystemicTemplate">
+        #if (IsSystemic) {#
+        <span class="badge badge-success">@Localizer["Yes"]</span>
+        # } else { #
+        <span class="badge badge-primary">@Localizer["No"]</span>
+        # } #
+    </script>
 }
 
 <ol class="breadcrumb">
@@ -45,7 +59,7 @@
         <div class="card-header">
             <div class="row">
                 <div class="col-auto">
-                    <button class="btn btn-primary">@Localizer["Create new"]</button>
+                    <button class="btn btn-primary" data-toggle="modal" data-target="#create-modal">@Localizer["Create new"]</button>
                 </div>
                 <div class="col-auto">
                     <button class="btn btn-secondary" onclick="resetFilter()">@Localizer["Reset filter"]</button>
@@ -59,10 +73,12 @@
 .Columns(columns =>
 {
     columns.Bound(a => a.Name).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
-    columns.Bound(a => a.Path).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
+    columns.Bound(a => a.Path).ClientTemplateId("PathTemplate").Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
     columns.Bound(a => a.DefaultSelectedProperty).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
-    columns.Bound(a => a.IsSystemic).ClientTemplateId("").Filterable(false).HtmlAttributes(new { @class = "text-center" });
-    columns.Bound(a => a.Id).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='#: Id #'><i class='fa fa-pencil'></i></a>").Title(Localizer["Edit"]).HtmlAttributes(new { @class = "text-center" });
+    columns.Bound(a => a.IsSystemic).ClientTemplateId("IsSystemicTemplate").Filterable(false).HtmlAttributes(new { @class = "text-center" });
+    columns.Bound(a => a.RowId).Filterable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Settings/SystemModelProperties/#: RowId #'><i class='fa fa-info'></i></a>").Title(Localizer["Properties"]).HtmlAttributes(new { @class = "text-center" });
+    columns.Bound(a => a.RowId).Filterable(false).ClientTemplate("<button class='btn btn-primary btn-sm' onclick='getEdit(this)' data-row-id='#: RowId #'><i class='fa fa-pencil'></i></button>").Title(Localizer["Edit"]).HtmlAttributes(new { @class = "text-center" });
+    columns.Bound(a => a.RowId).Filterable(false).ClientTemplate("<button class='btn btn-danger btn-sm' onclick='doRemove(this)' data-row-id='#: RowId #'><i class='fa fa-pencil'></i></button>").Title(Localizer["Delete"]).HtmlAttributes(new { @class = "text-center" });
 })
 .Pageable(pager => pager
 .Input(true)
@@ -99,3 +115,11 @@
         </div>
     </div>
 </div>
+
+<partial name="~/Views/Settings/Create/SystemModel.cshtml" model="@new SystemModel()" />
+
+<div class="modal fade" id="edit-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
+
+<input id="edit-url" value="@Url.Action("EditSystemModel")" type="hidden" />
+<input id="edit-url" value="@Url.Action("DeleteSystemModel")" type="hidden" />
+<input id="delete-systemic-translate" value="@Localizer["You can not delete systemic item."]" type="hidden" />

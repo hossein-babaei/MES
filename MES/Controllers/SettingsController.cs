@@ -996,6 +996,199 @@ namespace MES.Controllers
         {
             return Json(await db.SystemModel.AsNoTracking().OrderBy(a => a.Name).ToDataSourceResultAsync(request));
         }
+
+        [HttpGet]
+        [ActionType(SystemRouteTypes.Create)]
+        [Display(Name = "Create System Model")]
+        public async Task<IActionResult> CreateSystemModel(SystemModel s)
+        {
+            if (ModelState.IsValid)
+            {
+                s.IsSystemic = false;
+                db.Add(s);
+                try
+                {
+                    await db.SaveChangesAsync();
+                    TempData.Put("Notification", _notification.GlobalSuccess());
+                    return RedirectToAction(nameof(SystemModelProperties), new { id = s.RowId });
+                }
+                catch (Exception e)
+                {
+                    TempData.Put("Notification", _notification.GlobalException(e));
+                }
+            }
+            else
+                TempData.Put("Notification", _notification.GlobalFormInvalid());
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
+        [Display(Name = "Edit System Model")]
+        public async Task<IActionResult> EditSystemModel(string id)
+        {
+            var item = await db.SystemModel.SingleAsync(a => a.RowId.Equals(id));
+
+            ViewData["Properties"] = await db.SystemModelProperties.AsNoTracking().Where(a => a.SystemModelId.Equals(item.Id)).OrderBy(a => a.Name).ToListAsync();
+
+            return PartialView("~/Views/Settings/Edit/SystemModel.cshtml", item);
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.PostUpdate)]
+        [Display(Name = "Save Edit System Model")]
+        public async Task<IActionResult> EditSystemModel(SystemModel s)
+        {
+            if (ModelState.IsValid)
+            {
+                var item = await db.SystemModel.FindAsync(s.Id);
+
+                item.Name = s.Name;
+                item.Path = s.Path;
+                item.DefaultSelectedProperty = s.DefaultSelectedProperty;
+
+                try
+                {
+                    await db.SaveChangesAsync();
+                    TempData.Put("Notification", _notification.GlobalSuccess());
+                }
+                catch (Exception e)
+                {
+                    TempData.Put("Notification", _notification.GlobalException(e));
+                }
+            }
+            else
+                TempData.Put("Notification", _notification.GlobalFormInvalid());
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Delete)]
+        [Display(Name = "Delete System Model")]
+        public async Task<IActionResult> DeleteSystemModel(string id)
+        {
+            if (string.IsNullOrWhiteSpace(id)) return NotFound();
+
+            var item = await db.SystemModel.FirstOrDefaultAsync(a => a.RowId.Equals(id));
+
+            if (item == null) return NotFound();
+
+            db.Remove(item);
+            try
+            {
+                await db.SaveChangesAsync();
+                TempData.Put("Notification", _notification.GlobalSuccess());
+            }
+            catch (Exception e)
+            {
+                TempData.Put("Notification", _notification.GlobalException(e));
+            }
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+        #endregion
+
+        #region SystemModelProperties
+
+        [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
+        [Display(Name = "System Model Properties")]
+        public async Task<IActionResult> SystemModelProperties(string id)
+        {
+            if (string.IsNullOrWhiteSpace(id)) return NotFound();
+
+            var systemModel = await db.SystemModel.AsNoTracking().FirstAsync(a => a.RowId.Equals(id));
+            ViewData["SystemModelInfo"] = systemModel;
+
+            return View();
+        }
+
+        public async Task<IActionResult> SystemModelProperties_Read([DataSourceRequest] DataSourceRequest request, string id)
+        {
+            var systemModel = await db.SystemModel.AsNoTracking().FirstAsync(a => a.RowId.Equals(id));
+            return Json(await db.SystemModelProperties.AsNoTracking().Where(a => a.SystemModelId.Equals(systemModel.Id)).OrderBy(a => a.Name).ToDataSourceResultAsync(request));
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Create)]
+        [Display(Name = "Create System Model Property")]
+        public async Task<IActionResult> CreateSystemModelProperty(SystemModelProperty s)
+        {
+            if (ModelState.IsValid)
+            {
+                db.Add(s);
+                try
+                {
+                    await db.SaveChangesAsync();
+                    TempData.Put("Notification", _notification.GlobalSuccess());
+                }
+                catch (Exception e)
+                {
+                    TempData.Put("Notification", _notification.GlobalException(e));
+                }
+            }
+            else
+                TempData.Put("Notification", _notification.GlobalFormInvalid());
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
+        [Display(Name = "Edit System Model Property")]
+        public async Task<IActionResult> EditSystemModelProperty(string id)
+        {
+            return PartialView("~/Views/Settings/Edit/SystemModelProperty.cshtml", await db.SystemModelProperties.SingleAsync(a => a.RowId.Equals(id)));
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.PostUpdate)]
+        [Display(Name = "Save Edit System Model Property")]
+        public async Task<IActionResult> EditSystemModelProperty(SystemModelProperty s)
+        {
+            if (ModelState.IsValid)
+            {
+                var item = await db.SystemModelProperties.FindAsync(s.Id);
+
+                item.Name = s.Name;
+                item.Type = s.Type;
+
+                try
+                {
+                    await db.SaveChangesAsync();
+                    TempData.Put("Notification", _notification.GlobalSuccess());
+                }
+                catch (Exception e)
+                {
+                    TempData.Put("Notification", _notification.GlobalException(e));
+                }
+            }
+            else
+                TempData.Put("Notification", _notification.GlobalFormInvalid());
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Delete)]
+        [Display(Name = "Delete System Model Property")]
+        public async Task<IActionResult> DeleteSystemModelProperty(string id)
+        {
+            if (string.IsNullOrWhiteSpace(id)) return NotFound();
+
+            var item = await db.SystemModelProperties.FirstOrDefaultAsync(a => a.RowId.Equals(id));
+
+            if (item == null) return NotFound();
+
+            db.Remove(item);
+            try
+            {
+                await db.SaveChangesAsync();
+                TempData.Put("Notification", _notification.GlobalSuccess());
+            }
+            catch (Exception e)
+            {
+                TempData.Put("Notification", _notification.GlobalException(e));
+            }
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
         #endregion
     }
 }

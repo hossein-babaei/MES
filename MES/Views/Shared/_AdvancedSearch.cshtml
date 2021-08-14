@@ -1,4 +1,6 @@
-﻿<div class="modal-dialog modal-lg">
+﻿@model SystemModel
+
+<div class="modal-dialog modal-lg">
     <div class="modal-content">
         <div class="modal-header">
             <h5 class="modal-title">@Localizer["Advanced Search"]</h5>
@@ -21,8 +23,10 @@
                                 <input name="Glue" value="initial" type="hidden" />
                                 <label class="label-sm">@Localizer["Table column"]</label>
                                 <select name="Column" class="form-control form-control-sm">
-                                    <option value="[Key]" selected="selected">@Localizer["Key"]</option>
-                                    <option value="Value">@Localizer["Value"]</option>
+                                    @foreach (var prop in Model.Properties)
+                                    {
+                                        <!option value="@prop.Name" @(Model.DefaultSelectedProperty.Equals(prop.Name) ? "selected" : "")>@prop.Name</!option>
+                                    }
                                 </select>
                             </div>
                         </div>

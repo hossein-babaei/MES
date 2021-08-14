@@ -1,0 +1,107 @@
+﻿
+@{
+    ViewData["Title"] = PgLocalizer["System Model Properties"];
+    var lang = CultureInfo.CurrentCulture.Name;
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+
+    var systemModelInfo = (SystemModel)ViewData["SystemModelInfo"];
+}
+
+@section TelerikCss{
+    <link href="~/lib/kendo/css/web/kendo.bootstrap-v4.min.css" rel="stylesheet" />
+    @if (isRtl)
+    {
+        <link href="~/lib/kendo/css/web/kendo.rtl.min.css" rel="stylesheet" />
+    }
+}
+
+@section TelerikJs{
+    <script src="~/lib/kendo/js/kendo.all.min.js"></script>
+    <script src="~/lib/kendo/js/kendo.aspnetmvc.min.js"></script>
+    <script src="@Url.Content("~/lib/kendo/js/cultures/kendo.culture." + lang + ".min.js")"></script>
+    <script src="@Url.Content("~/lib/kendo/js/messages/kendo.messages." + lang + ".min.js")"></script>
+    <script type="text/javascript">
+        //set the Kendo UI culture
+        kendo.culture("@lang");
+    </script>
+}
+
+@section Scripts{
+    <script src="~/js/settings/system-model-properties.min.js" asp-append-version="true"></script>
+}
+
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a asp-action="SystemModel" asp-controller="Settings">@PgLocalizer["System Model"]</a>
+    </li>
+    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+</ol>
+
+<div class="container-fluid">
+    <div class="card" id="append">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-auto">
+                    <button class="btn btn-primary" data-toggle="modal" data-target="#create-modal">@Localizer["Create new"]</button>
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-secondary" onclick="resetFilter()">@Localizer["Reset filter"]</button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div @if (isRtl) { <text> class="k-rtl" </text> }>
+                @(Html.Kendo().Grid<SystemModelProperty>()
+.Name("SystemModelPropties")
+.Columns(columns =>
+{
+    columns.Bound(a => a.Name).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
+    columns.Bound(a => a.Type).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
+    columns.Bound(a => a.RowId).Filterable(false).ClientTemplate("<button class='btn btn-primary btn-sm' onclick='getEdit(this)' data-row-id='#: RowId #'><i class='fa fa-pencil'></i></button>").Title(Localizer["Edit"]).HtmlAttributes(new { @class = "text-center" });
+    columns.Bound(a => a.RowId).Filterable(false).ClientTemplate("<button class='btn btn-danger btn-sm' onclick='doRemove(this)' data-row-id='#: RowId #'><i class='fa fa-pencil'></i></button>").Title(Localizer["Delete"]).HtmlAttributes(new { @class = "text-center" });
+})
+.Pageable(pager => pager
+.Input(true)
+.Numeric(true)
+.Info(true)
+.PreviousNext(true)
+.Refresh(true)
+.PageSizes(true)
+)
+.Filterable(ftb => ftb.Extra(true).Operators(ops => ops.ForString(str => str.Clear().Contains(Localizer["Contains"]).DoesNotContain(Localizer["Does not contain"]).IsEqualTo(Localizer["Is equal to"]).IsNotEqualTo(Localizer["Is not equals to"]).StartsWith(Localizer["Starts with"]).EndsWith("Ends with"))))
+.Sortable(s => s.AllowUnsort(true))
+.Navigatable()
+.Resizable(resize => resize.Columns(true))
+.Events(e => e.DataBound("onDataBound"))
+.DataSource(dataSource => dataSource
+.Ajax()
+.Batch(false)
+.PageSize(20)
+.Events(events =>
+{
+    events.Error("error_handler");
+    events.RequestStart("onKendoReqStart");
+})
+.Model(model =>
+{
+    model.Id(p => p.Id);
+    model.Field(p => p.Id).Editable(false);
+})
+.Read("SystemModelProperties_Read", "Settings", new { id = systemModelInfo.RowId })
+).HtmlAttributes(new { @class = "overflow-auto" })
+        )
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<partial name="~/Views/Settings/Create/SystemModelProperty.cshtml" model="@new SystemModelProperty()" view-data="ViewData" />
+
+<div class="modal fade" id="edit-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
+
+<input id="edit-url" value="@Url.Action("EditSystemModelProperty")" type="hidden" />
+<input id="delete-url" value="@Url.Action("DeleteSystemModelProperty")" type="hidden" />
