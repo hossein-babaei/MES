@@ -24,11 +24,11 @@
                     <button class="btn btn-primary" onclick="getCreate('@Url.Action("CreateSystemLanguage")')">@Localizer["Create new"]</button>
                 </div>
                 <div class="col-auto">
-                    <button class="btn btn-secondary" onclick="standardSearch('@Url.Action("GetSearchForm")', '#create-modal')">@Localizer["Search"]</button>
+                    <button class="btn btn-secondary" onclick="advancedSearch('SystemLanguage', '#create-modal')">@Localizer["Search"]</button>
                 </div>
             </div>
         </div>
-        <div class="card-body">
+        <div class="card-body" id="append">
             <table class="table table-responsive-sm table-bordered m-0">
                 <thead>
                     <tr>

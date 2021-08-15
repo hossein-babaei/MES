@@ -1,5 +1,9 @@
 ﻿@model SystemModel
 
+@{
+    string selectedColumnType = Model.Properties.Single(a => a.Name.Equals(Model.DefaultSelectedProperty)).Type;
+}
+
 <div class="modal-dialog modal-lg">
     <div class="modal-content">
         <div class="modal-header">
@@ -9,65 +13,110 @@
             </button>
         </div>
         <div class="modal-body">
-            <div class="row">
+            <div class="row head-row">
                 <div class="col-auto">
-                    <button class="btn btn-primary btn-sm" onclick="addSearchCondition()">@Localizer["Add condition"]</button>
+                    <button class="btn btn-primary" onclick="newSearchCondition()">@Localizer["Add condition"]</button>
                 </div>
             </div>
             <hr />
-            <form class="form-row mt-3">
-                <div class="col-12">
-                    <div class="form-row">
-                        <div class="col-4">
-                            <div class="form-group">
-                                <input name="Glue" value="initial" type="hidden" />
-                                <label class="label-sm">@Localizer["Table column"]</label>
-                                <select name="Column" class="form-control form-control-sm">
-                                    @foreach (var prop in Model.Properties)
-                                    {
-                                        <!option value="@prop.Name" @(Model.DefaultSelectedProperty.Equals(prop.Name) ? "selected" : "")>@prop.Name</!option>
-                                    }
-                                </select>
+            <div>
+                <form class="form-row mt-3">
+                    <div class="col-12">
+                        <div class="form-row">
+                            <div class="col-4">
+                                <div class="form-group">
+                                    <input name="Glue" value="initial" type="hidden" />
+                                    <input name="ColumnType" value="@selectedColumnType" type="hidden" />
+                                    <label class="label-sm">@Localizer["Table column"]</label>
+                                    <select name="Column" class="form-control form-control-sm" onchange="searchColumnChange(this)">
+                                        @foreach (var prop in Model.Properties)
+                                        {
+                                            <!option value="@prop.Name" data-type="@prop.Type" @(Model.DefaultSelectedProperty.Equals(prop.Name) ? "selected" : "")>@prop.Name</!option>
+                                        }
+                                    </select>
+                                </div>
                             </div>
-                        </div>
-                        <div class="col-4">
-                            <div class="form-group">
-                                <label class="label-sm">@Localizer["Status"]</label>
-                                <select name="Status" class="form-control form-control-sm">
-                                    <option value="1" selected="selected">@Localizer["Normal"]</option>
-                                    <option value="0">@Localizer["Antonym (!)"]</option>
-                                </select>
+                            <div class="col-4">
+                                <div class="form-group">
+                                    <label class="label-sm">@Localizer["Status"]</label>
+                                    <select name="Status" class="form-control form-control-sm">
+                                        <option value="1" selected="selected">@Localizer["Normal"]</option>
+                                        <option value="0">@Localizer["Antonym (!)"]</option>
+                                    </select>
+                                </div>
                             </div>
-                        </div>
-                        <div class="col-4">
-                            <div class="form-group">
-                                <label class="label-sm">@Localizer["Type"]</label>
-                                <select name="Type" class="form-control form-control-sm">
-                                    <option value="%a%" selected="selected">@Localizer["Contains"]</option>
-                                    <option value="a%">@Localizer["Start with"]</option>
-                                    <option value="%a">@Localizer["End with"]</option>
-                                    <option value="=">@Localizer["Equals to"]</option>
-                                    <option value=">">></option>
-                                    <option value="<"><</option>
-                                    <option value=">=">>=</option>
-                                    <option value="<="><=</option>
-                                </select>
+                            <div class="col-4">
+                                <div class="form-group">
+                                    <label class="label-sm">@Localizer["Type"]</label>
+                                    <select name="Type" class="form-control form-control-sm">
+                                        @if (selectedColumnType == "string")
+                                        {
+                                            <option value="%a%" selected="selected">@Localizer["Contains"]</option>
+                                            <option value="a%">@Localizer["Start with"]</option>
+                                            <option value="%a">@Localizer["End with"]</option>
+                                            <option value="=">@Localizer["Equals to"]</option>
+                                            <option value=">">></option>
+                                            <option value="<">&lt;</option>
+                                            <option value=">=">>=</option>
+                                            <option value="<=">&lt;=</option>
+                                        }
+                                        else if (selectedColumnType == "int" || selectedColumnType == "int?" || selectedColumnType == "long" || selectedColumnType == "long?")
+                                        {
+                                            <option value="=" selected="selected">@Localizer["Equals to"]</option>
+                                            <option value=">">></option>
+                                            <option value="<">&lt;</option>
+                                            <option value=">=">>=</option>
+                                            <option value="<=">&lt;=</option>
+                                        }
+                                        else if (selectedColumnType == "bool" || selectedColumnType == "bool?")
+                                        {
+                                            <option value="%a%" selected="selected">@Localizer["Contains"]</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="%a%" selected="selected">@Localizer["Contains"]</option>
+                                            <option value="a%">@Localizer["Start with"]</option>
+                                            <option value="%a">@Localizer["End with"]</option>
+                                            <option value="=">@Localizer["Equals to"]</option>
+                                            <option value=">">></option>
+                                            <option value="<">&lt;</option>
+                                            <option value=">=">>=</option>
+                                            <option value="<=">&lt;=</option>
+                                        }
+                                    </select>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="col-12">
-                    <input name="Keyword" class="form-control form-control-sm" type="text" placeholder="@Localizer["Type here..."]">
-                </div>
-            </form>
+                    <div class="col-12 keyword">
+                        @if (selectedColumnType == "bool" || selectedColumnType == "bool?")
+                        {
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="Keyword" value="1"><label class="form-check-label">True</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="Keyword" value="0"><label class="form-check-label">False</label>
+                            </div>
+                        }
+                        else if (selectedColumnType == "int" || selectedColumnType == "int?" || selectedColumnType == "long" || selectedColumnType == "long?")
+                        {
+                            <input name="Keyword" class="form-control form-control-sm" type="number">
+                        }
+                        else
+                        {
+                            <input name="Keyword" class="form-control form-control-sm" type="text" placeholder="@Localizer["Type here..."]">
+                        }
+                    </div>
+                </form>
+            </div>
         </div>
         <div class="modal-footer">
             <div class="w-100">
                 <div class="row">
-                    <div class="col-auto">
-                        <a class="btn btn-dark" asp-action="SystemTranslate" asp-route-clearSearch="true">@Localizer["Reset search"]</a>
-                    </div>
                     <div class="col">
+                        <button class="btn btn-dark" onclick="location.reload();">@Localizer["Reset search"]</button>
+                    </div>
+                    <div class="col-auto">
                         <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
                         <button class="btn btn-primary" type="button" onclick="submitSearch()">@Localizer["Submit"]</button>
                     </div>
@@ -76,3 +125,117 @@
         </div>
     </div>
 </div>
+
+<div id="new-condition" style="display: none">
+    <div class="new-row">
+        <form class="form-row position-relative">
+
+            <div class="search-condition-close-btn text-danger" onclick="deleteAdvancedSearchFormRow(this)">
+                <button type="button" class="close" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="col-12">
+                <div class="form-row">
+                    <div class="col-2">
+                        <input name="ColumnType" value="@selectedColumnType" type="hidden" />
+                        <div class="form-group">
+                            <label class="label-sm">@Localizer["Query glue"]</label>
+                            <select name="Glue" class="form-control form-control-sm">
+                                <option value="and" selected="selected">@Localizer["And"]</option>
+                                <option value="or">@Localizer["Or"]</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="form-group">
+                            <label class="label-sm">@Localizer["Table column"]</label>
+                            <select name="Column" class="form-control form-control-sm">
+                                @foreach (var prop in Model.Properties)
+                                {
+                                    <!option value="@prop.Name" @(Model.DefaultSelectedProperty.Equals(prop.Name) ? "selected" : "")>@prop.Name</!option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="form-group">
+                            <label class="label-sm">@Localizer["Status"]</label>
+                            <select name="Status" class="form-control form-control-sm">
+                                <option value="1" selected="selected">@Localizer["Normal"]</option>
+                                <option value="0">@Localizer["Antonym (!)"]</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="form-group">
+                            <label class="label-sm">@Localizer["Type"]</label>
+                            <select name="Type" class="form-control form-control-sm">
+                                @if (selectedColumnType == "string")
+                                {
+                                    <option value="%a%" selected="selected">@Localizer["Contains"]</option>
+                                    <option value="a%">@Localizer["Start with"]</option>
+                                    <option value="%a">@Localizer["End with"]</option>
+                                    <option value="=">@Localizer["Equals to"]</option>
+                                    <option value=">">></option>
+                                    <option value="<">&lt;</option>
+                                    <option value=">=">>=</option>
+                                    <option value="<=">&lt;=</option>
+                                }
+                                else if (selectedColumnType == "int" || selectedColumnType == "int?" || selectedColumnType == "long" || selectedColumnType == "long?")
+                                {
+                                    <option value="=" selected="selected">@Localizer["Equals to"]</option>
+                                    <option value=">">></option>
+                                    <option value="<">&lt;</option>
+                                    <option value=">=">>=</option>
+                                    <option value="<=">&lt;=</option>
+                                }
+                                else if (selectedColumnType == "bool" || selectedColumnType == "bool?")
+                                {
+                                    <option value="%a%" selected="selected">@Localizer["Contains"]</option>
+                                }
+                                else
+                                {
+                                    <option value="%a%" selected="selected">@Localizer["Contains"]</option>
+                                    <option value="a%">@Localizer["Start with"]</option>
+                                    <option value="%a">@Localizer["End with"]</option>
+                                    <option value="=">@Localizer["Equals to"]</option>
+                                    <option value=">">></option>
+                                    <option value="<">&lt;</option>
+                                    <option value=">=">>=</option>
+                                    <option value="<=">&lt;=</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 keyword">
+                @if (selectedColumnType == "bool" || selectedColumnType == "bool?")
+                {
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="Keyword" value="1" checked><label class="form-check-label">True</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="Keyword" value="0"><label class="form-check-label">False</label>
+                    </div>
+                }
+                else if (selectedColumnType == "int" || selectedColumnType == "int?" || selectedColumnType == "long" || selectedColumnType == "long?")
+                {
+                    <input name="Keyword" class="form-control form-control-sm" type="number">
+                }
+                else
+                {
+                    <input name="Keyword" class="form-control form-control-sm" type="text" placeholder="@Localizer["Type here..."]">
+                }
+            </div>
+        </form>
+    </div>
+</div>
+
+<input type="hidden" id="type-here-translate" value="@Localizer["Type here..."]" />
+<input type="hidden" id="contains-translate" value="@Localizer["Contains"]" />
+<input type="hidden" id="start-with-translate" value="@Localizer["Start with"]" />
+<input type="hidden" id="end-with-translate" value="@Localizer["End with"]" />
+<input type="hidden" id="equals-to-translate" value="@Localizer["Equals to"]" />

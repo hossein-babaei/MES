@@ -382,14 +382,17 @@ function standardSearch(url, modalId) {
     });
 }
 
+
+var searchModal;
+
 function advancedSearch(modelName, modalId) {
-    if ($.trim(url) == '' || $.trim(modalId) == '')
+    if ($.trim(modelName) == '' || $.trim(modalId) == '')
         return false;
 
     $.ajax({
         type: 'POST',
-        url: url,
-        data: { 'action': '/advanced-search' },
+        url: '/advanced-search',
+        data: { 'modelName': modelName },
         dataType: 'html',
         beforeSend: function () {
             preloader();
@@ -405,6 +408,116 @@ function advancedSearch(modelName, modalId) {
             preloader();
         }
     });
+    searchModal = $(modalId);
+}
+
+function newSearchCondition() {
+    const forms = searchModal.find('.modal-body form');
+    let lastForm = forms[forms.length - 1];
+    let lastKeyword = $(lastForm).find('input[name=Keyword]').val();
+    if ($.trim(lastKeyword) == '') {
+        $(lastForm).find('input[name=Keyword]').get(0).focus();
+        notify('The last value is null.', 'error');
+    } else {
+        //minimize last condition
+        const formToMinimizeObject = $(lastForm).serializeArray();
+        let colName = formToMinimizeObject[2].value;
+        let status = formToMinimizeObject[3].value; //0 for Antonym and 1 for normal
+        let queryType = formToMinimizeObject[4].value;
+        let keyword = formToMinimizeObject[5].value;
+        let minimizedconditionTitle = '';
+        if (status == 0)
+            minimizedconditionTitle = `!(${colName} ${queryType} ${keyword})`;
+        else
+            minimizedconditionTitle = `${colName} ${queryType} ${keyword}`;
+
+        let newId = `condition-${Date.now()}`;
+        let minimizedConditionTemplate = '<div class="col-auto min-con-container" id="' + newId + '"><div class="minimized-condition"><div class="d-none">' + $(lastForm).parent().get(0).outerHTML + '</div><span class="condition-title">' + minimizedconditionTitle + '</span><span class="fa fa-times" title="Remove" onclick="removeMinimizedSearchCondition(this)"></span><span class="fa fa-pencil" title="Edit" onclick="editMinimizedSearchCondition(this)"></span></div></div>';
+        searchModal.find('.head-row').append(minimizedConditionTemplate);
+        $(lastForm).parent().remove();
+        //get new condition template
+        let template = searchModal.find('#new-condition').html();
+        searchModal.find('.modal-body').append(template);
+    }
+}
+
+function deleteAdvancedSearchFormRow(tag) {
+    $(tag).parents('.new-row').remove();
+}
+
+function searchColumnChange(t) {
+    const colType = $(t).find(':selected').data('type');
+    const form = $(t).parents('form');
+    form.find('input[name=ColumnType]').val(colType);
+
+    let input = '';
+    let searchType = '<option value="%a%" selected="selected">' + $('#contains-translate').val() + '</option>' +
+        '<option value="a%">' + $('#start-with-translate').val() + '</option>' +
+        '<option value="%a">' + $('#end-with-translate').val() + '</option>' +
+        '<option value="=">' + $('#equals-to-translate').val() + '</option>' +
+        '<option value=">">></option><option value="<"><</option><option value=">=">>=</option><option value="<="><=</option>';
+
+    if (colType == 'int' || colType == 'long' || colType == 'int?' || colType == 'long?') {
+
+        input = '<input name="Keyword" class="form-control form-control-sm" type="number">';
+        searchType = '<option value="=" selected="selected">' + $('#equals-to-translate').val() + '</option>' +
+            '<option value=">">></option><option value="<"><</option><option value=">=">>=</option><option value="<="><=</option>';
+
+    }
+    else if (colType == 'bool' || colType == 'bool?') {
+        input = '<div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="Keyword" value="1" checked><label class="form-check-label">True</label></div><div class="form-check form-check-inline"> <input class="form-check-input" type="radio" name="Keyword" value="0"><label class="form-check-label">False</label></div>';
+        searchType = '<option value="=" selected="selected">' + $('#equals-to-translate').val() + '</option>';
+    }
+    else if (colType == 'DateTime' || colType == 'DateTime?')
+        input = '';
+    else
+        input = '<input name="Keyword" class="form-control form-control-sm" type="text" placeholder="' + $('#type-here-translate').val() + '">';
+
+    form.find('select[name=Type]').html(searchType);
+    form.find('.keyword').html(input);
+}
+
+function submitSearch() {
+    const forms = searchModal.find('.modal-body form');
+    var lastForm = forms[forms.length - 1];
+    var lastKeyword = $(lastForm).find('input[name=Keyword]').val();
+    //if ($.trim(lastKeyword) == '') {
+    //    $(lastForm).find('input[name=Keyword]').focus();
+    //    notify('The keyword is null.', 'error');
+    //} else {
+    var dataList = [];
+    $.each(forms, function (i, v) {
+        var data = $(v).serialize();
+        dataList.push(data);
+    }
+    );
+
+    console.log(dataList);
+
+    $.ajax({
+        type: 'POST',
+        url: window.location.pathname,
+        data: {
+            'input': dataList
+        },
+        dataType: 'html',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            $('#append').html(r);
+            searchModal.modal('hide');
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+
+
+    //}
 }
 
 $(document).ready(function () {

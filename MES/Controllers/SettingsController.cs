@@ -135,6 +135,64 @@ namespace MES.Controllers
             return View(await db.SystemLanguage.OrderBy(a => a.Id).ToListAsync());
         }
 
+        [HttpPost]
+        public async Task<IActionResult> SystemLanguage(string[] input)
+        {
+            string query = "select * from SystemLanguage with(nolock) where ";
+
+            foreach (var item in input)
+            {
+                string decodedItem = HttpUtility.UrlDecode(item);
+                var itemArray = decodedItem.Split('&');
+
+                string glue = itemArray[0].Split('=')[1];
+                string tableColumn = itemArray[1].Split('=')[1];
+                int status = Convert.ToInt32(itemArray[2].Split('=')[1]);
+                string type = itemArray[3].Split('=')[1];
+                string keyword = itemArray[4].Split('=')[1];
+
+                if (!item.Equals(input[0]))
+                    query += $" {glue} ";
+
+                if (status == 0)
+                {
+                    query += type switch
+                    {
+                        "%a%" => $"{tableColumn} not like N'%{keyword}%'",
+                        "a%" => $"{tableColumn} not like N'{keyword}%'",
+                        "%a" => $"{tableColumn} not like N'%{keyword}'",
+                        "=" => $"{tableColumn}!='{keyword}'",
+                        ">" => $"not {tableColumn}>'{keyword}'",
+                        "<" => $"not {tableColumn}<'{keyword}'",
+                        ">=" => $"not {tableColumn}>='{keyword}'",
+                        "<=" => $"not {tableColumn}<='{keyword}'",
+                        _ => $"{tableColumn} not like N'%{keyword}%'",
+                    };
+                }
+                else
+                {
+                    query += type switch
+                    {
+                        "%a%" => $"{tableColumn} like N'%{keyword}%'",
+                        "a%" => $"{tableColumn} like N'{keyword}%'",
+                        "%a" => $"{tableColumn} like N'%{keyword}'",
+                        "=" => $"{tableColumn}='{keyword}'",
+                        ">" => $"{tableColumn}>'{keyword}'",
+                        "<" => $"{tableColumn}<'{keyword}'",
+                        ">=" => $"{tableColumn}>='{keyword}'",
+                        "<=" => $"{tableColumn}<='{keyword}'",
+                        _ => $"{tableColumn} like N'%{keyword}%'",
+                    };
+                }
+            }
+
+            var data = await db.SystemLanguage.FromSqlRaw(query).OrderByDescending(a => a.Id).ToListAsync();
+
+            ViewData["Input"] = input;
+
+            return PartialView("~/Views/Settings/Search/SystemLanguage.cshtml", data);
+        }
+
         [HttpGet]
         [Display(Name = "Create System Language")]
         public async Task<IActionResult> CreateSystemLanguage()
@@ -631,7 +689,7 @@ namespace MES.Controllers
             ViewData["LanguageId"] = languageId;
             ViewData["TranslateType"] = translateType;
 
-            return PartialView("_SystemTranslateSearch");
+            return PartialView("~/Views/Settings/Search/SystemTranslate.cshtml");
         }
         #endregion
 
