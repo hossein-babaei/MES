@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net5.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="EntityFrameworkCore.SqlServer.HierarchyId" Version="2.1.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="5.0.8" />
+    <Folder Include="Models\SubModules\AccountsPayable\" />
+    <Folder Include="Models\SubModules\Warehouse\" />
+    <Folder Include="Models\SubModules\PlantMaintenance\" />
+    <Folder Include="Models\SubModules\Treasury\" />
+    <Folder Include="Models\SubModules\ShopFloor\" />
+    <Folder Include="Models\SubModules\QualityControl\" />
+    <Folder Include="Models\SubModules\Project\" />
+    <Folder Include="Models\SubModules\EngineeringBillOfMaterial\" />
+    <Folder Include="Models\SubModules\Financial\" />
+    <Folder Include="Models\SubModules\WorkOrder\" />
+    <Folder Include="Models\SubModules\Purchasing\" />
+    <Folder Include="Models\SubModules\Budgeting\" />
+    <Folder Include="Models\SubModules\EngineeringChange\" />
+    <Folder Include="Models\SubModules\Tracking\" />
+    <Folder Include="Models\SubModules\System\" />
+    <Folder Include="Models\SubModules\MasterResource\" />
+    <Folder Include="Models\SubModules\GeneralLedger\" />
+    <Folder Include="Models\SubModules\MasterProduction\" />
+    <Folder Include="Models\SubModules\Personnel\" />
+    <Folder Include="Models\SubModules\EngineeringRouting\" />
+  </ItemGroup>
+</Project>

@@ -30,7 +30,7 @@ namespace ReadDirectoryTag
         private static void ProcessFile(string path)
         {
             string endsWith = "";
-            if (path.Contains("\\MES\\MES.Domain"))
+            if (path.Contains("\\MES.Domain"))
                 endsWith = ".cs";
             else
                 endsWith = "ViewModels.cs";
@@ -71,7 +71,7 @@ namespace ReadDirectoryTag
 
                     var thisLine = lines.ElementAt(i).Trim();
 
-                    if (thisLine.Trim().StartsWith("//"))
+                    if (thisLine.Trim().StartsWith("//") || thisLine.Trim().StartsWith("/*"))
                         continue;
 
                     if (thisLine.Contains("{"))

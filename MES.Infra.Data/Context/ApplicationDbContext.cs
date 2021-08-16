@@ -145,9 +145,9 @@ namespace MES.Infra.Data.Context
             modelBuilder.Entity<SystemSecurityUserPermission>().HasOne(i => i.ApplicationUser).WithMany(a => a.SystemSecurityUserPermissions).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<SystemSecurityUserPermission>().HasMany(i => i.Types).WithOne(a => a.SystemSecurityUserPermission).OnDelete(DeleteBehavior.NoAction);
 
-            modelBuilder.Entity<SystemModel>().HasMany(i => i.SearchDefaults).WithOne(a => a.SystemModel).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<SystemModel>().HasMany(i => i.Properties).WithOne(a => a.SystemModel).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<SystemModelSearchDefault>().HasOne(i => i.ApplicationUser).WithMany(a => a.SearchDefaults).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemModel>().HasMany(i => i.SearchDefaults).WithOne(a => a.SystemModel).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<SystemModel>().HasMany(i => i.Properties).WithOne(a => a.SystemModel).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<SystemModelSearchDefault>().HasOne(i => i.ApplicationUser).WithMany(a => a.SearchDefaults).OnDelete(DeleteBehavior.Cascade);
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder builder)

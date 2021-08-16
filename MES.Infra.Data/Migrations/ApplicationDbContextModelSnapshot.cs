@@ -2051,7 +2051,7 @@ namespace MES.Infra.Data.Migrations
                     b.HasOne("MES.Domain.Models.SystemModel", "SystemModel")
                         .WithMany("Properties")
                         .HasForeignKey("SystemModelId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("SystemModel");
@@ -2062,13 +2062,13 @@ namespace MES.Infra.Data.Migrations
                     b.HasOne("MES.Domain.Models.SystemModel", "SystemModel")
                         .WithMany("SearchDefaults")
                         .HasForeignKey("SystemModelId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("MES.Domain.Models.ApplicationUser", "ApplicationUser")
                         .WithMany("SearchDefaults")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("ApplicationUser");

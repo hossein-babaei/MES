@@ -100,29 +100,64 @@ namespace MES.Controllers
                 return Redirect(Request.Headers["Referer"].ToString());
         }
 
+        #region Update Models
+        /// <summary>
+        ///   This use to read models file from folder asign (using in advanced search) and save data to database.
+        /// </summary>
+        /// <returns></returns>
         [HttpGet]
         [Display(Name = "Update Models")]
         public async Task<IActionResult> UpdateModels()
         {
-            bool isChanged = false;
-            var freshData = new List<ModelsOutput>();
+            try
+            {
+                var freshData = new List<ModelsOutput>();
+                freshData = ReadAllModelFiles(freshData);
 
-            freshData.AddRange(ReadModels.GetAll(_environment.ContentRootPath + "\\Models"));
-            ReadModels.Outputs = new List<ModelsOutput>();
+                var currentData = await db.SystemModel.Where(a => a.IsSystemic).Include(o => o.Properties).ToListAsync();
 
-            freshData.AddRange(ReadModels.GetAll(_environment.ContentRootPath.Replace("\\MES", "") + "\\MES\\MES.Domain\\Models"));
-            ReadModels.Outputs = new List<ModelsOutput>();
+                UpdateChangesAndAddNewModelData(freshData, currentData);
+                DeleteModelDataNotExistsAnyMore(freshData, currentData);
 
-            freshData = freshData.Where(a => a.Properties.Any()).ToList();
-            var currentData = await db.SystemModel.Where(a => a.IsSystemic).Include(a => a.Properties).AsNoTracking().ToListAsync();
+                _ = await db.SaveChangesAsync();
 
+                if (!Request.Headers["Referer"].Any())
+                    return Ok("Done");
+                else
+                    return Redirect(Request.Headers["Referer"].ToString());
+            }
+            catch (Exception ex)
+            {
+                return Ok(@$"{ex.InnerException}\c\n{ex.Message}");
+            }
+        }
+
+        private void DeleteModelDataNotExistsAnyMore(List<ModelsOutput> freshData, List<SystemModel> currentData)
+        {
+            foreach (var currentD in currentData)
+            {
+                var freshD = freshData.Where(o => o.Name.Equals(currentD.Name));
+                if (!freshD.Any())
+                    db.SystemModel.Remove(currentD);
+                else
+                    foreach (var prop in currentD.Properties)
+                        if (!freshD.Any(o => o.Properties.Any(p => p.Name == prop.Name)))
+                            db.SystemModelProperties.Remove(prop);
+            }
+        }
+
+        private void UpdateChangesAndAddNewModelData(List<ModelsOutput> freshData, List<SystemModel> currentData)
+        {
             foreach (var item in freshData)
             {
+                SystemModel itemToAdd;
+
                 if (currentData.Any(a => a.Name.Equals(item.Name) && a.Path.Equals(item.Path)))
-                    currentData.Remove(currentData.Single(a => a.Name.Equals(item.Name) && a.Path.Equals(item.Path)));
+                    itemToAdd = currentData.First(a => a.Name.Equals(item.Name) && a.Path.Equals(item.Path));
+
                 else
                 {
-                    var itemToAdd = new SystemModel
+                    itemToAdd = new SystemModel
                     {
                         IsSystemic = true,
                         Name = item.Name,
@@ -130,44 +165,32 @@ namespace MES.Controllers
                         Properties = new List<SystemModelProperty>(),
                         DefaultSelectedProperty = item.Properties.First().Name
                     };
-
-                    foreach (var prop in item.Properties)
-                    {
-                        itemToAdd.Properties.Add(new SystemModelProperty
-                        {
-                            Name = prop.Name,
-                            Type = prop.Type,
-                            SystemModelId = itemToAdd.Id
-                        });
-                    }
-
-                    db.Add(itemToAdd);
-                    isChanged = true;
+                    db.SystemModel.Add(itemToAdd);
                 }
-            }
 
-            if (currentData.Any())
-            {
-                db.RemoveRange(currentData.AsEnumerable());
-                isChanged = true;
+                foreach (var prop in item.Properties)
+                    if (!prop.Name.Equals("RowVersion") && !prop.Name.Equals("RowId"))
+                        if (!itemToAdd.Properties.Any(o => o.Name == prop.Name))
+                            if (!prop.Type.Equals("IFormFile") && !prop.Type.Contains("[]"))
+                                itemToAdd.Properties.Add(new SystemModelProperty
+                                {
+                                    Name = prop.Name,
+                                    Type = prop.Type.Replace("?", ""),
+                                    SystemModelId = itemToAdd.Id
+                                });
             }
+        }
 
-            if (isChanged)
-            {
-                try
-                {
-                    await db.SaveChangesAsync();
-                }
-                catch (Exception)
-                {
-                    throw;
-                }
-            }
+        private List<ModelsOutput> ReadAllModelFiles(List<ModelsOutput> freshData)
+        {
+            freshData.AddRange(ReadModels.GetAll(_environment.ContentRootPath + "\\Models"));
 
-            if (Request.Headers["Referer"] == "")
-                return Ok("Done");
-            else
-                return Redirect(Request.Headers["Referer"].ToString());
+            ReadModels.Outputs = new List<ModelsOutput>();
+            freshData.AddRange(ReadModels.GetAll(_environment.ContentRootPath.Remove(_environment.ContentRootPath.Length - 4) + "\\MES.Domain\\Models"));
+
+            freshData = freshData.Where(a => a.Properties.Any()).ToList();
+            return freshData;
         }
     }
+    #endregion
 }
