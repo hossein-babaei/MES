@@ -183,6 +183,7 @@ namespace MES.Controllers
 
         private List<ModelsOutput> ReadAllModelFiles(List<ModelsOutput> freshData)
         {
+            ReadModels.Outputs = new List<ModelsOutput>();
             freshData.AddRange(ReadModels.GetAll(_environment.ContentRootPath + "\\Models"));
 
             ReadModels.Outputs = new List<ModelsOutput>();
