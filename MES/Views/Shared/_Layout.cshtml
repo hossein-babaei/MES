@@ -119,6 +119,25 @@
         </div>
     </div>
 
+    <!--Edit Advanced Search condition Modal-->
+    <div class="modal fade" id="edit-condition-modal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">@Localizer["Edit Condition"]</h4>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body"></div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Cancel"]</button>
+                    <button class="btn btn-primary" type="button" onclick="saveAdvancedSearchEditCondition()">@Localizer["Save"]</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <partial name="_Preloader" />
 
     <div id="support-button">

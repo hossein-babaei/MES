@@ -382,6 +382,33 @@ function standardSearch(url, modalId) {
     });
 }
 
+function capitalizeFirstLetter(string) {
+    return string.charAt(0).toUpperCase() + string.slice(1);
+}
+
+function generateminimizedConditionTitle(glue, colName, status, queryType, keyword) {
+    if (queryType == '%a%')
+        queryType = 'Contains';
+    else if (queryType == 'a%')
+        queryType = 'Start with';
+    else if (queryType == '%a')
+        queryType = 'Ends with';
+
+    let minimizedConditionTitle;
+    if (glue == 'initial') {
+        if (status == 0)
+            minimizedConditionTitle = `!(${colName} ${queryType} ${keyword})`;
+        else
+            minimizedConditionTitle = `${colName} ${queryType} ${keyword}`;
+    } else {
+        if (status == 0)
+            minimizedConditionTitle = `${capitalizeFirstLetter(glue)} !(${colName} ${queryType} ${keyword})`;
+        else
+            minimizedConditionTitle = `${capitalizeFirstLetter(glue)} ${colName} ${queryType} ${keyword}`;
+    }
+
+    return minimizedConditionTitle;
+}
 
 var searchModal;
 
@@ -421,19 +448,32 @@ function newSearchCondition() {
     } else {
         //minimize last condition
         const formToMinimizeObject = $(lastForm).serializeArray();
+
+        let glue = formToMinimizeObject[0].value;
+        let colType = formToMinimizeObject[1].value;
         let colName = formToMinimizeObject[2].value;
         let status = formToMinimizeObject[3].value; //0 for Antonym and 1 for normal
         let queryType = formToMinimizeObject[4].value;
         let keyword = formToMinimizeObject[5].value;
-        let minimizedconditionTitle = '';
-        if (status == 0)
-            minimizedconditionTitle = `!(${colName} ${queryType} ${keyword})`;
-        else
-            minimizedconditionTitle = `${colName} ${queryType} ${keyword}`;
 
+        let minimizedConditionTitle = generateminimizedConditionTitle(glue, colName, status, queryType, keyword);
         let newId = `condition-${Date.now()}`;
-        let minimizedConditionTemplate = '<div class="col-auto min-con-container" id="' + newId + '"><div class="minimized-condition"><div class="d-none">' + $(lastForm).parent().get(0).outerHTML + '</div><span class="condition-title">' + minimizedconditionTitle + '</span><span class="fa fa-times" title="Remove" onclick="removeMinimizedSearchCondition(this)"></span><span class="fa fa-pencil" title="Edit" onclick="editMinimizedSearchCondition(this)"></span></div></div>';
+        let minimizedConditionTemplate = '<div class="col-auto min-con-container" id="' + newId + '"><div class="minimized-condition"><div class="d-none">' + $(lastForm).parent().get(0).outerHTML + '</div><span class="condition-title">' + minimizedConditionTitle + '</span><span class="fa fa-times" title="Remove" onclick="removeMinimizedSearchCondition(this)"></span><span class="fa fa-pencil" title="Edit" onclick="editMinimizedSearchCondition(this)"></span></div></div>';
         searchModal.find('.head-row').append(minimizedConditionTemplate);
+        //setting form values
+        let newForm = $(`#${newId} form`);
+        if (glue == 'initial')
+            newForm.find('input[name=Glue]').val(glue);
+        else
+            newForm.find('select[name=Glue]').val(glue);
+        newForm.find('select[name=Column]').val(colName);
+        newForm.find('select[name=Status]').val(status);
+        newForm.find('select[name=Type]').val(queryType);
+        if (colType == 'bool' || colType == 'bool?')
+            newForm.find('input:radio[name="Keyword"]').filter('[value="' + keyword + '"]').attr('checked', true);
+        else
+            newForm.find('input[name=Keyword]').val(keyword);
+        //remove old form
         $(lastForm).parent().remove();
         //get new condition template
         let template = searchModal.find('#new-condition').html();
@@ -441,8 +481,86 @@ function newSearchCondition() {
     }
 }
 
-function deleteAdvancedSearchFormRow(tag) {
-    $(tag).parents('.new-row').remove();
+//this function removes minimized search condition element and form from advanced search modal
+function removeMinimizedSearchCondition(t) {
+    //get minimized search condition list from modal
+    let minimizedConditions = searchModal.find('.min-con-container');
+    let firstItemId = minimizedConditions[0].attributes.id.nodeValue;
+
+    let conditionToRemove = $(t).parents('.min-con-container');
+    let thisItemId = conditionToRemove.attr('id');
+
+    if (firstItemId == thisItemId) {
+        if (minimizedConditions.length > 1) {
+            //make next condition looks like first condition :)
+            let nextConditionId = minimizedConditions[1].attributes.id.nodeValue;
+            let nextCondition = searchModal.find(`#${nextConditionId}`);
+            let nextConditionTitle = nextCondition.find('.condition-title').text();
+            nextConditionTitle = nextConditionTitle.replace('And ', '').replace('Or ', '');
+            nextCondition.find('.condition-title').text(nextConditionTitle);
+            let nextConHiddenForm = nextCondition.find('.d-none form');
+            nextConHiddenForm.find('.col-3').addClass('col-4').removeClass('col-3');
+            let colType = nextConHiddenForm.find('input[name=ColumnType]').val();
+            nextConHiddenForm.find('.col-2').remove();
+            nextConHiddenForm.prepend('<input name="Glue" value="initial" type="hidden" /><input name="ColumnType" value="' + colType + '" type="hidden" />');
+        } else {
+            let hiddenForm = conditionToRemove.find('.d-none > div').html();
+            searchModal.find('.modal-body .new-row').html(hiddenForm);
+        }
+    }
+
+    conditionToRemove.remove();
+}
+
+function editMinimizedSearchCondition(t) {
+    const append = '#edit-condition-modal .modal-body';
+    $(append).html('');
+    //getting form from minimized condition
+    const itemId = $(t).parents('.min-con-container').attr('id');
+    const form = $(t).parents('.minimized-condition').find('form');
+    //clone form into memory
+    let copy = form.clone();
+    //set user selected values
+    form.find('select').each(function (i, v) {
+        let selectedValue = $(v).find('option:selected').val();
+        $(copy.find('select')[i]).find('option[value="' + selectedValue + '"]').attr('selected', 'selected');
+    });
+    //append
+    copy.appendTo(append);
+    $(append).append('<input name="id" value="' + itemId + '" type="hidden" />');
+
+    $('#edit-condition-modal').modal('show');
+}
+
+function saveAdvancedSearchEditCondition() {
+    const body = $('#edit-condition-modal .modal-body');
+    const form = body.find('form');
+    const minimizedConditionId = body.find('input[name=id]').val();
+
+    let glue = form.find('input[name=Glue]').val();
+    if (glue == '')
+        glue = form.find('select[name=Glue]').val();
+
+    let colName = form.find('select[name=Column]').val();
+    let status = form.find('select[name=Status]').val();
+    let queryType = form.find('select[name=Type]').val();
+    let keyword = form.find('input[name=Keyword]').val();
+
+    let minimizedConditionTitle = generateminimizedConditionTitle(glue, colName, status, queryType, keyword);
+
+    //clone form into memory
+    let copy = form.clone(true);
+    //set user selected values
+    form.find('select').each(function (i, v) {
+        let selectedValue = $(v).find('option:selected').val();
+        $(copy.find('select')[i]).find('option[value="' + selectedValue + '"]').attr('selected', 'selected');
+    });
+
+    $(`#${minimizedConditionId} .d-none > div`).html('');
+    copy.appendTo((`#${minimizedConditionId} .d-none > div`));
+    $(`#${minimizedConditionId} .condition-title`).text(minimizedConditionTitle);
+
+    $('#edit-condition-modal').modal('hide');
 }
 
 function searchColumnChange(t) {
@@ -494,27 +612,27 @@ function submitSearch() {
 
     console.log(dataList);
 
-    $.ajax({
-        type: 'POST',
-        url: window.location.pathname,
-        data: {
-            'input': dataList
-        },
-        dataType: 'html',
-        beforeSend: function () {
-            preloader();
-        },
-        success: function (r) {
-            $('#append').html(r);
-            searchModal.modal('hide');
-        },
-        error: function (e) {
-            notify(e.responseText, 'error');
-        },
-        complete: function () {
-            preloader();
-        }
-    });
+    //$.ajax({
+    //    type: 'POST',
+    //    url: window.location.pathname,
+    //    data: {
+    //        'input': dataList
+    //    },
+    //    dataType: 'html',
+    //    beforeSend: function () {
+    //        preloader();
+    //    },
+    //    success: function (r) {
+    //        $('#append').html(r);
+    //        searchModal.modal('hide');
+    //    },
+    //    error: function (e) {
+    //        notify(e.responseText, 'error');
+    //    },
+    //    complete: function () {
+    //        preloader();
+    //    }
+    //});
 
 
     //}
