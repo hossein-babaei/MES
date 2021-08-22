@@ -1,4 +1,5 @@
 ﻿using Helpers;
+using MD.PersianDateTime.Standard;
 using MES.Domain.Models;
 using MES.Helpers;
 using MES.Infra.Data.Context;
@@ -15,6 +16,7 @@ using RestSharp.Authenticators;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -50,6 +52,32 @@ namespace MES.Controllers
         [Display(Name = "Home Page")]
         public async Task<IActionResult> Index()
         {
+            string year = "1400";
+            string month = "7";
+            string day = "31";
+
+            if (CultureInfo.CurrentCulture.Name.ToLower().Contains("en"))
+            {
+                year = "2021";
+                month = "8";
+                day = "21";
+            }
+            var date = new DateTime();
+            bool isValid = false;
+            while (isValid == false)
+                try
+                {
+                    date = DateTime.Parse($"{year}/{month}/{day}");
+                    isValid = true;
+                }
+                catch (FormatException)
+                {
+                    day = (Convert.ToInt32(day) - 1).ToString();
+                }
+
+            var str = date.ToString("yyyy/MM/dd");
+            var finalString = $"{date.Year}/{date.Month}/{date.Day}";
+
             // SqlDataAccess sql = new();
             // var result = sql.GetDataReader("Select * From Message", null, System.Data.CommandType.Text);
 

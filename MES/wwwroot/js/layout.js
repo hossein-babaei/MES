@@ -240,6 +240,19 @@ function redirectToFunction() {
     }
 }
 
+//convert persian digits to english
+const
+    persianNumbers = [/۰/g, /۱/g, /۲/g, /۳/g, /۴/g, /۵/g, /۶/g, /۷/g, /۸/g, /۹/g],
+    arabicNumbers = [/٠/g, /١/g, /٢/g, /٣/g, /٤/g, /٥/g, /٦/g, /٧/g, /٨/g, /٩/g],
+    fixNumbers = function (str) {
+        if (typeof str === 'string') {
+            for (var i = 0; i < 10; i++) {
+                str = str.replace(persianNumbers[i], i).replace(arabicNumbers[i], i);
+            }
+        }
+        return str;
+    };
+
 //remove item from array
 //usage: arr = arrayRemove(arr, item);
 function arrayRemove(arr, value) {
@@ -410,6 +423,19 @@ function generateminimizedConditionTitle(glue, colName, status, queryType, keywo
     return minimizedConditionTitle;
 }
 
+function checkAdvancedSearchMonth(t) {
+    if ($(t).val() == 0)
+        $(t).parent().next().find('select[name=Day]').val(0);
+}
+
+function chechAdvancedSearchDay(t) {
+    if ($(t).val() > 0) {
+        let monthVal = $(t).parents('.col').prev().find('select[name=Month]').val();
+        if (monthVal == 0)
+            $(t).val(0);
+    }
+}
+
 var searchModal;
 
 function advancedSearch(modelName, modalId) {
@@ -441,8 +467,9 @@ function advancedSearch(modelName, modalId) {
 function newSearchCondition() {
     const forms = searchModal.find('.modal-body form');
     let lastForm = forms[forms.length - 1];
+    let isExist = $(lastForm).find('input[name=keyword]').length;
     let lastKeyword = $(lastForm).find('input[name=Keyword]').val();
-    if ($.trim(lastKeyword) == '') {
+    if ($.trim(lastKeyword) == '' && isExist > 0) {
         $(lastForm).find('input[name=Keyword]').get(0).focus();
         notify('The last value is null.', 'error');
     } else {
@@ -454,7 +481,19 @@ function newSearchCondition() {
         let colName = formToMinimizeObject[2].value;
         let status = formToMinimizeObject[3].value; //0 for Antonym and 1 for normal
         let queryType = formToMinimizeObject[4].value;
+
         let keyword = formToMinimizeObject[5].value;
+        if (colType == 'DateTime') {
+            let year = formToMinimizeObject[5].value;
+            let month = formToMinimizeObject[6].value;
+            let day = formToMinimizeObject[7].value;
+            if (month == 0)
+                keyword = year;
+            else if (month > 0 && day == 0)
+                keyword = `${year}/${month}`;
+            else
+                keyword = `${year}/${month}/${day}`;
+        }
 
         let minimizedConditionTitle = generateminimizedConditionTitle(glue, colName, status, queryType, keyword);
         let newId = `condition-${Date.now()}`;
@@ -469,8 +508,13 @@ function newSearchCondition() {
         newForm.find('select[name=Column]').val(colName);
         newForm.find('select[name=Status]').val(status);
         newForm.find('select[name=Type]').val(queryType);
-        if (colType == 'bool' || colType == 'bool?')
+        if (colType == 'bool')
             newForm.find('input:radio[name="Keyword"]').filter('[value="' + keyword + '"]').attr('checked', true);
+        else if (colType == 'DateTime') {
+            newForm.find('select[name=Year]').val(keyword);
+            newForm.find('select[name=Month]').val(formToMinimizeObject[6].value);
+            newForm.find('select[name=Day]').val(formToMinimizeObject[7].value);
+        }
         else
             newForm.find('input[name=Keyword]').val(keyword);
         //remove old form
@@ -504,8 +548,10 @@ function removeMinimizedSearchCondition(t) {
             nextConHiddenForm.find('.col-2').remove();
             nextConHiddenForm.prepend('<input name="Glue" value="initial" type="hidden" /><input name="ColumnType" value="' + colType + '" type="hidden" />');
         } else {
+            let selectedColumn = conditionToRemove.find('select[name=Column]').find('option:selected').val();
             let hiddenForm = conditionToRemove.find('.d-none > div').html();
             searchModal.find('.modal-body .new-row').html(hiddenForm);
+            searchModal.find('.modal-body .new-row select[name=Column] option[value="' + selectedColumn + '"]').attr('selected', 'selected');
         }
     }
 
@@ -520,6 +566,10 @@ function editMinimizedSearchCondition(t) {
     const form = $(t).parents('.minimized-condition').find('form');
     //clone form into memory
     let copy = form.clone();
+    //reset user selected values in select tags
+    copy.find('select').each(function (i, v) {
+        $(v).find('option:selected').removeAttr('selected');
+    });
     //set user selected values
     form.find('select').each(function (i, v) {
         let selectedValue = $(v).find('option:selected').val();
@@ -541,15 +591,33 @@ function saveAdvancedSearchEditCondition() {
     if (glue == '')
         glue = form.find('select[name=Glue]').val();
 
+    let colType = form.find('input[name=ColumnType]').val();
     let colName = form.find('select[name=Column]').val();
     let status = form.find('select[name=Status]').val();
     let queryType = form.find('select[name=Type]').val();
-    let keyword = form.find('input[name=Keyword]').val();
+    let keyword = '';
+    if (colType == 'DateTime') {
+        let year = form.find('select[name=Year]').val();
+        let month = form.find('select[name=Month]').val();
+        let day = form.find('select[name=Day]').val();
+        if (month == 0)
+            keyword = year;
+        else if (month > 0 && day == 0)
+            keyword = `${year}/${month}`;
+        else
+            keyword = `${year}/${month}/${day}`;
+    }
+    else
+        keyword = form.find('input[name=Keyword]').val();
 
     let minimizedConditionTitle = generateminimizedConditionTitle(glue, colName, status, queryType, keyword);
 
     //clone form into memory
     let copy = form.clone(true);
+    //reset user selected values in select tags
+    copy.find('select').each(function (i, v) {
+        $(v).find('option:selected').removeAttr('selected');
+    });
     //set user selected values
     form.find('select').each(function (i, v) {
         let selectedValue = $(v).find('option:selected').val();
@@ -557,7 +625,7 @@ function saveAdvancedSearchEditCondition() {
     });
 
     $(`#${minimizedConditionId} .d-none > div`).html('');
-    copy.appendTo((`#${minimizedConditionId} .d-none > div`));
+    copy.appendTo(`#${minimizedConditionId} .d-none > div`);
     $(`#${minimizedConditionId} .condition-title`).text(minimizedConditionTitle);
 
     $('#edit-condition-modal').modal('hide');
@@ -575,19 +643,42 @@ function searchColumnChange(t) {
         '<option value="=">' + $('#equals-to-translate').val() + '</option>' +
         '<option value=">">></option><option value="<"><</option><option value=">=">>=</option><option value="<="><=</option>';
 
-    if (colType == 'int' || colType == 'long' || colType == 'int?' || colType == 'long?') {
+    if (colType == 'int' || colType == 'long') {
 
         input = '<input name="Keyword" class="form-control form-control-sm" type="number">';
         searchType = '<option value="=" selected="selected">' + $('#equals-to-translate').val() + '</option>' +
             '<option value=">">></option><option value="<"><</option><option value=">=">>=</option><option value="<="><=</option>';
 
     }
-    else if (colType == 'bool' || colType == 'bool?') {
+    else if (colType == 'bool') {
         input = '<div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="Keyword" value="1" checked><label class="form-check-label">True</label></div><div class="form-check form-check-inline"> <input class="form-check-input" type="radio" name="Keyword" value="0"><label class="form-check-label">False</label></div>';
         searchType = '<option value="=" selected="selected">' + $('#equals-to-translate').val() + '</option>';
     }
-    else if (colType == 'DateTime' || colType == 'DateTime?')
-        input = '';
+    else if (colType == 'DateTime') {
+        let year = parseInt(fixNumbers(fYear.format(new Date()))), yearOptions = '',
+            monthOptions = '<option value="0" selected="selected">---</option>', dayOptions = '<option value="0" selected="selected">---</option>';
+
+        for (var i = year - 30; i <= year + 10; i++) {
+            if (year == i)
+                yearOptions += '<option value="' + i + '" selected="selected">' + i + '</option>';
+            else
+                yearOptions += '<option value="' + i + '">' + i + '</option>';
+        }
+
+        for (var i = 1; i <= 12; i++)
+            monthOptions += '<option value="' + i + '">' + i + '</option>';
+
+        for (var i = 1; i <= 31; i++)
+            dayOptions += '<option value="' + i + '">' + i + '</option>';
+
+        input = '<div class="form-row">' +
+            '<div class="col"><select name="Year" class="form-control form-control-sm">' + yearOptions + '</select></div>' +
+            '<div class="col"><select name="Month" class="form-control form-control-sm" onchange="checkAdvancedSearchMonth(this)">' + monthOptions + '</select></div>' +
+            '<div class="col"><select name="Day" class="form-control form-control-sm" onchange="chechAdvancedSearchDay(this)">' + dayOptions + '</select></div>' +
+            '</div>';
+        searchType = '<option value="=" selected="selected">' + $('#equals-to-translate').val() + '</option>' +
+            '<option value=">">></option><option value="<"><</option><option value=">=">>=</option><option value="<="><=</option>';
+    }
     else
         input = '<input name="Keyword" class="form-control form-control-sm" type="text" placeholder="' + $('#type-here-translate').val() + '">';
 
