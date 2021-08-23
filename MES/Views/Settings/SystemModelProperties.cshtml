@@ -60,6 +60,7 @@
 {
     columns.Bound(a => a.Name).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
     columns.Bound(a => a.Type).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
+    columns.Bound(a => a.RelationType).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
     columns.Bound(a => a.RowId).Filterable(false).ClientTemplate("<button class='btn btn-primary btn-sm' onclick='getEdit(this)' data-row-id='#: RowId #'><i class='fa fa-pencil'></i></button>").Title(Localizer["Edit"]).HtmlAttributes(new { @class = "text-center" });
     columns.Bound(a => a.RowId).Filterable(false).ClientTemplate("<button class='btn btn-danger btn-sm' onclick='doRemove(this)' data-row-id='#: RowId #'><i class='fa fa-pencil'></i></button>").Title(Localizer["Delete"]).HtmlAttributes(new { @class = "text-center" });
 })

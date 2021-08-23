@@ -2,6 +2,7 @@
 
 @{
     string selectedColumnType = Model.Properties.Single(a => a.Name.Equals(Model.DefaultSelectedProperty)).Type;
+    string selectedRelationType = Model.Properties.Single(a => a.Name.Equals(Model.DefaultSelectedProperty)).RelationType;
 }
 
 <div class="modal-dialog modal-lg">
@@ -27,11 +28,13 @@
                                 <div class="form-group">
                                     <input name="Glue" value="initial" type="hidden" />
                                     <input name="ColumnType" value="@selectedColumnType" type="hidden" />
+                                    <input name="ColumnRelationType" value="@selectedRelationType" type="hidden" />
                                     <label class="label-sm">@Localizer["Table column"]</label>
                                     <select name="Column" class="form-control form-control-sm" onchange="searchColumnChange(this)">
                                         @foreach (var prop in Model.Properties)
                                         {
-                                            <!option value="@prop.Name" data-type="@prop.Type" @(Model.DefaultSelectedProperty.Equals(prop.Name) ? "selected" : "")>@DataLocalizer[$"{Model.Name}**{prop.Name}"]</!option>
+                                            <!option value="@prop.Name" data-type="@prop.Type" data-rel-type="@prop.RelationType" 
+                                                     @(Model.DefaultSelectedProperty.Equals(prop.Name) ? "selected" : "")>@DataLocalizer[$"{Model.Name}**{prop.Name}"]</!option>
                                         }
                                     </select>
                                 </div>
@@ -138,11 +141,28 @@
                                         }
                                     </select>
                                 </div>
+                                <div class="col-auto">
+                                    <a class="btn btn-primary btn-sm" onclick="setTodayForAdvancedSearchDate(this)">@Localizer["Today"]</a>
+                                </div>
                             </div>
                         }
                         else
                         {
-                            <input name="Keyword" class="form-control form-control-sm" type="text" placeholder="@Localizer["Type here..."]">
+                            if (selectedRelationType == "None")
+                            {
+                                <input name="Keyword" class="form-control form-control-sm" type="text" placeholder="@Localizer["Type here..."]">
+                            }
+                            else
+                            {
+                                <div class="form-row">
+                                    <div class="col-auto">
+                                        <a class="btn btn-outline-primary btn-sm" onclick="searchInRelation(this)">@Localizer["See More"]</a>
+                                    </div>
+                                    <div class="col">
+                                        <input name="Keyword" class="form-control form-control-sm" type="text" placeholder="@Localizer["Type here..."]">
+                                    </div>
+                                </div>
+                            }
                         }
                     </div>
                 </form>
@@ -179,6 +199,7 @@
                             </select>
                         </div>
                         <input name="ColumnType" value="@selectedColumnType" type="hidden" />
+                        <input name="ColumnRelationType" value="@selectedRelationType" type="hidden" />
                     </div>
                     <div class="col-3">
                         <div class="form-group">
@@ -186,7 +207,8 @@
                             <select name="Column" class="form-control form-control-sm" onchange="searchColumnChange(this)">
                                 @foreach (var prop in Model.Properties)
                                 {
-                                    <!option value="@prop.Name" data-type="@prop.Type" @(Model.DefaultSelectedProperty.Equals(prop.Name) ? "selected" : "")>@DataLocalizer[$"{Model.Name}**{prop.Name}"]</!option>
+                                    <!option value="@prop.Name" data-type="@prop.Type" data-rel-type="@prop.RelationType" 
+                                             @(Model.DefaultSelectedProperty.Equals(prop.Name) ? "selected" : "")>@DataLocalizer[$"{Model.Name}**{prop.Name}"]</!option>
                                 }
                             </select>
                         </div>
@@ -267,7 +289,7 @@
 
                     <div class="form-row">
                         <div class="col">
-                            <select class="form-control form-control-sm">
+                            <select name="Year" class="form-control form-control-sm">
                                 @foreach (var year in years)
                                 {
                                     <!option value="@year" @if (year == currentYear) { <text> selected="selected" </text> }>@year</!option>
@@ -292,11 +314,28 @@
                                 }
                             </select>
                         </div>
+                        <div class="col-auto">
+                            <a class="btn btn-primary btn-sm" onclick="setTodayForAdvancedSearchDate(this)">@Localizer["Today"]</a>
+                        </div>
                     </div>
                 }
                 else
                 {
-                    <input name="Keyword" class="form-control form-control-sm" type="text" placeholder="@Localizer["Type here..."]">
+                    if (selectedRelationType == "None")
+                    {
+                        <input name="Keyword" class="form-control form-control-sm" type="text" placeholder="@Localizer["Type here..."]">
+                    }
+                    else
+                    {
+                        <div class="form-row">
+                            <div class="col-auto">
+                                <a class="btn btn-outline-primary btn-sm" onclick="searchInRelation(this)">@Localizer["See More"]</a>
+                            </div>
+                            <div class="col">
+                                <input name="Keyword" class="form-control form-control-sm" type="text" placeholder="@Localizer["Type here..."]">
+                            </div>
+                        </div>
+                    }
                 }
             </div>
         </form>
@@ -308,3 +347,6 @@
 <input type="hidden" id="start-with-translate" value="@Localizer["Start with"]" />
 <input type="hidden" id="end-with-translate" value="@Localizer["End with"]" />
 <input type="hidden" id="equals-to-translate" value="@Localizer["Equals to"]" />
+<input type="hidden" id="today-translate" value="@Localizer["Today"]" />
+<input type="hidden" id="see-more-translate" value="@Localizer["See More"]" />
+<input type="hidden" id="search-validation-message-translate" value="@Localizer["Form validation was failed. Please review your information."]" />

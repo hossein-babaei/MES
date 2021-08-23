@@ -1161,6 +1161,7 @@ namespace MES.Controllers
 
                 item.Name = s.Name;
                 item.Type = s.Type;
+                item.RelationType = s.RelationType;
 
                 try
                 {

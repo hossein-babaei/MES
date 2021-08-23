@@ -298,5 +298,11 @@
     "inputFiles": [
       "wwwroot/js/settings/system-model-properties.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/advanced-search.min.js",
+    "inputFiles": [
+      "wwwroot/js/advanced-search.js"
+    ]
   }
 ]

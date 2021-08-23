@@ -176,6 +176,7 @@ namespace MES.Controllers
                                 {
                                     Name = prop.Name,
                                     Type = prop.Type.Replace("?", ""),
+                                    RelationType = prop.RelationType,
                                     SystemModelId = itemToAdd.Id
                                 });
             }

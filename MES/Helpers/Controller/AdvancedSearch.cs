@@ -14,9 +14,10 @@ namespace Helpers.Controller
 
                 string glue = itemArray[0].Split('=')[1];
                 string columnType = itemArray[1].Split('=')[1];
-                string tableColumn = itemArray[2].Split('=')[1];
-                int status = Convert.ToInt32(itemArray[3].Split('=')[1]);
-                string type = itemArray[4].Split('=')[1];
+                string columnRelType = itemArray[2].Split('=')[1];
+                string tableColumn = itemArray[3].Split('=')[1];
+                int status = Convert.ToInt32(itemArray[4].Split('=')[1]);
+                string type = itemArray[5].Split('=')[1];
 
 
                 if (!item.Equals(input[0]))
@@ -27,9 +28,9 @@ namespace Helpers.Controller
                 bool ignoreFollowing = false;
                 if (columnType.Equals("DateTime"))
                 {
-                    string year = itemArray[5].Split('=')[1];
-                    string month = itemArray[6].Split('=')[1];
-                    string day = itemArray[7].Split('=')[1];
+                    string year = itemArray[6].Split('=')[1];
+                    string month = itemArray[7].Split('=')[1];
+                    string day = itemArray[8].Split('=')[1];
 
                     if (month == "0")
                     {
@@ -51,9 +52,9 @@ namespace Helpers.Controller
                             }
 
                         if (status == 0)
-                            query += $"not {tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' and not {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}'";
+                            query += $"(not ({tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' and {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}'))";
                         else
-                            query += $"{tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' and {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}'";
+                            query += $"({tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' and {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}')";
                     }
                     else if(month != "0" && day == "0")
                     {
@@ -74,9 +75,9 @@ namespace Helpers.Controller
                             }
 
                         if (status == 0)
-                            query += $"not {tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' and not {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}'";
+                            query += $"(not ({tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' and {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}'))";
                         else
-                            query += $"{tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' and {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}'";
+                            query += $"({tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' and {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}')";
                     }
                     else
                     {
@@ -96,7 +97,7 @@ namespace Helpers.Controller
                     }
                 }
                 else
-                    keyword = itemArray[5].Split('=')[1];
+                    keyword = itemArray[6].Split('=')[1];
 
                 if (!ignoreFollowing)
                 {

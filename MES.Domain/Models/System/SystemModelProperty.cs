@@ -20,6 +20,10 @@ namespace MES.Domain.Models
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Name { get; set; }
 
+        [Display(Name = "SystemModelProperty**RelationType")]
+        [StringLength(4)]
+        public string RelationType { get; set; }
+
         [Required]
         public long SystemModelId { get; set; }
         public SystemModel SystemModel { get; set; }

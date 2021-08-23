@@ -29,6 +29,24 @@ namespace ReadDirectoryTag
 
         private static void ProcessFile(string path)
         {
+            List<string> types = new List<string>
+            {
+                "long",
+                "long?",
+                "int",
+                "int?",
+                "DateTime",
+                "DateTime?",
+                "string",
+                "bool",
+                "bool?",
+                "byte[]",
+                "Guid",
+                "byte",
+                "DateTimeOffset",
+                "HierarchyId"
+            };
+
             string endsWith = "";
             if (path.Contains("\\MES.Domain"))
                 endsWith = ".cs";
@@ -84,10 +102,20 @@ namespace ReadDirectoryTag
                     {
                         var itemArr = thisLine.Replace("{", "").Replace("}", "").Replace("get;", "").Replace("set;", "").Replace("public", "").Trim().Split(" ");
 
+                        string relType = "";
+                        string type = itemArr[0];
+                        if (types.Contains(type))
+                            relType = "None";
+                        else if (type.Contains("ICollection") || type.Contains("List"))
+                            relType = "Many";
+                        else
+                            relType = "One";
+
                         item.Properties.Add(new ModelProperties
                         {
                             Name = itemArr[1],
-                            Type = itemArr[0]
+                            Type = type,
+                            RelationType = relType
                         });
                     }
 

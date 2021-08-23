@@ -40,8 +40,8 @@ $(document).ready(function () {
     if (options) {
         var originalOptions = grid.getOptions();
 
-        options.columns[2].template = originalOptions.columns[2].template;
         options.columns[3].template = originalOptions.columns[3].template;
+        options.columns[4].template = originalOptions.columns[4].template;
 
         grid.setOptions(options);
     }

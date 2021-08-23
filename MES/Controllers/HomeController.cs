@@ -39,44 +39,48 @@ namespace MES.Controllers
         }
 
         [HttpPost("/advanced-search")]
-        public async Task<IActionResult> AdvancedSearch(string modelName)
+        public async Task<IActionResult> AdvancedSearch(string modelName, string type)
         {
             var data = await db.SystemModel.Include(a => a.Properties).AsNoTracking().FirstOrDefaultAsync(a => a.Name.ToLower().Equals(modelName.ToLower()));
 
             if (data == null) return NotFound();
 
-            return PartialView("_AdvancedSearch", data);
+            string partialName = "_AdvancedSearchInRelation";
+            if (type == "initial")
+                partialName = "_AdvancedSearch";
+
+            return PartialView(partialName, data);
         }
 
         [HttpGet]
         [Display(Name = "Home Page")]
         public async Task<IActionResult> Index()
         {
-            string year = "1400";
-            string month = "7";
-            string day = "31";
+            //string year = "1400";
+            //string month = "7";
+            //string day = "31";
 
-            if (CultureInfo.CurrentCulture.Name.ToLower().Contains("en"))
-            {
-                year = "2021";
-                month = "8";
-                day = "21";
-            }
-            var date = new DateTime();
-            bool isValid = false;
-            while (isValid == false)
-                try
-                {
-                    date = DateTime.Parse($"{year}/{month}/{day}");
-                    isValid = true;
-                }
-                catch (FormatException)
-                {
-                    day = (Convert.ToInt32(day) - 1).ToString();
-                }
+            //if (CultureInfo.CurrentCulture.Name.ToLower().Contains("en"))
+            //{
+            //    year = "2021";
+            //    month = "8";
+            //    day = "21";
+            //}
+            //var date = new DateTime();
+            //bool isValid = false;
+            //while (isValid == false)
+            //    try
+            //    {
+            //        date = DateTime.Parse($"{year}/{month}/{day}");
+            //        isValid = true;
+            //    }
+            //    catch (FormatException)
+            //    {
+            //        day = (Convert.ToInt32(day) - 1).ToString();
+            //    }
 
-            var str = date.ToString("yyyy/MM/dd");
-            var finalString = $"{date.Year}/{date.Month}/{date.Day}";
+            //var str = date.ToString("yyyy/MM/dd");
+            //var finalString = $"{date.Year}/{date.Month}/{date.Day}";
 
             // SqlDataAccess sql = new();
             // var result = sql.GetDataReader("Select * From Message", null, System.Data.CommandType.Text);
