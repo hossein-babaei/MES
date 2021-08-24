@@ -833,6 +833,14 @@ nav .svg {
     height: 30px
 }
 
+.modal-body #append-result{
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.modal-body .s-d-none{
+    display: none;
+}
 
 
 

@@ -892,6 +892,15 @@ nav .svg {
         padding: .25rem .75rem
     }
 
+.modal-body #append-result {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.modal-body .s-d-none {
+    display: none;
+}
+
 
 
 

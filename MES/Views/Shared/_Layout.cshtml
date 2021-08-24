@@ -41,7 +41,7 @@
     @*<link href="~/lib/uikit/css/uikit.min.css" rel="stylesheet" />
         <script src="~/lib/uikit/js/uikit-core.min.js"></script>*@
 </head>
-<body class="app header-fixed sidebar-fixed aside-menu-fixed
+<body data-active-modal="0" class="app header-fixed sidebar-fixed aside-menu-fixed
       @(string.IsNullOrEmpty(cookies["SidebarShow"]) ? "sidebar-lg-show" : cookies["SidebarShow"] == "1" ? "sidebar-lg-show" : "")
       @(string.IsNullOrEmpty(cookies["SidebarMinimized"]) ? "" : cookies["SidebarMinimized"] == "1" ? "brand-minimized sidebar-minimized" : "")">
 
@@ -119,9 +119,11 @@
         </div>
     </div>
 
+    <div id="modal-section"></div>
+
     <!--Edit Advanced Search condition Modal-->
-    <div class="modal fade" id="edit-condition-modal" tabindex="-1" role="dialog" aria-hidden="true" style="z-index:1051">
-        <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal fade" id="edit-condition-modal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
                     <h4 class="modal-title">@Localizer["Edit Condition"]</h4>
@@ -137,8 +139,6 @@
             </div>
         </div>
     </div>
-
-    <div id="modal-section" data-active-modal="0"></div>
 
     <partial name="_Preloader" />
 

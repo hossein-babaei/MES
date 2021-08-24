@@ -1,4 +1,22 @@
-﻿let searchModal;
+﻿let searchModal, zIndex = 1051;
+
+//click event for table row of result table and toggle checkbox in the table
+$(document).on('click', '.table-sm.table-hover tbody tr', function () {
+    $(this).find('input[type=checkbox]').prop("checked", !$(this).find('input[type=checkbox]').prop("checked"));
+});
+
+$('#edit-condition-modal').on('show.bs.modal', function (event) {
+    $(this).css('z-index', zIndex);
+    zIndex++;
+});
+
+$('#edit-condition-modal').on('hidden.bs.modal', function (event) {
+    zIndex--;
+});
+
+function closeSearchModal() {
+    searchModal.modal('hide');
+}
 
 function generateminimizedConditionTitle(glue, colName, status, queryType, keyword) {
     if (queryType == '%a%')
@@ -65,7 +83,7 @@ function validateAdvancedSearchForm(form) {
 }
 
 function getAdvancedSearchModal(modelName, type) {
-    let activeModalCount = parseInt($('#modal-section').data('active-modal'));
+    let activeModalCount = parseInt($('body').data('active-modal'));
     let modalName;
 
     switch (activeModalCount) {
@@ -85,9 +103,9 @@ function getAdvancedSearchModal(modelName, type) {
             return false;
     }
 
-    $('#modal-section').data('active-modal', activeModalCount);
+    $('body').data('active-modal', activeModalCount);
 
-    $('#modal-section').append('<div class="modal fade" id="' + modalName + '" tabindex="-1" role="dialog" aria-hidden="true"></div>');
+    $('body').append('<div class="modal fade" id="' + modalName + '" tabindex="-1" role="dialog" aria-hidden="true"></div>');
     modalName = '#' + modalName;
 
     $.ajax({
@@ -99,8 +117,9 @@ function getAdvancedSearchModal(modelName, type) {
             preloader();
         },
         success: function (r) {
-            $(modalName).html(r);
+
             $(modalName).modal('show');
+            $(modalName).html(r);
         },
         error: function (e) {
             notify(e.responseText, 'error');
@@ -112,10 +131,19 @@ function getAdvancedSearchModal(modelName, type) {
     searchModal = $(modalName);
 
     searchModal.on('hidden.bs.modal', function (event) {
-        let activeModalCount = parseInt($('#modal-section').data('active-modal'));
+        let activeModalCount = parseInt($('body').data('active-modal'));
         activeModalCount--;
-        $('#modal-section').data('active-modal', activeModalCount);
+        zIndex--;
+        $('body').data('active-modal', activeModalCount);
         searchModal.remove();
+
+        if (activeModalCount > 0)
+            searchModal = $(`#advanced-search-modal${activeModalCount}`);
+    });
+
+    searchModal.on('show.bs.modal', function (event) {
+        searchModal.css('z-index', zIndex);
+        zIndex++;
     });
 }
 
@@ -364,7 +392,7 @@ function searchColumnChange(t) {
     form.find('.keyword').html(input);
 }
 
-function submitSearch() {
+function submitSearch(modelName, type) {
     const forms = searchModal.find('.modal-body form');
     var lastForm = forms[forms.length - 1];
 
@@ -380,7 +408,7 @@ function submitSearch() {
 
         $.ajax({
             type: 'POST',
-            url: window.location.pathname,
+            url: `/Search/${modelName}`,
             data: {
                 'input': dataList
             },
@@ -389,8 +417,35 @@ function submitSearch() {
                 preloader();
             },
             success: function (r) {
-                $('#append').html(r);
-                searchModal.modal('hide');
+
+                let htmlObject = $($.parseHTML(r));
+                let cardHeader = htmlObject.find('.card-header');
+                let cardBody = htmlObject.find('.card-body');
+                let cardFooter = htmlObject.find('.card-footer');
+
+                if (type == 'initial') {
+
+                    if (cardHeader.length > 0)
+                        $('#append .card-header').html(cardHeader.html());
+
+                    if (cardBody.length > 0)
+                        $('#append .card-body').html(cardBody.html());
+
+                    if (cardFooter.length > 0)
+                        $('#append .card-footer').html(cardFooter.html());
+
+                    searchModal.modal('hide');
+                } else {
+                    cardBody.find('table').addClass(['table-sm', 'table-hover', 'mt-3', 'mb-0']).removeClass('m-0');
+                    cardBody.find('table .d-none').removeClass('d-none');
+                    let htmlStr = '<div class="card-body">' + cardBody.html() + '</div>';
+
+                    if (cardFooter.length > 0)
+                        htmlStr += '<div class="card-footer">' + cardFooter.html() + '</div>';
+
+                    $('#append-result').html('<div class="card" id="append">' + htmlStr + '</div>');
+                }
+
             },
             error: function (e) {
                 notify(e.responseText, 'error');
@@ -410,6 +465,64 @@ function searchInRelation(t) {
 
     getAdvancedSearchModal(columnName, 'notInitial');
 }
+
+function moveResult(t) {
+    let checkboxes = $(t).parents('.modal-content').find('#append-result input[type=checkbox]');
+    let values = [];
+    if (checkboxes.length > 0) {
+        $.each(checkboxes, function (i, v) {
+            if ($(v).prop('checked'))
+                values.push($(v).val());
+        });
+    }
+
+    //find previous modal and move selected ids to form
+    let activeModalCount = parseInt($('body').data('active-modal'));
+    const prevModal = $(`#advanced-search-modal${activeModalCount - 1}`);
+    let forms = prevModal.find('.modal-body form');
+    let lastForm = forms[forms.length - 1];
+    $(lastForm).find('input[name=Keyword]').val(values);
+    searchModal.modal('hide');
+}
+
+$(document).ready(function () {
+    //var txt = '<div><table class="tbl"></table></div>';
+    //var table = $($.parseHTML(txt)).find('table');
+    //table.addClass(['xxx','yyy']).removeClass('tbl');
+    //console.log(table);
+
+    //$.ajax({
+    //    type: 'POST',
+    //    url: `/Home/TestPartial`,
+    //    data: { },
+    //    dataType: 'html',
+    //    beforeSend: function () {
+    //        preloader();
+    //    },
+    //    success: function (r) {
+
+    //        let htmlObject = $($.parseHTML(r));
+    //        let cardHeader = htmlObject.find('.card-header');
+    //        let cardBody = htmlObject.find('.card-body');
+    //        let cardFooter = htmlObject.find('.card-footer');
+
+    //        cardBody.find('table').addClass(['table-sm', 'table-hover', 'mt-3', 'mb-0']).removeClass('m-0');
+    //        let htmlStr = '<div class="card-body">' + cardBody.html() + '</div>';
+
+    //        if (cardFooter.length > 0)
+    //            htmlStr += '<div class="card-footer">' + cardFooter.html() + '</div>';
+
+    //        console.log('<div class="card" id="append">' + htmlStr + '</div>');
+
+    //    },
+    //    error: function (e) {
+    //        notify(e.responseText, 'error');
+    //    },
+    //    complete: function () {
+    //        preloader();
+    //    }
+    //});
+});
 
 function standardSearch(url, modalId) {
     if ($.trim(url) == '' || $.trim(modalId) == '')

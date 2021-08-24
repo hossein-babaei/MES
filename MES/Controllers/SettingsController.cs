@@ -136,16 +136,6 @@ namespace MES.Controllers
             return View(await db.SystemLanguage.OrderBy(a => a.Id).ToListAsync());
         }
 
-        [HttpPost]
-        public async Task<IActionResult> SystemLanguage(string[] input)
-        {
-            var data = await db.SystemLanguage.FromSqlRaw(AdvancedSearch.MakeQuery("select * from SystemLanguage with(nolock) where ", input)).OrderByDescending(a => a.Id).ToListAsync();
-
-            ViewData["Input"] = input;
-
-            return PartialView("~/Views/Settings/Search/SystemLanguage.cshtml", data);
-        }
-
         [HttpGet]
         [Display(Name = "Create System Language")]
         public async Task<IActionResult> CreateSystemLanguage()

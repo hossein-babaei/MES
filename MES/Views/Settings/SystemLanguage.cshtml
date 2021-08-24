@@ -17,7 +17,7 @@
 </ol>
 
 <div class="container-fluid">
-    <div class="card">
+    <div class="card" id="append">
         <div class="card-header">
             <div class="row">
                 <div class="col-auto">
@@ -28,7 +28,7 @@
                 </div>
             </div>
         </div>
-        <div class="card-body" id="append">
+        <div class="card-body">
             <table class="table table-responsive-sm table-bordered m-0">
                 <thead>
                     <tr>
@@ -39,7 +39,8 @@
                         <th>@Html.DisplayNameFor(a => a.NativeName)</th>
                         <th>@Html.DisplayNameFor(a => a.LanguageShortName)</th>
                         <th>@Html.DisplayNameFor(a => a.IsActive)</th>
-                        <th>@Localizer["Edit"]</th>
+                        <th class="s-d-none">@Localizer["Edit"]</th>
+                        <th class="d-none">@Localizer["Select"]</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -62,10 +63,15 @@
                                     <span class="badge badge-primary">@Localizer["Inactive"]</span>
                                 }
                             </td>
-                            <td>
+                            <td class="s-d-none">
                                 <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemLanguage")', @item.Id)">
                                     <i class="fa fa-edit"></i>
                                 </button>
+                            </td>
+                            <td class="d-none">
+                                <div class="form-group form-check">
+                                    <input type="checkbox" value="@i" class="form-check-input" />
+                                </div>
                             </td>
                         </tr>
                         i++;
