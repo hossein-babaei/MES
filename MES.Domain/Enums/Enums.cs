@@ -135,4 +135,11 @@
         datetime,
         textarea
     }
+
+    public enum SystemModelPropertyRelationType
+    {
+        None,
+        One,
+        Many
+    }
 }

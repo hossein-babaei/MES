@@ -13,6 +13,6 @@ namespace ReadDirectoryTag.Models
     {
         public string Type { get; set; }
         public string Name { get; set; }
-        public string RelationType { get; set; }
+        public byte RelationType { get; set; }
     }
 }

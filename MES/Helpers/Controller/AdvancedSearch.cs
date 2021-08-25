@@ -5,7 +5,8 @@ namespace Helpers.Controller
 {
     public static class AdvancedSearch
     {
-        public static string MakeQuery(string query, string[] input)
+
+        public static string MakeQuery(string query, string[] input, string tableName)
         {
             foreach (var item in input)
             {
@@ -101,38 +102,77 @@ namespace Helpers.Controller
 
                 if (!ignoreFollowing)
                 {
-                    if (status == 0)
+                    if (columnRelType.Equals("Many"))
                     {
-                        query += type switch
+                        var relatedTable = columnType.Replace("ICollection<", "").Replace("List<", "").Replace(">", "");
+
+                        string subQuery = "";
+                        var values = keyword.Split("||", StringSplitOptions.RemoveEmptyEntries);
+
+                        if (values.Length == 1)
+                            subQuery += $"({MakeDecision(status, type, "Id", values[0])})";
+                        else
                         {
-                            "%a%" => $"{tableColumn} not like N'%{keyword}%'",
-                            "a%" => $"{tableColumn} not like N'{keyword}%'",
-                            "%a" => $"{tableColumn} not like N'%{keyword}'",
-                            "=" => $"{tableColumn}!='{keyword}'",
-                            ">" => $"not {tableColumn}>'{keyword}'",
-                            "<" => $"not {tableColumn}<'{keyword}'",
-                            ">=" => $"not {tableColumn}>='{keyword}'",
-                            "<=" => $"not {tableColumn}<='{keyword}'",
-                            _ => $"{tableColumn} not like N'%{keyword}%'",
-                        };
+                            for (int i = 0; i < values.Length; i++)
+                            {
+                                if (i == values.Length - 1)
+                                    subQuery += $"{MakeDecision(status, type, "Id", values[i])})";
+                                else if (i == 0)
+                                    subQuery += $"({MakeDecision(status, type, "Id", values[i])} or ";
+                                else
+                                    subQuery += $"{MakeDecision(status, type, "Id", values[i])} or ";
+                            }
+                        }
+                            
+
+                        query += $"{tableName} in (select {relatedTable}.{} from {relatedTable} where ({subQuery}))";
+
+                        ignoreFollowing = true;
                     }
-                    else
-                    {
-                        query += type switch
-                        {
-                            "%a%" => $"{tableColumn} like N'%{keyword}%'",
-                            "a%" => $"{tableColumn} like N'{keyword}%'",
-                            "%a" => $"{tableColumn} like N'%{keyword}'",
-                            "=" => $"{tableColumn}='{keyword}'",
-                            ">" => $"{tableColumn}>'{keyword}'",
-                            "<" => $"{tableColumn}<'{keyword}'",
-                            ">=" => $"{tableColumn}>='{keyword}'",
-                            "<=" => $"{tableColumn}<='{keyword}'",
-                            _ => $"{tableColumn} like N'%{keyword}%'",
-                        };
-                    }
+
+                    if (!ignoreFollowing)
+                        query += MakeDecision(status, type, tableColumn, keyword);
+
                 }
             }
+            return query;
+        }
+
+        private static string MakeDecision(int status, string type, string tableColumn, string keyword)
+        {
+            string query = "";
+
+            if (status == 0)
+            {
+                query += type switch
+                {
+                    "%a%" => $"{tableColumn} not like N'%{keyword}%'",
+                    "a%" => $"{tableColumn} not like N'{keyword}%'",
+                    "%a" => $"{tableColumn} not like N'%{keyword}'",
+                    "=" => $"{tableColumn}!='{keyword}'",
+                    ">" => $"not {tableColumn}>'{keyword}'",
+                    "<" => $"not {tableColumn}<'{keyword}'",
+                    ">=" => $"not {tableColumn}>='{keyword}'",
+                    "<=" => $"not {tableColumn}<='{keyword}'",
+                    _ => $"{tableColumn} not like N'%{keyword}%'",
+                };
+            }
+            else
+            {
+                query += type switch
+                {
+                    "%a%" => $"{tableColumn} like N'%{keyword}%'",
+                    "a%" => $"{tableColumn} like N'{keyword}%'",
+                    "%a" => $"{tableColumn} like N'%{keyword}'",
+                    "=" => $"{tableColumn}='{keyword}'",
+                    ">" => $"{tableColumn}>'{keyword}'",
+                    "<" => $"{tableColumn}<'{keyword}'",
+                    ">=" => $"{tableColumn}>='{keyword}'",
+                    "<=" => $"{tableColumn}<='{keyword}'",
+                    _ => $"{tableColumn} like N'%{keyword}%'",
+                };
+            }
+
             return query;
         }
     }

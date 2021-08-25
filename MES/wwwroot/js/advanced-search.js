@@ -1,4 +1,4 @@
-﻿let searchModal, zIndex = 1051;
+﻿let searchModal, activeModalCount = 0, zIndex = 1050;
 
 //click event for table row of result table and toggle checkbox in the table
 $(document).on('click', '.table-sm.table-hover tbody tr', function () {
@@ -64,48 +64,44 @@ function setTodayForAdvancedSearchDate(t) {
 }
 
 function validateAdvancedSearchForm(form) {
-    const colType = $(form).find('input[name=ColumnType]').val();
+    const relType = $(form).find('input[name=ColumnRelationType]').val();
 
-    if (colType == 'string' || colType == 'int' || colType == 'long') {
+    if (relType == 0) {
+
+        const colType = $(form).find('input[name=ColumnType]').val();
+
+        if (colType == 'string' || colType == 'int' || colType == 'long') {
+
+            const input = $(form).find('input[name=Keyword]').val();
+
+            if (colType == 'string') {
+                if ($.trim(input) == '')
+                    return false;
+            } else {
+                var regex = /^[0-9]+$/;
+                if (!input.match(regex))
+                    return false;
+            }
+        }
+
+    } else {
 
         const input = $(form).find('input[name=Keyword]').val();
 
-        if (colType == 'string') {
-            if ($.trim(input) == '')
-                return false;
-        } else {
-            var regex = /^[0-9]+$/;
-            if (!input.match(regex))
-                return false;
-        }
+        if ($.trim(input) == '')
+            return false;
     }
+
     return true;
 }
 
 function getAdvancedSearchModal(modelName, type) {
-    let activeModalCount = parseInt($('body').data('active-modal'));
     let modalName;
 
-    switch (activeModalCount) {
-        case 0:
-            modalName = 'advanced-search-modal1';
-            activeModalCount++;
-            break;
-        case 1:
-            modalName = 'advanced-search-modal2';
-            activeModalCount++;
-            break;
-        case 2:
-            modalName = 'advanced-search-modal3';
-            activeModalCount++;
-            break;
-        default:
-            return false;
-    }
+    activeModalCount++;
+    modalName = `advanced-search-modal${activeModalCount}`;
 
-    $('body').data('active-modal', activeModalCount);
-
-    $('body').append('<div class="modal fade" id="' + modalName + '" tabindex="-1" role="dialog" aria-hidden="true"></div>');
+    $('body').append('<div class="modal" id="' + modalName + '" tabindex="-1" role="dialog" data-backdrop="static" aria-hidden="true"></div>');
     modalName = '#' + modalName;
 
     $.ajax({
@@ -131,10 +127,8 @@ function getAdvancedSearchModal(modelName, type) {
     searchModal = $(modalName);
 
     searchModal.on('hidden.bs.modal', function (event) {
-        let activeModalCount = parseInt($('body').data('active-modal'));
         activeModalCount--;
         zIndex--;
-        $('body').data('active-modal', activeModalCount);
         searchModal.remove();
 
         if (activeModalCount > 0)
@@ -142,8 +136,21 @@ function getAdvancedSearchModal(modelName, type) {
     });
 
     searchModal.on('show.bs.modal', function (event) {
+
         searchModal.css('z-index', zIndex);
         zIndex++;
+
+        // set top and (right or left based on the current language) of modal
+        let currentTop = parseInt(searchModal.css('top'));
+        searchModal.css('top', (currentTop + 30) * (activeModalCount - 1));
+        if (isRtl == 0) {
+            let currentLeft = parseInt(searchModal.css('left'));
+            searchModal.css('left', (currentLeft + 30) * (activeModalCount - 1));
+        } else {
+            let currentRight = parseInt(searchModal.css('right'));
+            searchModal.css('right', (currentRight + 30) * (activeModalCount - 1));
+        }
+
     });
 }
 
@@ -377,7 +384,7 @@ function searchColumnChange(t) {
             '<option value=">">></option><option value="<"><</option><option value=">=">>=</option><option value="<="><=</option>';
     }
     else {
-        if (colRelType == "None") {
+        if (colRelType == 0) {
             input = '<input name="Keyword" class="form-control form-control-sm" type="text" placeholder="' + $('#type-here-translate').val() + '">';
         } else {
             input = '<div class="form-row">' +
@@ -405,6 +412,8 @@ function submitSearch(modelName, type) {
             dataList.push(data);
         }
         );
+
+        console.log(dataList);
 
         $.ajax({
             type: 'POST',
@@ -436,6 +445,7 @@ function submitSearch(modelName, type) {
 
                     searchModal.modal('hide');
                 } else {
+
                     cardBody.find('table').addClass(['table-sm', 'table-hover', 'mt-3', 'mb-0']).removeClass('m-0');
                     cardBody.find('table .d-none').removeClass('d-none');
                     let htmlStr = '<div class="card-body">' + cardBody.html() + '</div>';
@@ -461,7 +471,8 @@ function submitSearch(modelName, type) {
 }
 
 function searchInRelation(t) {
-    var columnName = $(t).parents('form').find('select[name=Column]').val();
+    let columnType = $(t).parents('form').find('input[name=ColumnType]').val();
+    let columnName = columnType.replace('ICollection<', '').replace('>', '').replace('List<', '');
 
     getAdvancedSearchModal(columnName, 'notInitial');
 }
@@ -477,52 +488,22 @@ function moveResult(t) {
     }
 
     //find previous modal and move selected ids to form
-    let activeModalCount = parseInt($('body').data('active-modal'));
     const prevModal = $(`#advanced-search-modal${activeModalCount - 1}`);
     let forms = prevModal.find('.modal-body form');
     let lastForm = forms[forms.length - 1];
-    $(lastForm).find('input[name=Keyword]').val(values);
+
+    let toRequiredString = '';
+
+    $.each(values, function (i, v) {
+        if (i == values.length - 1)
+            toRequiredString += v;
+        else
+            toRequiredString += `${v}||`;
+    });
+
+    $(lastForm).find('input[name=Keyword]').val(toRequiredString);
     searchModal.modal('hide');
 }
-
-$(document).ready(function () {
-    //var txt = '<div><table class="tbl"></table></div>';
-    //var table = $($.parseHTML(txt)).find('table');
-    //table.addClass(['xxx','yyy']).removeClass('tbl');
-    //console.log(table);
-
-    //$.ajax({
-    //    type: 'POST',
-    //    url: `/Home/TestPartial`,
-    //    data: { },
-    //    dataType: 'html',
-    //    beforeSend: function () {
-    //        preloader();
-    //    },
-    //    success: function (r) {
-
-    //        let htmlObject = $($.parseHTML(r));
-    //        let cardHeader = htmlObject.find('.card-header');
-    //        let cardBody = htmlObject.find('.card-body');
-    //        let cardFooter = htmlObject.find('.card-footer');
-
-    //        cardBody.find('table').addClass(['table-sm', 'table-hover', 'mt-3', 'mb-0']).removeClass('m-0');
-    //        let htmlStr = '<div class="card-body">' + cardBody.html() + '</div>';
-
-    //        if (cardFooter.length > 0)
-    //            htmlStr += '<div class="card-footer">' + cardFooter.html() + '</div>';
-
-    //        console.log('<div class="card" id="append">' + htmlStr + '</div>');
-
-    //    },
-    //    error: function (e) {
-    //        notify(e.responseText, 'error');
-    //    },
-    //    complete: function () {
-    //        preloader();
-    //    }
-    //});
-});
 
 function standardSearch(url, modalId) {
     if ($.trim(url) == '' || $.trim(modalId) == '')

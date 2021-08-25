@@ -1,4 +1,5 @@
-﻿using ReadDirectoryTag.Models;
+﻿using MES.Domain.Enums;
+using ReadDirectoryTag.Models;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -41,9 +42,12 @@ namespace ReadDirectoryTag
                 "bool",
                 "bool?",
                 "byte[]",
+                "long[]",
                 "Guid",
                 "byte",
+                "byte?",
                 "DateTimeOffset",
+                "DateTimeOffset?",
                 "HierarchyId"
             };
 
@@ -102,14 +106,14 @@ namespace ReadDirectoryTag
                     {
                         var itemArr = thisLine.Replace("{", "").Replace("}", "").Replace("get;", "").Replace("set;", "").Replace("public", "").Trim().Split(" ");
 
-                        string relType = "";
+                        byte relType;
                         string type = itemArr[0];
                         if (types.Contains(type))
-                            relType = "None";
+                            relType = (byte)SystemModelPropertyRelationType.None;
                         else if (type.Contains("ICollection") || type.Contains("List"))
-                            relType = "Many";
+                            relType = (byte)SystemModelPropertyRelationType.Many;
                         else
-                            relType = "One";
+                            relType = (byte)SystemModelPropertyRelationType.One;
 
                         item.Properties.Add(new ModelProperties
                         {

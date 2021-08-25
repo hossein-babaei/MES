@@ -2,7 +2,7 @@
 
 @{
     string selectedColumnType = Model.Properties.Single(a => a.Name.Equals(Model.DefaultSelectedProperty)).Type;
-    string selectedRelationType = Model.Properties.Single(a => a.Name.Equals(Model.DefaultSelectedProperty)).RelationType;
+    byte selectedRelationType = Model.Properties.Single(a => a.Name.Equals(Model.DefaultSelectedProperty)).RelationType;
 }
 
 <div class="modal-dialog modal-lg">
@@ -148,7 +148,7 @@
                         }
                         else
                         {
-                            if (selectedRelationType == "None")
+                            if (selectedRelationType == (byte)SystemModelPropertyRelationType.None)
                             {
                                 <input name="Keyword" class="form-control form-control-sm" type="text" placeholder="@Localizer["Type here..."]">
                             }
@@ -321,7 +321,7 @@
                 }
                 else
                 {
-                    if (selectedRelationType == "None")
+                    if (selectedRelationType == (byte)SystemModelPropertyRelationType.None)
                     {
                         <input name="Keyword" class="form-control form-control-sm" type="text" placeholder="@Localizer["Type here..."]">
                     }

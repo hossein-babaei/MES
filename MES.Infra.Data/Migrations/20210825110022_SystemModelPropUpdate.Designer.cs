@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace MES.Infra.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20210823100841_SystemModelPropUpdate")]
+    [Migration("20210825110022_SystemModelPropUpdate")]
     partial class SystemModelPropUpdate
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -1131,9 +1131,8 @@ namespace MES.Infra.Data.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)");
 
-                    b.Property<string>("RelationType")
-                        .HasMaxLength(4)
-                        .HasColumnType("nvarchar(4)");
+                    b.Property<byte>("RelationType")
+                        .HasColumnType("tinyint");
 
                     b.Property<string>("RowId")
                         .HasMaxLength(36)

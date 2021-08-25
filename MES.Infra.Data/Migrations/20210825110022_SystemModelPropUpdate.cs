@@ -6,13 +6,13 @@ namespace MES.Infra.Data.Migrations
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<string>(
+            migrationBuilder.AddColumn<byte>(
                 name: "RelationType",
                 schema: "dbo",
                 table: "SystemModelProperties",
-                type: "nvarchar(4)",
-                maxLength: 4,
-                nullable: true);
+                type: "tinyint",
+                nullable: false,
+                defaultValue: (byte)0);
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)

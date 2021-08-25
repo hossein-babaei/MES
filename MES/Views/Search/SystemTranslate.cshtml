@@ -1,0 +1,120 @@
+﻿@model SystemTranslate
+
+@{
+    var data = (IPagedList<SystemTranslate>)ViewData["Data"];
+    var input = (string[])ViewData["Input"];
+
+    int i = 1;
+    int p = data.PageNumber;
+    if (p > 1)
+    {
+        i = (data.PageSize * p) - (data.PageSize - 1);
+    }
+
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    string mAuto = "ml-auto";
+    if (isRtl)
+    {
+        mAuto = "mr-auto";
+    }
+
+    var pagerOptions = X.PagedList.Web.Common.PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new X.PagedList.Web.Common.PagedListRenderOptions
+    {
+        LiElementClasses = new List<string> { "page-item" },
+        PageClasses = new List<string> { "page-link" },
+        UlElementClasses = new List<string> { "pagination justify-content-center" },
+        DisplayLinkToPreviousPage = X.PagedList.Web.Common.PagedListDisplayMode.IfNeeded,
+        DisplayLinkToNextPage = X.PagedList.Web.Common.PagedListDisplayMode.IfNeeded,
+        DisplayLinkToFirstPage = X.PagedList.Web.Common.PagedListDisplayMode.IfNeeded,
+        DisplayLinkToLastPage = X.PagedList.Web.Common.PagedListDisplayMode.IfNeeded,
+    }, new AjaxOptions() { HttpMethod = "POST", UpdateTargetId = "append", LoadingElementId = "preloader", OnSuccess = "goUp" });
+}
+
+<div>
+    <div class="card-body">
+        <table class="table table-responsive-sm table-bordered m-0">
+            <thead>
+                <tr>
+                    <th class="d-none">@Localizer["Select"]</th>
+                    <th width="50">#</th>
+                    <th width="70">@Html.DisplayNameFor(model => model.LanguageId)</th>
+                    <th>@Html.DisplayNameFor(model => model.Type)</th>
+                    <th>@Html.DisplayNameFor(model => model.Key)</th>
+                    <th>@Html.DisplayNameFor(model => model.Value)</th>
+                    <th width="60">@Localizer["Edit"]</th>
+                    <th width="60">@Localizer["Help"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in data)
+                {
+                    string itemType;
+                    itemType = (item.Type) switch
+                    {
+                        (byte)SystemTranslateTypes.ControllerMessages => Localizer["System messages"],
+                        (byte)SystemTranslateTypes.DataAnnotations => Localizer["Data annotations"],
+                        (byte)SystemTranslateTypes.ViewsAndContents => Localizer["Contents"],
+                        (byte)SystemTranslateTypes.PageTitle => Localizer["Page title"],
+                        (byte)SystemTranslateTypes.NavigationMap => Localizer["Navigation map"],
+                        (byte)SystemTranslateTypes.Function => Localizer["Function"],
+                        _ => "",
+                    };
+                    <tr>
+                        <td class="d-none">
+                            <div class="form-group form-check">
+                                <input type="checkbox" value="@item.Id" class="form-check-input" />
+                            </div>
+                        </td>
+                        <td>@i</td>
+                        <td title="@item.SystemLanguage.Name"><i class="flag-icon flag-icon-@item.SystemLanguage.RegionShortName.ToLowerInvariant() h5 m-0"></i></td>
+                        <td>@itemType</td>
+                        <td class="h6">@item.Key</td>
+                        @if (string.IsNullOrWhiteSpace(item.Value))
+                        {
+                            <td class="h6">---</td>
+                        }
+                        else
+                        {
+                            <td class="h6">@item.Value</td>
+                        }
+                        <td class="s-d-none">
+                            <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemTranslate")', @item.Id)">
+                                <i class="fa fa-edit"></i>
+                            </button>
+                        </td>
+                        <td class="s-d-none">
+                            <a asp-action="CreateSystemHelp" asp-route-translateId="@item.Id" class="btn btn-primary btn-sm">
+                                <i class="fa fa-info"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    i++;
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer">
+
+        <div class="container">
+            <div class="row overflow-auto">
+                <div class="col-auto text-md-center mb-2 mb-sm-0">
+                    @Html.PagedListPager(data, page => Url.Action("SearchTranslate", new { p = page, size = data.PageSize, input = input }), pagerOptions)
+                </div>
+                <div class="col-auto @mAuto text-center">
+                    <label>@Localizer["Page size"]: </label>
+                    <select class="form-control w-50 d-inline-block"
+                            data-page="@data.PageNumber"
+                            onchange="changeSearchPageSize(this)">
+                        @for (int s = 15; s <= 50; s += 5)
+                        {
+                            <!option value="@s" @if (data.PageSize.Equals(s)) { <text> selected="selected" </text> }>
+                                @s
+                            </!option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

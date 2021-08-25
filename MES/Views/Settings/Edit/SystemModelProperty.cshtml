@@ -29,9 +29,18 @@
                         <div class="form-group col-12">
                             <label asp-for="RelationType"></label>
                             <select asp-for="RelationType" class="form-control">
-                                <!option value="None" @if (Model.RelationType.Equals("None")) { <text>selected="selected"</text> }>@Localizer["None"]</!option>
-                                <!option value="One" @if (Model.RelationType.Equals("One")) { <text>selected="selected"</text> }>@Localizer["One"]</!option>
-                                <!option value="Many" @if (Model.RelationType.Equals("Many")) { <text>selected="selected"</text> }>@Localizer["Many"]</!option>
+                                <!option value="@((byte)SystemModelPropertyRelationType.None)"
+                                         @if (Model.RelationType.Equals((byte)SystemModelPropertyRelationType.None)) { <text> selected="selected" </text> }>
+                                    @Localizer["None"]
+                                </!option>
+                                <!option value="@((byte)SystemModelPropertyRelationType.One)"
+                                         @if (Model.RelationType.Equals((byte)SystemModelPropertyRelationType.One)) { <text> selected="selected" </text> }>
+                                    @Localizer["One"]
+                                </!option>
+                                <!option value="@((byte)SystemModelPropertyRelationType.Many)"
+                                         @if (Model.RelationType.Equals((byte)SystemModelPropertyRelationType.Many)) { <text> selected="selected" </text> }>
+                                    @Localizer["Many"]
+                                </!option>
                             </select>
                             <span asp-validation-for="RelationType" class="text-danger"></span>
                         </div>

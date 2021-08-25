@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using System;
 using System.ComponentModel.DataAnnotations;
+using MES.Domain.Enums;
 
 namespace MES.Domain.Models
 {
@@ -21,8 +22,7 @@ namespace MES.Domain.Models
         public string Name { get; set; }
 
         [Display(Name = "SystemModelProperty**RelationType")]
-        [StringLength(4)]
-        public string RelationType { get; set; }
+        public byte RelationType { get; set; } = (byte)SystemModelPropertyRelationType.None;
 
         [Required]
         public long SystemModelId { get; set; }

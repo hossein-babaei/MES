@@ -1129,9 +1129,8 @@ namespace MES.Infra.Data.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)");
 
-                    b.Property<string>("RelationType")
-                        .HasMaxLength(4)
-                        .HasColumnType("nvarchar(4)");
+                    b.Property<byte>("RelationType")
+                        .HasColumnType("tinyint");
 
                     b.Property<string>("RowId")
                         .HasMaxLength(36)
