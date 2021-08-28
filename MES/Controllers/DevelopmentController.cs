@@ -114,7 +114,7 @@ namespace MES.Controllers
                 var freshData = new List<ModelsOutput>();
                 freshData = ReadAllModelFiles(freshData);
 
-                var currentData = await db.SystemModel.Where(a => a.IsSystemic).Include(o => o.Properties).ToListAsync();
+                var currentData = await db.SystemModel.Where(a => a.IsSystemic).Include(o => o.Properties_SystemModelId).ToListAsync();
 
                 UpdateChangesAndAddNewModelData(freshData, currentData);
                 DeleteModelDataNotExistsAnyMore(freshData, currentData);
@@ -140,7 +140,7 @@ namespace MES.Controllers
                 if (!freshD.Any())
                     db.SystemModel.Remove(currentD);
                 else
-                    foreach (var prop in currentD.Properties)
+                    foreach (var prop in currentD.Properties_SystemModelId)
                         if (!freshD.Any(o => o.Properties.Any(p => p.Name == prop.Name)))
                             db.SystemModelProperties.Remove(prop);
             }
@@ -162,7 +162,7 @@ namespace MES.Controllers
                         IsSystemic = true,
                         Name = item.Name,
                         Path = item.Path,
-                        Properties = new List<SystemModelProperty>(),
+                        Properties_SystemModelId = new List<SystemModelProperty>(),
                         DefaultSelectedProperty = item.Properties.First().Name
                     };
                     db.SystemModel.Add(itemToAdd);
@@ -170,9 +170,9 @@ namespace MES.Controllers
 
                 foreach (var prop in item.Properties)
                     if (!prop.Name.Equals("RowVersion") && !prop.Name.Equals("RowId"))
-                        if (!itemToAdd.Properties.Any(o => o.Name == prop.Name))
+                        if (!itemToAdd.Properties_SystemModelId.Any(o => o.Name == prop.Name))
                             if (!prop.Type.Equals("IFormFile") && !prop.Type.Contains("[]"))
-                                itemToAdd.Properties.Add(new SystemModelProperty
+                                itemToAdd.Properties_SystemModelId.Add(new SystemModelProperty
                                 {
                                     Name = prop.Name,
                                     Type = prop.Type.Replace("?", ""),

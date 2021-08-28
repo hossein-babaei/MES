@@ -47,7 +47,7 @@ namespace MES.Api.Controllers
             var subModules = await db.SystemSubModule.AsNoTracking().ToListAsync();
             var functions = await db.SystemFunction.AsNoTracking().ToListAsync();
 
-            var userPermissions = await db.SystemSecurityUserPermissions.Include(a => a.Parent).Include(a => a.Types).ToListAsync();
+            var userPermissions = await db.SystemSecurityUserPermissions.Include(a => a.Parent).Include(a => a.Types_UserPermissionId).ToListAsync();
             var users = await db.Users.AsNoTracking().ToListAsync();
             bool isSave = false;
 
@@ -116,7 +116,7 @@ namespace MES.Api.Controllers
                             UserId = user.Id,
                             RolePermissionType = ((byte)SystemPermissionTypes.Deny).ToString()
                         };
-                        newItem.Types = new List<SystemSecurityUserPermissionType>
+                        newItem.Types_UserPermissionId = new List<SystemSecurityUserPermissionType>
                         {
                             new SystemSecurityUserPermissionType
                             {
@@ -141,7 +141,7 @@ namespace MES.Api.Controllers
                             UserId = user.Id,
                             RolePermissionType = ((byte)SystemPermissionTypes.Deny).ToString()
                         };
-                        newItem.Types = new List<SystemSecurityUserPermissionType>
+                        newItem.Types_UserPermissionId = new List<SystemSecurityUserPermissionType>
                         {
                             new SystemSecurityUserPermissionType
                             {
@@ -166,7 +166,7 @@ namespace MES.Api.Controllers
                             UserId = user.Id,
                             RolePermissionType = ((byte)SystemPermissionTypes.Deny).ToString()
                         };
-                        newItem.Types = new List<SystemSecurityUserPermissionType>
+                        newItem.Types_UserPermissionId = new List<SystemSecurityUserPermissionType>
                         {
                             new SystemSecurityUserPermissionType
                             {
@@ -189,7 +189,7 @@ namespace MES.Api.Controllers
             {
                 isSave = true;
                 foreach (var item in userPermissionsToRemove)
-                    db.RemoveRange(item.Types.AsEnumerable());
+                    db.RemoveRange(item.Types_UserPermissionId.AsEnumerable());
 
                 db.RemoveRange(userPermissionsToRemove.AsEnumerable());
             }
@@ -201,7 +201,7 @@ namespace MES.Api.Controllers
             }
 
 
-            var rolePermissions = await db.SystemSecurityRolePermissions.Include(a => a.Parent).Include(a => a.Types).ToListAsync();
+            var rolePermissions = await db.SystemSecurityRolePermissions.Include(a => a.Parent).Include(a => a.Types_RolePermissionId).ToListAsync();
             var roles = await db.Roles.AsNoTracking().ToListAsync();
 
             var rolePermissionsToAdd = new List<SystemSecurityRolePermission>();
@@ -267,7 +267,7 @@ namespace MES.Api.Controllers
                             ModuleId = nm,
                             RoleId = role.Id,
                         };
-                        newItem.Types = new List<SystemSecurityRolePermissionType>
+                        newItem.Types_RolePermissionId = new List<SystemSecurityRolePermissionType>
                         {
                             new SystemSecurityRolePermissionType
                             {
@@ -291,7 +291,7 @@ namespace MES.Api.Controllers
                             SubModuleId = ns.Id,
                             RoleId = role.Id,
                         };
-                        newItem.Types = new List<SystemSecurityRolePermissionType>
+                        newItem.Types_RolePermissionId = new List<SystemSecurityRolePermissionType>
                         {
                             new SystemSecurityRolePermissionType
                             {
@@ -315,7 +315,7 @@ namespace MES.Api.Controllers
                             FunctionId = nf.Id,
                             RoleId = role.Id,
                         };
-                        newItem.Types = new List<SystemSecurityRolePermissionType>
+                        newItem.Types_RolePermissionId = new List<SystemSecurityRolePermissionType>
                         {
                             new SystemSecurityRolePermissionType
                             {
@@ -338,7 +338,7 @@ namespace MES.Api.Controllers
             {
                 isSave = true;
                 foreach (var item in rolePermissionsToRemove)
-                    db.RemoveRange(item.Types.AsEnumerable());
+                    db.RemoveRange(item.Types_RolePermissionId.AsEnumerable());
 
                 db.RemoveRange(rolePermissionsToRemove.AsEnumerable());
             }

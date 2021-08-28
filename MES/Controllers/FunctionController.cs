@@ -233,13 +233,13 @@ namespace MES.Controllers
         [Display(Name = "Edit System Function")]
         public async Task<IActionResult> EditSystemFunction(long id)
         {
-            var item = await db.SystemFunction.Include(a => a.SystemSecurityRoutes).FirstAsync(a => a.Id.Equals(id));
+            var item = await db.SystemFunction.Include(a => a.SystemSecurityRoutes_FunctionId).FirstAsync(a => a.Id.Equals(id));
 
             var translateInfo = await db.SystemTranslate.AsNoTracking().FirstOrDefaultAsync(
                a => a.Key.Equals(item.Name) && a.Type.Equals((byte)SystemTranslateTypes.Function) && a.LanguageId.Equals(db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id));
 
             ViewData["SubModules"] = await db.SystemSubModule.AsNoTracking().OrderBy(a => a.Code).ToListAsync();
-            ViewData["Routes"] = await db.SystemSecurityRoutes.AsNoTracking().Where(a => !a.FunctionId.HasValue || item.SystemSecurityRoutes.Select(a => a.Id).Contains(a.Id)).OrderBy(a => a.DisplayName).ToListAsync();
+            ViewData["Routes"] = await db.SystemSecurityRoutes.AsNoTracking().Where(a => !a.FunctionId.HasValue || item.SystemSecurityRoutes_FunctionId.Select(a => a.Id).Contains(a.Id)).OrderBy(a => a.DisplayName).ToListAsync();
 
             return PartialView("~/Views/Function/Edit/SystemFunction.cshtml", new EditSystemFunctionVM
             {
@@ -250,7 +250,7 @@ namespace MES.Controllers
                 SubModuleId = item.SubModuleId,
                 TableId = item.TableId,
                 TableName = item.TableName,
-                Routes = item.SystemSecurityRoutes.Select(a => a.Id).ToArray(),
+                Routes = item.SystemSecurityRoutes_FunctionId.Select(a => a.Id).ToArray(),
                 TranslatedName = translateInfo == null ? "" : translateInfo.Value
             });
         }
@@ -276,7 +276,7 @@ namespace MES.Controllers
                     return Redirect(Request.Headers["Referer"].ToString());
                 }
 
-                var item = await db.SystemFunction.Include(a => a.SystemSecurityRoutes).FirstAsync(a => a.Id.Equals(f.Id));
+                var item = await db.SystemFunction.Include(a => a.SystemSecurityRoutes_FunctionId).FirstAsync(a => a.Id.Equals(f.Id));
 
                 //translate section
                 var languageId = db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id;
@@ -336,7 +336,7 @@ namespace MES.Controllers
                 db.Update(item);
 
                 //routes
-                var routes = item.SystemSecurityRoutes;
+                var routes = item.SystemSecurityRoutes_FunctionId;
                 var deletedRoutes = routes.Where(a => !f.Routes.Contains(a.Id));
                 var addedRoutes = f.Routes.Where(a => !routes.Select(r => r.Id).Contains(a));
 
@@ -381,10 +381,10 @@ namespace MES.Controllers
         [Display(Name = "Redirect To Function Route By Code (Ajax)")]
         public async Task<IActionResult> RedirectByCode(string code)
         {
-            var function = await db.SystemFunction.Include(a => a.SystemSecurityRoutes).AsNoTracking().FirstOrDefaultAsync(a =>
-            a.Code.Equals(code) && a.SystemSecurityRoutes == null ? false : a.SystemSecurityRoutes.Any(a => a.Type.Equals((byte)SystemRouteTypes.Read) || a.Type.Equals((byte)SystemRouteTypes.Execute)));
+            var function = await db.SystemFunction.Include(a => a.SystemSecurityRoutes_FunctionId).AsNoTracking().FirstOrDefaultAsync(a =>
+            a.Code.Equals(code) && a.SystemSecurityRoutes_FunctionId == null ? false : a.SystemSecurityRoutes_FunctionId.Any(a => a.Type.Equals((byte)SystemRouteTypes.Read) || a.Type.Equals((byte)SystemRouteTypes.Execute)));
 
-            var route = function.SystemSecurityRoutes.FirstOrDefault(a => a.Type.Equals((byte)SystemRouteTypes.Read) || a.Type.Equals((byte)SystemRouteTypes.Execute));
+            var route = function.SystemSecurityRoutes_FunctionId.FirstOrDefault(a => a.Type.Equals((byte)SystemRouteTypes.Read) || a.Type.Equals((byte)SystemRouteTypes.Execute));
             if (function != null)
                 return Redirect($"{route.ControllerName}/{route.ActionName}{(route.QueryString.Contains('=') ? "?" : "/")}{route.QueryString}");
 

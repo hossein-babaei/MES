@@ -59,7 +59,7 @@ namespace MES.Domain.Models
         public SystemFunction SystemFunction { get; set; }
 
 
-        public ICollection<SupportTicketingMessage> SupportTicketingMessages { get; set; }
+        public ICollection<SupportTicketingMessage> SupportTicketingMessages_SupportTicketingRoomId { get; set; }
 
 
         [StringLength(36)]

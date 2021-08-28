@@ -42,7 +42,7 @@ namespace MES.Domain.Models.Scheduler
         public ApplicationUser ApplicationUser { get; set; }
 
 
-        public ICollection<SchedulerActionPlan> SchedulerActionPlans { get; set; }
+        public ICollection<SchedulerActionPlan> SchedulerActionPlans_SchedulerActionId { get; set; }
 
 
         [StringLength(36)]

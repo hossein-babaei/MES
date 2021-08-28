@@ -41,7 +41,7 @@ namespace MES.Domain.Models
         public bool IsActive { get; set; }
 
         public ICollection<SystemLoginSlider> SystemLoginSlider_LanguageId { get; set; }
-        public ICollection<SystemTranslate> SystemTranslates { get; set; }
+        public ICollection<SystemTranslate> SystemTranslates_LanguageId { get; set; }
 
         public bool IsSystemic { get; set; } = false;
 

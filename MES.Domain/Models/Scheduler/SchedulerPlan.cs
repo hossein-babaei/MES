@@ -61,7 +61,7 @@ namespace MES.Domain.Models.Scheduler
         [Required(ErrorMessage = "Filling {0} is required.")]
         public bool IsActive { get; set; } = true;
 
-        public ICollection<SchedulerActionPlan> SchedulerActionPlans { get; set; }
+        public ICollection<SchedulerActionPlan> SchedulerActionPlans_SchedulerPlanId { get; set; }
 
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();

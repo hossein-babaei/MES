@@ -1,8 +1,8 @@
 ﻿@model SystemModel
 
 @{
-    string selectedColumnType = Model.Properties.Single(a => a.Name.Equals(Model.DefaultSelectedProperty)).Type;
-    byte selectedRelationType = Model.Properties.Single(a => a.Name.Equals(Model.DefaultSelectedProperty)).RelationType;
+    string selectedColumnType = Model.Properties_SystemModelId.Single(a => a.Name.Equals(Model.DefaultSelectedProperty)).Type;
+    byte selectedRelationType = Model.Properties_SystemModelId.Single(a => a.Name.Equals(Model.DefaultSelectedProperty)).RelationType;
 }
 
 <div class="modal-dialog modal-lg">
@@ -31,13 +31,13 @@
                                     <input name="ColumnRelationType" value="@selectedRelationType" type="hidden" />
                                     <label class="label-sm">@Localizer["Table column"]</label>
                                     <select name="Column" class="form-control form-control-sm" onchange="searchColumnChange(this)">
-                                        @foreach (var prop in Model.Properties)
+                                        @foreach (var prop in Model.Properties_SystemModelId)
                                         {
                                             <!option value="@prop.Name" data-type="@prop.Type" data-rel-type="@prop.RelationType"
                                                      @(Model.DefaultSelectedProperty.Equals(prop.Name) ? "selected" : "")>
                                                 @DataLocalizer[$"{Model.Name}**{prop.Name}"]
-                                                </!option>
-                                            }
+                                            </!option>
+                                        }
                                     </select>
                                 </div>
                             </div>
@@ -56,22 +56,22 @@
                                     <select name="Type" class="form-control form-control-sm">
                                         @if (selectedColumnType == "string")
                                         {
+                                            <option value="eq">@Localizer["Equals to"]</option>
                                             <option value="%a%">@Localizer["Contains"]</option>
                                             <option value="a%">@Localizer["Start with"]</option>
                                             <option value="%a">@Localizer["End with"]</option>
-                                            <option value="=">@Localizer["Equals to"]</option>
                                             <option value=">">></option>
                                             <option value="<">&lt;</option>
-                                            <option value=">=">>=</option>
-                                            <option value="<=">&lt;=</option>
+                                            <option value=">eq">>=</option>
+                                            <option value="<eq">&lt;=</option>
                                         }
                                         else if (selectedColumnType == "int" || selectedColumnType == "long" || selectedColumnType == "DateTime")
                                         {
-                                            <option value="=">@Localizer["Equals to"]</option>
+                                            <option value="eq">@Localizer["Equals to"]</option>
                                             <option value=">">></option>
                                             <option value="<">&lt;</option>
-                                            <option value=">=">>=</option>
-                                            <option value="<=">&lt;=</option>
+                                            <option value=">eq">>=</option>
+                                            <option value="<eq">&lt;=</option>
                                         }
                                         else if (selectedColumnType == "bool")
                                         {
@@ -79,14 +79,17 @@
                                         }
                                         else
                                         {
-                                            <option value="%a%">@Localizer["Contains"]</option>
+                                            <option value="eq">@Localizer["Equals to"]</option>
+                                            if (selectedRelationType == (byte)SystemModelPropertyRelationType.None)
+                                            {
+                                                <option value="%a%">@Localizer["Contains"]</option>
+                                            }
                                             <option value="a%">@Localizer["Start with"]</option>
                                             <option value="%a">@Localizer["End with"]</option>
-                                            <option value="=">@Localizer["Equals to"]</option>
                                             <option value=">">></option>
                                             <option value="<">&lt;</option>
-                                            <option value=">=">>=</option>
-                                            <option value="<=">&lt;=</option>
+                                            <option value=">eq">>=</option>
+                                            <option value="<eq">&lt;=</option>
                                         }
                                     </select>
                                 </div>
@@ -103,10 +106,10 @@
                                 <input class="form-check-input" type="radio" name="Keyword" value="0"><label class="form-check-label">False</label>
                             </div>
                         }
-                        else if (selectedColumnType == "int" || selectedColumnType == "long")
-                        {
-                            <input name="Keyword" class="form-control form-control-sm" type="number">
-                        }
+                        @*else if (selectedColumnType == "int" || selectedColumnType == "long")
+                            {
+                                <input name="Keyword" class="form-control form-control-sm" type="number">
+                            }*@
                         else if (selectedColumnType == "DateTime")
                         {
                             var currentYear = CultureInfo.CurrentCulture.Calendar.GetYear(DateTime.Now);
@@ -208,7 +211,7 @@
                         <div class="form-group">
                             <label class="label-sm">@Localizer["Table column"]</label>
                             <select name="Column" class="form-control form-control-sm" onchange="searchColumnChange(this)">
-                                @foreach (var prop in Model.Properties)
+                                @foreach (var prop in Model.Properties_SystemModelId)
                                 {
                                     <!option value="@prop.Name" data-type="@prop.Type" data-rel-type="@prop.RelationType"
                                              @(Model.DefaultSelectedProperty.Equals(prop.Name) ? "selected" : "")>
@@ -233,22 +236,22 @@
                             <select name="Type" class="form-control form-control-sm">
                                 @if (selectedColumnType == "string")
                                 {
+                                    <option value="eq">@Localizer["Equals to"]</option>
                                     <option value="%a%">@Localizer["Contains"]</option>
                                     <option value="a%">@Localizer["Start with"]</option>
                                     <option value="%a">@Localizer["End with"]</option>
-                                    <option value="=">@Localizer["Equals to"]</option>
                                     <option value=">">></option>
                                     <option value="<">&lt;</option>
-                                    <option value=">=">>=</option>
-                                    <option value="<=">&lt;=</option>
+                                    <option value=">eq">>=</option>
+                                    <option value="<eq">&lt;=</option>
                                 }
                                 else if (selectedColumnType == "int" || selectedColumnType == "long" || selectedColumnType == "DateTime")
                                 {
-                                    <option value="=">@Localizer["Equals to"]</option>
+                                    <option value="eq">@Localizer["Equals to"]</option>
                                     <option value=">">></option>
                                     <option value="<">&lt;</option>
-                                    <option value=">=">>=</option>
-                                    <option value="<=">&lt;=</option>
+                                    <option value=">eq">>=</option>
+                                    <option value="<eq">&lt;=</option>
                                 }
                                 else if (selectedColumnType == "bool")
                                 {
@@ -256,14 +259,17 @@
                                 }
                                 else
                                 {
-                                    <option value="%a%">@Localizer["Contains"]</option>
+                                    <option value="eq">@Localizer["Equals to"]</option>
+                                    if (selectedRelationType == (byte)SystemModelPropertyRelationType.None)
+                                    {
+                                        <option value="%a%">@Localizer["Contains"]</option>
+                                    }
                                     <option value="a%">@Localizer["Start with"]</option>
                                     <option value="%a">@Localizer["End with"]</option>
-                                    <option value="=">@Localizer["Equals to"]</option>
                                     <option value=">">></option>
                                     <option value="<">&lt;</option>
-                                    <option value=">=">>=</option>
-                                    <option value="<=">&lt;=</option>
+                                    <option value=">eq">>=</option>
+                                    <option value="<eq">&lt;=</option>
                                 }
                             </select>
                         </div>
@@ -280,10 +286,10 @@
                         <input class="form-check-input" type="radio" name="Keyword" value="0"><label class="form-check-label">False</label>
                     </div>
                 }
-                else if (selectedColumnType == "int" || selectedColumnType == "long")
-                {
-                    <input name="Keyword" class="form-control form-control-sm" type="number">
-                }
+                @*else if (selectedColumnType == "int" || selectedColumnType == "long")
+                    {
+                        <input name="Keyword" class="form-control form-control-sm" type="number">
+                    }*@
                 else if (selectedColumnType == "DateTime")
                 {
                     var currentYear = CultureInfo.CurrentCulture.Calendar.GetYear(DateTime.Now);

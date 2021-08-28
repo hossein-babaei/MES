@@ -35,12 +35,12 @@ namespace MES.Domain.Models
         public long ModuleId { get; set; }
         public SystemModule SystemModule { get; set; }
 
-        public ICollection<SystemFunction> SystemFunctions { get; set; }
-        public ICollection<SupportTicketingRoom> SupportTicketingRooms { get; set; }
-        public ICollection<SupportTicketingSupporterAccess> SupportTicketingSupporterAccesses { get; set; }
+        public ICollection<SystemFunction> SystemFunctions_SubModuleId { get; set; }
+        public ICollection<SupportTicketingRoom> SupportTicketingRooms_SubModuleId { get; set; }
+        public ICollection<SupportTicketingSupporterAccess> SupportTicketingSupporterAccesses_SubModuleId { get; set; }
 
-        public ICollection<SystemSecurityUserPermission> SystemSecurityUserPermissions { get; set; }
-        public ICollection<SystemSecurityRolePermission> SystemSecurityRolePermissions { get; set; }
+        public ICollection<SystemSecurityUserPermission> SystemSecurityUserPermissions_SubModuleId { get; set; }
+        public ICollection<SystemSecurityRolePermission> SystemSecurityRolePermissions_SubModuleId { get; set; }
 
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();

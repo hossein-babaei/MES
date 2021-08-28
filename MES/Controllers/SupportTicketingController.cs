@@ -291,7 +291,7 @@ namespace MES.Controllers
                 TicketCode = "To Do"
             };
 
-            ticketRoom.SupportTicketingMessages = new List<SupportTicketingMessage>
+            ticketRoom.SupportTicketingMessages_SupportTicketingRoomId = new List<SupportTicketingMessage>
             {
                 new SupportTicketingMessage
                 {
@@ -484,7 +484,7 @@ namespace MES.Controllers
                 TicketCode = "To Do"
             };
 
-            ticketRoom.SupportTicketingMessages = new List<SupportTicketingMessage>
+            ticketRoom.SupportTicketingMessages_SupportTicketingRoomId = new List<SupportTicketingMessage>
             {
                 new SupportTicketingMessage
                 {
@@ -668,14 +668,14 @@ namespace MES.Controllers
                 UserId = s.UserId
             };
 
-            supporter.SupportTicketingSupporterAccesses = new List<SupportTicketingSupporterAccess>();
+            supporter.SupportTicketingSupporterAccesses_SupporterId = new List<SupportTicketingSupporterAccess>();
 
             var functionIdList = s.FunctionIds.Split(',').Select(long.Parse).ToList();
 
             var functions = await db.SystemFunction.AsNoTracking().Where(a => functionIdList.Contains(a.Id)).Select(a => new { a.Id, a.SubModuleId }).ToListAsync();
             foreach (var func in functions)
             {
-                supporter.SupportTicketingSupporterAccesses.Add(new SupportTicketingSupporterAccess
+                supporter.SupportTicketingSupporterAccesses_SupporterId.Add(new SupportTicketingSupporterAccess
                 {
                     FunctionId = func.Id,
                     SubModuleId = func.SubModuleId,
@@ -818,12 +818,12 @@ namespace MES.Controllers
                     UserId = s.UserId
                 };
 
-                newSupporter.SupportTicketingSupporterAccesses = new List<SupportTicketingSupporterAccess>();
+                newSupporter.SupportTicketingSupporterAccesses_SupporterId = new List<SupportTicketingSupporterAccess>();
 
                 var functions = await db.SystemFunction.AsNoTracking().Where(a => functionIdList.Contains(a.Id)).Select(a => new { a.Id, a.SubModuleId }).ToListAsync();
                 foreach (var func in functions)
                 {
-                    supporter.SupportTicketingSupporterAccesses.Add(new SupportTicketingSupporterAccess
+                    supporter.SupportTicketingSupporterAccesses_SupporterId.Add(new SupportTicketingSupporterAccess
                     {
                         FunctionId = func.Id,
                         SubModuleId = func.SubModuleId,
@@ -895,14 +895,14 @@ namespace MES.Controllers
         [Display(Name = "Delete Supporter")]
         public async Task<IActionResult> DropSupporter(string rowId)
         {
-            var item = await db.SupportTicketingSupporter.Include(a => a.SupportTicketingSupporterAccesses).FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
+            var item = await db.SupportTicketingSupporter.Include(a => a.SupportTicketingSupporterAccesses_SupporterId).FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
 
             if (item == null)
                 return NotFound();
 
             item.ValidTo = DateTime.Now;
 
-            foreach (var a in item.SupportTicketingSupporterAccesses)
+            foreach (var a in item.SupportTicketingSupporterAccesses_SupporterId)
             {
                 a.ValidTo = item.ValidTo;
             }

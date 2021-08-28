@@ -1,4 +1,5 @@
-﻿using System;
+﻿using MES.Domain.Enums;
+using System;
 using System.Web;
 
 namespace Helpers.Controller
@@ -15,7 +16,7 @@ namespace Helpers.Controller
 
                 string glue = itemArray[0].Split('=')[1];
                 string columnType = itemArray[1].Split('=')[1];
-                string columnRelType = itemArray[2].Split('=')[1];
+                byte columnRelType = Convert.ToByte(itemArray[2].Split('=')[1]);
                 string tableColumn = itemArray[3].Split('=')[1];
                 int status = Convert.ToInt32(itemArray[4].Split('=')[1]);
                 string type = itemArray[5].Split('=')[1];
@@ -102,7 +103,8 @@ namespace Helpers.Controller
 
                 if (!ignoreFollowing)
                 {
-                    if (columnRelType.Equals("Many"))
+                    if (columnRelType.Equals
+                        ((byte)SystemModelPropertyRelationType.Many))
                     {
                         var relatedTable = columnType.Replace("ICollection<", "").Replace("List<", "").Replace(">", "");
 
@@ -123,16 +125,56 @@ namespace Helpers.Controller
                                     subQuery += $"{MakeDecision(status, type, "Id", values[i])} or ";
                             }
                         }
-                            
 
-                        query += $"{tableName} in (select {relatedTable}.{} from {relatedTable} where ({subQuery}))";
+                        query += $"{tableName}.Id in (select {relatedTable}.{tableColumn.Split("_")[1]} from {relatedTable} where ({subQuery}))";
 
                         ignoreFollowing = true;
                     }
+                    else if (columnRelType.Equals
+                        ((byte)SystemModelPropertyRelationType.One))
+                    {
+                        var values = keyword.Split("||", StringSplitOptions.RemoveEmptyEntries);
 
-                    if (!ignoreFollowing)
-                        query += MakeDecision(status, type, tableColumn, keyword);
+                        if (values.Length == 1)
+                            query += $"({MakeDecision(status, type, "Id", values[0])})";
+                        else
+                        {
+                            string queryExt = "";
+                            for (int i = 0; i < values.Length; i++)
+                            {
+                                if (i == values.Length - 1)
+                                    queryExt += $"{MakeDecision(status, type, "Id", values[i])})";
+                                else if (i == 0)
+                                    queryExt += $"({MakeDecision(status, type, "Id", values[i])} or ";
+                                else
+                                    queryExt += $"{MakeDecision(status, type, "Id", values[i])} or ";
+                            }
 
+                            query += queryExt;
+                        }
+                    }
+                    else
+                    {
+                        var values = keyword.Split("||", StringSplitOptions.RemoveEmptyEntries);
+
+                        if (values.Length == 1)
+                            query += MakeDecision(status, type, tableColumn, keyword);
+                        else
+                        {
+                            string queryExt = "";
+                            for (int i = 0; i < values.Length; i++)
+                            {
+                                if (i == values.Length - 1)
+                                    queryExt += $"{MakeDecision(status, type, tableColumn, values[i])})";
+                                else if (i == 0)
+                                    queryExt += $"({MakeDecision(status, type, tableColumn, values[i])} or ";
+                                else
+                                    queryExt += $"{MakeDecision(status, type, tableColumn, values[i])} or ";
+                            }
+
+                            query += queryExt;
+                        }
+                    }
                 }
             }
             return query;
@@ -142,6 +184,9 @@ namespace Helpers.Controller
         {
             string query = "";
 
+            if (tableColumn.Equals("Key"))
+                tableColumn = "[Key]";
+
             if (status == 0)
             {
                 query += type switch
@@ -149,12 +194,12 @@ namespace Helpers.Controller
                     "%a%" => $"{tableColumn} not like N'%{keyword}%'",
                     "a%" => $"{tableColumn} not like N'{keyword}%'",
                     "%a" => $"{tableColumn} not like N'%{keyword}'",
-                    "=" => $"{tableColumn}!='{keyword}'",
+                    "eq" => $"{tableColumn}!='{keyword}'",
                     ">" => $"not {tableColumn}>'{keyword}'",
                     "<" => $"not {tableColumn}<'{keyword}'",
-                    ">=" => $"not {tableColumn}>='{keyword}'",
-                    "<=" => $"not {tableColumn}<='{keyword}'",
-                    _ => $"{tableColumn} not like N'%{keyword}%'",
+                    ">eq" => $"not {tableColumn}>='{keyword}'",
+                    "<eq" => $"not {tableColumn}<='{keyword}'",
+                    _ => $"{tableColumn}!='{keyword}'",
                 };
             }
             else
@@ -164,12 +209,12 @@ namespace Helpers.Controller
                     "%a%" => $"{tableColumn} like N'%{keyword}%'",
                     "a%" => $"{tableColumn} like N'{keyword}%'",
                     "%a" => $"{tableColumn} like N'%{keyword}'",
-                    "=" => $"{tableColumn}='{keyword}'",
+                    "eq" => $"{tableColumn}='{keyword}'",
                     ">" => $"{tableColumn}>'{keyword}'",
                     "<" => $"{tableColumn}<'{keyword}'",
-                    ">=" => $"{tableColumn}>='{keyword}'",
-                    "<=" => $"{tableColumn}<='{keyword}'",
-                    _ => $"{tableColumn} like N'%{keyword}%'",
+                    ">eq" => $"{tableColumn}>='{keyword}'",
+                    "<eq" => $"{tableColumn}<='{keyword}'",
+                    _ => $"{tableColumn}='{keyword}'",
                 };
             }
 

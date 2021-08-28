@@ -9,7 +9,7 @@
     var type = ViewData["Type"].ToString();
     string itemId = ViewData["ItemId"].ToString();
 
-    var firstUnread = Model.OrderBy(a => a.CreatedAt).FirstOrDefault(a => !a.SenderId.Equals(thisUserId) && !a.MessageRecipients.Single(a => a.UserId.Equals(thisUserId)).IsRead);
+    var firstUnread = Model.OrderBy(a => a.CreatedAt).FirstOrDefault(a => !a.SenderId.Equals(thisUserId) && !a.MessageRecipients_MessageId.Single(a => a.UserId.Equals(thisUserId)).IsRead);
 }
 
 @if (lastMesageId == 0)
@@ -38,7 +38,7 @@
 
 @foreach (var item in Model.OrderBy(a => a.CreatedAt))
 {
-    var recieversData = Json.Serialize(item.MessageRecipients.Select(a => new MessageReceiversJsonVM
+    var recieversData = Json.Serialize(item.MessageRecipients_MessageId.Select(a => new MessageReceiversJsonVM
     {
         IsRead = a.IsRead,
         UserId = a.UserId,
@@ -146,7 +146,7 @@
 
         @if (item.SenderId.Equals(thisUserId))
         {
-            var isRead = item.MessageRecipients.All(a => a.IsRead);
+            var isRead = item.MessageRecipients_MessageId.All(a => a.IsRead);
 
             <span class="ml-1 @(isGroup ? "pointer" : "") @(isRead ? "read" : "unread")" @if (isGroup) { <text>onclick="showSeenStatus('msg-@item.RowId')"</text> }>
                 <img width="10" src="~/img/tick.svg" />

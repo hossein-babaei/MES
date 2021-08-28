@@ -38,7 +38,7 @@ namespace MES.Domain.Models
 
         /* public string PermissionType { get; set; }*/ //(byte)SystemPermissionTypes.Deny;
 
-        public ICollection<SystemSecurityRolePermissionType> Types { get; set; }
+        public ICollection<SystemSecurityRolePermissionType> Types_RolePermissionId { get; set; }
 
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();

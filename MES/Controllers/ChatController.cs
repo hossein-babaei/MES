@@ -253,12 +253,12 @@ namespace MES.Controllers
 
             if (unreads.Count > 20)
             {
-                data = await db.Message.Include(a => a.ApplicationUser).Include(a => a.MessageRecipients).Include(a => a.ReplyMessage).Where(a => a.MessageRoomId.Equals(roomId) && a.Id >= unreads.First()).OrderByDescending(a => a.CreatedAt).ToListAsync();
-                data.AddRange(await db.Message.Include(a => a.ApplicationUser).Include(a => a.MessageRecipients).Include(a => a.ReplyMessage).Where(a => a.MessageRoomId.Equals(roomId) && a.Id < unreads.First()).OrderByDescending(a => a.CreatedAt).Take(20).ToListAsync());
+                data = await db.Message.Include(a => a.ApplicationUser).Include(a => a.MessageRecipients_MessageId).Include(a => a.ReplyMessage).Where(a => a.MessageRoomId.Equals(roomId) && a.Id >= unreads.First()).OrderByDescending(a => a.CreatedAt).ToListAsync();
+                data.AddRange(await db.Message.Include(a => a.ApplicationUser).Include(a => a.MessageRecipients_MessageId).Include(a => a.ReplyMessage).Where(a => a.MessageRoomId.Equals(roomId) && a.Id < unreads.First()).OrderByDescending(a => a.CreatedAt).Take(20).ToListAsync());
                 data = data.OrderByDescending(a => a.CreatedAt).ToList();
             }
             else
-                data = await db.Message.Include(a => a.ApplicationUser).Include(a => a.MessageRecipients).Include(a => a.ReplyMessage)
+                data = await db.Message.Include(a => a.ApplicationUser).Include(a => a.MessageRecipients_MessageId).Include(a => a.ReplyMessage)
                             .Where(a => a.MessageRoomId.Equals(roomId) && lastMessageId.Equals(0L) ? true : a.Id < lastMessageId)
                             .OrderByDescending(a => a.CreatedAt).Take(20).ToListAsync();
 
@@ -277,14 +277,14 @@ namespace MES.Controllers
                     RowVersion = item.RowVersion,
                     SenderId = item.SenderId,
                     MessageFile = item.MessageFile,
-                    MessageRecipients = new List<MessageRecipient>(),
+                    MessageRecipients_MessageId = new List<MessageRecipient>(),
                     ReplyMessage = new Message(),
                     ReplyMessageId = item.ReplyMessageId
                 };
 
                 m.ReplyMessage = item.ReplyMessage;
 
-                foreach (var i in item.MessageRecipients)
+                foreach (var i in item.MessageRecipients_MessageId)
                 {
                     var mr = new MessageRecipient
                     {
@@ -298,7 +298,7 @@ namespace MES.Controllers
                         UserId = i.UserId,
                         Message = m
                     };
-                    m.MessageRecipients.Add(mr);
+                    m.MessageRecipients_MessageId.Add(mr);
                 }
 
                 unTouchedData.Add(m);
@@ -308,7 +308,7 @@ namespace MES.Controllers
             var unreadMesasges = data.Where(a => unreads.Contains(a.Id));
             foreach (var item in unreadMesasges.AsParallel())
             {
-                    var receiver = item.MessageRecipients.Where(a => a.UserId.Equals(thisUserId)).Single();
+                    var receiver = item.MessageRecipients_MessageId.Where(a => a.UserId.Equals(thisUserId)).Single();
                     receiver.IsRead = true;
                     receiver.ReadDateTime = DateTime.Now;
                     db.Update(item);
@@ -356,7 +356,7 @@ namespace MES.Controllers
 
             List<Message> data = new();
 
-            data = await db.Message.Include(a => a.ApplicationUser).Include(a => a.MessageRecipients).Include(a => a.ReplyMessage)
+            data = await db.Message.Include(a => a.ApplicationUser).Include(a => a.MessageRecipients_MessageId).Include(a => a.ReplyMessage)
                     .Where(a => a.MessageRoomId.Equals(roomId) && a.Id < lastMessageId && a.Id >= messageId)
                     .OrderByDescending(a => a.CreatedAt).ToListAsync();
 
@@ -395,7 +395,7 @@ namespace MES.Controllers
                         StartedByUserId = userId
                     };
 
-                    room.MessageRoomUsers = new List<MessageRoomUser>
+                    room.MessageRoomUsers_MessageRoomId = new List<MessageRoomUser>
                 {
                 new MessageRoomUser
                 {
@@ -420,9 +420,9 @@ namespace MES.Controllers
                     if (replyMessageId != 0L)
                         msg.ReplyMessageId = replyMessageId;
 
-                    room.Messages = new List<Message> { msg };
+                    room.Messages_MessageRoomId = new List<Message> { msg };
 
-                    msg.MessageRecipients = new List<MessageRecipient>
+                    msg.MessageRecipients_MessageId = new List<MessageRecipient>
                 {
                     new MessageRecipient
                 {
@@ -465,7 +465,7 @@ namespace MES.Controllers
                     if (RoomStatuses.Any(a => a.UserId.Equals(itemId) && a.RoomId.Equals(room.Id)))
                     {
 
-                        msg.MessageRecipients = new List<MessageRecipient>
+                        msg.MessageRecipients_MessageId = new List<MessageRecipient>
                 {
                     new MessageRecipient
                 {
@@ -482,7 +482,7 @@ namespace MES.Controllers
                     else
                     {
 
-                        msg.MessageRecipients = new List<MessageRecipient>
+                        msg.MessageRecipients_MessageId = new List<MessageRecipient>
                 {
                     new MessageRecipient
                 {
@@ -527,14 +527,14 @@ namespace MES.Controllers
 
 
                 int readCount = 0;
-                msg.MessageRecipients = new List<MessageRecipient>();
+                msg.MessageRecipients_MessageId = new List<MessageRecipient>();
 
                 foreach (var user in messageReceivers)
                 {
                     if (RoomStatuses.Any(a => a.UserId.Equals(user) && a.RoomId.Equals(room.Id)))
                     {
 
-                        msg.MessageRecipients.Add(new MessageRecipient
+                        msg.MessageRecipients_MessageId.Add(new MessageRecipient
                         {
                             ReadDateTime = DateTime.Now,
                             IsRead = true,
@@ -548,7 +548,7 @@ namespace MES.Controllers
                     else
                     {
 
-                        msg.MessageRecipients.Add(new MessageRecipient
+                        msg.MessageRecipients_MessageId.Add(new MessageRecipient
                         {
                             IsRead = false,
                             MessageId = msg.Id,
@@ -615,7 +615,7 @@ namespace MES.Controllers
                         StartedByUserId = userId
                     };
 
-                    room.MessageRoomUsers = new List<MessageRoomUser>
+                    room.MessageRoomUsers_MessageRoomId = new List<MessageRoomUser>
                 {
                 new MessageRoomUser
                 {
@@ -640,9 +640,9 @@ namespace MES.Controllers
                     if (replyMessageId != 0L)
                         msg.ReplyMessageId = replyMessageId;
 
-                    room.Messages = new List<Message> { msg };
+                    room.Messages_MessageRoomId = new List<Message> { msg };
 
-                    msg.MessageRecipients = new List<MessageRecipient>
+                    msg.MessageRecipients_MessageId = new List<MessageRecipient>
                 {
                     new MessageRecipient
                 {
@@ -686,7 +686,7 @@ namespace MES.Controllers
                     if (RoomStatuses.Any(a => a.UserId.Equals(itemId) && a.RoomId.Equals(room.Id)))
                     {
 
-                        msg.MessageRecipients = new List<MessageRecipient>
+                        msg.MessageRecipients_MessageId = new List<MessageRecipient>
                 {
                     new MessageRecipient
                 {
@@ -703,7 +703,7 @@ namespace MES.Controllers
                     else
                     {
 
-                        msg.MessageRecipients = new List<MessageRecipient>
+                        msg.MessageRecipients_MessageId = new List<MessageRecipient>
                 {
                     new MessageRecipient
                 {
@@ -749,14 +749,14 @@ namespace MES.Controllers
                     msg.ReplyMessageId = replyMessageId;
 
                 int readCount = 0;
-                msg.MessageRecipients = new List<MessageRecipient>();
+                msg.MessageRecipients_MessageId = new List<MessageRecipient>();
 
                 foreach (var user in messageReceivers)
                 {
                     if (RoomStatuses.Any(a => a.UserId.Equals(user) && a.RoomId.Equals(room.Id)))
                     {
 
-                        msg.MessageRecipients.Add(new MessageRecipient
+                        msg.MessageRecipients_MessageId.Add(new MessageRecipient
                         {
                             ReadDateTime = DateTime.Now,
                             IsRead = true,
@@ -770,7 +770,7 @@ namespace MES.Controllers
                     else
                     {
 
-                        msg.MessageRecipients.Add(new MessageRecipient
+                        msg.MessageRecipients_MessageId.Add(new MessageRecipient
                         {
                             IsRead = false,
                             MessageId = msg.Id,
@@ -924,11 +924,11 @@ namespace MES.Controllers
                 Title = m.Title
             };
 
-            room.MessageRoomUsers = new List<MessageRoomUser>();
+            room.MessageRoomUsers_MessageRoomId = new List<MessageRoomUser>();
 
             foreach (var user in selectedUsers)
             {
-                room.MessageRoomUsers.Add(new MessageRoomUser
+                room.MessageRoomUsers_MessageRoomId.Add(new MessageRoomUser
                 {
                     MessageRoomId = room.Id,
                     UserId = user
@@ -976,9 +976,9 @@ namespace MES.Controllers
         [Display(Name = "Edit Chat Group")]
         public async Task<IActionResult> EditGroup(string id)
         {
-            var group = await db.MessageGroup.Include(a => a.MessageRoom).ThenInclude(a => a.MessageRoomUsers.Where(b => !b.ValidTo.HasValue)).ThenInclude(a => a.ApplicationUser).FirstOrDefaultAsync(a => a.RowId.Equals(id));
+            var group = await db.MessageGroup.Include(a => a.MessageRoom).ThenInclude(a => a.MessageRoomUsers_MessageRoomId.Where(b => !b.ValidTo.HasValue)).ThenInclude(a => a.ApplicationUser).FirstOrDefaultAsync(a => a.RowId.Equals(id));
 
-            group.MessageRoom.MessageRoomUsers.Remove(group.MessageRoom.MessageRoomUsers.Single(a => a.UserId.Equals(group.OwnerUserId)));
+            group.MessageRoom.MessageRoomUsers_MessageRoomId.Remove(group.MessageRoom.MessageRoomUsers_MessageRoomId.Single(a => a.UserId.Equals(group.OwnerUserId)));
 
             ViewData["GroupInfo"] = group;
             return View("~/Views/Chat/Edit/Group.cshtml");
@@ -1168,11 +1168,11 @@ namespace MES.Controllers
             };
 
 
-            room.MessageRoomUsers = new List<MessageRoomUser>();
+            room.MessageRoomUsers_MessageRoomId = new List<MessageRoomUser>();
 
             foreach (var user in selectedUsers)
             {
-                room.MessageRoomUsers.Add(new MessageRoomUser
+                room.MessageRoomUsers_MessageRoomId.Add(new MessageRoomUser
                 {
                     MessageRoomId = room.Id,
                     UserId = user
@@ -1220,9 +1220,9 @@ namespace MES.Controllers
         [Display(Name = "Edit Public Chat Group Page")]
         public async Task<IActionResult> EditPublicGroup(string id)
         {
-            var group = await db.MessageGroup.Include(a => a.MessageRoom).ThenInclude(a => a.MessageRoomUsers.Where(b => !b.ValidTo.HasValue)).ThenInclude(a => a.ApplicationUser).FirstOrDefaultAsync(a => a.RowId.Equals(id));
+            var group = await db.MessageGroup.Include(a => a.MessageRoom).ThenInclude(a => a.MessageRoomUsers_MessageRoomId.Where(b => !b.ValidTo.HasValue)).ThenInclude(a => a.ApplicationUser).FirstOrDefaultAsync(a => a.RowId.Equals(id));
 
-            group.MessageRoom.MessageRoomUsers.Remove(group.MessageRoom.MessageRoomUsers.Single(a => a.UserId.Equals(group.OwnerUserId)));
+            group.MessageRoom.MessageRoomUsers_MessageRoomId.Remove(group.MessageRoom.MessageRoomUsers_MessageRoomId.Single(a => a.UserId.Equals(group.OwnerUserId)));
 
             ViewData["GroupInfo"] = group;
             return View("~/Views/Chat/Edit/Group.cshtml");

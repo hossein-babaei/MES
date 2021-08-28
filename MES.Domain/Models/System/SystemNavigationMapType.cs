@@ -16,7 +16,7 @@ namespace MES.Domain.Models
         [StringLength(64, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Title { get; set; }
 
-        public ICollection<SystemNavigationMap> Navigations { get; set; }
+        public ICollection<SystemNavigationMap> Navigations_TypeId { get; set; }
 
         [Display(Name = "NavigationMapType**IsSystemic")]
         public bool IsSystemic { get; set; } = false;

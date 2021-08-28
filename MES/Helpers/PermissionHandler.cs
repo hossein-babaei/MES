@@ -85,7 +85,7 @@ namespace Helpers
         /// <returns>Void</returns>
         public static async Task Build(IMemoryCache memoryCache, long navigationMapTypeId, ApplicationDbContext db, string userId)
         {
-            var userPermissions = await db.SystemSecurityUserPermissions.Include(a => a.Types).AsNoTracking().Where(a => a.UserId.Equals(userId) && a.FunctionId.HasValue).ToListAsync();
+            var userPermissions = await db.SystemSecurityUserPermissions.Include(a => a.Types_UserPermissionId).AsNoTracking().Where(a => a.UserId.Equals(userId) && a.FunctionId.HasValue).ToListAsync();
 
             var rolePermList = new List<PermissionType>();
             var userPermList = new List<PermissionType>();
@@ -96,7 +96,7 @@ namespace Helpers
                     rolePermList.Add(new PermissionType(item.Id, Convert.ToByte(i)));
 
 
-                foreach (var type in item.Types.Where(a => !a.Type.Equals((byte)SystemPermissionTypes.NotSet)))
+                foreach (var type in item.Types_UserPermissionId.Where(a => !a.Type.Equals((byte)SystemPermissionTypes.NotSet)))
                     userPermList.Add(new PermissionType(type.UserPermissionId, type.Type));
             }
 

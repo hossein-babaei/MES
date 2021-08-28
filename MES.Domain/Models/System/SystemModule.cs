@@ -28,8 +28,8 @@ namespace MES.Domain.Models
             
         public ICollection<SystemSubModule> SubModules { get; set; }
 
-        public ICollection<SystemSecurityUserPermission> SystemSecurityUserPermissions { get; set; }
-        public ICollection<SystemSecurityRolePermission> SystemSecurityRolePermissions { get; set; }
+        public ICollection<SystemSecurityUserPermission> SystemSecurityUserPermissions_ModuleId { get; set; }
+        public ICollection<SystemSecurityRolePermission> SystemSecurityRolePermissions_ModuleId { get; set; }
 
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();

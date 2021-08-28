@@ -31,7 +31,7 @@ namespace MES.Domain.Models
         [Display(Name = "SupportTicketingType**ValidTo")]
         public DateTime? ValidTo { get; set; }
 
-        public ICollection<SupportTicketingRoom> SupportTicketingRooms { get; set; }
+        public ICollection<SupportTicketingRoom> SupportTicketingRooms_SupportTicketingTypeId { get; set; }
 
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();

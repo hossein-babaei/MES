@@ -39,7 +39,7 @@ namespace MES.Domain.Models
         public long? FunctionId { get; set; }
         public SystemFunction SystemFunction { get; set; }
 
-        public ICollection<SystemNavigationMap> SystemNavigationMaps { get; set; }
+        public ICollection<SystemNavigationMap> SystemNavigationMaps_RouteId { get; set; }
 
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();

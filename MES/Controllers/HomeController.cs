@@ -41,7 +41,7 @@ namespace MES.Controllers
         [HttpPost("/advanced-search")]
         public async Task<IActionResult> AdvancedSearch(string modelName, string type)
         {
-            var data = await db.SystemModel.Include(a => a.Properties).AsNoTracking().FirstOrDefaultAsync(a => a.Name.ToLower().Equals(modelName.ToLower()));
+            var data = await db.SystemModel.Include(a => a.Properties_SystemModelId).AsNoTracking().FirstOrDefaultAsync(a => a.Name.ToLower().Equals(modelName.ToLower()));
 
             if (data == null) return NotFound();
 

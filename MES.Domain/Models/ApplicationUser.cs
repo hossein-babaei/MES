@@ -32,17 +32,17 @@ namespace MES.Domain.Models
 
         public DateTime? ApiAccessKeyGenerateTime { get; set; }
 
-        public ICollection<SystemHelp> SystemHelps { get; set; }
-        public ICollection<SystemFunction> SystemFunctions { get; set; }
+        public ICollection<SystemHelp> SystemHelps_UserId { get; set; }
+        public ICollection<SystemFunction> SystemFunctions_CreatorId { get; set; }
         public MessageUsersStatus MessageUsersStatus { get; set; }
-        public ICollection<Message.Message> Messages { get; set; }
-        public ICollection<MessageRecipient> MessageRecipients { get; set; }
-        public ICollection<MessageRoomUser> MessageRoomUsers { get; set; }
-        public ICollection<MessageGroup> MessageGroups { get; set; }
-        public ICollection<SchedulerAction> SchedulerActions { get; set; }
-        public ICollection<SystemModelSearchDefault> SearchDefaults { get; set; }
-        public ICollection<SupportTicketingMessage> SupportTicketingMessages { get; set; }
-        public ICollection<SupportTicketingSupporter> SupportTicketingSupporters { get; set; }
-        public ICollection<SystemSecurityUserPermission> SystemSecurityUserPermissions { get; set; }
+        public ICollection<Message.Message> Messages_SenderId { get; set; }
+        public ICollection<MessageRecipient> MessageRecipients_UserId { get; set; }
+        public ICollection<MessageRoomUser> MessageRoomUsers_UserId { get; set; }
+        public ICollection<MessageGroup> MessageGroups_OwnerUserId { get; set; }
+        public ICollection<SchedulerAction> SchedulerActions_UserId { get; set; }
+        public ICollection<SystemModelSearchDefault> SearchDefaults_UserId { get; set; }
+        public ICollection<SupportTicketingMessage> SupportTicketingMessages_SenderId { get; set; }
+        public ICollection<SupportTicketingSupporter> SupportTicketingSupporters_UserId { get; set; }
+        public ICollection<SystemSecurityUserPermission> SystemSecurityUserPermissions_UserId { get; set; }
     }
 }

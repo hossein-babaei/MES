@@ -33,7 +33,7 @@ namespace MES.Domain.Models.Message
         public string SenderId { get; set; }
         public ApplicationUser ApplicationUser { get; set; }
 
-        public ICollection<MessageRecipient> MessageRecipients { get; set; }
+        public ICollection<MessageRecipient> MessageRecipients_MessageId { get; set; }
 
 
         [StringLength(36)]

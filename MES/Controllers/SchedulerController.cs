@@ -136,13 +136,13 @@ namespace MES.Controllers
                 UserId = _userManager.GetUserId(User)
             };
 
-            item.SchedulerActionPlans = new List<SchedulerActionPlan>();
+            item.SchedulerActionPlans_SchedulerActionId = new List<SchedulerActionPlan>();
 
             var planIds = s.SelectedPlansId.Split(',');
             var plans = await db.SchedulerPlan.AsNoTracking().Where(a => planIds.Contains(a.RowId)).Select(a => a.Id).ToListAsync();
             foreach (var planId in plans)
             {
-                item.SchedulerActionPlans.Add(new SchedulerActionPlan
+                item.SchedulerActionPlans_SchedulerActionId.Add(new SchedulerActionPlan
                 {
                     SchedulerActionId = item.Id,
                     SchedulerPlanId = planId,
@@ -242,7 +242,7 @@ namespace MES.Controllers
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
-            var item = await db.SchedulerAction.Include(a => a.SchedulerActionPlans).ThenInclude(a => a.SchedulerPlan).FirstOrDefaultAsync(a => a.RowId.Equals(s.RowId));
+            var item = await db.SchedulerAction.Include(a => a.SchedulerActionPlans_SchedulerActionId).ThenInclude(a => a.SchedulerPlan).FirstOrDefaultAsync(a => a.RowId.Equals(s.RowId));
             if (item == null)
                 return NotFound();
 
@@ -255,7 +255,7 @@ namespace MES.Controllers
             item.IsSystemic = s.IsSystemic;
             item.QueryString = s.QueryString;
 
-            var currentPlanIds = item.SchedulerActionPlans.Select(a => a.SchedulerPlan.RowId).ToList();
+            var currentPlanIds = item.SchedulerActionPlans_SchedulerActionId.Select(a => a.SchedulerPlan.RowId).ToList();
             var planIds = s.SelectedPlansId.Split(',');
 
             var addedPlans = planIds.Where(a => !currentPlanIds.Contains(a)).ToList();
@@ -265,7 +265,7 @@ namespace MES.Controllers
             {
                 var scheduler = await _scheduler.GetScheduler();
 
-                var addedPlan = await db.SchedulerPlan.Include(a => a.SchedulerActionPlans).Where(a => addedPlans.Contains(a.RowId)).ToListAsync();
+                var addedPlan = await db.SchedulerPlan.Include(a => a.SchedulerActionPlans_SchedulerPlanId).Where(a => addedPlans.Contains(a.RowId)).ToListAsync();
                 foreach (var added in addedPlan)
                 {
                     db.Add(new SchedulerActionPlan
@@ -274,7 +274,7 @@ namespace MES.Controllers
                         SchedulerPlanId = added.Id
                     });
 
-                    Execute.AddJob(scheduler, added, item, added.SchedulerActionPlans.Single(a => a.SchedulerActionId.Equals(item.Id)));
+                    Execute.AddJob(scheduler, added, item, added.SchedulerActionPlans_SchedulerPlanId.Single(a => a.SchedulerActionId.Equals(item.Id)));
                 }
             }
 
@@ -534,7 +534,7 @@ namespace MES.Controllers
         [Display(Name = "Save Edit Scheduler Plan")]
         public async Task<IActionResult> EditSchedulerPlan(EditSchedulerPlanVM s)
         {
-            var item = await db.SchedulerPlan.Include(a => a.SchedulerActionPlans).ThenInclude(a => a.SchedulerAction).FirstOrDefaultAsync(a => a.RowId.Equals(s.RowId));
+            var item = await db.SchedulerPlan.Include(a => a.SchedulerActionPlans_SchedulerPlanId).ThenInclude(a => a.SchedulerAction).FirstOrDefaultAsync(a => a.RowId.Equals(s.RowId));
             if (item == null)
                 return NotFound();
 
@@ -660,7 +660,7 @@ namespace MES.Controllers
                 }
             }
 
-            var currentActionIds = item.SchedulerActionPlans.Select(a => a.SchedulerAction.RowId).ToList();
+            var currentActionIds = item.SchedulerActionPlans_SchedulerPlanId.Select(a => a.SchedulerAction.RowId).ToList();
             var actionIds = s.SelectedActionIds.Split(',');
 
             var addedActions = actionIds.Where(a => !currentActionIds.Contains(a)).ToList();

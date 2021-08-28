@@ -21,8 +21,8 @@ namespace MES.Domain.Models.Message
         public long? GroupId { get; set; }
         public MessageGroup MessageGroup { get; set; }
 
-        public ICollection<Message> Messages { get; set; }
-        public ICollection<MessageRoomUser> MessageRoomUsers { get; set; }
+        public ICollection<Message> Messages_MessageRoomId { get; set; }
+        public ICollection<MessageRoomUser> MessageRoomUsers_MessageRoomId { get; set; }
 
 
         [StringLength(36)]

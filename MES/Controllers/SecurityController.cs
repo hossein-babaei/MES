@@ -717,7 +717,7 @@ namespace MES.Controllers
 
         public async Task<IActionResult> UserPermission_Read([DataSourceRequest] DataSourceRequest request, string userId)
         {
-            var data = await db.SystemSecurityUserPermissions.Include(a => a.Types).Include(a => a.SystemModule).Include(a => a.SystemSubModule).Include(a => a.SystemFunction)
+            var data = await db.SystemSecurityUserPermissions.Include(a => a.Types_UserPermissionId).Include(a => a.SystemModule).Include(a => a.SystemSubModule).Include(a => a.SystemFunction)
                 .Where(a => a.UserId.Equals(userId))
                 .Select(a => new CreateSecurityUserPermissionTreeVM
                 {
@@ -725,8 +725,8 @@ namespace MES.Controllers
                     Type = a.ModuleId.HasValue ? (byte)PermissionVMRelationType.Module : a.SubModuleId.HasValue ? (byte)PermissionVMRelationType.Submodule : a.FunctionId.HasValue ? (byte)PermissionVMRelationType.Function : byte.MaxValue,
                     ItemId = a.ModuleId.HasValue ? a.ModuleId.Value : a.SubModuleId.HasValue ? a.SubModuleId.Value : a.FunctionId.HasValue ? a.FunctionId.Value : 0,
                     ParentId = a.ParentId,
-                    PermissionTypes = string.Join(',', a.Types.Select(a => a.Type)),
-                    expanded = !a.Types.Any(a => a.Type.Equals((byte)SystemPermissionTypes.Deny)),
+                    PermissionTypes = string.Join(',', a.Types_UserPermissionId.Select(a => a.Type)),
+                    expanded = !a.Types_UserPermissionId.Any(a => a.Type.Equals((byte)SystemPermissionTypes.Deny)),
                     RolePermissionType = a.RolePermissionType,
                     UserId = a.UserId,
                     Title = a.ModuleId.HasValue ? a.SystemModule.Name : a.SubModuleId.HasValue ? a.SystemSubModule.Name : a.FunctionId.HasValue ? a.SystemFunction.Name : ""
@@ -754,7 +754,7 @@ namespace MES.Controllers
                 return RedirectToAction(nameof(UserPermission), new { id = UserId });
             }
 
-            var data = await db.SystemSecurityUserPermissions.Include(a => a.Types).Where(a => a.UserId.Equals(UserId)).ToListAsync();
+            var data = await db.SystemSecurityUserPermissions.Include(a => a.Types_UserPermissionId).Where(a => a.UserId.Equals(UserId)).ToListAsync();
 
             foreach (var item in inputData)
             {
@@ -765,8 +765,8 @@ namespace MES.Controllers
                 var dataItem = data.Single(a => a.Id.Equals(id));
                 var permissions = permissionsStr.Split(',');
 
-                if (dataItem.Types != null)
-                    db.RemoveRange(dataItem.Types.AsEnumerable());
+                if (dataItem.Types_UserPermissionId != null)
+                    db.RemoveRange(dataItem.Types_UserPermissionId.AsEnumerable());
 
                 foreach (var p in permissions)
                 {
@@ -802,7 +802,7 @@ namespace MES.Controllers
             if (!userRoles.Any())
                 return NotFound();
 
-            var rolePermissions = db.SystemSecurityRolePermissions.Include(a => a.Types).Include(a => a.ApplicationRole).AsNoTracking().Where(a => userRoles.Contains(a.RoleId));
+            var rolePermissions = db.SystemSecurityRolePermissions.Include(a => a.Types_RolePermissionId).Include(a => a.ApplicationRole).AsNoTracking().Where(a => userRoles.Contains(a.RoleId));
 
             switch (itemType)
             {
@@ -835,7 +835,7 @@ namespace MES.Controllers
 
         public async Task<IActionResult> RolePermission_Read([DataSourceRequest] DataSourceRequest request, string roleId)
         {
-            var data = await db.SystemSecurityRolePermissions.Include(a => a.Types).Include(a => a.SystemModule).Include(a => a.SystemSubModule).Include(a => a.SystemFunction)
+            var data = await db.SystemSecurityRolePermissions.Include(a => a.Types_RolePermissionId).Include(a => a.SystemModule).Include(a => a.SystemSubModule).Include(a => a.SystemFunction)
                 .Where(a => a.RoleId.Equals(roleId))
                 .Select(a => new CreateSecurityPermissionTreeVM
                 {
@@ -843,8 +843,8 @@ namespace MES.Controllers
                     Type = a.ModuleId.HasValue ? (byte)PermissionVMRelationType.Module : a.SubModuleId.HasValue ? (byte)PermissionVMRelationType.Submodule : a.FunctionId.HasValue ? (byte)PermissionVMRelationType.Function : byte.MaxValue,
                     ItemId = a.ModuleId.HasValue ? a.ModuleId.Value : a.SubModuleId.HasValue ? a.SubModuleId.Value : a.FunctionId.HasValue ? a.FunctionId.Value : 0,
                     ParentId = a.ParentId,
-                    PermissionTypes = string.Join(',', a.Types.Select(a => a.Type)),
-                    expanded = !a.Types.Any(a => a.Type.Equals((byte)SystemPermissionTypes.Deny)),
+                    PermissionTypes = string.Join(',', a.Types_RolePermissionId.Select(a => a.Type)),
+                    expanded = !a.Types_RolePermissionId.Any(a => a.Type.Equals((byte)SystemPermissionTypes.Deny)),
                     Title = a.ModuleId.HasValue ? a.SystemModule.Name : a.SubModuleId.HasValue ? a.SystemSubModule.Name : a.FunctionId.HasValue ? a.SystemFunction.Name : ""
                 }).ToTreeDataSourceResultAsync(request,
                     e => e.Id,
@@ -878,7 +878,7 @@ namespace MES.Controllers
                 idList.Add(id);
             }
 
-            var data = await db.SystemSecurityRolePermissions.Include(a => a.Types).Where(a => a.RoleId.Equals(RoleId) && idList.Contains(a.Id)).ToListAsync();
+            var data = await db.SystemSecurityRolePermissions.Include(a => a.Types_RolePermissionId).Where(a => a.RoleId.Equals(RoleId) && idList.Contains(a.Id)).ToListAsync();
 
             foreach (var item in inputData)
             {
@@ -889,8 +889,8 @@ namespace MES.Controllers
                 var dataItem = data.Single(a => a.Id.Equals(id));
                 var permissions = permissionsStr.Split(',');
 
-                if (dataItem.Types != null)
-                    db.RemoveRange(dataItem.Types.AsEnumerable());
+                if (dataItem.Types_RolePermissionId != null)
+                    db.RemoveRange(dataItem.Types_RolePermissionId.AsEnumerable());
 
                 foreach (var p in permissions)
                 {

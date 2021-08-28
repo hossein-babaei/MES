@@ -28,9 +28,9 @@ namespace MES.Domain.Models
         public string UserId { get; set; }
         public ApplicationUser ApplicationUser { get; set; }
 
-        public ICollection<SupportTicketingRoom> SupportTicketingRooms { get; set; }
+        public ICollection<SupportTicketingRoom> SupportTicketingRooms_SupporterId { get; set; }
 
-        public ICollection<SupportTicketingSupporterAccess> SupportTicketingSupporterAccesses { get; set; }
+        public ICollection<SupportTicketingSupporterAccess> SupportTicketingSupporterAccesses_SupporterId { get; set; }
 
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();

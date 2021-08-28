@@ -81,73 +81,73 @@ namespace MES.Infra.Data.Context
                 new SystemNavigationMapType{ Id = 1, Title = "Default", IsSystemic = true, RowId = "072256ca-ff84-4b8f-814e-c5c6f994f19a"}
             });
 
-            modelBuilder.Entity<SystemFunction>().HasOne(i => i.ApplicationUser).WithMany(a => a.SystemFunctions).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<SystemFunction>().HasOne(i => i.SystemSubModule).WithMany(a => a.SystemFunctions).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<SystemColumn>().HasOne(i => i.SystemFunction).WithMany(a => a.SystemColumns).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemFunction>().HasOne(i => i.ApplicationUser).WithMany(a => a.SystemFunctions_CreatorId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemFunction>().HasOne(i => i.SystemSubModule).WithMany(a => a.SystemFunctions_SubModuleId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemColumn>().HasOne(i => i.SystemFunction).WithMany(a => a.SystemColumns_SystemFunctionId).OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<SystemSubModule>().HasOne(i => i.SystemModule).WithMany(a => a.SubModules).OnDelete(DeleteBehavior.NoAction);
 
-            modelBuilder.Entity<SystemHelp>().HasOne(i => i.SystemTranslate).WithMany(a => a.SystemHelps).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<SystemHelp>().HasOne(i => i.ApplicationUser).WithMany(a => a.SystemHelps).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemHelp>().HasOne(i => i.SystemTranslate).WithMany(a => a.SystemHelps_SystemTranslateId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemHelp>().HasOne(i => i.ApplicationUser).WithMany(a => a.SystemHelps_UserId).OnDelete(DeleteBehavior.NoAction);
 
-            modelBuilder.Entity<SystemTranslate>().HasOne(i => i.SystemLanguage).WithMany(a => a.SystemTranslates).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemTranslate>().HasOne(i => i.SystemLanguage).WithMany(a => a.SystemTranslates_LanguageId).OnDelete(DeleteBehavior.NoAction);
 
-            modelBuilder.Entity<SystemNavigationMap>().HasOne(i => i.NavigationMapType).WithMany(a => a.Navigations).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<SystemNavigationMap>().HasOne(i => i.SystemFunction).WithMany(a => a.NavigationMaps).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<SystemNavigationMap>().HasOne(i => i.SystemSecurityRoute).WithMany(a => a.SystemNavigationMaps).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemNavigationMap>().HasOne(i => i.NavigationMapType).WithMany(a => a.Navigations_TypeId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemNavigationMap>().HasOne(i => i.SystemFunction).WithMany(a => a.NavigationMaps_FunctionId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemNavigationMap>().HasOne(i => i.SystemSecurityRoute).WithMany(a => a.SystemNavigationMaps_RouteId).OnDelete(DeleteBehavior.NoAction);
 
-            modelBuilder.Entity<SystemLoginSlider>().HasOne(i => i.SystemLanguage).WithMany(a => a.SystemLoginSlider).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemLoginSlider>().HasOne(i => i.SystemLanguage).WithMany(a => a.SystemLoginSlider_LanguageId).OnDelete(DeleteBehavior.NoAction);
 
-            modelBuilder.Entity<Message>().HasOne(i => i.MessageRoom).WithMany(a => a.Messages).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<Message>().HasOne(i => i.ApplicationUser).WithMany(a => a.Messages).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<Message>().HasOne(i => i.MessageRoom).WithMany(a => a.Messages_MessageRoomId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<Message>().HasOne(i => i.ApplicationUser).WithMany(a => a.Messages_SenderId).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<Message>().HasOne(i => i.ReplyMessage).WithMany().OnDelete(DeleteBehavior.NoAction);
 
-            modelBuilder.Entity<MessageGroup>().HasOne(i => i.ApplicationUser).WithMany(a => a.MessageGroups).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<MessageGroup>().HasOne(i => i.ApplicationUser).WithMany(a => a.MessageGroups_OwnerUserId).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<MessageGroup>().HasOne(i => i.MessageRoom).WithOne(a => a.MessageGroup).OnDelete(DeleteBehavior.NoAction);
 
-            modelBuilder.Entity<MessageRecipient>().HasOne(i => i.ApplicationUser).WithMany(a => a.MessageRecipients).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<MessageRecipient>().HasOne(i => i.Message).WithMany(a => a.MessageRecipients).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<MessageRecipient>().HasOne(i => i.ApplicationUser).WithMany(a => a.MessageRecipients_UserId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<MessageRecipient>().HasOne(i => i.Message).WithMany(a => a.MessageRecipients_MessageId).OnDelete(DeleteBehavior.NoAction);
 
-            modelBuilder.Entity<MessageRoomUser>().HasOne(i => i.MessageRoom).WithMany(a => a.MessageRoomUsers).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<MessageRoomUser>().HasOne(i => i.ApplicationUser).WithMany(a => a.MessageRoomUsers).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<MessageRoomUser>().HasOne(i => i.MessageRoom).WithMany(a => a.MessageRoomUsers_MessageRoomId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<MessageRoomUser>().HasOne(i => i.ApplicationUser).WithMany(a => a.MessageRoomUsers_UserId).OnDelete(DeleteBehavior.NoAction);
 
-            modelBuilder.Entity<SupportTicketingMessage>().HasOne(i => i.SupportTicketingRoom).WithMany(a => a.SupportTicketingMessages).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<SupportTicketingMessage>().HasOne(i => i.ApplicationUser).WithMany(a => a.SupportTicketingMessages).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SupportTicketingMessage>().HasOne(i => i.SupportTicketingRoom).WithMany(a => a.SupportTicketingMessages_SupportTicketingRoomId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SupportTicketingMessage>().HasOne(i => i.ApplicationUser).WithMany(a => a.SupportTicketingMessages_SenderId).OnDelete(DeleteBehavior.NoAction);
 
-            modelBuilder.Entity<SupportTicketingRoom>().HasOne(i => i.SupportTicketingType).WithMany(a => a.SupportTicketingRooms).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<SupportTicketingRoom>().HasOne(i => i.SystemFunction).WithMany(a => a.SupportTicketingRooms).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<SupportTicketingRoom>().HasOne(i => i.SystemSubModule).WithMany(a => a.SupportTicketingRooms).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<SupportTicketingRoom>().HasOne(i => i.Supporter).WithMany(a => a.SupportTicketingRooms).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SupportTicketingRoom>().HasOne(i => i.SupportTicketingType).WithMany(a => a.SupportTicketingRooms_SupportTicketingTypeId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SupportTicketingRoom>().HasOne(i => i.SystemFunction).WithMany(a => a.SupportTicketingRooms_FunctionId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SupportTicketingRoom>().HasOne(i => i.SystemSubModule).WithMany(a => a.SupportTicketingRooms_SubModuleId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SupportTicketingRoom>().HasOne(i => i.Supporter).WithMany(a => a.SupportTicketingRooms_SupporterId).OnDelete(DeleteBehavior.NoAction);
 
-            modelBuilder.Entity<SupportTicketingSupporter>().HasOne(i => i.ApplicationUser).WithMany(a => a.SupportTicketingSupporters).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SupportTicketingSupporter>().HasOne(i => i.ApplicationUser).WithMany(a => a.SupportTicketingSupporters_UserId).OnDelete(DeleteBehavior.NoAction);
 
-            modelBuilder.Entity<SupportTicketingSupporterAccess>().HasOne(i => i.SupportTicketingSupporter).WithMany(a => a.SupportTicketingSupporterAccesses).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<SupportTicketingSupporterAccess>().HasOne(i => i.SystemFunction).WithMany(a => a.SupportTicketingSupporterAccesses).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<SupportTicketingSupporterAccess>().HasOne(i => i.SystemSubModule).WithMany(a => a.SupportTicketingSupporterAccesses).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SupportTicketingSupporterAccess>().HasOne(i => i.SupportTicketingSupporter).WithMany(a => a.SupportTicketingSupporterAccesses_SupporterId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SupportTicketingSupporterAccess>().HasOne(i => i.SystemFunction).WithMany(a => a.SupportTicketingSupporterAccesses_FunctionId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SupportTicketingSupporterAccess>().HasOne(i => i.SystemSubModule).WithMany(a => a.SupportTicketingSupporterAccesses_SubModuleId).OnDelete(DeleteBehavior.NoAction);
 
-            modelBuilder.Entity<SchedulerAction>().HasMany(i => i.SchedulerActionPlans).WithOne(a => a.SchedulerAction).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<SchedulerAction>().HasOne(i => i.ApplicationUser).WithMany(a => a.SchedulerActions).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<SchedulerPlan>().HasMany(i => i.SchedulerActionPlans).WithOne(a => a.SchedulerPlan).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SchedulerAction>().HasMany(i => i.SchedulerActionPlans_SchedulerActionId).WithOne(a => a.SchedulerAction).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SchedulerAction>().HasOne(i => i.ApplicationUser).WithMany(a => a.SchedulerActions_UserId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SchedulerPlan>().HasMany(i => i.SchedulerActionPlans_SchedulerPlanId).WithOne(a => a.SchedulerPlan).OnDelete(DeleteBehavior.NoAction);
 
-            modelBuilder.Entity<SystemSecurityRoute>().HasOne(i => i.SystemFunction).WithMany(a => a.SystemSecurityRoutes).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemSecurityRoute>().HasOne(i => i.SystemFunction).WithMany(a => a.SystemSecurityRoutes_FunctionId).OnDelete(DeleteBehavior.NoAction);
 
-            modelBuilder.Entity<SystemFunction>().HasMany(i => i.SystemSecurityRolePermissions).WithOne(a => a.SystemFunction).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<SystemFunction>().HasMany(i => i.SystemSecurityUserPermissions).WithOne(a => a.SystemFunction).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemFunction>().HasMany(i => i.SystemSecurityRolePermissions_FunctionId).WithOne(a => a.SystemFunction).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemFunction>().HasMany(i => i.SystemSecurityUserPermissions_FunctionId).WithOne(a => a.SystemFunction).OnDelete(DeleteBehavior.NoAction);
 
-            modelBuilder.Entity<SystemModule>().HasMany(i => i.SystemSecurityRolePermissions).WithOne(a => a.SystemModule).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<SystemModule>().HasMany(i => i.SystemSecurityUserPermissions).WithOne(a => a.SystemModule).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemModule>().HasMany(i => i.SystemSecurityRolePermissions_ModuleId).WithOne(a => a.SystemModule).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemModule>().HasMany(i => i.SystemSecurityUserPermissions_ModuleId).WithOne(a => a.SystemModule).OnDelete(DeleteBehavior.NoAction);
 
-            modelBuilder.Entity<SystemSubModule>().HasMany(i => i.SystemSecurityRolePermissions).WithOne(a => a.SystemSubModule).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<SystemSubModule>().HasMany(i => i.SystemSecurityUserPermissions).WithOne(a => a.SystemSubModule).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemSubModule>().HasMany(i => i.SystemSecurityRolePermissions_SubModuleId).WithOne(a => a.SystemSubModule).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemSubModule>().HasMany(i => i.SystemSecurityUserPermissions_SubModuleId).WithOne(a => a.SystemSubModule).OnDelete(DeleteBehavior.NoAction);
 
-            modelBuilder.Entity<SystemSecurityRolePermission>().HasOne(i => i.ApplicationRole).WithMany(a => a.SystemSecurityRolePermissions).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<SystemSecurityRolePermission>().HasMany(i => i.Types).WithOne(a => a.SystemSecurityRolePermission).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<SystemSecurityUserPermission>().HasOne(i => i.ApplicationUser).WithMany(a => a.SystemSecurityUserPermissions).OnDelete(DeleteBehavior.NoAction);
-            modelBuilder.Entity<SystemSecurityUserPermission>().HasMany(i => i.Types).WithOne(a => a.SystemSecurityUserPermission).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemSecurityRolePermission>().HasOne(i => i.ApplicationRole).WithMany(a => a.SystemSecurityRolePermissions_RoleId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemSecurityRolePermission>().HasMany(i => i.Types_RolePermissionId).WithOne(a => a.SystemSecurityRolePermission).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemSecurityUserPermission>().HasOne(i => i.ApplicationUser).WithMany(a => a.SystemSecurityUserPermissions_UserId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemSecurityUserPermission>().HasMany(i => i.Types_UserPermissionId).WithOne(a => a.SystemSecurityUserPermission).OnDelete(DeleteBehavior.NoAction);
 
-            modelBuilder.Entity<SystemModel>().HasMany(i => i.SearchDefaults).WithOne(a => a.SystemModel).OnDelete(DeleteBehavior.Cascade);
-            modelBuilder.Entity<SystemModel>().HasMany(i => i.Properties).WithOne(a => a.SystemModel).OnDelete(DeleteBehavior.Cascade);
-            modelBuilder.Entity<SystemModelSearchDefault>().HasOne(i => i.ApplicationUser).WithMany(a => a.SearchDefaults).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<SystemModel>().HasMany(i => i.SearchDefaults_SystemModelId).WithOne(a => a.SystemModel).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<SystemModel>().HasMany(i => i.Properties_SystemModelId).WithOne(a => a.SystemModel).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<SystemModelSearchDefault>().HasOne(i => i.ApplicationUser).WithMany(a => a.SearchDefaults_UserId).OnDelete(DeleteBehavior.Cascade);
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder builder)

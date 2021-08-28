@@ -79,7 +79,7 @@ function validateAdvancedSearchForm(form) {
                     return false;
             } else {
                 var regex = /^[0-9]+$/;
-                if (!input.match(regex))
+                if (!input.replace('||', '').match(regex))
                     return false;
             }
         }
@@ -340,17 +340,17 @@ function searchColumnChange(t) {
     form.find('input[name=ColumnRelationType]').val(colRelType);
 
     let input = '';
-    let searchType = '<option value="%a%" selected="selected">' + $('#contains-translate').val() + '</option>' +
+    let searchType = '<option value="eq">' + $('#equals-to-translate').val() + '</option>' +
+        '<option value="%a%">' + $('#contains-translate').val() + '</option>' +
         '<option value="a%">' + $('#start-with-translate').val() + '</option>' +
         '<option value="%a">' + $('#end-with-translate').val() + '</option>' +
-        '<option value="=">' + $('#equals-to-translate').val() + '</option>' +
-        '<option value=">">></option><option value="<"><</option><option value=">=">>=</option><option value="<="><=</option>';
+        '<option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>';
 
     if (colType == 'int' || colType == 'long') {
 
-        input = '<input name="Keyword" class="form-control form-control-sm" type="number">';
+        input = '<input name="Keyword" class="form-control form-control-sm" type="text" placeholder="' + $('#type-here-translate').val() + '">';
         searchType = '<option value="=" selected="selected">' + $('#equals-to-translate').val() + '</option>' +
-            '<option value=">">></option><option value="<"><</option><option value=">=">>=</option><option value="<="><=</option>';
+            '<option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>';
 
     }
     else if (colType == 'bool') {
@@ -381,7 +381,7 @@ function searchColumnChange(t) {
             '<div class="col-auto"><a class="btn btn-primary btn-sm" onclick="setTodayForAdvancedSearchDate(this)">' + $('#today-translate').val() + '</a></div>' +
             '</div>';
         searchType = '<option value="=" selected="selected">' + $('#equals-to-translate').val() + '</option>' +
-            '<option value=">">></option><option value="<"><</option><option value=">=">>=</option><option value="<="><=</option>';
+            '<option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>';
     }
     else {
         if (colRelType == 0) {
@@ -391,6 +391,12 @@ function searchColumnChange(t) {
                 '<div class="col-auto"><a class="btn btn-outline-primary btn-sm" onclick="searchInRelation(this)">' + $('#see-more-translate').val() + '</a></div>' +
                 '<div class="col"><input name="Keyword" class="form-control form-control-sm" type="text" placeholder="' + $('#type-here-translate').val() + '"></div>' +
                 '</div>';
+
+            searchType =
+                '<option value="eq">' + $('#equals-to-translate').val() + '</option>' +
+                '<option value="a%">' + $('#start-with-translate').val() + '</option>' +
+                '<option value="%a">' + $('#end-with-translate').val() + '</option>' +
+                '<option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>';
         }
     }
 

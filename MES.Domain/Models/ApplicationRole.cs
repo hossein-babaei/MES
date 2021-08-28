@@ -6,6 +6,6 @@ namespace MES.Domain.Models
 {
     public class ApplicationRole : IdentityRole
     {
-        public ICollection<SystemSecurityRolePermission> SystemSecurityRolePermissions { get; set; }
+        public ICollection<SystemSecurityRolePermission> SystemSecurityRolePermissions_RoleId { get; set; }
     }
 }

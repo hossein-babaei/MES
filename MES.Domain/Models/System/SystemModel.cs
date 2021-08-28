@@ -25,8 +25,8 @@ namespace MES.Domain.Models
         [StringLength(128)]
         public string DefaultSelectedProperty { get; set; }
 
-        public ICollection<SystemModelProperty> Properties { get; set; }
-        public ICollection<SystemModelSearchDefault> SearchDefaults { get; set; }
+        public ICollection<SystemModelProperty> Properties_SystemModelId { get; set; }
+        public ICollection<SystemModelSearchDefault> SearchDefaults_SystemModelId { get; set; }
 
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();

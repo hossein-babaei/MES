@@ -25,20 +25,20 @@ namespace Helpers.Controller
 
             if (userRoles.Any())
             {
-                var rolePermissions = await db.SystemSecurityRolePermissions.Include(a => a.Types).AsNoTracking().Where(a => userRoles.Contains(a.RoleId)).ToListAsync();
+                var rolePermissions = await db.SystemSecurityRolePermissions.Include(a => a.Types_RolePermissionId).AsNoTracking().Where(a => userRoles.Contains(a.RoleId)).ToListAsync();
 
                 List<long> functionIds = new();
                 functionIds = rolePermissions.Where(a => a.ModuleId.HasValue).Select(a => a.ModuleId.Value).Distinct().ToList();
                 foreach (var id in functionIds)
-                    userPermissions = EvaluateRolePermissions(id, ItemType.Module, rolePermissions.Where(a => a.ModuleId.Equals(id)).Select(a => a.Types.Select(a => a.Type)), userPermissions);
+                    userPermissions = EvaluateRolePermissions(id, ItemType.Module, rolePermissions.Where(a => a.ModuleId.Equals(id)).Select(a => a.Types_RolePermissionId.Select(a => a.Type)), userPermissions);
 
                 functionIds = rolePermissions.Where(a => a.SubModuleId.HasValue).Select(a => a.SubModuleId.Value).Distinct().ToList();
                 foreach (var id in functionIds)
-                    userPermissions = EvaluateRolePermissions(id, ItemType.SubModule, rolePermissions.Where(a => a.SubModuleId.Equals(id)).Select(a => a.Types.Select(a => a.Type)), userPermissions);
+                    userPermissions = EvaluateRolePermissions(id, ItemType.SubModule, rolePermissions.Where(a => a.SubModuleId.Equals(id)).Select(a => a.Types_RolePermissionId.Select(a => a.Type)), userPermissions);
 
                 functionIds = rolePermissions.Where(a => a.FunctionId.HasValue).Select(a => a.FunctionId.Value).Distinct().ToList();
                 foreach (var id in functionIds)
-                    userPermissions = EvaluateRolePermissions(id, ItemType.Function, rolePermissions.Where(a => a.FunctionId.Equals(id)).Select(a => a.Types.Select(a => a.Type)), userPermissions);
+                    userPermissions = EvaluateRolePermissions(id, ItemType.Function, rolePermissions.Where(a => a.FunctionId.Equals(id)).Select(a => a.Types_RolePermissionId.Select(a => a.Type)), userPermissions);
 
                 db.Update(userPermissions);
             }
@@ -75,7 +75,7 @@ namespace Helpers.Controller
             {
                 var userPermissions = usersPermissions.Where(a => a.UserId.Equals(user)).ToList();
 
-                var rolePermissions = await db.SystemSecurityRolePermissions.Include(a => a.Types).AsNoTracking().Where(
+                var rolePermissions = await db.SystemSecurityRolePermissions.Include(a => a.Types_RolePermissionId).AsNoTracking().Where(
                     a => db.UserRoles.Select(a => a.RoleId).ToList().Contains(a.RoleId) &&
                     ((a.FunctionId.HasValue && changedFunctionIdList.Contains(a.FunctionId)) ||
                     (a.ModuleId.HasValue && changedModuleIdList.Contains(a.ModuleId)) ||
@@ -84,15 +84,15 @@ namespace Helpers.Controller
                 List<long> functionIds = new();
                 functionIds = rolePermissions.Where(a => a.ModuleId.HasValue).Select(a => a.ModuleId.Value).Distinct().ToList();
                 foreach (var id in functionIds)
-                    userPermissions = EvaluateRolePermissions(id, ItemType.Module, rolePermissions.Where(a => a.ModuleId.Equals(id)).Select(a => a.Types.Select(a => a.Type)), userPermissions);
+                    userPermissions = EvaluateRolePermissions(id, ItemType.Module, rolePermissions.Where(a => a.ModuleId.Equals(id)).Select(a => a.Types_RolePermissionId.Select(a => a.Type)), userPermissions);
 
                 functionIds = rolePermissions.Where(a => a.SubModuleId.HasValue).Select(a => a.SubModuleId.Value).Distinct().ToList();
                 foreach (var id in functionIds)
-                    userPermissions = EvaluateRolePermissions(id, ItemType.SubModule, rolePermissions.Where(a => a.SubModuleId.Equals(id)).Select(a => a.Types.Select(a => a.Type)), userPermissions);
+                    userPermissions = EvaluateRolePermissions(id, ItemType.SubModule, rolePermissions.Where(a => a.SubModuleId.Equals(id)).Select(a => a.Types_RolePermissionId.Select(a => a.Type)), userPermissions);
 
                 functionIds = rolePermissions.Where(a => a.FunctionId.HasValue).Select(a => a.FunctionId.Value).Distinct().ToList();
                 foreach (var id in functionIds)
-                    userPermissions = EvaluateRolePermissions(id, ItemType.Function, rolePermissions.Where(a => a.FunctionId.Equals(id)).Select(a => a.Types.Select(a => a.Type)), userPermissions);
+                    userPermissions = EvaluateRolePermissions(id, ItemType.Function, rolePermissions.Where(a => a.FunctionId.Equals(id)).Select(a => a.Types_RolePermissionId.Select(a => a.Type)), userPermissions);
 
                 db.UpdateRange(userPermissions);
             }
@@ -159,7 +159,7 @@ namespace Helpers.Controller
                     RolePermissionType = ((byte)SystemPermissionTypes.Deny).ToString()
                 };
 
-                userPermission.Types = new List<SystemSecurityUserPermissionType>
+                userPermission.Types_UserPermissionId = new List<SystemSecurityUserPermissionType>
                 {
                     new SystemSecurityUserPermissionType
                     {
@@ -182,7 +182,7 @@ namespace Helpers.Controller
                     RolePermissionType = ((byte)SystemPermissionTypes.Deny).ToString()
                 };
 
-                userPermission.Types = new List<SystemSecurityUserPermissionType>
+                userPermission.Types_UserPermissionId = new List<SystemSecurityUserPermissionType>
                 {
                     new SystemSecurityUserPermissionType
                     {
@@ -205,7 +205,7 @@ namespace Helpers.Controller
                     RolePermissionType = ((byte)SystemPermissionTypes.Deny).ToString()
                 };
 
-                userPermission.Types = new List<SystemSecurityUserPermissionType>
+                userPermission.Types_UserPermissionId = new List<SystemSecurityUserPermissionType>
                 {
                     new SystemSecurityUserPermissionType
                     {
@@ -247,7 +247,7 @@ namespace Helpers.Controller
                     RoleId = roleId
                 };
 
-                rolePermission.Types = new List<SystemSecurityRolePermissionType>
+                rolePermission.Types_RolePermissionId = new List<SystemSecurityRolePermissionType>
                 {
                     new SystemSecurityRolePermissionType
                     {
@@ -268,7 +268,7 @@ namespace Helpers.Controller
                     RoleId = roleId
                 };
 
-                rolePermission.Types = new List<SystemSecurityRolePermissionType>
+                rolePermission.Types_RolePermissionId = new List<SystemSecurityRolePermissionType>
                 {
                     new SystemSecurityRolePermissionType
                     {
@@ -290,7 +290,7 @@ namespace Helpers.Controller
                     RoleId = roleId
                 };
 
-                rolePermission.Types = new List<SystemSecurityRolePermissionType>
+                rolePermission.Types_RolePermissionId = new List<SystemSecurityRolePermissionType>
                 {
                     new SystemSecurityRolePermissionType
                     {

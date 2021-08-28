@@ -34,7 +34,7 @@ namespace MES.Domain.Models
         public long? LanguageId { get; set; }
         public SystemLanguage SystemLanguage { get; set; }
 
-        public ICollection<SystemHelp> SystemHelps { get; set; }
+        public ICollection<SystemHelp> SystemHelps_SystemTranslateId { get; set; }
 
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();

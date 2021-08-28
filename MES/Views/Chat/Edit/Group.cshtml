@@ -6,9 +6,9 @@
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
     var groupInfo = (MES.Domain.Models.Message.MessageGroup)ViewData["GroupInfo"];
     string selectedUsers = "";
-    foreach (var item in groupInfo.MessageRoom.MessageRoomUsers.OrderBy(a => a.Id))
+    foreach (var item in groupInfo.MessageRoom.MessageRoomUsers_MessageRoomId.OrderBy(a => a.Id))
     {
-        if (item == groupInfo.MessageRoom.MessageRoomUsers.OrderBy(a => a.Id).Last())
+        if (item == groupInfo.MessageRoom.MessageRoomUsers_MessageRoomId.OrderBy(a => a.Id).Last())
         {
             selectedUsers += item.UserId;
         }
@@ -127,7 +127,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach (var item in groupInfo.MessageRoom.MessageRoomUsers.OrderBy(a => a.Id))
+                            @foreach (var item in groupInfo.MessageRoom.MessageRoomUsers_MessageRoomId.OrderBy(a => a.Id))
                             {
                                 <tr>
                                     <td>@i</td>
