@@ -845,6 +845,70 @@ namespace MES.Infra.Data.Migrations
                     b.ToTable("SystemColumn");
                 });
 
+            modelBuilder.Entity("MES.Domain.Models.SystemEnum", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RowId");
+
+                    b.ToTable("SystemEnum");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.SystemEnumValue", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<long>("EnumId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("EnumValName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<int>("EnumValValue")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EnumId");
+
+                    b.HasIndex("RowId");
+
+                    b.ToTable("SystemEnumValues");
+                });
+
             modelBuilder.Entity("MES.Domain.Models.SystemFunction", b =>
                 {
                     b.Property<long>("Id")
@@ -1780,7 +1844,7 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.Message.Message", b =>
                 {
                     b.HasOne("MES.Domain.Models.Message.MessageRoom", "MessageRoom")
-                        .WithMany("Messages")
+                        .WithMany("Messages_MessageRoomId")
                         .HasForeignKey("MessageRoomId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
@@ -1791,7 +1855,7 @@ namespace MES.Infra.Data.Migrations
                         .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("MES.Domain.Models.ApplicationUser", "ApplicationUser")
-                        .WithMany("Messages")
+                        .WithMany("Messages_SenderId")
                         .HasForeignKey("SenderId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
@@ -1812,7 +1876,7 @@ namespace MES.Infra.Data.Migrations
                         .IsRequired();
 
                     b.HasOne("MES.Domain.Models.ApplicationUser", "ApplicationUser")
-                        .WithMany("MessageGroups")
+                        .WithMany("MessageGroups_OwnerUserId")
                         .HasForeignKey("OwnerUserId")
                         .OnDelete(DeleteBehavior.NoAction);
 
@@ -1824,13 +1888,13 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.Message.MessageRecipient", b =>
                 {
                     b.HasOne("MES.Domain.Models.Message.Message", "Message")
-                        .WithMany("MessageRecipients")
+                        .WithMany("MessageRecipients_MessageId")
                         .HasForeignKey("MessageId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("MES.Domain.Models.ApplicationUser", "ApplicationUser")
-                        .WithMany("MessageRecipients")
+                        .WithMany("MessageRecipients_UserId")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
@@ -1843,13 +1907,13 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.Message.MessageRoomUser", b =>
                 {
                     b.HasOne("MES.Domain.Models.Message.MessageRoom", "MessageRoom")
-                        .WithMany("MessageRoomUsers")
+                        .WithMany("MessageRoomUsers_MessageRoomId")
                         .HasForeignKey("MessageRoomId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("MES.Domain.Models.ApplicationUser", "ApplicationUser")
-                        .WithMany("MessageRoomUsers")
+                        .WithMany("MessageRoomUsers_UserId")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
@@ -1873,7 +1937,7 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.Scheduler.SchedulerAction", b =>
                 {
                     b.HasOne("MES.Domain.Models.ApplicationUser", "ApplicationUser")
-                        .WithMany("SchedulerActions")
+                        .WithMany("SchedulerActions_UserId")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction);
 
@@ -1883,13 +1947,13 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.Scheduler.SchedulerActionPlan", b =>
                 {
                     b.HasOne("MES.Domain.Models.Scheduler.SchedulerAction", "SchedulerAction")
-                        .WithMany("SchedulerActionPlans")
+                        .WithMany("SchedulerActionPlans_SchedulerActionId")
                         .HasForeignKey("SchedulerActionId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("MES.Domain.Models.Scheduler.SchedulerPlan", "SchedulerPlan")
-                        .WithMany("SchedulerActionPlans")
+                        .WithMany("SchedulerActionPlans_SchedulerPlanId")
                         .HasForeignKey("SchedulerPlanId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
@@ -1902,13 +1966,13 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.SupportTicketingMessage", b =>
                 {
                     b.HasOne("MES.Domain.Models.ApplicationUser", "ApplicationUser")
-                        .WithMany("SupportTicketingMessages")
+                        .WithMany("SupportTicketingMessages_SenderId")
                         .HasForeignKey("SenderId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("MES.Domain.Models.SupportTicketingRoom", "SupportTicketingRoom")
-                        .WithMany("SupportTicketingMessages")
+                        .WithMany("SupportTicketingMessages_SupportTicketingRoomId")
                         .HasForeignKey("SupportTicketingRoomId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
@@ -1921,25 +1985,25 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.SupportTicketingRoom", b =>
                 {
                     b.HasOne("MES.Domain.Models.SystemFunction", "SystemFunction")
-                        .WithMany("SupportTicketingRooms")
+                        .WithMany("SupportTicketingRooms_FunctionId")
                         .HasForeignKey("FunctionId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("MES.Domain.Models.SystemSubModule", "SystemSubModule")
-                        .WithMany("SupportTicketingRooms")
+                        .WithMany("SupportTicketingRooms_SubModuleId")
                         .HasForeignKey("SubModuleId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("MES.Domain.Models.SupportTicketingType", "SupportTicketingType")
-                        .WithMany("SupportTicketingRooms")
+                        .WithMany("SupportTicketingRooms_SupportTicketingTypeId")
                         .HasForeignKey("SupportTicketingTypeId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("MES.Domain.Models.SupportTicketingSupporter", "Supporter")
-                        .WithMany("SupportTicketingRooms")
+                        .WithMany("SupportTicketingRooms_SupporterId")
                         .HasForeignKey("SupporterId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
@@ -1956,7 +2020,7 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.SupportTicketingSupporter", b =>
                 {
                     b.HasOne("MES.Domain.Models.ApplicationUser", "ApplicationUser")
-                        .WithMany("SupportTicketingSupporters")
+                        .WithMany("SupportTicketingSupporters_UserId")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction);
 
@@ -1966,19 +2030,19 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.SupportTicketingSupporterAccess", b =>
                 {
                     b.HasOne("MES.Domain.Models.SystemFunction", "SystemFunction")
-                        .WithMany("SupportTicketingSupporterAccesses")
+                        .WithMany("SupportTicketingSupporterAccesses_FunctionId")
                         .HasForeignKey("FunctionId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("MES.Domain.Models.SystemSubModule", "SystemSubModule")
-                        .WithMany("SupportTicketingSupporterAccesses")
+                        .WithMany("SupportTicketingSupporterAccesses_SubModuleId")
                         .HasForeignKey("SubModuleId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("MES.Domain.Models.SupportTicketingSupporter", "SupportTicketingSupporter")
-                        .WithMany("SupportTicketingSupporterAccesses")
+                        .WithMany("SupportTicketingSupporterAccesses_SupporterId")
                         .HasForeignKey("SupporterId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
@@ -1993,7 +2057,7 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.SystemColumn", b =>
                 {
                     b.HasOne("MES.Domain.Models.SystemFunction", "SystemFunction")
-                        .WithMany("SystemColumns")
+                        .WithMany("SystemColumns_SystemFunctionId")
                         .HasForeignKey("SystemFunctionId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
@@ -2001,15 +2065,26 @@ namespace MES.Infra.Data.Migrations
                     b.Navigation("SystemFunction");
                 });
 
+            modelBuilder.Entity("MES.Domain.Models.SystemEnumValue", b =>
+                {
+                    b.HasOne("MES.Domain.Models.SystemEnum", "SystemEnum")
+                        .WithMany("SystemEnumValues_EnumId")
+                        .HasForeignKey("EnumId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SystemEnum");
+                });
+
             modelBuilder.Entity("MES.Domain.Models.SystemFunction", b =>
                 {
                     b.HasOne("MES.Domain.Models.ApplicationUser", "ApplicationUser")
-                        .WithMany("SystemFunctions")
+                        .WithMany("SystemFunctions_CreatorId")
                         .HasForeignKey("CreatorId")
                         .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("MES.Domain.Models.SystemSubModule", "SystemSubModule")
-                        .WithMany("SystemFunctions")
+                        .WithMany("SystemFunctions_SubModuleId")
                         .HasForeignKey("SubModuleId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
@@ -2022,13 +2097,13 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.SystemHelp", b =>
                 {
                     b.HasOne("MES.Domain.Models.SystemTranslate", "SystemTranslate")
-                        .WithMany("SystemHelps")
+                        .WithMany("SystemHelps_SystemTranslateId")
                         .HasForeignKey("SystemTranslateId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("MES.Domain.Models.ApplicationUser", "ApplicationUser")
-                        .WithMany("SystemHelps")
+                        .WithMany("SystemHelps_UserId")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
@@ -2041,7 +2116,7 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.SystemLoginSlider", b =>
                 {
                     b.HasOne("MES.Domain.Models.SystemLanguage", "SystemLanguage")
-                        .WithMany("SystemLoginSlider")
+                        .WithMany("SystemLoginSlider_LanguageId")
                         .HasForeignKey("LanguageId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
@@ -2052,7 +2127,7 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.SystemModelProperty", b =>
                 {
                     b.HasOne("MES.Domain.Models.SystemModel", "SystemModel")
-                        .WithMany("Properties")
+                        .WithMany("Properties_SystemModelId")
                         .HasForeignKey("SystemModelId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -2063,13 +2138,13 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.SystemModelSearchDefault", b =>
                 {
                     b.HasOne("MES.Domain.Models.SystemModel", "SystemModel")
-                        .WithMany("SearchDefaults")
+                        .WithMany("SearchDefaults_SystemModelId")
                         .HasForeignKey("SystemModelId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("MES.Domain.Models.ApplicationUser", "ApplicationUser")
-                        .WithMany("SearchDefaults")
+                        .WithMany("SearchDefaults_UserId")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -2082,17 +2157,17 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.SystemNavigationMap", b =>
                 {
                     b.HasOne("MES.Domain.Models.SystemFunction", "SystemFunction")
-                        .WithMany("NavigationMaps")
+                        .WithMany("NavigationMaps_FunctionId")
                         .HasForeignKey("FunctionId")
                         .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("MES.Domain.Models.SystemSecurityRoute", "SystemSecurityRoute")
-                        .WithMany("SystemNavigationMaps")
+                        .WithMany("SystemNavigationMaps_RouteId")
                         .HasForeignKey("RouteId")
                         .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("MES.Domain.Models.SystemNavigationMapType", "NavigationMapType")
-                        .WithMany("Navigations")
+                        .WithMany("Navigations_TypeId")
                         .HasForeignKey("TypeId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
@@ -2107,12 +2182,12 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.SystemSecurityRolePermission", b =>
                 {
                     b.HasOne("MES.Domain.Models.SystemFunction", "SystemFunction")
-                        .WithMany("SystemSecurityRolePermissions")
+                        .WithMany("SystemSecurityRolePermissions_FunctionId")
                         .HasForeignKey("FunctionId")
                         .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("MES.Domain.Models.SystemModule", "SystemModule")
-                        .WithMany("SystemSecurityRolePermissions")
+                        .WithMany("SystemSecurityRolePermissions_ModuleId")
                         .HasForeignKey("ModuleId")
                         .OnDelete(DeleteBehavior.NoAction);
 
@@ -2121,13 +2196,13 @@ namespace MES.Infra.Data.Migrations
                         .HasForeignKey("ParentId");
 
                     b.HasOne("MES.Domain.Models.ApplicationRole", "ApplicationRole")
-                        .WithMany("SystemSecurityRolePermissions")
+                        .WithMany("SystemSecurityRolePermissions_RoleId")
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("MES.Domain.Models.SystemSubModule", "SystemSubModule")
-                        .WithMany("SystemSecurityRolePermissions")
+                        .WithMany("SystemSecurityRolePermissions_SubModuleId")
                         .HasForeignKey("SubModuleId")
                         .OnDelete(DeleteBehavior.NoAction);
 
@@ -2145,7 +2220,7 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.SystemSecurityRolePermissionType", b =>
                 {
                     b.HasOne("MES.Domain.Models.SystemSecurityRolePermission", "SystemSecurityRolePermission")
-                        .WithMany("Types")
+                        .WithMany("Types_RolePermissionId")
                         .HasForeignKey("RolePermissionId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
@@ -2156,7 +2231,7 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.SystemSecurityRoute", b =>
                 {
                     b.HasOne("MES.Domain.Models.SystemFunction", "SystemFunction")
-                        .WithMany("SystemSecurityRoutes")
+                        .WithMany("SystemSecurityRoutes_FunctionId")
                         .HasForeignKey("FunctionId")
                         .OnDelete(DeleteBehavior.NoAction);
 
@@ -2166,12 +2241,12 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.SystemSecurityUserPermission", b =>
                 {
                     b.HasOne("MES.Domain.Models.SystemFunction", "SystemFunction")
-                        .WithMany("SystemSecurityUserPermissions")
+                        .WithMany("SystemSecurityUserPermissions_FunctionId")
                         .HasForeignKey("FunctionId")
                         .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("MES.Domain.Models.SystemModule", "SystemModule")
-                        .WithMany("SystemSecurityUserPermissions")
+                        .WithMany("SystemSecurityUserPermissions_ModuleId")
                         .HasForeignKey("ModuleId")
                         .OnDelete(DeleteBehavior.NoAction);
 
@@ -2180,12 +2255,12 @@ namespace MES.Infra.Data.Migrations
                         .HasForeignKey("ParentId");
 
                     b.HasOne("MES.Domain.Models.SystemSubModule", "SystemSubModule")
-                        .WithMany("SystemSecurityUserPermissions")
+                        .WithMany("SystemSecurityUserPermissions_SubModuleId")
                         .HasForeignKey("SubModuleId")
                         .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("MES.Domain.Models.ApplicationUser", "ApplicationUser")
-                        .WithMany("SystemSecurityUserPermissions")
+                        .WithMany("SystemSecurityUserPermissions_UserId")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
@@ -2204,7 +2279,7 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.SystemSecurityUserPermissionType", b =>
                 {
                     b.HasOne("MES.Domain.Models.SystemSecurityUserPermission", "SystemSecurityUserPermission")
-                        .WithMany("Types")
+                        .WithMany("Types_UserPermissionId")
                         .HasForeignKey("UserPermissionId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
@@ -2226,7 +2301,7 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.SystemTranslate", b =>
                 {
                     b.HasOne("MES.Domain.Models.SystemLanguage", "SystemLanguage")
-                        .WithMany("SystemTranslates")
+                        .WithMany("SystemTranslates_LanguageId")
                         .HasForeignKey("LanguageId")
                         .OnDelete(DeleteBehavior.NoAction);
 
@@ -2286,153 +2361,158 @@ namespace MES.Infra.Data.Migrations
 
             modelBuilder.Entity("MES.Domain.Models.ApplicationRole", b =>
                 {
-                    b.Navigation("SystemSecurityRolePermissions");
+                    b.Navigation("SystemSecurityRolePermissions_RoleId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.ApplicationUser", b =>
                 {
-                    b.Navigation("MessageGroups");
+                    b.Navigation("MessageGroups_OwnerUserId");
 
-                    b.Navigation("MessageRecipients");
+                    b.Navigation("MessageRecipients_UserId");
 
-                    b.Navigation("MessageRoomUsers");
+                    b.Navigation("MessageRoomUsers_UserId");
 
-                    b.Navigation("Messages");
+                    b.Navigation("Messages_SenderId");
 
                     b.Navigation("MessageUsersStatus");
 
-                    b.Navigation("SchedulerActions");
+                    b.Navigation("SchedulerActions_UserId");
 
-                    b.Navigation("SearchDefaults");
+                    b.Navigation("SearchDefaults_UserId");
 
-                    b.Navigation("SupportTicketingMessages");
+                    b.Navigation("SupportTicketingMessages_SenderId");
 
-                    b.Navigation("SupportTicketingSupporters");
+                    b.Navigation("SupportTicketingSupporters_UserId");
 
-                    b.Navigation("SystemFunctions");
+                    b.Navigation("SystemFunctions_CreatorId");
 
-                    b.Navigation("SystemHelps");
+                    b.Navigation("SystemHelps_UserId");
 
-                    b.Navigation("SystemSecurityUserPermissions");
+                    b.Navigation("SystemSecurityUserPermissions_UserId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.Message.Message", b =>
                 {
-                    b.Navigation("MessageRecipients");
+                    b.Navigation("MessageRecipients_MessageId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.Message.MessageRoom", b =>
                 {
                     b.Navigation("MessageGroup");
 
-                    b.Navigation("MessageRoomUsers");
+                    b.Navigation("MessageRoomUsers_MessageRoomId");
 
-                    b.Navigation("Messages");
+                    b.Navigation("Messages_MessageRoomId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.Scheduler.SchedulerAction", b =>
                 {
-                    b.Navigation("SchedulerActionPlans");
+                    b.Navigation("SchedulerActionPlans_SchedulerActionId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.Scheduler.SchedulerPlan", b =>
                 {
-                    b.Navigation("SchedulerActionPlans");
+                    b.Navigation("SchedulerActionPlans_SchedulerPlanId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.SupportTicketingRoom", b =>
                 {
-                    b.Navigation("SupportTicketingMessages");
+                    b.Navigation("SupportTicketingMessages_SupportTicketingRoomId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.SupportTicketingSupporter", b =>
                 {
-                    b.Navigation("SupportTicketingRooms");
+                    b.Navigation("SupportTicketingRooms_SupporterId");
 
-                    b.Navigation("SupportTicketingSupporterAccesses");
+                    b.Navigation("SupportTicketingSupporterAccesses_SupporterId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.SupportTicketingType", b =>
                 {
-                    b.Navigation("SupportTicketingRooms");
+                    b.Navigation("SupportTicketingRooms_SupportTicketingTypeId");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.SystemEnum", b =>
+                {
+                    b.Navigation("SystemEnumValues_EnumId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.SystemFunction", b =>
                 {
-                    b.Navigation("NavigationMaps");
+                    b.Navigation("NavigationMaps_FunctionId");
 
-                    b.Navigation("SupportTicketingRooms");
+                    b.Navigation("SupportTicketingRooms_FunctionId");
 
-                    b.Navigation("SupportTicketingSupporterAccesses");
+                    b.Navigation("SupportTicketingSupporterAccesses_FunctionId");
 
-                    b.Navigation("SystemColumns");
+                    b.Navigation("SystemColumns_SystemFunctionId");
 
-                    b.Navigation("SystemSecurityRolePermissions");
+                    b.Navigation("SystemSecurityRolePermissions_FunctionId");
 
-                    b.Navigation("SystemSecurityRoutes");
+                    b.Navigation("SystemSecurityRoutes_FunctionId");
 
-                    b.Navigation("SystemSecurityUserPermissions");
+                    b.Navigation("SystemSecurityUserPermissions_FunctionId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.SystemLanguage", b =>
                 {
-                    b.Navigation("SystemLoginSlider");
+                    b.Navigation("SystemLoginSlider_LanguageId");
 
-                    b.Navigation("SystemTranslates");
+                    b.Navigation("SystemTranslates_LanguageId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.SystemModel", b =>
                 {
-                    b.Navigation("Properties");
+                    b.Navigation("Properties_SystemModelId");
 
-                    b.Navigation("SearchDefaults");
+                    b.Navigation("SearchDefaults_SystemModelId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.SystemModule", b =>
                 {
                     b.Navigation("SubModules");
 
-                    b.Navigation("SystemSecurityRolePermissions");
+                    b.Navigation("SystemSecurityRolePermissions_ModuleId");
 
-                    b.Navigation("SystemSecurityUserPermissions");
+                    b.Navigation("SystemSecurityUserPermissions_ModuleId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.SystemNavigationMapType", b =>
                 {
-                    b.Navigation("Navigations");
+                    b.Navigation("Navigations_TypeId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.SystemSecurityRolePermission", b =>
                 {
-                    b.Navigation("Types");
+                    b.Navigation("Types_RolePermissionId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.SystemSecurityRoute", b =>
                 {
-                    b.Navigation("SystemNavigationMaps");
+                    b.Navigation("SystemNavigationMaps_RouteId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.SystemSecurityUserPermission", b =>
                 {
-                    b.Navigation("Types");
+                    b.Navigation("Types_UserPermissionId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.SystemSubModule", b =>
                 {
-                    b.Navigation("SupportTicketingRooms");
+                    b.Navigation("SupportTicketingRooms_SubModuleId");
 
-                    b.Navigation("SupportTicketingSupporterAccesses");
+                    b.Navigation("SupportTicketingSupporterAccesses_SubModuleId");
 
-                    b.Navigation("SystemFunctions");
+                    b.Navigation("SystemFunctions_SubModuleId");
 
-                    b.Navigation("SystemSecurityRolePermissions");
+                    b.Navigation("SystemSecurityRolePermissions_SubModuleId");
 
-                    b.Navigation("SystemSecurityUserPermissions");
+                    b.Navigation("SystemSecurityUserPermissions_SubModuleId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.SystemTranslate", b =>
                 {
-                    b.Navigation("SystemHelps");
+                    b.Navigation("SystemHelps_SystemTranslateId");
                 });
 #pragma warning restore 612, 618
         }

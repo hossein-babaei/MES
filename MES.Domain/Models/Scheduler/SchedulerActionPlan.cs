@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using System;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MES.Domain.Models.Scheduler
 {
@@ -12,9 +13,11 @@ namespace MES.Domain.Models.Scheduler
 
         public DateTime? LastRun { get; set; }
 
+        [ForeignKey(nameof(SchedulerAction))]
         public long SchedulerActionId { get; set; }
         public SchedulerAction SchedulerAction { get; set; }
 
+        [ForeignKey(nameof(SchedulerPlan))]
         public long SchedulerPlanId { get; set; }
         public SchedulerPlan SchedulerPlan { get; set; }
 

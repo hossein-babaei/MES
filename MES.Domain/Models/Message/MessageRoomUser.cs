@@ -14,6 +14,7 @@ namespace MES.Domain.Models.Message
         public DateTime ValidFrom { get; set; } = DateTime.Now;
         public DateTime? ValidTo { get; set; }
 
+        [ForeignKey(nameof(MessageRoom))]
         public long MessageRoomId { get; set; }
         public MessageRoom MessageRoom { get; set; }
 

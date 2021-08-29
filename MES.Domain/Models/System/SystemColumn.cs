@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using System;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MES.Domain.Models
 {
@@ -29,6 +30,7 @@ namespace MES.Domain.Models
 
         [Display(Name = "SystemColumn**SystemFunction")]
         [Required(ErrorMessage = "Filling {0} is required.")]
+        [ForeignKey(nameof(SystemFunction))]
         public long SystemFunctionId { get; set; }
         public SystemFunction SystemFunction { get; set; }
 

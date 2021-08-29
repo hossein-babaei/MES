@@ -46,6 +46,8 @@ namespace MES.Infra.Data.Context
         public DbSet<SystemModule> SystemModule { get; set; }
         public DbSet<SystemSubModule> SystemSubModule { get; set; }
         public DbSet<SystemColumn> SystemColumn { get; set; }
+        public DbSet<SystemEnum> SystemEnum { get; set; }
+        public DbSet<SystemEnumValue> SystemEnumValues { get; set; }
         public DbSet<SystemFunction> SystemFunction { get; set; }
         public DbSet<SystemTranslate> SystemTranslate { get; set; }
         public DbSet<SystemSecurityRoute> SystemSecurityRoutes { get; set; }
@@ -148,6 +150,8 @@ namespace MES.Infra.Data.Context
             modelBuilder.Entity<SystemModel>().HasMany(i => i.SearchDefaults_SystemModelId).WithOne(a => a.SystemModel).OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<SystemModel>().HasMany(i => i.Properties_SystemModelId).WithOne(a => a.SystemModel).OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<SystemModelSearchDefault>().HasOne(i => i.ApplicationUser).WithMany(a => a.SearchDefaults_UserId).OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<SystemEnum>().HasMany(i => i.SystemEnumValues_EnumId).WithOne(a => a.SystemEnum).OnDelete(DeleteBehavior.Cascade);
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder builder)

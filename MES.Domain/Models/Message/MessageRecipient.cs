@@ -15,6 +15,7 @@ namespace MES.Domain.Models.Message
 
         public DateTime? ReadDateTime { get; set; }
 
+        [ForeignKey(nameof(Message))]
         public long MessageId { get; set; }
         public Message Message { get; set; }
 

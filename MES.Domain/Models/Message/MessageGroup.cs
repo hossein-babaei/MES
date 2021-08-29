@@ -35,6 +35,7 @@ namespace MES.Domain.Models.Message
         public ApplicationUser ApplicationUser { get; set; }
 
         [Required(ErrorMessage = "Filling {0} is required.")]
+        [ForeignKey(nameof(MessageRoom))]
         public long MessageRoomId { get; set; }
         public MessageRoom MessageRoom { get; set; }
 

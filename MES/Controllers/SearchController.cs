@@ -1,5 +1,6 @@
 ﻿using Helpers.Controller;
 using MES.Infra.Data.Context;
+using MES.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -20,32 +21,59 @@ namespace MES.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> SystemLoginSlider(string[] input)
+        public async Task<IActionResult> SystemLoginSlider(SearchDataRequest request)
         {
-            var data = await db.SystemLoginSlider.FromSqlRaw(AdvancedSearch.MakeQuery("select * from SystemLoginSlider with(nolock) where ", input, "SystemLoginSlider")).OrderByDescending(a => a.Id).ToListAsync();
+            request.SortBy = string.IsNullOrWhiteSpace(request.SortBy) ? "Id" : request.SortBy;
+            request.SortType = string.IsNullOrWhiteSpace(request.SortType) ? "desc" : request.SortType;
+
+            var data = await db.SystemLoginSlider.FromSqlRaw(AdvancedSearch.MakeQuery(request.Input, "SystemLoginSlider", request.SortBy, request.SortType)).ToListAsync();
+
+            ViewData["Response"] = new SearchDataResponse()
+            {
+                Input = request.Input,
+                SortBy = request.SortBy,
+                SortType = request.SortType
+            };
 
             return PartialView(data);
         }
 
         [HttpPost]
-        public async Task<IActionResult> SystemLanguage(string[] input)
+        public async Task<IActionResult> SystemLanguage(SearchDataRequest request)
         {
-            var data = await db.SystemLanguage.FromSqlRaw(AdvancedSearch.MakeQuery("select * from SystemLanguage with(nolock) where ", input, "SystemLanguage")).OrderByDescending(a => a.Id).ToListAsync();
+            request.SortBy = string.IsNullOrWhiteSpace(request.SortBy) ? "Id" : request.SortBy;
+            request.SortType = string.IsNullOrWhiteSpace(request.SortType) ? "desc" : request.SortType;
+
+            var data = await db.SystemLanguage.FromSqlRaw(AdvancedSearch.MakeQuery(request.Input, "SystemLanguage", request.SortBy, request.SortType)).ToListAsync();
+
+            ViewData["Response"] = new SearchDataResponse()
+            {
+                Input = request.Input,
+                SortBy = request.SortBy,
+                SortType = request.SortType
+            };
 
             return PartialView(data);
         }
 
         [HttpPost]
-        public async Task<IActionResult> SystemTranslate(string[] input, int? p, int? size)
+        public async Task<IActionResult> SystemTranslate(SearchDataRequest request)
         {
-            int pageNum = p ?? 1;
-            int pageSize = size ?? 15;
+            int pageNum = request.PageNumber ?? 1;
+            int pageSize = request.PageSize ?? 15;
+            request.SortBy = string.IsNullOrWhiteSpace(request.SortBy) ? "Id" : request.SortBy;
+            request.SortType = string.IsNullOrWhiteSpace(request.SortType) ? "desc" : request.SortType;
 
-            var data = await db.SystemTranslate.FromSqlRaw(AdvancedSearch.MakeQuery("select * from SystemTranslate with(nolock) where ", input, "SystemTranslate"))
-                .Include(a => a.SystemLanguage).OrderByDescending(a => a.Id).ToPagedListAsync(pageNum, pageSize);
+            var data = await db.SystemTranslate.FromSqlRaw(AdvancedSearch.MakeQuery(request.Input, "SystemTranslate", request.SortBy, request.SortType))
+                .Include(a => a.SystemLanguage).ToPagedListAsync(pageNum, pageSize);
 
             ViewData["Data"] = data;
-            ViewData["Input"] = input;
+            ViewData["Response"] = new SearchDataResponse()
+            {
+                Input = request.Input,
+                SortBy = request.SortBy,
+                SortType = request.SortType
+            };
 
             return PartialView();
         }

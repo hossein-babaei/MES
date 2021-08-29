@@ -40,13 +40,13 @@ namespace MES.Domain.Models
 
         public DateTime? LastModifiedDate { get; set; }
 
-        [ForeignKey(nameof(ApplicationUser))]
         [StringLength(450)]
+        [ForeignKey(nameof(ApplicationUser))]
         public string CreatorId { get; set; }
         public ApplicationUser ApplicationUser { get; set; }
 
-        [ForeignKey(nameof(SystemSubModule))]
         [Display(Name = "SystemFunction**SubModule")]
+        [ForeignKey(nameof(SystemSubModule))]
         public long SubModuleId { get; set; }
         public SystemSubModule SystemSubModule { get; set; }
 

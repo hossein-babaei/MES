@@ -45,6 +45,7 @@ namespace MES.Domain.Models
 
         [Display(Name = "SupportTicketingRoom**SupportTicketingTypeId")]
         [Required(ErrorMessage = "Filling {0} is required.")]
+        [ForeignKey(nameof(SupportTicketingType))]
         public long SupportTicketingTypeId { get; set; }
         public SupportTicketingType SupportTicketingType { get; set; }
 

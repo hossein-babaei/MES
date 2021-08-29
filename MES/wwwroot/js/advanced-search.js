@@ -425,7 +425,7 @@ function submitSearch(modelName, type) {
             type: 'POST',
             url: `/Search/${modelName}`,
             data: {
-                'input': dataList
+                'Input': dataList
             },
             dataType: 'html',
             beforeSend: function () {
@@ -459,7 +459,7 @@ function submitSearch(modelName, type) {
                     if (cardFooter.length > 0)
                         htmlStr += '<div class="card-footer">' + cardFooter.html() + '</div>';
 
-                    $('#append-result').html('<div class="card" id="append">' + htmlStr + '</div>');
+                    searchModal.find('#append-result').html('<div class="card" id="append">' + htmlStr + '</div>');
                 }
 
             },

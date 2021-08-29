@@ -2,7 +2,7 @@
 
 @{
     var data = (IPagedList<SystemTranslate>)ViewData["Data"];
-    var input = (string[])ViewData["Input"];
+    var response = (SearchDataResponse)ViewData["Response"];
 
     int i = 1;
     int p = data.PageNumber;
@@ -32,15 +32,16 @@
 
 <div>
     <div class="card-body">
-        <table class="table table-responsive-sm table-bordered m-0">
+        <table class="table table-responsive-sm table-bordered m-0 sortable"
+               data-model="SystemTranslate" data-page="@data.PageNumber" data-page-size="@data.PageSize">
             <thead>
                 <tr>
                     <th class="d-none">@Localizer["Select"]</th>
                     <th width="50">#</th>
-                    <th width="70">@Html.DisplayNameFor(model => model.LanguageId)</th>
-                    <th>@Html.DisplayNameFor(model => model.Type)</th>
-                    <th>@Html.DisplayNameFor(model => model.Key)</th>
-                    <th>@Html.DisplayNameFor(model => model.Value)</th>
+                    <th data-col="LanguageId" width="70">@Html.DisplayNameFor(model => model.LanguageId)</th>
+                    <th data-col="Type">@Html.DisplayNameFor(model => model.Type)</th>
+                    <th data-col="Key">@Html.DisplayNameFor(model => model.Key)</th>
+                    <th data-col="Value">@Html.DisplayNameFor(model => model.Value)</th>
                     <th class="s-d-none" width="60">@Localizer["Edit"]</th>
                     <th class="s-d-none" width="60">@Localizer["Help"]</th>
                 </tr>
@@ -98,7 +99,14 @@
         <div class="container">
             <div class="row overflow-auto">
                 <div class="col-auto text-md-center mb-2 mb-sm-0">
-                    @Html.PagedListPager(data, page => Url.Action("SearchTranslate", new { p = page, size = data.PageSize, input = input }), pagerOptions)
+                    @Html.PagedListPager(data, page => Url.Action("SystemTranslate", new SearchDataRequest
+               {
+                   Input = response.Input,
+                   PageNumber = page,
+                   PageSize = data.PageSize,
+                   SortBy = response.SortBy,
+                   SortType = response.SortType
+               }), pagerOptions)
                 </div>
                 <div class="col-auto @mAuto text-center s-d-none">
                     <label>@Localizer["Page size"]: </label>

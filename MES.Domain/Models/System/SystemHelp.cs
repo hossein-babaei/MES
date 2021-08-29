@@ -22,12 +22,13 @@ namespace MES.Domain.Models
         public DateTime? ValidTo { get; set; }
 
         [Required(ErrorMessage = "Filling {0} is required.")]
+        [ForeignKey(nameof(SystemTranslate))]
         public long SystemTranslateId { get; set; }
         public SystemTranslate SystemTranslate { get; set; }
 
         [StringLength(450)]
         [Required(ErrorMessage = "Filling {0} is required.")]
-        [ForeignKey("ApplicationUser")]
+        [ForeignKey(nameof(ApplicationUser))]
         public string UserId { get; set; }
         public ApplicationUser ApplicationUser { get; set; }
 

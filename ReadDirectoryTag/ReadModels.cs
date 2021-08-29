@@ -30,7 +30,7 @@ namespace ReadDirectoryTag
 
         private static void ProcessFile(string path)
         {
-            List<string> types = new List<string>
+            List<string> types = new()
             {
                 "long",
                 "long?",
@@ -68,6 +68,7 @@ namespace ReadDirectoryTag
                 string modelName = "";
                 var item = new ModelsOutput();
                 bool classFinded = false;
+                bool isForeignKey = false;
 
                 for (int i = 0; i < lines.Count(); i++)
                 {
@@ -96,6 +97,12 @@ namespace ReadDirectoryTag
                     if (thisLine.Trim().StartsWith("//") || thisLine.Trim().StartsWith("/*"))
                         continue;
 
+                    if (thisLine.Contains("[ForeignKey"))
+                    {
+                        isForeignKey = true;
+                        continue;
+                    }
+
                     if (thisLine.Contains("{"))
                         startingBrace++;
 
@@ -104,6 +111,12 @@ namespace ReadDirectoryTag
 
                     if (thisLine.Contains("{ get; set; }") || thisLine.Contains("{ set; }") || thisLine.Contains("{ get; }"))
                     {
+                        if (isForeignKey)
+                        {
+                            isForeignKey = false;
+                            continue;
+                        }
+
                         var itemArr = thisLine.Replace("{", "").Replace("}", "").Replace("get;", "").Replace("set;", "").Replace("public", "").Trim().Split(" ");
 
                         byte relType;

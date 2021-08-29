@@ -2,6 +2,7 @@
 using System;
 using System.ComponentModel.DataAnnotations;
 using MES.Domain.Enums;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MES.Domain.Models
 {
@@ -25,6 +26,7 @@ namespace MES.Domain.Models
         public byte RelationType { get; set; } = (byte)SystemModelPropertyRelationType.None;
 
         [Required]
+        [ForeignKey(nameof(SystemModel))]
         public long SystemModelId { get; set; }
         public SystemModel SystemModel { get; set; }
 

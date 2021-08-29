@@ -6,6 +6,22 @@ using System.ComponentModel.DataAnnotations;
 
 namespace MES.Models
 {
+    public class SearchDataRequest
+    {
+        public string[] Input { get; set; }
+        public int? PageNumber { get; set; }
+        public int? PageSize { get; set; }
+        public string SortBy { get; set; }
+        public string SortType { get; set; }
+    }
+
+    public class SearchDataResponse
+    {
+        public string[] Input { get; set; }
+        public string SortBy { get; set; }
+        public string SortType { get; set; }
+    }
+
     public class SystemSearchModel
     {
         public string ActionMethod { get; set; }

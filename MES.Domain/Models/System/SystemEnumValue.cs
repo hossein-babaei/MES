@@ -1,0 +1,34 @@
+﻿using Microsoft.EntityFrameworkCore;
+using System;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace MES.Domain.Models
+{
+    [Index(nameof(RowId))]
+    public class SystemEnumValue
+    {
+        [Key]
+        public long Id { get; set; }
+
+        [Display(Name = "SystemEnumValue**EnumValName")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string EnumValName { get; set; }
+
+        [Display(Name = "SystemEnumValue**EnumValValue")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public int EnumValValue { get; set; }
+
+        [Required]
+        [ForeignKey(nameof(SystemEnum))]
+        public long EnumId { get; set; }
+        public SystemEnum SystemEnum { get; set; }
+
+        [StringLength(36)]
+        public string RowId { get; set; } = Guid.NewGuid().ToString();
+
+        [Timestamp]
+        public byte[] RowVersion { get; set; }
+    }
+}

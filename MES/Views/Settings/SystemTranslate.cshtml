@@ -50,14 +50,15 @@
             </div>
         </div>
         <div class="card-body">
-            <table class="table table-responsive-sm table-bordered m-0">
+            <table class="table table-responsive-sm table-bordered m-0 sortable"
+                   data-model="SystemTranslate" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-by="">
                 <thead>
                     <tr>
                         <th width="50">#</th>
-                        <th width="70">@Html.DisplayNameFor(model => model.LanguageId)</th>
-                        <th>@Html.DisplayNameFor(model => model.Type)</th>
-                        <th>@Html.DisplayNameFor(model => model.Key)</th>
-                        <th>@Html.DisplayNameFor(model => model.Value)</th>
+                        <th data-col="LanguageId" width="70">@Html.DisplayNameFor(model => model.LanguageId)</th>
+                        <th data-col="Type">@Html.DisplayNameFor(model => model.Type)</th>
+                        <th data-col="Key">@Html.DisplayNameFor(model => model.Key)</th>
+                        <th data-col="Value">@Html.DisplayNameFor(model => model.Value)</th>
                         <th width="60">@Localizer["Edit"]</th>
                         <th width="60">@Localizer["Help"]</th>
                     </tr>

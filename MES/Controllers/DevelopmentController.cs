@@ -100,6 +100,69 @@ namespace MES.Controllers
                 return Redirect(Request.Headers["Referer"].ToString());
         }
 
+        [HttpGet]
+        [Display(Name = "Update Enums")]
+        public async Task<IActionResult> UpdateEnums()
+        {
+            ReadEnums.Outputs = new List<EnumsOutput>();
+            var freshData = ReadEnums.GetAll(_environment.ContentRootPath.Remove(_environment.ContentRootPath.Length - 4) + "\\MES.Domain\\Enums");
+
+            var currentData = await db.SystemEnum.Include(a => a.SystemEnumValues_EnumId).AsNoTracking().ToListAsync();
+
+            //add new data
+            foreach (var item in freshData)
+            {
+                SystemEnum itemToAdd;
+
+                if (currentData.Any(a => a.Name.Equals(item.Name)))
+                    itemToAdd = currentData.First(a => a.Name.Equals(item.Name));
+
+                else
+                {
+                    itemToAdd = new SystemEnum
+                    {
+                        Name = item.Name,
+                        SystemEnumValues_EnumId = new List<SystemEnumValue>()
+                    };
+                    db.Add(itemToAdd);
+                }
+
+                foreach (var value in item.Values)
+                    if (!itemToAdd.SystemEnumValues_EnumId.Any(a => a.EnumValName == value.EnumValName))
+                        itemToAdd.SystemEnumValues_EnumId.Add(new SystemEnumValue
+                        {
+                            EnumValName = value.EnumValName,
+                            EnumValValue = value.EnumValValue
+                        });
+
+            }
+
+            //delete unused data
+            foreach (var current in currentData)
+            {
+                var freshD = freshData.Where(a => a.Name.Equals(current.Name));
+                if (!freshD.Any())
+                    db.Remove(current);
+                else
+                    foreach (var value in current.SystemEnumValues_EnumId)
+                        if (!freshD.Any(a => a.Values.Any(p => p.EnumValName == value.EnumValName)))
+                            db.Remove(value);
+            }
+
+            try
+            {
+                await db.SaveChangesAsync();
+                if (!Request.Headers["Referer"].Any())
+                    return Ok("Done");
+                else
+                    return Redirect(Request.Headers["Referer"].ToString());
+            }
+            catch (Exception ex)
+            {
+                return Ok(@$"{ex.InnerException}\c\n{ex.Message}");
+            }
+        }
+
         #region Update Models
         /// <summary>
         ///   This use to read models file from folder asign (using in advanced search) and save data to database.
@@ -138,11 +201,11 @@ namespace MES.Controllers
             {
                 var freshD = freshData.Where(o => o.Name.Equals(currentD.Name));
                 if (!freshD.Any())
-                    db.SystemModel.Remove(currentD);
+                    db.Remove(currentD);
                 else
                     foreach (var prop in currentD.Properties_SystemModelId)
                         if (!freshD.Any(o => o.Properties.Any(p => p.Name == prop.Name)))
-                            db.SystemModelProperties.Remove(prop);
+                            db.Remove(prop);
             }
         }
 
@@ -165,7 +228,7 @@ namespace MES.Controllers
                         Properties_SystemModelId = new List<SystemModelProperty>(),
                         DefaultSelectedProperty = item.Properties.First().Name
                     };
-                    db.SystemModel.Add(itemToAdd);
+                    db.Add(itemToAdd);
                 }
 
                 foreach (var prop in item.Properties)

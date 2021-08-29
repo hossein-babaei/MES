@@ -15,12 +15,13 @@ namespace MES.Domain.Models
         public string PropertyName { get; set; }
 
         [Required]
+        [ForeignKey(nameof(SystemModel))]
         public long SystemModelId { get; set; }
         public SystemModel SystemModel { get; set; }
 
-        [ForeignKey(nameof(ApplicationUser))]
         [StringLength(450)]
         [Required]
+        [ForeignKey(nameof(ApplicationUser))]
         public string UserId { get; set; }
         public ApplicationUser ApplicationUser { get; set; }
 

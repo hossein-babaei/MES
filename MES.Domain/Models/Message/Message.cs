@@ -20,6 +20,7 @@ namespace MES.Domain.Models.Message
         [StringLength(64)]
         public string MessageFile { get; set; }
 
+        [ForeignKey(nameof(MessageRoom))]
         public long MessageRoomId { get; set; }
         public MessageRoom MessageRoom { get; set; }
 

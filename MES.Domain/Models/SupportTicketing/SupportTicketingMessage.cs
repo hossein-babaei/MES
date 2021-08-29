@@ -23,6 +23,7 @@ namespace MES.Domain.Models
         public string AttachmentName { get; set; }
 
         [Required]
+        [ForeignKey(nameof(SupportTicketingRoom))]
         public long SupportTicketingRoomId { get; set; }
         public SupportTicketingRoom SupportTicketingRoom { get; set; }
 
