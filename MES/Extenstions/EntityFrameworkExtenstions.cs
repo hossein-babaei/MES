@@ -5,7 +5,8 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Threading.Tasks;
-
+using System.Reflection.Emit;
+using System.Linq.Dynamic.Core;
 namespace MES.Extenstions
 {
     public static class EntityFrameworkExtenstions
@@ -17,10 +18,34 @@ namespace MES.Extenstions
 
         }
 
-        public static IOrderedQueryable<TSource> OrderBy<TSource>(this IQueryable<TSource> query, string propertyName, string orderType = "asc")
+
+        public static IQueryable<T> Where<T>(this IQueryable<T> source, string predicate, params object[] values)
+        {
+            return (IQueryable<T>)Where((IQueryable)source, predicate, values);
+        }
+
+        public static IQueryable Where(this IQueryable source, string predicate, params object[] values)
+        {
+            if (source == null) throw new ArgumentNullException("source");
+            if (predicate == null) throw new ArgumentNullException("predicate");
+            LambdaExpression lambda = DynamicExpressionParser.ParseLambda(source.ElementType, typeof(bool), predicate, values);
+            return source.Provider.CreateQuery(
+                Expression.Call(
+                    typeof(Queryable), "Where",
+                    new Type[] { source.ElementType },
+                    source.Expression, Expression.Quote(lambda)));
+        }
+
+
+        public enum OrderType
+        {
+            Asc,
+            Desc
+        }
+        public static IOrderedQueryable<TSource> OrderBy<TSource>(this IQueryable<TSource> query, string propertyName, OrderType orderType = 0)
         {
             var entityType = typeof(TSource);
-            var orderBy = orderType == "asc" ? "OrderBy" : "OrderByDescending";
+            var orderBy = orderType == OrderType.Asc ? "OrderBy" : "OrderByDescending";
 
 
             //Create x=>x.PropName

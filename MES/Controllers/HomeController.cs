@@ -57,7 +57,8 @@ namespace MES.Controllers
         [Display(Name = "Home Page")]
         public async Task<IActionResult> Index()
         {
-            var data = await db.SystemTranslate.FromSqlRaw("select * from SystemTranslate").Include(a => a.SystemLanguage).OrderBy("Id", "desc").ToListAsync();
+
+            var data = await db.SystemTranslate.FromSqlRaw("select * from SystemTranslate").Where(o => o.Id == 2).Where(" Id = 1").Include(a => a.SystemLanguage).OrderBy("Id", EntityFrameworkExtenstions.OrderType.Asc).ToListAsync();
 
             //db.SystemLanguage.Include(a => a.SystemTranslates_LanguageId).ToList();
             //string year = "1400";
