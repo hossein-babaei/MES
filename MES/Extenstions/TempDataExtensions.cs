@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Newtonsoft.Json;
 
-namespace Helpers
+namespace MES.Extenstions
 {
     public static class TempDataExtensions
     {

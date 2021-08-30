@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using System.Threading.Tasks;
 
-namespace Helpers
+namespace MES.Extenstions
 {
     public static class HttpContextExtensions
     {
