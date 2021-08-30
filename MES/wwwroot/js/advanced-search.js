@@ -511,6 +511,73 @@ function moveResult(t) {
     searchModal.modal('hide');
 }
 
+//click event for table head (th) to sort the result
+$(document).on('click', 'table.sortable th', function () {
+    const colName = $(this).data('col'),
+        table = $(this).parents('table'),
+        modelName = table.data('model'),
+        pageNumber = table.data('page'),
+        pageSize = table.data('page-size'),
+        sortType = table.data('sort-type'),
+        type = table.data('type');
+
+    let input = table.next().val();
+    if (input == '')
+        input = [];
+
+    $.ajax({
+        type: 'POST',
+        url: `/Search/${modelName}`,
+        data: {
+            'Input': input,
+            'PageNumber': pageNumber,
+            'PageSize': pageSize,
+            'SortBy': colName,
+            'SortType': sortType
+        },
+        dataType: 'html',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+
+            let htmlObject = $($.parseHTML(r));
+            let cardHeader = htmlObject.find('.card-header');
+            let cardBody = htmlObject.find('.card-body');
+            let cardFooter = htmlObject.find('.card-footer');
+
+            if (type == 'initial') {
+
+                if (cardHeader.length > 0)
+                    $('#append .card-header').html(cardHeader.html());
+
+                if (cardBody.length > 0)
+                    $('#append .card-body').html(cardBody.html());
+
+                if (cardFooter.length > 0)
+                    $('#append .card-footer').html(cardFooter.html());
+            } else {
+
+                cardBody.find('table').addClass(['table-sm', 'table-hover', 'mt-3', 'mb-0']).removeClass('m-0');
+                cardBody.find('table .d-none').removeClass('d-none');
+                let htmlStr = '<div class="card-body">' + cardBody.html() + '</div>';
+
+                if (cardFooter.length > 0)
+                    htmlStr += '<div class="card-footer">' + cardFooter.html() + '</div>';
+
+                searchModal.find('#append-result').html('<div class="card" id="append">' + htmlStr + '</div>');
+            }
+
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+});
+
 function standardSearch(url, modalId) {
     if ($.trim(url) == '' || $.trim(modalId) == '')
         return false;

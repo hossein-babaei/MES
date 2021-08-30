@@ -56,6 +56,9 @@ namespace MES.Controllers
         [Display(Name = "Home Page")]
         public async Task<IActionResult> Index()
         {
+            //var data = await db.SystemTranslate.FromSqlRaw("select * from SystemTranslate").Include(a => a.SystemLanguage).ToListAsync();
+
+            //db.SystemLanguage.Include(a => a.SystemTranslates_LanguageId).ToList();
             //string year = "1400";
             //string month = "7";
             //string day = "31";

@@ -45,20 +45,21 @@
                     <button class="btn btn-secondary" data-toggle="modal" data-target="#op-modal">@Localizer["Operations"]</button>
                 </div>
                 <div class="col-auto">
-                    <button class="btn btn-dark" data-toggle="modal" data-target="#search-modal">@Localizer["Search"]</button>
+                    <button class="btn btn-secondary" onclick="advancedSearch('SystemLanguage')">@Localizer["Search"]</button>
+                    @*<button class="btn btn-dark" data-toggle="modal" data-target="#search-modal">@Localizer["Search"]</button>*@
                 </div>
             </div>
         </div>
         <div class="card-body">
             <table class="table table-responsive-sm table-bordered m-0 sortable"
-                   data-model="SystemTranslate" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-by="">
+                   data-model="SystemTranslate" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-type="initial">
                 <thead>
                     <tr>
                         <th width="50">#</th>
-                        <th data-col="LanguageId" width="70">@Html.DisplayNameFor(model => model.LanguageId)</th>
-                        <th data-col="Type">@Html.DisplayNameFor(model => model.Type)</th>
-                        <th data-col="Key">@Html.DisplayNameFor(model => model.Key)</th>
-                        <th data-col="Value">@Html.DisplayNameFor(model => model.Value)</th>
+                        <th data-col="LanguageId" class="pointer" width="70">@Html.DisplayNameFor(model => model.LanguageId)</th>
+                        <th data-col="Type" class="pointer">@Html.DisplayNameFor(model => model.Type)</th>
+                        <th data-col="Key" class="pointer">@Html.DisplayNameFor(model => model.Key)</th>
+                        <th data-col="Value" class="pointer">@Html.DisplayNameFor(model => model.Value)</th>
                         <th width="60">@Localizer["Edit"]</th>
                         <th width="60">@Localizer["Help"]</th>
                     </tr>
@@ -105,6 +106,7 @@
                     }
                 </tbody>
             </table>
+            <input type="hidden" value="" />
         </div>
         <div class="card-footer">
 
