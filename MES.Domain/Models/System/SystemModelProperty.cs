@@ -23,7 +23,8 @@ namespace MES.Domain.Models
         public string Name { get; set; }
 
         [Display(Name = "SystemModelProperty**RelationType")]
-        public byte RelationType { get; set; } = (byte)SystemModelPropertyRelationType.None;
+        [EnumDataType(typeof(SystemModelPropertyRelationType))]
+        public SystemModelPropertyRelationType RelationType { get; set; } = SystemModelPropertyRelationType.None;
 
         [Required]
         [ForeignKey(nameof(SystemModel))]

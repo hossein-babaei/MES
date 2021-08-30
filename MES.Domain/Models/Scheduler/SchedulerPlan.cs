@@ -19,10 +19,12 @@ namespace MES.Domain.Models.Scheduler
 
         [Display(Name = "SchedulerPlan**Type")]
         [Required(ErrorMessage = "Filling {0} is required.")]
-        public byte Type { get; set; } = (byte)SchedulerPlanTypes.OneTime;
+        [EnumDataType(typeof(SchedulerPlanTypes))]
+        public SchedulerPlanTypes Type { get; set; } = SchedulerPlanTypes.OneTime;
 
         [Display(Name = "SchedulerPlan**Frequency")]
-        public byte Frequency { get; set; } = (byte)SchedulerPlanFrequency.Daily;
+        [EnumDataType(typeof(SchedulerPlanFrequency))]
+        public SchedulerPlanFrequency Frequency { get; set; } = SchedulerPlanFrequency.Daily;
 
         [Display(Name = "SchedulerPlan**RecursEvery")]
         public int RecursEvery { get; set; }
@@ -39,14 +41,16 @@ namespace MES.Domain.Models.Scheduler
 
 
         [Display(Name = "SchedulerPlan**DailyFrequenceType")]
-        public byte DailyFrequenceType { get; set; } = (byte)SchedulerPlanDailyFrequence.OccursOnce;
+        [EnumDataType(typeof(SchedulerPlanDailyFrequence))]
+        public SchedulerPlanDailyFrequence DailyFrequenceType { get; set; } = SchedulerPlanDailyFrequence.OccursOnce;
 
         public int DailyOnceTime { get; set; } //h * 60 + m
 
 
         public int DailyEveryTime { get; set; }
 
-        public byte DailyEveryType { get; set; } = (byte)SchedulerPlanDailyEveryTimeTypes.Hours;
+        [EnumDataType(typeof(SchedulerPlanDailyEveryTimeTypes))]
+        public SchedulerPlanDailyEveryTimeTypes DailyEveryType { get; set; } = SchedulerPlanDailyEveryTimeTypes.Hours;
 
         public int DailyEveryStartingAtTime { get; set; } //h * 60 + m
 

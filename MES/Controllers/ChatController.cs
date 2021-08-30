@@ -919,7 +919,7 @@ namespace MES.Controllers
             room.MessageGroup = new MessageGroup
             {
                 MessageRoomId = room.Id,
-                Type = (byte)MessageGroupTypes.Private,
+                Type = MessageGroupTypes.Private,
                 OwnerUserId = userId,
                 Title = m.Title
             };

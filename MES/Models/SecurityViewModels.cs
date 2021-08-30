@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using MES.Domain.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace MES.Models
 {
@@ -34,7 +35,8 @@ namespace MES.Models
         public string DisplayName { get; set; }
 
         [Display(Name = "SecurityRouteDataGridVM**Type")]
-        public byte Type { get; set; }
+        [EnumDataType(typeof(SystemRouteTypes))]
+        public SystemRouteTypes Type { get; set; }
 
         [Display(Name = "SecurityRouteDataGridVM**RelatedFunctionTitle")]
         public string RelatedFunctionTitle { get; set; }

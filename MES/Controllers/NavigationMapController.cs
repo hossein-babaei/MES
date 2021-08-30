@@ -88,7 +88,7 @@ namespace MES.Controllers
             var data = from a in db.NavigationMap
                        join b in db.SystemTranslate on a.Title equals b.Key into bb
                        from c in bb.DefaultIfEmpty()
-                       where a.TypeId.Equals(type.Id) && (c == null ? true : (c.Type.Equals((byte)SystemTranslateTypes.NavigationMap) && c.LanguageId.Equals(languageId)))
+                       where a.TypeId.Equals(type.Id) && (c == null ? true : (c.Type.Equals(SystemTranslateTypes.NavigationMap) && c.LanguageId.Equals(languageId)))
                        select new NavigationMapWithTranslateVM
                        {
                            Id = a.Id,
@@ -135,7 +135,7 @@ namespace MES.Controllers
         {
             if (ModelState.IsValid)
             {
-                if (n.Type.Equals((byte)NavigationMapTypes.Function))
+                if (n.Type.Equals(NavigationMapTypes.Function))
                 {
                     var route = await db.SystemSecurityRoutes.AsNoTracking().Where(a => a.FunctionId.HasValue && a.FunctionId.Value.Equals(n.FunctionId) && a.Type.Equals(n.FunctionRouteType) && a.RowId.Equals(n.FunctionRouteRowId)).OrderBy(a => a.Type).FirstOrDefaultAsync();
                     if (route == null)
@@ -157,7 +157,7 @@ namespace MES.Controllers
                     Url = n.Url,
                     IsChild = false,
                     Type = n.Type,
-                    RouteId = n.Type.Equals((byte)NavigationMapTypes.Function) ? await db.SystemSecurityRoutes.Where(a => a.RowId.Equals(n.FunctionRouteRowId)).Select(a => a.Id).FirstAsync() : null
+                    RouteId = n.Type.Equals(NavigationMapTypes.Function) ? await db.SystemSecurityRoutes.Where(a => a.RowId.Equals(n.FunctionRouteRowId)).Select(a => a.Id).FirstAsync() : null
                 };
 
                 db.Add(nMap);
@@ -167,7 +167,7 @@ namespace MES.Controllers
                 var currentLanguageId = languages.Single(a => a.Name.Equals(culture)).Id;
 
                 var availableTranslations = await db.SystemTranslate.AsNoTracking().Where(a => a.Key.Equals(n.Title) &&
-                a.Type.Equals((byte)SystemTranslateTypes.NavigationMap)).Select(a => a.LanguageId).ToListAsync();
+                a.Type.Equals(SystemTranslateTypes.NavigationMap)).Select(a => a.LanguageId).ToListAsync();
                 foreach (var item in languages)
                 {
                     if (!availableTranslations.Contains(item.Id))
@@ -200,7 +200,7 @@ namespace MES.Controllers
                         if (item.Id.Equals(currentLanguageId))
                         {
                             var translationRow = db.SystemTranslate.AsNoTracking().Where(a => a.Key.Equals(n.Title) &&
-                                    (a.Type.Equals((byte)SystemTranslateTypes.NavigationMap) || a.Type.Equals((byte)SystemTranslateTypes.Function))).FirstOrDefault();
+                                    (a.Type.Equals(SystemTranslateTypes.NavigationMap) || a.Type.Equals(SystemTranslateTypes.Function))).FirstOrDefault();
 
                             translationRow.Value = n.TranslatedTitle;
                             db.SystemTranslate.Update(translationRow);
@@ -240,7 +240,7 @@ namespace MES.Controllers
                 a.Name,
                 a.Id,
                 a.Code,
-                Url = db.SystemSecurityRoutes.Where(route => route.FunctionId.HasValue && route.FunctionId.Value.Equals(a.Id) && (route.Type.Equals((byte)SystemRouteTypes.Read) || route.Type.Equals((byte)SystemRouteTypes.Execute)))
+                Url = db.SystemSecurityRoutes.Where(route => route.FunctionId.HasValue && route.FunctionId.Value.Equals(a.Id) && (route.Type.Equals(SystemRouteTypes.Read) || route.Type.Equals(SystemRouteTypes.Execute)))
                            .OrderBy(route => route.Type).Select(route => $"/{route.ControllerName}/{route.ActionName}{route.QueryString}|{route.Type}|{route.RowId}").FirstOrDefault()
             }).OrderBy(a => a.Name).ToListAsync());
         }
@@ -265,7 +265,7 @@ namespace MES.Controllers
             var item = await db.NavigationMap.FindAsync(id);
 
             var translateInfo = await db.SystemTranslate.AsNoTracking().SingleOrDefaultAsync(
-                a => a.Key.Equals(item.Title) && a.Type.Equals((byte)SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id));
+                a => a.Key.Equals(item.Title) && a.Type.Equals(SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id));
 
             ViewData["Icons"] = await db.NavigationMapIconGallery.AsNoTracking().Select(a => a.IconName).ToListAsync();
 
@@ -279,12 +279,11 @@ namespace MES.Controllers
                 Sequence = item.Sequence,
                 Url = item.Url,
                 Icon = item.Icon,
-                TranslatedTitle = translateInfo == null ? "" : translateInfo.Value,
-                FunctionRouteType = byte.MaxValue
+                TranslatedTitle = translateInfo == null ? "" : translateInfo.Value
             };
 
             var functionRoute = new SystemSecurityRoute();
-            if (item.Type.Equals((byte)NavigationMapTypes.Function))
+            if (item.Type.Equals(NavigationMapTypes.Function))
             {
                 //ViewData["Functions"] = await db.SystemFunction.AsNoTracking().OrderBy(a => a.Name).ToListAsync();
                 if (item.RouteId.HasValue)
@@ -316,7 +315,7 @@ namespace MES.Controllers
                 //translate section
                 var languageId = db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id;
                 var translateInfo = await db.SystemTranslate
-                    .SingleOrDefaultAsync(a => a.Key.Equals(item.Title) && a.Type.Equals((byte)SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(languageId));
+                    .SingleOrDefaultAsync(a => a.Key.Equals(item.Title) && a.Type.Equals(SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(languageId));
                 if (translateInfo == null)
                 {
                     db.Add(new SystemTranslate
@@ -330,7 +329,7 @@ namespace MES.Controllers
                 }
                 else if (translateInfo.Value != n.TranslatedTitle || translateInfo.Key != n.Title)
                 {
-                    if (!await db.SystemTranslate.AsNoTracking().AnyAsync(a => a.Key.Equals(n.Title) && a.Type.Equals((byte)SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(languageId)))
+                    if (!await db.SystemTranslate.AsNoTracking().AnyAsync(a => a.Key.Equals(n.Title) && a.Type.Equals(SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(languageId)))
                     {
                         if (translateInfo.Value != n.TranslatedTitle)
                         {
@@ -347,7 +346,7 @@ namespace MES.Controllers
                 }
                 //end of translate section
 
-                if (n.Type.Equals((byte)NavigationMapTypes.Function))
+                if (n.Type.Equals(NavigationMapTypes.Function))
                 {
                     var route = await db.SystemSecurityRoutes.AsNoTracking().Where(a => a.FunctionId.HasValue && a.FunctionId.Value.Equals(n.FunctionId) && a.Type.Equals(n.FunctionRouteType) && a.RowId.Equals(n.FunctionRouteRowId)).OrderBy(a => a.Type).FirstOrDefaultAsync();
                     if (route == null)
@@ -359,7 +358,7 @@ namespace MES.Controllers
                     n.Url = $"{n.Url}{n.FunctionRouteQueryString}";
                 }
 
-                if ((item.Type.Equals((byte)NavigationMapTypes.Url) || item.Type.Equals((byte)NavigationMapTypes.Function)) && (n.Type != (byte)NavigationMapTypes.Url && n.Type != (byte)NavigationMapTypes.Function))
+                if ((item.Type.Equals(NavigationMapTypes.Url) || item.Type.Equals(NavigationMapTypes.Function)) && (n.Type != NavigationMapTypes.Url && n.Type != NavigationMapTypes.Function))
                     item.Url = null;
                 else
                     item.Url = n.Url;
@@ -369,7 +368,7 @@ namespace MES.Controllers
                 item.ParentId = n.ParentId;
                 item.Sequence = n.Sequence;
                 item.Icon = n.Icon;
-                item.RouteId = n.Type.Equals((byte)NavigationMapTypes.Function) ? await db.SystemSecurityRoutes.Where(a => a.RowId.Equals(n.FunctionRouteRowId)).Select(a => a.Id).FirstAsync() : null;
+                item.RouteId = n.Type.Equals(NavigationMapTypes.Function) ? await db.SystemSecurityRoutes.Where(a => a.RowId.Equals(n.FunctionRouteRowId)).Select(a => a.Id).FirstAsync() : null;
                 db.Update(item);
 
                 try
@@ -408,7 +407,7 @@ namespace MES.Controllers
 
                     var item = await db.NavigationMap.FindAsync(n.Id);
 
-                    if (item.Type.Equals((byte)NavigationMapTypes.Url) && n.Type != (byte)NavigationMapTypes.Url)
+                    if (item.Type.Equals(NavigationMapTypes.Url) && n.Type != NavigationMapTypes.Url)
                         item.Url = null;
                     else
                         item.Url = n.Url;
@@ -417,7 +416,7 @@ namespace MES.Controllers
                     {
                         var languageId = db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id;
 
-                        var translateInfo = await db.SystemTranslate.AsNoTracking().FirstOrDefaultAsync(a => a.Key.Equals(item.Title) && a.Type.Equals((byte)SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(languageId));
+                        var translateInfo = await db.SystemTranslate.AsNoTracking().FirstOrDefaultAsync(a => a.Key.Equals(item.Title) && a.Type.Equals(SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(languageId));
                         translateInfo.Key = n.Title;
                         translateInfo.LastModifiedDateTime = DateTime.Now;
 
@@ -564,8 +563,8 @@ namespace MES.Controllers
                 var data = await (from a in db.NavigationMap
                                   join b in db.SystemTranslate on a.Title equals b.Key into bb
                                   from c in bb.DefaultIfEmpty()
-                                  where a.TypeId.Equals(navigationMapTypeId) && a.IsChild && (a.Type.Equals((byte)NavigationMapTypes.Function) || a.Type.Equals((byte)NavigationMapTypes.Url))
-                                  && (c == null ? a.Title.Contains(keyword) : c.Type.Equals((byte)SystemTranslateTypes.NavigationMap) && c.Value.Contains(keyword))
+                                  where a.TypeId.Equals(navigationMapTypeId) && a.IsChild && (a.Type.Equals(NavigationMapTypes.Function) || a.Type.Equals(NavigationMapTypes.Url))
+                                  && (c == null ? a.Title.Contains(keyword) : c.Type.Equals(SystemTranslateTypes.NavigationMap) && c.Value.Contains(keyword))
                                   join d in db.SystemFunction on a.FunctionId equals d.Id into dd
                                   from e in dd.DefaultIfEmpty()
                                   select new NavigationMapSearchVM

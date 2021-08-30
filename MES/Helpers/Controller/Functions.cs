@@ -109,9 +109,9 @@ namespace Helpers.Controller
 
         }
 
-        private static List<SystemSecurityUserPermission> EvaluateRolePermissions(long itemId, ItemType itemType, IEnumerable<IEnumerable<byte>> permissionTypes, List<SystemSecurityUserPermission> userPermissions)
+        private static List<SystemSecurityUserPermission> EvaluateRolePermissions(long itemId, ItemType itemType, IEnumerable<IEnumerable<SystemPermissionTypes>> permissionTypes, List<SystemSecurityUserPermission> userPermissions)
         {
-            List<byte> types = new();
+            List<SystemPermissionTypes> types = new();
             foreach (var pt in permissionTypes)
             {
                 types.AddRange(pt);
@@ -119,11 +119,11 @@ namespace Helpers.Controller
 
             types = types.Distinct().ToList();
 
-            if (types.Contains((byte)SystemPermissionTypes.Full))
-                types = new List<byte> { (byte)SystemPermissionTypes.Full };
+            if (types.Contains(SystemPermissionTypes.Full))
+                types = new List<SystemPermissionTypes> { SystemPermissionTypes.Full };
 
-            if (types.Contains((byte)SystemPermissionTypes.Deny))
-                types.Remove((byte)SystemPermissionTypes.Deny);
+            if (types.Contains(SystemPermissionTypes.Deny))
+                types.Remove(SystemPermissionTypes.Deny);
 
             if (itemType.Equals(ItemType.Function))
                 foreach (var permission in userPermissions.Where(a => a.FunctionId.HasValue && a.FunctionId.Value.Equals(itemId)))
@@ -164,7 +164,7 @@ namespace Helpers.Controller
                     new SystemSecurityUserPermissionType
                     {
                         SystemSecurityUserPermission = userPermission,
-                        Type = (byte)SystemPermissionTypes.NotSet
+                        Type = SystemPermissionTypes.NotSet
                     }
                 };
                 moduleList.Add(userPermission);
@@ -179,7 +179,7 @@ namespace Helpers.Controller
                     ParentId = module.Id,
                     SubModuleId = sub.Id,
                     UserId = userId,
-                    RolePermissionType = ((byte)SystemPermissionTypes.Deny).ToString()
+                    RolePermissionType = (SystemPermissionTypes.Deny).ToString()
                 };
 
                 userPermission.Types_UserPermissionId = new List<SystemSecurityUserPermissionType>
@@ -187,7 +187,7 @@ namespace Helpers.Controller
                     new SystemSecurityUserPermissionType
                     {
                         SystemSecurityUserPermission = userPermission,
-                        Type = (byte)SystemPermissionTypes.NotSet
+                        Type = SystemPermissionTypes.NotSet
                     }
                 };
                 moduleList.Add(userPermission);
@@ -202,7 +202,7 @@ namespace Helpers.Controller
                     ParentId = subModule.Id,
                     FunctionId = func.Id,
                     UserId = userId,
-                    RolePermissionType = ((byte)SystemPermissionTypes.Deny).ToString()
+                    RolePermissionType = (SystemPermissionTypes.Deny).ToString()
                 };
 
                 userPermission.Types_UserPermissionId = new List<SystemSecurityUserPermissionType>
@@ -210,7 +210,7 @@ namespace Helpers.Controller
                     new SystemSecurityUserPermissionType
                     {
                         SystemSecurityUserPermission = userPermission,
-                        Type = (byte)SystemPermissionTypes.NotSet
+                        Type = SystemPermissionTypes.NotSet
                     }
                 };
                 moduleList.Add(userPermission);
@@ -252,7 +252,7 @@ namespace Helpers.Controller
                     new SystemSecurityRolePermissionType
                     {
                         SystemSecurityRolePermission = rolePermission,
-                        Type = (byte)SystemPermissionTypes.Deny
+                        Type = SystemPermissionTypes.Deny
                     }
                 };
                 rolePermissionsToBeAdd.Add(rolePermission);
@@ -273,7 +273,7 @@ namespace Helpers.Controller
                     new SystemSecurityRolePermissionType
                     {
                         SystemSecurityRolePermission = rolePermission,
-                        Type = (byte)SystemPermissionTypes.Deny
+                        Type = SystemPermissionTypes.Deny
                     }
                 };
                 rolePermissionsToBeAdd.Add(rolePermission);
@@ -295,7 +295,7 @@ namespace Helpers.Controller
                     new SystemSecurityRolePermissionType
                     {
                         SystemSecurityRolePermission = rolePermission,
-                        Type = (byte)SystemPermissionTypes.Deny
+                        Type = SystemPermissionTypes.Deny
                     }
                 };
                 rolePermissionsToBeAdd.Add(rolePermission);

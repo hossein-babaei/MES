@@ -772,7 +772,7 @@ namespace MES.Controllers
                 {
                     db.Add(new SystemSecurityUserPermissionType
                     {
-                        Type = Convert.ToByte(p),
+                        Type = (SystemPermissionTypes)Convert.ToInt32(p),
                         UserPermissionId = id
                     });
                 }
@@ -896,7 +896,7 @@ namespace MES.Controllers
                 {
                     db.Add(new SystemSecurityRolePermissionType
                     {
-                        Type = Convert.ToByte(p),
+                        Type = (SystemPermissionTypes)Convert.ToInt32(p),
                         RolePermissionId = id
                     });
                 }

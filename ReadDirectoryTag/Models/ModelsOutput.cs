@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using MES.Domain.Enums;
+using System.Collections.Generic;
 
 namespace ReadDirectoryTag.Models
 {
@@ -13,6 +14,6 @@ namespace ReadDirectoryTag.Models
     {
         public string Type { get; set; }
         public string Name { get; set; }
-        public byte RelationType { get; set; }
+        public SystemModelPropertyRelationType RelationType { get; set; }
     }
 }

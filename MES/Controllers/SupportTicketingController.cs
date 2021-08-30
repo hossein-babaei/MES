@@ -352,7 +352,7 @@ namespace MES.Controllers
             if (roomInfo == null) return NotFound();
 
             roomInfo.UpdatedAt = DateTime.Now;
-            roomInfo.Status = (byte)SupportTicketingStatus.Close;
+            roomInfo.Status = SupportTicketingStatus.Close;
             roomInfo.EndedByUserId = _userManager.GetUserId(User);
 
             db.Update(roomInfo);
@@ -521,7 +521,7 @@ namespace MES.Controllers
             if (roomInfo == null) return NotFound();
 
             roomInfo.UpdatedAt = DateTime.Now;
-            roomInfo.Status = (byte)SupportTicketingStatus.Close;
+            roomInfo.Status = SupportTicketingStatus.Close;
             roomInfo.EndedByUserId = _userManager.GetUserId(User);
 
             db.Update(roomInfo);

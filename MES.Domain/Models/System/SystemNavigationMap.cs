@@ -19,7 +19,8 @@ namespace MES.Domain.Models
 
         [Display(Name = "NavigationMap**Type")]
         [Required(ErrorMessage = "Filling {0} is required.")]
-        public byte Type { get; set; } = (byte)NavigationMapTypes.Function;
+        [EnumDataType(typeof(NavigationMapTypes))]
+        public NavigationMapTypes Type { get; set; } = NavigationMapTypes.Function;
 
         [Display(Name = "NavigationMap**Url")]
         public string Url { get; set; }

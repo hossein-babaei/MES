@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using MES.Domain.Enums;
+using Microsoft.AspNetCore.Http;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -50,7 +51,7 @@ namespace MES.Models
         public string Subject { get; set; }
 
         [Display(Name = "MyTicketListVM**Status")]
-        public byte Status { get; set; }
+        public SupportTicketingStatus Status { get; set; }
 
         [Display(Name = "MyTicketListVM**SupporterNickName")]
         public string SupporterNickName { get; set; }
@@ -82,7 +83,7 @@ namespace MES.Models
         public string Subject { get; set; }
 
         [Display(Name = "SupportTicketingListVM**Status")]
-        public byte Status { get; set; }
+        public SupportTicketingStatus Status { get; set; }
 
         [Display(Name = "SupportTicketingListVM**StarterName")]
         public string StarterName { get; set; }
@@ -116,7 +117,7 @@ namespace MES.Models
         public string Subject { get; set; }
 
         [Display(Name = "SupportTicketingDetailVM**Status")]
-        public byte Status { get; set; }
+        public SupportTicketingStatus Status { get; set; }
 
         public string StartedByUserId { get; set; }
 
