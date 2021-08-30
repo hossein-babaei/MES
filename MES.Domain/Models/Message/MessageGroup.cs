@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using MES.Domain.Enums;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -22,7 +23,8 @@ namespace MES.Domain.Models.Message
 
         [Display(Name = "MessageGroup**Type")]
         [Required(ErrorMessage = "Filling {0} is required.")]
-        public byte Type { get; set; }
+        [EnumDataType(typeof(MessageGroupTypes))]
+        public MessageGroupTypes Type { get; set; }
 
         [Display(Name = "MessageGroup**Avatar")]
         [StringLength(64)]

@@ -119,14 +119,14 @@ namespace ReadDirectoryTag
 
                         var itemArr = thisLine.Replace("{", "").Replace("}", "").Replace("get;", "").Replace("set;", "").Replace("public", "").Trim().Split(" ");
 
-                        byte relType;
+                        SystemModelPropertyRelationType relType;
                         string type = itemArr[0];
                         if (types.Contains(type))
-                            relType = (byte)SystemModelPropertyRelationType.None;
+                            relType = SystemModelPropertyRelationType.None;
                         else if (type.Contains("ICollection") || type.Contains("List"))
-                            relType = (byte)SystemModelPropertyRelationType.Many;
+                            relType = SystemModelPropertyRelationType.Many;
                         else
-                            relType = (byte)SystemModelPropertyRelationType.One;
+                            relType = SystemModelPropertyRelationType.One;
 
                         item.Properties.Add(new ModelProperties
                         {

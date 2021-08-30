@@ -14,20 +14,20 @@ namespace MES.Scheduler
             DateTime lastRun = lastRunDate ?? plan.StartDate;
             DateTime executableDate = lastRun;
 
-            if (plan.Type == (byte)SchedulerPlanTypes.OneTime)
+            if (plan.Type == SchedulerPlanTypes.OneTime)
                 executableDate = (DateTime)plan.OneTimeOccurrenceTime;
             else
             {
-                if (plan.DailyFrequenceType == (byte)SchedulerPlanDailyFrequence.OccursOnce)
+                if (plan.DailyFrequenceType == SchedulerPlanDailyFrequence.OccursOnce)
                 {
-                    if (plan.Frequency == (byte)SchedulerPlanFrequency.Weekly)
+                    if (plan.Frequency == SchedulerPlanFrequency.Weekly)
                         CalclateFirstExecuteDate(plan, ref executableDate);
 
                     CalculateOccuresOnce(plan, lastRunDate, ref executableDate);
                 }
-                else if (plan.DailyFrequenceType == (byte)SchedulerPlanDailyFrequence.OccursEvery)
+                else if (plan.DailyFrequenceType == SchedulerPlanDailyFrequence.OccursEvery)
                 {
-                    if (plan.Frequency == (byte)SchedulerPlanFrequency.Daily)
+                    if (plan.Frequency == SchedulerPlanFrequency.Daily)
                     {
 
                         int days = DateTime.Now.Date.Subtract(executableDate.Date).Days / plan.RecursEvery;
@@ -41,10 +41,10 @@ namespace MES.Scheduler
                             CalculateOccuresEvery(plan, ref executableDate, null, plan.RecursEvery, 0);
 
                     }
-                    else if (plan.Frequency == (byte)SchedulerPlanFrequency.Weekly)
+                    else if (plan.Frequency == SchedulerPlanFrequency.Weekly)
                     {
                         List<string> weekDays = new();
-                        if (plan.Frequency == (byte)SchedulerPlanFrequency.Weekly && plan.Weekdays != null)
+                        if (plan.Frequency == SchedulerPlanFrequency.Weekly && plan.Weekdays != null)
                             weekDays = plan.Weekdays.Split(",").OrderBy(o => Convert.ToByte(o)).ToList();
 
                         var cal = new GregorianCalendar();
@@ -96,7 +96,7 @@ namespace MES.Scheduler
                             RecursEveryDays = (int)executableDate.Subtract(_executableDate).TotalDays;
                         }
                         else
-                            RecursEveryDays = plan.Frequency == (byte)SchedulerPlanFrequency.Daily ? plan.RecursEvery : plan.Frequency == (byte)SchedulerPlanFrequency.Weekly ? plan.RecursEvery * 7 : 0;
+                            RecursEveryDays = plan.Frequency == (byte)SchedulerPlanFrequency.Daily ? plan.RecursEvery : plan.Frequency == SchedulerPlanFrequency.Weekly ? plan.RecursEvery * 7 : 0;
 
 
                         int days = DateTime.Now.Date.Subtract(executableDate.Date).Days / RecursEveryDays;
@@ -109,7 +109,7 @@ namespace MES.Scheduler
                             CalculateOccuresEvery(plan, ref executableDate, weekDays, RecursEveryDays, 0);
 
                     }
-                    else if (plan.Frequency == (byte)SchedulerPlanFrequency.Monthly)
+                    else if (plan.Frequency == SchedulerPlanFrequency.Monthly)
                     {
                         int RecursEveryMonths = plan.RecursEvery;
 
@@ -147,7 +147,7 @@ namespace MES.Scheduler
         private static void CalclateFirstExecuteDate(SchedulerPlan plan, ref DateTime executableDate)
         {
             List<string> weekDays = new();
-            if (plan.Frequency == (byte)SchedulerPlanFrequency.Weekly && plan.Weekdays != null)
+            if (plan.Frequency == SchedulerPlanFrequency.Weekly && plan.Weekdays != null)
                 weekDays = plan.Weekdays.Split(",").OrderBy(o => Convert.ToByte(o)).ToList();
 
             if (weekDays.Any())
@@ -220,10 +220,10 @@ namespace MES.Scheduler
                 else
                 {
                     var executableDateCache = executableDate;
-                    if (plan.DailyEveryType == (byte)SchedulerPlanDailyEveryTimeTypes.Hours)
+                    if (plan.DailyEveryType == SchedulerPlanDailyEveryTimeTypes.Hours)
                         executableDate = executableDate.AddHours(plan.DailyEveryTime);
 
-                    else if (plan.DailyEveryType == (byte)SchedulerPlanDailyEveryTimeTypes.Minutes)
+                    else if (plan.DailyEveryType == SchedulerPlanDailyEveryTimeTypes.Minutes)
                         executableDate = executableDate.AddMinutes(plan.DailyEveryTime);
 
                     totalMinutes = (executableDate.Hour * 60) + executableDate.Minute + ((int)executableDate.Date.Subtract(executableDateCache.Date).TotalDays * 3600);
@@ -241,10 +241,10 @@ namespace MES.Scheduler
             }
             else
             {
-                if (plan.DailyEveryType == (byte)SchedulerPlanDailyEveryTimeTypes.Hours)
+                if (plan.DailyEveryType == SchedulerPlanDailyEveryTimeTypes.Hours)
                     executableDate = executableDate.AddHours(plan.DailyEveryTime);
 
-                else if (plan.DailyEveryType == (byte)SchedulerPlanDailyEveryTimeTypes.Minutes)
+                else if (plan.DailyEveryType == SchedulerPlanDailyEveryTimeTypes.Minutes)
                     executableDate = executableDate.AddMinutes(plan.DailyEveryTime);
             }
         }
@@ -255,13 +255,13 @@ namespace MES.Scheduler
                 return;
 
             executableDate = new DateTime(executableDate.Year, executableDate.Month, executableDate.Day, plan.DailyOnceTime / 60, plan.DailyOnceTime % 60, 0);
-            int RecursEveryMonths = plan.Frequency == (byte)SchedulerPlanFrequency.Monthly ? plan.RecursEvery : 0;
-            int RecursEveryDays = plan.Frequency == (byte)SchedulerPlanFrequency.Daily ? plan.RecursEvery : plan.Frequency == (byte)SchedulerPlanFrequency.Weekly ? plan.RecursEvery * 7 : 0;
+            int RecursEveryMonths = plan.Frequency == SchedulerPlanFrequency.Monthly ? plan.RecursEvery : 0;
+            int RecursEveryDays = plan.Frequency == SchedulerPlanFrequency.Daily ? plan.RecursEvery : plan.Frequency == SchedulerPlanFrequency.Weekly ? plan.RecursEvery * 7 : 0;
 
             if (RecursEveryDays != 0)
             {
                 List<string> weekDays = new();
-                if (plan.Frequency == (byte)SchedulerPlanFrequency.Weekly && plan.Weekdays != null)
+                if (plan.Frequency == SchedulerPlanFrequency.Weekly && plan.Weekdays != null)
                     weekDays = plan.Weekdays.Split(",").OrderBy(o => Convert.ToByte(o)).ToList();
 
 

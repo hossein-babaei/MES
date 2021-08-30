@@ -59,13 +59,13 @@
                     <div class="form-group col-12 col-md-6">
                         <label asp-for="Type"></label>
                         <select asp-for="Type" class="form-control form-control-sm" id="type-select">
-                            <!option value="@((byte)SchedulerPlanTypes.OneTime)"
-                                     @((byte)SchedulerPlanTypes.OneTime == Model.Type ? "selected" : "")>
+                            <!option value="@(SchedulerPlanTypes.OneTime)"
+                                     @(SchedulerPlanTypes.OneTime == Model.Type ? "selected" : "")>
                                 @Localizer["One Time"]
                             </!option>
 
-                            <!option value="@((byte)SchedulerPlanTypes.Recurring)"
-                                     @((byte)SchedulerPlanTypes.Recurring == Model.Type ? "selected" : "")>
+                            <!option value="@(SchedulerPlanTypes.Recurring)"
+                                     @(SchedulerPlanTypes.Recurring == Model.Type ? "selected" : "")>
                                 @Localizer["Recurring"]
                             </!option>
                         </select>
@@ -81,18 +81,18 @@
                             <div class="form-group col-12">
                                 <label asp-for="Frequency"></label>
                                 <select asp-for="Frequency" class="form-control form-control-sm" onchange="schedulerPlanFrequencyChange(this)">
-                                    <!option value="@((byte)SchedulerPlanFrequency.Daily)"
-                                             @((byte)SchedulerPlanFrequency.Daily == Model.Frequency ? "selected" : "")>
+                                    <!option value="@(SchedulerPlanFrequency.Daily)"
+                                             @(SchedulerPlanFrequency.Daily == Model.Frequency ? "selected" : "")>
                                         @Localizer["Daily"]
                                     </!option>
 
-                                    <!option value="@((byte)SchedulerPlanFrequency.Weekly)"
-                                             @((byte)SchedulerPlanFrequency.Weekly == Model.Frequency ? "selected" : "")>
+                                    <!option value="@(SchedulerPlanFrequency.Weekly)"
+                                             @(SchedulerPlanFrequency.Weekly == Model.Frequency ? "selected" : "")>
                                         @Localizer["Weekly"]
                                     </!option>
 
-                                    <!option value="@((byte)SchedulerPlanFrequency.Monthly)"
-                                             @((byte)SchedulerPlanFrequency.Monthly == Model.Frequency ? "selected" : "")>
+                                    <!option value="@(SchedulerPlanFrequency.Monthly)"
+                                             @(SchedulerPlanFrequency.Monthly == Model.Frequency ? "selected" : "")>
                                         @Localizer["Monthly"]
                                     </!option>
                                 </select>
@@ -114,13 +114,13 @@
                             <div class="form-group col-12">
                                 <label asp-for="DailyFrequenceType"></label>
                                 <select asp-for="DailyFrequenceType" class="form-control form-control-sm" onchange="dailyFrequenceTypeChange(this)">
-                                    <!option value="@((byte)SchedulerPlanDailyFrequence.OccursOnce)"
-                                             @((byte)SchedulerPlanDailyFrequence.OccursOnce == Model.DailyFrequenceType ? "selected" : "")>
+                                    <!option value="@(SchedulerPlanDailyFrequence.OccursOnce)"
+                                             @(SchedulerPlanDailyFrequence.OccursOnce == Model.DailyFrequenceType ? "selected" : "")>
                                         @Localizer["Occurs Once"]
                                     </!option>
 
-                                    <!option value="@((byte)SchedulerPlanDailyFrequence.OccursEvery)"
-                                             @((byte)SchedulerPlanDailyFrequence.OccursEvery == Model.DailyFrequenceType ? "selected" : "")>
+                                    <!option value="@(SchedulerPlanDailyFrequence.OccursEvery)"
+                                             @(SchedulerPlanDailyFrequence.OccursEvery == Model.DailyFrequenceType ? "selected" : "")>
                                         @Localizer["Occurs Every"]
                                     </!option>
                                 </select>
@@ -266,18 +266,18 @@
             <div class="form-group col-12">
                 <label asp-for="Frequency"></label>
                 <select asp-for="Frequency" class="form-control form-control-sm" onchange="schedulerPlanFrequencyChange(this)">
-                    <!option value="@((byte)SchedulerPlanFrequency.Daily)"
-                             @((byte)SchedulerPlanFrequency.Daily == Model.Frequency ? "selected" : "")>
+                    <!option value="@(SchedulerPlanFrequency.Daily)"
+                             @(SchedulerPlanFrequency.Daily == Model.Frequency ? "selected" : "")>
                         @Localizer["Daily"]
                     </!option>
 
-                    <!option value="@((byte)SchedulerPlanFrequency.Weekly)"
-                             @((byte)SchedulerPlanFrequency.Weekly == Model.Frequency ? "selected" : "")>
+                    <!option value="@(SchedulerPlanFrequency.Weekly)"
+                             @(SchedulerPlanFrequency.Weekly == Model.Frequency ? "selected" : "")>
                         @Localizer["Weekly"]
                     </!option>
 
-                    <!option value="@((byte)SchedulerPlanFrequency.Monthly)"
-                             @((byte)SchedulerPlanFrequency.Monthly == Model.Frequency ? "selected" : "")>
+                    <!option value="@(SchedulerPlanFrequency.Monthly)"
+                             @(SchedulerPlanFrequency.Monthly == Model.Frequency ? "selected" : "")>
                         @Localizer["Monthly"]
                     </!option>
                 </select>
@@ -299,13 +299,13 @@
             <div class="form-group col-12">
                 <label asp-for="DailyFrequenceType"></label>
                 <select asp-for="DailyFrequenceType" class="form-control form-control-sm" onchange="dailyFrequenceTypeChange(this)">
-                    <!option value="@((byte)SchedulerPlanDailyFrequence.OccursOnce)"
-                             @((byte)SchedulerPlanDailyFrequence.OccursOnce == Model.DailyFrequenceType ? "selected" : "")>
+                    <!option value="@(SchedulerPlanDailyFrequence.OccursOnce)"
+                             @(SchedulerPlanDailyFrequence.OccursOnce == Model.DailyFrequenceType ? "selected" : "")>
                         @Localizer["Occurs Once"]
                     </!option>
 
-                    <!option value="@((byte)SchedulerPlanDailyFrequence.OccursEvery)"
-                             @((byte)SchedulerPlanDailyFrequence.OccursEvery == Model.DailyFrequenceType ? "selected" : "")>
+                    <!option value="@(SchedulerPlanDailyFrequence.OccursEvery)"
+                             @(SchedulerPlanDailyFrequence.OccursEvery == Model.DailyFrequenceType ? "selected" : "")>
                         @Localizer["Occurs Every"]
                     </!option>
                 </select>
@@ -363,13 +363,13 @@
                 <label asp-for="DailyEveryType"></label>
                 <select asp-for="DailyEveryType" class="form-control form-control-sm">
 
-                    <!option value="@((byte)SchedulerPlanDailyEveryTimeTypes.Hours)"
-                             @((byte)SchedulerPlanDailyEveryTimeTypes.Hours == Model.DailyEveryType ? "selected" : "")>
+                    <!option value="@(SchedulerPlanDailyEveryTimeTypes.Hours)"
+                             @(SchedulerPlanDailyEveryTimeTypes.Hours == Model.DailyEveryType ? "selected" : "")>
                         @Localizer["Hours"]
                     </!option>
 
-                    <!option value="@((byte)SchedulerPlanDailyEveryTimeTypes.Minutes)"
-                             @((byte)SchedulerPlanDailyEveryTimeTypes.Minutes == Model.DailyEveryType ? "selected" : "")>
+                    <!option value="@(SchedulerPlanDailyEveryTimeTypes.Minutes)"
+                             @(SchedulerPlanDailyEveryTimeTypes.Minutes == Model.DailyEveryType ? "selected" : "")>
                         @Localizer["Minutes"]
                     </!option>
 

@@ -1,4 +1,5 @@
-﻿using ReadDirectoryTag.Models;
+﻿using MES.Domain.Enums;
+using ReadDirectoryTag.Models;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -71,19 +72,19 @@ namespace ReadDirectoryTag
                         item.DisplayName = displayName;
 
                     if (type == "GetUpdate")
-                        item.Type = (byte)SystemRouteTypes.GetUpdate;
+                        item.Type = SystemRouteTypes.GetUpdate;
                     else if (type == "PostUpdate")
-                        item.Type = (byte)SystemRouteTypes.PostUpdate;
+                        item.Type = SystemRouteTypes.PostUpdate;
                     else if (type == "Create")
-                        item.Type = (byte)SystemRouteTypes.Create;
+                        item.Type = SystemRouteTypes.Create;
                     else if (type == "Delete")
-                        item.Type = (byte)SystemRouteTypes.Delete;
+                        item.Type = SystemRouteTypes.Delete;
                     else if (type == "Read")
-                        item.Type = (byte)SystemRouteTypes.Read;
+                        item.Type = SystemRouteTypes.Read;
                     else if (type == "Execute")
-                        item.Type = (byte)SystemRouteTypes.Execute;
+                        item.Type = SystemRouteTypes.Execute;
                     else
-                        item.Type = (byte)SystemRouteTypes.Other;
+                        item.Type = SystemRouteTypes.Other;
 
                     Outputs.Add(item);
                 }

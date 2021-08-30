@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using MES.Domain.Enums;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -12,7 +13,8 @@ namespace MES.Domain.Models
         public long Id { get; set; }
 
         [Required]
-        public byte Type { get; set; }
+        [EnumDataType(typeof(SystemPermissionTypes))]
+        public SystemPermissionTypes Type { get; set; }
 
         [Required]
         [ForeignKey(nameof(SystemSecurityRolePermission))]

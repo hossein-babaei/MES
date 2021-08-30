@@ -68,12 +68,12 @@ namespace Helpers
         public string Route { get; set; }
         public long RouteId { get; set; }
         public long FunctionId { get; set; }
-        public byte AccessType { get; set; }
+        public SystemPermissionTypes AccessType { get; set; }
     }
 
     public static class BuildSecurityTree
     {
-        private record PermissionType(long UserPermissionId, byte Type);
+        private record PermissionType(long UserPermissionId, SystemPermissionTypes Type);
 
         /// <summary>
         /// This method build and cache security tree and navigation map per user
@@ -93,7 +93,7 @@ namespace Helpers
             {
                 var itemArr = item.RolePermissionType.Split(',', StringSplitOptions.RemoveEmptyEntries);
                 foreach (var i in itemArr)
-                    rolePermList.Add(new PermissionType(item.Id, Convert.ToByte(i)));
+                    rolePermList.Add(new PermissionType(item.Id, (SystemPermissionTypes)Convert.ToInt32(i)));
 
 
                 foreach (var type in item.Types_UserPermissionId.Where(a => !a.Type.Equals((byte)SystemPermissionTypes.NotSet)))
@@ -187,7 +187,7 @@ namespace Helpers
         {
             finalList.Add(new UserSecurityTreeModel
             {
-                AccessType = route.Type,
+                AccessType = (SystemPermissionTypes)route.Type,
                 Action = route.ActionName,
                 Controller = route.ControllerName,
                 Query = route.QueryString,

@@ -9,7 +9,7 @@ namespace MES.Models
         public long Id { get; set; }
         public string RowId { get; set; }
         public string Title { get; set; }
-        public byte Type { get; set; }
+        public NavigationMapTypes Type { get; set; }
         public string Url { get; set; }
         public int Sequence { get; set; }
         public string Icon { get; set; }
@@ -37,7 +37,7 @@ namespace MES.Models
         public long Id { get; set; }
         public string RowId { get; set; }
         public string Title { get; set; }
-        public byte Type { get; set; }
+        public NavigationMapTypes Type { get; set; }
         public string Url { get; set; }
         public int Sequence { get; set; } = 1;
         public string Icon { get; set; }
@@ -57,7 +57,7 @@ namespace MES.Models
         public string TranslatedTitle { get; set; }
 
         [Display(Name = "NavigationMap**Type")]
-        public byte Type { get; set; }
+        public NavigationMapTypes Type { get; set; }
 
         [Display(Name = "NavigationMap**Url")]
         public string Url { get; set; }
@@ -85,7 +85,7 @@ namespace MES.Models
 
         [Display(Name = "NavigationMap**Type")]
         [Required(ErrorMessage = "Filling {0} is required.")]
-        public byte Type { get; set; } = (byte)NavigationMapTypes.Function;
+        public NavigationMapTypes Type { get; set; } = NavigationMapTypes.Function;
 
         [Display(Name = "NavigationMap**Url")]
         public string Url { get; set; }
@@ -129,7 +129,7 @@ namespace MES.Models
 
         [Display(Name = "NavigationMap**Type")]
         [Required(ErrorMessage = "Filling {0} is required.")]
-        public byte Type { get; set; } = (byte)NavigationMapTypes.Function;
+        public NavigationMapTypes Type { get; set; } = NavigationMapTypes.Function;
 
         [Display(Name = "NavigationMap**Url")]
         public string Url { get; set; }
@@ -147,7 +147,7 @@ namespace MES.Models
         public string Icon { get; set; }
 
         [Display(Name = "NavigationMap**FunctionRouteType")]
-        public byte FunctionRouteType { get; set; }
+        public SystemRouteTypes FunctionRouteType { get; set; }
 
         [Display(Name = "NavigationMap**FunctionRouteQueryString")]
         public string FunctionRouteQueryString { get; set; }

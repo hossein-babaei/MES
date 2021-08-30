@@ -29,7 +29,8 @@ namespace MES.Domain.Models
 
         [Display(Name = "SupportTicketingRoom**Status")]
         [Required(ErrorMessage = "Filling {0} is required.")]
-        public byte Status { get; set; } = (byte)SupportTicketingStatus.Open;
+        [EnumDataType(typeof(SupportTicketingStatus))]
+        public SupportTicketingStatus Status { get; set; } = SupportTicketingStatus.Open;
 
         [Required]
         [StringLength(450)]

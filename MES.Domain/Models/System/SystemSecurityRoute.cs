@@ -33,7 +33,8 @@ namespace MES.Domain.Models
 
         [Display(Name = "SystemSecurityRoute**Type")]
         [Required(ErrorMessage = "Filling {0} is required.")]
-        public byte Type { get; set; } = (byte)SystemRouteTypes.Other;
+        [EnumDataType(typeof(SystemRouteTypes))]
+        public SystemRouteTypes Type { get; set; } = SystemRouteTypes.Other;
 
         [ForeignKey(nameof(SystemFunction))]
         public long? FunctionId { get; set; }

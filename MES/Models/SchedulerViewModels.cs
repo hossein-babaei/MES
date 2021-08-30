@@ -109,10 +109,12 @@ namespace MES.Models
 
         [Display(Name = "EditSchedulerPlanVM**Type")]
         [Required(ErrorMessage = "Filling {0} is required.")]
-        public byte Type { get; set; } = (byte)SchedulerPlanTypes.OneTime;
+        [EnumDataType(typeof(SchedulerPlanTypes))]
+        public SchedulerPlanTypes Type { get; set; } = (byte)SchedulerPlanTypes.OneTime;
 
         [Display(Name = "EditSchedulerPlanVM**Frequency")]
-        public byte Frequency { get; set; } = (byte)SchedulerPlanFrequency.Daily;
+        [EnumDataType(typeof(SchedulerPlanFrequency))]
+        public SchedulerPlanFrequency Frequency { get; set; } = (byte)SchedulerPlanFrequency.Daily;
 
         [Display(Name = "EditSchedulerPlanVM**OneTimeOccurrenceDate")]
         public string OneTimeOccurrenceDate { get; set; }
@@ -133,7 +135,8 @@ namespace MES.Models
 
 
         [Display(Name = "EditSchedulerPlanVM**DailyFrequenceType")]
-        public byte DailyFrequenceType { get; set; } = (byte)SchedulerPlanDailyFrequence.OccursOnce;
+        [EnumDataType(typeof(SchedulerPlanDailyFrequence))]
+        public SchedulerPlanDailyFrequence DailyFrequenceType { get; set; } = SchedulerPlanDailyFrequence.OccursOnce;
 
         [Display(Name = "EditSchedulerPlanVM**DailyOnceTime")]
         public string DailyOnceTime { get; set; }
@@ -143,7 +146,8 @@ namespace MES.Models
         public int DailyEveryTime { get; set; }
 
         [Display(Name = "EditSchedulerPlanVM**DailyEveryType")]
-        public byte DailyEveryType { get; set; } = (byte)SchedulerPlanDailyEveryTimeTypes.Hours;
+        [EnumDataType(typeof(SchedulerPlanDailyEveryTimeTypes))]
+        public SchedulerPlanDailyEveryTimeTypes DailyEveryType { get; set; } = SchedulerPlanDailyEveryTimeTypes.Hours;
 
         [Display(Name = "EditSchedulerPlanVM**DailyEveryStartingAtTime")]
         public string DailyEveryStartingAtTime { get; set; }
@@ -175,10 +179,12 @@ namespace MES.Models
 
         [Display(Name = "CreateSchedulerPlanVM**Type")]
         [Required(ErrorMessage = "Filling {0} is required.")]
-        public byte Type { get; set; } = (byte)SchedulerPlanTypes.OneTime;
+        [EnumDataType(typeof(SchedulerPlanTypes))]
+        public SchedulerPlanTypes Type { get; set; } = SchedulerPlanTypes.OneTime;
 
         [Display(Name = "CreateSchedulerPlanVM**Frequency")]
-        public byte Frequency { get; set; } = (byte)SchedulerPlanFrequency.Daily;
+        [EnumDataType(typeof(SchedulerPlanFrequency))]
+        public SchedulerPlanFrequency Frequency { get; set; } = SchedulerPlanFrequency.Daily;
 
         [Display(Name = "CreateSchedulerPlanVM**OneTimeOccurrenceDate")]
         public string OneTimeOccurrenceDate { get; set; }
@@ -199,7 +205,8 @@ namespace MES.Models
 
 
         [Display(Name = "CreateSchedulerPlanVM**DailyFrequenceType")]
-        public byte DailyFrequenceType { get; set; } = (byte)SchedulerPlanDailyFrequence.OccursOnce;
+        [EnumDataType(typeof(SchedulerPlanDailyFrequence))]
+        public SchedulerPlanDailyFrequence DailyFrequenceType { get; set; } = SchedulerPlanDailyFrequence.OccursOnce;
 
         [Display(Name = "CreateSchedulerPlanVM**DailyOnceTime")]
         public string DailyOnceTime { get; set; }
@@ -209,7 +216,8 @@ namespace MES.Models
         public int DailyEveryTime { get; set; }
 
         [Display(Name = "CreateSchedulerPlanVM**DailyEveryType")]
-        public byte DailyEveryType { get; set; } = (byte)SchedulerPlanDailyEveryTimeTypes.Hours;
+        [EnumDataType(typeof(SchedulerPlanDailyEveryTimeTypes))]
+        public SchedulerPlanDailyEveryTimeTypes DailyEveryType { get; set; } = SchedulerPlanDailyEveryTimeTypes.Hours;
 
         [Display(Name = "CreateSchedulerPlanVM**DailyEveryStartingAtTime")]
         public string DailyEveryStartingAtTime { get; set; }
