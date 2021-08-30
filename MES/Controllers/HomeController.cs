@@ -1,4 +1,5 @@
 ﻿using Helpers;
+using MES.Extenstions;
 using MD.PersianDateTime.Standard;
 using MES.Domain.Models;
 using MES.Helpers;
@@ -56,7 +57,7 @@ namespace MES.Controllers
         [Display(Name = "Home Page")]
         public async Task<IActionResult> Index()
         {
-            //var data = await db.SystemTranslate.FromSqlRaw("select * from SystemTranslate").Include(a => a.SystemLanguage).ToListAsync();
+            var data = await db.SystemTranslate.FromSqlRaw("select * from SystemTranslate").Include(a => a.SystemLanguage).OrderBy("Id", "desc").ToListAsync();
 
             //db.SystemLanguage.Include(a => a.SystemTranslates_LanguageId).ToList();
             //string year = "1400";
