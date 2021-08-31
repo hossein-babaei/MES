@@ -1,20 +1,23 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
-using System.Threading.Tasks;
 
 namespace MES.Extenstions
 {
     public static class EntityFrameworkExtenstions
     {
-        private static string GetRelationKey(DbContext db, string source, string target)
+        public static string GetDetailRelationKey(DbContext db, string source, string target)
         {
             var key = db.Model.FindEntityType(source).GetReferencingForeignKeys();
             return key.FirstOrDefault(k => k.DependentToPrincipal != null && k.DeclaringEntityType.Name == target).Properties.FirstOrDefault().Name;
 
+        }
+
+        public static string GetRelationKey(DbContext db, string source, string target)
+        {
+            var key = db.Model.FindEntityType(source).GetDeclaredReferencingForeignKeys();
+            return key.FirstOrDefault(k => k.DependentToPrincipal != null && k.DeclaringEntityType.Name == target).Properties.FirstOrDefault().Name;
         }
 
         public static IOrderedQueryable<TSource> OrderBy<TSource>(this IQueryable<TSource> query, string propertyName, string orderType = "asc")

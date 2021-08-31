@@ -225,6 +225,7 @@ namespace MES.Controllers
                         IsSystemic = true,
                         Name = item.Name,
                         Path = item.Path,
+                        Namespace = item.Namespace,
                         Properties_SystemModelId = new List<SystemModelProperty>(),
                         DefaultSelectedProperty = item.Properties.First().Name
                     };

@@ -20,6 +20,10 @@ namespace MES.Domain.Models
         [StringLength(256, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Path { get; set; }
 
+        [Display(Name = "SystemModel**Path")]
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string Namespace { get; set; }
+
         public bool IsSystemic { get; set; }
          
         [StringLength(128)]

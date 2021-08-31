@@ -1,5 +1,10 @@
 ﻿using MES.Domain.Enums;
+using MES.Extenstions;
+using MES.Infra.Data.Context;
+using Microsoft.EntityFrameworkCore;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Web;
 
 namespace Helpers.Controller
@@ -7,7 +12,7 @@ namespace Helpers.Controller
     public static class AdvancedSearch
     {
 
-        public static string MakeQuery(string[] input, string tableName, string sortBy, string sortType)
+        public static string MakeQuery(string[] input, string tableName, ApplicationDbContext db)
         {
             string query = $"select * from {tableName} with(nolock)";
 
@@ -24,7 +29,7 @@ namespace Helpers.Controller
 
                         string glue = itemArray[0].Split('=')[1];
                         string columnType = itemArray[1].Split('=')[1];
-                        byte columnRelType = Convert.ToByte(itemArray[2].Split('=')[1]);
+                        string columnRelType = itemArray[2].Split('=')[1];
                         string tableColumn = itemArray[3].Split('=')[1];
                         int status = Convert.ToInt32(itemArray[4].Split('=')[1]);
                         string type = itemArray[5].Split('=')[1];
@@ -111,8 +116,7 @@ namespace Helpers.Controller
 
                         if (!ignoreFollowing)
                         {
-                            if (columnRelType.Equals
-                                ((byte)SystemModelPropertyRelationType.Many))
+                            if (columnRelType.Equals(SystemModelPropertyRelationType.Many.ToString()))
                             {
                                 var relatedTable = columnType.Replace("ICollection<", "").Replace("List<", "").Replace(">", "");
 
@@ -138,24 +142,34 @@ namespace Helpers.Controller
 
                                 ignoreFollowing = true;
                             }
-                            else if (columnRelType.Equals
-                                ((byte)SystemModelPropertyRelationType.One))
+                            else if (columnRelType.Equals(SystemModelPropertyRelationType.One.ToString()))
                             {
+                                List<string> tableNames = new()
+                                {
+                                    tableName,
+                                    columnType
+                                };
+
+                                var relatedTables = db.SystemModel.AsNoTracking().Where(a => tableNames.Contains(a.Name)).Select(a => new { a.Name, a.Namespace }).ToList();
+                                var foreignKey = EntityFrameworkExtenstions.GetRelationKey(db, 
+                                    relatedTables.Where(a => a.Name.Equals(columnType)).Select(a => $"{a.Namespace}.{a.Name}").Single(),
+                                    relatedTables.Where(a => a.Name.Equals(tableName)).Select(a => $"{a.Namespace}.{a.Name}").Single());
+
                                 var values = keyword.Split("||", StringSplitOptions.RemoveEmptyEntries);
 
                                 if (values.Length == 1)
-                                    query += $"({MakeDecision(status, type, "Id", values[0])})";
+                                    query += $"({MakeDecision(status, type, foreignKey, values[0])})";
                                 else
                                 {
                                     string queryExt = "";
                                     for (int i = 0; i < values.Length; i++)
                                     {
                                         if (i == values.Length - 1)
-                                            queryExt += $"{MakeDecision(status, type, "Id", values[i])})";
+                                            queryExt += $"{MakeDecision(status, type, foreignKey, values[i])})";
                                         else if (i == 0)
-                                            queryExt += $"({MakeDecision(status, type, "Id", values[i])} or ";
+                                            queryExt += $"({MakeDecision(status, type, foreignKey, values[i])} or ";
                                         else
-                                            queryExt += $"{MakeDecision(status, type, "Id", values[i])} or ";
+                                            queryExt += $"{MakeDecision(status, type, foreignKey, values[i])} or ";
                                     }
 
                                     query += queryExt;
@@ -187,8 +201,6 @@ namespace Helpers.Controller
                     }
                 }
             }
-
-            query += $" order by {tableName}.{sortBy} {sortType}";
 
             return query;
         }

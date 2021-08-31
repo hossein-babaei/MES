@@ -66,7 +66,7 @@ function setTodayForAdvancedSearchDate(t) {
 function validateAdvancedSearchForm(form) {
     const relType = $(form).find('input[name=ColumnRelationType]').val();
 
-    if (relType == 0) {
+    if (relType == 'None') {
 
         const colType = $(form).find('input[name=ColumnType]').val();
 
@@ -384,8 +384,40 @@ function searchColumnChange(t) {
             '<option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>';
     }
     else {
-        if (colRelType == 0) {
-            input = '<input name="Keyword" class="form-control form-control-sm" type="text" placeholder="' + $('#type-here-translate').val() + '">';
+        if (colRelType == 'None') {
+            let colTypeArr = colType.split('|');
+            if (colTypeArr.length > 1) {
+
+                var optTag = '';
+
+                $.ajax({
+                    type: 'POST',
+                    url: `/get-enum-values`,
+                    data: {
+                        'enumName': colTypeArr[0]
+                    },
+                    dataType: 'json',
+                    beforeSend: function () {
+                        preloader();
+                    },
+                    success: function (r) {
+                        $.each(r, function (i, v) {
+                            optTag += `<option value="${v.Value}">${v.Name}</option>`;
+                            console.log(optTag);
+                        });
+                    },
+                    error: function (e) {
+                        notify(e.responseText, 'error');
+                    },
+                    complete: function () {
+                        preloader();
+                    }
+                });
+                console.log(optTag);
+                input = '<select name="Keyword" class="form-control form-control-sm">' + optTag + '</select>';
+            } else {
+                input = '<input name="Keyword" class="form-control form-control-sm" type="text" placeholder="' + $('#type-here-translate').val() + '">';
+            }
         } else {
             input = '<div class="form-row">' +
                 '<div class="col-auto"><a class="btn btn-outline-primary btn-sm" onclick="searchInRelation(this)">' + $('#see-more-translate').val() + '</a></div>' +
@@ -524,6 +556,8 @@ $(document).on('click', 'table.sortable th', function () {
     let input = table.next().val();
     if (input == '')
         input = [];
+    else 
+        input = input.split(';;;');
 
     $.ajax({
         type: 'POST',

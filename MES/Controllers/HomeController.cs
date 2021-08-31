@@ -39,25 +39,14 @@ namespace MES.Controllers
             _userManager = userManager;
         }
 
-        [HttpPost("/advanced-search")]
-        public async Task<IActionResult> AdvancedSearch(string modelName, string type)
-        {
-            var data = await db.SystemModel.Include(a => a.Properties_SystemModelId).AsNoTracking().FirstOrDefaultAsync(a => a.Name.ToLower().Equals(modelName.ToLower()));
-
-            if (data == null) return NotFound();
-
-            string partialName = "_AdvancedSearchInRelation";
-            if (type == "initial")
-                partialName = "_AdvancedSearch";
-
-            return PartialView(partialName, data);
-        }
-
         [HttpGet]
         [Display(Name = "Home Page")]
         public async Task<IActionResult> Index()
         {
-            var data = await db.SystemTranslate.FromSqlRaw("select * from SystemTranslate").Include(a => a.SystemLanguage).OrderBy("Id", "desc").ToListAsync();
+
+           var fk = EntityFrameworkExtenstions.GetRelationKey(db, "MES.Domain.Models.SystemLanguage", "MES.Domain.Models.SystemTranslate");
+
+           // var data = await db.SystemTranslate.FromSqlRaw("select * from SystemTranslate").Include(a => a.SystemLanguage).OrderBy("Id", "desc").ToListAsync();
 
             //db.SystemLanguage.Include(a => a.SystemTranslates_LanguageId).ToList();
             //string year = "1400";

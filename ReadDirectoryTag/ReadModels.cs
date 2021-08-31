@@ -66,24 +66,34 @@ namespace ReadDirectoryTag
                 int startingBrace = 0;
                 int endingBrace = 0;
                 string modelName = "";
+                string nameSpace = "";
                 var item = new ModelsOutput();
                 bool classFinded = false;
                 bool isForeignKey = false;
+                bool isEnum = false;
 
                 for (int i = 0; i < lines.Count(); i++)
                 {
+                    var thisLine = lines.ElementAt(i).Trim();
+
+                    if (thisLine.Contains("namespace"))
+                        nameSpace = thisLine.Replace("namespace ", "").Trim();
+
+                    if (string.IsNullOrWhiteSpace(nameSpace))
+                        continue;
+
                     if (!classFinded)
                     {
-                        var ll = lines.ElementAt(i).Trim();
-                        if (!ll.Contains("public class"))
+                        if (!thisLine.Contains("public class"))
                             continue;
                         else
                         {
-                            modelName = ll.Replace("public class ", "");
+                            modelName = thisLine.Replace("public class ", "");
                             item = new ModelsOutput
                             {
                                 Name = modelName,
                                 Path = relativePath,
+                                Namespace = nameSpace,
                                 Properties = new List<ModelProperties>()
                             };
                             classFinded = true;
@@ -92,14 +102,18 @@ namespace ReadDirectoryTag
                     }
 
 
-                    var thisLine = lines.ElementAt(i).Trim();
-
                     if (thisLine.Trim().StartsWith("//") || thisLine.Trim().StartsWith("/*"))
                         continue;
 
                     if (thisLine.Contains("[ForeignKey"))
                     {
                         isForeignKey = true;
+                        continue;
+                    }
+
+                    if (thisLine.Contains("[EnumDataType"))
+                    {
+                        isEnum = true;
                         continue;
                     }
 
@@ -125,6 +139,13 @@ namespace ReadDirectoryTag
                             relType = SystemModelPropertyRelationType.None;
                         else if (type.Contains("ICollection") || type.Contains("List"))
                             relType = SystemModelPropertyRelationType.Many;
+                        else
+                            if (isEnum)
+                        {
+                            relType = SystemModelPropertyRelationType.None;
+                            type = $"{type}|enum";
+                            isEnum = false;
+                        }
                         else
                             relType = SystemModelPropertyRelationType.One;
 
