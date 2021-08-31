@@ -5,6 +5,8 @@ using System.Reflection;
 using System.Threading.Tasks;
 using System.Reflection.Emit;
 using System.Linq.Dynamic.Core;
+using System;
+
 namespace MES.Extenstions
 {
     public static class EntityFrameworkExtenstions
@@ -16,19 +18,18 @@ namespace MES.Extenstions
 
         }
 
-
-        public static IQueryable<T> Where<T>(this IQueryable<T> source, string predicate, params object[] values)
-        {
-            return (IQueryable<T>)Where((IQueryable)source, predicate, values);
-        }
-
         public static string GetRelationKey(DbContext db, string source, string target)
         {
             var key = db.Model.FindEntityType(source).GetDeclaredReferencingForeignKeys();
             return key.FirstOrDefault(k => k.DependentToPrincipal != null && k.DeclaringEntityType.Name == target).Properties.FirstOrDefault().Name;
         }
 
-        public static IOrderedQueryable<TSource> OrderBy<TSource>(this IQueryable<TSource> query, string propertyName, string orderType = "asc")
+
+        public static IQueryable<T> Where<T>(this IQueryable<T> source, string predicate, params object[] values)
+        {
+            return (IQueryable<T>)Where((IQueryable)source, predicate, values);
+        }
+
         public static IQueryable Where(this IQueryable source, string predicate, params object[] values)
         {
             if (source == null) throw new ArgumentNullException("source");
@@ -47,10 +48,10 @@ namespace MES.Extenstions
             Asc,
             Desc
         }
-        public static IOrderedQueryable<TSource> OrderBy<TSource>(this IQueryable<TSource> query, string propertyName, OrderType orderType = 0)
+        public static IOrderedQueryable<TSource> OrderBy<TSource>(this IQueryable<TSource> query, string propertyName, string orderType = "asc")
         {
             var entityType = typeof(TSource);
-            var orderBy = orderType == OrderType.Asc ? "OrderBy" : "OrderByDescending";
+            var orderBy = orderType == "asc" ? "OrderBy" : "OrderByDescending";
 
 
             //Create x=>x.PropName
