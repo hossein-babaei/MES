@@ -11,13 +11,18 @@ namespace MES.Extenstions
 {
     public static class EntityFrameworkExtenstions
     {
-        private static string GetRelationKey(DbContext db, string source, string target)
+        public static string GetDetailRelationKey(DbContext db, string source, string target)
         {
             var key = db.Model.FindEntityType(source).GetReferencingForeignKeys();
             return key.FirstOrDefault(k => k.DependentToPrincipal != null && k.DeclaringEntityType.Name == target).Properties.FirstOrDefault().Name;
 
         }
 
+        public static string GetRelationKey(DbContext db, string source, string target)
+        {
+            var key = db.Model.FindEntityType(source).GetDeclaredReferencingForeignKeys();
+            return key.FirstOrDefault(k => k.DependentToPrincipal != null && k.DeclaringEntityType.Name == target).Properties.FirstOrDefault().Name;
+        }
 
         public static IQueryable<T> Where<T>(this IQueryable<T> source, string predicate, params object[] values)
         {

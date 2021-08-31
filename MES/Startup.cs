@@ -2,7 +2,9 @@ using Helpers;
 using MES.Domain.Models;
 using MES.Hubs;
 using MES.Infra.Data.Context;
+using MES.IoC;
 using MES.Models;
+using MES.Mvc.Configurations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -22,6 +24,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
+using MediatR;
 
 namespace MES
 {
@@ -74,7 +77,7 @@ namespace MES
                 .AddDataAnnotationsLocalization(opt => { opt.DataAnnotationLocalizerProvider = (type, factory) => factory.Create(typeof(DataAnnotationResource)); });
 
             services
-                .AddMvc(options => options.EnableEndpointRouting = false).SetCompatibilityVersion(CompatibilityVersion.Latest)
+                .AddMvc(options => options.EnableEndpointRouting = false)
                 .AddNewtonsoftJson(options => options.SerializerSettings.ContractResolver = new DefaultContractResolver());
 
             services.AddSignalR(opt =>
@@ -150,6 +153,11 @@ namespace MES
                     policyCorrectUser.Requirements.Add(new AuthorizationRequirement());
                 });
             });
+
+            services.AddMediatR(typeof(Startup));
+
+            services.RegisterAutoMapper();
+            RegisterServices(services);
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -214,9 +222,6 @@ namespace MES
             app.UseUserFullnameSession();
 
 
-
-
-
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllerRoute(
@@ -228,5 +233,11 @@ namespace MES
                 endpoints.MapHub<NotificationHub>("/notification-hub");
             });
         }
+
+        private static void RegisterServices(IServiceCollection services)
+        {
+            DependencyContainer.RegisterServices(services);
+        }
+
     }
 }

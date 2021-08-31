@@ -1,6 +1,7 @@
 ﻿using MES.Domain.Models;
 using MES.Domain.Models.Message;
 using MES.Domain.Models.Scheduler;
+using MES.Domain.Models.University;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -17,6 +18,8 @@ namespace MES.Infra.Data.Context
             : base(options)
         {
         }
+
+        public DbSet<Course> Courses { get; set; }
 
         public DbSet<ApplicationRole> ApplicationRole { get; set; }
         public DbSet<ApplicationUser> ApplicationUser { get; set; }

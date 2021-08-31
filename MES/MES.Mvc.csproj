@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <TargetFramework>net5.0</TargetFramework>
+    <TargetFramework>net6.0</TargetFramework>
     <UserSecretsId>aspnet-MES-25CC1FC4-2C69-4851-A160-EA9EF7D3B197</UserSecretsId>
   </PropertyGroup>
 
@@ -28,10 +28,16 @@
 
   <ItemGroup>
     
+    <PackageReference Include="AutoMapper" Version="10.1.1" />
+    
+    <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="8.1.1" />
+    
     <PackageReference Include="DocumentFormat.OpenXml" Version="2.13.0" />
     
     <PackageReference Include="EntityFrameworkCore.SqlServer.HierarchyId" Version="2.1.1" />
     <PackageReference Include="MD.PersianDateTime.Standard" Version="2.2.0" />
+    <PackageReference Include="MediatR" Version="9.0.0" />
+    <PackageReference Include="MediatR.Extensions.Microsoft.DependencyInjection" Version="9.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="5.0.8" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="5.0.8" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="5.0.8" />
@@ -64,17 +70,20 @@
 
   <ItemGroup>
     <None Include="bundleconfig.json" />
+    <None Include="Views\University\Index.cshtml" />
     <None Include="wwwroot\js\layout.min.js" />
     <None Include="wwwroot\js\support-ticketing\supporters.min.js" />
     <None Include="wwwroot\js\support-ticketing\type.min.js" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\MES.Infra.Data\MES.Infra.Data.csproj" />
-    <ProjectReference Include="..\ReadDirectoryTag\ReadDirectoryTag.csproj" />
-    <ProjectReference Include="..\src\X.PagedList.Mvc.Bootstrap4.Core\X.PagedList.Mvc.Bootstrap4.Core.csproj" />
-    <ProjectReference Include="..\src\X.PagedList.Mvc.Core\X.PagedList.Mvc.Core.csproj" />
-    <ProjectReference Include="..\src\X.PagedList\X.PagedList.csproj" />
+    <ProjectReference Include="..\Infra.Data\MES.Infra.Data.csproj" />
+    <ProjectReference Include="..\Infra.IoC\MES.Infra.IoC.csproj" />
+    <ProjectReference Include="..\MES.Application\MES.Application.csproj" />
+    <ProjectReference Include="..\_OtherProjectSource\ReadDirectoryTag\ReadDirectoryTag.csproj" />
+    <ProjectReference Include="..\_OtherProjectSource\X.PagedList.Mvc.Bootstrap4.Core\X.PagedList.Mvc.Bootstrap4.Core.csproj" />
+    <ProjectReference Include="..\_OtherProjectSource\X.PagedList.Mvc.Core\X.PagedList.Mvc.Core.csproj" />
+    <ProjectReference Include="..\_OtherProjectSource\X.PagedList\X.PagedList.csproj" />
   </ItemGroup>
 
   <ItemGroup>

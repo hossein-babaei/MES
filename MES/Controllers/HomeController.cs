@@ -58,7 +58,9 @@ namespace MES.Controllers
         public async Task<IActionResult> Index()
         {
 
-            var data = await db.SystemTranslate.FromSqlRaw("select * from SystemTranslate").Where(o => o.Id == 2).Where(" Id = 1").Include(a => a.SystemLanguage).OrderBy("Id", EntityFrameworkExtenstions.OrderType.Asc).ToListAsync();
+            //var data = await db.SystemTranslate.FromSqlRaw("select * from SystemTranslate").Where(o => o.Id == 2).Where(" Id = 1").Include(a => a.SystemLanguage).OrderBy("Id", EntityFrameworkExtenstions.OrderType.Asc).ToListAsync();
+
+            var data = EntityFrameworkExtenstions.GetRelationKey(db, "MES.Domain.Models.SystemLanguage", "MES.Domain.Models.SystemTranslate");
 
             //db.SystemLanguage.Include(a => a.SystemTranslates_LanguageId).ToList();
             //string year = "1400";

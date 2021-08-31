@@ -134,8 +134,8 @@ namespace Helpers
             }
 
             //handling navigation map
-            int nodeLevel = 4;
-            var navigationMap = await db.NavigationMap.AsNoTracking().Where(a => a.TypeId.Equals(navigationMapTypeId) && a.TreeId.GetLevel() <= nodeLevel).ToListAsync();
+            byte nodeLevel = 4;
+            var navigationMap = await db.NavigationMap.AsNoTracking().Where(a => a.TypeId == navigationMapTypeId && a.TreeId.GetLevel() <= nodeLevel).ToListAsync();
 
             foreach (var nav in navigationMap.Where(a => a.FunctionId.HasValue && a.Type.Equals((byte)NavigationMapTypes.Function)).ToList())
             {
