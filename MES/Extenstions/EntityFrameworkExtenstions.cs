@@ -1,12 +1,12 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Threading.Tasks;
 using System.Reflection.Emit;
 using System.Linq.Dynamic.Core;
+using System;
+
 namespace MES.Extenstions
 {
     public static class EntityFrameworkExtenstions
@@ -23,6 +23,7 @@ namespace MES.Extenstions
             var key = db.Model.FindEntityType(source).GetDeclaredReferencingForeignKeys();
             return key.FirstOrDefault(k => k.DependentToPrincipal != null && k.DeclaringEntityType.Name == target).Properties.FirstOrDefault().Name;
         }
+
 
         public static IQueryable<T> Where<T>(this IQueryable<T> source, string predicate, params object[] values)
         {
@@ -47,10 +48,10 @@ namespace MES.Extenstions
             Asc,
             Desc
         }
-        public static IOrderedQueryable<TSource> OrderBy<TSource>(this IQueryable<TSource> query, string propertyName, OrderType orderType = 0)
+        public static IOrderedQueryable<TSource> OrderBy<TSource>(this IQueryable<TSource> query, string propertyName, string orderType = "asc")
         {
             var entityType = typeof(TSource);
-            var orderBy = orderType == OrderType.Asc ? "OrderBy" : "OrderByDescending";
+            var orderBy = orderType == "asc" ? "OrderBy" : "OrderByDescending";
 
 
             //Create x=>x.PropName

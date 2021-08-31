@@ -107,9 +107,9 @@
                             </div>
                         }
                         @*else if (selectedColumnType == "int" || selectedColumnType == "long")
-                            {
-                                <input name="Keyword" class="form-control form-control-sm" type="number">
-                            }*@
+        {
+            <input name="Keyword" class="form-control form-control-sm" type="number">
+        }*@
                         else if (selectedColumnType == "DateTime")
                         {
                             var currentYear = CultureInfo.CurrentCulture.Calendar.GetYear(DateTime.Now);
@@ -155,7 +155,20 @@
                         {
                             if (selectedRelationType == SystemModelPropertyRelationType.None)
                             {
-                                <input name="Keyword" class="form-control form-control-sm" type="text" placeholder="@Localizer["Type here..."]">
+                                if (selectedColumnType.Contains("|enum"))
+                                {
+                                    var enumValues = (List<EnumNameValuePairVM>)ViewData["EnumValues"];
+                                    <select name="Keyword" class="form-control form-control-sm">
+                                        @foreach (var val in enumValues)
+                                        {
+                                            <option value="@val.Value">@val.Name</option>
+                                        }
+                                    </select>
+                                }
+                                else
+                                {
+                                    <input name="Keyword" class="form-control form-control-sm" type="text" placeholder="@Localizer["Type here..."]">
+                                }
                             }
                             else
                             {
@@ -334,7 +347,20 @@
                 {
                     if (selectedRelationType == SystemModelPropertyRelationType.None)
                     {
-                        <input name="Keyword" class="form-control form-control-sm" type="text" placeholder="@Localizer["Type here..."]">
+                        if (selectedColumnType.Contains("|enum"))
+                        {
+                            var enumValues = (List<EnumNameValuePairVM>)ViewData["EnumValues"];
+                            <select name="Keyword" class="form-control form-control-sm">
+                                @foreach (var val in enumValues)
+                                {
+                                    <option value="@val.Value">@val.Name</option>
+                                }
+                            </select>
+                        }
+                        else
+                        {
+                            <input name="Keyword" class="form-control form-control-sm" type="text" placeholder="@Localizer["Type here..."]">
+                        }
                     }
                     else
                     {

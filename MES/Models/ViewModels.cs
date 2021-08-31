@@ -6,6 +6,12 @@ using System.ComponentModel.DataAnnotations;
 
 namespace MES.Models
 {
+    public class EnumNameValuePairVM
+    {
+        public string Name { get; set; }
+        public int Value { get; set; }
+    }
+
     public class SearchDataRequest
     {
         public string[] Input { get; set; }
@@ -17,7 +23,7 @@ namespace MES.Models
 
     public class SearchDataResponse
     {
-        public string[] Input { get; set; }
+        public string Input { get; set; }
         public string SortBy { get; set; }
         public string SortType { get; set; }
     }
