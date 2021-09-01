@@ -62,6 +62,7 @@
 
   <ItemGroup>
     <Folder Include="Resources\Models\" />
+    <Folder Include="Views\Templates\" />
     <Folder Include="wwwroot\img\avatar\" />
     <Folder Include="wwwroot\img\chat-groups\" />
     <Folder Include="wwwroot\img\navigation-map\" />

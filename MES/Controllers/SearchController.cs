@@ -106,8 +106,8 @@ namespace MES.Controllers
         {
             int pageNum = request.PageNumber ?? 1;
             int pageSize = request.PageSize ?? 15;
-            request.SortBy = string.IsNullOrWhiteSpace(request.SortBy) ? "Id" : request.SortBy;
-            request.SortType = string.IsNullOrWhiteSpace(request.SortType) ? "desc" : request.SortType;
+            request.SortBy = string.IsNullOrWhiteSpace(request.SortBy) || request.SortBy.Equals("reset") ? "Id" : request.SortBy;
+            request.SortType = string.IsNullOrWhiteSpace(request.SortType) || request.SortBy.Equals("Id") ? "desc" : request.SortType;
 
             var data = await db.SystemTranslate.FromSqlRaw(AdvancedSearch.MakeQuery(request.Input, "SystemTranslate", db)).Include(a => a.SystemLanguage)
                 .OrderBy(request.SortBy, request.SortType).ToPagedListAsync(request);

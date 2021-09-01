@@ -560,6 +560,10 @@ $(document).on('click', 'table.sortable th', function () {
     if (colName === undefined)
         return false;
 
+    //prevent to submit reset frequently
+    if (lastSortColumn == 'reset' && colName == 'reset')
+        return false;
+
     let sortType = table.data('sort-type');
     if (lastSortColumn != colName) {
         sortType = 'desc';
@@ -616,10 +620,11 @@ $(document).on('click', 'table.sortable th', function () {
             }
 
             //appending arrow template
-            if (sortType == 'asc')
-                $('table.sortable th[data-col=' + colName + ']').append(ascIcon);
-            else
-                $('table.sortable th[data-col=' + colName + ']').append(descIcon);
+            if (colName != 'reset')
+                if (sortType == 'asc')
+                    $('table.sortable th[data-col=' + colName + ']').append(ascIcon);
+                else
+                    $('table.sortable th[data-col=' + colName + ']').append(descIcon);
         },
         error: function (e) {
             notify(e.responseText, 'error');
