@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>
+    <TargetFramework>net5.0</TargetFramework>
     <UserSecretsId>aspnet-MES-25CC1FC4-2C69-4851-A160-EA9EF7D3B197</UserSecretsId>
   </PropertyGroup>
 
