@@ -901,6 +901,9 @@ nav .svg {
     display: none;
 }
 
+table.sortable th {
+    position: relative;
+}
 
 
 

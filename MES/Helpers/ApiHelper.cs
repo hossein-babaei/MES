@@ -14,7 +14,7 @@ namespace Helpers
         {
             var userInfo = await userManager.GetUserAsync(user);
             var now = DateTime.Now;
-            if ((userInfo.ApiAccessKeyGenerateTime.HasValue && userInfo.ApiAccessKeyGenerateTime.Value.AddMinutes(Convert.ToDouble(ConfigurationManager.AppSetting["ApiAccessExpiryTime"])) <= now) || string.IsNullOrEmpty(userInfo.ApiAccessKey))
+            if ((userInfo.ApiAccessKeyGenerateTime.HasValue && userInfo.ApiAccessKeyGenerateTime.Value.AddMinutes(Convert.ToDouble(MES.Mvc.Configurations.ConfigurationManager.AppSetting["ApiAccessExpiryTime"])) <= now) || string.IsNullOrEmpty(userInfo.ApiAccessKey))
             {
                 userInfo.ApiAccessKey = Guid.NewGuid().ToString();
                 userInfo.ApiAccessKeyGenerateTime = now;

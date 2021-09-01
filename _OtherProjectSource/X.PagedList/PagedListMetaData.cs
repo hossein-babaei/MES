@@ -126,6 +126,12 @@ namespace X.PagedList
         /// </value>
         public int LastItemOnPage { get; protected set; }
 
+        public string Input   { get; protected set; }
+
+        public string SortBy { get; protected set; }
+
+        public string SortType { get; protected set; }
+
         #endregion
     }
 }

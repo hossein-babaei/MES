@@ -1,4 +1,7 @@
-﻿let searchModal, activeModalCount = 0, zIndex = 1050;
+﻿const ascIcon = '<i class="text-primary fa fa-long-arrow-up sort-icon"></i>',
+    descIcon = '<i class="text-primary fa fa-long-arrow-down sort-icon"></i>';
+
+let searchModal, activeModalCount = 0, zIndex = 1050, lastSortColumn = '';
 
 //click event for table row of result table and toggle checkbox in the table
 $(document).on('click', '.table-sm.table-hover tbody tr', function () {
@@ -486,12 +489,12 @@ function submitSearch(modelName, type) {
 
                     cardBody.find('table').addClass(['table-sm', 'table-hover', 'mt-3', 'mb-0']).removeClass('m-0');
                     cardBody.find('table .d-none').removeClass('d-none');
-                    let htmlStr = '<div class="card-body">' + cardBody.html() + '</div>';
+                    let htmlStr = '<div class="body">' + cardBody.html() + '</div>';
 
                     if (cardFooter.length > 0)
-                        htmlStr += '<div class="card-footer">' + cardFooter.html() + '</div>';
+                        htmlStr += '<div class="footer">' + cardFooter.html() + '</div>';
 
-                    searchModal.find('#append-result').html('<div class="card" id="append">' + htmlStr + '</div>');
+                    searchModal.find('#append-result').html('<div id="append">' + htmlStr + '</div>');
                 }
 
             },
@@ -545,18 +548,28 @@ function moveResult(t) {
 
 //click event for table head (th) to sort the result
 $(document).on('click', 'table.sortable th', function () {
-    const colName = $(this).data('col'),
-        table = $(this).parents('table'),
+    const
+        th = $(this),
+        colName = th.data('col'),
+        table = th.parents('table'),
         modelName = table.data('model'),
         pageNumber = table.data('page'),
         pageSize = table.data('page-size'),
-        sortType = table.data('sort-type'),
         type = table.data('type');
+
+    if (colName === undefined)
+        return false;
+
+    let sortType = table.data('sort-type');
+    if (lastSortColumn != colName) {
+        sortType = 'desc';
+        lastSortColumn = colName;
+    }
 
     let input = table.next().val();
     if (input == '')
         input = [];
-    else 
+    else
         input = input.split(';;;');
 
     $.ajax({
@@ -594,14 +607,19 @@ $(document).on('click', 'table.sortable th', function () {
 
                 cardBody.find('table').addClass(['table-sm', 'table-hover', 'mt-3', 'mb-0']).removeClass('m-0');
                 cardBody.find('table .d-none').removeClass('d-none');
-                let htmlStr = '<div class="card-body">' + cardBody.html() + '</div>';
+                let htmlStr = '<div class="body">' + cardBody.html() + '</div>';
 
                 if (cardFooter.length > 0)
-                    htmlStr += '<div class="card-footer">' + cardFooter.html() + '</div>';
+                    htmlStr += '<div class="footer">' + cardFooter.html() + '</div>';
 
-                searchModal.find('#append-result').html('<div class="card" id="append">' + htmlStr + '</div>');
+                searchModal.find('#append-result').html('<div id="append">' + htmlStr + '</div>');
             }
 
+            //appending arrow template
+            if (sortType == 'asc')
+                $('table.sortable th[data-col=' + colName + ']').append(ascIcon);
+            else
+                $('table.sortable th[data-col=' + colName + ']').append(descIcon);
         },
         error: function (e) {
             notify(e.responseText, 'error');

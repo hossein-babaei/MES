@@ -27,7 +27,7 @@
         DisplayLinkToNextPage = X.PagedList.Web.Common.PagedListDisplayMode.IfNeeded,
         DisplayLinkToFirstPage = X.PagedList.Web.Common.PagedListDisplayMode.IfNeeded,
         DisplayLinkToLastPage = X.PagedList.Web.Common.PagedListDisplayMode.IfNeeded,
-    }, new AjaxOptions() { HttpMethod = "POST", UpdateTargetId = "append", LoadingElementId = "preloader", OnSuccess = "goUp" });
+    }, new AjaxOptions() { HttpMethod = "POST", UpdateTargetId = "append", UpdateTarget = false, LoadingElementId = "preloader", OnSuccess = "goUp" });
 }
 
 <div>

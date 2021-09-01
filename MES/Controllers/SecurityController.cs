@@ -20,6 +20,7 @@ using System.ComponentModel.DataAnnotations;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using config = MES.Mvc.Configurations;
 
 namespace MES.Controllers
 {
@@ -53,7 +54,7 @@ namespace MES.Controllers
         [Display(Name = "User List")]
         public IActionResult Users()
         {
-            ViewData["DefaultPassword"] = ConfigurationManager.AppSetting["Config:DefaultPassword"];
+            ViewData["DefaultPassword"] = config.ConfigurationManager.AppSetting["Config:DefaultPassword"];
             return View();
         }
 
@@ -120,7 +121,7 @@ namespace MES.Controllers
                 }
             }
 
-            var createResult = await _userManager.CreateAsync(user, string.IsNullOrWhiteSpace(input.Password) ? ConfigurationManager.AppSetting["Config:DefaultPassword"] : input.Password);
+            var createResult = await _userManager.CreateAsync(user, string.IsNullOrWhiteSpace(input.Password) ? config.ConfigurationManager.AppSetting["Config:DefaultPassword"] : input.Password);
             if (createResult.Succeeded)
             {
                 bool isRoleSucceed = true;
@@ -391,7 +392,7 @@ namespace MES.Controllers
             var removePasswordResult = await _userManager.RemovePasswordAsync(userInfo);
             if (removePasswordResult.Succeeded)
             {
-                var addPasswordResult = await _userManager.AddPasswordAsync(userInfo, ConfigurationManager.AppSetting["Config:DefaultPassword"]);
+                var addPasswordResult = await _userManager.AddPasswordAsync(userInfo, config.ConfigurationManager.AppSetting["Config:DefaultPassword"]);
                 if (addPasswordResult.Succeeded)
                     return Json(new { msg = _localizer["The opration was successful."].ToString(), status = "success" });
             }

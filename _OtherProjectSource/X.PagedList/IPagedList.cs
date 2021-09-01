@@ -65,6 +65,7 @@ namespace X.PagedList
         /// </value>
         int PageSize { get; }
 
+
         /// <summary>
         /// Returns true if the superset is not empty and PageNumber is less than or equal to PageCount and this
         /// is NOT the first subset within the superset.
@@ -124,5 +125,10 @@ namespace X.PagedList
         /// is greater than PageCount.
         /// </value>
         int LastItemOnPage { get; }
+
+
+        string Input { get; }
+        string SortBy { get; }
+        string SortType { get; }
     }
 }

@@ -1,12 +1,12 @@
 ﻿using Microsoft.Extensions.Configuration;
 
-namespace Helpers
+namespace MES.Mvc.Configurations
 {
     /// <summary>
     /// Building appsettings.json as IConfiguration to easily access to the scopes
     /// </summary>
     public class ConfigurationManager
-    {
+    { 
         public static IConfiguration AppSetting { get; }
 
         static ConfigurationManager()

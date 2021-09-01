@@ -74,6 +74,8 @@ namespace X.PagedList.Web.Common
         public string OnSuccess { get; set; }
         public string Url { get; set; }
         public bool AllowCache { get; set; }
+
+        public bool UpdateTarget { get; set; }
     }
 
     public enum InsertionMode

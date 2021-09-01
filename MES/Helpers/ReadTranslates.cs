@@ -115,7 +115,7 @@ namespace Helpers
             try
             {
 
-                var data = ReadAndInsertTag.ReadWrite(inputList, ConfigurationManager.AppSetting["ConnectionStrings:DefaultConnection"], "SystemTranslate", "Key", "LanguageId", "Type", "SystemType", languages.Select(o => o.Id).ToList());
+                var data = ReadAndInsertTag.ReadWrite(inputList, MES.Mvc.Configurations.ConfigurationManager.AppSetting["ConnectionStrings:DefaultConnection"], "SystemTranslate", "Key", "LanguageId", "Type", "SystemType", languages.Select(o => o.Id).ToList());
 
                 if (data.Any())
                 {
