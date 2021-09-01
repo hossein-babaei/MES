@@ -216,8 +216,11 @@ namespace MES.Controllers
                 SystemModel itemToAdd;
 
                 if (currentData.Any(a => a.Name.Equals(item.Name) && a.Path.Equals(item.Path)))
+                {
                     itemToAdd = currentData.First(a => a.Name.Equals(item.Name) && a.Path.Equals(item.Path));
-
+                    if (itemToAdd.Namespace != item.Namespace)
+                        itemToAdd.Namespace = item.Namespace;
+                }
                 else
                 {
                     itemToAdd = new SystemModel
@@ -225,6 +228,7 @@ namespace MES.Controllers
                         IsSystemic = true,
                         Name = item.Name,
                         Path = item.Path,
+                        Namespace = item.Namespace,
                         Properties_SystemModelId = new List<SystemModelProperty>(),
                         DefaultSelectedProperty = item.Properties.First().Name
                     };
@@ -234,6 +238,7 @@ namespace MES.Controllers
                 foreach (var prop in item.Properties)
                     if (!prop.Name.Equals("RowVersion") && !prop.Name.Equals("RowId"))
                         if (!itemToAdd.Properties_SystemModelId.Any(o => o.Name == prop.Name))
+                        {
                             if (!prop.Type.Equals("IFormFile") && !prop.Type.Contains("[]"))
                                 itemToAdd.Properties_SystemModelId.Add(new SystemModelProperty
                                 {
@@ -242,6 +247,13 @@ namespace MES.Controllers
                                     RelationType = prop.RelationType,
                                     SystemModelId = itemToAdd.Id
                                 });
+                        }
+                        else
+                        {
+                            var property = itemToAdd.Properties_SystemModelId.Where(o => o.Name == prop.Name).FirstOrDefault();
+                            if (property.Type != prop.Type)
+                                property.Type = prop.Type;
+                        }
             }
         }
 

@@ -7,6 +7,7 @@ namespace ReadDirectoryTag.Models
     {
         public string Name { get; set; }
         public string Path { get; set; }
+        public string Namespace { get; set; }
         public List<ModelProperties> Properties { get; set; }
     }
 

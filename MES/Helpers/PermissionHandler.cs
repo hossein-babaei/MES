@@ -96,7 +96,7 @@ namespace Helpers
                     rolePermList.Add(new PermissionType(item.Id, (SystemPermissionTypes)Convert.ToInt32(i)));
 
 
-                foreach (var type in item.Types_UserPermissionId.Where(a => !a.Type.Equals((byte)SystemPermissionTypes.NotSet)))
+                foreach (var type in item.Types_UserPermissionId.Where(a => !a.Type.Equals(SystemPermissionTypes.NotSet)))
                     userPermList.Add(new PermissionType(type.UserPermissionId, type.Type));
             }
 
@@ -111,7 +111,7 @@ namespace Helpers
 
                 if (userPerm.Any())
                     foreach (var perm in userPerm)
-                        if (perm.Equals((byte)SystemPermissionTypes.Full))
+                        if (perm.Equals(SystemPermissionTypes.Full))
                             foreach (var route in thisFunctionRoute)
                                 AddToFinalList(finalList, userPermission, route);
                         else
@@ -122,7 +122,7 @@ namespace Helpers
                         }
                 else
                     foreach (var perm in rolePerm)
-                        if (perm.Equals((byte)SystemPermissionTypes.Full))
+                        if (perm.Equals(SystemPermissionTypes.Full))
                             foreach (var route in thisFunctionRoute)
                                 AddToFinalList(finalList, userPermission, route);
                         else
@@ -134,12 +134,12 @@ namespace Helpers
             }
 
             //handling navigation map
-            byte nodeLevel = 4;
-            var navigationMap = await db.NavigationMap.AsNoTracking().Where(a => a.TypeId == navigationMapTypeId && a.TreeId.GetLevel() <= nodeLevel).ToListAsync();
+            int nodeLevel = 4;
+            var navigationMap = await db.NavigationMap.AsNoTracking().Where(a => a.TypeId.Equals(navigationMapTypeId) && a.TreeId.GetLevel() <= nodeLevel).ToListAsync();
 
-            foreach (var nav in navigationMap.Where(a => a.FunctionId.HasValue && a.Type.Equals((byte)NavigationMapTypes.Function)).ToList())
+            foreach (var nav in navigationMap.Where(a => a.FunctionId.HasValue && a.Type.Equals(NavigationMapTypes.Function)).ToList())
             {
-                var denyPermission = finalList.Any(a => a.AccessType.Equals((byte)SystemPermissionTypes.Deny) && a.FunctionId.Equals(nav.FunctionId.Value));
+                var denyPermission = finalList.Any(a => a.AccessType.Equals(SystemPermissionTypes.Deny) && a.FunctionId.Equals(nav.FunctionId.Value));
 
                 if (denyPermission)
                     navigationMap.Remove(nav);
@@ -147,7 +147,7 @@ namespace Helpers
 
             while (nodeLevel > 0)
             {
-                foreach (var nav in navigationMap.Where(a => a.TreeId.GetLevel() == nodeLevel && !a.FunctionId.HasValue && !a.Type.Equals((byte)NavigationMapTypes.Function) && !a.Type.Equals((byte)NavigationMapTypes.Url)).ToList())
+                foreach (var nav in navigationMap.Where(a => a.TreeId.GetLevel() == nodeLevel && !a.FunctionId.HasValue && !a.Type.Equals(NavigationMapTypes.Function) && !a.Type.Equals(NavigationMapTypes.Url)).ToList())
                 {
                     if (!navigationMap.Any(a => a.TreeId.GetAncestor(1) == nav.TreeId))
                         navigationMap.Remove(nav);
