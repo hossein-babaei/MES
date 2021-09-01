@@ -21,12 +21,6 @@ namespace MES.Models
         public string SortType { get; set; }
     }
 
-    public class SearchDataResponse
-    {
-        public string Input { get; set; }
-        public string SortBy { get; set; }
-        public string SortType { get; set; }
-    }
 
     public class SystemSearchModel
     {

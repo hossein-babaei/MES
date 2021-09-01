@@ -4,7 +4,7 @@ using System.Text;
 
 namespace X.PagedList
 {
-    public class PagedListRequest
+    public class PagedListRequestModel
     {
         public string[] Input { get; set; }
         public int? PageNumber { get; set; }
@@ -12,4 +12,11 @@ namespace X.PagedList
         public string SortBy { get; set; }
         public string SortType { get; set; }
     }
+    public class SearchDataResponseModel
+    {
+        public string Input { get; set; }
+        public string SortBy { get; set; }
+        public string SortType { get; set; }
+    }
+
 }

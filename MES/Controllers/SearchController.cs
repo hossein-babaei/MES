@@ -73,7 +73,7 @@ namespace MES.Controllers
 
             var data = await db.SystemLoginSlider.FromSqlRaw(AdvancedSearch.MakeQuery(request.Input, "SystemLoginSlider", db)).OrderBy(request.SortBy, request.SortType).ToListAsync();
 
-            ViewData["Response"] = new SearchDataResponse()
+            ViewData["Response"] = new SearchDataResponseModel()
             {
                 Input = string.Join(";;;", request.Input),
                 SortBy = request.SortBy,
@@ -91,7 +91,7 @@ namespace MES.Controllers
 
             var data = await db.SystemLanguage.FromSqlRaw(AdvancedSearch.MakeQuery(request.Input, "SystemLanguage", db)).OrderBy(request.SortBy, request.SortType).ToListAsync();
 
-            ViewData["Response"] = new SearchDataResponse()
+            ViewData["Response"] = new SearchDataResponseModel()
             {
                 Input = string.Join(";;;", request.Input),
                 SortBy = request.SortBy,
@@ -102,10 +102,10 @@ namespace MES.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> SystemTranslate(PagedListRequest request)
+        public async Task<IActionResult> SystemTranslate(PagedListRequestModel request)
         {
-            int pageNum = request.PageNumber ?? 1;
-            int pageSize = request.PageSize ?? 15;
+            request.PageNumber = request.PageNumber ?? 1;
+            request.PageSize = request.PageSize ?? 15;
             request.SortBy = string.IsNullOrWhiteSpace(request.SortBy) ? "Id" : request.SortBy;
             request.SortType = string.IsNullOrWhiteSpace(request.SortType) ? "desc" : request.SortType;
 
@@ -113,12 +113,7 @@ namespace MES.Controllers
                 .OrderBy(request.SortBy, request.SortType).ToPagedListAsync(request);
            
             ViewData["Data"] = data;
-            ViewData["Response"] = new SearchDataResponse()
-            {
-                Input = request.Input != null ? string.Join(";;;", request.Input) : null,
-                SortBy = request.SortBy,
-                SortType = request.SortType.Equals("desc") ? "asc" : "desc"
-            };
+            ViewData["Response"] = data.SearchDataResponse;
 
             return PartialView();
         }

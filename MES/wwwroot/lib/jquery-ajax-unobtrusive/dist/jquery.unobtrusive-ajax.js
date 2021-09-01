@@ -101,7 +101,9 @@
                 getFunction(element.getAttribute("data-ajax-complete"), ["xhr", "status"]).apply(element, arguments);
             },
             success: function (data, status, xhr) {
-                asyncOnSuccess(element, data, xhr.getResponseHeader("Content-Type") || "text/html");
+                if (element.getAttribute("data-ajax-success") != "advancedSearchPagingHandler")
+                    asyncOnSuccess(element, data, xhr.getResponseHeader("Content-Type") || "text/html");
+
                 getFunction(element.getAttribute("data-ajax-success"), ["data", "status", "xhr"]).apply(element, arguments);
             },
             error: function () {

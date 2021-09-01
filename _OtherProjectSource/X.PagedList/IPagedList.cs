@@ -126,9 +126,9 @@ namespace X.PagedList
         /// </value>
         int LastItemOnPage { get; }
 
-
-        string Input { get; }
-        string SortBy { get; }
-        string SortType { get; }
+        SearchDataResponseModel SearchDataResponse { get; }
+        //string Input { get; }
+        //string SortBy { get; }
+        //string SortType { get; }
     }
 }

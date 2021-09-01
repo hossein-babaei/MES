@@ -32,8 +32,8 @@ namespace X.PagedList
 		/// </param>
 		/// <exception cref="ArgumentOutOfRangeException">The specified index cannot be less than zero.</exception>
 		/// <exception cref="ArgumentOutOfRangeException">The specified page size cannot be less than one.</exception>
-		public StaticPagedList(IEnumerable<T> subset, IPagedList metaData)
-			: this(subset, metaData.PageNumber, metaData.PageSize, metaData.TotalItemCount)
+		public StaticPagedList(IEnumerable<T> subset, IPagedList metaData, PagedListRequestModel request)
+			: this(subset, metaData.PageNumber, metaData.PageSize, metaData.TotalItemCount,request)
 		{
 		}
 
@@ -47,8 +47,8 @@ namespace X.PagedList
 		/// <param name="totalItemCount">The size of the superset.</param>
 		/// <exception cref="ArgumentOutOfRangeException">The specified index cannot be less than zero.</exception>
 		/// <exception cref="ArgumentOutOfRangeException">The specified page size cannot be less than one.</exception>
-		public StaticPagedList(IEnumerable<T> subset, int pageNumber, int pageSize, int totalItemCount)
-			: base(pageNumber, pageSize, totalItemCount)
+		public StaticPagedList(IEnumerable<T> subset, int pageNumber, int pageSize, int totalItemCount, PagedListRequestModel request)
+			: base(pageNumber, pageSize, totalItemCount,request)
 		{
 			Subset.AddRange(subset);
 		}

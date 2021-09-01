@@ -117,12 +117,12 @@ namespace MES
                 q.UseSimpleTypeLoader();
                 q.UseInMemoryStore();
 
-                
+
                 q.UseDefaultThreadPool(tp =>
                 {
                     tp.MaxConcurrency = 10;
                 });
-                
+
                 //q.AddJobListener<Scheduler.JobListener>();
             });
 
@@ -195,7 +195,7 @@ namespace MES
 
             app.UseRequestLocalization(new RequestLocalizationOptions()
             {
-                DefaultRequestCulture = new RequestCulture(ConfigurationManager.AppSetting["Localization:DefaultRequestCulture"]),
+                DefaultRequestCulture = new RequestCulture(MES.Mvc.Configurations.ConfigurationManager.AppSetting["Localization:DefaultRequestCulture"]),
                 SupportedCultures = supportedCultures,
                 SupportedUICultures = supportedCultures,
                 RequestCultureProviders = new List<IRequestCultureProvider>()

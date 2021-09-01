@@ -88,7 +88,7 @@ namespace X.PagedList
         /// <seealso cref="PagedList{T}"/>
         public static IPagedList<T> ToPagedList<T>(this IEnumerable<T> superset, int pageNumber, int pageSize)
         {
-            return new PagedList<T>(superset, pageNumber, pageSize);
+            return new PagedList<T>(superset, pageNumber, pageSize, null);
         }
         public static void RefreshPageInfo<T>(this IPagedList<T> superset, int pageNumber, int pageSize, int totalItemCount)
         {
@@ -111,7 +111,7 @@ namespace X.PagedList
         {
             int supersetSize = superset.Count();
             int pageSize = supersetSize == 0 ? 1 : supersetSize;
-            return new PagedList<T>(superset, 1, pageSize);
+            return new PagedList<T>(superset, 1, pageSize, null);
         }
 
         /// <summary>
@@ -147,9 +147,9 @@ namespace X.PagedList
         /// A subset of this collection of objects that can be individually accessed by index and containing
         /// metadata about the collection of objects the subset was created from.
         /// </returns>
-        public static IPagedList<T> ToPagedList<T, TKey>(this IQueryable<T> superset, Expression<Func<T, TKey>> keySelector, int pageNumber, int pageSize)
+        public static IPagedList<T> ToPagedList<T, TKey>(this IQueryable<T> superset, Expression<Func<T, TKey>> keySelector, int pageNumber, int pageSize, PagedListRequestModel request)
         {
-            return new PagedList<T, TKey>(superset, keySelector, pageNumber, pageSize);
+            return new PagedList<T, TKey>(superset, keySelector, pageNumber, pageSize, request);
         }
 
         /// <summary>
@@ -169,9 +169,9 @@ namespace X.PagedList
         /// A subset of this collection of objects that can be individually accessed by index and containing metadata
         /// about the collection of objects the subset was created from.
         /// </returns>        
-        public static IPagedList<T> ToPagedList<T, TKey>(this IEnumerable<T> superset, Expression<Func<T, TKey>> keySelector, int pageNumber, int pageSize)
+        public static IPagedList<T> ToPagedList<T, TKey>(this IEnumerable<T> superset, Expression<Func<T, TKey>> keySelector, int pageNumber, int pageSize, PagedListRequestModel request)
         {
-            return new PagedList<T, TKey>(superset.AsQueryable(), keySelector, pageNumber, pageSize);
+            return new PagedList<T, TKey>(superset.AsQueryable(), keySelector, pageNumber, pageSize, request);
         }
 
         /// <summary>
@@ -227,7 +227,7 @@ namespace X.PagedList
         /// about the collection of objects the subset was created from.
         /// </returns>
         /// <seealso cref="PagedList{T}"/>
-        public static async Task<IPagedList<T>> ToPagedListAsync<T>(this IQueryable<T> superset, int pageNumber, int pageSize, PagedListRequest request, CancellationToken cancellationToken)
+        public static async Task<IPagedList<T>> ToPagedListAsync<T>(this IQueryable<T> superset, int pageNumber, int pageSize, PagedListRequestModel request, CancellationToken cancellationToken)
         {
             if (pageNumber < 1)
             {
@@ -255,14 +255,9 @@ namespace X.PagedList
                 }
             }
 
-            //if (request!=null)
-            //{
-            //    Input = request.Input != null ? string.Join(";;;", request.Input) : null;
-            //    SortBy = request.SortBy;
-            //    SortType = request.SortType.Equals("desc") ? "asc" : "desc";
-            //}
 
-            return new StaticPagedList<T>(subset, pageNumber, pageSize, totalCount);
+
+            return new StaticPagedList<T>(subset, pageNumber, pageSize, totalCount, request);
         }
 
         /// <summary>
@@ -283,7 +278,7 @@ namespace X.PagedList
         /// about the collection of objects the subset was created from.
         /// </returns>
         /// <seealso cref="PagedList{T}"/>
-        public static async Task<IPagedList<T>> ToPagedListAsync<T>(this IQueryable<T> superset, PagedListRequest request)
+        public static async Task<IPagedList<T>> ToPagedListAsync<T>(this IQueryable<T> superset, PagedListRequestModel request)
         {
             return await ToPagedListAsync(superset, request.PageNumber.Value, request.PageSize.Value, request, CancellationToken.None);
         }
