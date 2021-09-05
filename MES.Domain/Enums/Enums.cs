@@ -142,4 +142,20 @@
         One,
         Many
     }
+
+    public enum AdvancedSearchGlue
+    {
+        Initial,
+        And,
+        Or
+    }
+
+    public enum AdvancedSearchTypes
+    {
+        Equals,
+        Contains,
+        StartWith,
+        EndWith
+
+    }
 }

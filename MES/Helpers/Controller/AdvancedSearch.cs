@@ -6,11 +6,24 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
+using X.PagedList;
 
 namespace Helpers.Controller
 {
     public static class AdvancedSearch
     {
+        public static string MakeSearchString(AdvancedSearchGlue glue, string columnType, SystemModelPropertyRelationType columnRelationType, string column, bool status, string type, string keyword)
+            => $"Glue={glue.ToString().ToLower()}&ColumnType={columnType}&ColumnRelationType={columnRelationType}&Column={column}&Status={Convert.ToInt32(status)}&type={type}&keyword={keyword}";
+
+        public static PagedListRequestModel ProccessRequest(PagedListRequestModel request, string defaultSortColumn, string defaultSortType)
+        {
+            request.PageNumber ??= 1;
+            request.PageSize ??= 15;
+            request.SortBy = string.IsNullOrWhiteSpace(request.SortBy) || request.SortBy.Equals("reset") ? defaultSortColumn : request.SortBy;
+            request.SortType = string.IsNullOrWhiteSpace(request.SortType) || request.SortBy.Equals(defaultSortColumn) ? defaultSortType : request.SortType;
+
+            return request;
+        }
 
         public static string MakeQuery(string[] input, string tableName, ApplicationDbContext db)
         {

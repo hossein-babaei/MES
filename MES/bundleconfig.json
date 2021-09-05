@@ -304,5 +304,11 @@
     "inputFiles": [
       "wwwroot/js/advanced-search.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/lib/jquery-ajax-unobtrusive/dist/jquery.unobtrusive-ajax.min.js",
+    "inputFiles": [
+      "wwwroot/lib/jquery-ajax-unobtrusive/dist/jquery.unobtrusive-ajax.js"
+    ]
   }
 ]

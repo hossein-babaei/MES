@@ -440,7 +440,7 @@ function searchColumnChange(t) {
     form.find('.keyword').html(input);
 }
 
-function submitSearch(modelName, type) {
+function submitSearch(modelName) {
     const forms = searchModal.find('.modal-body form');
     var lastForm = forms[forms.length - 1];
 
@@ -473,7 +473,7 @@ function submitSearch(modelName, type) {
                 let cardBody = htmlObject.find('.card-body');
                 let cardFooter = htmlObject.find('.card-footer');
 
-                if (type == 'initial') {
+                if (activeModalCount <= 1) {
 
                     if (cardHeader.length > 0)
                         $('#append .card-header').html(cardHeader.html());
@@ -553,7 +553,7 @@ function advancedSearchPagingHandler(data, status, xhr) {
     let cardBody = htmlObject.find('.card-body');
     let cardFooter = htmlObject.find('.card-footer');
 
-    if (type == 'initial') {
+    if (activeModalCount <= 1) {
 
         if (cardHeader.length > 0)
             $('#append .card-header').html(cardHeader.html());
@@ -587,8 +587,7 @@ $(document).on('click', 'table.sortable th', function () {
         table = th.parents('table'),
         modelName = table.data('model'),
         pageNumber = table.data('page'),
-        pageSize = table.data('page-size'),
-        type = table.data('type');
+        pageSize = table.data('page-size')
 
     if (colName === undefined)
         return false;
@@ -630,7 +629,7 @@ $(document).on('click', 'table.sortable th', function () {
             let cardBody = htmlObject.find('.card-body');
             let cardFooter = htmlObject.find('.card-footer');
 
-            if (type == 'initial') {
+            if (activeModalCount <= 1) {
 
                 if (cardHeader.length > 0)
                     $('#append .card-header').html(cardHeader.html());
@@ -640,6 +639,7 @@ $(document).on('click', 'table.sortable th', function () {
 
                 if (cardFooter.length > 0)
                     $('#append .card-footer').html(cardFooter.html());
+
             } else {
 
                 cardBody.find('table').addClass(['table-sm', 'table-hover', 'mt-3', 'mb-0']).removeClass('m-0');
@@ -650,6 +650,7 @@ $(document).on('click', 'table.sortable th', function () {
                     htmlStr += '<div class="footer">' + cardFooter.html() + '</div>';
 
                 searchModal.find('#append-result').html('<div id="append">' + htmlStr + '</div>');
+
             }
 
             //appending arrow template
