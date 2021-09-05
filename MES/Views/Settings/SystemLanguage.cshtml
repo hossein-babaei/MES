@@ -32,6 +32,7 @@
             <table class="table table-responsive-sm table-bordered m-0">
                 <thead>
                     <tr>
+                        <th class="d-none">@Localizer["Select"]</th>
                         <th>#</th>
                         <th>@Localizer["Flag"]</th>
                         <th>@Html.DisplayNameFor(a => a.Name)</th>
@@ -40,13 +41,17 @@
                         <th>@Html.DisplayNameFor(a => a.LanguageShortName)</th>
                         <th>@Html.DisplayNameFor(a => a.IsActive)</th>
                         <th class="s-d-none">@Localizer["Edit"]</th>
-                        <th class="d-none">@Localizer["Select"]</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var item in Model)
                     {
                         <tr>
+                            <td class="d-none">
+                                <div class="form-group form-check">
+                                    <input type="checkbox" value="@i" class="form-check-input" />
+                                </div>
+                            </td>
                             <td>@i</td>
                             <td><i class="flag-icon flag-icon-@item.RegionShortName.ToLowerInvariant() h5"></i></td>
                             <td>@item.Name</td>
@@ -67,11 +72,6 @@
                                 <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemLanguage")', @item.Id)">
                                     <i class="fa fa-edit"></i>
                                 </button>
-                            </td>
-                            <td class="d-none">
-                                <div class="form-group form-check">
-                                    <input type="checkbox" value="@i" class="form-check-input" />
-                                </div>
                             </td>
                         </tr>
                         i++;

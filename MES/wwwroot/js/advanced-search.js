@@ -487,7 +487,7 @@ function submitSearch(modelName, type) {
                     searchModal.modal('hide');
                 } else {
 
-                    cardBody.find('table').addClass(['table-sm', 'table-hover', 'mt-3', 'mb-0']).removeClass('m-0');
+                    cardBody.find('table').addClass(['table-hover', 'mt-3', 'mb-0']).removeClass('m-0');
                     cardBody.find('table .d-none').removeClass('d-none');
                     let htmlStr = '<div class="body">' + cardBody.html() + '</div>';
 
@@ -544,6 +544,39 @@ function moveResult(t) {
 
     $(lastForm).find('input[name=Keyword]').val(toRequiredString);
     searchModal.modal('hide');
+}
+
+function advancedSearchPagingHandler(data, status, xhr) {
+
+    let htmlObject = $($.parseHTML(data));
+    let cardHeader = htmlObject.find('.card-header');
+    let cardBody = htmlObject.find('.card-body');
+    let cardFooter = htmlObject.find('.card-footer');
+
+    if (type == 'initial') {
+
+        if (cardHeader.length > 0)
+            $('#append .card-header').html(cardHeader.html());
+
+        if (cardBody.length > 0)
+            $('#append .card-body').html(cardBody.html());
+
+        if (cardFooter.length > 0)
+            $('#append .card-footer').html(cardFooter.html());
+
+        searchModal.modal('hide');
+    } else {
+
+        cardBody.find('table').addClass(['table-hover', 'mt-3', 'mb-0']).removeClass('m-0');
+        cardBody.find('table .d-none').removeClass('d-none');
+        let htmlStr = '<div class="body">' + cardBody.html() + '</div>';
+
+        if (cardFooter.length > 0)
+            htmlStr += '<div class="footer">' + cardFooter.html() + '</div>';
+
+        searchModal.find('#append-result').html('<div id="append">' + htmlStr + '</div>');
+    }
+
 }
 
 //click event for table head (th) to sort the result

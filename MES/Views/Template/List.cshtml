@@ -1,7 +1,151 @@
-﻿
+﻿@model SystemLanguage
+
 @{
-    ViewData["Title"] = "List";
+    ViewData["Title"] = PgLocalizer["Page Title"];
+
+    var data = (IPagedList<SystemLanguage>)ViewData["Data"];
+
+    int i = 1;
+    int p = data.PageNumber;
+    if (p > 1)
+    {
+        i = (data.PageSize * p) - (data.PageSize - 1);
+    }
+
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    string mAuto = "ml-auto";
+    if (isRtl)
+        mAuto = "mr-auto";
 }
 
-<h1>List</h1>
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+</ol>
 
+<div class="container-fluid">
+    <div class="card" id="append">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-auto">
+                    <button class="btn btn-primary btn-sm">@Localizer["Create new"]</button>
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-secondary btn-sm">@Localizer["Search"]</button>
+                </div>
+
+                <div class="col"></div>
+
+                <div class="col-auto">
+                    <button class="btn btn-secondary btn-sm">
+                        <span class="fa fa-print"></span>
+                    </button>
+                </div>
+
+                <div class="col-auto">
+                    <div class="dropdown">
+                        <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            @Localizer["Export"]
+                        </button>
+                        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                            <a class="dropdown-item" href="#">Pdf</a>
+                            <a class="dropdown-item" href="#">Excel</a>
+                            <a class="dropdown-item" href="#">Email</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-auto">
+                    <span class="fa fa-question pointer"></span>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <table class="table table-sm table-responsive-sm table-bordered m-0 sortable"
+                   data-model="" data-page="" data-page-size="" data-sort-type="desc" data-type="initial">
+                <thead>
+                    <tr>
+                        <th class="d-none">@Localizer["Select"]</th>
+                        <th>#</th>
+                        <th>@Localizer["Flag"]</th>
+                        <th data-col="Name" class="pointer">@Html.DisplayNameFor(a => a.Name)</th>
+                        <th data-col="DisplayName" class="pointer">@Html.DisplayNameFor(a => a.DisplayName)</th>
+                        <th data-col="NativeName" class="pointer">@Html.DisplayNameFor(a => a.NativeName)</th>
+                        <th data-col="LanguageShortName" class="pointer">@Html.DisplayNameFor(a => a.LanguageShortName)</th>
+                        <th data-col="IsActive" class="pointer">@Html.DisplayNameFor(a => a.IsActive)</th>
+                        <th class="s-d-none">@Localizer["Edit"]</th>
+                        <th class="s-d-none">@Localizer["Extra"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in data)
+                    {
+                        <tr>
+                            <td class="d-none">
+                                <div class="form-group form-check">
+                                    <input type="checkbox" value="@i" class="form-check-input" />
+                                </div>
+                            </td>
+                            <td>@i</td>
+                            <td><i class="flag-icon flag-icon-@item.RegionShortName.ToLowerInvariant() h5"></i></td>
+                            <td>@item.Name</td>
+                            <td>@item.DisplayName</td>
+                            <td>@item.NativeName</td>
+                            <td>@item.LanguageShortName</td>
+                            <td>
+                                @if (item.IsActive)
+                                {
+                                    <span class="badge badge-success">@Localizer["Active"]</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-primary">@Localizer["Inactive"]</span>
+                                }
+                            </td>
+                            <td class="s-d-none">
+                                <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemLanguage")', @item.Id)">
+                                    @Localizer["Edit"]
+                                </button>
+                            </td>
+                            <td class="s-d-none">
+                                <div class="dropdown">
+                                    <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        @Localizer["Extra"]
+                                    </button>
+                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                        <a class="dropdown-item" href="#">Print</a>
+                                        <a class="dropdown-item" href="#">Report</a>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        i++;
+                    }
+                </tbody>
+            </table>
+            <input type="hidden" value="" />
+        </div>
+        <div class="card-footer">
+
+            <div class="container">
+                <div class="row overflow-auto">
+                    <div class="col-auto text-md-center mb-2 mb-sm-0">
+                        @Html.PagedListPager(data, page => Url.Action("List", new { p = page, size = data.PageSize }), Bootstrap4PagedListRenderOptions.ClassicPlusFirstAndLast)
+                    </div>
+                    <div class="col-auto @mAuto text-center">
+                        <label>@Localizer["Page size"]: </label>
+                        <select class="form-control w-50 d-inline-block" data-action="@Url.Action("List")" data-page="@data.PageNumber" onchange="changePageSize(this)">
+                            @for (int s = 15; s <= 50; s += 5)
+                            {
+                                <!option value="@s" @if (data.PageSize.Equals(s)) { <text> selected="selected" </text> }>@s</!option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

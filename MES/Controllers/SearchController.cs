@@ -104,18 +104,24 @@ namespace MES.Controllers
         [HttpPost]
         public async Task<IActionResult> SystemTranslate(PagedListRequestModel request)
         {
-            request.PageNumber = request.PageNumber ?? 1;
-            request.PageSize = request.PageSize ?? 15;
-            request.SortBy = string.IsNullOrWhiteSpace(request.SortBy) ? "Id" : request.SortBy;
-            request.SortType = string.IsNullOrWhiteSpace(request.SortType) ? "desc" : request.SortType;
+            request = ProccessRequest(request, "Id", "desc");
 
             var data = await db.SystemTranslate.FromSqlRaw(AdvancedSearch.MakeQuery(request.Input, "SystemTranslate", db)).Include(a => a.SystemLanguage)
                 .OrderBy(request.SortBy, request.SortType).ToPagedListAsync(request);
            
             ViewData["Data"] = data;
-            ViewData["Response"] = data.SearchDataResponse;
 
             return PartialView();
+        }
+
+        private PagedListRequestModel ProccessRequest(PagedListRequestModel request, string defaultSortColumn, string defaultSortType)
+        {
+            request.PageNumber ??= 1;
+            request.PageSize ??= 15;
+            request.SortBy = string.IsNullOrWhiteSpace(request.SortBy) || request.SortBy.Equals("reset") ? defaultSortColumn : request.SortBy;
+            request.SortType = string.IsNullOrWhiteSpace(request.SortType) || request.SortBy.Equals(defaultSortColumn) ? defaultSortType : request.SortType;
+
+            return request;
         }
     }
 }
