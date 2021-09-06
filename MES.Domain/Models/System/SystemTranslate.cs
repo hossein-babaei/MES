@@ -1,5 +1,6 @@
 ﻿using MES.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -32,8 +33,10 @@ namespace MES.Domain.Models
         [Display(Name = "SystemTranslate**Language")]
         [ForeignKey(nameof(SystemLanguage))]
         public long? LanguageId { get; set; }
+        [JsonIgnore]
         public SystemLanguage SystemLanguage { get; set; }
 
+        [JsonIgnore]
         public ICollection<SystemHelp> SystemHelps_SystemTranslateId { get; set; }
 
         [StringLength(36)]

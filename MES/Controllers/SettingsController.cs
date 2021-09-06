@@ -215,7 +215,7 @@ namespace MES.Controllers
         {
             var currentLanguages = await db.SystemLanguage.AsNoTracking().Where(a => !a.Id.Equals(id)).Select(a => a.Name).ToListAsync();
 
-            GetCultures cultures = new GetCultures();
+            GetCultures cultures = new();
             ViewData["CultureList"] = cultures.GetAll().Where(a => !currentLanguages.Contains(a.Name)).OrderBy(a => a.Name).ToList();
 
             return PartialView("~/Views/Settings/Edit/SystemLanguage.cshtml", await db.SystemLanguage.FindAsync(id));

@@ -1,10 +1,14 @@
 ﻿using Helpers;
+using Helpers.Controller;
 using MES.Domain.Enums;
 using MES.Domain.Models;
 using MES.Infra.Data.Context;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,13 +20,12 @@ namespace MES.Mvc.Controllers
     public class TemplateController : Controller
     {
         private readonly ApplicationDbContext db;
-        private readonly IMemoryCache _memoryCache;
-        private readonly MemoryCacheEntryOptions options = new() { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(30) };
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public TemplateController(ApplicationDbContext context, IMemoryCache memoryCache)
+        public TemplateController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
         {
             db = context;
-            _memoryCache = memoryCache;
+            _userManager = userManager;
         }
 
         public IActionResult List()
@@ -33,18 +36,30 @@ namespace MES.Mvc.Controllers
 
         public async Task<IActionResult> EditForm()
         {
+            string userId = _userManager.GetUserId(User);
             GetCultures cultures = new();
-            ViewData["CultureList"] = cultures.GetAll().OrderBy(a => a.Name).ToList();
 
             var model = new FormViewModel
             {
-                CacheId = Guid.NewGuid().ToString(),
+                CacheId = userId + "edit-form",
+                Cultures = cultures.GetAll().OrderBy(a => a.Name).ToList(),
                 SystemLanguage = await db.SystemLanguage.FindAsync(1L),
                 SystemTranslates = await db.SystemTranslate.Include(a => a.SystemLanguage).AsNoTracking().Where(a => a.LanguageId.Equals(1L)).OrderByDescending(a => a.Id).ToPagedListAsync(1, 15)
             };
 
+            model.SystemTranslates.SearchDataResponse = new SearchDataResponseModel
+            {
+                SortBy = "Id",
+                SortType = "desc",
+                Input = AdvancedSearch.MakeSearchString(AdvancedSearchGlue.Initial, "SystemLanguage", SystemModelPropertyRelationType.One, "SystemLanguage", true, "eq", "1")
+            };
+
             ViewData["ViewModel"] = model;
-            _memoryCache.Set(model.CacheId, model, options);
+            
+            var x = JsonConvert.SerializeObject(model);
+
+            HttpContext.Session.GetString(model.CacheId);
+            HttpContext.Session.SetString(model.CacheId, x);
 
             return View(model.SystemLanguage);
         }
@@ -63,6 +78,7 @@ namespace MES.Mvc.Controllers
     public class FormViewModel
     {
         public string CacheId { get; set; }
+        public List<CultureModel> Cultures { get; set; }
         public SystemLanguage SystemLanguage { get; set; }
         public IPagedList<SystemTranslate> SystemTranslates { get; set; }
     }

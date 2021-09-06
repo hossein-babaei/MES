@@ -310,5 +310,11 @@
     "inputFiles": [
       "wwwroot/lib/jquery-ajax-unobtrusive/dist/jquery.unobtrusive-ajax.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/template/edit-form.min.js",
+    "inputFiles": [
+      "wwwroot/js/template/edit-form.js"
+    ]
   }
 ]

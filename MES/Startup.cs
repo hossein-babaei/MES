@@ -25,6 +25,7 @@ using System.Linq;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using MediatR;
+using Newtonsoft.Json;
 
 namespace MES
 {
@@ -78,7 +79,12 @@ namespace MES
 
             services
                 .AddMvc(options => options.EnableEndpointRouting = false)
-                .AddNewtonsoftJson(options => options.SerializerSettings.ContractResolver = new DefaultContractResolver());
+                .AddNewtonsoftJson(options =>
+                {
+                    options.SerializerSettings.ContractResolver = new DefaultContractResolver();
+                    //options.SerializerSettings.Formatting = Formatting.Indented;
+                    //options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
+                });
 
             services.AddSignalR(opt =>
             {

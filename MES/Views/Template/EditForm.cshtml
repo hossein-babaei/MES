@@ -4,8 +4,11 @@
 
 @{
     ViewData["Title"] = PgLocalizer["Edit Form"];
-    var languages = (List<Helpers.CultureModel>)ViewData["CultureList"];
     var viewModel = (FormViewModel)ViewData["ViewModel"];
+}
+
+@section Scripts{ 
+    <script src="~/js/template/edit-form.min.js" asp-append-version="true"></script>
 }
 
 <ol class="breadcrumb">
@@ -22,7 +25,7 @@
 
     <div class="row">
 
-        <div class="col">
+        <div class="col-12">
             <div class="card">
 
                 <h5 class="card-header text-center">
@@ -41,7 +44,7 @@
                                 <fieldset class="form-group col-12">
                                     <label>@Localizer["Choose language"]</label>
                                     <select class="form-control select2-single" onchange="changeValues(this)">
-                                        @foreach (var item in languages)
+                                        @foreach (var item in viewModel.Cultures)
                                         {
                                             <!option value="@item.Name|@item.DisplayName|@item.NativeName|@item.TwoLetterISOLanguageName|@item.TwoLetterISORegionName"
                                                      @if (Model.Name.Equals(item.Name)) { <text> selected="selected" </text> }>
@@ -105,12 +108,17 @@
             </div>
         </div>
 
-        <div class="col">
+        <div class="col-12">
             @{
                 var partialModel1 = new SystemTranslate();
+
                 ViewData["Data"] = viewModel.SystemTranslates;
             }
             <partial name="~/Views/Template/_SystemTranslateList.cshtml" view-data="ViewData" model="@partialModel1" />
         </div>
     </div>
 </div>
+
+<!--Create and Edit modal placeholderes-->
+<div class="modal fade" id="create-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
+<div class="modal fade" id="edit-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>

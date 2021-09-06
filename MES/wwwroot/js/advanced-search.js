@@ -28,6 +28,12 @@ function generateminimizedConditionTitle(glue, colName, status, queryType, keywo
         queryType = 'Start with';
     else if (queryType == '%a')
         queryType = 'Ends with';
+    else if (queryType == 'eq')
+        queryType = '=';
+    else if (queryType == '>eq')
+        queryType = '>=';
+    else if (queryType == '<eq')
+        queryType = '<=';
 
     let minimizedConditionTitle;
     if (glue == 'initial') {
@@ -98,7 +104,7 @@ function validateAdvancedSearchForm(form) {
     return true;
 }
 
-function getAdvancedSearchModal(modelName, type) {
+function getAdvancedSearchModal(modelName, type, readOnlyForm) {
     let modalName;
 
     activeModalCount++;
@@ -117,8 +123,22 @@ function getAdvancedSearchModal(modelName, type) {
         },
         success: function (r) {
 
-            $(modalName).modal('show');
             $(modalName).html(r);
+
+            //handling preloaded condition from read only form
+            if (readOnlyForm != '' && readOnlyForm != undefined) {
+                $(modalName).find('.head-row').append(readOnlyForm);
+
+                const forms = $(modalName).find('.modal-body form');
+                let lastForm = forms[forms.length - 1];
+                //remove old form
+                $(lastForm).parent().remove();
+                //get new condition template
+                let template = $(modalName).find('#new-condition').html();
+                $(modalName).find('.modal-body').append(template);
+            }
+
+            $(modalName).modal('show');
         },
         error: function (e) {
             notify(e.responseText, 'error');
@@ -162,6 +182,37 @@ function advancedSearch(modelName) {
         return false;
 
     getAdvancedSearchModal(modelName, 'initial');
+}
+
+function advancedSearchWithCondition(modelName, searchString) {
+    if ($.trim(modelName) == '' || $.trim(searchString) == '')
+        return false;
+
+    let searchStrArray = searchString.split('&');
+
+    let glue = searchStrArray[0].split('=')[1],
+        colType = searchStrArray[1].split('=')[1],
+        colRelType = searchStrArray[2].split('=')[1],
+        colName = searchStrArray[3].split('=')[1],
+        status = searchStrArray[4].split('=')[1],
+        queryType = searchStrArray[5].split('=')[1],
+        keyword = searchStrArray[6].split('=')[1];
+
+    let readOnlyForm = '<form>' +
+        '<input type="hidden" name="Glue" value="' + glue + '" />' +
+        '<input type="hidden" name="ColumnType" value="' + colType + '" />' +
+        '<input type="hidden" name="ColumnRelationType" value="' + colRelType + '" />' +
+        '<input type="hidden" name="Column" value="' + colName + '" />' +
+        '<input type="hidden" name="Status" value="' + status + '" />' +
+        '<input type="hidden" name="Type" value="' + queryType + '" />' +
+        '<input type="hidden" name="Keyword" value="' + keyword + '" />' +
+        '</form>';
+
+    let minimizedConditionTitle = generateminimizedConditionTitle(glue, colName, status, queryType, keyword);
+    let newId = `condition-${Date.now()}`;
+
+    let minimizedConditionTemplate = '<div class="col-auto min-con-container" id="' + newId + '"><div class="minimized-condition"><div class="d-none">' + readOnlyForm + '</div><span class="condition-title">' + minimizedConditionTitle + '</span></div></div>';
+    getAdvancedSearchModal(modelName, 'initial', minimizedConditionTemplate);
 }
 
 function newSearchCondition() {
@@ -564,7 +615,9 @@ function advancedSearchPagingHandler(data, status, xhr) {
         if (cardFooter.length > 0)
             $('#append .card-footer').html(cardFooter.html());
 
-        searchModal.modal('hide');
+        if (searchModal != undefined)
+            searchModal.modal('hide');
+
     } else {
 
         cardBody.find('table').addClass(['table-hover', 'mt-3', 'mb-0']).removeClass('m-0');

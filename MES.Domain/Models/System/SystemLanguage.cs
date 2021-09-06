@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -40,7 +41,9 @@ namespace MES.Domain.Models
         [Required(ErrorMessage = "Filling {0} is required.")]
         public bool IsActive { get; set; }
 
+        [JsonIgnore]
         public ICollection<SystemLoginSlider> SystemLoginSlider_LanguageId { get; set; }
+        [JsonIgnore]
         public ICollection<SystemTranslate> SystemTranslates_LanguageId { get; set; }
 
         public bool IsSystemic { get; set; } = false;

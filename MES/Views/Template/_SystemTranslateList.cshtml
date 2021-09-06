@@ -36,7 +36,7 @@
                 <button class="btn btn-primary btn-sm">@Localizer["Create new"]</button>
             </div>
             <div class="col-auto">
-                <button class="btn btn-secondary btn-sm">@Localizer["Search"]</button>
+                <button class="btn btn-secondary btn-sm" onclick="advancedSearchWithCondition('SystemTranslate', '@data.SearchDataResponse.Input')">@Localizer["Search"]</button>
             </div>
 
             <div class="col"></div>
@@ -76,8 +76,8 @@
                     <th data-col="Type" class="pointer">@Html.DisplayNameFor(model => model.Type)</th>
                     <th data-col="Key" class="pointer">@Html.DisplayNameFor(model => model.Key)</th>
                     <th data-col="Value" class="pointer">@Html.DisplayNameFor(model => model.Value)</th>
-                    <th class="s-d-none" width="60">@Localizer["Edit"]</th>
-                    <th class="s-d-none" width="60">@Localizer["Help"]</th>
+                    <th class="s-d-none">@Localizer["Edit"]</th>
+                    <th class="s-d-none">@Localizer["Extra"]</th>
                 </tr>
             </thead>
             <tbody>
@@ -113,14 +113,21 @@
                             <td class="h6">@item.Value</td>
                         }
                         <td class="s-d-none">
-                            <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemTranslate")', @item.Id)">
-                                <i class="fa fa-edit"></i>
+                            <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemTranslate")', '@item.RowId')">
+                                @Localizer["Edit"]
                             </button>
                         </td>
                         <td class="s-d-none">
-                            <a asp-action="CreateSystemHelp" asp-route-translateId="@item.Id" class="btn btn-primary btn-sm">
-                                <i class="fa fa-info"></i>
-                            </a>
+                            <div class="dropdown">
+                                <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    @Localizer["Extra"]
+                                </button>
+                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                    <a class="dropdown-item" asp-action="CreateSystemHelp" asp-route-translateId="@item.Id">@Localizer["Help"]</a>
+                                    <a class="dropdown-item" href="#">Print</a>
+                                    <a class="dropdown-item" href="#">Report</a>
+                                </div>
+                            </div>
                         </td>
                     </tr>
                     i++;
@@ -134,7 +141,7 @@
         <div class="container">
             <div class="row overflow-auto">
                 <div class="col-auto text-md-center mb-2 mb-sm-0">
-                    @Html.PagedListPager(data, page => Url.Action("SystemTranslate", new SearchDataRequest
+                    @Html.PagedListPager(data, page => Url.Action("SystemTranslate", "Search", new SearchDataRequest
                {
                    Input = string.IsNullOrWhiteSpace(data.SearchDataResponse.Input) ? null : data.SearchDataResponse.Input.Split(";;;"),
                    PageNumber = page,

@@ -125,7 +125,7 @@ namespace X.PagedList
         /// is greater than PageCount.
         /// </value>
         public int LastItemOnPage { get; protected set; }
-        public SearchDataResponseModel SearchDataResponse { get; protected set; }
+        public SearchDataResponseModel SearchDataResponse { get; set; }
 
         
         //public string Input   { get; protected set; }

@@ -220,8 +220,8 @@ namespace MES.Infra.Data.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)");
 
-                    b.Property<byte>("Type")
-                        .HasColumnType("tinyint");
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("ValidFrom")
                         .HasColumnType("datetime2");
@@ -501,11 +501,11 @@ namespace MES.Infra.Data.Migrations
                     b.Property<int>("DailyEveryTime")
                         .HasColumnType("int");
 
-                    b.Property<byte>("DailyEveryType")
-                        .HasColumnType("tinyint");
+                    b.Property<int>("DailyEveryType")
+                        .HasColumnType("int");
 
-                    b.Property<byte>("DailyFrequenceType")
-                        .HasColumnType("tinyint");
+                    b.Property<int>("DailyFrequenceType")
+                        .HasColumnType("int");
 
                     b.Property<int>("DailyOnceTime")
                         .HasColumnType("int");
@@ -516,8 +516,8 @@ namespace MES.Infra.Data.Migrations
                     b.Property<DateTime?>("EndDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<byte>("Frequency")
-                        .HasColumnType("tinyint");
+                    b.Property<int>("Frequency")
+                        .HasColumnType("int");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
@@ -545,8 +545,8 @@ namespace MES.Infra.Data.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)");
 
-                    b.Property<byte>("Type")
-                        .HasColumnType("tinyint");
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
 
                     b.Property<string>("Weekdays")
                         .HasColumnType("nvarchar(max)");
@@ -637,8 +637,8 @@ namespace MES.Infra.Data.Migrations
                         .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<byte>("Status")
-                        .HasColumnType("tinyint");
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
 
                     b.Property<long>("SubModuleId")
                         .HasColumnType("bigint");
@@ -1161,6 +1161,10 @@ namespace MES.Infra.Data.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)");
 
+                    b.Property<string>("Namespace")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
                     b.Property<string>("Path")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
@@ -1193,8 +1197,8 @@ namespace MES.Infra.Data.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)");
 
-                    b.Property<byte>("RelationType")
-                        .HasColumnType("tinyint");
+                    b.Property<int>("RelationType")
+                        .HasColumnType("int");
 
                     b.Property<string>("RowId")
                         .HasMaxLength(36)
@@ -1340,8 +1344,8 @@ namespace MES.Infra.Data.Migrations
                     b.Property<HierarchyId>("TreeId")
                         .HasColumnType("hierarchyid");
 
-                    b.Property<byte>("Type")
-                        .HasColumnType("tinyint");
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
 
                     b.Property<long>("TypeId")
                         .HasColumnType("bigint");
@@ -1498,8 +1502,8 @@ namespace MES.Infra.Data.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
-                    b.Property<byte>("Type")
-                        .HasColumnType("tinyint");
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -1547,8 +1551,8 @@ namespace MES.Infra.Data.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
-                    b.Property<byte>("Type")
-                        .HasColumnType("tinyint");
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -1628,8 +1632,8 @@ namespace MES.Infra.Data.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
-                    b.Property<byte>("Type")
-                        .HasColumnType("tinyint");
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
 
                     b.Property<long>("UserPermissionId")
                         .HasColumnType("bigint");
