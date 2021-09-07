@@ -64,7 +64,7 @@
         </div>
         <div class="card-body">
             <table class="table table-sm table-responsive-sm table-bordered m-0 sortable"
-                   data-model="" data-page="" data-page-size="" data-sort-type="desc" data-type="initial">
+                   data-model="SystemLanguage" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc">
                 <thead>
                     <tr>
                         <th class="d-none">@Localizer["Select"]</th>
@@ -105,9 +105,9 @@
                                 }
                             </td>
                             <td class="s-d-none">
-                                <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemLanguage")', @item.Id)">
+                                <a asp-action="EditForm" asp-route-rowId="@item.RowId" class="btn btn-info btn-sm">
                                     @Localizer["Edit"]
-                                </button>
+                                </a>
                             </td>
                             <td class="s-d-none">
                                 <div class="dropdown">

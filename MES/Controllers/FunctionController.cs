@@ -165,8 +165,8 @@ namespace MES.Controllers
                                 {
                                     Key = f.Name,
                                     Value = f.TranslatedName,
-                                    Type = (byte)SystemTranslateTypes.NavigationMap,
-                                    SystemType = (byte)SystemTranslateSystemTypes.NavigationMap,
+                                    Type = SystemTranslateTypes.NavigationMap,
+                                    SystemType = SystemTranslateSystemTypes.NavigationMap,
                                     LanguageId = currentLanguageId
                                 });
 
@@ -174,8 +174,8 @@ namespace MES.Controllers
                             {
                                 Key = f.Name,
                                 Value = f.TranslatedName,
-                                Type = (byte)SystemTranslateTypes.Function,
-                                SystemType = (byte)SystemTranslateSystemTypes.Function,
+                                Type = SystemTranslateTypes.Function,
+                                SystemType = SystemTranslateSystemTypes.Function,
                                 LanguageId = currentLanguageId
                             });
                         }
@@ -186,8 +186,8 @@ namespace MES.Controllers
                                 {
                                     Key = f.Name,
                                     Value = f.Name,
-                                    Type = (byte)SystemTranslateTypes.NavigationMap,
-                                    SystemType = (byte)SystemTranslateSystemTypes.NavigationMap,
+                                    Type = SystemTranslateTypes.NavigationMap,
+                                    SystemType = SystemTranslateSystemTypes.NavigationMap,
                                     LanguageId = item.Id
                                 });
 
@@ -195,8 +195,8 @@ namespace MES.Controllers
                             {
                                 Key = f.Name,
                                 Value = f.Name,
-                                Type = (byte)SystemTranslateTypes.Function,
-                                SystemType = (byte)SystemTranslateSystemTypes.Function,
+                                Type = SystemTranslateTypes.Function,
+                                SystemType = SystemTranslateSystemTypes.Function,
                                 LanguageId = item.Id
                             });
                         }
@@ -289,8 +289,8 @@ namespace MES.Controllers
                     {
                         Key = f.Name,
                         Value = f.TranslatedName,
-                        Type = (byte)SystemTranslateTypes.Function,
-                        SystemType = (byte)SystemTranslateSystemTypes.Function,
+                        Type = SystemTranslateTypes.Function,
+                        SystemType = SystemTranslateSystemTypes.Function,
                         LanguageId = languageId
                     });
                 }

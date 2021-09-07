@@ -299,7 +299,7 @@ namespace MES.Controllers
                     return Redirect(Request.Headers["Referer"].ToString());
                 }
 
-                t.SystemType = t.Type;
+                t.SystemType = (SystemTranslateSystemTypes)t.Type;
                 db.Add(t);
                 try
                 {
@@ -496,7 +496,7 @@ namespace MES.Controllers
                 return BadRequest(_localizer["Keyword is null."].ToString());
 
             var data = await db.SystemTranslate.Include(a => a.SystemLanguage)
-                .Where(a => a.Key.Contains("**") && a.SystemType.Value.Equals((byte)SystemTranslateSystemTypes.AnnotationDisplayName) && a.LanguageId.Value.Equals(languageId))
+                .Where(a => a.Key.Contains("**") && a.SystemType.Value.Equals(SystemTranslateSystemTypes.AnnotationDisplayName) && a.LanguageId.Value.Equals(languageId))
                 .Select(a => new GroupAnnotationTranslateVM
                 {
                     Id = a.Id,

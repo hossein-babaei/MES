@@ -69,12 +69,12 @@
                         string itemType;
                         itemType = (item.Type) switch
                         {
-                            (byte)SystemTranslateTypes.ControllerMessages => Localizer["System messages"],
-                            (byte)SystemTranslateTypes.DataAnnotations => Localizer["Data annotations"],
-                            (byte)SystemTranslateTypes.ViewsAndContents => Localizer["Contents"],
-                            (byte)SystemTranslateTypes.PageTitle => Localizer["Page title"],
-                            (byte)SystemTranslateTypes.NavigationMap => Localizer["Navigation map"],
-                            (byte)SystemTranslateTypes.Function => Localizer["Function"],
+                            SystemTranslateTypes.ControllerMessages => Localizer["System messages"],
+                            SystemTranslateTypes.DataAnnotations => Localizer["Data annotations"],
+                            SystemTranslateTypes.ViewsAndContents => Localizer["Contents"],
+                            SystemTranslateTypes.PageTitle => Localizer["Page title"],
+                            SystemTranslateTypes.NavigationMap => Localizer["Navigation map"],
+                            SystemTranslateTypes.Function => Localizer["Function"],
                             _ => "",
                         };
                         <tr>

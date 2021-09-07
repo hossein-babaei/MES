@@ -211,7 +211,10 @@ namespace MES
                 }
             });
 
-            app.UseStatusCodePagesWithReExecute("/error/{0}");
+            app.UseWhen(context => !context.Request.IsAjaxRequest(), appBuilder =>
+            {
+                appBuilder.UseStatusCodePagesWithReExecute("/error/{0}");
+            });
 
             app.UseStaticFiles();
 

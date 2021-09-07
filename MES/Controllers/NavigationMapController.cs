@@ -179,8 +179,8 @@ namespace MES.Controllers
                             {
                                 Key = n.Title,
                                 Value = n.TranslatedTitle,
-                                Type = (byte)SystemTranslateTypes.NavigationMap,
-                                SystemType = (byte)SystemTranslateSystemTypes.NavigationMap,
+                                Type = SystemTranslateTypes.NavigationMap,
+                                SystemType = SystemTranslateSystemTypes.NavigationMap,
                                 LanguageId = currentLanguageId
                             });
                         }
@@ -190,8 +190,8 @@ namespace MES.Controllers
                             {
                                 Key = n.Title,
                                 Value = n.Title,
-                                Type = (byte)SystemTranslateTypes.NavigationMap,
-                                SystemType = (byte)SystemTranslateSystemTypes.NavigationMap,
+                                Type = SystemTranslateTypes.NavigationMap,
+                                SystemType = SystemTranslateSystemTypes.NavigationMap,
                                 LanguageId = item.Id
                             });
                         }
@@ -323,8 +323,8 @@ namespace MES.Controllers
                     {
                         Key = n.Title,
                         Value = n.TranslatedTitle,
-                        Type = (byte)SystemTranslateTypes.NavigationMap,
-                        SystemType = (byte)SystemTranslateSystemTypes.NavigationMap,
+                        Type = SystemTranslateTypes.NavigationMap,
+                        SystemType = SystemTranslateSystemTypes.NavigationMap,
                         LanguageId = languageId
                     });
                 }

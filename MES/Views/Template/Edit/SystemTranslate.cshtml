@@ -1,0 +1,52 @@
+﻿@model SystemTranslate
+
+<div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 class="modal-title">@Localizer["Edit system translate"]</h4>
+            <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form asp-action="EditSystemTranslate" data-valid="1" method="post" id="edit-form" autocomplete="off">
+                <input asp-for="Id" type="hidden" />
+                <input asp-for="LanguageId" type="hidden" />
+                <div class="container">
+                    <div class="row d-flex align-items-end">
+
+                        <div class="form-group col-12">
+                            <label asp-for="Type"></label>
+                            <select asp-for="Type" class="form-control select2-single">
+                                <!option value="@(SystemTranslateTypes.ViewsAndContents)" @if (Model.Type.Equals(SystemTranslateTypes.ViewsAndContents)) { <text> selected="selected" </text> }>@Localizer["Contents"]</!option>
+                                <!option value="@(SystemTranslateTypes.ControllerMessages)" @if (Model.Type.Equals(SystemTranslateTypes.ControllerMessages)) { <text> selected="selected" </text> }>@Localizer["System messages"]</!option>
+                                <!option value="@(SystemTranslateTypes.DataAnnotations)" @if (Model.Type.Equals(SystemTranslateTypes.DataAnnotations)) { <text> selected="selected" </text> }>@Localizer["Data annotations"]</!option>
+                                <!option value="@(SystemTranslateTypes.PageTitle)" @if (Model.Type.Equals(SystemTranslateTypes.PageTitle)) { <text> selected="selected" </text> }>@Localizer["Page title"]</!option>
+                                <!option value="@(SystemTranslateTypes.NavigationMap)" @if (Model.Type.Equals(SystemTranslateTypes.NavigationMap)) { <text> selected="selected" </text> }>@Localizer["Navigation map"]</!option>
+                                <!option value="@(SystemTranslateTypes.Function)" @if (Model.Type.Equals(SystemTranslateTypes.Function)) { <text> selected="selected" </text> }>@Localizer["Function"]</!option>
+                            </select>
+                            <span asp-validation-for="Type" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-12">
+                            <label asp-for="Key"></label>
+                            <input asp-for="Key" class="form-control">
+                            <span asp-validation-for="Key" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-12">
+                            <label asp-for="Value"></label>
+                            <input asp-for="Value" class="form-control">
+                            <span asp-validation-for="Value" class="text-danger"></span>
+                        </div>
+
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+            <button class="btn btn-primary" type="button" onclick="submitFormInModalAjax(this)">@Localizer["Submit"]</button>
+        </div>
+    </div>
+</div>

@@ -130,8 +130,8 @@ namespace Helpers
                         {
                             Key = item.Key,
                             LanguageId = item.LanguageId,
-                            Type = item.Type,
-                            SystemType = item.SystemType,
+                            Type = (SystemTranslateTypes)item.Type,
+                            SystemType = (SystemTranslateSystemTypes)item.SystemType,
                             Value = englishLanguages.Contains(item.LanguageId) ? key : ""
                         });
                     }

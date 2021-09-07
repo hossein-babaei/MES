@@ -632,6 +632,28 @@ function advancedSearchPagingHandler(data, status, xhr) {
 
 }
 
+function refreshTable(tbl) {
+
+    //using reset at column name for refresh
+    const
+        tbl = $(tbl),
+        colName = 'reset',
+        sortType = 'desc',
+        modelName = tbl.data('model'),
+        pageNumber = tbl.data('page'),
+        pageSize = tbl.data('page-size');
+
+    lastSortColumn = colName;
+
+    let input = tbl.next().val();
+    if (input == '')
+        input = [];
+    else
+        input = input.split(';;;');
+
+    getTableData(modelName, input, pageNumber, pageSize, colName, sortType);
+}
+
 //click event for table head (th) to sort the result
 $(document).on('click', 'table.sortable th', function () {
     const
@@ -640,7 +662,7 @@ $(document).on('click', 'table.sortable th', function () {
         table = th.parents('table'),
         modelName = table.data('model'),
         pageNumber = table.data('page'),
-        pageSize = table.data('page-size')
+        pageSize = table.data('page-size');
 
     if (colName === undefined)
         return false;
@@ -661,6 +683,10 @@ $(document).on('click', 'table.sortable th', function () {
     else
         input = input.split(';;;');
 
+    getTableData(modelName, input, pageNumber, pageSize, colName, sortType);
+});
+
+function getTableData(modelName, input, pageNumber, pageSize, colName, sortType) {
     $.ajax({
         type: 'POST',
         url: `/Search/${modelName}`,
@@ -720,7 +746,7 @@ $(document).on('click', 'table.sortable th', function () {
             preloader();
         }
     });
-});
+}
 
 function standardSearch(url, modalId) {
     if ($.trim(url) == '' || $.trim(modalId) == '')

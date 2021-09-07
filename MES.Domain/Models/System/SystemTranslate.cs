@@ -23,9 +23,9 @@ namespace MES.Domain.Models
 
         [Display(Name = "SystemTranslate**Type")]
         [Required(ErrorMessage = "Filling {0} is required.")]
-        public byte Type { get; set; } = (byte)SystemTranslateTypes.ViewsAndContents;
+        public SystemTranslateTypes Type { get; set; } = SystemTranslateTypes.ViewsAndContents;
 
-        public byte? SystemType { get; set; }
+        public SystemTranslateSystemTypes? SystemType { get; set; }
 
         public DateTime CreateDateTime { get; set; } = DateTime.Now;
         public DateTime LastModifiedDateTime { get; set; } = DateTime.Now;

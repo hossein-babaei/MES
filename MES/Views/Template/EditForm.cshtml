@@ -8,7 +8,7 @@
 }
 
 @section Scripts{ 
-    <script src="~/js/template/edit-form.min.js" asp-append-version="true"></script>
+    <script src="~/js/template/edit-form.js" asp-append-version="true"></script>
 }
 
 <ol class="breadcrumb">
@@ -111,8 +111,6 @@
         <div class="col-12">
             @{
                 var partialModel1 = new SystemTranslate();
-
-                ViewData["Data"] = viewModel.SystemTranslates;
             }
             <partial name="~/Views/Template/_SystemTranslateList.cshtml" view-data="ViewData" model="@partialModel1" />
         </div>
