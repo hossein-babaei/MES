@@ -90,6 +90,11 @@ namespace X.PagedList
         {
             return new PagedList<T>(superset, pageNumber, pageSize, null);
         }
+
+        public static IPagedList<T> ToPagedList<T>(this IEnumerable<T> superset, PagedListRequestModel request)
+        {
+            return new PagedList<T>(superset, request.PageNumber.Value, request.PageSize.Value, request);
+        }
         public static void RefreshPageInfo<T>(this IPagedList<T> superset, int pageNumber, int pageSize, int totalItemCount)
         {
             ((PagedList<T>)superset).RefreshPageInfo(pageNumber, pageSize, totalItemCount);

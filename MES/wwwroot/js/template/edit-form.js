@@ -20,7 +20,7 @@
 
 function getEdit(action, id) {
     preloader();
-    $.get(action, { 'id': id }, function (r) {
+    $.get(action, { 'id': id, 'CacheId': $('input[name=CacheId]').val() }, function (r) {
         $('#edit-modal').html(r);
         if ($('#edit-modal .select2-single').length > 0) {
             $('#edit-modal .select2-single').select2(
@@ -41,7 +41,9 @@ function getEdit(action, id) {
 function submitFormInModalAjax(btn) {
     const modalId = $(btn).parents('.modal').attr('id'),
         form = $(btn).parents('.modal-content').find('.modal-body form');
-    if (form.valid()) {
+
+    let validation = form.valid();
+    if (validation) {
         $.ajax({
             type: form.attr('method'),
             url: form.attr('action'),
@@ -52,7 +54,7 @@ function submitFormInModalAjax(btn) {
             },
             success: function (r, status, xhr) {
                 console.log(r);
-                notify(r.responseText, 'success');
+                notify(r, 'success');
 
                 refreshTable('#append .card-body table');
 
@@ -68,3 +70,7 @@ function submitFormInModalAjax(btn) {
     }
         
 }
+
+$(document).ready(function () {
+    $('body').data('search-source', 'cache');
+});

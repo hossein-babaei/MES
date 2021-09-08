@@ -124,7 +124,7 @@
                                     @Localizer["Extra"]
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                    <a class="dropdown-item" asp-action="CreateSystemHelp" asp-route-translateId="@item.Id">@Localizer["Help"]</a>
+                                    <a class="dropdown-item" asp-controller="Settings" asp-action="CreateSystemHelp" asp-route-translateId="@item.Id">@Localizer["Help"]</a>
                                     <a class="dropdown-item" href="#">Print</a>
                                     <a class="dropdown-item" href="#">Report</a>
                                 </div>

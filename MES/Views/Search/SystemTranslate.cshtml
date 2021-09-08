@@ -26,7 +26,7 @@
         DisplayLinkToNextPage = X.PagedList.Web.Common.PagedListDisplayMode.IfNeeded,
         DisplayLinkToFirstPage = X.PagedList.Web.Common.PagedListDisplayMode.IfNeeded,
         DisplayLinkToLastPage = X.PagedList.Web.Common.PagedListDisplayMode.IfNeeded,
-    }, new AjaxOptions() { HttpMethod = "POST", UpdateTargetId = "append",  LoadingElementId = "preloader", OnSuccess = "advancedSearchPagingHandler" });
+    }, new AjaxOptions() { HttpMethod = "POST", UpdateTargetId = "append", LoadingElementId = "preloader", OnSuccess = "advancedSearchPagingHandler" });
 }
 
 <div>
@@ -41,8 +41,8 @@
                     <th data-col="Type" class="pointer">@Html.DisplayNameFor(model => model.Type)</th>
                     <th data-col="Key" class="pointer">@Html.DisplayNameFor(model => model.Key)</th>
                     <th data-col="Value" class="pointer">@Html.DisplayNameFor(model => model.Value)</th>
-                    <th class="s-d-none" width="60">@Localizer["Edit"]</th>
-                    <th class="s-d-none" width="60">@Localizer["Help"]</th>
+                    <th class="s-d-none">@Localizer["Edit"]</th>
+                    <th class="s-d-none">@Localizer["Extra"]</th>
                 </tr>
             </thead>
             <tbody>
@@ -78,14 +78,21 @@
                             <td class="h6">@item.Value</td>
                         }
                         <td class="s-d-none">
-                            <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemTranslate")', @item.Id)">
-                                <i class="fa fa-edit"></i>
+                            <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemTranslate")', '@item.RowId')">
+                                @Localizer["Edit"]
                             </button>
                         </td>
                         <td class="s-d-none">
-                            <a asp-action="CreateSystemHelp" asp-route-translateId="@item.Id" class="btn btn-primary btn-sm">
-                                <i class="fa fa-info"></i>
-                            </a>
+                            <div class="dropdown">
+                                <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    @Localizer["Extra"]
+                                </button>
+                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                    <a class="dropdown-item" asp-action="CreateSystemHelp" asp-route-translateId="@item.Id">@Localizer["Help"]</a>
+                                    <a class="dropdown-item" href="#">Print</a>
+                                    <a class="dropdown-item" href="#">Report</a>
+                                </div>
+                            </div>
                         </td>
                     </tr>
                     i++;

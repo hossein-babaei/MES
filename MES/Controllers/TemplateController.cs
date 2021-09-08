@@ -55,18 +55,18 @@ namespace MES.Mvc.Controllers
             if (item == null)
                 return NotFound();
 
-            string userId = _userManager.GetUserId(User);
             GetCultures cultures = new();
 
             var model = new FormViewModel
             {
-                CacheId = userId + "-edit-form",
+                CacheId = rowId + "-edit-form",
                 Cultures = cultures.GetAll().OrderBy(a => a.Name).ToList(),
                 SystemLanguage = item,
                 SystemTranslatesChangedId = new List<long>(),
-                SystemTranslates = await db.SystemTranslate.Include(a => a.SystemLanguage).AsNoTracking().Where(a => a.LanguageId.Equals(1L)).OrderByDescending(a => a.Id).ToPagedListAsync(1, 15)
+                SystemTranslateList = await db.SystemTranslate.Include(a => a.SystemLanguage).ToListAsync()
             };
 
+            model.SystemTranslates = model.SystemTranslateList.Where(a => a.LanguageId.Equals(item.Id)).OrderByDescending(a => a.Id).ToPagedList(1, 15);
             model.SystemTranslates.SearchDataResponse = new SearchDataResponseModel
             {
                 SortBy = "Id",
@@ -77,11 +77,6 @@ namespace MES.Mvc.Controllers
             ViewData["ViewModel"] = model;
 
             _memoryCache.Set(model.CacheId, model, options);
-            
-            //var x = JsonConvert.SerializeObject(model);
-
-            //HttpContext.Session.GetString(model.CacheId);
-            //HttpContext.Session.SetString(model.CacheId, x);
 
             return View(model.SystemLanguage);
         }
@@ -102,8 +97,8 @@ namespace MES.Mvc.Controllers
             {
                 if (cachedData.SystemTranslatesChangedId.Any())
                 {
-                    var cachedSystemTranslates = cachedData.SystemTranslates;
-                    var data = await db.SystemTranslate.Where(a => cachedData.SystemTranslatesChangedId.Contains(a.Id)).ToListAsync();
+                    var cachedSystemTranslates = cachedData.SystemTranslateList;
+                    var data = await db.SystemTranslate.Where(a => cachedData.SystemTranslatesChangedId.Distinct().Contains(a.Id)).ToListAsync();
                     foreach (var systemTranslate in data)
                     {
                         var cachedSystemTranslate = cachedSystemTranslates.Single(a => a.Id.Equals(systemTranslate.Id));
@@ -150,30 +145,32 @@ namespace MES.Mvc.Controllers
             //    return StatusCode(500, e.Message);
             //}
 
-            return Ok(new { type = "SystemTranslate", responseText = _localizer["The operation was successful."].ToString() });
+            return Ok(_localizer["The operation was successful."].ToString());
         }
 
         [HttpGet]
-        public IActionResult EditSystemTranslate(string id)
+        public IActionResult EditSystemTranslate(string id, string cacheId)
         {
-            string cacheId = $"{_userManager.GetUserId(User)}-edit-form";
+            ViewData["CacheId"] = cacheId;
             var cachedData = _memoryCache.Get<FormViewModel>(cacheId);
 
-            return PartialView("~/Views/Template/Edit/SystemTranslate.cshtml", cachedData.SystemTranslates.Single(a => a.RowId.Equals(id)));
+            //throws null refrence
+            //var item = cachedData.SystemTranslateList.Single(a => a.RowId.Equals(id));
+
+            var x = db.SystemTranslate.FirstOrDefault(a => a.RowId.Equals(id));
+            var item = cachedData.SystemTranslateList.First(a => a.Id.Equals(x.Id));
+            return PartialView("~/Views/Template/Edit/SystemTranslate.cshtml", item);
         }
 
         [HttpPost]
-        public IActionResult EditSystemTranslate(SystemTranslate s)
+        public IActionResult EditSystemTranslate(SystemTranslate s, string CacheId)
         {
             if (!ModelState.IsValid)
                 return BadRequest(_localizer["The operation was not successful. Details: Form validation error, please review posted data."].ToString());
 
-            string cacheId = $"{_userManager.GetUserId(User)}-edit-form";
-            var cachedData = _memoryCache.Get<FormViewModel>(cacheId);
+            var cachedData = _memoryCache.Get<FormViewModel>(CacheId);
 
-            cachedData.SystemTranslates.Where()
-
-            var item = cachedData.SystemTranslates.Single(a => a.Id.Equals(s.Id));
+            var item = cachedData.SystemTranslateList.Single(a => a.Id.Equals(s.Id));
 
             item.Key = s.Key;
             item.LastModifiedDateTime = DateTime.Now;
@@ -182,7 +179,7 @@ namespace MES.Mvc.Controllers
 
             cachedData.SystemTranslatesChangedId.Add(item.Id);
 
-            _memoryCache.Set(cacheId, cachedData);
+            _memoryCache.Set(CacheId, cachedData);
 
             return Ok(_localizer["The operation was successful."].ToString());
         }
@@ -204,6 +201,7 @@ namespace MES.Mvc.Controllers
         public List<CultureModel> Cultures { get; set; }
         public SystemLanguage SystemLanguage { get; set; }
         public List<long> SystemTranslatesChangedId { get; set; }
+        public List<SystemTranslate> SystemTranslateList { get; set; }
         public IPagedList<SystemTranslate> SystemTranslates { get; set; }
     }
 }

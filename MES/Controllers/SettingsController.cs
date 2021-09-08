@@ -211,14 +211,14 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit System Language")]
-        public async Task<IActionResult> EditSystemLanguage(long id)
+        public async Task<IActionResult> EditSystemLanguage(string id)
         {
-            var currentLanguages = await db.SystemLanguage.AsNoTracking().Where(a => !a.Id.Equals(id)).Select(a => a.Name).ToListAsync();
+            var currentLanguages = await db.SystemLanguage.AsNoTracking().Where(a => !a.RowId.Equals(id)).Select(a => a.Name).ToListAsync();
 
             GetCultures cultures = new();
             ViewData["CultureList"] = cultures.GetAll().Where(a => !currentLanguages.Contains(a.Name)).OrderBy(a => a.Name).ToList();
 
-            return PartialView("~/Views/Settings/Edit/SystemLanguage.cshtml", await db.SystemLanguage.FindAsync(id));
+            return PartialView("~/Views/Settings/Edit/SystemLanguage.cshtml", await db.SystemLanguage.AsNoTracking().FirstOrDefaultAsync(a => a.RowId.Equals(id)));
         }
 
         [HttpPost]
@@ -320,10 +320,10 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit System Translate")]
-        public async Task<IActionResult> EditSystemTranslate(long id)
+        public async Task<IActionResult> EditSystemTranslate(string id)
         {
             ViewData["Languages"] = await db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).ToListAsync();
-            return PartialView("~/Views/Settings/Edit/SystemTranslate.cshtml", await db.SystemTranslate.FindAsync(id));
+            return PartialView("~/Views/Settings/Edit/SystemTranslate.cshtml", await db.SystemTranslate.AsNoTracking().FirstAsync(a => a.RowId.Equals(id)));
         }
 
         [HttpPost]

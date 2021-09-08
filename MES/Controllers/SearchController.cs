@@ -5,21 +5,24 @@ using MES.Infra.Data.Context;
 using MES.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using X.PagedList;
 
-namespace MES.Controllers
+namespace MES.Mvc.Controllers
 {
     public class SearchController : Controller
     {
         private readonly ApplicationDbContext db;
+        private readonly IMemoryCache _memoryCache;
 
-        public SearchController(ApplicationDbContext context)
+        public SearchController(ApplicationDbContext context, IMemoryCache memoryCache)
         {
             db = context;
+            _memoryCache = memoryCache;
         }
 
         [HttpPost("/get-enum-values")]
@@ -112,6 +115,24 @@ namespace MES.Controllers
             ViewData["Data"] = data;
 
             return PartialView();
+        }
+
+        [HttpPost]
+        public IActionResult SystemTranslateCache(PagedListRequestModel request, string CacheId)
+        {
+            if (string.IsNullOrEmpty(CacheId))
+                return BadRequest();
+
+            request = AdvancedSearch.ProccessRequest(request, "Id", "desc");
+
+            var cachedData = _memoryCache.Get<FormViewModel>(CacheId);
+
+            var data = cachedData.SystemTranslateList.AsQueryable().Where(AdvancedSearch.MakeWhereCondition(request.Input, "SystemTranslate", db))
+                .OrderBy(request.SortBy, request.SortType).ToPagedList(request);
+
+            ViewData["Data"] = data;
+
+            return PartialView(nameof(SystemTranslate));
         }
     }
 }

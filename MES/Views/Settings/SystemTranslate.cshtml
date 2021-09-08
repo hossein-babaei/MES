@@ -91,8 +91,8 @@
                                 <td class="h6">@item.Value</td>
                             }
                             <td>
-                                <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemTranslate")', @item.Id)">
-                                    <i class="fa fa-edit"></i>
+                                <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemTranslate")', '@item.RowId')">
+                                    @Localizer["Edit"]
                                 </button>
                             </td>
                             <td>

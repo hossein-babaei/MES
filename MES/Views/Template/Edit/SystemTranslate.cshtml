@@ -10,8 +10,9 @@
         </div>
         <div class="modal-body">
             <form asp-action="EditSystemTranslate" data-valid="1" method="post" id="edit-form" autocomplete="off">
-                <input asp-for="Id" type="hidden" />
+                <input asp-for="Id" type="hidden" value="@Model.Id" />
                 <input asp-for="LanguageId" type="hidden" />
+                <input name="CacheId" value="@ViewData["CacheId"].ToString()" type="hidden" />
                 <div class="container">
                     <div class="row d-flex align-items-end">
 

@@ -23,34 +23,34 @@
             <tbody>
                 @foreach (var item in Model)
                 {
-                <tr>
-                    <td class="d-none">
-                        <div class="form-group form-check">
-                            <input type="checkbox" value="@item.Id" class="form-check-input" />
-                        </div>
-                    </td>
-                    <td>@i</td>
-                    <td><i class="flag-icon flag-icon-@item.RegionShortName.ToLowerInvariant() h5"></i></td>
-                    <td>@item.Name</td>
-                    <td>@item.DisplayName</td>
-                    <td>@item.NativeName</td>
-                    <td>@item.LanguageShortName</td>
-                    <td>
-                        @if (item.IsActive)
-                        {
-                            <span class="badge badge-success">@Localizer["Active"]</span>
-                        }
-                        else
-                        {
-                            <span class="badge badge-primary">@Localizer["Inactive"]</span>
-                        }
-                    </td>
-                    <td class="s-d-none">
-                        <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemLanguage")', @item.Id)">
-                            <i class="fa fa-edit"></i>
-                        </button>
-                    </td>
-                </tr>
+                    <tr>
+                        <td class="d-none">
+                            <div class="form-group form-check">
+                                <input type="checkbox" value="@item.Id" class="form-check-input" />
+                            </div>
+                        </td>
+                        <td>@i</td>
+                        <td><i class="flag-icon flag-icon-@item.RegionShortName.ToLowerInvariant() h5"></i></td>
+                        <td>@item.Name</td>
+                        <td>@item.DisplayName</td>
+                        <td>@item.NativeName</td>
+                        <td>@item.LanguageShortName</td>
+                        <td>
+                            @if (item.IsActive)
+                            {
+                                <span class="badge badge-success">@Localizer["Active"]</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-primary">@Localizer["Inactive"]</span>
+                            }
+                        </td>
+                        <td class="s-d-none">
+                            <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemLanguage")', @item.Id)">
+                                @Localizer["Edit"]
+                            </button>
+                        </td>
+                    </tr>
                     i++;
                 }
             </tbody>

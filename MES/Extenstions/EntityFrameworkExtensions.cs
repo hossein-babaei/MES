@@ -6,10 +6,11 @@ using System.Threading.Tasks;
 using System.Reflection.Emit;
 using System.Linq.Dynamic.Core;
 using System;
+using System.Collections.Generic;
 
 namespace MES.Extenstions
 {
-    public static class EntityFrameworkExtenstions
+    public static class EntityFrameworkExtensions
     {
         public static string GetDetailRelationKey(DbContext db, string source, string target)
         {
@@ -23,7 +24,6 @@ namespace MES.Extenstions
             var key = db.Model.FindEntityType(source).GetDeclaredReferencingForeignKeys();
             return key.FirstOrDefault(k => k.DependentToPrincipal != null && k.DeclaringEntityType.Name == target).Properties.FirstOrDefault().Name;
         }
-
 
         public static IQueryable<T> Where<T>(this IQueryable<T> source, string predicate, params object[] values)
         {

@@ -25,6 +25,173 @@ namespace Helpers.Controller
             return request;
         }
 
+        public static string MakeWhereCondition(string[] input, string tableName, ApplicationDbContext db)
+        {
+            string where = "";
+            if (input != null)
+            {
+                if (input.Length > 0)
+                {
+                    foreach (var item in input)
+                    {
+                        string decodedItem = HttpUtility.UrlDecode(item);
+                        var itemArray = decodedItem.Split('&');
+
+                        string glue = itemArray[0].Split('=')[1];
+                        string columnType = itemArray[1].Split('=')[1];
+                        string columnRelType = itemArray[2].Split('=')[1];
+                        string tableColumn = itemArray[3].Split('=')[1];
+                        int status = Convert.ToInt32(itemArray[4].Split('=')[1]);
+                        string type = itemArray[5].Split('=')[1];
+
+                        if (columnRelType.Equals(SystemModelPropertyRelationType.Many.ToString()))
+                            continue;
+
+
+                        if (!item.Equals(input[0]))
+                            where += $" {glue} ";
+
+
+                        string keyword = "";
+                        bool ignoreFollowing = false;
+                        if (columnType.Equals("DateTime"))
+                        {
+                            string year = itemArray[6].Split('=')[1];
+                            string month = itemArray[7].Split('=')[1];
+                            string day = itemArray[8].Split('=')[1];
+
+                            if (month == "0")
+                            {
+                                ignoreFollowing = true;
+
+                                var startDate = DateTime.Parse($"{year}/1/1");
+                                var endDate = new DateTime();
+                                var endDay = "30";
+                                bool isValid = false;
+                                while (!isValid)
+                                    try
+                                    {
+                                        endDate = DateTime.Parse($"{year}/12/{endDay}");
+                                        isValid = true;
+                                    }
+                                    catch (FormatException)
+                                    {
+                                        endDay = (Convert.ToInt32(endDay) - 1).ToString();
+                                    }
+
+                                if (status == 0)
+                                    where += $"(not ({tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' and {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}'))";
+                                else
+                                    where += $"({tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' and {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}')";
+                            }
+                            else if (month != "0" && day == "0")
+                            {
+                                ignoreFollowing = true;
+                                var startDate = DateTime.Parse($"{year}/{month}/1");
+                                var endDate = new DateTime();
+                                var endDay = "31";
+                                bool isValid = false;
+                                while (!isValid)
+                                    try
+                                    {
+                                        endDate = DateTime.Parse($"{year}/{month}/{endDay}");
+                                        isValid = true;
+                                    }
+                                    catch (FormatException)
+                                    {
+                                        endDay = (Convert.ToInt32(endDay) - 1).ToString();
+                                    }
+
+                                if (status == 0)
+                                    where += $"(not ({tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' and {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}'))";
+                                else
+                                    where += $"({tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' and {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}')";
+                            }
+                            else
+                            {
+                                var date = new DateTime();
+                                bool isValid = false;
+                                while (!isValid)
+                                    try
+                                    {
+                                        date = DateTime.Parse($"{year}/{month}/{day}");
+                                        isValid = true;
+                                    }
+                                    catch (FormatException)
+                                    {
+                                        day = (Convert.ToInt32(day) - 1).ToString();
+                                    }
+                                keyword = $"{date.Year}-{date.Month}-{date.Day}";
+                            }
+                        }
+                        else
+                            keyword = itemArray[6].Split('=')[1];
+
+                        if (!ignoreFollowing)
+                        {
+                            if (columnRelType.Equals(SystemModelPropertyRelationType.One.ToString()))
+                            {
+                                List<string> tableNames = new()
+                                {
+                                    tableName,
+                                    columnType
+                                };
+
+                                var relatedTables = db.SystemModel.AsNoTracking().Where(a => tableNames.Contains(a.Name)).Select(a => new { a.Name, a.Namespace }).ToList();
+                                var foreignKey = EntityFrameworkExtensions.GetRelationKey(db,
+                                    relatedTables.Where(a => a.Name.Equals(columnType)).Select(a => $"{a.Namespace}.{a.Name}").Single(),
+                                    relatedTables.Where(a => a.Name.Equals(tableName)).Select(a => $"{a.Namespace}.{a.Name}").Single());
+
+                                var values = keyword.Split("||", StringSplitOptions.RemoveEmptyEntries);
+
+                                if (values.Length == 1)
+                                    where += $"({MakeDecision(status, type, foreignKey, values[0])})";
+                                else
+                                {
+                                    string queryExt = "";
+                                    for (int i = 0; i < values.Length; i++)
+                                    {
+                                        if (i == values.Length - 1)
+                                            queryExt += $"{MakeDecision(status, type, foreignKey, values[i])})";
+                                        else if (i == 0)
+                                            queryExt += $"({MakeDecision(status, type, foreignKey, values[i])} or ";
+                                        else
+                                            queryExt += $"{MakeDecision(status, type, foreignKey, values[i])} or ";
+                                    }
+
+                                    where += queryExt;
+                                }
+                            }
+                            else
+                            {
+                                var values = keyword.Split("||", StringSplitOptions.RemoveEmptyEntries);
+
+                                if (values.Length == 1)
+                                    where += MakeDecision(status, type, tableColumn, keyword);
+                                else
+                                {
+                                    string queryExt = "";
+                                    for (int i = 0; i < values.Length; i++)
+                                    {
+                                        if (i == values.Length - 1)
+                                            queryExt += $"{MakeDecision(status, type, tableColumn, values[i])})";
+                                        else if (i == 0)
+                                            queryExt += $"({MakeDecision(status, type, tableColumn, values[i])} or ";
+                                        else
+                                            queryExt += $"{MakeDecision(status, type, tableColumn, values[i])} or ";
+                                    }
+
+                                    where += queryExt;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            return where;
+        }
+
         public static string MakeQuery(string[] input, string tableName, ApplicationDbContext db)
         {
             string query = $"select * from {tableName} with(nolock)";
@@ -164,7 +331,7 @@ namespace Helpers.Controller
                                 };
 
                                 var relatedTables = db.SystemModel.AsNoTracking().Where(a => tableNames.Contains(a.Name)).Select(a => new { a.Name, a.Namespace }).ToList();
-                                var foreignKey = EntityFrameworkExtenstions.GetRelationKey(db, 
+                                var foreignKey = EntityFrameworkExtensions.GetRelationKey(db, 
                                     relatedTables.Where(a => a.Name.Equals(columnType)).Select(a => $"{a.Namespace}.{a.Name}").Single(),
                                     relatedTables.Where(a => a.Name.Equals(tableName)).Select(a => $"{a.Namespace}.{a.Name}").Single());
 
