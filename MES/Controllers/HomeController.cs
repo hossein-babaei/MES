@@ -43,8 +43,8 @@ namespace MES.Controllers
         [Display(Name = "Home Page")]
         public async Task<IActionResult> Index()
         {
-            var data = await db.SystemTranslate.Where("Id=1 or Id=2").ToListAsync();
-            data = data.AsQueryable().Where("Id=2").ToList();
+            //var data = await db.SystemTranslate.Where("(LanguageId = 1) and Id > 1").ToListAsync();
+            //data = data.AsQueryable().Where("Id=2").ToList();
            //var fk = EntityFrameworkExtenstions.GetRelationKey(db, "MES.Domain.Models.SystemLanguage", "MES.Domain.Models.SystemTranslate");
 
            // var data = await db.SystemTranslate.FromSqlRaw("select * from SystemTranslate").Include(a => a.SystemLanguage).OrderBy("Id", "desc").ToListAsync();

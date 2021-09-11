@@ -853,6 +853,10 @@ table.sortable .sort-icon{
     right: 7px
 }
 
+div > label {
+    cursor: help
+}
+
 
 
 

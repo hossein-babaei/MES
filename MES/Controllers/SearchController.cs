@@ -69,7 +69,7 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> SystemLoginSlider(SearchDataRequest request)
+        public async Task<IActionResult> SystemLoginSlider(PagedListRequestModel request)
         {
             request.SortBy = string.IsNullOrWhiteSpace(request.SortBy) ? "Id" : request.SortBy;
             request.SortType = string.IsNullOrWhiteSpace(request.SortType) ? "desc" : request.SortType;
@@ -87,7 +87,7 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> SystemLanguage(SearchDataRequest request)
+        public async Task<IActionResult> SystemLanguage(PagedListRequestModel request)
         {
             request.SortBy = string.IsNullOrWhiteSpace(request.SortBy) ? "Id" : request.SortBy;
             request.SortType = string.IsNullOrWhiteSpace(request.SortType) ? "desc" : request.SortType;
@@ -126,7 +126,7 @@ namespace MES.Mvc.Controllers
             request = AdvancedSearch.ProccessRequest(request, "Id", "desc");
 
             var cachedData = _memoryCache.Get<FormViewModel>(CacheId);
-
+            
             var data = cachedData.SystemTranslateList.AsQueryable().Where(AdvancedSearch.MakeWhereCondition(request.Input, "SystemTranslate", db))
                 .OrderBy(request.SortBy, request.SortType).ToPagedList(request);
 

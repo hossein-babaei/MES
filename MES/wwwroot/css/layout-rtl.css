@@ -884,7 +884,7 @@ nav .svg {
     padding-right: 0;
 }
 
-.k-grid{
+.k-grid {
     font-size: 0.9rem
 }
 
@@ -903,6 +903,10 @@ nav .svg {
 
 table.sortable th {
     position: relative;
+}
+
+div > label {
+    cursor: help
 }
 
 

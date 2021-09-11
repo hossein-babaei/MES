@@ -68,7 +68,7 @@
     </div>
     <div class="card-body">
         <table class="table table-sm table-responsive-sm table-bordered m-0 sortable"
-               data-model="SystemTranslate" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="@data.SearchDataResponse.SortType">
+               data-model="SystemTranslate" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="@data.SearchDataResponse.SortType" data-edit-controller="@data.SearchDataResponse.TargetControllerForEditUrl">
             <thead>
                 <tr>
                     <th class="d-none">@Localizer["Select"]</th>
@@ -142,20 +142,19 @@
         <div class="container">
             <div class="row overflow-auto">
                 <div class="col-auto text-md-center mb-2 mb-sm-0">
-                    @Html.PagedListPager(data, page => Url.Action("SystemTranslate", "Search", new SearchDataRequest
+                    @Html.PagedListPager(data, page => Url.Action("SystemTranslate", "Search", new PagedListRequestModel
                {
                    Input = string.IsNullOrWhiteSpace(data.SearchDataResponse.Input) ? null : data.SearchDataResponse.Input.Split(";;;"),
                    PageNumber = page,
                    PageSize = data.PageSize,
                    SortBy = data.SearchDataResponse.SortBy,
-                   SortType = data.SearchDataResponse.SortType
+                   SortType = data.SearchDataResponse.SortType,
+                   TargetControllerForEditUrl = data.SearchDataResponse.TargetControllerForEditUrl
                }), pagerOptions)
                 </div>
                 <div class="col-auto @mAuto text-center s-d-none">
                     <label>@Localizer["Page size"]: </label>
-                    <select class="form-control w-50 d-inline-block"
-                            data-page="@data.PageNumber"
-                            onchange="changeSearchPageSize(this)">
+                    <select class="form-control w-50 d-inline-block" onchange="changePageSize(this)">
                         @for (int s = 15; s <= 50; s += 5)
                         {
                             <!option value="@s" @if (data.PageSize.Equals(s)) { <text> selected="selected" </text> }>

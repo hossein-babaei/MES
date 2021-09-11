@@ -52,13 +52,17 @@ function submitFormInModalAjax(btn) {
             beforeSend: function () {
                 preloader();
             },
-            success: function (r, status, xhr) {
+            success: function (r) {
                 console.log(r);
-                notify(r, 'success');
 
-                refreshTable('#append .card-body table');
+                if (r.status = 'success') {
+                    notify(r.message, 'success');
 
-                $(`#${modalId}`).modal('hide');
+                    refreshTable('#append .card-body table');
+
+                    $(`#${modalId}`).modal('hide');
+                }
+               
             },
             error: function (e) {
                 notify(e.responseText, 'error');

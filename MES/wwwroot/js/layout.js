@@ -35,10 +35,6 @@ function submitGeneral(form) {
         }
     }
 }
-function changePageSize(tag) {
-    var url = $(tag).data('action') + '?p=' + $(tag).data('page') + '&size=' + $(tag).val();
-    window.location.href = url;
-}
 function notify(msg, type) {
     toastr.options = {
         "closeButton": true,

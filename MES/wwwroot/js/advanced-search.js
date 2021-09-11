@@ -21,7 +21,7 @@ function closeSearchModal() {
     searchModal.modal('hide');
 }
 
-function generateminimizedConditionTitle(glue, colName, status, queryType, keyword) {
+function generateMinimizedConditionTitle(glue, colName, status, queryType, keyword) {
     if (queryType == '%a%')
         queryType = 'Contains';
     else if (queryType == 'a%')
@@ -208,7 +208,7 @@ function advancedSearchWithCondition(modelName, searchString) {
         '<input type="hidden" name="Keyword" value="' + keyword + '" />' +
         '</form>';
 
-    let minimizedConditionTitle = generateminimizedConditionTitle(glue, colName, status, queryType, keyword);
+    let minimizedConditionTitle = generateMinimizedConditionTitle(glue, colName, status, queryType, keyword);
     let newId = `condition-${Date.now()}`;
 
     let minimizedConditionTemplate = '<div class="col-auto min-con-container" id="' + newId + '"><div class="minimized-condition"><div class="d-none">' + readOnlyForm + '</div><span class="condition-title">' + minimizedConditionTitle + '</span></div></div>';
@@ -244,7 +244,7 @@ function newSearchCondition() {
                 keyword = `${year}/${month}/${day}`;
         }
 
-        let minimizedConditionTitle = generateminimizedConditionTitle(glue, colName, status, queryType, keyword);
+        let minimizedConditionTitle = generateMinimizedConditionTitle(glue, colName, status, queryType, keyword);
         let newId = `condition-${Date.now()}`;
         let minimizedConditionTemplate = '<div class="col-auto min-con-container" id="' + newId + '"><div class="minimized-condition"><div class="d-none">' + $(lastForm).parent().get(0).outerHTML + '</div><span class="condition-title">' + minimizedConditionTitle + '</span><span class="fa fa-times" title="Remove" onclick="removeMinimizedSearchCondition(this)"></span><span class="fa fa-pencil" title="Edit" onclick="editMinimizedSearchCondition(this)"></span></div></div>';
         searchModal.find('.head-row').append(minimizedConditionTemplate);
@@ -363,7 +363,7 @@ function saveAdvancedSearchEditCondition() {
     else
         keyword = form.find('input[name=Keyword]').val();
 
-    let minimizedConditionTitle = generateminimizedConditionTitle(glue, colName, status, queryType, keyword);
+    let minimizedConditionTitle = generateMinimizedConditionTitle(glue, colName, status, queryType, keyword);
 
     //clone form into memory
     let copy = form.clone(true);
@@ -626,6 +626,8 @@ function advancedSearchPagingHandler(data, status, xhr) {
         if (searchModal != undefined)
             searchModal.modal('hide');
 
+        goUp();
+
     } else {
 
         cardBody.find('table').addClass(['table-hover', 'mt-3', 'mb-0']).removeClass('m-0');
@@ -649,7 +651,8 @@ function refreshTable(table) {
         sortType = 'desc',
         modelName = tbl.data('model'),
         pageNumber = tbl.data('page'),
-        pageSize = tbl.data('page-size');
+        pageSize = tbl.data('page-size'),
+        editController = tbl.data('edit-controller');
 
     lastSortColumn = colName;
 
@@ -659,7 +662,7 @@ function refreshTable(table) {
     else
         input = input.split(';;;');
 
-    getTableData(modelName, input, pageNumber, pageSize, colName, sortType);
+    getTableData(modelName, input, pageNumber, pageSize, colName, sortType, editController);
 }
 
 //click event for table head (th) to sort the result
@@ -670,7 +673,8 @@ $(document).on('click', 'table.sortable th', function () {
         table = th.parents('table'),
         modelName = table.data('model'),
         pageNumber = table.data('page'),
-        pageSize = table.data('page-size');
+        pageSize = table.data('page-size'),
+        editController = table.data('edit-controller');
 
     if (colName === undefined)
         return false;
@@ -691,10 +695,32 @@ $(document).on('click', 'table.sortable th', function () {
     else
         input = input.split(';;;');
 
-    getTableData(modelName, input, pageNumber, pageSize, colName, sortType);
+    getTableData(modelName, input, pageNumber, pageSize, colName, sortType, editController);
 });
 
-function getTableData(modelName, input, pageNumber, pageSize, colName, sortType) {
+function changePageSize(tag) {
+    const
+        tbl = $(tag).parents('.card').find('table.sortable'),
+        sortType = 'desc',
+        modelName = tbl.data('model'),
+        pageNumber = tbl.data('page'),
+        pageSize = $(tag).val(),
+        editController = tbl.data('edit-controller');
+
+    let colName = 'reset';
+    if (lastSortColumn != '')
+        colName = lastSortColumn;
+
+    let input = tbl.next().val();
+    if (input == '')
+        input = [];
+    else
+        input = input.split(';;;');
+
+    getTableData(modelName, input, pageNumber, pageSize, colName, sortType, editController);
+}
+
+function getTableData(modelName, input, pageNumber, pageSize, colName, sortType, editController) {
     let dataSource = $('body').data('search-source'),
         cacheId = $('input[name=CacheId]').val();
 
@@ -711,7 +737,8 @@ function getTableData(modelName, input, pageNumber, pageSize, colName, sortType)
             'PageSize': pageSize,
             'SortBy': colName,
             'SortType': sortType,
-            'CacheId': cacheId
+            'CacheId': cacheId,
+            'TargetControllerForEditUrl': editController
         },
         dataType: 'html',
         beforeSend: function () {

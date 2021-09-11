@@ -14,6 +14,7 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Threading.Tasks;
 using X.PagedList;
 
@@ -55,11 +56,19 @@ namespace MES.Mvc.Controllers
             if (item == null)
                 return NotFound();
 
+            //checking cached data existance
+            string cacheId = rowId + "-edit-form";
+            if (_memoryCache.TryGetValue(cacheId, out FormViewModel cachedData))
+            {
+                ViewData["ViewModel"] = cachedData;
+                return View(cachedData.SystemLanguage);
+            }
+
             GetCultures cultures = new();
 
             var model = new FormViewModel
             {
-                CacheId = rowId + "-edit-form",
+                CacheId = cacheId,
                 Cultures = cultures.GetAll().OrderBy(a => a.Name).ToList(),
                 SystemLanguage = item,
                 SystemTranslatesChangedId = new List<long>(),
@@ -71,7 +80,8 @@ namespace MES.Mvc.Controllers
             {
                 SortBy = "Id",
                 SortType = "desc",
-                Input = AdvancedSearch.MakeSearchString(AdvancedSearchGlue.Initial, "SystemLanguage", SystemModelPropertyRelationType.One, "SystemLanguage", true, "eq", "1")
+                Input = AdvancedSearch.MakeSearchString(AdvancedSearchGlue.Initial, "SystemLanguage", SystemModelPropertyRelationType.One, "SystemLanguage", true, "eq", "1"),
+                TargetControllerForEditUrl = "Template"
             };
 
             ViewData["ViewModel"] = model;
@@ -154,12 +164,7 @@ namespace MES.Mvc.Controllers
             ViewData["CacheId"] = cacheId;
             var cachedData = _memoryCache.Get<FormViewModel>(cacheId);
 
-            //throws null refrence
-            //var item = cachedData.SystemTranslateList.Single(a => a.RowId.Equals(id));
-
-            var x = db.SystemTranslate.FirstOrDefault(a => a.RowId.Equals(id));
-            var item = cachedData.SystemTranslateList.First(a => a.Id.Equals(x.Id));
-            return PartialView("~/Views/Template/Edit/SystemTranslate.cshtml", item);
+            return PartialView("~/Views/Template/Edit/SystemTranslate.cshtml", cachedData.SystemTranslateList.FirstOrDefault(a => a.RowId.Equals(id)));
         }
 
         [HttpPost]
@@ -181,7 +186,15 @@ namespace MES.Mvc.Controllers
 
             _memoryCache.Set(CacheId, cachedData);
 
-            return Ok(_localizer["The operation was successful."].ToString());
+            return Json(new { message = _localizer["The operation was successful."].ToString(), status = "success" });
+        }
+
+        public IActionResult DiscardEditForm(string id)
+        {
+            if (_memoryCache.TryGetValue(id, out object cache))
+                _memoryCache.Remove(id);
+
+            return RedirectToAction(nameof(List));
         }
 
         public IActionResult TabbedForm()
@@ -192,7 +205,7 @@ namespace MES.Mvc.Controllers
             return View(db.SystemLanguage.Find(1L));
         }
 
-        
+
     }
 
     public class FormViewModel

@@ -16,7 +16,7 @@
         <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
     </li>
     <li class="breadcrumb-item">
-        <a href="#">Parent List</a>
+        <a asp-action="List" asp-controller="Template">Parent List</a>
     </li>
     <li class="breadcrumb-item active">@ViewData["Title"]</li>
 </ol>
@@ -102,7 +102,8 @@
                     </form>
                 </div>
                 <div class="card-footer text-center">
-                    <a class="btn btn-secondary btn-sm">@Localizer["Back"]</a>
+                    <a class="btn btn-secondary btn-sm" asp-action="List" asp-controller="Template">@Localizer["Back"]</a>
+                    <a class="btn btn-dark btn-sm" asp-action="DiscardEditForm" asp-controller="Template" asp-route-id="@viewModel.CacheId">@Localizer["Cancel"]</a>
                     <button class="btn btn-primary btn-sm" type="button" onclick="submitGeneral('#edit-form')">@Localizer["Submit"]</button>
                 </div>
             </div>
