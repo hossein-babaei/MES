@@ -31,8 +31,8 @@
 
 <div>
     <div class="card-body">
-        <table class="table table-sm table-responsive-sm table-bordered m-0 sortable"
-               data-model="SystemTranslate" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="@data.SearchDataResponse.SortType" data-edit-controller="@data.SearchDataResponse.TargetControllerForEditUrl">
+        <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="SystemTranslateTable"
+               data-model="SystemTranslate" data-sort-column="@data.SearchDataResponse.SortBy" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="@data.SearchDataResponse.SortType" data-edit-controller="@data.SearchDataResponse.TargetControllerForEditUrl">
             <thead>
                 <tr>
                     <th class="d-none">@Localizer["Select"]</th>

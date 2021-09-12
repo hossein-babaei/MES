@@ -261,6 +261,91 @@ function arrayRemove(arr, value) {
     });
 }
 
+//compare two array with eachother
+
+// Warn if overriding existing method
+if (Array.prototype.equals)
+    console.warn("Overriding existing Array.prototype.equals. Possible causes: New API defines the method, there's a framework conflict or you've got double inclusions in your code.");
+// attach the .equals method to Array's prototype to call it on any array
+Array.prototype.equals = function (array) {
+    // if the other array is a falsy value, return
+    if (!array)
+        return false;
+
+    // compare lengths - can save a lot of time 
+    if (this.length != array.length)
+        return false;
+
+    for (var i = 0, l = this.length; i < l; i++) {
+        // Check if we have nested arrays
+        if (this[i] instanceof Array && array[i] instanceof Array) {
+            // recurse into the nested arrays
+            if (!this[i].equals(array[i]))
+                return false;
+        }
+        else if (this[i] != array[i]) {
+            // Warning - two different object instances will never be equal: {x:20} != {x:20}
+            return false;
+        }
+    }
+    return true;
+}
+// Hide method from for-in loops
+Object.defineProperty(Array.prototype, "equals", { enumerable: false });
+
+//compare arrays without order
+function checkArrays(arrA, arrB) {
+
+    //check if lengths are different
+    if (arrA.length !== arrB.length) return false;
+
+    //slice so we do not effect the orginal
+    //sort makes sure they are in order
+    var cA = arrA.slice().sort();
+    var cB = arrB.slice().sort();
+
+    for (var i = 0; i < cA.length; i++) {
+        if (cA[i] !== cB[i]) return false;
+    }
+
+    return true;
+
+}
+
+//set value to local storage with given key and expire time
+
+function setToLocalStorageWithExpiry(key, value, minutesToExpire) {
+    const now = new Date()
+
+    // `item` is an object which contains the original value
+    // as well as the time when it's supposed to expire
+    let ttl = minutesToExpire * 60000;
+    const item = {
+        value: value,
+        expiry: now.getTime() + ttl,
+    }
+    localStorage.setItem(key, JSON.stringify(item))
+}
+
+//get value of local storage item with given key and checks the expire time
+function getLocalStorageValueWithExpiry(key) {
+    const itemStr = localStorage.getItem(key)
+    // if the item doesn't exist, return null
+    if (!itemStr)
+        return null;
+
+    const item = JSON.parse(itemStr)
+    const now = new Date()
+    // compare the expiry time of the item with the current time
+    if (now.getTime() > item.expiry) {
+        // If the item is expired, delete the item from storage
+        // and return null
+        localStorage.removeItem(key)
+        return null
+    }
+    return item.value
+}
+
 // Replace all SVG images with inline SVG
 function imgToSvg(tag) {
     var $img = $(tag);

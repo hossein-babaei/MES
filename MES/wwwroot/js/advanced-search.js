@@ -1,7 +1,7 @@
 ﻿const ascIcon = '<i class="text-primary fa fa-long-arrow-up sort-icon"></i>',
     descIcon = '<i class="text-primary fa fa-long-arrow-down sort-icon"></i>';
 
-let searchModal, activeModalCount = 0, zIndex = 1050, lastSortColumn = '';
+let searchModal, activeModalCount = 0, zIndex = 1050, lastSortColumn = '', currentTableId = '', tableCacheName = '';
 
 //click event for table row of result table and toggle checkbox in the table
 $(document).on('click', '.table-sm.table-hover tbody tr', function () {
@@ -191,15 +191,17 @@ function advancedSearchWithCondition(modelName, searchString) {
     let searchStrArray = searchString.split('&');
 
     let glue = searchStrArray[0].split('=')[1],
-        colType = searchStrArray[1].split('=')[1],
-        colRelType = searchStrArray[2].split('=')[1],
-        colName = searchStrArray[3].split('=')[1],
-        status = searchStrArray[4].split('=')[1],
-        queryType = searchStrArray[5].split('=')[1],
-        keyword = searchStrArray[6].split('=')[1];
+        conditionType = searchStrArray[1].split('=')[1],
+        colType = searchStrArray[2].split('=')[1],
+        colRelType = searchStrArray[3].split('=')[1],
+        colName = searchStrArray[4].split('=')[1],
+        status = searchStrArray[5].split('=')[1],
+        queryType = searchStrArray[6].split('=')[1],
+        keyword = searchStrArray[7].split('=')[1];
 
     let readOnlyForm = '<form>' +
         '<input type="hidden" name="Glue" value="' + glue + '" />' +
+        '<input type="hidden" name="ConditionType" value="' + conditionType + '" />' +
         '<input type="hidden" name="ColumnType" value="' + colType + '" />' +
         '<input type="hidden" name="ColumnRelationType" value="' + colRelType + '" />' +
         '<input type="hidden" name="Column" value="' + colName + '" />' +
@@ -225,17 +227,18 @@ function newSearchCondition() {
         const formToMinimizeObject = $(lastForm).serializeArray();
 
         let glue = formToMinimizeObject[0].value;
-        let colType = formToMinimizeObject[1].value;
-        let colRelType = formToMinimizeObject[2].value;
-        let colName = formToMinimizeObject[3].value;
-        let status = formToMinimizeObject[4].value; //0 for Antonym and 1 for normal
-        let queryType = formToMinimizeObject[5].value;
+        let conditionType = formToMinimizeObject[1].value;
+        let colType = formToMinimizeObject[2].value;
+        let colRelType = formToMinimizeObject[3].value;
+        let colName = formToMinimizeObject[4].value;
+        let status = formToMinimizeObject[5].value; //0 for Antonym and 1 for normal
+        let queryType = formToMinimizeObject[6].value;
 
-        let keyword = formToMinimizeObject[6].value;
+        let keyword = formToMinimizeObject[7].value;
         if (colType == 'DateTime') {
-            let year = formToMinimizeObject[6].value;
-            let month = formToMinimizeObject[7].value;
-            let day = formToMinimizeObject[8].value;
+            let year = formToMinimizeObject[7].value;
+            let month = formToMinimizeObject[8].value;
+            let day = formToMinimizeObject[9].value;
             if (month == 0)
                 keyword = year;
             else if (month > 0 && day == 0)
@@ -299,7 +302,7 @@ function removeMinimizedSearchCondition(t) {
             let colType = nextConHiddenForm.find('input[name=ColumnType]').val();
             let colRelType = nextConHiddenForm.find('input[name=ColumnRelationType]').val();
             nextConHiddenForm.find('.col-2').remove();
-            nextConHiddenForm.prepend('<input name="Glue" value="initial" type="hidden" /><input name="ColumnType" value="' + colType + '" type="hidden" /><input name="ColumnRelationType" value="' + colRelType + '" type="hidden" />');
+            nextConHiddenForm.prepend('<input name="Glue" value="initial" type="hidden" /><input name="ConditionType" value="normal" type="hidden" /><input name="ColumnType" value="' + colType + '" type="hidden" /><input name="ColumnRelationType" value="' + colRelType + '" type="hidden" />');
         } else {
             let selectedColumn = conditionToRemove.find('select[name=Column]').find('option:selected').val();
             let hiddenForm = conditionToRemove.find('.d-none > div').html();
@@ -544,6 +547,20 @@ function submitSearch(modelName) {
                         $('#append .card-footer').html(cardFooter.html());
 
                     searchModal.modal('hide');
+
+                    //updating local storage cache after successful response
+                    let cache = getLocalStorageValueWithExpiry(tableCacheName);
+                    setToLocalStorageWithExpiry(tableCacheName,
+                        {
+                            Input: $(`#${currentTableId}`).next().val(),
+                            ModelName: cache.ModelName,
+                            PageSize: cache.PageSize,
+                            SortColumn: cache.SortColumn,
+                            SortType: cache.SortType,
+                            EditController: cache.EditController
+                        },
+                        20);
+
                 } else {
 
                     cardBody.find('table').addClass(['table-hover', 'mt-3', 'mb-0']).removeClass('m-0');
@@ -555,7 +572,6 @@ function submitSearch(modelName) {
 
                     searchModal.find('#append-result').html('<div id="append">' + htmlStr + '</div>');
                 }
-
             },
             error: function (e) {
                 notify(e.responseText, 'error');
@@ -762,6 +778,18 @@ function getTableData(modelName, input, pageNumber, pageSize, colName, sortType,
                 if (cardFooter.length > 0)
                     $('#append .card-footer').html(cardFooter.html());
 
+                //updating local storage cache after successful response
+                setToLocalStorageWithExpiry(tableCacheName,
+                    {
+                        Input: $(`#${currentTableId}`).next().val(),
+                        ModelName: modelName,
+                        PageSize: pageSize,
+                        SortColumn: colName,
+                        SortType: sortType,
+                        EditController: editController
+                    },
+                    20);
+
             } else {
 
                 cardBody.find('table').addClass(['table-sm', 'table-hover', 'mt-3', 'mb-0']).removeClass('m-0');
@@ -882,3 +910,117 @@ function standardSearch(url, modalId) {
         }
     });
 }
+
+$(document).ready(function () {
+
+    if ($('table.sortable').length > 0) {
+        currentTableId = $('table.sortable').attr('id');
+
+        tableCacheName = currentTableId + '-cache';
+        let cache = getLocalStorageValueWithExpiry(tableCacheName),
+            table = $(`#${currentTableId}`),
+            currentInputData = table.next().val(),
+            currentSortData = {
+                modelName: table.data('model'),
+                sortColumn: table.data('sort-column'),
+                sortType: table.data('sort-type'),
+                pageSize: table.data('page-size')
+            };
+
+        if (currentInputData != '') {
+
+            let refreshData = false,
+                currentInputDataArr = currentInputData.split(';;;');
+
+            if (cache != null) {
+
+                //let cacheInputDataArr = cache.Input.split(';;;');
+
+                //if (!checkArrays(cacheInputDataArr, currentInputDataArr)) {
+
+                //    //checking input and readonly conditions
+                //    if (cacheInputDataArr.length > 0) {
+                //        let currentReadOnlyConditions = [], cacheReadOnlyConditions = [];
+
+                //        $.each(currentInputDataArr, function (i, v) {
+                //            //search for ConditionType=readonly
+                //            let isReadOnly = v.search('ConditionType=readonly');
+                //            if (isReadOnly > -1)
+                //                currentReadOnlyConditions.push(v);
+                //        });
+
+                //        $.each(cacheInputDataArr, function (i, v) {
+                //            let isReadOnly = v.search('ConditionType=readonly');
+                //            if (isReadOnly > -1)
+                //                cacheReadOnlyConditions.push(v);
+                //        });
+
+                //        let checkResult = !checkArrays(currentReadOnlyConditions, cacheReadOnlyConditions);
+                //        if (!checkArrays(currentReadOnlyConditions, cacheReadOnlyConditions)) {
+                //            cache.Input = currentInputData;
+                //            refreshData = true;
+                //        }
+                //    } else {
+                //        if (currentInputData != '') {
+                //            cache.Input = currentInputData;
+                //            refreshData = true;
+                //        }
+                //    }
+
+                //}
+                
+                //checking other stuffs
+                if (cache.SortColumn != currentSortData.sortColumn ||
+                    cache.SortType != currentSortData.sortType ||
+                    cache.PageSize != currentSortData.pageSize) {
+                    refreshData = true;
+                }
+
+                if (refreshData)
+                    getTableData(cache.ModelName, cache.Input.split(';;;'), 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
+
+                setToLocalStorageWithExpiry(tableCacheName,
+                    {
+                        Input: cache.Input,
+                        ModelName: cache.ModelName,
+                        PageSize: cache.PageSize,
+                        SortColumn: cache.SortColumn,
+                        SortType: cache.SortType,
+                        EditController: cache.EditController
+                    },
+                    20);
+            } else {
+                setToLocalStorageWithExpiry(tableCacheName,
+                    {
+                        Input: currentInputData,
+                        ModelName: table.data('model'),
+                        PageSize: table.data('page-size'),
+                        SortColumn: table.data('sort-column'),
+                        SortType: table.data('sort-type'),
+                        EditController: table.data('edit-controller')
+                    },
+                    20);
+            }
+
+        } else {
+
+            if (cache != null &&
+                cache.SortColumn != currentSortData.sortColumn ||
+                cache.SortType != currentSortData.sortType ||
+                cache.PageSize != currentSortData.pageSize) {
+                getTableData(cache.ModelName, [], 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
+            }
+
+            setToLocalStorageWithExpiry(tableCacheName,
+                {
+                    Input: '',
+                    ModelName: table.data('model'),
+                    PageSize: table.data('page-size'),
+                    SortColumn: table.data('sort-column'),
+                    SortType: table.data('sort-type'),
+                    EditController: table.data('edit-controller')
+                },
+                20);
+        }
+    }
+});

@@ -1,4 +1,6 @@
-﻿function getCreate(action, parentId) {
+﻿$('body').data('search-source', 'cache');
+
+function getCreate(action, parentId) {
     preloader();
     $.get(action, { 'id': parentId }, function (r) {
         $('#create-modal').html(r);
@@ -74,7 +76,3 @@ function submitFormInModalAjax(btn) {
     }
         
 }
-
-$(document).ready(function () {
-    $('body').data('search-source', 'cache');
-});

@@ -1,0 +1,212 @@
+﻿@model SystemModel
+
+@{
+    string selectedColumnType = Model.Properties_SystemModelId.Single(a => a.Name.Equals(Model.DefaultSelectedProperty)).Type;
+    var selectedRelationType = Model.Properties_SystemModelId.Single(a => a.Name.Equals(Model.DefaultSelectedProperty)).RelationType;
+
+    string searchType = ViewData["SearchType"].ToString();
+    string conditionType = ViewData["ConditionType"].ToString();
+}
+
+<div class="new-row">
+    <form class="form-row position-relative">
+
+        <div class="col-12">
+            <div class="form-row">
+                @if (conditionType == "initial")
+                {
+                    <div class="col-4">
+                        <div class="form-group">
+                            <input name="Glue" value="initial" type="hidden" />
+                            <input name="ConditionType" value="normal" type="hidden" />
+                            <input name="ColumnType" value="@selectedColumnType" type="hidden" />
+                            <input name="ColumnRelationType" value="@selectedRelationType" type="hidden" />
+                            <label class="label-sm">@Localizer["Table column"]</label>
+                            <select name="Column" class="form-control form-control-sm" onchange="searchColumnChange(this)">
+                                @foreach (var prop in Model.Properties_SystemModelId)
+                                {
+                                    <!option value="@prop.Name" data-type="@prop.Type" data-rel-type="@prop.RelationType"
+                                             @(Model.DefaultSelectedProperty.Equals(prop.Name) ? "selected" : "")>
+                                        @DataLocalizer[$"{Model.Name}**{prop.Name}"]
+                                    </!option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="col-2">
+                        <div class="form-group">
+                            <label class="label-sm">@Localizer["Query glue"]</label>
+                            <select name="Glue" class="form-control form-control-sm">
+                                <option value="and">@Localizer["And"]</option>
+                                <option value="or">@Localizer["Or"]</option>
+                            </select>
+                        </div>
+                        <input name="ConditionType" value="normal" type="hidden" />
+                        <input name="ColumnType" value="@selectedColumnType" type="hidden" />
+                        <input name="ColumnRelationType" value="@selectedRelationType" type="hidden" />
+                    </div>
+                    <div class="col-3">
+                        <div class="form-group">
+                            <label class="label-sm">@Localizer["Table column"]</label>
+                            <select name="Column" class="form-control form-control-sm" onchange="searchColumnChange(this)">
+                                @foreach (var prop in Model.Properties_SystemModelId)
+                                {
+                                    <!option value="@prop.Name" data-type="@prop.Type" data-rel-type="@prop.RelationType"
+                                             @(Model.DefaultSelectedProperty.Equals(prop.Name) ? "selected" : "")>
+                                        @DataLocalizer[$"{Model.Name}**{prop.Name}"]
+                                    </!option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                }
+                <div class="@(conditionType == "initial" ? "col-4" : "col-3")">
+                    <div class="form-group">
+                        <label class="label-sm">@Localizer["Status"]</label>
+                        <select name="Status" class="form-control form-control-sm">
+                            <option value="1">@Localizer["Normal"]</option>
+                            <option value="0">@Localizer["Antonym (!)"]</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="form-group">
+                        <label class="label-sm">@Localizer["Type"]</label>
+                        <select name="Type" class="form-control form-control-sm">
+                            @if (selectedColumnType == "string")
+                            {
+                                <option value="eq">@Localizer["Equals to"]</option>
+                                <option value="%a%">@Localizer["Contains"]</option>
+                                <option value="a%">@Localizer["Start with"]</option>
+                                <option value="%a">@Localizer["End with"]</option>
+                                <option value=">">></option>
+                                <option value="<">&lt;</option>
+                                <option value=">eq">>=</option>
+                                <option value="<eq">&lt;=</option>
+                            }
+                            else if (selectedColumnType == "int" || selectedColumnType == "long" || selectedColumnType == "DateTime")
+                            {
+                                <option value="eq">@Localizer["Equals to"]</option>
+                                <option value=">">></option>
+                                <option value="<">&lt;</option>
+                                <option value=">eq">>=</option>
+                                <option value="<eq">&lt;=</option>
+                            }
+                            else if (selectedColumnType == "bool")
+                            {
+                                <option value="%a%">@Localizer["Contains"]</option>
+                            }
+                            else
+                            {
+                                <option value="eq">@Localizer["Equals to"]</option>
+                                if (selectedRelationType == SystemModelPropertyRelationType.None)
+                                {
+                                    <option value="%a%">@Localizer["Contains"]</option>
+                                }
+                                <option value="a%">@Localizer["Start with"]</option>
+                                <option value="%a">@Localizer["End with"]</option>
+                                <option value=">">></option>
+                                <option value="<">&lt;</option>
+                                <option value=">eq">>=</option>
+                                <option value="<eq">&lt;=</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 keyword">
+            @if (selectedColumnType == "bool")
+            {
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="Keyword" value="1" checked><label class="form-check-label">True</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="Keyword" value="0"><label class="form-check-label">False</label>
+                </div>
+            }
+            @*else if (selectedColumnType == "int" || selectedColumnType == "long")
+                {
+                    <input name="Keyword" class="form-control form-control-sm" type="number">
+                }*@
+            else if (selectedColumnType == "DateTime")
+            {
+                var currentYear = CultureInfo.CurrentCulture.Calendar.GetYear(DateTime.Now);
+
+                List<int> years = new();
+                for (int i = currentYear - 30; i <= currentYear + 10; i++)
+                    years.Add(i);
+
+                <div class="form-row">
+                    <div class="col">
+                        <select name="Year" class="form-control form-control-sm">
+                            @foreach (var year in years)
+                            {
+                                <!option value="@year" @if (year == currentYear) { <text> selected="selected" </text> }>@year</!option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col">
+                        <select name="Month" class="form-control form-control-sm" onchange="checkAdvancedSearchMonth(this)">
+                            <option value="0" selected="selected">---</option>
+                            @for (int i = 1; i <= 12; i++)
+                            {
+                                <!option value="@i">@i</!option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col">
+                        <select name="Day" class="form-control form-control-sm" onchange="chechAdvancedSearchDay(this)">
+                            <option value="0" selected="selected">---</option>
+                            @for (int i = 1; i <= 31; i++)
+                            {
+                                <!option value="@i">@i</!option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <a class="btn btn-primary btn-sm" onclick="setTodayForAdvancedSearchDate(this)">@Localizer["Today"]</a>
+                    </div>
+                </div>
+            }
+            else
+            {
+                if (selectedRelationType == SystemModelPropertyRelationType.None)
+                {
+                    if (selectedColumnType.Contains("|enum"))
+                    {
+                        var enumValues = (List<EnumNameValuePairVM>)ViewData["EnumValues"];
+                        <select name="Keyword" class="form-control form-control-sm">
+                            @foreach (var val in enumValues)
+                            {
+                                <option value="@val.Value">@val.Name</option>
+                            }
+                        </select>
+                    }
+                    else
+                    {
+                        <input name="Keyword" class="form-control form-control-sm" type="text" placeholder="@Localizer["Type here..."]">
+                    }
+                }
+                else
+                {
+                    <div class="form-row">
+                        <div class="col-auto">
+                            <a class="btn btn-outline-primary btn-sm" onclick="searchInRelation(this)">@Localizer["See More"]</a>
+                        </div>
+                        <div class="col">
+                            <input name="Keyword" class="form-control form-control-sm" type="text" placeholder="@Localizer["Type here..."]">
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </form>
+    @if (searchType != "normal")
+    {
+        <div id="append-result"></div>
+    }
+</div>

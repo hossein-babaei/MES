@@ -12,8 +12,8 @@ namespace Helpers.Controller
 {
     public static class AdvancedSearch
     {
-        public static string MakeSearchString(AdvancedSearchGlue glue, string columnType, SystemModelPropertyRelationType columnRelationType, string column, bool status, string type, string keyword)
-            => $"Glue={glue.ToString().ToLower()}&ColumnType={columnType}&ColumnRelationType={columnRelationType}&Column={column}&Status={Convert.ToInt32(status)}&type={type}&keyword={keyword}";
+        public static string MakeSearchString(AdvancedSearchGlue glue, string conditionType, string columnType, SystemModelPropertyRelationType columnRelationType, string column, bool status, string type, string keyword)
+            => $"Glue={glue.ToString().ToLower()}&ConditionType={conditionType}&ColumnType={columnType}&ColumnRelationType={columnRelationType}&Column={column}&Status={Convert.ToInt32(status)}&type={type}&keyword={keyword}";
 
         public static PagedListRequestModel ProccessRequest(PagedListRequestModel request, string defaultSortColumn, string defaultSortType)
         {
@@ -41,11 +41,11 @@ namespace Helpers.Controller
                         var itemArray = decodedItem.Split('&');
 
                         string glue = itemArray[0].Split('=')[1];
-                        string columnType = itemArray[1].Split('=')[1];
-                        string columnRelType = itemArray[2].Split('=')[1];
-                        string tableColumn = itemArray[3].Split('=')[1];
-                        int status = Convert.ToInt32(itemArray[4].Split('=')[1]);
-                        string type = itemArray[5].Split('=')[1];
+                        string columnType = itemArray[2].Split('=')[1];
+                        string columnRelType = itemArray[3].Split('=')[1];
+                        string tableColumn = itemArray[4].Split('=')[1];
+                        int status = Convert.ToInt32(itemArray[5].Split('=')[1]);
+                        string type = itemArray[6].Split('=')[1];
 
 
                         if (!item.Equals(input[0]))
@@ -56,9 +56,9 @@ namespace Helpers.Controller
                         bool ignoreFollowing = false;
                         if (columnType.Equals("DateTime"))
                         {
-                            string year = itemArray[6].Split('=')[1];
-                            string month = itemArray[7].Split('=')[1];
-                            string day = itemArray[8].Split('=')[1];
+                            string year = itemArray[7].Split('=')[1];
+                            string month = itemArray[8].Split('=')[1];
+                            string day = itemArray[9].Split('=')[1];
 
                             if (month == "0")
                             {
@@ -125,7 +125,7 @@ namespace Helpers.Controller
                             }
                         }
                         else
-                            keyword = itemArray[6].Split('=')[1];
+                            keyword = itemArray[7].Split('=')[1];
 
                         if (!ignoreFollowing)
                         {
@@ -272,11 +272,11 @@ namespace Helpers.Controller
                         var itemArray = decodedItem.Split('&');
 
                         string glue = itemArray[0].Split('=')[1];
-                        string columnType = itemArray[1].Split('=')[1];
-                        string columnRelType = itemArray[2].Split('=')[1];
-                        string tableColumn = itemArray[3].Split('=')[1];
-                        int status = Convert.ToInt32(itemArray[4].Split('=')[1]);
-                        string type = itemArray[5].Split('=')[1];
+                        string columnType = itemArray[2].Split('=')[1];
+                        string columnRelType = itemArray[3].Split('=')[1];
+                        string tableColumn = itemArray[4].Split('=')[1];
+                        int status = Convert.ToInt32(itemArray[5].Split('=')[1]);
+                        string type = itemArray[6].Split('=')[1];
 
                         if (columnRelType.Equals(SystemModelPropertyRelationType.Many.ToString()))
                             continue;
@@ -290,9 +290,9 @@ namespace Helpers.Controller
                         bool ignoreFollowing = false;
                         if (columnType.Equals("DateTime"))
                         {
-                            string year = itemArray[6].Split('=')[1];
-                            string month = itemArray[7].Split('=')[1];
-                            string day = itemArray[8].Split('=')[1];
+                            string year = itemArray[7].Split('=')[1];
+                            string month = itemArray[8].Split('=')[1];
+                            string day = itemArray[9].Split('=')[1];
 
                             if (month == "0")
                             {
@@ -361,7 +361,7 @@ namespace Helpers.Controller
                             }
                         }
                         else
-                            keyword = itemArray[6].Split('=')[1];
+                            keyword = itemArray[7].Split('=')[1];
 
                         if (!ignoreFollowing)
                         {

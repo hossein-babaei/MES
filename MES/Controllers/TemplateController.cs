@@ -80,7 +80,7 @@ namespace MES.Mvc.Controllers
             {
                 SortBy = "Id",
                 SortType = "desc",
-                Input = AdvancedSearch.MakeSearchString(AdvancedSearchGlue.Initial, "SystemLanguage", SystemModelPropertyRelationType.One, "SystemLanguage", true, "eq", "1"),
+                Input = AdvancedSearch.MakeSearchString(AdvancedSearchGlue.Initial, "readonly", "SystemLanguage", SystemModelPropertyRelationType.One, "SystemLanguage", true, "eq", "1"),
                 TargetControllerForEditUrl = "Template"
             };
 
