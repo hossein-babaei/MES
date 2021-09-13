@@ -469,17 +469,18 @@ namespace Helpers.Controller
             }
             else
             {
+                keyword = keyword.ToLower();
                 condition += type switch
                 {
-                    "%a%" => $"{tableColumn}.Contains(\"{keyword}\")",
-                    "a%" => $"{tableColumn}.StartsWith(\"{keyword}\")",
-                    "%a" => $"{tableColumn}.EndsWith(\"{keyword}\")",
-                    "eq" => $"{tableColumn}.Equals(\"{keyword}\")",
-                    ">" => $"{tableColumn} > \"{keyword}\"",
-                    "<" => $"{tableColumn} < \"{keyword}\"",
-                    ">eq" => $"{tableColumn} >= \"{keyword}\"",
-                    "<eq" => $"{tableColumn} <= \"{keyword}\"",
-                    _ => $"{tableColumn}.Equals(\"{keyword}\")",
+                    "%a%" => $"{tableColumn}.ToLower().Contains(\"{keyword}\")",
+                    "a%" => $"{tableColumn}.ToLower().StartsWith(\"{keyword}\")",
+                    "%a" => $"{tableColumn}.ToLower().EndsWith(\"{keyword}\")",
+                    "eq" => $"{tableColumn}.ToLower().Equals(\"{keyword}\")",
+                    ">" => $"{tableColumn}.ToLower() > \"{keyword}\"",
+                    "<" => $"{tableColumn}.ToLower() < \"{keyword}\"",
+                    ">eq" => $"{tableColumn}.ToLower() >= \"{keyword}\"",
+                    "<eq" => $"{tableColumn}.ToLower() <= \"{keyword}\"",
+                    _ => $"{tableColumn}.ToLower().Equals(\"{keyword}\")",
                 };
             }
 

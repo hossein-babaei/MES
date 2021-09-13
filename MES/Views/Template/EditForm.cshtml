@@ -67,7 +67,7 @@
                                 </div>
 
                                 <div class="form-group col-md-6">
-                                    <label asp-for="NativeName"></label>
+                                    <label asp-for="NativeName" data-help-key="@Html.DisplayName(nameof(Model.NativeName))"></label>
                                     <input asp-for="NativeName" readonly class="form-control">
                                     <span asp-validation-for="NativeName" class="text-danger"></span>
                                 </div>

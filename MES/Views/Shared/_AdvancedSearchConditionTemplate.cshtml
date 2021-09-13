@@ -26,7 +26,7 @@
                                 @foreach (var prop in Model.Properties_SystemModelId)
                                 {
                                     <!option value="@prop.Name" data-type="@prop.Type" data-rel-type="@prop.RelationType"
-                                             @(Model.DefaultSelectedProperty.Equals(prop.Name) ? "selected" : "")>
+                                            @if (Model.DefaultSelectedProperty.Equals(prop.Name)) { <text>selected="selected"</text> }>
                                         @DataLocalizer[$"{Model.Name}**{prop.Name}"]
                                     </!option>
                                 }

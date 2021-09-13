@@ -37,7 +37,7 @@
                 <button class="btn btn-primary btn-sm" onclick="getCreate('@Url.Action("CreateSystemTranslate")', @viewModel.SystemLanguage.Id)">@Localizer["Create new"]</button>
             </div>
             <div class="col-auto">
-                <button class="btn btn-secondary btn-sm" onclick="advancedSearchWithCondition('SystemTranslate', '@data.SearchDataResponse.Input')">@Localizer["Search"]</button>
+                <button class="btn btn-secondary btn-sm" onclick="advancedSearch('SystemTranslate')">@Localizer["Search"]</button>
             </div>
 
             <div class="col"></div>
