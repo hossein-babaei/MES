@@ -54,13 +54,14 @@
                    data-model="SystemTranslate" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="Settings">
                 <thead>
                     <tr>
-                        <th width="50">#</th>
+                        <th class="d-none">@Localizer["Select"]</th>
+                        <th data-col="reset" class="pointer" title="@Localizer["Reset Sort"]" width="50">#</th>
                         <th data-col="LanguageId" class="pointer" width="70">@Html.DisplayNameFor(model => model.LanguageId)</th>
                         <th data-col="Type" class="pointer">@Html.DisplayNameFor(model => model.Type)</th>
                         <th data-col="Key" class="pointer">@Html.DisplayNameFor(model => model.Key)</th>
                         <th data-col="Value" class="pointer">@Html.DisplayNameFor(model => model.Value)</th>
-                        <th width="60">@Localizer["Edit"]</th>
-                        <th width="60">@Localizer["Help"]</th>
+                        <th class="s-d-none">@Localizer["Edit"]</th>
+                        <th class="s-d-none">@Localizer["Extra"]</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -77,28 +78,40 @@
                             SystemTranslateTypes.Function => Localizer["Function"],
                             _ => "",
                         };
-                        <tr>
+                        <tr data-row-id="@item.RowId">
+                            <td class="d-none">
+                                <div class="form-group form-check">
+                                    <input type="checkbox" value="@item.Id" class="form-check-input" />
+                                </div>
+                            </td>
                             <td>@i</td>
                             <td title="@item.SystemLanguage.Name"><i class="flag-icon flag-icon-@item.SystemLanguage.RegionShortName.ToLowerInvariant() h5 m-0"></i></td>
-                            <td>@itemType</td>
-                            <td class="h6">@item.Key</td>
+                            <td tabindex="1">@itemType</td>
+                            <td class="h6 editable" data-initial-val="@item.Key" data-val="" data-input-type="text" data-col-name="Key">@item.Key</td>
                             @if (string.IsNullOrWhiteSpace(item.Value))
                             {
-                                <td class="h6">---</td>
+                                <td class="h6 editable" data-initial-val="@item.Value" data-val="" data-input-type="text" data-col-name="Value">---</td>
                             }
                             else
                             {
-                                <td class="h6">@item.Value</td>
+                                <td class="h6 editable" data-initial-val="@item.Value" data-val="" data-input-type="text" data-col-name="Value">@item.Value</td>
                             }
-                            <td>
-                                <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemTranslate")', '@item.RowId')">
+                            <td class="s-d-none">
+                                <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemTranslate", "Settings")', '@item.RowId')">
                                     @Localizer["Edit"]
                                 </button>
                             </td>
-                            <td>
-                                <a asp-action="CreateSystemHelp" asp-route-translateId="@item.Id" class="btn btn-primary btn-sm">
-                                    <i class="fa fa-info"></i>
-                                </a>
+                            <td class="s-d-none">
+                                <div class="dropdown">
+                                    <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        @Localizer["Extra"]
+                                    </button>
+                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                        <a class="dropdown-item" asp-controller="Settings" asp-action="CreateSystemHelp" asp-route-translateId="@item.RowId" asp-route-returnUrl="@Url.Action("SystemTranslate", "Settings")">@Localizer["Help"]</a>
+                                        <a class="dropdown-item" href="#">Print</a>
+                                        <a class="dropdown-item" href="#">Report</a>
+                                    </div>
+                                </div>
                             </td>
                         </tr>
                         i++;

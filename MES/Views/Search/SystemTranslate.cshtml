@@ -59,7 +59,7 @@
                         SystemTranslateTypes.Function => Localizer["Function"],
                         _ => "",
                     };
-                    <tr>
+                    <tr data-row-id="@item.RowId">
                         <td class="d-none">
                             <div class="form-group form-check">
                                 <input type="checkbox" value="@item.Id" class="form-check-input" />
@@ -68,14 +68,14 @@
                         <td>@i</td>
                         <td title="@item.SystemLanguage.Name"><i class="flag-icon flag-icon-@item.SystemLanguage.RegionShortName.ToLowerInvariant() h5 m-0"></i></td>
                         <td tabindex="1">@itemType</td>
-                        <td class="h6">@item.Key</td>
+                        <td class="h6 editable" data-initial-val="@item.Key" data-val="" data-input-type="text" data-col-name="Key">@item.Key</td>
                         @if (string.IsNullOrWhiteSpace(item.Value))
                         {
-                            <td class="h6">---</td>
+                            <td class="h6 editable" data-initial-val="@item.Value" data-val="" data-input-type="text" data-col-name="Value">---</td>
                         }
                         else
                         {
-                            <td class="h6">@item.Value</td>
+                            <td class="h6 editable" data-initial-val="@item.Value" data-val="" data-input-type="text" data-col-name="Value">@item.Value</td>
                         }
                         <td class="s-d-none">
                             <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemTranslate", data.SearchDataResponse.TargetControllerForEditUrl)', '@item.RowId')">
@@ -88,7 +88,7 @@
                                     @Localizer["Extra"]
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                    <a class="dropdown-item" asp-action="CreateSystemHelp" asp-route-translateId="@item.Id">@Localizer["Help"]</a>
+                                    <a class="dropdown-item" asp-controller="Settings" asp-action="CreateSystemHelp" asp-route-translateId="@item.RowId" asp-route-returnUrl="@Url.Action("SystemTranslate", "Settings")">@Localizer["Help"]</a>
                                     <a class="dropdown-item" href="#">Print</a>
                                     <a class="dropdown-item" href="#">Report</a>
                                 </div>

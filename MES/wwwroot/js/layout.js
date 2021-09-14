@@ -388,6 +388,36 @@ $('img.svg').each(function () {
     imgToSvg(this);
 });
 
+function getSystemHelpContent(key, type) {
+    if ($.trim(key) != '') {
+        $.ajax({
+            type: 'POST',
+            url: '/Home/GetSystemHelpByKey',
+            data: { 'key': key, 'type': type },
+            dataType: 'html',
+            beforeSend: function () {
+                preloader();
+            },
+            success: function (r) {
+                $('#system-help-modal').html(r);
+                $('#system-help-modal').modal('show');
+            },
+            error: function (e) {
+                notify(e.responseText, 'error');
+            },
+            complete: function () {
+                preloader();
+            }
+        });
+    } else
+        notify($('#help-key-null-translate').val(), 'error');
+}
+
+//data annotations click event to load system help
+$(document).on('click', '[data-help-key]', function () {
+    getSystemHelpContent($(this).data('help-key'), 'dataAnnotations');
+});
+
 $(document).ready(function () {
     //getting all cookies with help of js-cookie lib to use or set sidebar style
     var cookies = Cookies.get();

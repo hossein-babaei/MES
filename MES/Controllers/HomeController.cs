@@ -22,6 +22,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
+using MES.Domain.Enums;
 
 namespace MES.Controllers
 {
@@ -31,6 +32,7 @@ namespace MES.Controllers
         private readonly ApplicationDbContext db;
         private readonly ILogger<HomeController> _logger;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly string culture = CultureInfo.CurrentCulture.Name;
 
         public HomeController(ApplicationDbContext db, ILogger<HomeController> logger, UserManager<ApplicationUser> userManager)
         {
@@ -96,6 +98,31 @@ namespace MES.Controllers
 
 
             return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> GetSystemHelpByKey(string key, string type)
+        {
+            if (string.IsNullOrWhiteSpace(key))
+                return BadRequest();
+
+            var enumType = type switch
+            {
+                "dataAnnotations" => SystemTranslateTypes.DataAnnotations,
+                _ => SystemTranslateTypes.ViewsAndContents,
+            };
+
+            long currenLanguageId = await db.SystemLanguage.AsNoTracking().Where(a => a.Name.Equals(culture)).Select(a => a.Id).FirstAsync();
+
+            var item = await (from a in db.SystemHelp
+                              join b in db.SystemTranslate on a.SystemTranslateId equals b.Id
+                              where b.Key.Equals(key) && b.Type.Equals(enumType) && !a.ValidTo.HasValue && b.LanguageId.Equals(currenLanguageId)
+                              select a).AsNoTracking().FirstOrDefaultAsync();
+
+            if (item == null)
+                return NotFound();
+
+            return PartialView("_SystemHelpModal", item);
         }
 
         public IActionResult AccessDenied()

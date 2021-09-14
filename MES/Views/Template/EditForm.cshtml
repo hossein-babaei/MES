@@ -55,13 +55,13 @@
                                 </fieldset>
 
                                 <div class="form-group col-md-6">
-                                    <label asp-for="Name"></label>
+                                    <label asp-for="Name" data-help-key="@Html.DisplayName(nameof(Model.Name))"></label>
                                     <input asp-for="Name" readonly class="form-control">
                                     <span asp-validation-for="Name" class="text-danger"></span>
                                 </div>
 
                                 <div class="form-group col-md-6">
-                                    <label asp-for="DisplayName"></label>
+                                    <label asp-for="DisplayName" data-help-key="@Html.DisplayName(nameof(Model.DisplayName))"></label>
                                     <input asp-for="DisplayName" readonly class="form-control">
                                     <span asp-validation-for="DisplayName" class="text-danger"></span>
                                 </div>
@@ -73,13 +73,13 @@
                                 </div>
 
                                 <div class="form-group col-md-6">
-                                    <label asp-for="LanguageShortName"></label>
+                                    <label asp-for="LanguageShortName" data-help-key="@Html.DisplayName(nameof(Model.LanguageShortName))"></label>
                                     <input asp-for="LanguageShortName" readonly class="form-control">
                                     <span asp-validation-for="LanguageShortName" class="text-danger"></span>
                                 </div>
 
                                 <div class="form-group col-md-6">
-                                    <label asp-for="RegionShortName"></label>
+                                    <label asp-for="RegionShortName" data-help-key="@Html.DisplayName(nameof(Model.RegionShortName))"></label>
                                     <input asp-for="RegionShortName" readonly class="form-control">
                                     <span asp-validation-for="RegionShortName" class="text-danger"></span>
                                 </div>

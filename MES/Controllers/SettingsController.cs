@@ -683,17 +683,17 @@ namespace MES.Controllers
 
         [HttpGet]
         [Display(Name = "Create System Help")]
-        public async Task<IActionResult> CreateSystemHelp(long? translateId, string returnUrl)
+        public async Task<IActionResult> CreateSystemHelp(string translateId, string returnUrl)
         {
-            if (!translateId.HasValue) return BadRequest();
+            if (string.IsNullOrWhiteSpace(translateId)) return BadRequest();
 
             ViewData["ReturnUrl"] = returnUrl;
 
-            var item = await db.SystemTranslate.Include(a => a.SystemLanguage).SingleOrDefaultAsync(a => a.Id.Equals(translateId.Value));
+            var item = await db.SystemTranslate.Include(a => a.SystemLanguage).SingleOrDefaultAsync(a => a.RowId.Equals(translateId));
             if (item == null) return NotFound();
 
             ViewData["TranslateInfo"] = item;
-            ViewData["History"] = await db.SystemHelp.Include(a => a.ApplicationUser).Where(a => a.SystemTranslateId.Equals(translateId.Value)).OrderBy(a => a.ValidFrom).ToListAsync();
+            ViewData["History"] = await db.SystemHelp.Include(a => a.ApplicationUser).Where(a => a.SystemTranslateId.Equals(item.Id)).OrderBy(a => a.ValidFrom).ToListAsync();
             return View("~/Views/Settings/Create/SystemHelp.cshtml");
         }
 

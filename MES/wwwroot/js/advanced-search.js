@@ -1,5 +1,12 @@
 ﻿const ascIcon = '<i class="text-primary fa fa-long-arrow-up sort-icon"></i>',
-    descIcon = '<i class="text-primary fa fa-long-arrow-down sort-icon"></i>';
+    descIcon = '<i class="text-primary fa fa-long-arrow-down sort-icon"></i>',
+    ctxmenu = $('.ctxmenu'),
+    editableTdObj = $('table.sortable td.editable'),
+    editableInput = '<div class="td-input-container">' +
+        '<input class="td-input" type="text" />' +
+        '<span class="fa fa-save"></span>' +
+        '<span class="fa fa-times"></span>' +
+        '</div>';
 
 let searchModal, activeModalCount = 0, zIndex = 1050, lastSortColumn = '', currentTableId = '', tableCacheName = '';
 
@@ -668,7 +675,8 @@ function submitSearch(modelName) {
             url: url,
             data: {
                 'Input': dataList,
-                'CacheId': cacheId
+                'CacheId': cacheId,
+                'TargetControllerForEditUrl': $(`#${currentTableId}`).data('edit-controller')
             },
             dataType: 'html',
             beforeSend: function () {
@@ -1062,12 +1070,75 @@ $(document).on('click', '.table-sm.table-hover tbody tr', function () {
     $(this).find('input[type=checkbox]').prop("checked", !$(this).find('input[type=checkbox]').prop("checked"));
 });
 
+$(document).on('click', 'table.sortable td.editable', function (e) {
+    if ($('.td-input-container').length > 0)
+        return false;
+
+    let tag = $(this);
+    const type = tag.data('input-type'),
+        initialValue = tag.data('initial-val'),
+        newValue = tag.data('val');
+
+    if (type == 'text') {
+        tag.append(editableInput);
+        if (newValue == '')
+            tag.find('input').val(initialValue);
+        else
+            tag.find('input').val(newValue);
+
+        tag.find('input').focus();
+    }
+});
+
+$(document).on('keydown', 'table.sortable td.editable', function (e) {
+    if (e.keyCode == 9 || e.keyCode == 13) {
+        alert();
+    }
+});
+
+function discardInlineEdit(t) {
+    const td = $(t).parent();
+    //todo
+}
+
+//bind custom context menu on right click for editable td
+document.querySelectorAll('table.sortable td.editable').forEach(a => a.addEventListener('contextmenu', onContextMenu, false));
+
+//close custom right click context on document click
+$(document).on('click', function (e) {
+    ctxmenu.removeClass('show');
+
+    if ($('.td-input-container').length > 0)
+        discardInlineEdit($('.td-input-container'));
+});
+
+//custom context menu handler
+function onContextMenu(e) {
+    e.preventDefault()
+    e.stopPropagation() //important!!
+    //move element
+    ctxmenu.css('top', e.y + 'px').css('left', e.x + 'px');
+    //save event to context menu
+    ctxmenu.data('event', e.target);
+    ctxmenu.find('ul').html('<li onclick="myConsole(this)">Edit</li>');
+
+    //alert($(e.target).text() + ' clicked!');
+    //show element
+    ctxmenu.addClass('show');
+}
+
+function myConsole(t) {
+    console.log($(t).parents('.ctxmenu').data('event'));
+}
+
 $(document).ready(function () {
     //chaking sortable table exist in page to proccess local storage cache
     if ($('table.sortable').length > 0) {
         currentTableId = $('table.sortable').attr('id');
+        const controllerName = window.location.pathname.split('/')[1];
 
-        tableCacheName = currentTableId + '-cache';
+        tableCacheName = currentTableId + '-' + controllerName + '-cache';
+
         let cache = getLocalStorageValueWithExpiry(tableCacheName),
             table = $(`#${currentTableId}`),
             currentInputData = table.next().val(),
@@ -1124,14 +1195,24 @@ $(document).ready(function () {
 
         } else {
 
-            if (cache != null)
+            let refreshData = false;
+
+            if (cache != null) {
                 if (cache.SortColumn != currentSortData.sortColumn ||
                     cache.SortType != currentSortData.sortType ||
-                    cache.PageSize != currentSortData.pageSize) {
-                    getTableData(cache.ModelName, [], 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
-                }
+                    cache.PageSize != currentSortData.pageSize)
+                    refreshData = true;
 
-            setToLocalStorageWithExpiry(tableCacheName,
+                if (cache.Input != '')
+                    refreshData = true;
+
+                if (refreshData)
+                    if (cache.Input != null)
+                        getTableData(cache.ModelName, cache.Input.split(';;;'), 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
+                    else
+                        getTableData(cache.ModelName, [], 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
+            } else
+                setToLocalStorageWithExpiry(tableCacheName,
                 {
                     Input: [],
                     ModelName: table.data('model'),
@@ -1141,6 +1222,7 @@ $(document).ready(function () {
                     EditController: table.data('edit-controller')
                 },
                 20);
+
         }
     }
 });

@@ -141,6 +141,8 @@
         </div>
     </div>
 
+    <div class="modal fade" id="system-help-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
+
     <partial name="_Preloader" />
 
     <div id="support-button">
@@ -150,9 +152,17 @@
 
     <section id="ticket-dialog" class="invisible"></section>
 
+    <div class="ctxmenu">
+        <ul>
+            <li>@Localizer["Edit"]</li>
+            <li>@Localizer["Discard Changes"]</li>
+        </ul>
+    </div>
+
     <input id="is-rtl" type="hidden" value="@Convert.ToInt32(isRtl)" />
     <input id="current-language" type="hidden" value="@CultureInfo.CurrentCulture.TwoLetterISOLanguageName" />
     <input id="translate-type-here" type="hidden" value="@Localizer["Type here..."]" />
+    <input id="help-key-null-translate" type="hidden" value="@Localizer["Key is empty"]" />
     <input id="file-complete-handler" type="hidden" value="@Localizer["Your file has been uploaded successfully"]" />
 
     <audio src="~/msg.mp3" id="msg-sound"></audio>
