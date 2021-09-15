@@ -857,10 +857,37 @@ div > label {
     cursor: help
 }
 
+.search-btn {
+    position: relative;
+    overflow: hidden
+}
+
+    .search-btn.active:after {
+        content: '';
+        position: absolute;
+        width: 3px;
+        height: 100%;
+        background: limegreen;
+        top: 0;
+        right: 0;
+    }
+
 table.sortable td.editable {
     cursor: cell;
     position: relative;
-    z-index: 1
+    z-index: 1;
+    overflow: hidden
+}
+
+table.sortable td.edited::after {
+    content: '';
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: green;
+    top: -6px;
+    right: -4px;
+    transform: rotate(130deg);
 }
 
 .td-input-container {
@@ -937,7 +964,6 @@ table.sortable td.editable {
     .ctxmenu li:hover {
         background-color: rgba(233, 233, 233, .5);
     }
-
 
 
 

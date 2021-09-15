@@ -44,7 +44,7 @@
                     <button class="btn btn-secondary" data-toggle="modal" data-target="#op-modal">@Localizer["Operations"]</button>
                 </div>
                 <div class="col-auto">
-                    <button class="btn btn-secondary" onclick="advancedSearch('SystemTranslate')">@Localizer["Search"]</button>
+                    <button class="btn btn-secondary search-btn" onclick="advancedSearch('SystemTranslate')">@Localizer["Search"]</button>
                     @*<button class="btn btn-dark" data-toggle="modal" data-target="#search-modal">@Localizer["Search"]</button>*@
                 </div>
             </div>
@@ -86,8 +86,8 @@
                             </td>
                             <td>@i</td>
                             <td title="@item.SystemLanguage.Name"><i class="flag-icon flag-icon-@item.SystemLanguage.RegionShortName.ToLowerInvariant() h5 m-0"></i></td>
-                            <td tabindex="1">@itemType</td>
-                            <td class="h6 editable" data-initial-val="@item.Key" data-val="" data-input-type="text" data-col-name="Key">@item.Key</td>
+                            <td class="h6 editable" data-initial-val="@itemType" data-val="" data-input-type="text" data-col-name="Type">@itemType</td>
+                            <td @*class="h6 editable" data-initial-val="@item.Key" data-val="" data-input-type="text" data-col-name="Key"*@>@item.Key</td>
                             @if (string.IsNullOrWhiteSpace(item.Value))
                             {
                                 <td class="h6 editable" data-initial-val="@item.Value" data-val="" data-input-type="text" data-col-name="Value">---</td>

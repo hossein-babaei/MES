@@ -909,9 +909,37 @@ div > label {
     cursor: help
 }
 
+.search-btn {
+    position: relative;
+    overflow: hidden
+}
+
+    .search-btn.active:after {
+        content: '';
+        position: absolute;
+        width: 3px;
+        height: 100%;
+        background: limegreen;
+        top: 0;
+        left: 0;
+    }
+
 table.sortable td.editable {
     cursor: cell;
-    position: relative
+    position: relative;
+    z-index: 1;
+    overflow: hidden
+}
+
+table.sortable td.edited::after {
+    content: '';
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: green;
+    top: -6px;
+    left: -4px;
+    transform: rotate(130deg);
 }
 
 .td-input-container {
