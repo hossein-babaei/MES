@@ -316,5 +316,11 @@
     "inputFiles": [
       "wwwroot/js/template/edit-form.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/table-inline-edit.min.js",
+    "inputFiles": [
+      "wwwroot/js/table-inline-edit.js"
+    ]
   }
 ]

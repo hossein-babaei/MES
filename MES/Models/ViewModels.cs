@@ -6,6 +6,14 @@ using System.ComponentModel.DataAnnotations;
 
 namespace MES.Models
 {
+    public class InlineEditVM
+    {
+        public string RowId { get; set; }
+        public string Column { get; set; }
+        public string Value { get; set; }
+        public string CacheId { get; set; }
+    }
+
     public class EnumNameValuePairVM
     {
         public string Name { get; set; }

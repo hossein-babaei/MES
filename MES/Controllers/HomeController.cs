@@ -23,6 +23,7 @@ using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using MES.Domain.Enums;
+using MES.Mvc.Extenstions;
 
 namespace MES.Controllers
 {
@@ -45,11 +46,12 @@ namespace MES.Controllers
         [Display(Name = "Home Page")]
         public async Task<IActionResult> Index()
         {
+            var x = "ViewsAndContents".GetEnumValue<SystemTranslateTypes>();
             //var data = await db.SystemTranslate.Where("(LanguageId = 1) and Id > 1").ToListAsync();
             //data = data.AsQueryable().Where("Id=2").ToList();
-           //var fk = EntityFrameworkExtenstions.GetRelationKey(db, "MES.Domain.Models.SystemLanguage", "MES.Domain.Models.SystemTranslate");
+            //var fk = EntityFrameworkExtenstions.GetRelationKey(db, "MES.Domain.Models.SystemLanguage", "MES.Domain.Models.SystemTranslate");
 
-           // var data = await db.SystemTranslate.FromSqlRaw("select * from SystemTranslate").Include(a => a.SystemLanguage).OrderBy("Id", "desc").ToListAsync();
+            // var data = await db.SystemTranslate.FromSqlRaw("select * from SystemTranslate").Include(a => a.SystemLanguage).OrderBy("Id", "desc").ToListAsync();
 
             //db.SystemLanguage.Include(a => a.SystemTranslates_LanguageId).ToList();
             //string year = "1400";

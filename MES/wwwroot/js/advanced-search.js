@@ -1,12 +1,5 @@
 ﻿const ascIcon = '<i class="text-primary fa fa-long-arrow-up sort-icon"></i>',
-    descIcon = '<i class="text-primary fa fa-long-arrow-down sort-icon"></i>',
-    ctxmenu = $('.ctxmenu'),
-    editableTdObj = $('table.sortable td.editable'),
-    editableInput = '<div class="td-input-container">' +
-        '<input class="td-input" type="text" />' +
-        '<span class="fa fa-save" onclick="saveInlineEdit(this)"></span>' +
-        '<span class="fa fa-times" onclick="cancelInlineEdit(this)"></span>' +
-        '</div>';
+    descIcon = '<i class="text-primary fa fa-long-arrow-down sort-icon"></i>';
 
 let searchModal, activeModalCount = 0, zIndex = 1050, lastSortColumn = '', currentTableId = '', tableCacheName = '';
 
@@ -220,7 +213,6 @@ function makeTypeSelectOptions(colType, colRelType) {
                     success: function (r) {
                         $.each(r, function (i, v) {
                             optTag += `<option value="${v.Value}">${v.Name}</option>`;
-                            console.log(optTag);
                         });
                     },
                     error: function (e) {
@@ -1060,139 +1052,6 @@ function standardSearch(url, modalId) {
     });
 }
 
-//revert all changes that made to the TD
-function discardInlineEditChanges(li) {
-    const td = $($(li).parents('.ctxmenu').data('event'));
-    const initialValue = td.data('initial-val')
-
-    td.text(initialValue);
-    td.data('val', '');
-    td.removeClass('edited');
-}
-
-//cancel edit TD and removes input/select
-function cancelInlineEdit(t) {
-    const td = $(t).parents('td');
-    const type = td.data('input-type'),
-        initialValue = td.data('initial-val'),
-        newValue = td.data('val');
-
-    if (newValue != '')
-        td.text(newValue);
-    else
-        td.text(initialValue);
-
-    $(t).parent().fadeOut(200);
-    setTimeout(function () {
-        $(t).parent().remove()
-    }, 201);
-}
-
-//save changes on TD
-function saveInlineEdit(t) {
-    const td = $(t).parents('td');
-    const type = td.data('input-type'),
-        initialValue = td.data('initial-val'),
-        newValue = td.data('val');
-
-    if (type == 'text') {
-        let newVal = td.find('input').val();
-        newVal = $.trim(newVal);
-        if (newVal == '')
-            notify($('#search-validation-message-translate').val(), 'error');
-        else {
-            if (!td.hasClass('edited'))
-                if (newVal != initialValue)
-                    td.addClass('edited');
-
-            if (td.hasClass('edited') && newVal == initialValue)
-                td.removeClass('edited');
-
-            td.data('val', newVal);
-            td.text(newVal);
-        }
-    }
-
-    $(t).parent().fadeOut(200);
-    setTimeout(function () {
-        $(t).parent().remove()
-    }, 201);
-}
-
-function makeTdEditable(td) {
-    let tag = $(td);
-    const type = tag.data('input-type'),
-        initialValue = tag.data('initial-val'),
-        newValue = tag.data('val');
-
-    if (type == 'text') {
-        tag.append(editableInput);
-        if (newValue == '')
-            tag.find('input').val(initialValue);
-        else
-            tag.find('input').val(newValue);
-
-        tag.find('input').focus();
-    }
-}
-
-function makeTdEditableByCtxMenu(li) {
-    const td = $(li).parents('.ctxmenu').data('event');
-    makeTdEditable(td);
-}
-
-//bind click event to editable td on sortable tables
-$(document).on('click', 'table.sortable td.editable', function (e) {
-    //save and close current opened inline edit input
-    let currentOpenInput = $('.td-input-container');
-    saveInlineEdit(currentOpenInput);
-    //if ($('.td-input-container').length > 0)
-    //    return false;
-
-    makeTdEditable(this);
-});
-
-//bind keydown event for (tab) and (enter) on editable td
-$(document).on('keydown', 'table.sortable td.editable', function (e) {
-    if (e.keyCode == 9 || e.keyCode == 13) {
-
-        let nextEditableTd = $(e.target).parents('td').nextAll('td.editable');
-       
-        if (nextEditableTd.length > 0) 
-            $(nextEditableTd[0]).click();
-        else {
-            nextTr = $(e.target).parents('tr').next();
-            nextEditableTd = $(nextTr.find('td.editable')[0]).click();
-        }
-        return false;
-    }
-});
-
-//bind custom context menu on right click for editable td
-document.querySelectorAll('table.sortable td.editable').forEach(a => a.addEventListener('contextmenu', onContextMenu, false));
-
-//custom context menu handler
-function onContextMenu(e) {
-    e.preventDefault()
-    e.stopPropagation() //important!!
-    //move element
-    ctxmenu.css('top', e.y + 'px').css('left', e.x + 'px');
-    //save event to context menu
-    ctxmenu.data('event', e.target);
-    ctxmenu.find('ul').html('<li onclick="makeTdEditableByCtxMenu(this)">Edit</li>');
-    if ($(e.target).hasClass('edited'))
-        ctxmenu.find('ul').append('<li onclick="discardInlineEditChanges(this)">Discard Changes</li>');
-
-    //alert($(e.target).text() + ' clicked!');
-    //show element
-    ctxmenu.addClass('show');
-}
-
-//close custom right click context on document click
-$(document).on('click', function (e) {
-    ctxmenu.removeClass('show');
-});
-
 //click event for table head (th) to sort the result
 $(document).on('click', 'table.sortable th', function () {
     const
@@ -1309,7 +1168,7 @@ $(document).ready(function () {
                     refreshData = true;
 
                 if (refreshData)
-                    if (cache.Input != null)
+                    if (cache.Input != '' && cache.Input != null)
                         getTableData(cache.ModelName, cache.Input.split(';;;'), 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
                     else
                         getTableData(cache.ModelName, [], 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
@@ -1330,73 +1189,3 @@ $(document).ready(function () {
         handleSearchButton();
     }
 });
-
-
-                //let cacheInputDataArr = cache.Input.split(';;;');
-
-                //if (!checkArrays(cacheInputDataArr, currentInputDataArr)) {
-
-                //    //checking input and readonly conditions
-                //    if (cacheInputDataArr.length > 0) {
-                //        let currentReadOnlyConditions = [], cacheReadOnlyConditions = [];
-
-                //        $.each(currentInputDataArr, function (i, v) {
-                //            //search for ConditionType=readonly
-                //            let isReadOnly = v.search('ConditionType=readonly');
-                //            if (isReadOnly > -1)
-                //                currentReadOnlyConditions.push(v);
-                //        });
-
-                //        $.each(cacheInputDataArr, function (i, v) {
-                //            let isReadOnly = v.search('ConditionType=readonly');
-                //            if (isReadOnly > -1)
-                //                cacheReadOnlyConditions.push(v);
-                //        });
-
-                //        let checkResult = !checkArrays(currentReadOnlyConditions, cacheReadOnlyConditions);
-                //        if (!checkArrays(currentReadOnlyConditions, cacheReadOnlyConditions)) {
-                //            cache.Input = currentInputData;
-                //            refreshData = true;
-                //        }
-                //    } else {
-                //        if (currentInputData != '') {
-                //            cache.Input = currentInputData;
-                //            refreshData = true;
-                //        }
-                //    }
-
-                //}
-
-
-//function advancedSearchWithCondition(modelName, searchString) {
-//    if ($.trim(modelName) == '' || $.trim(searchString) == '')
-//        return false;
-
-//    let searchStrArray = searchString.split('&');
-
-//    let glue = searchStrArray[0].split('=')[1],
-//        conditionType = searchStrArray[1].split('=')[1],
-//        colType = searchStrArray[2].split('=')[1],
-//        colRelType = searchStrArray[3].split('=')[1],
-//        colName = searchStrArray[4].split('=')[1],
-//        status = searchStrArray[5].split('=')[1],
-//        queryType = searchStrArray[6].split('=')[1],
-//        keyword = searchStrArray[7].split('=')[1];
-
-//    let readOnlyForm = '<form>' +
-//        '<input type="hidden" name="Glue" value="' + glue + '" />' +
-//        '<input type="hidden" name="ConditionType" value="' + conditionType + '" />' +
-//        '<input type="hidden" name="ColumnType" value="' + colType + '" />' +
-//        '<input type="hidden" name="ColumnRelationType" value="' + colRelType + '" />' +
-//        '<input type="hidden" name="Column" value="' + colName + '" />' +
-//        '<input type="hidden" name="Status" value="' + status + '" />' +
-//        '<input type="hidden" name="Type" value="' + queryType + '" />' +
-//        '<input type="hidden" name="Keyword" value="' + keyword + '" />' +
-//        '</form>';
-
-//    let minimizedConditionTitle = generateMinimizedConditionTitle(glue, colName, status, queryType, keyword);
-//    let newId = `condition-${Date.now()}`;
-
-//    let minimizedConditionTemplate = '<div class="col-auto min-con-container" id="' + newId + '"><div class="minimized-condition"><div class="d-none">' + readOnlyForm + '</div><span class="condition-title">' + minimizedConditionTitle + '</span></div></div>';
-//    getAdvancedSearchModal(modelName, 'initial', minimizedConditionTemplate);
-//}

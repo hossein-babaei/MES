@@ -23,6 +23,7 @@
 }
 
 @section Scripts{
+    <script src="~/js/table-inline-edit.min.js" asp-append-version="true"></script>
     <script src="~/js/settings/system-translate.min.js" asp-append-version="true"></script>
 }
 
@@ -55,11 +56,11 @@
                 <thead>
                     <tr>
                         <th class="d-none">@Localizer["Select"]</th>
-                        <th data-col="reset" class="pointer" title="@Localizer["Reset Sort"]" width="50">#</th>
-                        <th data-col="LanguageId" class="pointer" width="70">@Html.DisplayNameFor(model => model.LanguageId)</th>
-                        <th data-col="Type" class="pointer">@Html.DisplayNameFor(model => model.Type)</th>
-                        <th data-col="Key" class="pointer">@Html.DisplayNameFor(model => model.Key)</th>
-                        <th data-col="Value" class="pointer">@Html.DisplayNameFor(model => model.Value)</th>
+                        <th data-col="reset" title="@Localizer["Reset Sort"]" width="50">#</th>
+                        <th data-col="LanguageId" width="70">@Html.DisplayNameFor(model => model.LanguageId)</th>
+                        <th data-col="Type">@Html.DisplayNameFor(model => model.Type)</th>
+                        <th data-col="Key">@Html.DisplayNameFor(model => model.Key)</th>
+                        <th data-col="Value">@Html.DisplayNameFor(model => model.Value)</th>
                         <th class="s-d-none">@Localizer["Edit"]</th>
                         <th class="s-d-none">@Localizer["Extra"]</th>
                     </tr>
@@ -86,8 +87,8 @@
                             </td>
                             <td>@i</td>
                             <td title="@item.SystemLanguage.Name"><i class="flag-icon flag-icon-@item.SystemLanguage.RegionShortName.ToLowerInvariant() h5 m-0"></i></td>
-                            <td class="h6 editable" data-initial-val="@itemType" data-val="" data-input-type="text" data-col-name="Type">@itemType</td>
-                            <td @*class="h6 editable" data-initial-val="@item.Key" data-val="" data-input-type="text" data-col-name="Key"*@>@item.Key</td>
+                            <td class="editable" data-initial-val="@item.Type" data-val="" data-input-type="enum" data-enum-name="SystemTranslateTypes" data-col-name="Type">@itemType</td>
+                            <td class="h6 editable" data-initial-val="@item.Key" data-val="" data-input-type="text" data-col-name="Key">@item.Key</td>
                             @if (string.IsNullOrWhiteSpace(item.Value))
                             {
                                 <td class="h6 editable" data-initial-val="@item.Value" data-val="" data-input-type="text" data-col-name="Value">---</td>

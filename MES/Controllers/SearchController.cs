@@ -3,6 +3,7 @@ using MES.Domain.Enums;
 using MES.Extenstions;
 using MES.Infra.Data.Context;
 using MES.Models;
+using MES.Mvc.Extenstions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
@@ -26,6 +27,7 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpPost("/get-enum-values")]
+        [ResponseCache(Duration = 1800)]
         public async Task<IActionResult> EnumValues(string enumName)
         {
             var data = await db.SystemEnum.Include(a => a.SystemEnumValues_EnumId).AsNoTracking().Where(a => a.Name.Equals(enumName)).Select(a => a.SystemEnumValues_EnumId).FirstOrDefaultAsync();
@@ -104,6 +106,7 @@ namespace MES.Mvc.Controllers
             return PartialView(data);
         }
 
+        #region SystemTranslate
         [HttpPost]
         public async Task<IActionResult> SystemTranslate(PagedListRequestModel request)
         {
@@ -134,5 +137,53 @@ namespace MES.Mvc.Controllers
 
             return PartialView(nameof(SystemTranslate));
         }
+
+        [HttpPost]
+        public async Task<IActionResult> EditSystemTranslate(InlineEditVM input)
+        {
+            if (string.IsNullOrEmpty(input.CacheId))
+            {
+                var item = await db.SystemTranslate.SingleOrDefaultAsync(a => a.RowId.Equals(input.RowId));
+                if (item == null)
+                    return NotFound();
+
+                if (input.Column == "Key")
+                    item.Key = input.Value;
+                else if (input.Column == "Value")
+                    item.Value = input.Value;
+                else if (input.Column == "Type")
+                    item.Type = input.Value.GetEnumValue<SystemTranslateTypes>();
+
+                try
+                {
+                    await db.SaveChangesAsync();
+                }
+                catch (Exception e)
+                {
+                    return StatusCode(500, e.Message);
+                }
+            }
+            else
+            {
+                var cachedData = _memoryCache.Get<FormViewModel>(input.CacheId);
+                var item = cachedData.SystemTranslateList.SingleOrDefault(a => a.RowId.Equals(input.RowId));
+                if (item == null)
+                    return NotFound();
+
+                if (input.Column == "Key")
+                    item.Key = input.Value;
+                else if (input.Column == "Value")
+                    item.Value = input.Value;
+                else if (input.Column == "Type")
+                    item.Type = input.Value.GetEnumValue<SystemTranslateTypes>();
+
+                cachedData.SystemTranslatesChangedId.Add(item.Id);
+
+                _memoryCache.Set(input.CacheId, cachedData);
+            }
+            return Json(true);
+        }
+
+        #endregion
     }
 }
