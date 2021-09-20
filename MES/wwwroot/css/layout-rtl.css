@@ -947,27 +947,31 @@ table.sortable td.edited::after {
     z-index: 100;
     width: 100%;
     height: 100%;
+    background: #fff;
     top: 0;
     right: 0;
 }
 
     .td-input-container .td-input {
-        width: 100%;
+        width: calc(100%-24px);
         height: 100%;
-        padding-right: 10px;
-        padding-left: 30px
+        padding: 0 15px;
+        position: absolute;
+        right: 0;
+        border-radius: 0
     }
 
     .td-input-container .fa {
         position: absolute;
-        right: 0;
+        left: 0;
         z-index: 101;
         height: 50%;
         width: 24px;
         padding-top: 2px;
         cursor: pointer;
         font-size: 15px;
-        border-right: 1px solid #ccc
+        border-right: 1px solid #ccc;
+        background: #fff
     }
 
     .td-input-container .fa-save {

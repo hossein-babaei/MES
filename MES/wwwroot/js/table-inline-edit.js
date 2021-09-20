@@ -1,12 +1,9 @@
 ﻿//This file must be imported after the advanced search
 
+// usable types => text, bool, enum, date
+
 const ctxmenu = $('.ctxmenu'),
-    editableTdObj = $('table.sortable td.editable'),
-    editableInput = '<div class="td-input-container">' +
-        '<input class="td-input" type="text" />' +
-        '<span class="fa fa-save" onclick="saveInlineEdit(this)"></span>' +
-        '<span class="fa fa-times" onclick="cancelInlineEdit(this)"></span>' +
-        '</div>';
+    editableTdObj = $('table.sortable td.editable');
 
 function saveInlineEditToServer(rowId, colName, value) {
     const dataSource = $('body').data('search-source');
@@ -75,8 +72,9 @@ function saveInlineEdit(t) {
         initialValue = td.data('initial-val'),
         colName = td.data('col-name')
 
-    if (type == 'text') {
-        let newVal = td.find('input').val();
+    let newVal = '';
+    if (type == 'text' || type == 'date') {
+        newVal = td.find('input').val();
         newVal = $.trim(newVal);
         if (newVal == '')
             notify($('#search-validation-message-translate').val(), 'error');
@@ -92,7 +90,23 @@ function saveInlineEdit(t) {
             td.text(newVal);
         }
     } else if (type == 'enum') {
-        let newVal = td.find('select').val();
+
+        newVal = td.find('select').val();
+        if (!td.hasClass('edited'))
+            if (newVal != initialValue)
+                td.addClass('edited');
+
+        if (td.hasClass('edited') && newVal == initialValue)
+            td.removeClass('edited');
+
+        td.data('val', newVal);
+        td.text(newVal);
+
+    } else if (type == 'bool') {
+        newVal = 'false';
+        if (td.find('input').prop('checked'))
+            newVal = 'true';
+
         if (!td.hasClass('edited'))
             if (newVal != initialValue)
                 td.addClass('edited');
@@ -104,9 +118,10 @@ function saveInlineEdit(t) {
         td.text(newVal);
     }
 
-    saveInlineEditToServer(td.parent().data('row-id'), colName, td.data('val'));
+    if (initialValue != newVal)
+        saveInlineEditToServer(td.parent().data('row-id'), colName, td.data('val'));
 
-    $(t).remove();
+    $(t).parents('td-input-container').remove();
 }
 
 function makeTdEditable(td) {
@@ -115,12 +130,19 @@ function makeTdEditable(td) {
         initialValue = tag.data('initial-val'),
         newValue = tag.data('val');
 
+    let v = '';
+    if (newValue == '')
+        v = initialValue;
+    else
+        v = newValue;
+
     if (type == 'text') {
-        tag.append(editableInput);
-        if (newValue == '')
-            tag.find('input').val(initialValue);
-        else
-            tag.find('input').val(newValue);
+
+        tag.append('<div class="td-input-container">' +
+            '<input class="td-input" type="text" value="' + v + '" />' +
+            '<span class="fa fa-save" onclick="saveInlineEdit(this)"></span>' +
+            '<span class="fa fa-times" onclick="cancelInlineEdit(this)"></span>' +
+            '</div>');
 
         tag.find('input').focus();
         tag.find('input[type=text]').select();
@@ -140,9 +162,62 @@ function makeTdEditable(td) {
                 '<span class="fa fa-save" onclick="saveInlineEdit(this)"></span>' +
                 '<span class="fa fa-times" onclick="cancelInlineEdit(this)"></span>' +
                 '</div>';
+
             tag.append(select);
             tag.find('select').focus();
         }, 'json');
+
+    } else if (type == 'date') {
+
+        tag.append('<div class="td-input-container">' +
+            '<input class="td-input date-picker" readonly type="text" value="' + v + '" />' +
+            '<span class="fa fa-save" onclick="saveInlineEdit(this)"></span>' +
+            '<span class="fa fa-times" onclick="cancelInlineEdit(this)"></span>' +
+            '</div>');
+
+        let calType = 'persian';
+        let initialValType = 'persian';
+        if (isRtl == 0) {
+            calType = 'gregorian';
+            initialValType = 'gregorian';
+        }
+
+        $('.date-picker').persianDatepicker({
+            calendarType: calType,
+            initialValueType: initialValType,
+            initialValue: true,
+            autoClose: true,
+            timePicker: {
+                enabled: false
+            },
+            format: 'YYYY/MM/DD',
+            position: "auto",
+            navigator: {
+                enabled: true,
+                scroll: {
+                    "enabled": false
+                }
+            },
+            toolbox: {
+                calendarSwitch: {
+                    enabled: false
+                }
+            }
+        });
+
+        tag.find('input').focus();
+    } else if (type == 'bool') {
+        let checked = '';
+        if (v == 'true')
+            checked = 'checked';
+
+        tag.append('<div class="td-input-container">' +
+            '<input class="form-check-input mt-2 mr-0 ml-0" type="checkbox" ' + checked + ' />' +
+            '<span class="fa fa-save" onclick="saveInlineEdit(this)"></span>' +
+            '<span class="fa fa-times" onclick="cancelInlineEdit(this)"></span>' +
+            '</div>');
+
+        tag.find('input').focus();
     }
 }
 

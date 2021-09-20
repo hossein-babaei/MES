@@ -99,7 +99,7 @@ function checkAdvancedSearchMonth(t) {
         $(t).parent().next().find('select[name=Day]').val(0);
 }
 
-function chechAdvancedSearchDay(t) {
+function checkAdvancedSearchDay(t) {
     if ($(t).val() > 0) {
         let monthVal = $(t).parents('.col').prev().find('select[name=Month]').val();
         if (monthVal == 0)
@@ -187,7 +187,7 @@ function makeTypeSelectOptions(colType, colRelType) {
         input = '<div class="form-row">' +
             '<div class="col"><select name="Year" class="form-control form-control-sm">' + yearOptions + '</select></div>' +
             '<div class="col"><select name="Month" class="form-control form-control-sm" onchange="checkAdvancedSearchMonth(this)">' + monthOptions + '</select></div>' +
-            '<div class="col"><select name="Day" class="form-control form-control-sm" onchange="chechAdvancedSearchDay(this)">' + dayOptions + '</select></div>' +
+            '<div class="col"><select name="Day" class="form-control form-control-sm" onchange="checkAdvancedSearchDay(this)">' + dayOptions + '</select></div>' +
             '<div class="col-auto"><a class="btn btn-primary btn-sm" onclick="setTodayForAdvancedSearchDate(this)">' + $('#today-translate').val() + '</a></div>' +
             '</div>';
         searchType = '<option value="=" selected="selected">' + $('#equals-to-translate').val() + '</option>' +

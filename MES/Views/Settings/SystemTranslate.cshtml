@@ -23,7 +23,7 @@
 }
 
 @section Scripts{
-    <script src="~/js/table-inline-edit.min.js" asp-append-version="true"></script>
+    <script src="~/js/table-inline-edit.js" asp-append-version="true"></script>
     <script src="~/js/settings/system-translate.min.js" asp-append-version="true"></script>
 }
 
@@ -79,42 +79,42 @@
                             SystemTranslateTypes.Function => Localizer["Function"],
                             _ => "",
                         };
-                        <tr data-row-id="@item.RowId">
-                            <td class="d-none">
-                                <div class="form-group form-check">
-                                    <input type="checkbox" value="@item.Id" class="form-check-input" />
-                                </div>
-                            </td>
-                            <td>@i</td>
-                            <td title="@item.SystemLanguage.Name"><i class="flag-icon flag-icon-@item.SystemLanguage.RegionShortName.ToLowerInvariant() h5 m-0"></i></td>
-                            <td class="editable" data-initial-val="@item.Type" data-val="" data-input-type="enum" data-enum-name="SystemTranslateTypes" data-col-name="Type">@itemType</td>
-                            <td class="h6 editable" data-initial-val="@item.Key" data-val="" data-input-type="text" data-col-name="Key">@item.Key</td>
-                            @if (string.IsNullOrWhiteSpace(item.Value))
-                            {
-                                <td class="h6 editable" data-initial-val="@item.Value" data-val="" data-input-type="text" data-col-name="Value">---</td>
-                            }
-                            else
-                            {
-                                <td class="h6 editable" data-initial-val="@item.Value" data-val="" data-input-type="text" data-col-name="Value">@item.Value</td>
-                            }
-                            <td class="s-d-none">
-                                <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemTranslate", "Settings")', '@item.RowId')">
-                                    @Localizer["Edit"]
+                    <tr data-row-id="@item.RowId">
+                        <td class="d-none">
+                            <div class="form-group form-check">
+                                <input type="checkbox" value="@item.Id" class="form-check-input" />
+                            </div>
+                        </td>
+                        <td>@i</td>
+                        <td title="@item.SystemLanguage.Name"><i class="flag-icon flag-icon-@item.SystemLanguage.RegionShortName.ToLowerInvariant() h5 m-0"></i></td>
+                        <td class="editable" data-initial-val="@item.Type" data-val="" data-input-type="enum" data-enum-name="SystemTranslateTypes" data-col-name="Type">@itemType</td>
+                        <td class="h6 editable" data-initial-val="@item.Key" data-val="" data-input-type="text" data-col-name="Key">@item.Key</td>
+                        @if (string.IsNullOrWhiteSpace(item.Value))
+                        {
+                            <td class="h6 editable" data-initial-val="@item.Value" data-val="" data-input-type="text" data-col-name="Value">---</td>
+                        }
+                        else
+                        {
+                            <td class="h6 editable" data-initial-val="@item.Value" data-val="" data-input-type="text" data-col-name="Value">@item.Value</td>
+                        }
+                        <td class="s-d-none">
+                            <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemTranslate", "Settings")', '@item.RowId')">
+                                @Localizer["Edit"]
+                            </button>
+                        </td>
+                        <td class="s-d-none">
+                            <div class="dropdown">
+                                <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    @Localizer["Extra"]
                                 </button>
-                            </td>
-                            <td class="s-d-none">
-                                <div class="dropdown">
-                                    <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                        @Localizer["Extra"]
-                                    </button>
-                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                        <a class="dropdown-item" asp-controller="Settings" asp-action="CreateSystemHelp" asp-route-translateId="@item.RowId" asp-route-returnUrl="@Url.Action("SystemTranslate", "Settings")">@Localizer["Help"]</a>
-                                        <a class="dropdown-item" href="#">Print</a>
-                                        <a class="dropdown-item" href="#">Report</a>
-                                    </div>
+                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                    <a class="dropdown-item" asp-controller="Settings" asp-action="CreateSystemHelp" asp-route-translateId="@item.RowId" asp-route-returnUrl="@Url.Action("SystemTranslate", "Settings")">@Localizer["Help"]</a>
+                                    <a class="dropdown-item" href="#">Print</a>
+                                    <a class="dropdown-item" href="#">Report</a>
                                 </div>
-                            </td>
-                        </tr>
+                            </div>
+                        </td>
+                    </tr>
                         i++;
                     }
                 </tbody>

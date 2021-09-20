@@ -140,15 +140,16 @@ namespace ReadDirectoryTag
                         else if (type.Contains("ICollection") || type.Contains("List"))
                             relType = SystemModelPropertyRelationType.Many;
                         else
-                            if (isEnum)
                         {
-                            relType = SystemModelPropertyRelationType.None;
-                            type = $"{type}|enum";
-                            isEnum = false;
+                            if (isEnum)
+                            {
+                                relType = SystemModelPropertyRelationType.None;
+                                type = $"{type.Replace("?", "")}|enum";
+                                isEnum = false;
+                            }
+                            else
+                                relType = SystemModelPropertyRelationType.One;
                         }
-                        else
-                            relType = SystemModelPropertyRelationType.One;
-
                         item.Properties.Add(new ModelProperties
                         {
                             Name = itemArr[1],
