@@ -201,6 +201,7 @@ function makeTypeSelectOptions(colType, colRelType) {
                 var optTag = '';
 
                 $.ajax({
+                    async: false,
                     type: 'POST',
                     url: `/get-enum-values`,
                     data: {
@@ -213,6 +214,7 @@ function makeTypeSelectOptions(colType, colRelType) {
                     success: function (r) {
                         $.each(r, function (i, v) {
                             optTag += `<option value="${v.Value}">${v.Name}</option>`;
+                            input = '<select name="Keyword" class="form-control form-control-sm">' + optTag + '</select>';
                         });
                     },
                     error: function (e) {

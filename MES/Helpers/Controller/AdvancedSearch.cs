@@ -1,6 +1,7 @@
 ﻿using MES.Domain.Enums;
 using MES.Extenstions;
 using MES.Infra.Data.Context;
+using MES.Mvc.Helpers.Controller;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -18,7 +19,7 @@ namespace Helpers.Controller
         public static PagedListRequestModel ProccessRequest(PagedListRequestModel request, string defaultSortColumn, string defaultSortType)
         {
             request.PageNumber ??= 1;
-            request.PageSize ??= 15;
+            request.PageSize ??= PagedListDefaults.GetPageSize();
             request.SortBy = string.IsNullOrWhiteSpace(request.SortBy) || request.SortBy.Equals("reset") ? defaultSortColumn : request.SortBy;
             request.SortType = string.IsNullOrWhiteSpace(request.SortType) || request.SortBy.Equals(defaultSortColumn) ? defaultSortType : request.SortType;
 

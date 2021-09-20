@@ -28,6 +28,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Web;
 using X.PagedList;
+using MES.Mvc.Helpers.Controller;
 
 namespace MES.Controllers
 {
@@ -263,7 +264,7 @@ namespace MES.Controllers
            
             ViewData["Languages"] = await db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).ToListAsync();
             int pageNum = p ?? 1;
-            int pageSize = size ?? 15;
+            int pageSize = size ?? PagedListDefaults.GetPageSize();
 
             if (clearSearch)
                 _memoryCache.Remove("TranslateSearchQuery");
@@ -566,7 +567,7 @@ namespace MES.Controllers
         public async Task<IActionResult> SearchTranslate(string[] input, long languageId, byte translateType, int? p, int? size)
         {
             int pageNum = p ?? 1;
-            int pageSize = size ?? 15;
+            int pageSize = size ?? PagedListDefaults.GetPageSize();
 
             string query = "select * from SystemTranslate with(nolock) where ";
 

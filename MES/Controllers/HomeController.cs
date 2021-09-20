@@ -24,6 +24,7 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using MES.Domain.Enums;
 using MES.Mvc.Extenstions;
+using MES.Mvc.Controllers;
 
 namespace MES.Controllers
 {
@@ -46,7 +47,10 @@ namespace MES.Controllers
         [Display(Name = "Home Page")]
         public async Task<IActionResult> Index()
         {
-            var x = "ViewsAndContents".GetEnumValue<SystemTranslateTypes>();
+            var q = await db.SystemLanguage.Include(a => a.SystemTranslates_LanguageId).ToListAsync();
+            var q2 = await db.SystemLanguage.FromSqlRaw("select         Name AS LanguageName,       DisplayName,       NativeName,       LanguageShortName,       RegionShortName,       IsActive,       IsSystemic, SystemTranslate.Id,       [Key],       Value,       Type,       SystemType,       LanguageId,       SystemTranslate.RowVersion,       SystemTranslate.RowId,       CreateDateTime, LastModifiedDateTime from SystemLanguage join SystemTranslate on SystemLanguage.Id=SystemTranslate.LanguageId ").Join(db.SystemTranslate, a => a.Id, b => b.LanguageId, (a, b) => new { a }).ToListAsync();
+
+            //var x = "ViewsAndContents".GetEnumValue<SystemTranslateTypes>();
             //var data = await db.SystemTranslate.Where("(LanguageId = 1) and Id > 1").ToListAsync();
             //data = data.AsQueryable().Where("Id=2").ToList();
             //var fk = EntityFrameworkExtenstions.GetRelationKey(db, "MES.Domain.Models.SystemLanguage", "MES.Domain.Models.SystemTranslate");

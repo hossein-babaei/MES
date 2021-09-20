@@ -3,7 +3,6 @@ using MES.Extenstions;
 using Kendo.Mvc.Extensions;
 using Kendo.Mvc.UI;
 using MES.Attributes;
-using MES.Domain;
 using MES.Domain.Enums;
 using MES.Domain.Models;
 using MES.Infra.Data.Context;
@@ -19,6 +18,7 @@ using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using X.PagedList;
+using MES.Mvc.Helpers.Controller;
 
 namespace MES.Controllers
 {
@@ -44,7 +44,7 @@ namespace MES.Controllers
         public async Task<IActionResult> Index(int? p, int? size)
         {
             int pageNum = p ?? 1;
-            int pageSize = size ?? 15;
+            int pageSize = size ?? PagedListDefaults.GetPageSize();
 
             var languageId = await db.SystemLanguage.AsNoTracking().Where(a => a.Name.Equals(culture)).Select(a => a.Id).SingleAsync();
 

@@ -13,6 +13,8 @@ using Microsoft.Extensions.Localization;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
@@ -216,5 +218,35 @@ namespace MES.Mvc.Controllers
         public List<long> SystemTranslatesChangedId { get; set; }
         public List<SystemTranslate> SystemTranslateList { get; set; }
         public IPagedList<SystemTranslate> SystemTranslates { get; set; }
+    }
+
+    public class ParentChildViewModel
+    {
+        public string CacheId { get; set; }
+        public List<CultureModel> Cultures { get; set; }
+        public SystemLanguage SystemLanguage { get; set; }
+        public List<TemplateSystemTranslateVM> SystemTranslateList { get; set; }
+        public IPagedList<TemplateSystemTranslateVM> SystemTranslates { get; set; }
+    }
+
+    public class TemplateSystemTranslateVM
+    {
+        public long Id { get; set; }
+        public string Key { get; set; }
+
+        [Display(Name = "TemplateSystemTranslateVM**Value")]
+        public string Value { get; set; }
+
+        [Display(Name = "TemplateSystemTranslateVM**Type")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [EnumDataType(typeof(SystemTranslateTypes))]
+        public SystemTranslateTypes Type { get; set; } = SystemTranslateTypes.ViewsAndContents;
+
+        [Display(Name = "TemplateSystemTranslateVM**Language")]
+        [ForeignKey(nameof(SystemLanguage))]
+        public long? LanguageId { get; set; }
+        public ICollection<SystemHelp> SystemHelps_SystemTranslateId { get; set; }
+        public string RowId { get; set; }
+
     }
 }

@@ -1,6 +1,9 @@
 ﻿//This file must be imported after the advanced search
 
-// usable types => text, bool, enum, date
+// usable types => text, bool, enum, date, number
+
+// -> enum type td must have [data-enum-name] attr
+// -> number type can has [data-step, data-min, data-max] attr
 
 const ctxmenu = $('.ctxmenu'),
     editableTdObj = $('table.sortable td.editable');
@@ -62,6 +65,20 @@ function cancelInlineEdit(t) {
     else
         td.text(initialValue);
 
+    if (type == 'number') {
+        let thisTdIndex = 0,
+            colName = td.data('col-name'),
+            thisTdNeighbor = td.parents('tr').find('td');
+
+        $.each(thisTdNeighbor, function (i, v) {
+            if ($(v).data('col-name') == colName)
+                thisTdIndex = i;
+        });
+
+        let thisTdTh = td.parents('table').find('thead th')[thisTdIndex];
+        $(thisTdTh).css('min-width', 'unset');
+    }
+
     $(t).remove();
 }
 
@@ -72,13 +89,15 @@ function saveInlineEdit(t) {
         initialValue = td.data('initial-val'),
         colName = td.data('col-name')
 
-    let newVal = '';
+    let newVal = '',
+        isValid = true;
     if (type == 'text' || type == 'date') {
         newVal = td.find('input').val();
         newVal = $.trim(newVal);
-        if (newVal == '')
+        if (newVal == '') {
+            isValid = false;
             notify($('#search-validation-message-translate').val(), 'error');
-        else {
+        } else {
             if (!td.hasClass('edited'))
                 if (newVal != initialValue)
                     td.addClass('edited');
@@ -116,12 +135,46 @@ function saveInlineEdit(t) {
 
         td.data('val', newVal);
         td.text(newVal);
+    } else { //number
+
+        newVal = td.find('input').val();
+        newVal = $.trim(newVal);
+
+        var regex = /^[0-9]+$/;
+        if (!newVal.match(regex)) {
+            isValid = false;
+            notify($('#search-validation-message-translate').val(), 'error');
+        } else {
+            if (!td.hasClass('edited'))
+                if (newVal != initialValue)
+                    td.addClass('edited');
+
+            if (td.hasClass('edited') && newVal == initialValue)
+                td.removeClass('edited');
+
+            td.data('val', newVal);
+            td.text(newVal);
+
+            let thisTdIndex = 0,
+                colName = td.data('col-name'),
+                thisTdNeighbor = td.parents('tr').find('td');
+
+            $.each(thisTdNeighbor, function (i, v) {
+                if ($(v).data('col-name') == colName)
+                    thisTdIndex = i;
+            });
+
+            let thisTdTh = td.parents('table').find('thead th')[thisTdIndex];
+            $(thisTdTh).css('min-width', 'unset');
+        }
     }
 
-    if (initialValue != newVal)
+    if (initialValue != newVal && isValid)
         saveInlineEditToServer(td.parent().data('row-id'), colName, td.data('val'));
 
     $(t).parents('td-input-container').remove();
+
+    return isValid;
 }
 
 function makeTdEditable(td) {
@@ -218,30 +271,73 @@ function makeTdEditable(td) {
             '</div>');
 
         tag.find('input').focus();
+    } else {//number
+
+        let thisTdIndex = 0,
+            colName = tag.data('col-name'),
+            thisTdNeighbor = tag.parents('tr').find('td');
+
+        $.each(thisTdNeighbor, function (i, v) {
+            if ($(v).data('col-name') == colName)
+                thisTdIndex = i;
+        });
+
+        let thisTdTh = tag.parents('table').find('thead th')[thisTdIndex];
+        $(thisTdTh).css( 'min-width','130px');
+
+        const step = tag.data('step'),
+            min = tag.data('min'),
+            max = tag.data('max');
+
+        let finalStep = 1,
+            finalMin = 0,
+            finalMax = '';
+
+        if (step != '' && step != undefined)
+            finalStep = step;
+
+        if (min != '' && step != undefined)
+            finalMin = min;
+
+        if (max != '' && step != undefined)
+            finalMax = max;
+
+        tag.append('<div class="td-input-container">' +
+            '<input class="td-input" type="number" value="' + v + '" step="' + finalStep + '" min="' + finalMin + '" max="' + finalMax + '" />' +
+            '<span class="fa fa-save" onclick="saveInlineEdit(this)"></span>' +
+            '<span class="fa fa-times" onclick="cancelInlineEdit(this)"></span>' +
+            '</div>');
+
+        tag.find('input').focus();
     }
 }
 
 function makeTdEditableByCtxMenu(li) {
     const td = $(li).parents('.ctxmenu').data('event');
     //save and close current opened inline edit input
-    let currentOpenInput = $('.td-input-container');
-    if (currentOpenInput.length > 0)
-        saveInlineEdit(currentOpenInput);
+    let currentOpenInput = $('.td-input-container'),
+        isValid = true;
 
-    makeTdEditable(td);
+    if (currentOpenInput.length > 0)
+        isValid = saveInlineEdit(currentOpenInput);
+
+    if (isValid)
+        makeTdEditable(td);
 }
 
 //bind click event to editable td on sortable tables
 $(document).on('click', 'table.sortable td.editable', function (e) {
+
+    isValid = true;
     //save and close current opened inline edit input
     let currentOpenInput = $('.td-input-container');
     //if this td has not open input
     if ($(this).find('.td-input-container').length == 0) {
         if (currentOpenInput.length > 0)
-            saveInlineEdit(currentOpenInput);
+            isValid = saveInlineEdit(currentOpenInput);
 
-
-        makeTdEditable(this);
+        if (isValid)
+            makeTdEditable(this);
     }
 });
 
