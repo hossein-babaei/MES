@@ -2,7 +2,7 @@
 using MES.Domain.Enums;
 using MES.Extenstions;
 using MES.Infra.Data.Context;
-using MES.Models;
+using MES.Mvc.Models;
 using MES.Mvc.Extenstions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;

@@ -1,4 +1,4 @@
-﻿namespace MES.Models
+﻿namespace MES.Mvc.Models
 {
     public class DataAnnotationResource
     {

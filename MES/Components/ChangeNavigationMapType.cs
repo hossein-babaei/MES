@@ -1,5 +1,5 @@
 ﻿using MES.Infra.Data.Context;
-using MES.Models;
+using MES.Mvc.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;

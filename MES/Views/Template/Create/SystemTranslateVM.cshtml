@@ -1,0 +1,53 @@
+﻿@model TemplateSystemTranslateVM
+
+<div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 class="modal-title">@Localizer["Create system translate"]</h4>
+            <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form asp-action="CreateSystemTranslateVM" data-valid="1" method="post" id="create-form" autocomplete="off">
+                <input asp-for="LanguageId" type="hidden" />
+                <input asp-for="LanguageName" type="hidden" />
+                <input asp-for="RegionShortName" type="hidden" />
+                <div class="container">
+                    <div class="row d-flex align-items-end">
+
+                        <div class="form-group col-12">
+                            <label asp-for="Type"></label>
+                            <select asp-for="Type" class="form-control select2-single">
+                                <option value="@(SystemTranslateTypes.ViewsAndContents)">@Localizer["Contents"]</option>
+                                <option value="@(SystemTranslateTypes.ControllerMessages)">@Localizer["System messages"]</option>
+                                <option value="@(SystemTranslateTypes.DataAnnotations)">@Localizer["Data annotations"]</option>
+                                <option value="@(SystemTranslateTypes.PageTitle)">@Localizer["Page title"]</option>
+                                <option value="@(SystemTranslateTypes.NavigationMap)">@Localizer["Navigation map"]</option>
+                                <option value="@(SystemTranslateTypes.Function)">@Localizer["Function"]</option>
+                            </select>
+                            <span asp-validation-for="Type" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-12">
+                            <label asp-for="Key"></label>
+                            <input asp-for="Key" class="form-control">
+                            <span asp-validation-for="Key" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-12">
+                            <label asp-for="Value"></label>
+                            <input asp-for="Value" class="form-control">
+                            <span asp-validation-for="Value" class="text-danger"></span>
+                        </div>
+
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+            <button class="btn btn-primary submit-btn" type="button" onclick="submitFormInModalAjax(this)">@Localizer["Submit"]</button>
+        </div>
+    </div>
+</div>

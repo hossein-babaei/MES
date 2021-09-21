@@ -1,0 +1,31 @@
+﻿@model TemplateSystemHelpVM
+
+<div class="modal-dialog modal-xl" role="document">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 class="modal-title">@Localizer["Create system help"]</h4>
+            <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form asp-action="CreateSystemHelp" data-valid="1" method="post" id="create-form" autocomplete="off">
+                <input asp-for="SystemTranslateId" type="hidden" />
+                <input name="CacheId" value="@ViewData["CacheId"].ToString()" type="hidden" />
+                <div class="container">
+                    <div class="row d-flex align-items-end">
+                        <div class="form-group col-12">
+                            <label asp-for="Content"></label>
+                            <textarea asp-for="Content" class="form-control" name="cnt"></textarea>
+                            <span asp-validation-for="Content" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+            <button class="btn btn-primary submit-btn" type="button" onclick="submitSystemHelp(this)">@Localizer["Submit"]</button>
+        </div>
+    </div>
+</div>

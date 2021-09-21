@@ -1,0 +1,123 @@
+﻿@model SystemLanguage
+
+@{
+    ViewData["Title"] = PgLocalizer["ParentChild"];
+    var viewModel = (ParentChildViewModel)ViewData["ViewModel"];
+}
+
+@section Scripts{
+    <script src="~/lib/ckeditor/ckeditor.js"></script>
+    <script src="~/js/table-inline-edit.min.js" asp-append-version="true"></script>
+    <script src="~/js/template/parent-child.js" asp-append-version="true"></script>
+}
+
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a asp-action="List" asp-controller="Template">Parent List</a>
+    </li>
+    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+</ol>
+
+<div class="container-fluid">
+
+    <div class="row">
+
+        <div class="col-12">
+            <div class="card">
+
+                <h5 class="card-header text-center">
+                    Edit [Model name]
+                </h5>
+
+                <div class="card-body">
+                    <form asp-action="ParentChild" data-valid="1" method="post" id="edit-form" autocomplete="off">
+
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" name="CacheId" value="@viewModel.CacheId" />
+
+                        <div class="container-fluid">
+                            <div class="row d-flex align-items-end">
+
+                                <fieldset class="form-group col-12">
+                                    <label>@Localizer["Choose language"]</label>
+                                    <select class="form-control select2-single" onchange="changeValues(this)">
+                                        @foreach (var item in viewModel.Cultures)
+                                        {
+                                            <!option value="@item.Name|@item.DisplayName|@item.NativeName|@item.TwoLetterISOLanguageName|@item.TwoLetterISORegionName"
+                                                     @if (Model.Name.Equals(item.Name)) { <text> selected="selected" </text> }>
+                                                @item.Name | @item.DisplayName | @item.NativeName
+                                            </!option>
+                                        }
+                                    </select>
+                                </fieldset>
+
+                                <div class="form-group col-md-6">
+                                    <label asp-for="Name" data-help-key="@Html.DisplayName(nameof(Model.Name))"></label>
+                                    <input asp-for="Name" readonly class="form-control">
+                                    <span asp-validation-for="Name" class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group col-md-6">
+                                    <label asp-for="DisplayName" data-help-key="@Html.DisplayName(nameof(Model.DisplayName))"></label>
+                                    <input asp-for="DisplayName" readonly class="form-control">
+                                    <span asp-validation-for="DisplayName" class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group col-md-6">
+                                    <label asp-for="NativeName" data-help-key="@Html.DisplayName(nameof(Model.NativeName))"></label>
+                                    <input asp-for="NativeName" readonly class="form-control">
+                                    <span asp-validation-for="NativeName" class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group col-md-6">
+                                    <label asp-for="LanguageShortName" data-help-key="@Html.DisplayName(nameof(Model.LanguageShortName))"></label>
+                                    <input asp-for="LanguageShortName" readonly class="form-control">
+                                    <span asp-validation-for="LanguageShortName" class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group col-md-6">
+                                    <label asp-for="RegionShortName" data-help-key="@Html.DisplayName(nameof(Model.RegionShortName))"></label>
+                                    <input asp-for="RegionShortName" readonly class="form-control">
+                                    <span asp-validation-for="RegionShortName" class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group col-md-6">
+                                    <label asp-for="IsActive"></label>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="IsActive" value="true" @if (Model.IsActive) { <text> checked="checked" </text> }>
+                                        <label class="form-check-label" for="inlineRadio1">@Localizer["Active"]</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="IsActive" value="false" @if (!Model.IsActive) { <text> checked="checked" </text> }>
+                                        <label class="form-check-label" for="inlineRadio2">@Localizer["Inactive"]</label>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer text-center">
+                    <a class="btn btn-secondary btn-sm" asp-action="List" asp-controller="Template">@Localizer["Back"]</a>
+                    <a class="btn btn-dark btn-sm" asp-action="DiscardEditForm" asp-controller="Template" asp-route-id="@viewModel.CacheId">@Localizer["Cancel"]</a>
+                    <button class="btn btn-primary btn-sm" type="button" onclick="submitGeneral('#edit-form')">@Localizer["Submit"]</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            @{
+                var partialModel1 = new TemplateSystemTranslateVM();
+            }
+            <partial name="~/Views/Template/_ParentChildSystemTranslateList.cshtml" view-data="ViewData" model="@partialModel1" />
+        </div>
+    </div>
+</div>
+
+<!--Create and Edit modal placeholderes-->
+<div class="modal fade" id="create-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
+<div class="modal fade" id="edit-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>

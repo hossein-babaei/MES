@@ -1,6 +1,6 @@
 using System;
 
-namespace MES.Models
+namespace MES.Mvc.Models
 {
     public class ErrorViewModel
     {

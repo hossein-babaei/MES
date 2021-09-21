@@ -8,7 +8,7 @@ using MES.Domain.Models;
 using MES.Domain.Models.Message;
 using MES.Hubs;
 using MES.Infra.Data.Context;
-using MES.Models;
+using MES.Mvc.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;

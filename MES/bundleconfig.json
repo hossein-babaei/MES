@@ -322,5 +322,11 @@
     "inputFiles": [
       "wwwroot/js/table-inline-edit.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/template/parent-child.min.js",
+    "inputFiles": [
+      "wwwroot/js/template/parent-child.js"
+    ]
   }
 ]

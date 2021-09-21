@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
-namespace MES.Models
+namespace MES.Mvc.Models
 {
     public class TicketListDialogVM
     {

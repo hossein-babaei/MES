@@ -156,6 +156,13 @@
         Contains,
         StartWith,
         EndWith
+    }
 
+    public enum ChangeTrackerState
+    {
+        None,
+        Edited,
+        Created,
+        Deleted
     }
 }

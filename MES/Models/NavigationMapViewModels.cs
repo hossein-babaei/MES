@@ -2,7 +2,7 @@
 using MES.Domain.Enums;
 using System.ComponentModel.DataAnnotations;
 
-namespace MES.Models
+namespace MES.Mvc.Models
 {
     public class NavigationMapSearchVM
     {

@@ -3,7 +3,7 @@ using MES.Domain.Models;
 using MES.Hubs;
 using MES.Infra.Data.Context;
 using MES.IoC;
-using MES.Models;
+using MES.Mvc.Models;
 using MES.Mvc.Configurations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;

@@ -2,7 +2,7 @@
 using MES.Domain.Enums;
 using MES.Domain.Models.Scheduler;
 using MES.Infra.Data.Context;
-using MES.Models;
+using MES.Mvc.Models;
 using Microsoft.EntityFrameworkCore;
 using Quartz;
 using Quartz.Impl.Matchers;

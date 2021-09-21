@@ -1,0 +1,92 @@
+﻿@model IEnumerable<TemplateSystemHelpVM>
+
+@{ 
+    int i = 1;
+    string cacheId = ViewData["CacheId"].ToString();
+    string translateRowId = ViewData["TranslateRowId"].ToString();
+}
+
+<div class="card" id="append">
+    <div class="card-header">
+        <div class="row">
+            <div class="col-auto">
+                <button class="btn btn-primary btn-sm" onclick="getSystemHelpCreate('@Url.Action("CreateSystemHelp")', '@cacheId', '@translateRowId')">@Localizer["Create new"]</button>
+            </div>
+            @*<div class="col-auto">
+                <button class="btn btn-secondary btn-sm search-btn" onclick="advancedSearch('SystemTranslate')">@Localizer["Search"]</button>
+            </div>*@
+
+            <div class="col"></div>
+
+            @*<div class="col-auto">
+                <button class="btn btn-secondary btn-sm">
+                    <span class="fa fa-print"></span>
+                </button>
+            </div>*@
+
+            <div class="col-auto">
+                <div class="dropdown">
+                    <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        @Localizer["Export"]
+                    </button>
+                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                        <a class="dropdown-item" href="#">Pdf</a>
+                        <a class="dropdown-item" href="#">Excel</a>
+                        <a class="dropdown-item" href="#">Email</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-auto">
+                <span class="fa fa-question pointer"></span>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <table class="table table-sm table-responsive-sm table-bordered m-0">
+            <thead>
+                <tr>
+                    <th class="d-none">@Localizer["Select"]</th>
+                    <th width="50">#</th>
+                    <th width="70">@Html.DisplayNameFor(model => model.ValidFrom)</th>
+                    <th>@Html.DisplayNameFor(model => model.ValidTo)</th>
+                    <th>@Localizer["Edit"]</th>
+                    <th>@Localizer["Extra"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr data-row-id="@item.RowId">
+                        <td class="d-none">
+                            <div class="form-group form-check">
+                                <input type="checkbox" value="@item.Id" class="form-check-input" />
+                            </div>
+                        </td>
+                        <td>@i</td>
+                        <td>@item.ValidFrom.ToString("yyyy/MM/dd")</td>
+                        <td>@(item.ValidTo.HasValue ? item.ValidTo.Value.ToString("yyyy/MM/dd") : "---")</td>
+                        <td>
+                            <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemHelp", "Template")', '@item.RowId')">
+                                @Localizer["Edit"]
+                            </button>
+                        </td>
+                        <td>
+                            <div class="dropdown">
+                                <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    @Localizer["Extra"]
+                                </button>
+                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                    <a class="dropdown-item" onclick="getHelpHistory('@Url.Action("GetHelpHistory", "Template")', '@translateRowId', '@cacheId')">@Localizer["History"]</a>
+                                    <a class="dropdown-item" href="#">Print</a>
+                                    <a class="dropdown-item" href="#">Report</a>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    i++;
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
