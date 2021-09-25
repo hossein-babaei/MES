@@ -1,5 +1,4 @@
 ﻿using Helpers.Controller;
-using MES.Domain.Enums;
 using MES.Extenstions;
 using MES.Infra.Data.Context;
 using MES.Mvc.Models;
@@ -12,6 +11,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using X.PagedList;
+using MES.Application.Library.Enums;
 
 namespace MES.Mvc.Controllers
 {
@@ -45,7 +45,7 @@ namespace MES.Mvc.Controllers
         [HttpPost("/advanced-search")]
         public async Task<IActionResult> AdvancedSearchContent(string modelName, string type)
         {
-            var data = await db.SystemModel.Include(a => a.Properties_SystemModelId).AsNoTracking().FirstOrDefaultAsync(a => a.Name.ToLower().Equals(modelName.ToLower()));
+            var data = await db.SystemModel.Include(a => a.Properties_SystemModelId.Where(a => a.SearchVisibility)).AsNoTracking().FirstOrDefaultAsync(a => a.Name.ToLower().Equals(modelName.ToLower()));
 
             if (data == null) return NotFound();
 
@@ -121,14 +121,14 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpPost]
-        public IActionResult SystemTranslateCache(PagedListRequestModel request, string CacheId)
+        public IActionResult SystemTranslateCache(PagedListRequestModel request, string cacheId)
         {
-            if (string.IsNullOrEmpty(CacheId))
+            if (string.IsNullOrEmpty(cacheId))
                 return BadRequest();
 
             request = AdvancedSearch.ProccessRequest(request, "Id", "desc");
 
-            var cachedData = _memoryCache.Get<FormViewModel>(CacheId);
+            var cachedData = _memoryCache.Get<FormViewModel>(cacheId);
             
             var data = cachedData.SystemTranslateList.AsQueryable().Where(AdvancedSearch.MakeWhereCondition(request.Input, "SystemTranslate", db))
                 .OrderBy(request.SortBy, request.SortType).ToPagedList(request);
@@ -185,5 +185,24 @@ namespace MES.Mvc.Controllers
         }
 
         #endregion
+
+        [HttpPost]
+        public IActionResult TemplateSystemTranslateVMCache (PagedListRequestModel request, string cacheId)
+        {
+            if (string.IsNullOrEmpty(request.CacheId))
+                return BadRequest();
+
+            request = AdvancedSearch.ProccessRequest(request, "Id", "desc");
+
+            var cachedData = _memoryCache.Get<ParentChildViewModel>(request.CacheId);
+
+            var data = cachedData.SystemTranslateList.AsQueryable().Where(AdvancedSearch.MakeWhereCondition(request.Input, "SystemTranslate", db))
+                .OrderBy(request.SortBy, request.SortType).ToPagedList(request);
+
+            ViewData["Data"] = data;
+            ViewData["CacheId"] = cacheId;
+
+            return PartialView(nameof(TemplateSystemTranslateVMCache));
+        }
     }
 }

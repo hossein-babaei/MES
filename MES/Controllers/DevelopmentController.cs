@@ -105,7 +105,7 @@ namespace MES.Controllers
         public async Task<IActionResult> UpdateEnums()
         {
             ReadEnums.Outputs = new List<EnumsOutput>();
-            var freshData = ReadEnums.GetAll(_environment.ContentRootPath.Remove(_environment.ContentRootPath.Length - 4) + "\\MES.Domain\\Enums");
+            var freshData = ReadEnums.GetAll(_environment.ContentRootPath.Remove(_environment.ContentRootPath.Length - 4) + "\\MES.Application.Library\\Enums");
 
             var currentData = await db.SystemEnum.Include(a => a.SystemEnumValues_EnumId).AsNoTracking().ToListAsync();
 
@@ -245,7 +245,8 @@ namespace MES.Controllers
                                     Name = prop.Name,
                                     Type = prop.Type.Replace("?", ""),
                                     RelationType = prop.RelationType,
-                                    SystemModelId = itemToAdd.Id
+                                    SystemModelId = itemToAdd.Id,
+                                    SearchVisibility = prop.SearchVisibility
                                 });
                         }
                         else

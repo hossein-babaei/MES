@@ -40,7 +40,7 @@ function setModalEvents() {
 
 function getCreate(action, cacheId) {
     preloader();
-    $.get(action, { 'CacheId': cacheId }, function (r) {
+    $.get(action, { 'cacheId': cacheId }, function (r) {
         proccessNewModal();
 
         $(activeModalId).html(r);
@@ -67,7 +67,7 @@ function getSystemHelpCreate(action, cacheId, translateRowId) {
     proccessNewModal();
 
     preloader();
-    $.get(action, { 'CacheId': cacheId, 'translateRowId': translateRowId }, function (r) {
+    $.get(action, { 'cacheId': cacheId, 'translateRowId': translateRowId }, function (r) {
         $(activeModalId).html(r);
         if ($(`${activeModalId} .select2-single`).length > 0) {
             $(`${activeModalId} .select2-single`).select2(
@@ -96,7 +96,7 @@ function getEdit(action, id) {
     proccessNewModal();
 
     preloader();
-    $.get(action, { 'id': id, 'CacheId': $('input[name=CacheId]').val() }, function (r) {
+    $.get(action, { 'id': id, 'cacheId': $('input[name=CacheId]').val() }, function (r) {
         $(activeModalId).html(r);
         if ($(`${activeModalId} .select2-single`).length > 0) {
             $(`${activeModalId} .select2-single`).select2(
@@ -110,6 +110,34 @@ function getEdit(action, id) {
     }, 'html').then(function () {
         preloader();
         parseValidator('#edit-form');
+        $(activeModalId).modal('show');
+
+        setModalEvents();
+    });
+}
+
+function getSystemHelpEdit(action, rowId, cacheId) {
+    proccessNewModal();
+
+    preloader();
+    $.get(action, { 'cacheId': cacheId, 'rowId': rowId }, function (r) {
+        $(activeModalId).html(r);
+        if ($(`${activeModalId} .select2-single`).length > 0) {
+            $(`${activeModalId} .select2-single`).select2(
+                {
+                    width: '100%',
+                    theme: 'bootstrap',
+                    dropdownParent: $(activeModalId)
+                }
+            );
+        }
+    }, 'html').then(function () {
+
+        CKEDITOR.replace('Content', {
+            customConfig: '/lib/ckeditor/Config.js'
+        });
+        preloader();
+        parseValidator(activeModalId);
         $(activeModalId).modal('show');
 
         setModalEvents();
@@ -164,18 +192,13 @@ function submitSystemHelp(btn) {
         type: form.attr('method'),
         url: form.attr('action'),
         data: data,
-        dataType: 'json',
+        dataType: 'html',
         beforeSend: function () {
             preloader();
         },
         success: function (r) {
-            console.log(r);
-
-            if (r.status = 'success') {
-                notify(r.message, 'success');
-
-                $(`#${modalId}`).modal('hide');
-            }
+            $('#system-help-list-conteiner').html(r);
+            $(`#${modalId}`).modal('hide');
 
         },
         error: function (e) {
@@ -188,16 +211,16 @@ function submitSystemHelp(btn) {
 
 }
 
-function getHelpHistory(action, rowId, cacheId) {
-    proccessNewModal();
+//function getHelpHistory(action, rowId, cacheId) {
+//    proccessNewModal();
 
-    preloader();
-    $.post(action, { 'translateRowId': rowId, 'cacheId': cacheId }, function (r) {
-        $(activeModalId).html(r);
-    }, 'html').then(function () {
-        $(activeModalId).modal('show');
-        preloader();
+//    preloader();
+//    $.post(action, { 'translateRowId': rowId, 'cacheId': cacheId }, function (r) {
+//        $(activeModalId).html(r);
+//    }, 'html').then(function () {
+//        $(activeModalId).modal('show');
+//        preloader();
 
-        setModalEvents();
-    });
-}
+//        setModalEvents();
+//    });
+//}

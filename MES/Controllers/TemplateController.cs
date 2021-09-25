@@ -1,6 +1,6 @@
 ﻿using Helpers;
 using Helpers.Controller;
-using MES.Domain.Enums;
+using MES.Application.Library.Enums;
 using MES.Domain.Models;
 using MES.Infra.Data.Context;
 using MES.Mvc.Models;
@@ -240,7 +240,7 @@ namespace MES.Mvc.Controllers
                     Type = a.Type,
                     Value = a.Value
                 }).ToListAsync(),
-                SystemHelps = await db.SystemHelp.AsNoTracking().Select(a => new TemplateSystemHelpVM
+                SystemHelpList = await db.SystemHelp.AsNoTracking().Select(a => new TemplateSystemHelpVM
                 {
                     Content = a.Content,
                     Id = a.Id,
@@ -269,6 +269,40 @@ namespace MES.Mvc.Controllers
             return View(model.SystemLanguage);
         }
 
+        [HttpPost]
+        public async Task<IActionResult> ParentChild(SystemLanguage input, string cacheId)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(_localizer["The operation was not successful. Details: Form validation error, please review posted data."].ToString());
+
+            var item = await db.SystemLanguage.FindAsync(input.Id);
+            item.Name = input.Name;
+            item.NativeName = input.NativeName;
+            item.RegionShortName = input.RegionShortName;
+            item.IsActive = input.IsActive;
+
+            if (_memoryCache.TryGetValue(cacheId, out ParentChildViewModel cachedData))
+            {
+                var createdSystemTranslates = cachedData.SystemTranslateList.Where(a => a.RowState.Equals(ChangeTrackerState.Created)).ToList();
+                var editedSystemTranslates = cachedData.SystemTranslates.Where(a => a.RowState.Equals(ChangeTrackerState.Edited)).ToList();
+
+                var createdSystemHelps = cachedData.SystemHelpList.Where(a => a.RowState.Equals(ChangeTrackerState.Created)).ToList();
+                var editedSystemHelps = cachedData.SystemHelpList.Where(a => a.RowState.Equals(ChangeTrackerState.Edited)).ToList();
+
+                if (createdSystemTranslates.Any())
+                    foreach (var cst in createdSystemTranslates)
+                    {
+                        db.Add(new SystemTranslate
+                        {
+                            Key = cst.Key,
+                            LanguageId = cst.LanguageId,
+                            Type = cst.Type,
+                            Value = cst.Value
+                        });
+                    }
+            }
+        }
+
         [HttpGet]
         public IActionResult CreateSystemTranslateVM(string CacheId)
         {
@@ -282,12 +316,12 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpPost]
-        public IActionResult CreateSystemTranslateVM(TemplateSystemTranslateVM s, string CacheId)
+        public IActionResult CreateSystemTranslateVM(TemplateSystemTranslateVM s, string cacheId)
         {
             if (!ModelState.IsValid)
                 return BadRequest(_localizer["The operation was not successful. Details: Form validation error, please review posted data."].ToString());
 
-            var cachedData = _memoryCache.Get<ParentChildViewModel>(CacheId);
+            var cachedData = _memoryCache.Get<ParentChildViewModel>(cacheId);
 
             var item = new TemplateSystemTranslateVM
             {
@@ -306,7 +340,7 @@ namespace MES.Mvc.Controllers
             cachedData.SystemTranslates = cachedData.SystemTranslateList.Where(a => a.LanguageId.Equals(item.Id)).OrderByDescending(a => a.Id).ToPagedList(1, 15);
 
 
-            _memoryCache.Set(CacheId, cachedData);
+            _memoryCache.Set(cacheId, cachedData);
 
             return Json(new { message = _localizer["The operation was successful."].ToString(), status = "success" });
         }
@@ -317,18 +351,27 @@ namespace MES.Mvc.Controllers
             ViewData["CacheId"] = cacheId;
             var cachedData = _memoryCache.Get<ParentChildViewModel>(cacheId);
             var item = cachedData.SystemTranslateList.FirstOrDefault(a => a.RowId.Equals(id));
-            ViewData["SystemHelps"] = cachedData.SystemHelps.Where(a => a.SystemTranslateId.Equals(item.Id)).ToList();
+
+            var help = cachedData.SystemHelpList.Where(a => a.SystemTranslateId.Equals(item.Id)).OrderByDescending(a => a.Id).ToPagedList(1, 15);
+            help.SearchDataResponse = new SearchDataResponseModel
+            {
+                SortBy = "Id",
+                SortType = "desc",
+                Input = AdvancedSearch.MakeSearchString(AdvancedSearchGlue.Initial, "readonly", "SystemTranslate", SystemModelPropertyRelationType.One, "SystemTranslate", true, "eq", item.Id.ToString()),
+                TargetControllerForEditUrl = "Template"
+            };
+            ViewData["SystemHelps"] = help;
 
             return PartialView("~/Views/Template/Edit/SystemTranslateVM.cshtml", item);
         }
 
         [HttpPost]
-        public IActionResult EditSystemTranslateVM(TemplateSystemTranslateVM s, string CacheId)
+        public IActionResult EditSystemTranslateVM(TemplateSystemTranslateVM s, string cacheId)
         {
             if (!ModelState.IsValid)
                 return BadRequest(_localizer["The operation was not successful. Details: Form validation error, please review posted data."].ToString());
 
-            var cachedData = _memoryCache.Get<ParentChildViewModel>(CacheId);
+            var cachedData = _memoryCache.Get<ParentChildViewModel>(cacheId);
 
             var item = cachedData.SystemTranslateList.Single(a => a.Id.Equals(s.Id));
 
@@ -337,25 +380,25 @@ namespace MES.Mvc.Controllers
             item.Value = s.Value;
             item.RowState = ChangeTrackerState.Edited;
 
-            _memoryCache.Set(CacheId, cachedData);
+            _memoryCache.Set(cacheId, cachedData);
 
             return Json(new { message = _localizer["The operation was successful."].ToString(), status = "success" });
         }
 
-        [HttpPost]
-        public IActionResult GetHelpHistory(string translateRowId, string cacheId)
-        {
-            var cachedData = _memoryCache.Get<ParentChildViewModel>(cacheId);
-            var systemTranslate = cachedData.SystemTranslateList.FirstOrDefault(a => a.RowId.Equals(translateRowId));
+        //[HttpPost]
+        //public IActionResult GetHelpHistory(string translateRowId, string cacheId)
+        //{
+        //    var cachedData = _memoryCache.Get<ParentChildViewModel>(cacheId);
+        //    var systemTranslate = cachedData.SystemTranslateList.FirstOrDefault(a => a.RowId.Equals(translateRowId));
 
-            return PartialView("_SystemHelpHistory", cachedData.SystemHelps.Where(a => a.SystemTranslateId.Equals(systemTranslate.Id)).OrderBy(a => a.ValidFrom).ToList());
-        }
+        //    return PartialView("_SystemHelpHistory", cachedData.SystemHelps.Where(a => a.SystemTranslateId.Equals(systemTranslate.Id)).OrderBy(a => a.ValidFrom).ToList());
+        //}
 
         [HttpGet]
-        public IActionResult CreateSystemHelp(string CacheId, string translateRowId)
+        public IActionResult CreateSystemHelp(string cacheId, string translateRowId)
         {
-            ViewData["CacheId"] = CacheId;
-            var cachedData = _memoryCache.Get<ParentChildViewModel>(CacheId);
+            ViewData["CacheId"] = cacheId;
+            var cachedData = _memoryCache.Get<ParentChildViewModel>(cacheId);
 
             var systemTranslate = cachedData.SystemTranslateList.FirstOrDefault(a => a.RowId.Equals(translateRowId));
             return PartialView("~/Views/Template/Create/SystemHelp.cshtml", new TemplateSystemHelpVM
@@ -365,16 +408,25 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpPost]
-        public IActionResult CreateSystemHelp(TemplateSystemHelpVM s, string CacheId)
+        public IActionResult CreateSystemHelp(TemplateSystemHelpVM s, string cacheId)
         {
             if (!ModelState.IsValid)
                 return BadRequest(_localizer["The operation was not successful. Details: Form validation error, please review posted data."].ToString());
 
-            var cachedData = _memoryCache.Get<ParentChildViewModel>(CacheId);
+            var cachedData = _memoryCache.Get<ParentChildViewModel>(cacheId);
+
+            var lastItem = cachedData.SystemHelpList.SingleOrDefault(a => a.SystemTranslateId.Equals(s.SystemTranslateId) && !a.ValidTo.HasValue);
+            if (lastItem != null)
+            {
+                if (lastItem.Content.Equals(s.Content))
+                    return BadRequest(_localizer["Your content is duplicate."].ToString());
+
+                lastItem.ValidTo = DateTime.Now;
+            }
 
             var item = new TemplateSystemHelpVM
             {
-                Id = cachedData.SystemHelps.Any() ? cachedData.SystemHelps.Max(a => a.Id) + 1 : 1,
+                Id = cachedData.SystemHelpList.Any() ? cachedData.SystemHelpList.Max(a => a.Id) + 1 : 1,
                 Content = s.Content,
                 RowId = Guid.NewGuid().ToString(),
                 RowState = ChangeTrackerState.Created,
@@ -382,38 +434,50 @@ namespace MES.Mvc.Controllers
                 ValidFrom = DateTime.Now
             };
 
-            cachedData.SystemHelps.Add(item);
+            cachedData.SystemHelpList.Add(item);
 
-            _memoryCache.Set(CacheId, cachedData);
+            _memoryCache.Set(cacheId, cachedData);
 
-            return Json(new { message = _localizer["The operation was successful."].ToString(), status = "success" });
+            ViewData["CacheId"] = cacheId;
+            ViewData["TranslateRowId"] = cachedData.SystemTranslateList.Single(a => a.Id.Equals(s.SystemTranslateId)).RowId;
+
+            var help = cachedData.SystemHelpList.Where(a => a.SystemTranslateId.Equals(s.SystemTranslateId)).OrderByDescending(a => a.Id).ToPagedList(1, 15);
+            help.SearchDataResponse = new SearchDataResponseModel
+            {
+                SortBy = "Id",
+                SortType = "desc",
+                Input = AdvancedSearch.MakeSearchString(AdvancedSearchGlue.Initial, "readonly", "SystemTranslate", SystemModelPropertyRelationType.One, "SystemTranslate", true, "eq", s.SystemTranslateId.ToString()),
+                TargetControllerForEditUrl = "Template"
+            };
+            ViewData["SystemHelps"] = help;
+
+            return PartialView("~/Views/Template/_SystemHelp.cshtml");
         }
 
         [HttpGet]
-        public IActionResult EditSystemHelp(string cacheId, string id)
+        public IActionResult EditSystemHelp(string cacheId, string rowId)
         {
             ViewData["CacheId"] = cacheId;
             var cachedData = _memoryCache.Get<ParentChildViewModel>(cacheId);
 
-            return PartialView("~/Views/Template/Edit/SystemHelp.cshtml", cachedData.SystemHelps.FirstOrDefault(a => a.RowId.Equals(id)));
+            return PartialView("~/Views/Template/Edit/SystemHelp.cshtml", cachedData.SystemHelpList.FirstOrDefault(a => a.RowId.Equals(rowId)));
         }
 
         [HttpPost]
-        public IActionResult EditSystemHelp(TemplateSystemTranslateVM s, string CacheId)
+        public IActionResult EditSystemHelp(TemplateSystemHelpVM s, string cacheId)
         {
             if (!ModelState.IsValid)
                 return BadRequest(_localizer["The operation was not successful. Details: Form validation error, please review posted data."].ToString());
 
-            var cachedData = _memoryCache.Get<ParentChildViewModel>(CacheId);
+            var cachedData = _memoryCache.Get<ParentChildViewModel>(cacheId);
 
-            var item = cachedData.SystemTranslateList.Single(a => a.Id.Equals(s.Id));
+            var item = cachedData.SystemHelpList.Single(a => a.Id.Equals(s.Id));
 
-            item.Key = s.Key;
-            item.Type = s.Type;
-            item.Value = s.Value;
+            item.Content = s.Content;
+            item.UserId = _userManager.GetUserId(User);
             item.RowState = ChangeTrackerState.Edited;
 
-            _memoryCache.Set(CacheId, cachedData);
+            _memoryCache.Set(cacheId, cachedData);
 
             return Json(new { message = _localizer["The operation was successful."].ToString(), status = "success" });
         }

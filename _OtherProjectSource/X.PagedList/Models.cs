@@ -11,6 +11,7 @@ namespace X.PagedList
         public int? PageSize { get; set; }
         public string SortBy { get; set; }
         public string SortType { get; set; }
+        public string CacheId { get; set; }
         public string TargetControllerForEditUrl { get; set; }
     }
     public class SearchDataResponseModel

@@ -1,5 +1,6 @@
 ﻿using Helpers;
-using MES.Domain.Enums;
+using MES.Application.Library.Attributes;
+using MES.Application.Library.Enums;
 using MES.Domain.Models;
 using System;
 using System.Collections.Generic;
@@ -26,7 +27,8 @@ namespace MES.Mvc.Models
         public SystemLanguage SystemLanguage { get; set; }
         public List<TemplateSystemTranslateVM> SystemTranslateList { get; set; }
         public IPagedList<TemplateSystemTranslateVM> SystemTranslates { get; set; }
-        public List<TemplateSystemHelpVM> SystemHelps { get; set; }
+        public List<TemplateSystemHelpVM> SystemHelpList { get; set; }
+        public IPagedList<TemplateSystemHelpVM> SystemHelps { get; set; }
     }
 
     public class TemplateSystemTranslateVM
@@ -44,10 +46,18 @@ namespace MES.Mvc.Models
 
         [Display(Name = "TemplateSystemTranslateVM**Language")]
         public long? LanguageId { get; set; }
+
+        [IgnoreProperty]
         public string RowId { get; set; }
+
+        [IgnoreProperty]
         public string RegionShortName { get; set; }
+
+        [IgnoreProperty]
         public string LanguageName { get; set; }
 
+        [IgnoreProperty]
+        [EnumDataType(typeof(ChangeTrackerState))]
         public ChangeTrackerState RowState { get; set; } = ChangeTrackerState.None;
     }
 
@@ -67,10 +77,16 @@ namespace MES.Mvc.Models
 
         [Required(ErrorMessage = "Filling {0} is required.")]
         public long SystemTranslateId { get; set; }
+
+        [IgnoreProperty]
         public string UserId { get; set; }
 
         [StringLength(36)]
+        [IgnoreProperty]
         public string RowId { get; set; } = Guid.NewGuid().ToString();
+
+        [IgnoreProperty]
+        [EnumDataType(typeof(ChangeTrackerState))]
         public ChangeTrackerState RowState { get; set; } = ChangeTrackerState.None;
     }
 }

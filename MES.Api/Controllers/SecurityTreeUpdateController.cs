@@ -121,7 +121,7 @@ namespace MES.Api.Controllers
                             new SystemSecurityUserPermissionType
                             {
                                 SystemSecurityUserPermission = newItem,
-                                Type = (Domain.Enums.SystemPermissionTypes)SystemPermissionTypes.NotSet
+                                Type = (Application.Library.Enums.SystemPermissionTypes)SystemPermissionTypes.NotSet
                             }
                         };
                         userPermissionsToAdd.Add(newItem);
@@ -146,7 +146,7 @@ namespace MES.Api.Controllers
                             new SystemSecurityUserPermissionType
                             {
                                 SystemSecurityUserPermission = newItem,
-                                Type = (Domain.Enums.SystemPermissionTypes)SystemPermissionTypes.NotSet
+                                Type = (Application.Library.Enums.SystemPermissionTypes)SystemPermissionTypes.NotSet
                             }
                         };
                         userPermissionsToAdd.Add(newItem);
@@ -164,14 +164,14 @@ namespace MES.Api.Controllers
                             userPermissionsToAdd.Single(a => a.SubModuleId.Equals(nf.SubModuleId) && a.UserId.Equals(user.Id)) : thisUserPermissions.Single(a => a.SubModuleId.Equals(nf.SubModuleId)),
                             FunctionId = nf.Id,
                             UserId = user.Id,
-                            RolePermissionType = ((Domain.Enums.SystemPermissionTypes)SystemPermissionTypes.Deny).ToString()
+                            RolePermissionType = ((Application.Library.Enums.SystemPermissionTypes)SystemPermissionTypes.Deny).ToString()
                         };
                         newItem.Types_UserPermissionId = new List<SystemSecurityUserPermissionType>
                         {
                             new SystemSecurityUserPermissionType
                             {
                                 SystemSecurityUserPermission = newItem,
-                                Type = (Domain.Enums.SystemPermissionTypes)SystemPermissionTypes.NotSet
+                                Type = (Application.Library.Enums.SystemPermissionTypes)SystemPermissionTypes.NotSet
                             }
                         };
                         userPermissionsToAdd.Add(newItem);
@@ -272,7 +272,7 @@ namespace MES.Api.Controllers
                             new SystemSecurityRolePermissionType
                             {
                                 SystemSecurityRolePermission = newItem,
-                                Type = (Domain.Enums.SystemPermissionTypes)SystemPermissionTypes.Deny
+                                Type = (Application.Library.Enums.SystemPermissionTypes)SystemPermissionTypes.Deny
                             }
                         };
                         rolePermissionsToAdd.Add(newItem);
@@ -296,7 +296,7 @@ namespace MES.Api.Controllers
                             new SystemSecurityRolePermissionType
                             {
                                 SystemSecurityRolePermission = newItem,
-                                Type = (Domain.Enums.SystemPermissionTypes)SystemPermissionTypes.Deny
+                                Type = (Application.Library.Enums.SystemPermissionTypes)SystemPermissionTypes.Deny
                             }
                         };
                         rolePermissionsToAdd.Add(newItem);
@@ -320,7 +320,7 @@ namespace MES.Api.Controllers
                             new SystemSecurityRolePermissionType
                             {
                                 SystemSecurityRolePermission = newItem,
-                                Type = (Domain.Enums.SystemPermissionTypes)SystemPermissionTypes.Deny
+                                Type = (Application.Library.Enums.SystemPermissionTypes)SystemPermissionTypes.Deny
                             }
                         };
                         rolePermissionsToAdd.Add(newItem);

@@ -1,4 +1,4 @@
-﻿using MES.Domain.Enums;
+﻿using MES.Application.Library.Enums;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.ComponentModel.DataAnnotations;

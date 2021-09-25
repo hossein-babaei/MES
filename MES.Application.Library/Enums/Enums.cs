@@ -1,4 +1,4 @@
-﻿namespace MES.Domain.Enums
+﻿namespace MES.Application.Library.Enums
 {
     /// <summary>
     /// Type of notifications that send to views

@@ -1,4 +1,4 @@
-﻿using MES.Domain.Enums;
+﻿using MES.Application.Library.Enums;
 using ReadDirectoryTag.Models;
 using System.Collections.Generic;
 using System.IO;

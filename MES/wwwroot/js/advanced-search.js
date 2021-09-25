@@ -683,7 +683,7 @@ function submitSearch(modelName) {
             url: url,
             data: {
                 'Input': dataList,
-                'CacheId': cacheId,
+                'cacheId': cacheId,
                 'TargetControllerForEditUrl': $(`#${currentTableId}`).data('edit-controller')
             },
             dataType: 'html',
@@ -692,21 +692,22 @@ function submitSearch(modelName) {
             },
             success: function (r) {
 
-                let htmlObject = $($.parseHTML(r));
-                let cardHeader = htmlObject.find('.card-header');
-                let cardBody = htmlObject.find('.card-body');
-                let cardFooter = htmlObject.find('.card-footer');
+                let htmlObject = $($.parseHTML(r)),
+                    appendArea = $(`#${currentTableId}`).parents('.card'),
+                    cardHeader = htmlObject.find('.card-header'),
+                    cardBody = htmlObject.find('.card-body'),
+                    cardFooter = htmlObject.find('.card-footer');
 
                 if (activeModalCount <= 1) {
 
                     if (cardHeader.length > 0)
-                        $('#append .card-header').html(cardHeader.html());
+                        appendArea.find('.card-header').html(cardHeader.html());
 
                     if (cardBody.length > 0)
-                        $('#append .card-body').html(cardBody.html());
+                        appendArea.find('.card-body').html(cardBody.html());
 
                     if (cardFooter.length > 0)
-                        $('#append .card-footer').html(cardFooter.html());
+                        appendArea.find('.card-footer').html(cardFooter.html());
 
                     searchModal.modal('hide');
 
@@ -786,21 +787,22 @@ function moveResult(t) {
 
 function advancedSearchPagingHandler(data, status, xhr) {
 
-    let htmlObject = $($.parseHTML(data));
-    let cardHeader = htmlObject.find('.card-header');
-    let cardBody = htmlObject.find('.card-body');
-    let cardFooter = htmlObject.find('.card-footer');
+    let htmlObject = $($.parseHTML(data)),
+        appendArea = $(`#${currentTableId}`).parents('.card'),
+        cardHeader = htmlObject.find('.card-header'),
+        cardBody = htmlObject.find('.card-body'),
+        cardFooter = htmlObject.find('.card-footer');
 
     if (activeModalCount <= 1) {
 
         if (cardHeader.length > 0)
-            $('#append .card-header').html(cardHeader.html());
+            appendArea.find('.card-header').html(cardHeader.html());
 
         if (cardBody.length > 0)
-            $('#append .card-body').html(cardBody.html());
+            appendArea.find('.card-body').html(cardBody.html());
 
         if (cardFooter.length > 0)
-            $('#append .card-footer').html(cardFooter.html());
+            appendArea.find('.card-footer').html(cardFooter.html());
 
         if (searchModal != undefined)
             searchModal.modal('hide');
@@ -838,7 +840,7 @@ function getTableData(modelName, input, pageNumber, pageSize, colName, sortType,
             'PageSize': pageSize,
             'SortBy': colName,
             'SortType': sortType,
-            'CacheId': cacheId,
+            'cacheId': cacheId,
             'TargetControllerForEditUrl': editController
         },
         dataType: 'html',
@@ -847,21 +849,22 @@ function getTableData(modelName, input, pageNumber, pageSize, colName, sortType,
         },
         success: function (r) {
 
-            let htmlObject = $($.parseHTML(r));
-            let cardHeader = htmlObject.find('.card-header');
-            let cardBody = htmlObject.find('.card-body');
-            let cardFooter = htmlObject.find('.card-footer');
+            let htmlObject = $($.parseHTML(r)),
+                appendArea = $(`#${currentTableId}`).parents('.card'),
+                cardHeader = htmlObject.find('.card-header'),
+                cardBody = htmlObject.find('.card-body'),
+                cardFooter = htmlObject.find('.card-footer');
 
             if (activeModalCount <= 1) {
 
                 if (cardHeader.length > 0)
-                    $('#append .card-header').html(cardHeader.html());
+                    appendArea.find('.card-header').html(cardHeader.html());
 
                 if (cardBody.length > 0)
-                    $('#append .card-body').html(cardBody.html());
+                    appendArea.find('.card-body').html(cardBody.html());
 
                 if (cardFooter.length > 0)
-                    $('#append .card-footer').html(cardFooter.html());
+                    appendArea.find('.card-footer').html(cardFooter.html());
 
                 //updating local storage cache after successful response
                 setToLocalStorageWithExpiry(tableCacheName,

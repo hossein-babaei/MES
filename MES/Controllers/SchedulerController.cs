@@ -2,8 +2,6 @@
 using MES.Extenstions;
 using Kendo.Mvc.Extensions;
 using Kendo.Mvc.UI;
-using MES.Attributes;
-using MES.Domain.Enums;
 using MES.Domain.Models;
 using MES.Domain.Models.Scheduler;
 using MES.Infra.Data.Context;
@@ -20,6 +18,8 @@ using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
+using MES.Application.Library.Attributes;
+using MES.Application.Library.Enums;
 
 namespace MES.Controllers
 {

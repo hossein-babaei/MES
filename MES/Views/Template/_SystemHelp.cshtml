@@ -1,9 +1,28 @@
-﻿@model IEnumerable<TemplateSystemHelpVM>
+﻿@model TemplateSystemHelpVM
 
-@{ 
+@{
     int i = 1;
+    var data = (IPagedList<TemplateSystemHelpVM>)ViewData["SystemHelps"];
     string cacheId = ViewData["CacheId"].ToString();
     string translateRowId = ViewData["TranslateRowId"].ToString();
+
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    string mAuto = "ml-auto";
+    if (isRtl)
+    {
+        mAuto = "mr-auto";
+    }
+
+    var pagerOptions = X.PagedList.Web.Common.PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new X.PagedList.Web.Common.PagedListRenderOptions
+    {
+        LiElementClasses = new List<string> { "page-item" },
+        PageClasses = new List<string> { "page-link" },
+        UlElementClasses = new List<string> { "pagination justify-content-center" },
+        DisplayLinkToPreviousPage = X.PagedList.Web.Common.PagedListDisplayMode.IfNeeded,
+        DisplayLinkToNextPage = X.PagedList.Web.Common.PagedListDisplayMode.IfNeeded,
+        DisplayLinkToFirstPage = X.PagedList.Web.Common.PagedListDisplayMode.IfNeeded,
+        DisplayLinkToLastPage = X.PagedList.Web.Common.PagedListDisplayMode.IfNeeded,
+    }, new AjaxOptions() { HttpMethod = "POST", UpdateTargetId = "append", LoadingElementId = "preloader", OnSuccess = "advancedSearchPagingHandler" });
 }
 
 <div class="card" id="append">
@@ -12,17 +31,17 @@
             <div class="col-auto">
                 <button class="btn btn-primary btn-sm" onclick="getSystemHelpCreate('@Url.Action("CreateSystemHelp")', '@cacheId', '@translateRowId')">@Localizer["Create new"]</button>
             </div>
-            @*<div class="col-auto">
-                <button class="btn btn-secondary btn-sm search-btn" onclick="advancedSearch('SystemTranslate')">@Localizer["Search"]</button>
-            </div>*@
+            <div class="col-auto">
+                <button class="btn btn-secondary btn-sm search-btn" onclick="advancedSearch('TemplateSystemHelpVM')">@Localizer["Search"]</button>
+            </div>
 
             <div class="col"></div>
 
             @*<div class="col-auto">
-                <button class="btn btn-secondary btn-sm">
-                    <span class="fa fa-print"></span>
-                </button>
-            </div>*@
+                    <button class="btn btn-secondary btn-sm">
+                        <span class="fa fa-print"></span>
+                    </button>
+                </div>*@
 
             <div class="col-auto">
                 <div class="dropdown">
@@ -43,19 +62,20 @@
         </div>
     </div>
     <div class="card-body">
-        <table class="table table-sm table-responsive-sm table-bordered m-0">
+        <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="TemplateSystemHelpTable"
+               data-model="TemplateSystemHelpVM" data-sort-column="@data.SearchDataResponse.SortBy" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="@data.SearchDataResponse.SortType" data-edit-controller="@data.SearchDataResponse.TargetControllerForEditUrl">
             <thead>
                 <tr>
                     <th class="d-none">@Localizer["Select"]</th>
-                    <th width="50">#</th>
+                    <th data-col="reset" title="@Localizer["Reset Sort"]" width="50">#</th>
                     <th width="70">@Html.DisplayNameFor(model => model.ValidFrom)</th>
                     <th>@Html.DisplayNameFor(model => model.ValidTo)</th>
                     <th>@Localizer["Edit"]</th>
-                    <th>@Localizer["Extra"]</th>
+                    @*<th>@Localizer["Extra"]</th>*@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var item in Model)
+                @foreach (var item in data)
                 {
                     <tr data-row-id="@item.RowId">
                         <td class="d-none">
@@ -67,26 +87,57 @@
                         <td>@item.ValidFrom.ToString("yyyy/MM/dd")</td>
                         <td>@(item.ValidTo.HasValue ? item.ValidTo.Value.ToString("yyyy/MM/dd") : "---")</td>
                         <td>
-                            <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemHelp", "Template")', '@item.RowId')">
+                            <button class="btn btn-info btn-sm" onclick="getSystemHelpEdit('@Url.Action("EditSystemHelp", "Template")', '@item.RowId', '@cacheId')">
                                 @Localizer["Edit"]
                             </button>
                         </td>
-                        <td>
-                            <div class="dropdown">
-                                <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    @Localizer["Extra"]
-                                </button>
-                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                    <a class="dropdown-item" onclick="getHelpHistory('@Url.Action("GetHelpHistory", "Template")', '@translateRowId', '@cacheId')">@Localizer["History"]</a>
-                                    <a class="dropdown-item" href="#">Print</a>
-                                    <a class="dropdown-item" href="#">Report</a>
+                        @*<td>
+                                <div class="dropdown">
+                                    <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        @Localizer["Extra"]
+                                    </button>
+                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                        <a class="dropdown-item" href="#">Print</a>
+                                        <a class="dropdown-item" href="#">Report</a>
+                                    </div>
                                 </div>
-                            </div>
-                        </td>
+                            </td>*@
                     </tr>
                     i++;
                 }
             </tbody>
         </table>
+        <input type="hidden" value="@data.SearchDataResponse.Input" />
+    </div>
+    <div class="card-footer">
+
+        <div class="container">
+            <div class="row overflow-auto">
+                <div class="col-auto text-md-center mb-2 mb-sm-0">
+                    @Html.PagedListPager(data, page => Url.Action("TemplateSystemHelpVMCache", "Search", new PagedListRequestModel
+               {
+                   Input = string.IsNullOrWhiteSpace(data.SearchDataResponse.Input) ? null : data.SearchDataResponse.Input.Split(";;;"),
+                   PageNumber = page,
+                   PageSize = data.PageSize,
+                   SortBy = data.SearchDataResponse.SortBy,
+                   SortType = data.SearchDataResponse.SortType,
+                   TargetControllerForEditUrl = data.SearchDataResponse.TargetControllerForEditUrl,
+                   CacheId = cacheId
+               }), pagerOptions)
+                </div>
+                <div class="col-auto @mAuto text-center s-d-none">
+                    <label>@Localizer["Page size"]: </label>
+                    <select class="form-control w-50 d-inline-block" onchange="changePageSize(this)">
+                        @for (int s = 15; s <= 50; s += 5)
+                        {
+                            <!option value="@s" @if (data.PageSize.Equals(s)) { <text> selected="selected" </text> }>
+                                @s
+                            </!option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+
     </div>
 </div>

@@ -1,4 +1,4 @@
-﻿using MES.Domain.Enums;
+﻿using MES.Application.Library.Enums;
 using ReadDirectoryTag.Models;
 using System.Collections.Generic;
 using System.IO;
@@ -71,6 +71,7 @@ namespace ReadDirectoryTag
                 bool classFinded = false;
                 bool isForeignKey = false;
                 bool isEnum = false;
+                bool searchVisibility = true;
 
                 for (int i = 0; i < lines.Count(); i++)
                 {
@@ -117,6 +118,12 @@ namespace ReadDirectoryTag
                         continue;
                     }
 
+                    if (thisLine.Contains("[IgnoreProperty]"))
+                    {
+                        searchVisibility = false;
+                        continue;
+                    }
+
                     if (thisLine.Contains("{"))
                         startingBrace++;
 
@@ -154,8 +161,12 @@ namespace ReadDirectoryTag
                         {
                             Name = itemArr[1],
                             Type = type,
-                            RelationType = relType
+                            RelationType = relType,
+                            SearchVisibility = searchVisibility
                         });
+
+                        if (!searchVisibility)
+                            searchVisibility = true;
                     }
 
                     if (startingBrace > 0 && startingBrace == endingBrace)

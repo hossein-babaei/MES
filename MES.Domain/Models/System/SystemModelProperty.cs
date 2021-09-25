@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using System;
 using System.ComponentModel.DataAnnotations;
-using MES.Domain.Enums;
+using MES.Application.Library.Enums;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MES.Domain.Models
@@ -25,6 +25,10 @@ namespace MES.Domain.Models
         [Display(Name = "SystemModelProperty**RelationType")]
         [EnumDataType(typeof(SystemModelPropertyRelationType))]
         public SystemModelPropertyRelationType RelationType { get; set; } = SystemModelPropertyRelationType.None;
+
+        [Display(Name = "SystemModelProperty**SearchVisibility")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public bool SearchVisibility { get; set; } = false;
 
         [Required]
         [ForeignKey(nameof(SystemModel))]

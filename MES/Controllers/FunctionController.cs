@@ -2,8 +2,6 @@
 using MES.Extenstions;
 using Kendo.Mvc.Extensions;
 using Kendo.Mvc.UI;
-using MES.Attributes;
-using MES.Domain.Enums;
 using MES.Domain.Models;
 using MES.Infra.Data.Context;
 using MES.Mvc.Models;
@@ -19,6 +17,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using X.PagedList;
 using MES.Mvc.Helpers.Controller;
+using MES.Application.Library.Attributes;
+using MES.Application.Library.Enums;
 
 namespace MES.Controllers
 {

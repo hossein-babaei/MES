@@ -15,7 +15,7 @@
                 <input asp-for="LanguageName" type="hidden" />
                 <input asp-for="RegionShortName" type="hidden" />
                 <input asp-for="RowState" type="hidden" />
-                <input name="CacheId" value="@ViewData["CacheId"].ToString()" type="hidden" />
+                <input name="cacheId" value="@ViewData["CacheId"].ToString()" type="hidden" />
                 <div class="container">
                     <div class="row d-flex align-items-end">
 
@@ -48,11 +48,11 @@
                 </div>
             </form>
             <hr />
-            <div>
+            <div id="system-help-list-conteiner">
                 @{ 
                     ViewData["TranslateRowId"] = Model.RowId;
                 }
-                <partial name="~/Views/Template/_SystemHelp.cshtml" model="@((List<TemplateSystemHelpVM>)ViewData["SystemHelps"])" view-data="ViewData" />
+                <partial name="~/Views/Template/_SystemHelp.cshtml" model="@(new TemplateSystemHelpVM())" view-data="ViewData" />
             </div>
         </div>
         <div class="modal-footer">

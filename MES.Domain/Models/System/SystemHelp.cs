@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using MES.Application.Library.Attributes;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -33,9 +34,11 @@ namespace MES.Domain.Models
         public ApplicationUser ApplicationUser { get; set; }
 
         [StringLength(36)]
+        [IgnoreProperty]
         public string RowId { get; set; } = Guid.NewGuid().ToString();
 
         [Timestamp]
+        [IgnoreProperty]
         public byte[] RowVersion { get; set; }
     }
 }

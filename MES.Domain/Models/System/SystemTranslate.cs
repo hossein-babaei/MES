@@ -1,4 +1,6 @@
-﻿using MES.Domain.Enums;
+﻿using MES.Application.Library.Attributes;
+using MES.Application.Library.Enums;
+using MES.Application.Library.Enums;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using System;
@@ -27,6 +29,7 @@ namespace MES.Domain.Models
         public SystemTranslateTypes Type { get; set; } = SystemTranslateTypes.ViewsAndContents;
 
         [EnumDataType(typeof(SystemTranslateSystemTypes))]
+        [IgnoreProperty]
         public SystemTranslateSystemTypes? SystemType { get; set; }
 
         public DateTime CreateDateTime { get; set; } = DateTime.Now;
@@ -42,9 +45,11 @@ namespace MES.Domain.Models
         public ICollection<SystemHelp> SystemHelps_SystemTranslateId { get; set; }
 
         [StringLength(36)]
+        [IgnoreProperty]
         public string RowId { get; set; } = Guid.NewGuid().ToString();
 
         [Timestamp]
+        [IgnoreProperty]
         public byte[] RowVersion { get; set; }
     }
 }

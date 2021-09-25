@@ -1,8 +1,5 @@
 ﻿using Helpers;
 using MES.Extenstions;
-using MES.Attributes;
-using MES.Domain;
-using MES.Domain.Enums;
 using MES.Domain.Models;
 using MES.Infra.Data.Context;
 using MES.Mvc.Models;
@@ -18,6 +15,8 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using MES.Application.Library.Attributes;
+using MES.Application.Library.Enums;
 
 namespace MES.Controllers
 {

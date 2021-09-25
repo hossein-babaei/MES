@@ -1209,6 +1209,9 @@ namespace MES.Infra.Data.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
+                    b.Property<bool>("SearchVisibility")
+                        .HasColumnType("bit");
+
                     b.Property<long>("SystemModelId")
                         .HasColumnType("bigint");
 

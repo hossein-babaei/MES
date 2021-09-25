@@ -1,4 +1,4 @@
-﻿using MES.Domain.Enums;
+﻿using MES.Application.Library.Enums;
 using System.Collections.Generic;
 
 namespace ReadDirectoryTag.Models
@@ -15,6 +15,7 @@ namespace ReadDirectoryTag.Models
     {
         public string Type { get; set; }
         public string Name { get; set; }
+        public bool SearchVisibility { get; set; }
         public SystemModelPropertyRelationType RelationType { get; set; }
     }
 }

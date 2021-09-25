@@ -1,4 +1,4 @@
-﻿using MES.Domain.Enums;
+﻿using MES.Application.Library.Enums;
 using System.ComponentModel.DataAnnotations;
 
 namespace MES.Mvc.Models

@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using MES.Application.Library.Attributes;
+using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -49,9 +50,11 @@ namespace MES.Domain.Models
         public bool IsSystemic { get; set; } = false;
 
         [StringLength(36)]
+        [IgnoreProperty]
         public string RowId { get; set; } = Guid.NewGuid().ToString();
 
         [Timestamp]
+        [IgnoreProperty]
         public byte[] RowVersion { get; set; }
     }
 }

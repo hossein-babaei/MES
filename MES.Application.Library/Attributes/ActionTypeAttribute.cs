@@ -1,7 +1,7 @@
-﻿using MES.Domain.Enums;
+﻿using MES.Application.Library.Enums;
 using System;
 
-namespace MES.Attributes
+namespace MES.Application.Library.Attributes
 {
     public class ActionTypeAttribute : Attribute
     {

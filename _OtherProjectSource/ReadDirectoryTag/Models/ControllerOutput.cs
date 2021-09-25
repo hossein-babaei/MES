@@ -6,6 +6,6 @@
         public string ActionName { get; set; }
         public string DisplayName { get; set; }
 
-        public MES.Domain.Enums.SystemRouteTypes Type { get; set; }
+        public MES.Application.Library.Enums.SystemRouteTypes Type { get; set; }
     }
 }
