@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = PgLocalizer["Page Title"];
 
-    var data = (IPagedList<SystemLanguage>)ViewData["Data"];
+    var data = (IPagedList<MES.Application.ViewModels.System.SystemLanguageViewModel>)ViewData["Data"];
 
     int i = 1;
     int p = data.PageNumber;

@@ -672,7 +672,7 @@ function submitSearch(modelName) {
         //console.log(dataList);
 
         let dataSource = $('body').data('search-source'),
-            cacheId = $('input[name=CacheId]').val();
+            cacheId = $('input[name=cacheId]').val();
 
         let url = `/Search/${modelName}`;
         if (dataSource == 'cache')
@@ -741,7 +741,7 @@ function submitSearch(modelName) {
             },
             complete: function () {
                 preloader();
-                handleSearchButton();
+                searchButtonHandler();
             }
         });
     } else {
@@ -825,7 +825,7 @@ function advancedSearchPagingHandler(data, status, xhr) {
 
 function getTableData(modelName, input, pageNumber, pageSize, colName, sortType, editController) {
     let dataSource = $('body').data('search-source'),
-        cacheId = $('input[name=CacheId]').val();
+        cacheId = $('input[name=cacheId]').val();
 
     let url = `/Search/${modelName}`;
     if (dataSource == 'cache')
@@ -903,7 +903,7 @@ function getTableData(modelName, input, pageNumber, pageSize, colName, sortType,
         },
         complete: function () {
             preloader();
-            handleSearchButton();
+            searchButtonHandler();
         }
     });
 }
@@ -954,8 +954,8 @@ function changePageSize(tag) {
 }
 
 //This function changes the appearance of the search button based on existing conditions
-function handleSearchButton() {
-    let btn = $('button.search-btn'),
+function searchButtonHandler() {
+    let btn = $(`#${currentTableId}`).parents('.card').find('button.search-btn'),
         cache = getLocalStorageValueWithExpiry(tableCacheName);
 
     if (cache.Input != '' && !btn.hasClass('active'))
@@ -1057,6 +1057,100 @@ function standardSearch(url, modalId) {
     });
 }
 
+function tableCacheHandler() {
+
+    const controllerName = window.location.pathname.split('/')[1];
+    tableCacheName = currentTableId + '-' + controllerName + '-cache';
+
+    let cache = getLocalStorageValueWithExpiry(tableCacheName),
+        table = $(`#${currentTableId}`),
+        currentInputData = table.next().val(),
+        currentSortData = {
+            modelName: table.data('model'),
+            sortColumn: table.data('sort-column'),
+            sortType: table.data('sort-type'),
+            pageSize: table.data('page-size')
+        };
+
+    if (currentInputData != '') {
+
+        let refreshData = false;
+        //let currentInputDataArr = currentInputData.split(';;;');
+
+        if (cache != null) {
+
+            //checking input
+            if (cache.Input != currentInputData)
+                refreshData = true;
+
+            //checking other stuffs
+            if (cache.SortColumn != currentSortData.sortColumn ||
+                cache.SortType != currentSortData.sortType ||
+                cache.PageSize != currentSortData.pageSize) {
+                refreshData = true;
+            }
+
+            if (refreshData)
+                getTableData(cache.ModelName, cache.Input.split(';;;'), 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
+
+            setToLocalStorageWithExpiry(tableCacheName,
+                {
+                    Input: cache.Input,
+                    ModelName: cache.ModelName,
+                    PageSize: cache.PageSize,
+                    SortColumn: cache.SortColumn,
+                    SortType: cache.SortType,
+                    EditController: cache.EditController
+                },
+                20);
+        } else {
+            setToLocalStorageWithExpiry(tableCacheName,
+                {
+                    Input: currentInputData,
+                    ModelName: table.data('model'),
+                    PageSize: table.data('page-size'),
+                    SortColumn: table.data('sort-column'),
+                    SortType: table.data('sort-type'),
+                    EditController: table.data('edit-controller')
+                },
+                20);
+        }
+
+    } else {
+
+        let refreshData = false;
+
+        if (cache != null) {
+            if (cache.SortColumn != currentSortData.sortColumn ||
+                cache.SortType != currentSortData.sortType ||
+                cache.PageSize != currentSortData.pageSize)
+                refreshData = true;
+
+            if (cache.Input != '')
+                refreshData = true;
+
+            if (refreshData)
+                if (cache.Input != '' && cache.Input != null)
+                    getTableData(cache.ModelName, cache.Input.split(';;;'), 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
+                else
+                    getTableData(cache.ModelName, [], 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
+        } else
+            setToLocalStorageWithExpiry(tableCacheName,
+                {
+                    Input: [],
+                    ModelName: table.data('model'),
+                    PageSize: table.data('page-size'),
+                    SortColumn: table.data('sort-column'),
+                    SortType: table.data('sort-type'),
+                    EditController: table.data('edit-controller')
+                },
+                20);
+
+    }
+
+    searchButtonHandler();
+}
+
 //click event for table head (th) to sort the result
 $(document).on('click', 'table.sortable th', function () {
     const
@@ -1101,96 +1195,7 @@ $(document).ready(function () {
     if ($('table.sortable').length > 0) {
 
         currentTableId = $('table.sortable').attr('id');
-        const controllerName = window.location.pathname.split('/')[1];
+        tableCacheHandler();
 
-        tableCacheName = currentTableId + '-' + controllerName + '-cache';
-
-        let cache = getLocalStorageValueWithExpiry(tableCacheName),
-            table = $(`#${currentTableId}`),
-            currentInputData = table.next().val(),
-            currentSortData = {
-                modelName: table.data('model'),
-                sortColumn: table.data('sort-column'),
-                sortType: table.data('sort-type'),
-                pageSize: table.data('page-size')
-            };
-
-        if (currentInputData != '') {
-
-            let refreshData = false;
-            //let currentInputDataArr = currentInputData.split(';;;');
-
-            if (cache != null) {
-
-                //checking input
-                if (cache.Input != currentInputData)
-                    refreshData = true;
-
-                //checking other stuffs
-                if (cache.SortColumn != currentSortData.sortColumn ||
-                    cache.SortType != currentSortData.sortType ||
-                    cache.PageSize != currentSortData.pageSize) {
-                    refreshData = true;
-                }
-
-                if (refreshData)
-                    getTableData(cache.ModelName, cache.Input.split(';;;'), 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
-
-                setToLocalStorageWithExpiry(tableCacheName,
-                    {
-                        Input: cache.Input,
-                        ModelName: cache.ModelName,
-                        PageSize: cache.PageSize,
-                        SortColumn: cache.SortColumn,
-                        SortType: cache.SortType,
-                        EditController: cache.EditController
-                    },
-                    20);
-            } else {
-                setToLocalStorageWithExpiry(tableCacheName,
-                    {
-                        Input: currentInputData,
-                        ModelName: table.data('model'),
-                        PageSize: table.data('page-size'),
-                        SortColumn: table.data('sort-column'),
-                        SortType: table.data('sort-type'),
-                        EditController: table.data('edit-controller')
-                    },
-                    20);
-            }
-
-        } else {
-
-            let refreshData = false;
-
-            if (cache != null) {
-                if (cache.SortColumn != currentSortData.sortColumn ||
-                    cache.SortType != currentSortData.sortType ||
-                    cache.PageSize != currentSortData.pageSize)
-                    refreshData = true;
-
-                if (cache.Input != '')
-                    refreshData = true;
-
-                if (refreshData)
-                    if (cache.Input != '' && cache.Input != null)
-                        getTableData(cache.ModelName, cache.Input.split(';;;'), 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
-                    else
-                        getTableData(cache.ModelName, [], 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
-            } else
-                setToLocalStorageWithExpiry(tableCacheName,
-                    {
-                        Input: [],
-                        ModelName: table.data('model'),
-                        PageSize: table.data('page-size'),
-                        SortColumn: table.data('sort-column'),
-                        SortType: table.data('sort-type'),
-                        EditController: table.data('edit-controller')
-                    },
-                    20);
-
-        }
-
-        handleSearchButton();
     }
 });

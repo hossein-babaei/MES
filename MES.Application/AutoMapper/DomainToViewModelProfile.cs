@@ -1,10 +1,8 @@
 ﻿using AutoMapper;
 using MES.Application.ViewModels;
+using MES.Application.ViewModels.System;
 using MES.Domain.Models;
 using MES.Domain.Models.University;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MES.Application.AutoMapper
 {
@@ -13,6 +11,7 @@ namespace MES.Application.AutoMapper
         public DomainToViewModelProfile()
         {
             CreateMap<Course, CourseViewModel>();
+            CreateMap<SystemLanguage, SystemLanguageViewModel>();
         }
     }
 }

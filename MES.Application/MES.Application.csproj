@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MES.Domain\MES.Domain.csproj" />
+    <ProjectReference Include="..\_OtherProjectSource\X.PagedList\X.PagedList.csproj" />
   </ItemGroup>
 
 </Project>

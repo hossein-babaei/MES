@@ -1,10 +1,8 @@
 ﻿using AutoMapper;
 using MES.Application.ViewModels;
-using MES.Domain.Commands;
+using MES.Application.ViewModels.System;
+using MES.Domain.Commands.System.SystemLanguage;
 using MES.Domain.Commands.University;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MES.Application.AutoMapper
 {
@@ -14,6 +12,9 @@ namespace MES.Application.AutoMapper
         {
             CreateMap<CourseViewModel, CreateCourseCommand>()
                 .ConstructUsing(c => new CreateCourseCommand(c.Name, c.Description, c.ImageUrl));
+
+            CreateMap<SystemLanguageViewModel, CreateSystemLanguageCommand>()
+                .ConstructUsing(c => new CreateSystemLanguageCommand(c.Name, c.DisplayName, c.NativeName, c.LanguageShortName, c.RegionShortName, c.IsActive, c.IsSystemic));
         }
     }
 }

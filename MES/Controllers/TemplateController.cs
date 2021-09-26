@@ -1,7 +1,10 @@
 ﻿using Helpers;
 using Helpers.Controller;
+using MES.Application.Interfaces.System;
 using MES.Application.Library.Enums;
+using MES.Application.ViewModels.System;
 using MES.Domain.Models;
+using MES.Extenstions;
 using MES.Infra.Data.Context;
 using MES.Mvc.Models;
 using Microsoft.AspNetCore.Identity;
@@ -20,15 +23,19 @@ namespace MES.Mvc.Controllers
     public class TemplateController : Controller
     {
         private readonly ApplicationDbContext db;
+        private readonly ISystemLanguageService _languageService;
         private readonly IMemoryCache _memoryCache;
+        private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IStringLocalizer<MessageResource> _localizer;
         private readonly MemoryCacheEntryOptions options = new() { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(20) };
 
-        public TemplateController(ApplicationDbContext context, IMemoryCache memoryCache, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer)
+        public TemplateController(ApplicationDbContext context, ISystemLanguageService languageService, IMemoryCache memoryCache, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer)
         {
             db = context;
+            _languageService = languageService;
             _memoryCache = memoryCache;
+            _notification = notification;
             _userManager = userManager;
             _localizer = localizer;
         }
@@ -41,15 +48,16 @@ namespace MES.Mvc.Controllers
             return RedirectToAction(nameof(List));
         }
 
-        public IActionResult List(int? p, int? size)
+        public async Task<IActionResult> List(int? p, int? size)
         {
             var pageNumber = p ?? 1;
             var pageSize = size ?? 15;
 
-            ViewData["Data"] = db.SystemLanguage.AsNoTracking().OrderBy(a => a.Id).ToPagedList(pageNumber, pageSize);
+            ViewData["Data"] = await _languageService.GetSystemLanguages(pageNumber, pageSize);
             return View();
         }
 
+        #region EditForm
         [HttpGet("{controller}/{action}/{rowId}")]
         public async Task<IActionResult> EditForm(string rowId)
         {
@@ -193,6 +201,7 @@ namespace MES.Mvc.Controllers
 
             return Json(new { message = _localizer["The operation was successful."].ToString(), status = "success" });
         }
+        #endregion
 
         public IActionResult TabbedForm()
         {
@@ -208,7 +217,7 @@ namespace MES.Mvc.Controllers
             if (string.IsNullOrWhiteSpace(rowId))
                 return BadRequest();
 
-            var item = await db.SystemLanguage.FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
+            var item = await _languageService.Find(rowId);
 
             if (item == null)
                 return NotFound();
@@ -273,7 +282,10 @@ namespace MES.Mvc.Controllers
         public async Task<IActionResult> ParentChild(SystemLanguage input, string cacheId)
         {
             if (!ModelState.IsValid)
-                return BadRequest(_localizer["The operation was not successful. Details: Form validation error, please review posted data."].ToString());
+            {
+                TempData.Put("Notification", _notification.GlobalFormInvalid());
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
 
             var item = await db.SystemLanguage.FindAsync(input.Id);
             item.Name = input.Name;
@@ -300,7 +312,62 @@ namespace MES.Mvc.Controllers
                             Value = cst.Value
                         });
                     }
+
+                if (editedSystemTranslates.Any())
+                {
+                    var systemTranslates = await db.SystemTranslate.Where(a => editedSystemTranslates.Select(a => a.Id).Contains(a.Id)).ToListAsync();
+
+                    foreach (var est in editedSystemTranslates)
+                    {
+                        var st = systemTranslates.Single(a => a.Id.Equals(est.Id));
+                        st.Key = est.Key;
+                        st.Value = est.Value;
+                        st.LastModifiedDateTime = DateTime.Now;
+                        st.Type = est.Type;
+                    }
+
+                    db.UpdateRange(systemTranslates.AsEnumerable());
+                }
+
+                string userId = _userManager.GetUserId(User);
+                if (createdSystemHelps.Any())
+                    foreach (var csh in createdSystemHelps)
+                    {
+                        db.Add(new SystemHelp
+                        {
+                            Content = csh.Content,
+                            UserId = userId,
+                            SystemTranslateId = csh.SystemTranslateId
+                        });
+                    }
+
+                if (editedSystemHelps.Any())
+                {
+                    var systemHelps = await db.SystemHelp.Where(a => editedSystemHelps.Select(a => a.Id).Contains(a.Id)).ToListAsync();
+
+                    foreach (var esh in editedSystemHelps)
+                    {
+                        var sh = systemHelps.Single(a => a.Id.Equals(esh.Id));
+
+                        sh.Content = esh.Content;
+                        sh.UserId = userId;
+                    }
+
+                    db.UpdateRange(systemHelps.AsEnumerable());
+                }
             }
+
+            try
+            {
+                await db.SaveChangesAsync();
+                TempData.Put("Notification", _notification.GlobalSuccess());
+            }
+            catch (Exception e)
+            {
+                TempData.Put("Notification", _notification.GlobalException(e));
+            }
+
+            return RedirectToAction(nameof(ParentChild), new { rowId = item.RowId });
         }
 
         [HttpGet]
@@ -378,7 +445,8 @@ namespace MES.Mvc.Controllers
             item.Key = s.Key;
             item.Type = s.Type;
             item.Value = s.Value;
-            item.RowState = ChangeTrackerState.Edited;
+            if (!item.RowState.Equals(ChangeTrackerState.Created))
+                item.RowState = ChangeTrackerState.Edited;
 
             _memoryCache.Set(cacheId, cachedData);
 

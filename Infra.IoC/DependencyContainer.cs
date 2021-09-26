@@ -1,17 +1,18 @@
 ﻿using MediatR;
 using MES.Application.Interfaces;
+using MES.Application.Interfaces.System;
 using MES.Application.Services;
+using MES.Application.Services.System;
 using MES.Domain.CommandHandlers.University;
-using MES.Domain.Commands;
 using MES.Domain.Commands.University;
 using MES.Domain.Core.Bus;
-
+using MES.Domain.Interfaces.System;
 using MES.Domain.Interfaces.University;
 using MES.Infra.Bus;
-using MES.Infra.Data.Context;
-using MES.Infra.Data.Repository;
+using MES.Infra.Data.Repository.System;
 using MES.Infra.Data.Repository.University;
 using Microsoft.Extensions.DependencyInjection;
+
 namespace MES.IoC
 {
 
@@ -27,10 +28,11 @@ namespace MES.IoC
 
             //Application Layer 
             services.AddScoped<ICourseService, CourseService>();
+            services.AddScoped<ISystemLanguageService, SystemLanguageService>();
 
             //Infra.Data Layer
             services.AddScoped<ICourseRepository, CourseRepository>();
-            services.AddScoped<ApplicationDbContext>();
+            services.AddScoped<ISystemLanguageRepository, SystemLanguageRepository>();
         }
     }
 

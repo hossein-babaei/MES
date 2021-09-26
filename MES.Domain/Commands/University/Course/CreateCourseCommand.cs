@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace MES.Domain.Commands.University
+﻿namespace MES.Domain.Commands.University
 {
     public class CreateCourseCommand : CourseCommand
     {

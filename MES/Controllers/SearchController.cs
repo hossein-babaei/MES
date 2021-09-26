@@ -187,7 +187,7 @@ namespace MES.Mvc.Controllers
         #endregion
 
         [HttpPost]
-        public IActionResult TemplateSystemTranslateVMCache (PagedListRequestModel request, string cacheId)
+        public IActionResult TemplateSystemTranslateVMCache(PagedListRequestModel request, string cacheId)
         {
             if (string.IsNullOrEmpty(request.CacheId))
                 return BadRequest();
@@ -202,7 +202,26 @@ namespace MES.Mvc.Controllers
             ViewData["Data"] = data;
             ViewData["CacheId"] = cacheId;
 
-            return PartialView(nameof(TemplateSystemTranslateVMCache));
+            return PartialView();
+        }
+
+        [HttpPost]
+        public IActionResult TemplateSystemHelpVMCache(PagedListRequestModel request, string cacheId)
+        {
+            if (string.IsNullOrEmpty(request.CacheId))
+                return BadRequest();
+
+            request = AdvancedSearch.ProccessRequest(request, "Id", "desc");
+
+            var cachedData = _memoryCache.Get<ParentChildViewModel>(request.CacheId);
+
+            var data = cachedData.SystemHelpList.AsQueryable().Where(AdvancedSearch.MakeWhereCondition(request.Input, "SystemHelp", db))
+                .OrderBy(request.SortBy, request.SortType).ToPagedList(request);
+
+            ViewData["Data"] = data;
+            ViewData["CacheId"] = cacheId;
+
+            return PartialView();
         }
     }
 }

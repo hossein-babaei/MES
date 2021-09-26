@@ -1,4 +1,5 @@
-﻿@model TemplateSystemTranslateVM
+﻿@using MES.Application.ViewModels.System
+@model TemplateSystemTranslateVM
 
 <div class="modal-dialog modal-xl" role="document">
     <div class="modal-content">
@@ -49,7 +50,7 @@
             </form>
             <hr />
             <div id="system-help-list-conteiner">
-                @{ 
+                @{
                     ViewData["TranslateRowId"] = Model.RowId;
                 }
                 <partial name="~/Views/Template/_SystemHelp.cshtml" model="@(new TemplateSystemHelpVM())" view-data="ViewData" />

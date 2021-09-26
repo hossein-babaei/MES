@@ -15,13 +15,21 @@ function setModalEvents() {
         zIndex--;
         $(activeModalId).remove();
 
-        if (activeDynamicModalCounter > 0)
+        if (activeDynamicModalCounter > 0) {
             activeModalId = `#dynamic-modal${activeDynamicModalCounter}`;
+
+            //handle search and sort and cache
+            currentTableId = $(`${activeModalId} table.sortable`).attr('id');
+            tableCacheHandler();
+        } else {
+            currentTableId = $('table.sortable').attr('id');
+            tableCacheHandler();
+        }
     });
 
     $(activeModalId).on('show.bs.modal', function (event) {
 
-        $(activeModalId).css('z-index', zIndex);
+        $(this).css('z-index', zIndex);
         zIndex++;
 
         // set top and (right or left based on the current language) of modal
@@ -44,6 +52,7 @@ function getCreate(action, cacheId) {
         proccessNewModal();
 
         $(activeModalId).html(r);
+        //handle select2
         if ($(`${activeModalId} .select2-single`).length > 0) {
             $(`${activeModalId} .select2-single`).select2(
                 {
@@ -53,12 +62,19 @@ function getCreate(action, cacheId) {
                 }
             );
         }
+
+        //handle search and sort and cache
+        if ($(`${activeModalId} table.sortable`).length > 0) {
+            currentTableId = $(`${activeModalId} table.sortable`).attr('id');
+            tableCacheHandler();
+        }
+
     }, 'html').then(function () {
         preloader();
         parseValidator(activeModalId);
+        setModalEvents();
         $(activeModalId).modal('show');
 
-        setModalEvents();
     });
 }
 
@@ -78,6 +94,13 @@ function getSystemHelpCreate(action, cacheId, translateRowId) {
                 }
             );
         }
+
+        //handle search and sort and cache
+        if ($(`${activeModalId} table.sortable`).length > 0) {
+            currentTableId = $(`${activeModalId} table.sortable`).attr('id');
+            tableCacheHandler();
+        }
+
     }, 'html').then(function () {
 
         CKEDITOR.replace('Content', {
@@ -85,9 +108,8 @@ function getSystemHelpCreate(action, cacheId, translateRowId) {
         });
         preloader();
         parseValidator(activeModalId);
-        $(activeModalId).modal('show');
-
         setModalEvents();
+        $(activeModalId).modal('show');
     });
 }
 
@@ -96,7 +118,7 @@ function getEdit(action, id) {
     proccessNewModal();
 
     preloader();
-    $.get(action, { 'id': id, 'cacheId': $('input[name=CacheId]').val() }, function (r) {
+    $.get(action, { 'id': id, 'cacheId': $('input[name=cacheId]').val() }, function (r) {
         $(activeModalId).html(r);
         if ($(`${activeModalId} .select2-single`).length > 0) {
             $(`${activeModalId} .select2-single`).select2(
@@ -107,12 +129,19 @@ function getEdit(action, id) {
                 }
             );
         }
+
+        //handle search and sort and cache
+        if ($(`${activeModalId} table.sortable`).length > 0) {
+            currentTableId = $(`${activeModalId} table.sortable`).attr('id');
+            tableCacheHandler();
+        }
+
     }, 'html').then(function () {
         preloader();
         parseValidator('#edit-form');
+        setModalEvents();
         $(activeModalId).modal('show');
 
-        setModalEvents();
     });
 }
 
@@ -131,6 +160,12 @@ function getSystemHelpEdit(action, rowId, cacheId) {
                 }
             );
         }
+
+        //handle search and sort and cache
+        if ($(`${activeModalId} table.sortable`).length > 0) {
+            currentTableId = $(`${activeModalId} table.sortable`).attr('id');
+            tableCacheHandler();
+        }
     }, 'html').then(function () {
 
         CKEDITOR.replace('Content', {
@@ -138,9 +173,9 @@ function getSystemHelpEdit(action, rowId, cacheId) {
         });
         preloader();
         parseValidator(activeModalId);
+        setModalEvents();
         $(activeModalId).modal('show');
 
-        setModalEvents();
     });
 }
 
