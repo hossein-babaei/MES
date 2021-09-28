@@ -6,7 +6,8 @@
     public enum ViewNotificationTypes
     {
         success,
-        error
+        error,
+        notification
     }
 
     /// <summary>

@@ -1,6 +1,8 @@
 ﻿using MediatR;
 using MES.Application.Interfaces;
 using MES.Application.Interfaces.System;
+using MES.Application.Library.Localizer;
+using MES.Application.Library.PresentationNotifier;
 using MES.Application.Services;
 using MES.Application.Services.System;
 using MES.Domain.CommandHandlers.University;
@@ -20,6 +22,9 @@ namespace MES.IoC
     {
         public static void RegisterServices(IServiceCollection services)
         {
+            services.AddScoped<ILocalizer, Localizer>();
+            services.AddSingleton<IPresentationNotifier, PresentationNotifier>();
+
             //Domain InMemoryBus MediatR
             services.AddScoped<IMediatorHandler, InMemoryBus>();
 
@@ -29,10 +34,14 @@ namespace MES.IoC
             //Application Layer 
             services.AddScoped<ICourseService, CourseService>();
             services.AddScoped<ISystemLanguageService, SystemLanguageService>();
+            services.AddScoped<ISystemHelpService, SystemHelpService>();
+            services.AddScoped<ISystemTranslateService, SystemTranslateService>();
 
             //Infra.Data Layer
             services.AddScoped<ICourseRepository, CourseRepository>();
             services.AddScoped<ISystemLanguageRepository, SystemLanguageRepository>();
+            services.AddScoped<ISystemHelpRepository, SystemHelpRepository>();
+            services.AddScoped<ISystemTranslateRepository, SystemTranslateRepository>();
         }
     }
 

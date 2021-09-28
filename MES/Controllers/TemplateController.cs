@@ -24,16 +24,28 @@ namespace MES.Mvc.Controllers
     {
         private readonly ApplicationDbContext db;
         private readonly ISystemLanguageService _languageService;
+        private readonly ISystemTranslateService _translateService;
+        private readonly ISystemHelpService _helpService;
         private readonly IMemoryCache _memoryCache;
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IStringLocalizer<MessageResource> _localizer;
         private readonly MemoryCacheEntryOptions options = new() { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(20) };
 
-        public TemplateController(ApplicationDbContext context, ISystemLanguageService languageService, IMemoryCache memoryCache, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer)
+        public TemplateController(
+            ApplicationDbContext context,
+            ISystemLanguageService languageService,
+            ISystemTranslateService translateService,
+            ISystemHelpService helpService,
+            IMemoryCache memoryCache, 
+            GenerateViewNotification notification, 
+            UserManager<ApplicationUser> userManager,
+            IStringLocalizer<MessageResource> localizer)
         {
             db = context;
             _languageService = languageService;
+            _translateService = translateService;
+            _helpService = helpService;
             _memoryCache = memoryCache;
             _notification = notification;
             _userManager = userManager;
@@ -237,29 +249,8 @@ namespace MES.Mvc.Controllers
                 CacheId = cacheId,
                 Cultures = cultures.GetAll().OrderBy(a => a.Name).ToList(),
                 SystemLanguage = item,
-                SystemTranslateList = await db.SystemTranslate.Include(a => a.SystemLanguage).Where(a => a.LanguageId.Equals(item.Id)).Select(a => new TemplateSystemTranslateVM
-                {
-                    Id = a.Id,
-                    Key = a.Key,
-                    LanguageId = a.LanguageId,
-                    LanguageName = a.SystemLanguage.Name,
-                    RegionShortName = a.SystemLanguage.RegionShortName,
-                    RowId = a.RowId,
-                    RowState = ChangeTrackerState.None,
-                    Type = a.Type,
-                    Value = a.Value
-                }).ToListAsync(),
-                SystemHelpList = await db.SystemHelp.AsNoTracking().Select(a => new TemplateSystemHelpVM
-                {
-                    Content = a.Content,
-                    Id = a.Id,
-                    RowId = a.RowId,
-                    RowState = ChangeTrackerState.None,
-                    SystemTranslateId = a.SystemTranslateId,
-                    UserId = a.UserId,
-                    ValidFrom = a.ValidFrom,
-                    ValidTo = a.ValidTo
-                }).ToListAsync()
+                SystemTranslateList = await _translateService.GetSystemTranslatesVM(),
+                SystemHelpList = await _helpService.GetSystemHelpVMs()
             };
 
             model.SystemTranslates = model.SystemTranslateList.Where(a => a.LanguageId.Equals(item.Id)).OrderByDescending(a => a.Id).ToPagedList(1, 15);
@@ -287,7 +278,7 @@ namespace MES.Mvc.Controllers
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
-            var item = await db.SystemLanguage.FindAsync(input.Id);
+            var item = await _languageService.Find(input.Id);
             item.Name = input.Name;
             item.NativeName = input.NativeName;
             item.RegionShortName = input.RegionShortName;
@@ -304,10 +295,10 @@ namespace MES.Mvc.Controllers
                 if (createdSystemTranslates.Any())
                     foreach (var cst in createdSystemTranslates)
                     {
-                        db.Add(new SystemTranslate
+                        await _translateService.Create(new SystemTranslateViewModel
                         {
                             Key = cst.Key,
-                            LanguageId = cst.LanguageId,
+                            LanguageId = cst.LanguageId.Value,
                             Type = cst.Type,
                             Value = cst.Value
                         });
@@ -315,7 +306,7 @@ namespace MES.Mvc.Controllers
 
                 if (editedSystemTranslates.Any())
                 {
-                    var systemTranslates = await db.SystemTranslate.Where(a => editedSystemTranslates.Select(a => a.Id).Contains(a.Id)).ToListAsync();
+                    var systemTranslates = await _translateService.GetSystemTranslates(editedSystemTranslates.Select(a => a.Id).ToList());
 
                     foreach (var est in editedSystemTranslates)
                     {

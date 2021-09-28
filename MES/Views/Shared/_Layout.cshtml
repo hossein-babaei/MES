@@ -216,10 +216,10 @@
         {
             switch (notification.Type)
             {
-                case (byte)ViewNotificationTypes.success:
+                case ViewNotificationTypes.success:
                     <text>toastr.success('@notification.Description', '@notification.Title');</text>
                     break;
-                case (byte)ViewNotificationTypes.error:
+                case ViewNotificationTypes.error:
                     <text>toastr.error('@notification.Description', '@notification.Title');</text>
                     break;
                 default:

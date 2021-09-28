@@ -23,22 +23,22 @@ namespace MES.Application.Services.System
 
         public async Task<SystemLanguageViewModel> Find(long id)
         {
-            return await _repository.GetSystemLanguages().ProjectTo<SystemLanguageViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync(a => a.Id.Equals(id));
+            return await _repository.GetSystemLanguages().ProjectTo<SystemLanguageViewModel>(_autoMapper.ConfigurationProvider).AsNoTracking().FirstOrDefaultAsync(a => a.Id.Equals(id));
         }
 
         public async Task<SystemLanguageViewModel> Find(string rowId)
         {
-            return await _repository.GetSystemLanguages().ProjectTo<SystemLanguageViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
+            return await _repository.GetSystemLanguages().ProjectTo<SystemLanguageViewModel>(_autoMapper.ConfigurationProvider).AsNoTracking().FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
         }
 
         public async Task<IEnumerable<SystemLanguageViewModel>> GetSystemLanguages()
         {
-            return await _repository.GetSystemLanguages().ProjectTo<SystemLanguageViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
+            return await _repository.GetSystemLanguages().ProjectTo<SystemLanguageViewModel>(_autoMapper.ConfigurationProvider).AsNoTracking().ToListAsync();
         }
 
         public async Task<IPagedList<SystemLanguageViewModel>> GetSystemLanguages(int pageNumber, int pageSize)
         {
-            return await _repository.GetSystemLanguages().ProjectTo<SystemLanguageViewModel>(_autoMapper.ConfigurationProvider).ToPagedListAsync(pageNumber, pageSize);
+            return await _repository.GetSystemLanguages().ProjectTo<SystemLanguageViewModel>(_autoMapper.ConfigurationProvider).AsNoTracking().ToPagedListAsync(pageNumber, pageSize);
         }
     }
 }

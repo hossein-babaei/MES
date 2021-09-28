@@ -10,7 +10,7 @@ namespace Helpers
     {
         public string Title { get; set; }
         public string Description { get; set; }
-        public byte Type { get; set; } //ViewNotificationTypes enum
+        public ViewNotificationTypes Type { get; set; } //ViewNotificationTypes enum
         public string Url { get; set; }
     }
 
@@ -22,7 +22,7 @@ namespace Helpers
         {
             _localizer = localizer;
         }
-
+            
         public List<ViewNotification> GlobalSuccess()
         {
             var list = new List<ViewNotification>
@@ -31,7 +31,7 @@ namespace Helpers
                 {
                     Title = _localizer["System message"].ToString(),
                     Description = _localizer["The operation was successful."].ToString(),
-                    Type = (byte)ViewNotificationTypes.success
+                    Type = ViewNotificationTypes.success
                 }
             };
             return list;
@@ -45,7 +45,7 @@ namespace Helpers
                 {
                     Title = _localizer["System message"].ToString(),
                     Description = _localizer["The operation was not successful. Details: Form validation error, please review posted data."].ToString(),
-                    Type = (byte)ViewNotificationTypes.error
+                    Type = ViewNotificationTypes.error
                 }
             };
             return list;
@@ -61,7 +61,7 @@ namespace Helpers
                 {
                     Title = _localizer["System message"].ToString(),
                     Description = _localizer["The operation was not successful. Details: exception"].ToString(),
-                    Type = (byte)ViewNotificationTypes.error
+                    Type = ViewNotificationTypes.error
                 });
             }
             else
@@ -70,7 +70,7 @@ namespace Helpers
                 {
                     Title = _localizer["System message"].ToString(),
                     Description = _localizer["The operation was not successful. Details: {0}", e.Message].ToString(),
-                    Type = (byte)ViewNotificationTypes.error
+                    Type = ViewNotificationTypes.error
                 });
             }
 
@@ -80,7 +80,7 @@ namespace Helpers
                 {
                     Title = _localizer["System message"].ToString(),
                     Description = _localizer["The operation was not successful. Details: {0}", e.InnerException.Message].ToString(),
-                    Type = (byte)ViewNotificationTypes.error
+                    Type = ViewNotificationTypes.error
                 });
             }
 
@@ -95,7 +95,7 @@ namespace Helpers
                 {
                     Title = _localizer["System message"].ToString(),
                     Description = errorMessage,
-                    Type = (byte)ViewNotificationTypes.error
+                    Type = ViewNotificationTypes.error
                 }
             };
 
@@ -112,7 +112,7 @@ namespace Helpers
                 {
                     Title = _localizer["System message"].ToString(),
                     Description = error,
-                    Type = (byte)ViewNotificationTypes.error
+                    Type = ViewNotificationTypes.error
                 });
             }
 
@@ -127,7 +127,7 @@ namespace Helpers
                 {
                     Title = _localizer["System message"].ToString(),
                     Description = successMessage,
-                    Type = (byte)ViewNotificationTypes.success
+                    Type = ViewNotificationTypes.success
                 }
             };
 
