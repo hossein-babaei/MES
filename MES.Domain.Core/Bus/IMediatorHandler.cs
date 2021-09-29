@@ -1,4 +1,5 @@
-﻿using MES.Domain.Core.Commands;
+﻿using MES.Application.Library.PresentationNotifier;
+using MES.Domain.Core.Commands;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -8,6 +9,7 @@ namespace MES.Domain.Core.Bus
 {
     public interface IMediatorHandler
     {
-        Task SendCommand<T>(T command) where T : Command;
+        Task<List<PresentationNotifierModel>> SendNotifierCommand<T>(T command) where T : PresentationNotifierCommand;
+        Task<bool> SendCommand<T>(T command) where T : Command;
     }
 }

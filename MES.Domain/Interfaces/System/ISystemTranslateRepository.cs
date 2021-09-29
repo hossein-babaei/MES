@@ -1,15 +1,9 @@
-﻿using MES.Domain.Models;
-using System.Linq;
-using System.Threading.Tasks;
+﻿using MES.Domain.Base.Interfaces;
+using MES.Domain.Models;
 
 namespace MES.Domain.Interfaces.System
 {
-    public interface ISystemTranslateRepository
+    public interface ISystemTranslateRepository : IRepository<SystemTranslate>
     {
-        IQueryable<SystemTranslate> Get();
-        void Add(SystemTranslate systemTranslate);
-        void Update(SystemTranslate systemTranslate);
-        void Delete(SystemTranslate systemTranslate);
-        Task Save();
     }
 }

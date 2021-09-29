@@ -1,51 +1,32 @@
-﻿using MediatR;
-using MES.Application.Library.Localizer;
-using MES.Application.Library.PresentationNotifier;
+﻿using AutoMapper;
+using MediatR;
 using MES.Domain.Commands.System.SystemTranslate;
 using MES.Domain.Interfaces.System;
+using Microsoft.EntityFrameworkCore;
 using System;
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
 namespace MES.Domain.CommandHandlers.System.SystemTranslate
 {
-    public class EditSystemTranslateHandler : IRequestHandler<EditSystemTranslateCommand, List<PresentationNotifierModel>>
+    public class EditSystemTranslateHandler : IRequestHandler<EditSystemTranslateCommand, bool>
     {
-        private readonly ILocalizer _localizer;
-        private readonly IPresentationNotifier _notifier;
+        private readonly IMapper _mapper;
         private readonly ISystemTranslateRepository _repository;
 
-        public EditSystemTranslateHandler(ILocalizer localizer, IPresentationNotifier notifier, ISystemTranslateRepository repository)
+        public EditSystemTranslateHandler(IMapper mapper, ISystemTranslateRepository repository)
         {
-            _localizer = localizer;
-            _notifier = notifier;
+            _mapper = mapper;
             _repository = repository;
         }
 
-        public async Task<List<PresentationNotifierModel>> Handle(EditSystemTranslateCommand request, CancellationToken cancellationToken)
+        public async Task<bool> Handle(EditSystemTranslateCommand request, CancellationToken cancellationToken)
         {
-            _repository.Update(new Models.SystemTranslate
-            {
-                Key = request.Key,
-                LanguageId = request.LanguageId,
-                Type = request.Type,
-                SystemType = request.SystemType,
-                Value = request.Value,
-                LastModifiedDateTime = DateTime.Now
-            });
+            var item = await _repository.Get().FirstOrDefaultAsync(a => a.Id.Equals(request.Id));
 
-            try
-            {
-                await _repository.Save();
-                _notifier.RaiseSuccess(await _localizer.Translate(""), await _localizer.Translate(""));
-            }
-            catch (Exception)
-            {
-                _notifier.RaiseError(await _localizer.Translate(""), await _localizer.Translate(""));
-            }
+            _repository.Update((Models.SystemTranslate)_mapper.Map(request, item, typeof(EditSystemTranslateCommand), typeof(Models.SystemTranslate)));
 
-            return _notifier.GetAll();
+            return await Task.FromResult(true);
         }
     }
 }

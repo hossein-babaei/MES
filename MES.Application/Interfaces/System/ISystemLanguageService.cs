@@ -1,15 +1,10 @@
 ﻿using MES.Application.ViewModels.System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using X.PagedList;
+using MES.Domain.Commands.System.SystemTranslate;
+using MES.Domain.Models;
 
 namespace MES.Application.Interfaces.System
 {
-    public interface ISystemLanguageService
+    public interface ISystemLanguageService : IService<SystemLanguage, SystemLanguageViewModel, CreateSystemTranslateCommand, EditSystemTranslateCommand>
     {
-        Task<SystemLanguageViewModel> Find(long id);
-        Task<SystemLanguageViewModel> Find(string rowId);
-        Task<IEnumerable<SystemLanguageViewModel>> GetSystemLanguages();
-        Task<IPagedList<SystemLanguageViewModel>> GetSystemLanguages(int pageNumber, int pageSize);
     }
 }

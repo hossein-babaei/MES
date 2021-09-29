@@ -65,7 +65,7 @@ namespace MES.Mvc.Controllers
             var pageNumber = p ?? 1;
             var pageSize = size ?? 15;
 
-            ViewData["Data"] = await _languageService.GetSystemLanguages(pageNumber, pageSize);
+            //ViewData["Data"] = await _languageService.GetSystemLanguages(pageNumber, pageSize);
             return View();
         }
 
@@ -223,143 +223,143 @@ namespace MES.Mvc.Controllers
             return View(db.SystemLanguage.Find(1L));
         }
 
-        [HttpGet("{controller}/{action}/{rowId}")]
-        public async Task<IActionResult> ParentChild(string rowId)
-        {
-            if (string.IsNullOrWhiteSpace(rowId))
-                return BadRequest();
+        //[HttpGet("{controller}/{action}/{rowId}")]
+        //public async Task<IActionResult> ParentChild(string rowId)
+        //{
+        //    if (string.IsNullOrWhiteSpace(rowId))
+        //        return BadRequest();
 
-            var item = await _languageService.Find(rowId);
+        //    var item = await _languageService.Find(rowId);
 
-            if (item == null)
-                return NotFound();
+        //    if (item == null)
+        //        return NotFound();
 
-            //checking cached data existance
-            string cacheId = rowId + "-parent-child";
-            if (_memoryCache.TryGetValue(cacheId, out ParentChildViewModel cachedData))
-            {
-                ViewData["ViewModel"] = cachedData;
-                return View(cachedData.SystemLanguage);
-            }
+        //    //checking cached data existance
+        //    string cacheId = rowId + "-parent-child";
+        //    if (_memoryCache.TryGetValue(cacheId, out ParentChildViewModel cachedData))
+        //    {
+        //        ViewData["ViewModel"] = cachedData;
+        //        return View(cachedData.SystemLanguage);
+        //    }
 
-            GetCultures cultures = new();
+        //    GetCultures cultures = new();
 
-            var model = new ParentChildViewModel
-            {
-                CacheId = cacheId,
-                Cultures = cultures.GetAll().OrderBy(a => a.Name).ToList(),
-                SystemLanguage = item,
-                SystemTranslateList = await _translateService.GetSystemTranslatesVM(),
-                SystemHelpList = await _helpService.GetSystemHelpVMs()
-            };
+        //    var model = new ParentChildViewModel
+        //    {
+        //        CacheId = cacheId,
+        //        Cultures = cultures.GetAll().OrderBy(a => a.Name).ToList(),
+        //        SystemLanguage = item,
+        //        SystemTranslateList = await _translateService.GetSystemTranslatesVM(),
+        //        SystemHelpList = await _helpService.GetSystemHelpVMs()
+        //    };
 
-            model.SystemTranslates = model.SystemTranslateList.Where(a => a.LanguageId.Equals(item.Id)).OrderByDescending(a => a.Id).ToPagedList(1, 15);
-            model.SystemTranslates.SearchDataResponse = new SearchDataResponseModel
-            {
-                SortBy = "Id",
-                SortType = "desc",
-                Input = AdvancedSearch.MakeSearchString(AdvancedSearchGlue.Initial, "readonly", "SystemLanguage", SystemModelPropertyRelationType.One, "SystemLanguage", true, "eq", item.Id.ToString()),
-                TargetControllerForEditUrl = "Template"
-            };
+        //    model.SystemTranslates = model.SystemTranslateList.Where(a => a.LanguageId.Equals(item.Id)).OrderByDescending(a => a.Id).ToPagedList(1, 15);
+        //    model.SystemTranslates.SearchDataResponse = new SearchDataResponseModel
+        //    {
+        //        SortBy = "Id",
+        //        SortType = "desc",
+        //        Input = AdvancedSearch.MakeSearchString(AdvancedSearchGlue.Initial, "readonly", "SystemLanguage", SystemModelPropertyRelationType.One, "SystemLanguage", true, "eq", item.Id.ToString()),
+        //        TargetControllerForEditUrl = "Template"
+        //    };
 
-            ViewData["ViewModel"] = model;
+        //    ViewData["ViewModel"] = model;
 
-            _memoryCache.Set(model.CacheId, model, options);
+        //    _memoryCache.Set(model.CacheId, model, options);
 
-            return View(model.SystemLanguage);
-        }
+        //    return View(model.SystemLanguage);
+        //}
 
-        [HttpPost]
-        public async Task<IActionResult> ParentChild(SystemLanguage input, string cacheId)
-        {
-            if (!ModelState.IsValid)
-            {
-                TempData.Put("Notification", _notification.GlobalFormInvalid());
-                return Redirect(Request.Headers["Referer"].ToString());
-            }
+        //[HttpPost]
+        //public async Task<IActionResult> ParentChild(SystemLanguage input, string cacheId)
+        //{
+        //    if (!ModelState.IsValid)
+        //    {
+        //        TempData.Put("Notification", _notification.GlobalFormInvalid());
+        //        return Redirect(Request.Headers["Referer"].ToString());
+        //    }
 
-            var item = await _languageService.Find(input.Id);
-            item.Name = input.Name;
-            item.NativeName = input.NativeName;
-            item.RegionShortName = input.RegionShortName;
-            item.IsActive = input.IsActive;
+        //    var item = await _languageService.Find(input.Id);
+        //    item.Name = input.Name;
+        //    item.NativeName = input.NativeName;
+        //    item.RegionShortName = input.RegionShortName;
+        //    item.IsActive = input.IsActive;
 
-            if (_memoryCache.TryGetValue(cacheId, out ParentChildViewModel cachedData))
-            {
-                var createdSystemTranslates = cachedData.SystemTranslateList.Where(a => a.RowState.Equals(ChangeTrackerState.Created)).ToList();
-                var editedSystemTranslates = cachedData.SystemTranslates.Where(a => a.RowState.Equals(ChangeTrackerState.Edited)).ToList();
+        //    if (_memoryCache.TryGetValue(cacheId, out ParentChildViewModel cachedData))
+        //    {
+        //        var createdSystemTranslates = cachedData.SystemTranslateList.Where(a => a.RowState.Equals(ChangeTrackerState.Created)).ToList();
+        //        var editedSystemTranslates = cachedData.SystemTranslates.Where(a => a.RowState.Equals(ChangeTrackerState.Edited)).ToList();
 
-                var createdSystemHelps = cachedData.SystemHelpList.Where(a => a.RowState.Equals(ChangeTrackerState.Created)).ToList();
-                var editedSystemHelps = cachedData.SystemHelpList.Where(a => a.RowState.Equals(ChangeTrackerState.Edited)).ToList();
+        //        var createdSystemHelps = cachedData.SystemHelpList.Where(a => a.RowState.Equals(ChangeTrackerState.Created)).ToList();
+        //        var editedSystemHelps = cachedData.SystemHelpList.Where(a => a.RowState.Equals(ChangeTrackerState.Edited)).ToList();
 
-                if (createdSystemTranslates.Any())
-                    foreach (var cst in createdSystemTranslates)
-                    {
-                        await _translateService.Create(new SystemTranslateViewModel
-                        {
-                            Key = cst.Key,
-                            LanguageId = cst.LanguageId.Value,
-                            Type = cst.Type,
-                            Value = cst.Value
-                        });
-                    }
+        //        if (createdSystemTranslates.Any())
+        //            foreach (var cst in createdSystemTranslates)
+        //            {
+        //                //await _translateService.Create(new SystemTranslateViewModel
+        //                //{
+        //                //    Key = cst.Key,
+        //                //    LanguageId = cst.LanguageId.Value,
+        //                //    Type = cst.Type,
+        //                //    Value = cst.Value
+        //                //});
+        //            }
 
-                if (editedSystemTranslates.Any())
-                {
-                    var systemTranslates = await _translateService.GetSystemTranslates(editedSystemTranslates.Select(a => a.Id).ToList());
+        //        if (editedSystemTranslates.Any())
+        //        {
+        //            var systemTranslates = await _translateService.GetSystemTranslates(editedSystemTranslates.Select(a => a.Id).ToList());
 
-                    foreach (var est in editedSystemTranslates)
-                    {
-                        var st = systemTranslates.Single(a => a.Id.Equals(est.Id));
-                        st.Key = est.Key;
-                        st.Value = est.Value;
-                        st.LastModifiedDateTime = DateTime.Now;
-                        st.Type = est.Type;
-                    }
+        //            foreach (var est in editedSystemTranslates)
+        //            {
+        //                var st = systemTranslates.Single(a => a.Id.Equals(est.Id));
+        //                st.Key = est.Key;
+        //                st.Value = est.Value;
+        //                st.LastModifiedDateTime = DateTime.Now;
+        //                st.Type = est.Type;
+        //            }
 
-                    db.UpdateRange(systemTranslates.AsEnumerable());
-                }
+        //            db.UpdateRange(systemTranslates.AsEnumerable());
+        //        }
 
-                string userId = _userManager.GetUserId(User);
-                if (createdSystemHelps.Any())
-                    foreach (var csh in createdSystemHelps)
-                    {
-                        db.Add(new SystemHelp
-                        {
-                            Content = csh.Content,
-                            UserId = userId,
-                            SystemTranslateId = csh.SystemTranslateId
-                        });
-                    }
+        //        string userId = _userManager.GetUserId(User);
+        //        if (createdSystemHelps.Any())
+        //            foreach (var csh in createdSystemHelps)
+        //            {
+        //                db.Add(new SystemHelp
+        //                {
+        //                    Content = csh.Content,
+        //                    UserId = userId,
+        //                    SystemTranslateId = csh.SystemTranslateId
+        //                });
+        //            }
 
-                if (editedSystemHelps.Any())
-                {
-                    var systemHelps = await db.SystemHelp.Where(a => editedSystemHelps.Select(a => a.Id).Contains(a.Id)).ToListAsync();
+        //        if (editedSystemHelps.Any())
+        //        {
+        //            var systemHelps = await db.SystemHelp.Where(a => editedSystemHelps.Select(a => a.Id).Contains(a.Id)).ToListAsync();
 
-                    foreach (var esh in editedSystemHelps)
-                    {
-                        var sh = systemHelps.Single(a => a.Id.Equals(esh.Id));
+        //            foreach (var esh in editedSystemHelps)
+        //            {
+        //                var sh = systemHelps.Single(a => a.Id.Equals(esh.Id));
 
-                        sh.Content = esh.Content;
-                        sh.UserId = userId;
-                    }
+        //                sh.Content = esh.Content;
+        //                sh.UserId = userId;
+        //            }
 
-                    db.UpdateRange(systemHelps.AsEnumerable());
-                }
-            }
+        //            db.UpdateRange(systemHelps.AsEnumerable());
+        //        }
+        //    }
 
-            try
-            {
-                await db.SaveChangesAsync();
-                TempData.Put("Notification", _notification.GlobalSuccess());
-            }
-            catch (Exception e)
-            {
-                TempData.Put("Notification", _notification.GlobalException(e));
-            }
+        //    try
+        //    {
+        //        await db.SaveChangesAsync();
+        //        TempData.Put("Notification", _notification.GlobalSuccess());
+        //    }
+        //    catch (Exception e)
+        //    {
+        //        TempData.Put("Notification", _notification.GlobalException(e));
+        //    }
 
-            return RedirectToAction(nameof(ParentChild), new { rowId = item.RowId });
-        }
+        //    return RedirectToAction(nameof(ParentChild), new { rowId = item.RowId });
+        //}
 
         [HttpGet]
         public IActionResult CreateSystemTranslateVM(string CacheId)

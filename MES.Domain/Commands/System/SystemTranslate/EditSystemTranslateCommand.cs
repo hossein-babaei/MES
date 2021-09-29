@@ -5,6 +5,11 @@ namespace MES.Domain.Commands.System.SystemTranslate
 {
     public class EditSystemTranslateCommand : SystemTranslateCommand
     {
+        public EditSystemTranslateCommand()
+        {
+
+        }
+
         public EditSystemTranslateCommand(string key, string value, SystemTranslateTypes type, SystemTranslateSystemTypes? systemType, long languageId)
         {
             Key = key;

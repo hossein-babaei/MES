@@ -10,7 +10,7 @@ using MES.Application.Library.Localizer;
 
 namespace MES.Domain.CommandHandlers.University
 {
-    public class CourseCommandHandler : IRequestHandler<CreateCourseCommand, List<PresentationNotifierModel>>
+    public class CourseCommandHandler : IRequestHandler<CreateCourseCommand, bool>
     {
         private readonly ILocalizer _localizer;
         private readonly IPresentationNotifier _notifier;
@@ -23,7 +23,7 @@ namespace MES.Domain.CommandHandlers.University
             _courseRepository = courseRepository;
         }
 
-        public async Task<List<PresentationNotifierModel>> Handle(CreateCourseCommand request, CancellationToken cancellationToken)
+        public Task<bool> Handle(CreateCourseCommand request, CancellationToken cancellationToken)
         {
             var course = new Course()
             {
@@ -34,7 +34,7 @@ namespace MES.Domain.CommandHandlers.University
 
             _courseRepository.Add(course);
 
-            return _notifier.GetAll();
+            return Task.FromResult(true);
         }
     }
 }

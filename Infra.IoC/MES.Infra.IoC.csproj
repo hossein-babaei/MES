@@ -12,6 +12,8 @@
     <ProjectReference Include="..\Infra.Bus\MES.Infra.Bus.csproj" />
     <ProjectReference Include="..\Infra.Data\MES.Infra.Data.csproj" />
     <ProjectReference Include="..\MES.Application\MES.Application.csproj" />
+    <ProjectReference Include="..\MES.Infra.Data.Base\MES.Infra.Data.Base.csproj" />
+    <ProjectReference Include="..\MES.Infra.Data.Repository\MES.Infra.Data.Repository.csproj" />
   </ItemGroup>
 
 </Project>

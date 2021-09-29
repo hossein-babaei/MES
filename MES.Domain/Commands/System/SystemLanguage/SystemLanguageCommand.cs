@@ -2,8 +2,9 @@
 
 namespace MES.Domain.Commands.System.SystemLanguage
 {
-    public class SystemLanguageCommand : Command
+    public class SystemLanguageCommand : PresentationNotifierCommand
     {
+        public long Id { get; set; }
         public string Name { get; protected set; }
         public string DisplayName { get; protected set; }
         public string NativeName { get; protected set; }

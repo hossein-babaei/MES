@@ -49,7 +49,11 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "X.PagedList.Mvc.Bootstrap4.
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "X.PagedList.Mvc.Core", "_OtherProjectSource\X.PagedList.Mvc.Core\X.PagedList.Mvc.Core.csproj", "{B0D777C0-5485-48D2-A5C5-176DBE5B8F4C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MES.Application.Library", "MES.Application.Library\MES.Application.Library.csproj", "{720298F4-DD28-41F3-B6EF-836231E3BAD5}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MES.Application.Library", "MES.Application.Library\MES.Application.Library.csproj", "{720298F4-DD28-41F3-B6EF-836231E3BAD5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MES.Infra.Data.Base", "MES.Infra.Data.Base\MES.Infra.Data.Base.csproj", "{886D9B62-14C3-413F-B775-EB6E22C551CD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MES.Infra.Data.Repository", "MES.Infra.Data.Repository\MES.Infra.Data.Repository.csproj", "{CBA76E48-5291-485E-97CF-4F6CEE974DDF}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -117,6 +121,14 @@ Global
 		{720298F4-DD28-41F3-B6EF-836231E3BAD5}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{720298F4-DD28-41F3-B6EF-836231E3BAD5}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{720298F4-DD28-41F3-B6EF-836231E3BAD5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{886D9B62-14C3-413F-B775-EB6E22C551CD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{886D9B62-14C3-413F-B775-EB6E22C551CD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{886D9B62-14C3-413F-B775-EB6E22C551CD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{886D9B62-14C3-413F-B775-EB6E22C551CD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CBA76E48-5291-485E-97CF-4F6CEE974DDF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CBA76E48-5291-485E-97CF-4F6CEE974DDF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CBA76E48-5291-485E-97CF-4F6CEE974DDF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CBA76E48-5291-485E-97CF-4F6CEE974DDF}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -138,6 +150,8 @@ Global
 		{43CC7149-1734-412F-901C-773D3FDB4A27} = {FF36A648-67DB-4C67-8228-CA1BD2499B73}
 		{B0D777C0-5485-48D2-A5C5-176DBE5B8F4C} = {FF36A648-67DB-4C67-8228-CA1BD2499B73}
 		{720298F4-DD28-41F3-B6EF-836231E3BAD5} = {92BB2F0F-42ED-4493-AE33-2AF05632D370}
+		{886D9B62-14C3-413F-B775-EB6E22C551CD} = {002F54A3-F3B6-4526-8EE1-8B34EB1E4A74}
+		{CBA76E48-5291-485E-97CF-4F6CEE974DDF} = {002F54A3-F3B6-4526-8EE1-8B34EB1E4A74}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {7D9B890E-F4E5-4BA0-9006-3AF126231BB2}

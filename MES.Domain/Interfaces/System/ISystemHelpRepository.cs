@@ -1,10 +1,10 @@
-﻿using MES.Domain.Models;
-using System.Linq;
+﻿using MES.Domain.Base.Interfaces;
+using MES.Domain.Models;
 
 namespace MES.Domain.Interfaces.System
 {
-    public interface ISystemHelpRepository
+    public interface ISystemHelpRepository : IRepository<SystemHelp>
     {
-        IQueryable<SystemHelp> GetSystemHelps();
+                 
     }
 }

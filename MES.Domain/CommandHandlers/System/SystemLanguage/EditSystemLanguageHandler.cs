@@ -1,0 +1,34 @@
+﻿using AutoMapper;
+using MediatR;
+using MES.Application.Library.PresentationNotifier;
+using MES.Domain.Commands.System.SystemLanguage;
+using MES.Domain.Interfaces.System;
+using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace MES.Domain.CommandHandlers.System.SystemLanguage
+{
+    public class EditSystemLanguageHandler : IRequestHandler<EditSystemLanguageCommand, List<PresentationNotifierModel>>
+    {
+        private readonly IMapper _mapper;
+        private readonly IPresentationNotifier _notifier;
+        private readonly ISystemLanguageRepository _repository;
+
+        public EditSystemLanguageHandler(IMapper mapper, IPresentationNotifier notifier, ISystemLanguageRepository repository)
+        {
+            _mapper = mapper;
+            _notifier = notifier;
+            _repository = repository;
+        }
+
+        public async Task<List<PresentationNotifierModel>> Handle(EditSystemLanguageCommand request, CancellationToken cancellationToken)
+        {
+            var item = await _repository.Get().FirstOrDefaultAsync(a => a.Id.Equals(request.Id));
+            _repository.Update(_mapper.Map<Models.SystemLanguage>(request));
+
+            return await Task.FromResult(_notifier.GetAll());
+        }
+    }
+}

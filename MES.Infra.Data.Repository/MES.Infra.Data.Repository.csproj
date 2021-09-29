@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net5.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Infra.Data\MES.Infra.Data.csproj" />
+    <ProjectReference Include="..\MES.Infra.Data.Base\MES.Infra.Data.Base.csproj" />
+  </ItemGroup>
+
+</Project>

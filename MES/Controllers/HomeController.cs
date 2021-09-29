@@ -26,28 +26,49 @@ using MES.Mvc.Extenstions;
 using MES.Mvc.Controllers;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Localizer;
+using MES.Application.Interfaces.System;
+using MES.Application.ViewModels.System;
+using MES.Domain.Base.Interfaces;
 
 namespace MES.Controllers
 {
     [Authorize]
     public class HomeController : Controller
     {
+
+        private readonly IUnitOfWork _unitOfWork;
         private readonly ApplicationDbContext db;
         private readonly ILogger<HomeController> _logger;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly ISystemTranslateService _systemTranslate;
         private readonly string culture = CultureInfo.CurrentCulture.Name;
 
-        public HomeController(ApplicationDbContext db, ILogger<HomeController> logger, UserManager<ApplicationUser> userManager)
+        public HomeController(IUnitOfWork unitOfWork, ApplicationDbContext context, ILogger<HomeController> logger, UserManager<ApplicationUser> userManager, ISystemTranslateService systemTranslate)
         {
-            this.db = db;
+            _unitOfWork = unitOfWork;
+            db = context;
             _logger = logger;
             _userManager = userManager;
+            _systemTranslate = systemTranslate;
         }
 
         [HttpGet]
         [Display(Name = "Home Page")]
         public async Task<IActionResult> Index()
         {
+            //var a = new SystemTranslateViewModel
+            //{
+            //    Id  = 21808,
+            //    Key = "Hossein",
+            //    Value = "Hossein111",
+            //    LanguageId = 1,
+            //    Type = SystemTranslateTypes.PageTitle
+            //};
+            //await _systemTranslate.Edit(a);
+
+            //await _unitOfWork.CommitAsync();
+
+
             //var q = await db.SystemLanguage.Include(a => a.SystemTranslates_LanguageId).ToListAsync();
             //var q2 = await db.SystemLanguage.FromSqlRaw("select         Name AS LanguageName,       DisplayName,       NativeName,       LanguageShortName,       RegionShortName,       IsActive,       IsSystemic, SystemTranslate.Id,       [Key],       Value,       Type,       SystemType,       LanguageId,       SystemTranslate.RowVersion,       SystemTranslate.RowId,       CreateDateTime, LastModifiedDateTime from SystemLanguage join SystemTranslate on SystemLanguage.Id=SystemTranslate.LanguageId ").Join(db.SystemTranslate, a => a.Id, b => b.LanguageId, (a, b) => new { a }).ToListAsync();
 

@@ -1,10 +1,9 @@
 ﻿using MES.Domain.Core.Bus;
 using MES.Domain.Core.Commands;
 using MediatR;
-using System;
 using System.Collections.Generic;
-using System.Text;
 using System.Threading.Tasks;
+using MES.Application.Library.PresentationNotifier;
 
 namespace MES.Infra.Bus
 {
@@ -18,7 +17,12 @@ namespace MES.Infra.Bus
             _mediator = mediator;
         }
 
-        public Task SendCommand<T>(T command) where T : Command
+        public Task<bool> SendCommand<T>(T command) where T : Command
+        {
+            return _mediator.Send(command);
+        }
+
+        public Task<List<PresentationNotifierModel>> SendNotifierCommand<T>(T command) where T : PresentationNotifierCommand
         {
             return _mediator.Send(command);
         }
