@@ -22,11 +22,11 @@ namespace MES.Domain.CommandHandlers.System.SystemHelp
             _repository = repository;
         }
 
-        public Task<List<PresentationNotifierModel>> Handle(CreateSystemHelpCommand request, CancellationToken cancellationToken)
+        public async Task<List<PresentationNotifierModel>> Handle(CreateSystemHelpCommand request, CancellationToken cancellationToken)
         {
             _repository.Add(_mapper.Map<Models.SystemHelp>(request));
 
-            return Task.FromResult(_notifier.GetAll());
+            return await Task.FromResult(_notifier.GetAll());
         }
     }
 }

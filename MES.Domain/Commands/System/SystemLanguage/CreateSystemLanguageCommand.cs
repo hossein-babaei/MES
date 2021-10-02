@@ -2,6 +2,11 @@
 {
     public class CreateSystemLanguageCommand : SystemLanguageCommand
     {
+        public CreateSystemLanguageCommand()
+        {
+
+        }
+
         public CreateSystemLanguageCommand(string name, string displayName, string nativeName, string languageShortName, string regionShortName, bool isActive, bool isSystemic)
         {
             Id = 0;

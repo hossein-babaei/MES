@@ -11,6 +11,7 @@
         </div>
         <div class="modal-body">
             <form asp-action="CreateSystemTranslateVM" data-valid="1" method="post" id="create-form" autocomplete="off">
+                <input name="CacheId" value="@ViewData["CacheId"].ToString()" type="hidden" />
                 <input asp-for="LanguageId" type="hidden" />
                 <input asp-for="LanguageName" type="hidden" />
                 <input asp-for="RegionShortName" type="hidden" />

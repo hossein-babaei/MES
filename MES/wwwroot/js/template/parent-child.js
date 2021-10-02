@@ -1,6 +1,16 @@
 ﻿$('body').data('search-source', 'cache');
 let activeModalId = '', activeDynamicModalCounter = 0;
 
+function changeValues(tag) {
+    var languageDetail = $(tag).val().split('|');
+    var form = $(tag).parents('form');
+    form.find('#Name').val(languageDetail[0]);
+    form.find('#DisplayName').val(languageDetail[1]);
+    form.find('#NativeName').val(languageDetail[2]);
+    form.find('#LanguageShortName').val(languageDetail[3]);
+    form.find('#RegionShortName').val(languageDetail[4]);
+}
+
 function proccessNewModal() {
     activeDynamicModalCounter++;
     activeModalId = `dynamic-modal${activeDynamicModalCounter}`;
@@ -118,7 +128,7 @@ function getEdit(action, id) {
     proccessNewModal();
 
     preloader();
-    $.get(action, { 'id': id, 'cacheId': $('input[name=cacheId]').val() }, function (r) {
+    $.get(action, { 'rowId': id, 'cacheId': $('input[name=cacheId]').val() }, function (r) {
         $(activeModalId).html(r);
         if ($(`${activeModalId} .select2-single`).length > 0) {
             $(`${activeModalId} .select2-single`).select2(

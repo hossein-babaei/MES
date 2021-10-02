@@ -1,7 +1,5 @@
 ﻿using MES.Domain.Core.Events;
 using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MES.Domain.Core.Commands
 {

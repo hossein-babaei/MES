@@ -70,7 +70,6 @@
 
   <ItemGroup>
     <None Include="bundleconfig.json" />
-    <None Include="Views\University\Index.cshtml" />
     <None Include="wwwroot\js\layout.min.js" />
     <None Include="wwwroot\js\support-ticketing\supporters.min.js" />
     <None Include="wwwroot\js\support-ticketing\type.min.js" />

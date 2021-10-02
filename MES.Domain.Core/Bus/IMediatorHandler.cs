@@ -9,7 +9,6 @@ namespace MES.Domain.Core.Bus
 {
     public interface IMediatorHandler
     {
-        Task<List<PresentationNotifierModel>> SendNotifierCommand<T>(T command) where T : PresentationNotifierCommand;
-        Task<bool> SendCommand<T>(T command) where T : Command;
+        Task<List<PresentationNotifierModel>> SendCommand<T>(T command) where T : Command;
     }
 }

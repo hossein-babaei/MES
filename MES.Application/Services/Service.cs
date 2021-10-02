@@ -1,8 +1,8 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces;
+using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Base.Interfaces;
-using MES.Domain.Commands.System.SystemTranslate;
 using MES.Domain.Core.Bus;
 using MES.Domain.Core.Commands;
 using Microsoft.EntityFrameworkCore;
@@ -60,39 +60,14 @@ namespace MES.Application.Services
             _editCommand = editCommand;
         }
 
-        public Task Create(ViewModel item)
-        {
-            return _bus.SendCommand((Command)_autoMapper.Map(item, item.GetType(), _createCommand.GetType()));
-        }
-
-        public Task Delete(ViewModel item)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task Delete(long id)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task Delete(string rowId)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task Edit(ViewModel item)
-        {
-            return _bus.SendCommand((Command)_autoMapper.Map(item, item.GetType(), _editCommand.GetType()));
-        }
-
         public async Task<ViewModel> Find(long id)
         {
-            return await _repository.Get().AsNoTracking().ProjectTo<ViewModel>(_autoMapper.ConfigurationProvider).Where($"Id = {id}").FirstOrDefaultAsync();
+            return await _repository.Get().AsNoTracking().Where($"Id = {id}").ProjectTo<ViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();
         }
 
         public async Task<ViewModel> Find(string rowId)
         {
-            return await _repository.Get().AsNoTracking().ProjectTo<ViewModel>(_autoMapper.ConfigurationProvider).Where($"RowId = {rowId}").FirstOrDefaultAsync();
+            return await _repository.Get().AsNoTracking().Where($"RowId = \"{rowId}\"").ProjectTo<ViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();
         }
 
         public async Task<List<ViewModel>> Get()
@@ -103,6 +78,46 @@ namespace MES.Application.Services
         public async Task<IPagedList<ViewModel>> Get(int pageNumber, int pageSize)
         {
             return await _repository.Get().AsNoTracking().ProjectTo<ViewModel>(_autoMapper.ConfigurationProvider).ToPagedListAsync(pageNumber, pageSize);
+        }
+
+        public async Task<List<PresentationNotifierModel>> Create(ViewModel item)
+        {
+            return await _bus.SendCommand((Command)_autoMapper.Map(item, item.GetType(), _createCommand.GetType()));
+        }
+
+        public async Task<List<PresentationNotifierModel>> Update(ViewModel item)
+        {
+            return await _bus.SendCommand((Command)_autoMapper.Map(item, item.GetType(), _editCommand.GetType()));
+        }
+
+        public async Task<List<PresentationNotifierModel>> UpdateRange(IEnumerable<ViewModel> list)
+        {
+            List<PresentationNotifierModel> messages = new();
+
+            foreach (var item in list)
+                messages.AddRange(await _bus.SendCommand((Command)_autoMapper.Map(item, item.GetType(), _editCommand.GetType())));
+
+            return messages;
+        }
+
+        public Task<List<PresentationNotifierModel>> Delete(ViewModel item)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<List<PresentationNotifierModel>> DeleteRange(IEnumerable<ViewModel> list)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<List<PresentationNotifierModel>> Delete(long id)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<List<PresentationNotifierModel>> Delete(string rowId)
+        {
+            throw new NotImplementedException();
         }
     }
 }

@@ -3,7 +3,7 @@ using System;
 
 namespace MES.Domain.Commands.System.SystemHelp
 {
-    public class SystemHelpCommand : PresentationNotifierCommand
+    public class SystemHelpCommand : Command
     {
         public long Id { get; protected set; }
         public string Content { get; protected set; }

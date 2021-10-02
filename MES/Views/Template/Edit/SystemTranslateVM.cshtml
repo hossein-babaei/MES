@@ -10,8 +10,9 @@
             </button>
         </div>
         <div class="modal-body">
-            <form asp-action="EditSystemTranslate" data-valid="1" method="post" id="edit-form" autocomplete="off">
+            <form asp-action="EditSystemTranslateVM" data-valid="1" method="post" id="edit-form" autocomplete="off">
                 <input asp-for="Id" type="hidden" />
+                <input asp-for="RowId" type="hidden" />
                 <input asp-for="LanguageId" type="hidden" />
                 <input asp-for="LanguageName" type="hidden" />
                 <input asp-for="RegionShortName" type="hidden" />

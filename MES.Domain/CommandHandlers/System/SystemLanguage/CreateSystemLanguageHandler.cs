@@ -22,11 +22,11 @@ namespace MES.Domain.CommandHandlers.System.SystemLanguage
             _repository = repository;
         }
 
-        public Task<List<PresentationNotifierModel>> Handle(CreateSystemLanguageCommand request, CancellationToken cancellationToken)
+        public async Task<List<PresentationNotifierModel>> Handle(CreateSystemLanguageCommand request, CancellationToken cancellationToken)
         {
             _repository.Add(_mapper.Map<Models.SystemLanguage>(request));
 
-            return Task.FromResult(_notifier.GetAll());
+            return await Task.FromResult(_notifier.GetAll());
         }
     }
 }

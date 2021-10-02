@@ -1,0 +1,103 @@
+﻿@using MES.Application.Library.PresentationNotifier
+@model List<PresentationNotifierModel>
+
+@{
+    var success = Model.Where(a => a.Type.Equals(ViewNotificationTypes.success)).ToList();
+    var error = Model.Where(a => a.Type.Equals(ViewNotificationTypes.error)).ToList();
+
+    List<string> successCategories = new();
+
+    List<string> errorCategories = new();
+
+    if (success.Any())
+        successCategories = success.Select(a => a.Title).Distinct().ToList();
+
+    if (error.Any())
+        errorCategories = error.Select(a => a.Title).Distinct().ToList();
+
+    List<string> defaultNotifications = new();
+
+}
+
+<div class="modal fade" id="notification-list-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">@Localizer["Notifications"]</h4>
+                <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    @if (success.Any() && error.Any())
+                    {
+                        defaultNotifications = success.Where(a => a.Title.Equals(successCategories.First())).Select(a => a.Description).ToList();
+
+                        <div class="col">
+                            <div class="row">
+                                <div class="col">
+                                    <label>@Localizer["Success Categories"]</label>
+                                    <select class="form-control">
+                                        @foreach (var item in successCategories)
+                                        {
+                                            <option value="@item">@item</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col">
+                                    <label>@Localizer["Error Categories"]</label>
+                                    <select class="form-control">
+                                        @foreach (var item in errorCategories)
+                                        {
+                                            <option value="@item">@item</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else if (success.Any())
+                    {
+                        defaultNotifications = success.Where(a => a.Title.Equals(successCategories.First())).Select(a => a.Description).ToList();
+
+                        <div class="col">
+                            <div class="row">
+                                <div class="col">
+                                    <label>@Localizer["Success Categories"]</label>
+                                    <select class="form-control">
+                                        @foreach (var item in successCategories)
+                                        {
+                                            <option value="@item">@item</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else if (error.Any())
+                    {
+                        defaultNotifications = error.Where(a => a.Title.Equals(successCategories.First())).Select(a => a.Description).ToList();
+
+                        <div class="col">
+                            <div class="row">
+                                <div class="col">
+                                    <label>@Localizer["Error Categories"]</label>
+                                    <select class="form-control">
+                                        @foreach (var item in errorCategories)
+                                        {
+                                            <option value="@item">@item</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+            </div>
+        </div>
+    </div>
+</div>

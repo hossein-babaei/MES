@@ -143,6 +143,15 @@
 
     <div class="modal fade" id="system-help-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
 
+    @if (TempData["NotificationList"] != null)
+    {
+        var notifications = TempData.Get<List<MES.Application.Library.PresentationNotifier.PresentationNotifierModel>>("NotificationList");
+        if (notifications.Any())
+        {
+            <partial name="_NotificationModal" model="notifications" />
+        }
+    }
+
     <partial name="_Preloader" />
 
     <div id="support-button">

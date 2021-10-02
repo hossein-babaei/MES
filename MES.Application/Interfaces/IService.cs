@@ -1,4 +1,7 @@
-﻿using MES.Domain.Core.Commands;
+﻿using MediatR;
+using MES.Application.Library.PresentationNotifier;
+using MES.Domain.Commands.System.SystemHelp;
+using MES.Domain.Core.Commands;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using X.PagedList;
@@ -15,10 +18,12 @@ namespace MES.Application.Interfaces
         Task<ViewModel> Find(string rowId);
         Task<List<ViewModel>> Get();
         Task<IPagedList<ViewModel>> Get(int pageNumber, int pageSize);
-        Task Create(ViewModel item);
-        Task Edit(ViewModel item);
-        Task Delete(ViewModel item);
-        Task Delete(long id);
-        Task Delete(string rowId);
+        Task<List<PresentationNotifierModel>> Create(ViewModel item);
+        Task<List<PresentationNotifierModel>> Update(ViewModel item);
+        Task<List<PresentationNotifierModel>> UpdateRange(IEnumerable<ViewModel> list);
+        Task<List<PresentationNotifierModel>> Delete(ViewModel item);
+        Task<List<PresentationNotifierModel>> DeleteRange(IEnumerable<ViewModel> list);
+        Task<List<PresentationNotifierModel>> Delete(long id);
+        Task<List<PresentationNotifierModel>> Delete(string rowId);
     }
 }

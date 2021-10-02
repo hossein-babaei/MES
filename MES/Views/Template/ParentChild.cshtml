@@ -37,6 +37,7 @@
                     <form asp-action="ParentChild" data-valid="1" method="post" id="edit-form" autocomplete="off">
 
                         <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="RowId" />
                         <input type="hidden" name="cacheId" value="@viewModel.CacheId" />
 
                         <div class="container-fluid">
