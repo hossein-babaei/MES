@@ -15,12 +15,12 @@
     if (error.Any())
         errorCategories = error.Select(a => a.Title).Distinct().ToList();
 
-    List<string> defaultNotifications = new();
+    var defaulNotificationCategory = ViewNotificationTypes.success;
 
 }
 
-<div class="modal fade" id="notification-list-modal" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog" role="document">
+<div class="modal fade" id="notification-list-modal" tabindex="-1" role="dialog" aria-hidden="true" style="z-index:1100">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h4 class="modal-title">@Localizer["Notifications"]</h4>
@@ -32,22 +32,22 @@
                 <div class="row">
                     @if (success.Any() && error.Any())
                     {
-                        defaultNotifications = success.Where(a => a.Title.Equals(successCategories.First())).Select(a => a.Description).ToList();
-
                         <div class="col">
-                            <div class="row">
+                            <div class="row d-flex align-items-end">
                                 <div class="col">
                                     <label>@Localizer["Success Categories"]</label>
-                                    <select class="form-control">
+                                    <select class="form-control form-control-sm" data-type="success" onchange="notificationCategoryHandler(this, 'nullable')">
+                                        <option value="null">@Localizer["Please select an option..."]</option>
                                         @foreach (var item in successCategories)
                                         {
-                                            <option value="@item">@item</option>
+                                            <!option value="@item" @if (item.Equals(successCategories.First())) { <text>selected="selected"</text> }>@item</!option>
                                         }
                                     </select>
                                 </div>
                                 <div class="col">
                                     <label>@Localizer["Error Categories"]</label>
-                                    <select class="form-control">
+                                    <select class="form-control form-control-sm" data-type="error" onchange="notificationCategoryHandler(this, 'nullable')">
+                                        <option value="null" selected="selected">@Localizer["Please select an option..."]</option>
                                         @foreach (var item in errorCategories)
                                         {
                                             <option value="@item">@item</option>
@@ -57,15 +57,13 @@
                             </div>
                         </div>
                     }
-                    else if (success.Any())
+                    else if (success.Any() && successCategories.Count > 1)
                     {
-                        defaultNotifications = success.Where(a => a.Title.Equals(successCategories.First())).Select(a => a.Description).ToList();
-
                         <div class="col">
                             <div class="row">
                                 <div class="col">
                                     <label>@Localizer["Success Categories"]</label>
-                                    <select class="form-control">
+                                    <select class="form-control" data-type="success" onchange="notificationCategoryHandler(this, 'required')">
                                         @foreach (var item in successCategories)
                                         {
                                             <option value="@item">@item</option>
@@ -77,22 +75,85 @@
                     }
                     else if (error.Any())
                     {
-                        defaultNotifications = error.Where(a => a.Title.Equals(successCategories.First())).Select(a => a.Description).ToList();
+                        defaulNotificationCategory = ViewNotificationTypes.error;
 
-                        <div class="col">
-                            <div class="row">
-                                <div class="col">
-                                    <label>@Localizer["Error Categories"]</label>
-                                    <select class="form-control">
-                                        @foreach (var item in errorCategories)
-                                        {
-                                            <option value="@item">@item</option>
-                                        }
-                                    </select>
+                        if (errorCategories.Count > 1)
+                        {
+                            <div class="col">
+                                <div class="row">
+                                    <div class="col">
+                                        <label>@Localizer["Error Categories"]</label>
+                                        <select class="form-control" data-type="error" onchange="notificationCategoryHandler(this, 'required')">
+                                            @foreach (var item in errorCategories)
+                                            {
+                                                <option value="@item">@item</option>
+                                            }
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        }
                     }
+                    <div class="col-12"><hr /></div>
+                    @*<div class="col-12">
+                        <div class="row justify-content-center">
+                            <div class="col-auto" id="notification-icon-container">
+                                @if (defaulNotificationCategory.Equals(ViewNotificationTypes.error))
+                                {
+                                    <span class="fa fa-4x fa-info-circle text-danger mx-3"></span>
+                                }
+                                else
+                                {
+                                    <span class="fa fa-4x fa-info-circle text-success my-3"></span>
+                                }
+                            </div>
+                        </div>
+                    </div>*@
+
+                    @{
+                        List<string> defaultNotifications = new();
+                        if (defaulNotificationCategory.Equals(ViewNotificationTypes.error))
+                            defaultNotifications = error.Where(a => a.Title.Equals(errorCategories.First())).Select(a => a.Description).ToList();
+                        else
+                            defaultNotifications = success.Where(a => a.Title.Equals(successCategories.First())).Select(a => a.Description).ToList();
+                    }
+
+                    <div id="append-notification" class="col-12" data-type="@defaulNotificationCategory">
+                        <ul class="list-group list-group-flush">
+                            @foreach (var item in defaultNotifications.Distinct())
+                            {
+                                <li class="list-group-item">@item</li>
+                            }
+                        </ul>
+                    </div>
+
+                    <div class="d-none">
+                        @foreach (var item in successCategories)
+                        {
+                            var notifications = success.Where(a => a.Title.Equals(item)).Select(a => a.Description).ToList();
+                            <div data-category="@item" data-type="success">
+                                <ul class="list-group list-group-flush">
+                                    @foreach (var notif in notifications.Distinct())
+                                    {
+                                        <li class="list-group-item">@notif</li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+                        @foreach (var item in errorCategories)
+                        {
+                            var notifications = error.Where(a => a.Title.Equals(item)).Select(a => a.Description).ToList();
+                            <div data-category="@item" data-type="error">
+                                <ul class="list-group list-group-flush">
+                                    @foreach (var notif in notifications.Distinct())
+                                    {
+                                        <li class="list-group-item">@notif</li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+                    </div>
+
                 </div>
             </div>
             <div class="modal-footer">

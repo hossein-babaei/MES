@@ -1,6 +1,4 @@
-﻿using MediatR;
-using MES.Application.Library.PresentationNotifier;
-using MES.Domain.Commands.System.SystemHelp;
+﻿using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Core.Commands;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -8,11 +6,12 @@ using X.PagedList;
 
 namespace MES.Application.Interfaces
 {
-    public interface IService<DataModel, ViewModel, CreateCommand, EditCommand>
+    public interface IService<DataModel, ViewModel, CreateCommand, EditCommand, DeleteCommand>
                                                             where DataModel : class
                                                             where ViewModel : class
                                                             where CreateCommand : Command
                                                             where EditCommand : Command
+                                                            where DeleteCommand : Command
     {
         Task<ViewModel> Find(long id);
         Task<ViewModel> Find(string rowId);

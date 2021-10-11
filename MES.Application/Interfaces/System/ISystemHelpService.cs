@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace MES.Application.Interfaces.System
 {
-    public interface ISystemHelpService : IService<SystemHelp, SystemHelpViewModel, CreateSystemHelpCommand, EditSystemHelpCommand>
+    public interface ISystemHelpService : IService<SystemHelp, SystemHelpViewModel, CreateSystemHelpCommand, EditSystemHelpCommand, DeleteSystemHelpCommand>
     {
         Task<List<SystemHelpViewModel>> Get(List<long> systemHelpIdList);
         Task<List<TemplateSystemHelpVM>> GetSystemHelpVMs();

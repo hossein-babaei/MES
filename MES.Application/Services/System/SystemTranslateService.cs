@@ -1,27 +1,24 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.System;
-using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.System;
-using MES.Domain.Base.Interfaces;
 using MES.Domain.Commands.System.SystemTranslate;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using X.PagedList;
 
 namespace MES.Application.Services.System
 {
-    public class SystemTranslateService : Service<SystemTranslate, SystemTranslateViewModel, CreateSystemTranslateCommand, EditSystemTranslateCommand>, ISystemTranslateService
+    public class SystemTranslateService : Service<SystemTranslate, SystemTranslateViewModel, CreateSystemTranslateCommand, EditSystemTranslateCommand, DeleteSystemTranslateCommand>, ISystemTranslateService
     {
         private readonly IMapper _autoMapper;
         private readonly ISystemTranslateRepository _repository;
 
-        public SystemTranslateService(ISystemTranslateRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSystemTranslateCommand(), new EditSystemTranslateCommand())
+        public SystemTranslateService(ISystemTranslateRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSystemTranslateCommand(), new EditSystemTranslateCommand(), new DeleteSystemTranslateCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

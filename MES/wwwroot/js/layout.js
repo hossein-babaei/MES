@@ -1,5 +1,9 @@
 ﻿const deleteForm = $('#delete-form'), culture = $('#current-language').val(), isRtl = $('#is-rtl').val(), sendButton = $('#ticket-send-btn'), roomId = $('#room-id').val(), url = window.location.href;
 
+let ckConfig = '/lib/ckeditor/config-ltr.js';
+if (isRtl)
+    ckConfig = '/lib/ckeditor/config.js';
+
 var fYear = new Intl.DateTimeFormat(culture, { year: 'numeric' });
 var fMonth = new Intl.DateTimeFormat(culture, { month: '2-digit' });
 var fDay = new Intl.DateTimeFormat(culture, { day: '2-digit' });
@@ -413,6 +417,39 @@ function getSystemHelpContent(key, type) {
         notify($('#help-key-null-translate').val(), 'error');
 }
 
+function notificationCategoryHandler(select, selectType) {
+    const type = $(select).data('type'),
+        category = $(select).val(),
+        modal = $(select).parents('.modal');
+
+    if (selectType == 'nullable') {
+        if (category != 'null') {
+
+            if (type == 'success')
+                modal.find('.modal-header').css('background-color', '#baeebf');
+            else
+                modal.find('.modal-header').css('background-color', '#f89a9a');
+
+            let notifications = modal.find(`.d-none div[data-category="${category}"][data-type="${type}"]`).html();
+            modal.find('#append-notification').html(notifications);
+
+            if (type == 'success')
+                $(select).parent().next().find('select').val('null');
+            else
+                $(select).parent().prev().find('select').val('null');
+
+        }
+    } else {
+        if (type == 'success')
+            modal.find('.modal-header').css('background-color', '#baeebf');
+        else
+            modal.find('.modal-header').css('background-color', '#f89a9a');
+
+        let notifications = modal.find(`.d-none div[data-category="${category}"][data-type="${type}"]`).html();
+        modal.find('#append-notification').html(notifications);
+    }
+}
+
 //data annotations click event to load system help
 $(document).on('click', '[data-help-key]', function () {
     getSystemHelpContent($(this).data('help-key'), 'dataAnnotations');
@@ -452,5 +489,17 @@ $(document).ready(function () {
 
     setTimeout(function () {
         $('#support-button').fadeIn(600)
-    }, 700)
+    }, 700);
+
+    const notificationListModal = $('#notification-list-modal');
+    //handling error modal
+    if (notificationListModal.length > 0) {
+        let notificationType = notificationListModal.find('#append-notification').data('type');
+        if (notificationType == 'success')
+            notificationListModal.find('.modal-header').css('background-color', '#baeebf');
+        else
+            notificationListModal.find('.modal-header').css('background-color', '#f89a9a');
+
+        notificationListModal.modal('show');
+    }
 });

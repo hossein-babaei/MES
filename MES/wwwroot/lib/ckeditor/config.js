@@ -4,7 +4,7 @@
  */
 
 CKEDITOR.editorConfig = function( config ) {
-	config.contentsLangDirection = 'rtl';
-    config.language = 'fa';
+	config.contentsLangDirection = 'ltr';
+    config.language = 'en';
     config.filebrowserImageUploadUrl = 'https://localhost:44329/ck-editor';
 };

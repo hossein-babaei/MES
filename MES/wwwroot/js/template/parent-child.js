@@ -114,7 +114,7 @@ function getSystemHelpCreate(action, cacheId, translateRowId) {
     }, 'html').then(function () {
 
         CKEDITOR.replace('Content', {
-            customConfig: '/lib/ckeditor/Config.js'
+            customConfig: ckConfig
         });
         preloader();
         parseValidator(activeModalId);
@@ -179,7 +179,7 @@ function getSystemHelpEdit(action, rowId, cacheId) {
     }, 'html').then(function () {
 
         CKEDITOR.replace('Content', {
-            customConfig: '/lib/ckeditor/Config.js'
+            customConfig: ckConfig
         });
         preloader();
         parseValidator(activeModalId);

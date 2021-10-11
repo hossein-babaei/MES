@@ -29,6 +29,8 @@ using MES.Application.Library.Localizer;
 using MES.Application.Interfaces.System;
 using MES.Application.ViewModels.System;
 using MES.Domain.Base.Interfaces;
+using MES.Application.Library.PresentationNotifier;
+using System.Collections.Generic;
 
 namespace MES.Controllers
 {
@@ -56,6 +58,35 @@ namespace MES.Controllers
         [Display(Name = "Home Page")]
         public async Task<IActionResult> Index()
         {
+            var messages = new List<PresentationNotifierModel>();
+            for (int i = 1; i <= 3; i++)
+            {
+                messages.Add(new PresentationNotifierModel
+                {
+                    Description = $"Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua {i}",
+                    Title = $"Error {i}",
+                    Type = ViewNotificationTypes.error
+                });
+            }
+            for (int i = 1; i <= 2; i++)
+            {
+                messages.Add(new PresentationNotifierModel
+                {
+                    Description = $"Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua {i}",
+                    Title = $"Success {i}",
+                    Type = ViewNotificationTypes.success
+                });
+
+                messages.Add(new PresentationNotifierModel
+                {
+                    Description = $"Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua",
+                    Title = $"Success {i}",
+                    Type = ViewNotificationTypes.success
+                });
+            }
+
+            TempData.Put("NotificationList", messages);
+
             //var a = new SystemTranslateViewModel
             //{
             //    Id  = 21808,

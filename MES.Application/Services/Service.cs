@@ -11,7 +11,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Linq.Expressions;
-using System.Text;
 using System.Threading.Tasks;
 using X.PagedList;
 
@@ -37,27 +36,29 @@ namespace MES.Application.Services
         }
     }
 
-    public class Service<DataModel, ViewModel, CreateCommand, EditCommand> : IService<DataModel, ViewModel, CreateCommand, EditCommand>
+    public class Service<DataModel, ViewModel, CreateCommand, EditCommand, DeleteCommand> : IService<DataModel, ViewModel, CreateCommand, EditCommand, DeleteCommand>
                                                                                                                                         where DataModel : class
                                                                                                                                         where ViewModel : class
                                                                                                                                         where CreateCommand : Command
                                                                                                                                         where EditCommand : Command
-                                                                                {
-
+                                                                                                                                        where DeleteCommand : Command                                            
+    {
         private readonly IMediatorHandler _bus;
         private readonly IMapper _autoMapper;
         private readonly IRepository<DataModel> _repository;
         private readonly Command _createCommand;
         private readonly Command _editCommand;
+        private readonly Command _deleteCommand;
 
 
-        public Service(IRepository<DataModel> repository, IMediatorHandler bus, IMapper autoMapper, CreateCommand createCommand, EditCommand editCommand)
+        public Service(IRepository<DataModel> repository, IMediatorHandler bus, IMapper autoMapper, CreateCommand createCommand, EditCommand editCommand, DeleteCommand deleteCommand)
         {
             _repository = repository;
             _bus = bus;
             _autoMapper = autoMapper;
             _createCommand = createCommand;
             _editCommand = editCommand;
+            _deleteCommand = deleteCommand;
         }
 
         public async Task<ViewModel> Find(long id)
@@ -100,24 +101,31 @@ namespace MES.Application.Services
             return messages;
         }
 
-        public Task<List<PresentationNotifierModel>> Delete(ViewModel item)
+        public async Task<List<PresentationNotifierModel>> Delete(ViewModel item)
         {
-            throw new NotImplementedException();
+            return await _bus.SendCommand((Command)_autoMapper.Map(item, item.GetType(), _deleteCommand.GetType()));
         }
 
-        public Task<List<PresentationNotifierModel>> DeleteRange(IEnumerable<ViewModel> list)
+        public async Task<List<PresentationNotifierModel>> DeleteRange(IEnumerable<ViewModel> list)
         {
-            throw new NotImplementedException();
+            List<PresentationNotifierModel> messages = new();
+
+            foreach (var item in list)
+                messages.AddRange(await _bus.SendCommand((Command)_autoMapper.Map(item, item.GetType(), _deleteCommand.GetType())));
+
+            return messages;
         }
 
-        public Task<List<PresentationNotifierModel>> Delete(long id)
+        public async Task<List<PresentationNotifierModel>> Delete(long id)
         {
-            throw new NotImplementedException();
+            var item = await _repository.Get().AsNoTracking().Where($"Id = {id}").ProjectTo<ViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();
+            return await _bus.SendCommand((Command)_autoMapper.Map(item, item.GetType(), _deleteCommand.GetType()));
         }
 
-        public Task<List<PresentationNotifierModel>> Delete(string rowId)
+        public async Task<List<PresentationNotifierModel>> Delete(string rowId)
         {
-            throw new NotImplementedException();
+            var item = await _repository.Get().AsNoTracking().Where($"RowId = \"{rowId}\"").ProjectTo<ViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();
+            return await _bus.SendCommand((Command)_autoMapper.Map(item, item.GetType(), _deleteCommand.GetType()));
         }
     }
 }

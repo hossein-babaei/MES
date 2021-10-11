@@ -12,7 +12,7 @@ function onKendoReqStart(arg) {
 
 if ($('#Content').length > 0) {
     CKEDITOR.replace('Content', {
-        customConfig: '/lib/ckeditor/Config.js'
+        customConfig: ckConfig
     });
 
     CKEDITOR.instances['Content'].setData($('#last-content').val());

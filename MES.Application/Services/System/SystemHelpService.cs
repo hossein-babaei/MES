@@ -13,12 +13,12 @@ using System.Linq;
 
 namespace MES.Application.Services.System
 {
-    public class SystemHelpService : Service<SystemHelp, SystemHelpViewModel, CreateSystemHelpCommand, EditSystemHelpCommand>, ISystemHelpService
+    public class SystemHelpService : Service<SystemHelp, SystemHelpViewModel, CreateSystemHelpCommand, EditSystemHelpCommand, DeleteSystemHelpCommand>, ISystemHelpService
     {
         private readonly ISystemHelpRepository _repository;
         private readonly IMapper _autoMapper;
 
-        public SystemHelpService(ISystemHelpRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSystemHelpCommand(),new EditSystemHelpCommand())
+        public SystemHelpService(ISystemHelpRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSystemHelpCommand(),new EditSystemHelpCommand(), new DeleteSystemHelpCommand())
         {
             _repository = repository;
             _autoMapper = autoMapper;

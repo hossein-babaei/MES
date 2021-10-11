@@ -1,0 +1,34 @@
+﻿using AutoMapper;
+using MediatR;
+using MES.Application.Library.PresentationNotifier;
+using MES.Domain.Commands.System.SystemTranslate;
+using MES.Domain.Interfaces.System;
+using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace MES.Domain.CommandHandlers.System.SystemTranslate
+{
+    public class DeleteSystemTranslateHandler : IRequestHandler<DeleteSystemTranslateCommand, List<PresentationNotifierModel>>
+    {
+        private readonly IMapper _mapper;
+        private readonly IPresentationNotifier _notifier;
+        private readonly ISystemTranslateRepository _repository;
+
+        public DeleteSystemTranslateHandler(IMapper mapper, IPresentationNotifier notifier, ISystemTranslateRepository repository)
+        {
+            _mapper = mapper;
+            _notifier = notifier;
+            _repository = repository;
+        }
+
+        public async Task<List<PresentationNotifierModel>> Handle(DeleteSystemTranslateCommand request, CancellationToken cancellationToken)
+        {
+            var item = await _repository.Get().AsNoTracking().FirstOrDefaultAsync(a => a.Id.Equals(request.Id));
+            _repository.Delete(item);
+
+            return await Task.FromResult(_notifier.GetAll());
+        }
+    }
+}
