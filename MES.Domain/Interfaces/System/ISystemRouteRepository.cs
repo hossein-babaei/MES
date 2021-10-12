@@ -3,7 +3,7 @@ using MES.Domain.Models;
 
 namespace MES.Domain.Interfaces.System
 {
-    public interface ISystemSecurityRouteRepository : IRepository<SystemSecurityRoute>
+    public interface ISystemRouteRepository : IRepository<SystemRoute>
     {
     }
 }

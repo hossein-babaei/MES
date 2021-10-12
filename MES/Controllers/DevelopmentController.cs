@@ -65,7 +65,7 @@ namespace MES.Controllers
                 else
                 {
                     var itemToAdd = freshData.Single(a => a.ActionName.Equals(item.ActionName) && a.ControllerName.Equals(item.ControllerName) && a.Type.Equals(item.Type));
-                    db.Add(new SystemSecurityRoute
+                    db.Add(new SystemRoute
                     {
                         ActionName = itemToAdd.ActionName,
                         ControllerName = itemToAdd.ControllerName,

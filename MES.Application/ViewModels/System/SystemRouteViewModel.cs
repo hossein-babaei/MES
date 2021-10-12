@@ -2,7 +2,7 @@
 
 namespace MES.Application.ViewModels.System
 {
-    public class SystemSecurityRouteViewModel
+    public class SystemRouteViewModel
     {
         public long Id { get; set; }
         public string ControllerName { get; set; }

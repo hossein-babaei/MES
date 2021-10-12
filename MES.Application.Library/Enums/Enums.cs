@@ -166,4 +166,24 @@
         Created,
         Deleted
     }
+
+    public enum WorkflowStepDataPropType
+    {
+        MetaData,
+        PrimaryKey
+    }
+
+    public enum WorkflowStepStatus
+    {
+        Approve,
+        Reject,
+        Return
+    }
+
+    public enum WorkflowMessageType
+    {
+        Workflow,
+        Reply,
+        Forward
+    }
 }

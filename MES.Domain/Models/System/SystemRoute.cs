@@ -8,30 +8,30 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace MES.Domain.Models
 {
     [Index(nameof(RowId))]
-    public class SystemSecurityRoute
+    public class SystemRoute
     {
         [Key]
         public long Id { get; set; }
 
         [StringLength(128)]
-        [Display(Name = "SystemSecurityRoute**ControllerName")]
+        [Display(Name = "SystemRoute**ControllerName")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public string ControllerName { get; set; }
 
         [StringLength(128)]
-        [Display(Name = "SystemSecurityRoute**ActionName")]
+        [Display(Name = "SystemRoute**ActionName")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public string ActionName { get; set; }
 
-        [Display(Name = "SystemSecurityRoute**QueryString")]
+        [Display(Name = "SystemRoute**QueryString")]
         public string QueryString { get; set; }
 
         [StringLength(128)]
-        [Display(Name = "SystemSecurityRoute**DisplayName")]
+        [Display(Name = "SystemRoute**DisplayName")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public string DisplayName { get; set; }
 
-        [Display(Name = "SystemSecurityRoute**Type")]
+        [Display(Name = "SystemRoute**Type")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         [EnumDataType(typeof(SystemRouteTypes))]
         public SystemRouteTypes Type { get; set; } = SystemRouteTypes.Other;

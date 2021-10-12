@@ -41,7 +41,7 @@ namespace MES.Application.AutoMapper
 
             CreateMap<SystemSecurityRolePermissionType, SystemSecurityRolePermissionTypeViewModel>();
 
-            CreateMap<SystemSecurityRoute, SystemSecurityRouteViewModel>();
+            CreateMap<SystemRoute, SystemRouteViewModel>();
 
             CreateMap<SystemSecurityUserPermission, SystemSecurityUserPermissionViewModel>();
 

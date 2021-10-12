@@ -1,5 +1,6 @@
 ﻿using MES.Domain.Models.Message;
 using MES.Domain.Models.Scheduler;
+using MES.Domain.Models.Workflow;
 using Microsoft.AspNetCore.Identity;
 using System;
 using System.Collections.Generic;
@@ -44,5 +45,9 @@ namespace MES.Domain.Models
         public ICollection<SupportTicketingMessage> SupportTicketingMessages_SenderId { get; set; }
         public ICollection<SupportTicketingSupporter> SupportTicketingSupporters_UserId { get; set; }
         public ICollection<SystemSecurityUserPermission> SystemSecurityUserPermissions_UserId { get; set; }
+        public ICollection<WorkflowInfo> WorkflowInfo_CreatorId { get; set; }
+        public ICollection<WorkflowInfo> WorkflowInfo_ModifierId { get; set; }
+        public ICollection<WorkflowStep> WorkflowStep_CreatorId { get; set; }
+        public ICollection<WorkflowRecipient> WorkflowRecipients_ReceiverUserId { get; set; }
     }
 }

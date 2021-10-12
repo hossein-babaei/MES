@@ -1,6 +1,7 @@
 ﻿using MES.Domain.Models;
 using MES.Domain.Models.Message;
 using MES.Domain.Models.Scheduler;
+using MES.Domain.Models.Workflow;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -50,11 +51,17 @@ namespace MES.Infra.Data.Context
         public DbSet<SystemEnumValue> SystemEnumValues { get; set; }
         public DbSet<SystemFunction> SystemFunction { get; set; }
         public DbSet<SystemTranslate> SystemTranslate { get; set; }
-        public DbSet<SystemSecurityRoute> SystemSecurityRoutes { get; set; }
+        public DbSet<SystemRoute> SystemSecurityRoutes { get; set; }
         public DbSet<SystemSecurityRolePermission> SystemSecurityRolePermissions { get; set; }
         public DbSet<SystemSecurityRolePermissionType> SystemSecurityRolePermissionType { get; set; }
         public DbSet<SystemSecurityUserPermission> SystemSecurityUserPermissions { get; set; }
         public DbSet<SystemSecurityUserPermissionType> SystemSecurityUserPermissionType { get; set; }
+        public DbSet<WorkflowInfo> WorkflowInfo { get; set; }
+        public DbSet<WorkflowMessage> WorkflowMessage { get; set; }
+        public DbSet<WorkflowMessageCategory> WorkflowMessageCategory { get; set; }
+        public DbSet<WorkflowRecipient> WorkflowRecipient { get; set; }
+        public DbSet<WorkflowStep> WorkflowStep { get; set; }
+        public DbSet<WorkflowStepData> WorkflowStepData { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -131,7 +138,7 @@ namespace MES.Infra.Data.Context
             modelBuilder.Entity<SchedulerAction>().HasOne(i => i.ApplicationUser).WithMany(a => a.SchedulerActions_UserId).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<SchedulerPlan>().HasMany(i => i.SchedulerActionPlans_SchedulerPlanId).WithOne(a => a.SchedulerPlan).OnDelete(DeleteBehavior.NoAction);
 
-            modelBuilder.Entity<SystemSecurityRoute>().HasOne(i => i.SystemFunction).WithMany(a => a.SystemSecurityRoutes_FunctionId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemRoute>().HasOne(i => i.SystemFunction).WithMany(a => a.SystemSecurityRoutes_FunctionId).OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<SystemFunction>().HasMany(i => i.SystemSecurityRolePermissions_FunctionId).WithOne(a => a.SystemFunction).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<SystemFunction>().HasMany(i => i.SystemSecurityUserPermissions_FunctionId).WithOne(a => a.SystemFunction).OnDelete(DeleteBehavior.NoAction);
@@ -152,6 +159,9 @@ namespace MES.Infra.Data.Context
             modelBuilder.Entity<SystemModelSearchDefault>().HasOne(i => i.ApplicationUser).WithMany(a => a.SearchDefaults_UserId).OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<SystemEnum>().HasMany(i => i.SystemEnumValues_EnumId).WithOne(a => a.SystemEnum).OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<WorkflowInfo>().HasOne(i => i.Creator).WithMany(a => a.WorkflowInfo_CreatorId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<WorkflowInfo>().HasOne(i => i.Modifier).WithMany(a => a.WorkflowInfo_ModifierId).OnDelete(DeleteBehavior.NoAction);
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder builder)

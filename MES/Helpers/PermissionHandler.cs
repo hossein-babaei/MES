@@ -183,7 +183,7 @@ namespace Helpers
             });
         }
 
-        private static void AddToFinalList(List<UserSecurityTreeModel> finalList, SystemSecurityUserPermission userPermission, SystemSecurityRoute route)
+        private static void AddToFinalList(List<UserSecurityTreeModel> finalList, SystemSecurityUserPermission userPermission, SystemRoute route)
         {
             finalList.Add(new UserSecurityTreeModel
             {

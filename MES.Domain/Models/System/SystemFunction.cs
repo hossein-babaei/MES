@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using MES.Domain.Models.Workflow;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -50,14 +51,21 @@ namespace MES.Domain.Models
         public long SubModuleId { get; set; }
         public SystemSubModule SystemSubModule { get; set; }
 
+        [Display(Name = "SystemFunction**SystemModel")]
+        [ForeignKey(nameof(SystemModel))]
+        public long? SystemModelId { get; set; }
+        public SystemModel SystemModel { get; set; }
+
         public ICollection<SystemNavigationMap> NavigationMaps_FunctionId { get; set; }
         public ICollection<SystemColumn> SystemColumns_SystemFunctionId { get; set; }
-        public ICollection<SystemSecurityRoute> SystemSecurityRoutes_FunctionId { get; set; }
+        public ICollection<SystemRoute> SystemSecurityRoutes_FunctionId { get; set; }
         public ICollection<SupportTicketingRoom> SupportTicketingRooms_FunctionId { get; set; }
         public ICollection<SupportTicketingSupporterAccess> SupportTicketingSupporterAccesses_FunctionId { get; set; }
 
         public ICollection<SystemSecurityUserPermission> SystemSecurityUserPermissions_FunctionId { get; set; }
         public ICollection<SystemSecurityRolePermission> SystemSecurityRolePermissions_FunctionId { get; set; }
+
+        public ICollection<WorkflowStep> WorkflowSteps_FunctionId { get; set; }
 
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();

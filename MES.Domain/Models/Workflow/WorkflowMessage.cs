@@ -1,0 +1,49 @@
+﻿using MES.Application.Library.Enums;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace MES.Domain.Models.Workflow
+{
+    [Index(nameof(RowId))]
+    public class WorkflowMessage
+    {
+        [Key]
+        public long Id { get; set; }
+
+        [Display(Name = "WorkflowMessage**Title")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string Title { get; set; }
+
+        [Display(Name = "WorkflowMessage**Note")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string Note { get; set; }
+
+        [Display(Name = "WorkflowMessage**IsDone")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public bool IsDone { get; set; } = false;
+
+        [Display(Name = "WorkflowMessage**Type")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public WorkflowMessageType Type { get; set; }
+
+        [Display(Name = "WorkflowMessage**RelatedMessage")]
+        [ForeignKey(nameof(RelatedMessage))]
+        public long? RelatedMessageId { get; set; }
+        public WorkflowMessage RelatedMessage { get; set; }
+
+        [Required]
+        [ForeignKey(nameof(WorkflowStep))]
+        [Display(Name = "WorkflowMessage**WorkflowStepId")]
+        public long WorkflowStepId { get; set; }
+        public WorkflowStep WorkflowStep { get; set; }
+
+        [StringLength(36)]
+        public string RowId { get; set; } = Guid.NewGuid().ToString();
+
+        [Timestamp]
+        public byte[] RowVersion { get; set; }
+    }
+}

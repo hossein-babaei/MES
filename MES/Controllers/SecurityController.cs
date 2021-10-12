@@ -654,7 +654,7 @@ namespace MES.Controllers
 
         public async Task<IActionResult> SecurityRoute_Read([DataSourceRequest] DataSourceRequest request)
         {
-            return Json(await db.SystemSecurityRoutes.Include(a => a.SystemFunction).AsNoTracking().Select(a => new SecurityRouteDataGridVM
+            return Json(await db.SystemSecurityRoutes.Include(a => a.SystemFunction).AsNoTracking().Select(a => new SystemRouteDataGridVM
             {
                 ActionName = a.ActionName,
                 ControllerName = a.ControllerName,
@@ -677,7 +677,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Security Route")]
-        public async Task<IActionResult> EditSecurityRoute(SystemSecurityRoute s)
+        public async Task<IActionResult> EditSecurityRoute(SystemRoute s)
         {
             if (ModelState.IsValid)
             {

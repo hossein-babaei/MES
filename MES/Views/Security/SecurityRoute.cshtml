@@ -1,7 +1,7 @@
-﻿@model SecurityRouteDataGridVM
+﻿@model SystemRouteDataGridVM
 
 @{
-    ViewData["Title"] = PgLocalizer["System Security Route"];
+    ViewData["Title"] = PgLocalizer["System Route"];
     var lang = CultureInfo.CurrentCulture.Name;
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
 }
@@ -74,7 +74,7 @@
         </div>
         <div class="card-body">
             <div @if (isRtl) { <text> class="k-rtl" </text> }>
-                @(Html.Kendo().Grid<SecurityRouteDataGridVM>()
+                @(Html.Kendo().Grid<SystemRouteDataGridVM>()
 .Name("SecurityRoute")
 .Columns(columns =>
 {

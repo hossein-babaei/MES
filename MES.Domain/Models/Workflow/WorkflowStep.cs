@@ -1,0 +1,73 @@
+﻿using MES.Application.Library.Enums;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace MES.Domain.Models.Workflow
+{
+    [Index(nameof(RowId))]
+    public class WorkflowStep
+    {
+        [Key]
+        public long Id { get; set; }
+
+        [Display(Name = "WorkflowStep**Title")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string Title { get; set; }
+
+        [Display(Name = "WorkflowStep**StepSequence")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public int StepSequence { get; set; }
+
+        [Display(Name = "WorkflowStep**ReturnToStepSequence")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public int? ReturnToStepSequence { get; set; }
+
+        [Display(Name = "WorkflowStep**Status")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public WorkflowStepStatus Status { get; set; }
+
+        [Required]
+        [ForeignKey(nameof(WorkflowInfo))]
+        [Display(Name = "WorkflowStep**WorkflowInfoId")]
+        public long WorkflowInfoId { get; set; }
+        public WorkflowInfo WorkflowInfo { get; set; }
+
+        [Required]
+        [ForeignKey(nameof(SystemFunction))]
+        [Display(Name = "WorkflowStep**SystemFunction")]
+        public long FunctionId { get; set; }
+        public SystemFunction SystemFunction { get; set; }
+
+        [ForeignKey(nameof(SystemRoute))]
+        [Display(Name = "WorkflowStep**RouteId")]
+        public long? RouteId { get; set; }
+        public SystemRoute SystemRoute { get; set; }
+
+        [ForeignKey(nameof(PreviousStep))]
+        [Display(Name = "WorkflowStep**PreviousStepId")]
+        public long? PreviousStepId { get; set; }
+        public WorkflowStep PreviousStep { get; set; }
+
+        [Display(Name = "WorkflowStep**CreateDateTime")]
+        public DateTime CreateDateTime { get; set; } = DateTime.Now;
+
+        [Required]
+        [StringLength(450)]
+        [ForeignKey(nameof(Creator))]
+        [Display(Name = "WorkflowStep**CreatorId")]
+        public string CreatorId { get; set; }
+        public ApplicationUser Creator { get; set; }
+
+        public ICollection<WorkflowMessage> WorkflowMessages_WorkflowStepId { get; set; }
+
+        [StringLength(36)]
+        public string RowId { get; set; } = Guid.NewGuid().ToString();
+
+        [Timestamp]
+        public byte[] RowVersion { get; set; }
+    }
+}

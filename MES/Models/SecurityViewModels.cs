@@ -20,28 +20,28 @@ namespace MES.Mvc.Models
         public bool Selected { get; set; }
     }
 
-    public class SecurityRouteDataGridVM
+    public class SystemRouteDataGridVM
     {
-        [Display(Name = "SecurityRouteDataGridVM**ControllerName")]
+        [Display(Name = "SystemRouteDataGridVM**ControllerName")]
         public string ControllerName { get; set; }
 
-        [Display(Name = "SecurityRouteDataGridVM**ActionName")]
+        [Display(Name = "SystemRouteDataGridVM**ActionName")]
         public string ActionName { get; set; }
 
-        [Display(Name = "SecurityRouteDataGridVM**QueryString")]
+        [Display(Name = "SystemRouteDataGridVM**QueryString")]
         public string QueryString { get; set; }
 
-        [Display(Name = "SecurityRouteDataGridVM**DisplayName")]
+        [Display(Name = "SystemRouteDataGridVM**DisplayName")]
         public string DisplayName { get; set; }
 
-        [Display(Name = "SecurityRouteDataGridVM**Type")]
+        [Display(Name = "SystemRouteDataGridVM**Type")]
         [EnumDataType(typeof(SystemRouteTypes))]
         public SystemRouteTypes Type { get; set; }
 
-        [Display(Name = "SecurityRouteDataGridVM**RelatedFunctionTitle")]
+        [Display(Name = "SystemRouteDataGridVM**RelatedFunctionTitle")]
         public string RelatedFunctionTitle { get; set; }
 
-        [Display(Name = "SecurityRouteDataGridVM**RowId")]
+        [Display(Name = "SystemRouteDataGridVM**RowId")]
         public string RowId { get; set; }
     }
 

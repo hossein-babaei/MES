@@ -4,9 +4,9 @@ using MES.Infra.Data.Base;
 
 namespace MES.Infra.Data.Repository.System
 {
-    public class SystemSecurityRouteRepository : Repository<SystemSecurityRoute>, ISystemSecurityRouteRepository
+    public class SystemRouteRepository : Repository<SystemRoute>, ISystemRouteRepository
     {
-        public SystemSecurityRouteRepository(DbFactory dbFactory) : base(dbFactory, Validation) { }
+        public SystemRouteRepository(DbFactory dbFactory) : base(dbFactory, Validation) { }
 
         private static bool Validation()
         {

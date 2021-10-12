@@ -283,7 +283,7 @@ namespace MES.Controllers
                 TranslatedTitle = translateInfo == null ? "" : translateInfo.Value
             };
 
-            var functionRoute = new SystemSecurityRoute();
+            var functionRoute = new SystemRoute();
             if (item.Type.Equals(NavigationMapTypes.Function))
             {
                 //ViewData["Functions"] = await db.SystemFunction.AsNoTracking().OrderBy(a => a.Name).ToListAsync();

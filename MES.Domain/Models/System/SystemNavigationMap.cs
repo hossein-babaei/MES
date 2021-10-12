@@ -50,7 +50,7 @@ namespace MES.Domain.Models
 
         [ForeignKey(nameof(SystemSecurityRoute))]
         public long? RouteId { get; set; }
-        public SystemSecurityRoute SystemSecurityRoute { get; set; }
+        public SystemRoute SystemSecurityRoute { get; set; }
 
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();

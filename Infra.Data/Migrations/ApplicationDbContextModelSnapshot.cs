@@ -17,7 +17,7 @@ namespace MES.Infra.Data.Migrations
             modelBuilder
                 .HasDefaultSchema("dbo")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128)
-                .HasAnnotation("ProductVersion", "5.0.8")
+                .HasAnnotation("ProductVersion", "5.0.10")
                 .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
             modelBuilder.Entity("MES.Domain.Models.ApplicationRole", b =>
@@ -950,6 +950,9 @@ namespace MES.Infra.Data.Migrations
                     b.Property<long>("SubModuleId")
                         .HasColumnType("bigint");
 
+                    b.Property<long?>("SystemModelId")
+                        .HasColumnType("bigint");
+
                     b.Property<long?>("TableId")
                         .HasColumnType("bigint");
 
@@ -964,6 +967,8 @@ namespace MES.Infra.Data.Migrations
                     b.HasIndex("RowId");
 
                     b.HasIndex("SubModuleId");
+
+                    b.HasIndex("SystemModelId");
 
                     b.ToTable("SystemFunction");
                 });
@@ -1436,6 +1441,55 @@ namespace MES.Infra.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MES.Domain.Models.SystemRoute", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("ActionName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("ControllerName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<long?>("FunctionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("QueryString")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FunctionId");
+
+                    b.HasIndex("RowId");
+
+                    b.ToTable("SystemSecurityRoutes");
+                });
+
             modelBuilder.Entity("MES.Domain.Models.SystemSecurityRolePermission", b =>
                 {
                     b.Property<long>("Id")
@@ -1515,55 +1569,6 @@ namespace MES.Infra.Data.Migrations
                     b.HasIndex("RowId");
 
                     b.ToTable("SystemSecurityRolePermissionType");
-                });
-
-            modelBuilder.Entity("MES.Domain.Models.SystemSecurityRoute", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
-
-                    b.Property<string>("ActionName")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
-
-                    b.Property<string>("ControllerName")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
-
-                    b.Property<string>("DisplayName")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
-
-                    b.Property<long?>("FunctionId")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("QueryString")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("RowId")
-                        .HasMaxLength(36)
-                        .HasColumnType("nvarchar(36)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int>("Type")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("FunctionId");
-
-                    b.HasIndex("RowId");
-
-                    b.ToTable("SystemSecurityRoutes");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.SystemSecurityUserPermission", b =>
@@ -1744,25 +1749,283 @@ namespace MES.Infra.Data.Migrations
                     b.ToTable("SystemTranslate");
                 });
 
-            modelBuilder.Entity("MES.Domain.Models.University.Course", b =>
+            modelBuilder.Entity("MES.Domain.Models.Workflow.WorkflowInfo", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
+                        .HasColumnType("bigint")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
-                    b.Property<string>("Description")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<DateTime>("CreateDateTime")
+                        .HasColumnType("datetime2");
 
-                    b.Property<string>("ImageUrl")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<string>("CreatorId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
 
-                    b.Property<string>("Name")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<DateTime>("LastModifiedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ModifierUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<long>("Sequence")
+                        .HasColumnType("bigint");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Courses");
+                    b.HasIndex("CreatorId");
+
+                    b.HasIndex("ModifierUserId");
+
+                    b.HasIndex("RowId");
+
+                    b.ToTable("WorkflowInfo");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.Workflow.WorkflowMessage", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<bool>("IsDone")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("RelatedMessageId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<long>("WorkflowStepId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RelatedMessageId");
+
+                    b.HasIndex("RowId");
+
+                    b.HasIndex("WorkflowStepId");
+
+                    b.ToTable("WorkflowMessage");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.Workflow.WorkflowMessageCategory", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RowId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("WorkflowMessageCategory");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.Workflow.WorkflowRecipient", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<long?>("CategoryId")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ReadDateTime")
+                        .IsRequired()
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ReceiverUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime?>("ReminderDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("ReceiverUserId");
+
+                    b.HasIndex("RowId");
+
+                    b.ToTable("WorkflowRecipient");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.Workflow.WorkflowStep", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreateDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatorId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<long>("FunctionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("PreviousStepId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("ReturnToStepSequence")
+                        .IsRequired()
+                        .HasColumnType("int");
+
+                    b.Property<long?>("RouteId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StepSequence")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<long>("WorkflowInfoId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatorId");
+
+                    b.HasIndex("FunctionId");
+
+                    b.HasIndex("PreviousStepId");
+
+                    b.HasIndex("RouteId");
+
+                    b.HasIndex("RowId");
+
+                    b.HasIndex("WorkflowInfoId");
+
+                    b.ToTable("WorkflowStep");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.Workflow.WorkflowStepData", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("PropertyName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<int>("PropertyType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PropertyValue")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RowId");
+
+                    b.ToTable("WorkflowStepData");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -2117,7 +2380,13 @@ namespace MES.Infra.Data.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
+                    b.HasOne("MES.Domain.Models.SystemModel", "SystemModel")
+                        .WithMany()
+                        .HasForeignKey("SystemModelId");
+
                     b.Navigation("ApplicationUser");
+
+                    b.Navigation("SystemModel");
 
                     b.Navigation("SystemSubModule");
                 });
@@ -2189,7 +2458,7 @@ namespace MES.Infra.Data.Migrations
                         .HasForeignKey("FunctionId")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("MES.Domain.Models.SystemSecurityRoute", "SystemSecurityRoute")
+                    b.HasOne("MES.Domain.Models.SystemRoute", "SystemSecurityRoute")
                         .WithMany("SystemNavigationMaps_RouteId")
                         .HasForeignKey("RouteId")
                         .OnDelete(DeleteBehavior.NoAction);
@@ -2205,6 +2474,16 @@ namespace MES.Infra.Data.Migrations
                     b.Navigation("SystemFunction");
 
                     b.Navigation("SystemSecurityRoute");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.SystemRoute", b =>
+                {
+                    b.HasOne("MES.Domain.Models.SystemFunction", "SystemFunction")
+                        .WithMany("SystemSecurityRoutes_FunctionId")
+                        .HasForeignKey("FunctionId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("SystemFunction");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.SystemSecurityRolePermission", b =>
@@ -2254,16 +2533,6 @@ namespace MES.Infra.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("SystemSecurityRolePermission");
-                });
-
-            modelBuilder.Entity("MES.Domain.Models.SystemSecurityRoute", b =>
-                {
-                    b.HasOne("MES.Domain.Models.SystemFunction", "SystemFunction")
-                        .WithMany("SystemSecurityRoutes_FunctionId")
-                        .HasForeignKey("FunctionId")
-                        .OnDelete(DeleteBehavior.NoAction);
-
-                    b.Navigation("SystemFunction");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.SystemSecurityUserPermission", b =>
@@ -2334,6 +2603,109 @@ namespace MES.Infra.Data.Migrations
                         .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("SystemLanguage");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.Workflow.WorkflowInfo", b =>
+                {
+                    b.HasOne("MES.Domain.Models.ApplicationUser", "Creator")
+                        .WithMany("WorkflowInfo_CreatorId")
+                        .HasForeignKey("CreatorId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("MES.Domain.Models.ApplicationUser", "Modifier")
+                        .WithMany("WorkflowInfo_ModifierId")
+                        .HasForeignKey("ModifierUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Creator");
+
+                    b.Navigation("Modifier");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.Workflow.WorkflowMessage", b =>
+                {
+                    b.HasOne("MES.Domain.Models.Workflow.WorkflowMessage", "RelatedMessage")
+                        .WithMany()
+                        .HasForeignKey("RelatedMessageId");
+
+                    b.HasOne("MES.Domain.Models.Workflow.WorkflowStep", "WorkflowStep")
+                        .WithMany("WorkflowMessages_WorkflowStepId")
+                        .HasForeignKey("WorkflowStepId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("RelatedMessage");
+
+                    b.Navigation("WorkflowStep");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.Workflow.WorkflowMessageCategory", b =>
+                {
+                    b.HasOne("MES.Domain.Models.ApplicationUser", "ApplicationUser")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ApplicationUser");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.Workflow.WorkflowRecipient", b =>
+                {
+                    b.HasOne("MES.Domain.Models.Workflow.WorkflowMessageCategory", "MessageCategory")
+                        .WithMany("WorkflowRecipients_CategoryId")
+                        .HasForeignKey("CategoryId");
+
+                    b.HasOne("MES.Domain.Models.ApplicationUser", "ApplicationUser")
+                        .WithMany("WorkflowRecipients_ReceiverUserId")
+                        .HasForeignKey("ReceiverUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ApplicationUser");
+
+                    b.Navigation("MessageCategory");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.Workflow.WorkflowStep", b =>
+                {
+                    b.HasOne("MES.Domain.Models.ApplicationUser", "Creator")
+                        .WithMany("WorkflowStep_CreatorId")
+                        .HasForeignKey("CreatorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MES.Domain.Models.SystemFunction", "SystemFunction")
+                        .WithMany("WorkflowSteps_FunctionId")
+                        .HasForeignKey("FunctionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MES.Domain.Models.Workflow.WorkflowStep", "PreviousStep")
+                        .WithMany()
+                        .HasForeignKey("PreviousStepId");
+
+                    b.HasOne("MES.Domain.Models.SystemRoute", "SystemRoute")
+                        .WithMany()
+                        .HasForeignKey("RouteId");
+
+                    b.HasOne("MES.Domain.Models.Workflow.WorkflowInfo", "WorkflowInfo")
+                        .WithMany()
+                        .HasForeignKey("WorkflowInfoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Creator");
+
+                    b.Navigation("PreviousStep");
+
+                    b.Navigation("SystemFunction");
+
+                    b.Navigation("SystemRoute");
+
+                    b.Navigation("WorkflowInfo");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -2417,6 +2789,14 @@ namespace MES.Infra.Data.Migrations
                     b.Navigation("SystemHelps_UserId");
 
                     b.Navigation("SystemSecurityUserPermissions_UserId");
+
+                    b.Navigation("WorkflowInfo_CreatorId");
+
+                    b.Navigation("WorkflowInfo_ModifierId");
+
+                    b.Navigation("WorkflowRecipients_ReceiverUserId");
+
+                    b.Navigation("WorkflowStep_CreatorId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.Message.Message", b =>
@@ -2480,6 +2860,8 @@ namespace MES.Infra.Data.Migrations
                     b.Navigation("SystemSecurityRoutes_FunctionId");
 
                     b.Navigation("SystemSecurityUserPermissions_FunctionId");
+
+                    b.Navigation("WorkflowSteps_FunctionId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.SystemLanguage", b =>
@@ -2510,14 +2892,14 @@ namespace MES.Infra.Data.Migrations
                     b.Navigation("Navigations_TypeId");
                 });
 
+            modelBuilder.Entity("MES.Domain.Models.SystemRoute", b =>
+                {
+                    b.Navigation("SystemNavigationMaps_RouteId");
+                });
+
             modelBuilder.Entity("MES.Domain.Models.SystemSecurityRolePermission", b =>
                 {
                     b.Navigation("Types_RolePermissionId");
-                });
-
-            modelBuilder.Entity("MES.Domain.Models.SystemSecurityRoute", b =>
-                {
-                    b.Navigation("SystemNavigationMaps_RouteId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.SystemSecurityUserPermission", b =>
@@ -2541,6 +2923,16 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.SystemTranslate", b =>
                 {
                     b.Navigation("SystemHelps_SystemTranslateId");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.Workflow.WorkflowMessageCategory", b =>
+                {
+                    b.Navigation("WorkflowRecipients_CategoryId");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.Workflow.WorkflowStep", b =>
+                {
+                    b.Navigation("WorkflowMessages_WorkflowStepId");
                 });
 #pragma warning restore 612, 618
         }

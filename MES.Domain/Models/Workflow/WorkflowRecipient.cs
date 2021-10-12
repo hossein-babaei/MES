@@ -1,0 +1,46 @@
+﻿using Microsoft.EntityFrameworkCore;
+using System;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace MES.Domain.Models.Workflow
+{
+    [Index(nameof(RowId))]
+    public class WorkflowRecipient
+    {
+        [Key]
+        public long Id { get; set; }
+
+        [Display(Name = "WorkflowRecipient**IsRead")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public bool IsRead { get; set; } = false;
+
+        [Display(Name = "WorkflowRecipient**IsDeleted")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public bool IsDeleted { get; set; } = false;
+
+        [Display(Name = "WorkflowRecipient**ReminderDateTime")]
+        public DateTime? ReminderDateTime { get; set; }
+
+        [Display(Name = "WorkflowRecipient**ReadDateTime")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public DateTime? ReadDateTime { get; set; }
+
+        [Display(Name = "WorkflowRecipient**ReceiverUserId")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [ForeignKey(nameof(ApplicationUser))]
+        public string ReceiverUserId { get; set; }
+        public ApplicationUser ApplicationUser { get; set; }
+
+        [Display(Name = "WorkflowRecipient**CategoryId")]
+        [ForeignKey(nameof(MessageCategory))]
+        public long? CategoryId { get; set; }
+        public WorkflowMessageCategory MessageCategory { get; set; }
+
+        [StringLength(36)]
+        public string RowId { get; set; } = Guid.NewGuid().ToString();
+
+        [Timestamp]
+        public byte[] RowVersion { get; set; }
+    }
+}
