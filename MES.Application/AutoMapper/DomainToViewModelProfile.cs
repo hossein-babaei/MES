@@ -1,6 +1,8 @@
 ﻿using AutoMapper;
 using MES.Application.ViewModels.System;
+using MES.Application.ViewModels.Workflow;
 using MES.Domain.Models;
+using MES.Domain.Models.Workflow;
 
 namespace MES.Application.AutoMapper
 {
@@ -54,6 +56,18 @@ namespace MES.Application.AutoMapper
                 .ForMember(dto => dto.LanguageName, conf => conf.MapFrom(item => item.SystemLanguage.Name))
                 .ForMember(dto => dto.RegionShortName, conf => conf.MapFrom(item => item.SystemLanguage.RegionShortName))
                 .ForMember(dto => dto.RowState, conf => conf.MapFrom (item => Library.Enums.ChangeTrackerState.None));
+
+            CreateMap<WorkflowInfo, WorkflowInfoViewModel>();
+
+            CreateMap<WorkflowMessage, WorkflowMessageViewModel>();
+
+            CreateMap<WorkflowMessageCategory, WorkflowMessageCategoryViewModel>();
+
+            CreateMap<WorkflowRecipient, WorkflowRecipientViewModel>();
+
+            CreateMap<WorkflowStep, WorkflowStepViewModel>();
+
+            CreateMap<WorkflowStepData, WorkflowStepDataViewModel>();
         }
     }
 }

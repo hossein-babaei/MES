@@ -1,0 +1,17 @@
+﻿using AutoMapper;
+using MES.Application.Interfaces.Workflow;
+using MES.Application.ViewModels.Workflow;
+using MES.Domain.Commands.Workflow.WorkflowStepData;
+using MES.Domain.Core.Bus;
+using MES.Domain.Interfaces.Workflow;
+using MES.Domain.Models.Workflow;
+
+namespace MES.Application.Services.Workflow
+{
+    public class WorkflowStepDataService : Service<WorkflowStepData, WorkflowStepDataViewModel, CreateWorkflowStepDataCommand, EditWorkflowStepDataCommand, DeleteWorkflowStepDataCommand>, IWorkflowStepDataService
+    {
+        public WorkflowStepDataService(IWorkflowStepDataRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateWorkflowStepDataCommand(), new EditWorkflowStepDataCommand(), new DeleteWorkflowStepDataCommand())
+        {
+        }
+    }
+}

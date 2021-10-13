@@ -28,7 +28,6 @@ namespace MES.Domain.Models.Workflow
         public string CreatorId { get; set; }
         public ApplicationUser Creator { get; set; }
 
-        [Required]
         [StringLength(450)]
         [ForeignKey(nameof(Modifier))]
         [Display(Name = "WorkflowInfo**ModifierId")]

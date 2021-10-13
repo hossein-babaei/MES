@@ -26,7 +26,7 @@ namespace MES.Domain.CommandHandlers.System.SystemTranslate
         public async Task<List<PresentationNotifierModel>> Handle(DeleteSystemTranslateCommand request, CancellationToken cancellationToken)
         {
             var item = await _repository.Get().AsNoTracking().FirstOrDefaultAsync(a => a.Id.Equals(request.Id));
-            _repository.Delete(item);
+            _repository.Delete((Models.SystemTranslate)_mapper.Map(request, item, typeof(EditSystemTranslateCommand), typeof(Models.SystemTranslate)));
 
             return await Task.FromResult(_notifier.GetAll());
         }

@@ -26,7 +26,7 @@ namespace MES.Domain.CommandHandlers.System.SystemHelp
         public async Task<List<PresentationNotifierModel>> Handle(DeleteSystemHelpCommand request, CancellationToken cancellationToken)
         {
             var item = await _repository.Get().AsNoTracking().FirstOrDefaultAsync(a => a.Id.Equals(request.Id));
-            _repository.Delete(item);
+            _repository.Delete((Models.SystemHelp)_mapper.Map(request, item, typeof(EditSystemHelpCommand), typeof(Models.SystemHelp)));
 
             return await Task.FromResult(_notifier.GetAll());
         }

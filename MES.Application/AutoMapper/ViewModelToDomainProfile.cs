@@ -1,12 +1,20 @@
 ﻿using AutoMapper;
 using MES.Application.ViewModels.System;
+using MES.Application.ViewModels.Workflow;
 using MES.Domain.Commands.System.SystemColumn;
 using MES.Domain.Commands.System.SystemEnum;
 using MES.Domain.Commands.System.SystemEnumValue;
 using MES.Domain.Commands.System.SystemHelp;
 using MES.Domain.Commands.System.SystemLanguage;
 using MES.Domain.Commands.System.SystemTranslate;
+using MES.Domain.Commands.Workflow.WorkflowInfo;
+using MES.Domain.Commands.Workflow.WorkflowMessage;
+using MES.Domain.Commands.Workflow.WorkflowMessageCategory;
+using MES.Domain.Commands.Workflow.WorkflowRecipient;
+using MES.Domain.Commands.Workflow.WorkflowStep;
+using MES.Domain.Commands.Workflow.WorkflowStepData;
 using MES.Domain.Models;
+using MES.Domain.Models.Workflow;
 
 namespace MES.Application.AutoMapper
 {
@@ -67,6 +75,65 @@ namespace MES.Application.AutoMapper
             CreateMap<SystemTranslateViewModel, EditSystemTranslateCommand>()
                 .ConstructUsing(c => new EditSystemTranslateCommand(c.Key, c.Value, c.Type, c.SystemType, c.LanguageId));
 
+            CreateMap<WorkflowInfoViewModel, CreateWorkflowInfoCommand>()
+                .ConstructUsing(c => new CreateWorkflowInfoCommand(c.Sequence, c.CreatorId));
+            CreateMap<WorkflowInfoViewModel, EditWorkflowInfoCommand>()
+                .ConstructUsing(c => new EditWorkflowInfoCommand(c.Id, c.Sequence, c.CreateDateTime, c.CreatorId, c.ModifierUserId));
+            CreateMap<WorkflowInfoViewModel, DeleteWorkflowInfoCommand>()
+                .ConstructUsing(c => new DeleteWorkflowInfoCommand(c.Id, c.Sequence, c.CreateDateTime, c.CreatorId, c.ModifierUserId));
+            CreateMap<CreateWorkflowInfoCommand, WorkflowInfo>();
+            CreateMap<EditWorkflowInfoCommand, WorkflowInfo>();
+            CreateMap<DeleteWorkflowInfoCommand, WorkflowInfo>();
+
+            CreateMap<WorkflowMessageViewModel, CreateWorkflowMessageCommand>()
+                .ConstructUsing(c => new CreateWorkflowMessageCommand(c.Title, c.Note, c.IsDone, c.Type, c.RelatedMessageId, c.WorkflowStepId));
+            CreateMap<WorkflowMessageViewModel, EditWorkflowMessageCommand>()
+                .ConstructUsing(c => new EditWorkflowMessageCommand(c.Id, c.Title, c.Note, c.IsDone, c.Type, c.RelatedMessageId, c.WorkflowStepId));
+            CreateMap<WorkflowMessageViewModel, DeleteWorkflowMessageCommand>()
+                .ConstructUsing(c => new DeleteWorkflowMessageCommand(c.Id, c.Title, c.Note, c.IsDone, c.Type, c.RelatedMessageId, c.WorkflowStepId));
+            CreateMap<CreateWorkflowMessageCommand, WorkflowMessage>();
+            CreateMap<EditWorkflowMessageCommand, WorkflowMessage>();
+            CreateMap<DeleteWorkflowMessageCommand, WorkflowMessage>();
+
+            CreateMap<WorkflowMessageCategoryViewModel, CreateWorkflowMessageCategoryCommand>()
+                .ConstructUsing(c => new CreateWorkflowMessageCategoryCommand(c.Title, c.UserId));
+            CreateMap<WorkflowMessageCategoryViewModel, EditWorkflowMessageCategoryCommand>()
+                .ConstructUsing(c => new EditWorkflowMessageCategoryCommand(c.Id, c.Title, c.UserId));
+            CreateMap<WorkflowMessageCategoryViewModel, DeleteWorkflowMessageCategoryCommand>()
+                .ConstructUsing(c => new DeleteWorkflowMessageCategoryCommand(c.Id, c.Title, c.UserId));
+            CreateMap<CreateWorkflowMessageCategoryCommand, WorkflowMessageCategory>();
+            CreateMap<EditWorkflowMessageCategoryCommand, WorkflowMessageCategory>();
+            CreateMap<DeleteWorkflowMessageCategoryCommand, WorkflowMessageCategory>();
+
+            CreateMap<WorkflowRecipientViewModel, CreateWorkflowRecipientCommand>()
+                .ConstructUsing(c => new CreateWorkflowRecipientCommand(c.IsRead, c.IsDeleted, c.ReminderDateTime, c.ReceiverUserId, c.CategoryId));
+            CreateMap<WorkflowRecipientViewModel, EditWorkflowRecipientCommand>()
+                .ConstructUsing(c => new EditWorkflowRecipientCommand(c.Id, c.IsRead, c.IsDeleted, c.ReminderDateTime, c.ReceiverUserId, c.CategoryId));
+            CreateMap<WorkflowRecipientViewModel, DeleteWorkflowRecipientCommand>()
+                .ConstructUsing(c => new DeleteWorkflowRecipientCommand(c.Id, c.IsRead, c.IsDeleted, c.ReminderDateTime, c.ReceiverUserId, c.CategoryId));
+            CreateMap<CreateWorkflowRecipientCommand, WorkflowRecipient>();
+            CreateMap<EditWorkflowRecipientCommand, WorkflowRecipient>();
+            CreateMap<DeleteWorkflowRecipientCommand, WorkflowRecipient>();
+
+            CreateMap<WorkflowStepViewModel, CreateWorkflowStepCommand>()
+                .ConstructUsing(c => new CreateWorkflowStepCommand(c.Title, c.ReturnToStepSequence, c.Status, c.WorkflowInfoId, c.FunctionId, c.RouteId, c.PreviousStepId, c.CreatorId));
+            CreateMap<WorkflowStepViewModel, EditWorkflowStepCommand>()
+                .ConstructUsing(c => new EditWorkflowStepCommand(c.Id, c.Title, c.ReturnToStepSequence, c.Status, c.WorkflowInfoId, c.FunctionId, c.RouteId, c.PreviousStepId, c.CreateDateTime, c.CreatorId));
+            CreateMap<WorkflowStepViewModel, DeleteWorkflowStepCommand>()
+                .ConstructUsing(c => new DeleteWorkflowStepCommand(c.Id, c.Title, c.ReturnToStepSequence, c.Status, c.WorkflowInfoId, c.FunctionId, c.RouteId, c.PreviousStepId, c.CreateDateTime, c.CreatorId));
+            CreateMap<CreateWorkflowStepCommand, WorkflowStep>();
+            CreateMap<EditWorkflowStepCommand, WorkflowStep>();
+            CreateMap<DeleteWorkflowStepCommand, WorkflowStep>();
+
+            CreateMap<WorkflowStepDataViewModel, CreateWorkflowStepDataCommand>()
+                .ConstructUsing(c => new CreateWorkflowStepDataCommand(c.PropertyName, c.PropertyValue, c.PropertyType));
+            CreateMap<WorkflowStepDataViewModel, EditWorkflowStepDataCommand>()
+                .ConstructUsing(c => new EditWorkflowStepDataCommand(c.Id, c.PropertyName, c.PropertyValue, c.PropertyType));
+            CreateMap<WorkflowStepDataViewModel, DeleteWorkflowStepDataCommand>()
+                .ConstructUsing(c => new DeleteWorkflowStepDataCommand(c.Id, c.PropertyName, c.PropertyValue, c.PropertyType));
+            CreateMap<CreateWorkflowStepDataCommand, WorkflowStepData>();
+            CreateMap<EditWorkflowStepDataCommand, WorkflowStepData>();
+            CreateMap<DeleteWorkflowStepDataCommand, WorkflowStepData>();
         }
     }
 }

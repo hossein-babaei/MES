@@ -1,0 +1,27 @@
+﻿using MES.Application.Library.Enums;
+using System;
+
+namespace MES.Domain.Commands.Workflow.WorkflowStep
+{
+    public class CreateWorkflowStepCommand : WorkflowStepCommand
+    {
+        public CreateWorkflowStepCommand()
+        {
+
+        }
+
+        public CreateWorkflowStepCommand(string title, int? returnToStepSequence, WorkflowStepStatus status, long workflowInfoId, long functionId, long? routeId, long? previousStepId, string creatorId)
+        {
+            Id = 0;
+            Title = title;
+            ReturnToStepSequence = returnToStepSequence;
+            Status = status;
+            WorkflowInfoId = workflowInfoId;
+            FunctionId = functionId;
+            RouteId = routeId;
+            PreviousStepId = previousStepId;
+            CreateDateTime = DateTime.Now;
+            CreatorId = creatorId;
+        }
+    }
+}
