@@ -803,6 +803,54 @@ namespace MES.Infra.Data.Migrations
                     b.ToTable("SupportTicketingType");
                 });
 
+            modelBuilder.Entity("MES.Domain.Models.System.SystemAttachment", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreateDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FileSize")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Route")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UploadedByUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RowId");
+
+                    b.HasIndex("UploadedByUserId");
+
+                    b.ToTable("SystemAttachment");
+                });
+
             modelBuilder.Entity("MES.Domain.Models.SystemColumn", b =>
                 {
                     b.Property<long>("Id")
@@ -1768,7 +1816,6 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("ModifierUserId")
-                        .IsRequired()
                         .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
 
@@ -1801,6 +1848,9 @@ namespace MES.Infra.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("Attachment")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsDone")
                         .HasColumnType("bit");
@@ -2345,6 +2395,17 @@ namespace MES.Infra.Data.Migrations
                     b.Navigation("SystemSubModule");
                 });
 
+            modelBuilder.Entity("MES.Domain.Models.System.SystemAttachment", b =>
+                {
+                    b.HasOne("MES.Domain.Models.ApplicationUser", "ApplicationUser")
+                        .WithMany("SystemAttachment_UploadedByUserId")
+                        .HasForeignKey("UploadedByUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ApplicationUser");
+                });
+
             modelBuilder.Entity("MES.Domain.Models.SystemColumn", b =>
                 {
                     b.HasOne("MES.Domain.Models.SystemFunction", "SystemFunction")
@@ -2616,8 +2677,7 @@ namespace MES.Infra.Data.Migrations
                     b.HasOne("MES.Domain.Models.ApplicationUser", "Modifier")
                         .WithMany("WorkflowInfo_ModifierId")
                         .HasForeignKey("ModifierUserId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("Creator");
 
@@ -2783,6 +2843,8 @@ namespace MES.Infra.Data.Migrations
                     b.Navigation("SupportTicketingMessages_SenderId");
 
                     b.Navigation("SupportTicketingSupporters_UserId");
+
+                    b.Navigation("SystemAttachment_UploadedByUserId");
 
                     b.Navigation("SystemFunctions_CreatorId");
 

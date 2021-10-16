@@ -1059,14 +1059,13 @@ function standardSearch(url, modalId) {
 
 function tableCacheHandler() {
 
-    const pathName = window.location.pathname,
-        controllerName = pathName.split('/')[1],
-        urlParam = pathName.split('/')[3].toLowerCase();
+    const controllerName = pathName.split('/')[1],
+        urlParam = pathName.split('/')[3];
 
     if ($.trim(urlParam) == '')
         tableCacheName = `${currentTableId}-${controllerName}-cache`;
     else
-        tableCacheName = `${currentTableId}-${controllerName}-${urlParam}-cache`;
+        tableCacheName = `${currentTableId}-${controllerName}-${urlParam.toLowerCase()}-cache`;
 
     let cache = getLocalStorageValueWithExpiry(tableCacheName),
         table = $(`#${currentTableId}`),

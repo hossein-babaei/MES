@@ -1,0 +1,48 @@
+﻿using MES.Application.Library.Enums;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace MES.Domain.Models.System
+{
+    [Index(nameof(RowId))]
+    public class SystemAttachment
+    {
+        [Key]
+        public long Id { get; set; }
+
+        [Display(Name = "SystemAttachment**Type")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public SystemAttachmentType Type { get; set; }
+
+        [Display(Name = "SystemAttachment**Name")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string Name { get; set; }
+
+        [Display(Name = "SystemAttachment**Route")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string Route { get; set; }
+
+        [Display(Name = "SystemAttachment**FileSize")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string FileSize { get; set; }
+
+        [Display(Name = "SystemAttachment**CreateDateTime")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public DateTime CreateDateTime { get; set; } = DateTime.Now;
+
+        [Display(Name = "SystemAttachment**UploadedByUserId")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [StringLength(450)]
+        [ForeignKey(nameof(ApplicationUser))]
+        public string UploadedByUserId { get; set; }
+        public ApplicationUser ApplicationUser { get; set; }
+
+        [StringLength(36)]
+        public string RowId { get; set; } = Guid.NewGuid().ToString();
+
+        [Timestamp]
+        public byte[] RowVersion { get; set; }
+    }
+}

@@ -186,4 +186,9 @@
         Reply,
         Forward
     }
+
+    public enum SystemAttachmentType
+    {
+        WorkflowMessage
+    }
 }

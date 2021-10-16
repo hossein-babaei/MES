@@ -328,5 +328,11 @@
     "inputFiles": [
       "wwwroot/js/template/parent-child.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/css/workflow.min.css",
+    "inputFiles": [
+      "wwwroot/css/workflow.css"
+    ]
   }
 ]

@@ -10,12 +10,20 @@ using MES.Domain.CommandHandlers.System.SystemHelp;
 using MES.Domain.CommandHandlers.System.SystemLanguage;
 using MES.Domain.CommandHandlers.System.SystemTranslate;
 using MES.Domain.CommandHandlers.Workflow.WorkflowInfo;
+using MES.Domain.CommandHandlers.Workflow.WorkflowMessage;
 using MES.Domain.CommandHandlers.Workflow.WorkflowMessageCategory;
+using MES.Domain.CommandHandlers.Workflow.WorkflowRecipient;
+using MES.Domain.CommandHandlers.Workflow.WorkflowStep;
+using MES.Domain.CommandHandlers.Workflow.WorkflowStepData;
 using MES.Domain.Commands.System.SystemHelp;
 using MES.Domain.Commands.System.SystemLanguage;
 using MES.Domain.Commands.System.SystemTranslate;
 using MES.Domain.Commands.Workflow.WorkflowInfo;
+using MES.Domain.Commands.Workflow.WorkflowMessage;
 using MES.Domain.Commands.Workflow.WorkflowMessageCategory;
+using MES.Domain.Commands.Workflow.WorkflowRecipient;
+using MES.Domain.Commands.Workflow.WorkflowStep;
+using MES.Domain.Commands.Workflow.WorkflowStepData;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Interfaces.Workflow;
@@ -65,6 +73,22 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<CreateWorkflowMessageCategoryCommand, List<PresentationNotifierModel>>, CreateWorkflowMessageCategoryHandler>();
             services.AddScoped<IRequestHandler<EditWorkflowMessageCategoryCommand, List<PresentationNotifierModel>>, EditWorkflowMessageCategoryHandler>();
             services.AddScoped<IRequestHandler<DeleteWorkflowMessageCategoryCommand, List<PresentationNotifierModel>>, DeleteWorkflowMessageCategoryHandler>();
+
+            services.AddScoped<IRequestHandler<CreateWorkflowMessageCommand, List<PresentationNotifierModel>>, CreateWorkflowMessageHandler>();
+            services.AddScoped<IRequestHandler<EditWorkflowMessageCommand, List<PresentationNotifierModel>>, EditWorkflowMessageHandler>();
+            services.AddScoped<IRequestHandler<DeleteWorkflowMessageCommand, List<PresentationNotifierModel>>, DeleteWorkflowMessageHandler>();
+
+            services.AddScoped<IRequestHandler<CreateWorkflowRecipientCommand, List<PresentationNotifierModel>>, CreateWorkflowRecipientHandler>();
+            services.AddScoped<IRequestHandler<EditWorkflowRecipientCommand, List<PresentationNotifierModel>>, EditWorkflowRecipientHandler>();
+            services.AddScoped<IRequestHandler<DeleteWorkflowRecipientCommand, List<PresentationNotifierModel>>, DeleteWorkflowRecipientHandler>();
+
+            services.AddScoped<IRequestHandler<CreateWorkflowStepDataCommand, List<PresentationNotifierModel>>, CreateWorkflowStepDataHandler>();
+            services.AddScoped<IRequestHandler<EditWorkflowStepDataCommand, List<PresentationNotifierModel>>, EditWorkflowStepDataHandler>();
+            services.AddScoped<IRequestHandler<DeleteWorkflowStepDataCommand, List<PresentationNotifierModel>>, DeleteWorkflowStepDataHandler>();
+
+            services.AddScoped<IRequestHandler<CreateWorkflowStepCommand, List<PresentationNotifierModel>>, CreateWorkflowStepHandler>();
+            services.AddScoped<IRequestHandler<EditWorkflowStepCommand, List<PresentationNotifierModel>>, EditWorkflowStepHandler>();
+            services.AddScoped<IRequestHandler<DeleteWorkflowStepCommand, List<PresentationNotifierModel>>, DeleteWorkflowStepHandler>();
 
 
             //Application Layer 

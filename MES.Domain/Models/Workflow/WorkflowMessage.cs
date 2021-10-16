@@ -21,6 +21,9 @@ namespace MES.Domain.Models.Workflow
         [Required(ErrorMessage = "Filling {0} is required.")]
         public string Note { get; set; }
 
+        [Display(Name = "WorkflowMessage**Attachment")]
+        public string Attachment { get; set; }
+
         [Display(Name = "WorkflowMessage**IsDone")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public bool IsDone { get; set; } = false;
@@ -35,8 +38,8 @@ namespace MES.Domain.Models.Workflow
         public WorkflowMessage RelatedMessage { get; set; }
 
         [Required]
-        [ForeignKey(nameof(WorkflowStep))]
         [Display(Name = "WorkflowMessage**WorkflowStepId")]
+        [ForeignKey(nameof(WorkflowStep))]
         public long WorkflowStepId { get; set; }
         public WorkflowStep WorkflowStep { get; set; }
 

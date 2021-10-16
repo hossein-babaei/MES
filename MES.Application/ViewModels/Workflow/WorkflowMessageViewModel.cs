@@ -5,6 +5,7 @@ namespace MES.Application.ViewModels.Workflow
     public class WorkflowMessageViewModel
     {
         public long Id { get; set; }
+        public string Attachment { get; set; }
         public string Title { get; set; }
         public string Note { get; set; }
         public bool IsDone { get; set; } = false;

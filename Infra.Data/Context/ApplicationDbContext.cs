@@ -1,6 +1,7 @@
 ﻿using MES.Domain.Models;
 using MES.Domain.Models.Message;
 using MES.Domain.Models.Scheduler;
+using MES.Domain.Models.System;
 using MES.Domain.Models.Workflow;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -39,6 +40,7 @@ namespace MES.Infra.Data.Context
         public DbSet<SupportTicketingSupporter> SupportTicketingSupporter { get; set; }
         public DbSet<SupportTicketingSupporterAccess> SupportTicketingSupporterAccess { get; set; }
         public DbSet<SupportTicketingType> SupportTicketingType { get; set; }
+        public DbSet<SystemAttachment> SystemAttachment { get; set; }
         public DbSet<SystemHelp> SystemHelp { get; set; }
         public DbSet<SystemLanguage> SystemLanguage { get; set; }
         public DbSet<SystemModel> SystemModel { get; set; }

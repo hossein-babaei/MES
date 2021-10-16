@@ -1,4 +1,4 @@
-﻿const deleteForm = $('#delete-form'), culture = $('#current-language').val(), isRtl = $('#is-rtl').val(), sendButton = $('#ticket-send-btn'), roomId = $('#room-id').val(), url = window.location.href;
+﻿const deleteForm = $('#delete-form'), culture = $('#current-language').val(), isRtl = $('#is-rtl').val(), sendButton = $('#ticket-send-btn'), roomId = $('#room-id').val(), url = window.location.href, pathName = window.location.pathname;
 
 let ckConfig = '/lib/ckeditor/config-ltr.js';
 if (isRtl)
@@ -461,8 +461,42 @@ $(document).ready(function () {
     if (cookies['SidebarShow'] == null) {
         Cookies.set('SidebarShow', '1', { sameSite: 'strict', expires: 365 });
     }
-    if (cookies['SidebarMinimized'] == null) {
-        Cookies.set('SidebarMinimized', '0', { sameSite: 'strict', expires: 365 });
+
+    let controllerName = pathName.split('/')[1];
+    if (controllerName.toLowerCase() == 'workflow') {
+        if (!$('body').hasClass('brand-minimized'))
+            $('body').addClass('brand-minimized');
+        if (!$('body').hasClass('sidebar-minimized'))
+            $('body').addClass('sidebar-minimized');
+        if (cookies['SidebarMinimized'] != null && cookies['SidebarMinimizedHistory'] == null) {
+            Cookies.set('SidebarMinimizedHistory', cookies['SidebarMinimized'], { sameSite: 'strict', expires: 365 });
+        }
+        Cookies.set('SidebarMinimized', '1', { sameSite: 'strict', expires: 365 });
+    } else {
+        let history = cookies['SidebarMinimizedHistory'];
+        if (history != null) {
+            if (history == '1') {
+                if (!$('body').hasClass('brand-minimized'))
+                    $('body').addClass('brand-minimized');
+                if (!$('body').hasClass('sidebar-minimized'))
+                    $('body').addClass('sidebar-minimized');
+                Cookies.set('SidebarMinimized', '1', { sameSite: 'strict', expires: 365 });
+            } else {
+                if ($('body').hasClass('brand-minimized'))
+                    $('body').removeClass('brand-minimized');
+                if ($('body').hasClass('sidebar-minimized'))
+                    $('body').removeClass('sidebar-minimized');
+                Cookies.set('SidebarMinimized', '0', { sameSite: 'strict', expires: 365 });
+            }
+        } else {
+            if (cookies['SidebarMinimized'] == null) {
+                if ($('body').hasClass('brand-minimized'))
+                    $('body').removeClass('brand-minimized');
+                if ($('body').hasClass('sidebar-minimized'))
+                    $('body').removeClass('sidebar-minimized');
+                Cookies.set('SidebarMinimized', '0', { sameSite: 'strict', expires: 365 });
+            }
+        }
     }
     //
 

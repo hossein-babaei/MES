@@ -1,5 +1,6 @@
 ﻿using MES.Domain.Models.Message;
 using MES.Domain.Models.Scheduler;
+using MES.Domain.Models.System;
 using MES.Domain.Models.Workflow;
 using Microsoft.AspNetCore.Identity;
 using System;
@@ -33,6 +34,7 @@ namespace MES.Domain.Models
 
         public DateTime? ApiAccessKeyGenerateTime { get; set; }
 
+        public ICollection<SystemAttachment> SystemAttachment_UploadedByUserId { get; set; }
         public ICollection<SystemHelp> SystemHelps_UserId { get; set; }
         public ICollection<SystemFunction> SystemFunctions_CreatorId { get; set; }
         public MessageUsersStatus MessageUsersStatus { get; set; }
