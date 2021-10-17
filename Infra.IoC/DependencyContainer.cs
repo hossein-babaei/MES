@@ -6,6 +6,7 @@ using MES.Application.Library.PresentationNotifier;
 using MES.Application.Services.System;
 using MES.Application.Services.Workflow;
 using MES.Domain.Base.Interfaces;
+using MES.Domain.CommandHandlers.System.SystemAttachment;
 using MES.Domain.CommandHandlers.System.SystemHelp;
 using MES.Domain.CommandHandlers.System.SystemLanguage;
 using MES.Domain.CommandHandlers.System.SystemTranslate;
@@ -15,6 +16,7 @@ using MES.Domain.CommandHandlers.Workflow.WorkflowMessageCategory;
 using MES.Domain.CommandHandlers.Workflow.WorkflowRecipient;
 using MES.Domain.CommandHandlers.Workflow.WorkflowStep;
 using MES.Domain.CommandHandlers.Workflow.WorkflowStepData;
+using MES.Domain.Commands.System.SystemAttachment;
 using MES.Domain.Commands.System.SystemHelp;
 using MES.Domain.Commands.System.SystemLanguage;
 using MES.Domain.Commands.System.SystemTranslate;
@@ -54,6 +56,10 @@ namespace MES.IoC
             services.AddScoped<IMediatorHandler, InMemoryBus>();
 
             //Domain Handlers
+            services.AddScoped<IRequestHandler<CreateSystemAttachmentCommand, List<PresentationNotifierModel>>, CreateSystemAttachmentHandler>();
+            services.AddScoped<IRequestHandler<EditSystemAttachmentCommand, List<PresentationNotifierModel>>, EditSystemAttachmentHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemAttachmentCommand, List<PresentationNotifierModel>>, DeleteSystemAttachmentHandler>();
+
             services.AddScoped<IRequestHandler<CreateSystemTranslateCommand , List<PresentationNotifierModel>>, CreateSystemTranslateHandler>();
             services.AddScoped<IRequestHandler<EditSystemTranslateCommand, List<PresentationNotifierModel>>, EditSystemTranslateHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemTranslateCommand, List<PresentationNotifierModel>>, DeleteSystemTranslateHandler>();
@@ -92,6 +98,7 @@ namespace MES.IoC
 
 
             //Application Layer 
+            services.AddScoped<ISystemAttachmentService, SystemAttachmentService>();
             services.AddScoped<ISystemLanguageService, SystemLanguageService>();
             services.AddScoped<ISystemHelpService, SystemHelpService>();
             services.AddScoped<ISystemTranslateService, SystemTranslateService>();
@@ -103,6 +110,7 @@ namespace MES.IoC
             services.AddScoped<IWorkflowStepService, WorkflowStepService>();
 
             //Infra.Data Layer
+            services.AddScoped<ISystemAttachmentRepository, SystemAttachmentRepository>();
             services.AddScoped<ISystemLanguageRepository, SystemLanguageRepository>();
             services.AddScoped<ISystemHelpRepository, SystemHelpRepository>();
             services.AddScoped<ISystemTranslateRepository, SystemTranslateRepository>();

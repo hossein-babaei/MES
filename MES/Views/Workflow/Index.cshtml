@@ -4,13 +4,70 @@
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
 }
 
-@section Links{ 
+@section Links{
     <environment include="Development">
         <link href="~/css/workflow.css" rel="stylesheet" asp-append-version="true" />
     </environment>
     <environment exclude="Development">
         <link href="~/css/workflow.min.css" rel="stylesheet" asp-append-version="true" />
     </environment>
+    <link href="~/lib/overlayscrollbars/css/OverlayScrollbars.min.css" rel="stylesheet" />
+}
+
+@section Scripts{
+    <script src="~/lib/overlayscrollbars/js/jquery.overlayScrollbars.min.js"></script>
+    <script>
+        $(function () {
+            $('#wf-sidebar-item-container').overlayScrollbars(
+                {
+                    overflowBehavior: {
+                        x: "none",
+                        y: "scroll"
+                    },
+                    scrollbars: {
+                        autoHide: "scroll",
+                        autoHideDelay: 800
+                    }
+                });
+            $('#wf-content').overlayScrollbars(
+                {
+                    overflowBehavior: {
+                        x: "none",
+                        y: "scroll"
+                    },
+                    scrollbars: {
+                        autoHide: "scroll",
+                        autoHideDelay: 800
+                    }
+                });
+        });
+        function pageZoom(op) {
+            let step = 10, max = 200, min = 50, currentValue = parseInt($('#wf-footer-tools #zoom-val').val());
+            if (op == '+') {
+                let nextValue = currentValue + step;
+                if (nextValue <= max) {
+                    $('#wf-content .zoomable').css({
+                        'zoom': nextValue / 100,
+                        '-moz-transform': nextValue / 100,
+                        '-moz-transform-origin': '0 0'
+                    });
+                    $('#zoom-val').val(nextValue);
+                    $('#zoom-label').text(nextValue);
+                }
+            } else {
+                let nextValue = currentValue - step;
+                if (nextValue >= min) {
+                    $('#wf-content .zoomable').css({
+                        'zoom': nextValue / 100,
+                        '-moz-transform': nextValue / 100,
+                        '-moz-transform-origin': '0 0'
+                    });
+                    $('#zoom-val').val(nextValue);
+                    $('#zoom-label').text(nextValue);
+                }
+            }
+        }
+    </script>
 }
 
 <ol class="breadcrumb">
@@ -38,7 +95,8 @@
 </div>
 
 <div class="row">
-    <div class="col-12 col-sm-5 col-md-4 col-lg-3 col-xl-2">
+
+    <div class="col-12 col-sm-5 col-md-4 col-lg-3 col-xl-2 @(isRtl ? "pl-sm-0" : "pr-sm-0")">
         <div id="wf-sidebar">
             <div class="row">
                 <div class="col pr-sm-0">
@@ -61,23 +119,112 @@
                         <div class="col-auto @(isRtl ? "pl-0" : "pr-0")">
                             <span class="wf-sidebar-tab">Unread</span>
                         </div>
+                        <div class="col-auto @(isRtl ? "pl-0" : "pr-0")">
+                            <span class="wf-sidebar-tab">Read</span>
+                        </div>
                     </div>
                 </div>
                 <div class="col-12">
                     <div class="divider"></div>
                 </div>
                 <div class="col-12">
-                    @for (int i = 0; i < 20; i++)
-                    {
-                        <div class="wf-sidebar-item">
-                            <div class="row">
-                                <div class="col-"></div>
+                    <div id="wf-sidebar-item-container">
+                        @for (int i = 0; i < 20; i++)
+                        {
+                            <div class="wf-sidebar-item @(i > 6 ? "unread" : "")">
+                                <div>
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <span class="sender lg text-truncate">Sender name</span>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col">
+                                            <span class="title text-truncate xs">Title of message</span>
+                                        </div>
+                                        <div class="col-auto">
+                                            <span class="date xs">@DateTime.Now.ToShortDateString()</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <span class="fa fa-trash"></span>
+                                <span class="fa fa-paperclip"></span>
                             </div>
-                        </div>
-                    }
+                        }
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-    <div class="col-12 col-sm-7 col-md-8 col-lg-9 col-xl-10"></div>
+
+    <div class="col-12 col-sm-7 col-md-8 col-lg-9 col-xl-10 @(isRtl ? "pr-sm-0" : "pl-sm-0")">
+        <div id="wf-content" class="position-relative">
+
+            <div id="wf-content-header">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="d-inline-block my-1 pointer @(isRtl ? "ml-3" : "mr-3")">
+                            <span class="fa fa-mail-reply"></span>
+                            <span class="xs">@Localizer["Reply"]</span>
+                        </div>
+                        <div class="d-inline-block my-1 pointer">
+                            <span class="fa fa-mail-forward"></span>
+                            <span class="xs">@Localizer["Forward"]</span>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="row align-items-center">
+                            <div class="col-auto">
+                                <img src="~/img/avatar/f3c896a7-b175-439d-b1bd-d219a62c5ecd.png" class="wf-cnt-avatar" width="50" height="50" />
+                            </div>
+                            <div class="col">
+                                <div class="row align-items-center">
+                                    <div class="col">
+                                        <p class="font-weight-light mb-1 sm">Sender name</p>
+                                        <p class="lg m-0">Message Title</p>
+                                    </div>
+                                    <div class="col-auto">
+                                        <span class="xs">@DateTime.Now.ToShortDateString()</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <hr />
+                    </div>
+                </div>
+            </div>
+
+            <div class="zoomable"></div>
+
+            <div id="wf-footer-tools">
+                <div class="row">
+                    <div class="col">
+                        <span class="xxs @(isRtl ? "ml-4" : "mr-4")">@Localizer["Items"]: 50</span>
+                        <span class="xxs">@Localizer["Unreads"]: 20</span>
+                    </div>
+                    <div class="col-auto">
+                        <div>
+                            <input id="zoom-val" type="hidden" value="100" />
+                            <div class="row">
+                                <div class="col">
+                                    <span class="fa fa-minus-circle pointer" onclick="pageZoom('-')"></span>
+                                </div>
+                                <div class="col p-0">
+                                    <span id="zoom-label" class="xs">100</span>%
+                                </div>
+                                <div class="col">
+                                    <span class="fa fa-plus-circle pointer" onclick="pageZoom('+')"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
 </div>

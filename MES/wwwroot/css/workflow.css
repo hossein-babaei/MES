@@ -44,15 +44,15 @@
         padding: 0 8px 0 3px;
     }
 
-#wf-sidebar input, #wf-sidebar select {
-    border-radius: 0
-}
+    #wf-sidebar input, #wf-sidebar select {
+        border-radius: 0
+    }
 
 #wf-sidebar-search {
     padding-right: 24px
 }
 
-.wf-sidebar-tab{
+.wf-sidebar-tab {
     display: inline-block;
     font-size: 1rem;
     margin: 5px 0;
@@ -64,15 +64,98 @@
         border-bottom: 1px solid #20a8d8
     }
 
-    #wf-sidebar .divider{
-        background: #c8ced3;
-        height: 2px;
-        margin: 3px 0;
-        width: 100%
+#wf-sidebar .divider {
+    background: #c8ced3;
+    height: 2px;
+    margin: 3px 0;
+    width: 100%
+}
+
+#wf-sidebar-item-container {
+    max-height: calc(100vh - 285px) !important;
+    overflow-x: hidden;
+    overflow-y: auto
+}
+
+.wf-sidebar-item {
+    position: relative;
+    cursor: pointer;
+    padding: 2px 0;
+    border-bottom: 1px solid #c8ced3
+}
+
+    .wf-sidebar-item > div {
+        padding: 10px;
     }
 
-.wf-sidebar-item{
-    margin: 1px 0;
-    padding: 10px 5px;
-    border-bottom: 1px solid #c8ced3
+    .wf-sidebar-item:hover > div {
+        padding-left: 8px;
+        border-left: 2px solid #8dd7f1;
+        background: #dff2f8
+    }
+
+    .wf-sidebar-item.unread > div {
+        padding-left: 8px;
+        border-left: 2px solid #20a8d8;
+    }
+
+    .wf-sidebar-item.unread .title, .wf-sidebar-item.unread .date {
+        color: #20a8d8
+    }
+
+    .wf-sidebar-item .fa-trash, .wf-sidebar-item .fa-paperclip {
+        font-size: 17px;
+        position: absolute;
+        top: 18px;
+        right: 10px;
+        z-index: 2;
+    }
+
+    .wf-sidebar-item .fa-trash {
+        display: none
+    }
+
+        .wf-sidebar-item .fa-trash:hover {
+            color: #ff0000
+        }
+
+    .wf-sidebar-item:hover .fa-trash {
+        display: block
+    }
+
+    .wf-sidebar-item:hover .fa-paperclip {
+        right: 30px
+    }
+
+#wf-content {
+    background: #fff;
+    overflow-y: auto;
+    height: calc(100vh - 192px);
+    padding-bottom: 26px
+}
+
+    #wf-content .zoomable {
+        min-height: 100%
+    }
+
+#wf-footer-tools {
+    width: 100%;
+    position: sticky;
+    bottom: 0;
+    right: 0;
+    padding: 2px 15px;
+    border-top: 1px solid #c8ced3
+}
+
+#wf-footer-tools .col-auto > div{
+    margin-right: 55px
+}
+
+#wf-content-header{
+    padding: 2px 10px
+}
+
+.wf-cnt-avatar{
+    border-radius: 50%;
+    border: 1px solid #c8ced3
 }

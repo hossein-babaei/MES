@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using MES.Application.ViewModels.System;
 using MES.Application.ViewModels.Workflow;
+using MES.Domain.Commands.System.SystemAttachment;
 using MES.Domain.Commands.System.SystemColumn;
 using MES.Domain.Commands.System.SystemEnum;
 using MES.Domain.Commands.System.SystemEnumValue;
@@ -14,6 +15,7 @@ using MES.Domain.Commands.Workflow.WorkflowRecipient;
 using MES.Domain.Commands.Workflow.WorkflowStep;
 using MES.Domain.Commands.Workflow.WorkflowStepData;
 using MES.Domain.Models;
+using MES.Domain.Models.System;
 using MES.Domain.Models.Workflow;
 
 namespace MES.Application.AutoMapper
@@ -22,6 +24,16 @@ namespace MES.Application.AutoMapper
     {
         public ViewModelToDomainProfile()
         {
+            CreateMap<SystemAttachmentViewModel, CreateSystemAttachmentCommand>()
+                .ConstructUsing(c => new CreateSystemAttachmentCommand(c.Type, c.Name, c.Route, c.FileSize, c.UploadedByUserId));
+            CreateMap<SystemAttachmentViewModel, EditSystemAttachmentCommand>()
+                .ConstructUsing(c => new EditSystemAttachmentCommand(c.Id, c.Type, c.Name, c.Route, c.FileSize, c.CreateDateTime, c.UploadedByUserId));
+            CreateMap<SystemAttachmentViewModel, DeleteSystemAttachmentCommand>()
+                .ConstructUsing(c => new DeleteSystemAttachmentCommand(c.Id, c.Type, c.Name, c.Route, c.FileSize, c.CreateDateTime, c.UploadedByUserId));
+            CreateMap<CreateSystemAttachmentCommand, SystemAttachment>();
+            CreateMap<EditSystemAttachmentCommand, SystemAttachment>();
+            CreateMap<DeleteSystemAttachmentCommand, SystemAttachment>();
+
             CreateMap<SystemColumnViewModel, CreateSystemColumnCommand>()
                 .ConstructUsing(c => new CreateSystemColumnCommand(c.Name, c.Type, c.IsDbRequired, c.Length, c.SystemFunctionId));
             CreateMap<SystemColumnViewModel, EditSystemColumnCommand>()

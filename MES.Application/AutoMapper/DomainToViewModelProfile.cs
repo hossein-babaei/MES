@@ -2,6 +2,7 @@
 using MES.Application.ViewModels.System;
 using MES.Application.ViewModels.Workflow;
 using MES.Domain.Models;
+using MES.Domain.Models.System;
 using MES.Domain.Models.Workflow;
 
 namespace MES.Application.AutoMapper
@@ -10,6 +11,8 @@ namespace MES.Application.AutoMapper
     {
         public DomainToViewModelProfile()
         {
+            CreateMap<SystemAttachment, SystemAttachmentViewModel>();
+
             CreateMap<SystemColumn, SystemColumnViewModel>();
 
             CreateMap<SystemEnum, SystemEnumViewModel>();
