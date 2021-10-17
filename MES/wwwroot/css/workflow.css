@@ -135,7 +135,8 @@
 }
 
     #wf-content .zoomable {
-        min-height: 100%
+        min-height: calc(100vh - 192px);
+        height:max-content;
     }
 
 #wf-footer-tools {
