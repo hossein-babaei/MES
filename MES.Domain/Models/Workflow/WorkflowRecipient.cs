@@ -37,6 +37,11 @@ namespace MES.Domain.Models.Workflow
         public long? CategoryId { get; set; }
         public WorkflowMessageCategory MessageCategory { get; set; }
 
+        [Display(Name = "WorkflowRecipient**MessageId")]
+        [ForeignKey(nameof(WorkflowMessage))]
+        public long MessageId { get; set; }
+        public WorkflowMessage WorkflowMessage { get; set; }
+
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();
 

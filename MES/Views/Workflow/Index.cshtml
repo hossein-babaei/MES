@@ -16,58 +16,13 @@
 
 @section Scripts{
     <script src="~/lib/overlayscrollbars/js/jquery.overlayScrollbars.min.js"></script>
-    <script>
-        $(function () {
-            $('#wf-sidebar-item-container').overlayScrollbars(
-                {
-                    overflowBehavior: {
-                        x: "none",
-                        y: "scroll"
-                    },
-                    scrollbars: {
-                        autoHide: "scroll",
-                        autoHideDelay: 800
-                    }
-                });
-            $('#wf-content').overlayScrollbars(
-                {
-                    overflowBehavior: {
-                        x: "none",
-                        y: "scroll"
-                    },
-                    scrollbars: {
-                        autoHide: "scroll",
-                        autoHideDelay: 800
-                    }
-                });
-        });
-        function pageZoom(op) {
-            let step = 10, max = 200, min = 50, currentValue = parseInt($('#wf-footer-tools #zoom-val').val());
-            if (op == '+') {
-                let nextValue = currentValue + step;
-                if (nextValue <= max) {
-                    $('#wf-content .zoomable').css({
-                        'zoom': nextValue / 100,
-                        '-moz-transform': nextValue / 100,
-                        '-moz-transform-origin': '0 0'
-                    });
-                    $('#zoom-val').val(nextValue);
-                    $('#zoom-label').text(nextValue);
-                }
-            } else {
-                let nextValue = currentValue - step;
-                if (nextValue >= min) {
-                    $('#wf-content .zoomable').css({
-                        'zoom': nextValue / 100,
-                        '-moz-transform': nextValue / 100,
-                        '-moz-transform-origin': '0 0'
-                    });
-                    $('#zoom-val').val(nextValue);
-                    $('#zoom-label').text(nextValue);
-                }
-            }
-        }
-    </script>
+    <script src="~/lib/waypoints/jquery.waypoints.js"></script>
+    <environment include="Development">
+        <script src="~/js/workflow/index.js" asp-append-version="true"></script>
+    </environment>
+    <environment exclude="Development">
+        <script src="~/js/workflow/index.min.js" asp-append-version="true"></script>
+    </environment>
 }
 
 <ol class="breadcrumb">
@@ -128,10 +83,10 @@
                     <div class="divider"></div>
                 </div>
                 <div class="col-12">
-                    <div id="wf-sidebar-item-container">
+                    <div id="wf-sidebar-item-container" data-page="1">
                         @for (int i = 0; i < 20; i++)
                         {
-                            <div class="wf-sidebar-item @(i > 6 ? "unread" : "")">
+                            <div class="wf-sidebar-item @(i > 6 ? "unread" : "")" onclick="getMessageContent(this)">
                                 <div>
                                     <div class="row">
                                         <div class="col-12">
@@ -158,10 +113,18 @@
         </div>
     </div>
 
-    <div class="col-12 col-sm-7 col-md-8 col-lg-9 col-xl-10 @(isRtl ? "pr-sm-0" : "pl-sm-0")">
+    <div id="wf-content-container" class="col-12 col-sm-7 col-md-8 col-lg-9 col-xl-10 @(isRtl ? "pr-sm-0" : "pl-sm-0")">
         <div id="wf-content" class="position-relative">
 
             <div id="wf-content-header">
+
+                <div class="row py-1 d-sm-none" id="wf-back-to-items">
+                    <div class="col-12 pointer" onclick="backToItems()">
+                        <span class="fa fa-arrow-left"></span>
+                        <span class="font-weight-bold @(isRtl ? "mr-3" : "ml-3")">@Localizer["Back To Items"]</span>
+                    </div>
+                </div>
+
                 <div class="row">
                     <div class="col-12">
                         <div class="d-inline-block my-1 pointer @(isRtl ? "ml-3" : "mr-3")">

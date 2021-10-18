@@ -11,6 +11,7 @@ namespace MES.Domain.Commands.Workflow.WorkflowRecipient
         public DateTime? ReminderDateTime { get; set; }
         public DateTime? ReadDateTime { get; set; }
         public string ReceiverUserId { get; set; }
+        public long MessageId { get; set; }
         public long? CategoryId { get; set; }
     }
 }

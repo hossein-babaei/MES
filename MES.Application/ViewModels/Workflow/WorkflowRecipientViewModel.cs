@@ -10,6 +10,7 @@ namespace MES.Application.ViewModels.Workflow
         public DateTime? ReminderDateTime { get; set; }
         public DateTime? ReadDateTime { get; set; }
         public string ReceiverUserId { get; set; }
+        public long MessageId { get; set; }
         public long? CategoryId { get; set; }
         public string RowId { get; set; }
     }

@@ -8,7 +8,7 @@ namespace MES.Domain.Commands.Workflow.WorkflowRecipient
         {
 
         }
-        public EditWorkflowRecipientCommand(long id, bool isRead, bool isDeleted, DateTime? reminderDateTime, string receiverUserId, long? categoryId)
+        public EditWorkflowRecipientCommand(long id, bool isRead, bool isDeleted, DateTime? reminderDateTime, string receiverUserId, long? categoryId, long messageId)
         {
             Id = id;
             IsRead = isRead;
@@ -16,6 +16,7 @@ namespace MES.Domain.Commands.Workflow.WorkflowRecipient
             ReminderDateTime = reminderDateTime;
             ReceiverUserId = receiverUserId;
             CategoryId = categoryId;
+            MessageId = messageId;
         }
     }
 }

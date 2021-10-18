@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace MES.Mvc.Extenstions
+namespace MES.Application.Library.Extenstions
 {
     public static class EnumExtensions
     {

@@ -2,13 +2,10 @@
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
-using System.Threading.Tasks;
-using System.Reflection.Emit;
 using System.Linq.Dynamic.Core;
 using System;
-using System.Collections.Generic;
 
-namespace MES.Extenstions
+namespace MES.Application.Library.Extenstions
 {
     public static class EntityFrameworkExtensions
     {

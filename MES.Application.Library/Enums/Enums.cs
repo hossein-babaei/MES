@@ -187,6 +187,13 @@
         Forward
     }
 
+    public enum WorkflowSystemicCategory
+    {
+        Inbox = -1,
+        Sent = -2,
+        Deleted = -3
+    }
+
     public enum SystemAttachmentType
     {
         WorkflowMessage
