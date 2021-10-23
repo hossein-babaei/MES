@@ -3,6 +3,15 @@
     /// <summary>
     /// Type of notifications that send to views
     /// </summary>
+    /// 
+    public enum CommandType
+    {
+        Get,
+        Update,
+        Insert,
+        Delete
+    }
+
     public enum ViewNotificationTypes
     {
         success,

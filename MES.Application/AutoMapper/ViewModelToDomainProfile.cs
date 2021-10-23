@@ -117,12 +117,12 @@ namespace MES.Application.AutoMapper
             CreateMap<EditWorkflowMessageCategoryCommand, WorkflowMessageCategory>();
             CreateMap<DeleteWorkflowMessageCategoryCommand, WorkflowMessageCategory>();
 
-            CreateMap<WorkflowRecipientViewModel, CreateWorkflowRecipientCommand>()
-                .ConstructUsing(c => new CreateWorkflowRecipientCommand(c.IsRead, c.IsDeleted, c.ReminderDateTime, c.ReceiverUserId, c.CategoryId));
-            CreateMap<WorkflowRecipientViewModel, EditWorkflowRecipientCommand>()
-                .ConstructUsing(c => new EditWorkflowRecipientCommand(c.Id, c.IsRead, c.IsDeleted, c.ReminderDateTime, c.ReceiverUserId, c.CategoryId));
-            CreateMap<WorkflowRecipientViewModel, DeleteWorkflowRecipientCommand>()
-                .ConstructUsing(c => new DeleteWorkflowRecipientCommand(c.Id, c.IsRead, c.IsDeleted, c.ReminderDateTime, c.ReceiverUserId, c.CategoryId));
+            //CreateMap<WorkflowRecipientViewModel, CreateWorkflowRecipientCommand>()
+            //    .ConstructUsing(c => new CreateWorkflowRecipientCommand(c.IsRead, c.IsDeleted, c.ReminderDateTime, c.ReceiverUserId, c.CategoryId));
+            //CreateMap<WorkflowRecipientViewModel, EditWorkflowRecipientCommand>()
+            //    .ConstructUsing(c => new EditWorkflowRecipientCommand(c.Id, c.IsRead, c.IsDeleted, c.ReminderDateTime, c.ReceiverUserId, c.CategoryId));
+            //CreateMap<WorkflowRecipientViewModel, DeleteWorkflowRecipientCommand>()
+            //    .ConstructUsing(c => new DeleteWorkflowRecipientCommand(c.Id, c.IsRead, c.IsDeleted, c.ReminderDateTime, c.ReceiverUserId, c.CategoryId));
             CreateMap<CreateWorkflowRecipientCommand, WorkflowRecipient>();
             CreateMap<EditWorkflowRecipientCommand, WorkflowRecipient>();
             CreateMap<DeleteWorkflowRecipientCommand, WorkflowRecipient>();

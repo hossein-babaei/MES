@@ -11,11 +11,11 @@ namespace MES.Infra.Data.Repository.Workflow
 {
     public class WorkflowMessageRepository : Repository<WorkflowMessage>, IWorkflowMessageRepository
     {
-        public WorkflowMessageRepository(DbFactory dbFactory) : base(dbFactory, Validation) { }
+        public WorkflowMessageRepository(DbFactory dbFactory) : base(dbFactory) { _validation = Validation; }
 
-        private static bool Validation()
+        private bool Validation(CommandType commandType, WorkflowMessage workflowMessage)
         {
-            return 1 == 1;
+           return true;
         }
 
         public IQueryable<GetWorkflowMessageSidebarCommand> GetWorkflowSidebarMessages(string userId, string categoryRowId)

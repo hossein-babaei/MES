@@ -11,20 +11,20 @@ using System.Threading.Tasks;
 
 namespace MES.Domain.CommandHandlers.Workflow.WorkflowMessage
 {
-    public class GetWorkflowMessageSidebarHandler : IRequestHandler<GetWorkflowMessageSidebarCommand, IQueryable<GetWorkflowMessageSidebarCommand>>
-    {
-        private readonly IMapper _mapper;
-        private readonly IWorkflowMessageRepository _repository;
+    //public class GetWorkflowMessageSidebarHandler : IRequestHandler<GetWorkflowMessageSidebarCommand, IQueryable<GetWorkflowMessageSidebarCommand>>
+    //{
+    //    private readonly IMapper _mapper;
+    //    private readonly IWorkflowMessageRepository _repository;
 
-        public GetWorkflowMessageSidebarHandler(IMapper mapper, IWorkflowMessageRepository repository)
-        {
-            _mapper = mapper;
-            _repository = repository;
-        }
+    //    public GetWorkflowMessageSidebarHandler(IMapper mapper, IWorkflowMessageRepository repository)
+    //    {
+    //        _mapper = mapper;
+    //        _repository = repository;
+    //    }
 
-        public Task<IQueryable<GetWorkflowMessageSidebarCommand>> Handle(GetWorkflowMessageSidebarCommand request, CancellationToken cancellationToken)
-        {
-            _repository.GetWorkflowSidebarMessages();
-        }
-    }
+    //    public Task<IQueryable<GetWorkflowMessageSidebarCommand>> Handle(GetWorkflowMessageSidebarCommand request, CancellationToken cancellationToken)
+    //    {
+    //        _repository.GetWorkflowSidebarMessages();
+    //    }
+    //}
 }
