@@ -1944,6 +1944,9 @@ namespace MES.Infra.Data.Migrations
                     b.Property<bool>("IsRead")
                         .HasColumnType("bit");
 
+                    b.Property<long>("MessageId")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTime?>("ReadDateTime")
                         .IsRequired()
                         .HasColumnType("datetime2");
@@ -1967,6 +1970,8 @@ namespace MES.Infra.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
+
+                    b.HasIndex("MessageId");
 
                     b.HasIndex("ReceiverUserId");
 
@@ -2718,6 +2723,12 @@ namespace MES.Infra.Data.Migrations
                         .WithMany("WorkflowRecipients_CategoryId")
                         .HasForeignKey("CategoryId");
 
+                    b.HasOne("MES.Domain.Models.Workflow.WorkflowMessage", "WorkflowMessage")
+                        .WithMany("Recipients")
+                        .HasForeignKey("MessageId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
                     b.HasOne("MES.Domain.Models.ApplicationUser", "ApplicationUser")
                         .WithMany("WorkflowRecipients_ReceiverUserId")
                         .HasForeignKey("ReceiverUserId")
@@ -2727,6 +2738,8 @@ namespace MES.Infra.Data.Migrations
                     b.Navigation("ApplicationUser");
 
                     b.Navigation("MessageCategory");
+
+                    b.Navigation("WorkflowMessage");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.Workflow.WorkflowStep", b =>
@@ -2985,6 +2998,11 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.SystemTranslate", b =>
                 {
                     b.Navigation("SystemHelps_SystemTranslateId");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.Workflow.WorkflowMessage", b =>
+                {
+                    b.Navigation("Recipients");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.Workflow.WorkflowMessageCategory", b =>

@@ -1,0 +1,76 @@
+﻿@model MES.Application.ViewModels.Workflow.WorkflowMessageContentViewModel
+
+@{ 
+    var isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+<div id="wf-content-header">
+
+    <div class="row py-1 d-sm-none" id="wf-back-to-items">
+        <div class="col-12 pointer" onclick="backToItems()">
+            <span class="fa fa-arrow-left"></span>
+            <span class="font-weight-bold @(isRtl ? "mr-3" : "ml-3")">@Localizer["Back To Items"]</span>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="d-inline-block my-1 pointer @(isRtl ? "ml-3" : "mr-3")">
+                <span class="fa fa-mail-reply"></span>
+                <span class="xs">@Localizer["Reply"]</span>
+            </div>
+            <div class="d-inline-block my-1 pointer">
+                <span class="fa fa-mail-forward"></span>
+                <span class="xs">@Localizer["Forward"]</span>
+            </div>
+        </div>
+        <div class="col-12">
+            <div class="row align-items-center">
+                <div class="col-auto">
+                    <img src="~/img/avatar/@Model.SenderAvatar" class="wf-cnt-avatar" width="50" height="50" />
+                </div>
+                <div class="col">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <p class="font-weight-light mb-1 sm">@Model.SenderName</p>
+                            <p class="lg m-0">@Model.Title</p>
+                        </div>
+                        <div class="col-auto">
+                            <span class="xs">@Model.MessageTime.ToShortDateString()</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12">
+            <hr />
+        </div>
+    </div>
+</div>
+
+<div class="zoomable">@Html.Raw(Model.Note)</div>
+
+<div id="wf-footer-tools">
+    <div class="row">
+        <div class="col">
+            <span class="xxs @(isRtl ? "ml-4" : "mr-4")">@Localizer["Items"]: 50</span>
+            <span class="xxs">@Localizer["Unreads"]: 20</span>
+        </div>
+        <div class="col-auto">
+            <div>
+                <input id="zoom-val" type="hidden" value="100" />
+                <div class="row">
+                    <div class="col">
+                        <span class="fa fa-minus-circle pointer" onclick="pageZoom('-')"></span>
+                    </div>
+                    <div class="col p-0">
+                        <span id="zoom-label" class="xs">100</span>%
+                    </div>
+                    <div class="col">
+                        <span class="fa fa-plus-circle pointer" onclick="pageZoom('+')"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

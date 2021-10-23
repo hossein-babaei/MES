@@ -164,6 +164,8 @@ namespace MES.Infra.Data.Context
 
             modelBuilder.Entity<WorkflowInfo>().HasOne(i => i.Creator).WithMany(a => a.WorkflowInfo_CreatorId).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<WorkflowInfo>().HasOne(i => i.Modifier).WithMany(a => a.WorkflowInfo_ModifierId).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<WorkflowRecipient>().HasOne(i => i.WorkflowMessage).WithMany(a => a.Recipients).OnDelete(DeleteBehavior.NoAction);
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder builder)

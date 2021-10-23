@@ -14,6 +14,7 @@ using MES.Domain.Commands.Workflow.WorkflowMessageCategory;
 using MES.Domain.Commands.Workflow.WorkflowRecipient;
 using MES.Domain.Commands.Workflow.WorkflowStep;
 using MES.Domain.Commands.Workflow.WorkflowStepData;
+using MES.Domain.DirectCommands.Workflow.WorkflowMessage;
 using MES.Domain.Models;
 using MES.Domain.Models.System;
 using MES.Domain.Models.Workflow;
@@ -106,6 +107,9 @@ namespace MES.Application.AutoMapper
             CreateMap<CreateWorkflowMessageCommand, WorkflowMessage>();
             CreateMap<EditWorkflowMessageCommand, WorkflowMessage>();
             CreateMap<DeleteWorkflowMessageCommand, WorkflowMessage>();
+            CreateMap<GetWorkflowMessageSidebarCommand, WorkflowMessageSidebarViewModel>();
+            CreateMap<GetWorkflowMessageContentCommand, WorkflowMessageContentViewModel>();
+
 
             CreateMap<WorkflowMessageCategoryViewModel, CreateWorkflowMessageCategoryCommand>()
                 .ConstructUsing(c => new CreateWorkflowMessageCategoryCommand(c.Title, c.UserId));

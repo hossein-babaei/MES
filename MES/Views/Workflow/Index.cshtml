@@ -1,7 +1,10 @@
-﻿
+﻿@using MES.Application.ViewModels.Workflow
+@model IEnumerable<WorkflowMessageSidebarViewModel>
+
 @{
     ViewData["Title"] = "Index";
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    var messageCategories = (List<WorkflowMessageCategoryViewModel>)ViewData["Categgories"];
 }
 
 @section Links{
@@ -16,7 +19,6 @@
 
 @section Scripts{
     <script src="~/lib/overlayscrollbars/js/jquery.overlayScrollbars.min.js"></script>
-    <script src="~/lib/waypoints/jquery.waypoints.js"></script>
     <environment include="Development">
         <script src="~/js/workflow/index.js" asp-append-version="true"></script>
     </environment>
@@ -35,17 +37,21 @@
 <div id="wf-main-menu">
     <ul>
         <li>
-            <a href="#">Inbox</a>
+            <a class="active" data-category="@((int)WorkflowSystemicCategory.Inbox)">@Localizer["Inbox"]</a>
         </li>
         <li>
-            <a href="#">Sent Items</a>
+            <a data-category="@((int)WorkflowSystemicCategory.Sent)">@Localizer["Sent Items"]</a>
         </li>
         <li>
-            <a href="#">Deleted Items</a>
+            <a data-category="@((int)WorkflowSystemicCategory.Deleted)">@Localizer["Deleted Items"]</a>
         </li>
-        <li>
-            <a href="#">Custom Folder</a>
-        </li>
+        @if (messageCategories.Any())
+            foreach (var category in messageCategories)
+            {
+                <li>
+                    <a data-category="@category.RowId">@category.Title</a>
+                </li>
+            }
     </ul>
 </div>
 
@@ -62,20 +68,20 @@
                 </div>
                 <div class="col pl-sm-0">
                     <select class="form-control form-control-sm">
-                        <option>Current folder</option>
-                        <option>All items</option>
+                        <option>@Localizer["Current folder"]</option>
+                        <option>@Localizer["All items"]</option>
                     </select>
                 </div>
                 <div class="col-12">
                     <div class="row">
                         <div class="col-auto @(isRtl ? "pl-0" : "pr-0")">
-                            <span class="wf-sidebar-tab active">All</span>
+                            <span class="wf-sidebar-tab active" data-status="all">@Localizer["All"]</span>
                         </div>
                         <div class="col-auto @(isRtl ? "pl-0" : "pr-0")">
-                            <span class="wf-sidebar-tab">Unread</span>
+                            <span class="wf-sidebar-tab" data-status="unread">@Localizer["Unread"]</span>
                         </div>
                         <div class="col-auto @(isRtl ? "pl-0" : "pr-0")">
-                            <span class="wf-sidebar-tab">Read</span>
+                            <span class="wf-sidebar-tab" data-status="read">@Localizer["Read"]</span>
                         </div>
                     </div>
                 </div>
@@ -84,27 +90,41 @@
                 </div>
                 <div class="col-12">
                     <div id="wf-sidebar-item-container" data-page="1">
-                        @for (int i = 0; i < 20; i++)
+                        @if (Model.Any())
                         {
-                            <div class="wf-sidebar-item @(i > 6 ? "unread" : "")" onclick="getMessageContent(this)">
-                                <div>
-                                    <div class="row">
-                                        <div class="col-12">
-                                            <span class="sender lg text-truncate">Sender name</span>
+                            foreach (var item in Model)
+                            {
+                                <div class="wf-sidebar-item @(item.IsRead ? "" : "unread")" onclick="getMessageContent(this)">
+                                    <div>
+                                        <div class="row">
+                                            <div class="col-12">
+                                                <span class="sender lg text-truncate">@item.SenderName</span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col">
+                                                <span class="title text-truncate xs">@item.Title</span>
+                                            </div>
+                                            <div class="col-auto">
+                                                <span class="date xs">@item.MessageTime.ToShortDateString()</span>
+                                            </div>
                                         </div>
                                     </div>
-                                    <div class="row">
-                                        <div class="col">
-                                            <span class="title text-truncate xs">Title of message</span>
-                                        </div>
-                                        <div class="col-auto">
-                                            <span class="date xs">@DateTime.Now.ToShortDateString()</span>
-                                        </div>
-                                    </div>
-                                </div>
 
-                                <span class="fa fa-trash"></span>
-                                <span class="fa fa-paperclip"></span>
+                                    <span class="fa fa-trash"></span>
+                                    @if (!string.IsNullOrEmpty(item.Attachment))
+                                    {
+                                        <span class="fa fa-paperclip"></span>
+                                    }
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="p-4">
+                                <div class="alert alert-dark" role="alert">
+                                    @Localizer["No workflow messages found"]
+                                </div>
                             </div>
                         }
                     </div>
@@ -115,77 +135,6 @@
 
     <div id="wf-content-container" class="col-12 col-sm-7 col-md-8 col-lg-9 col-xl-10 @(isRtl ? "pr-sm-0" : "pl-sm-0")">
         <div id="wf-content" class="position-relative">
-
-            <div id="wf-content-header">
-
-                <div class="row py-1 d-sm-none" id="wf-back-to-items">
-                    <div class="col-12 pointer" onclick="backToItems()">
-                        <span class="fa fa-arrow-left"></span>
-                        <span class="font-weight-bold @(isRtl ? "mr-3" : "ml-3")">@Localizer["Back To Items"]</span>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-12">
-                        <div class="d-inline-block my-1 pointer @(isRtl ? "ml-3" : "mr-3")">
-                            <span class="fa fa-mail-reply"></span>
-                            <span class="xs">@Localizer["Reply"]</span>
-                        </div>
-                        <div class="d-inline-block my-1 pointer">
-                            <span class="fa fa-mail-forward"></span>
-                            <span class="xs">@Localizer["Forward"]</span>
-                        </div>
-                    </div>
-                    <div class="col-12">
-                        <div class="row align-items-center">
-                            <div class="col-auto">
-                                <img src="~/img/avatar/f3c896a7-b175-439d-b1bd-d219a62c5ecd.png" class="wf-cnt-avatar" width="50" height="50" />
-                            </div>
-                            <div class="col">
-                                <div class="row align-items-center">
-                                    <div class="col">
-                                        <p class="font-weight-light mb-1 sm">Sender name</p>
-                                        <p class="lg m-0">Message Title</p>
-                                    </div>
-                                    <div class="col-auto">
-                                        <span class="xs">@DateTime.Now.ToShortDateString()</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-12">
-                        <hr />
-                    </div>
-                </div>
-            </div>
-
-            <div class="zoomable"></div>
-
-            <div id="wf-footer-tools">
-                <div class="row">
-                    <div class="col">
-                        <span class="xxs @(isRtl ? "ml-4" : "mr-4")">@Localizer["Items"]: 50</span>
-                        <span class="xxs">@Localizer["Unreads"]: 20</span>
-                    </div>
-                    <div class="col-auto">
-                        <div>
-                            <input id="zoom-val" type="hidden" value="100" />
-                            <div class="row">
-                                <div class="col">
-                                    <span class="fa fa-minus-circle pointer" onclick="pageZoom('-')"></span>
-                                </div>
-                                <div class="col p-0">
-                                    <span id="zoom-label" class="xs">100</span>%
-                                </div>
-                                <div class="col">
-                                    <span class="fa fa-plus-circle pointer" onclick="pageZoom('+')"></span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
 
         </div>
     </div>

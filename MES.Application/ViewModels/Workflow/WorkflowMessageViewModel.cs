@@ -32,4 +32,17 @@ namespace MES.Application.ViewModels.Workflow
         public bool IsDeleted { get; set; }
         public string RowId { get; set; }
     }
+
+    public class WorkflowMessageContentViewModel
+    {
+        public string Attachment { get; set; }
+        public string Title { get; set; }
+        public string Note { get; set; }
+        public bool IsDone { get; set; } = false;
+        public WorkflowMessageType Type { get; set; }
+        public string SenderName { get; set; }
+        public string SenderAvatar { get; set; }
+        public DateTime MessageTime { get; set; }
+        public string RowId { get; set; }
+    }
 }

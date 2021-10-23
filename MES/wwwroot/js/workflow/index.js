@@ -27,6 +27,28 @@
 
 function getMessageContent(t) {
     let tag = $(t);
+
+    $.ajax({
+        type: 'POST',
+        url: '/Workflow/GetMessageContent',
+        data: { 'rowId': tag.data('row-id'), 'isUnread': tag.hasClass('unread') },
+        dataType: 'html',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            $('#wf-content').html(r);
+            if (tag.hasClass('unread'))
+                tag.removeClass('unread');
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+
     if (!$('#wf-content-container').hasClass('show'))
         $('#wf-content-container').addClass('show');
 }
@@ -36,9 +58,79 @@ function backToItems() {
 }
 
 function loadMoreThread(page) {
-    let temp = '<div class="wf-sidebar-item" onclick="getMessageContent(this)"><div><div class="row"><div class="col-12"><span class="sender lg text-truncate">Sender name</span></div></div><div class="row"><div class="col"><span class="title text-truncate xs">Title of message</span></div><div class="col-auto"><span class="date xs">8487748</span></div></div></div><span class="fa fa-trash"></span><span class="fa fa-paperclip"></span></div>';
-    $('#wf-sidebar-item-container .os-content').append(temp);
+
+    $.ajax({
+        type: 'POST',
+        url: '/Workflow/Index',
+        data: { 'pageNumber': page, 'categoryRowId': $('#wf-main-menu a.active').data('category') },
+        dataType: 'html',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            $('#wf-sidebar-item-container .os-content').append(r);
+            $('#wf-sidebar-item-container').data('page', parseInt(page) + 1);
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+    
 }
+
+$('#wf-main-menu a').click(function () {
+    let clickedItem = $(this);
+    $.ajax({
+        type: 'POST',
+        url: '/Workflow/Index',
+        data: { 'pageNumber': 1, 'categoryRowId': clickedItem.data('category'), 'status': $('.wf-sidebar-tab.active').data('status') },
+        dataType: 'html',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            $('#wf-sidebar-item-container .os-content').html(r);
+            $('#wf-sidebar-item-container').data('page', 1);
+            $('#wf-main-menu a').removeClass('active');
+            clickedItem.addClass('active');
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+});
+
+$('.wf-sidebar-tab').click(function () {
+    let clickedItem = $(this);
+
+    $.ajax({
+        type: 'POST',
+        url: '/Workflow/Index',
+        data: { 'pageNumber': 1, 'categoryRowId': clickedItem.data('category'), 'status': clickedItem.data('status') },
+        dataType: 'html',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            $('#wf-sidebar-item-container .os-content').html(r);
+            $('#wf-sidebar-item-container').data('page', 1);
+            $('.wf-sidebar-tab').removeClass('active');
+            clickedItem.addClass('active');
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+});
 
 $(function () {
     $('#wf-sidebar-item-container').overlayScrollbars(
