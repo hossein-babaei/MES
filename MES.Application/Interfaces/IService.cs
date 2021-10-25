@@ -19,9 +19,9 @@ namespace MES.Application.Interfaces
         Task<IPagedList<ViewModel>> Get(int pageNumber, int pageSize);
         Task<List<PresentationNotifierModel>> Create(ViewModel item);
         Task<List<PresentationNotifierModel>> Update(ViewModel item);
-        Task<List<PresentationNotifierModel>> UpdateRange(IEnumerable<ViewModel> list);
+        //Task<List<PresentationNotifierModel>> UpdateRange(IEnumerable<ViewModel> list);
         Task<List<PresentationNotifierModel>> Delete(ViewModel item);
-        Task<List<PresentationNotifierModel>> DeleteRange(IEnumerable<ViewModel> list);
+        //Task<List<PresentationNotifierModel>> DeleteRange(IEnumerable<ViewModel> list);
         Task<List<PresentationNotifierModel>> Delete(long id);
         Task<List<PresentationNotifierModel>> Delete(string rowId);
     }

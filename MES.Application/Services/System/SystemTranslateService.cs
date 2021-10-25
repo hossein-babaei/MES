@@ -1,9 +1,11 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.System;
+using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemTranslate;
 using MES.Domain.Core.Bus;
+using MES.Domain.Core.Commands;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
 using Microsoft.EntityFrameworkCore;
@@ -16,10 +18,12 @@ namespace MES.Application.Services.System
     public class SystemTranslateService : Service<SystemTranslate, SystemTranslateViewModel, CreateSystemTranslateCommand, EditSystemTranslateCommand, DeleteSystemTranslateCommand>, ISystemTranslateService
     {
         private readonly IMapper _autoMapper;
+        private readonly IMediatorHandler _bus;
         private readonly ISystemTranslateRepository _repository;
 
         public SystemTranslateService(ISystemTranslateRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSystemTranslateCommand(), new EditSystemTranslateCommand(), new DeleteSystemTranslateCommand())
         {
+            _bus = bus;
             _autoMapper = autoMapper;
             _repository = repository;
         }
@@ -32,6 +36,16 @@ namespace MES.Application.Services.System
         public async Task<List<TemplateSystemTranslateVM>> GetSystemTranslatesVM()
         {
             return await _repository.Get().Include(a => a.SystemLanguage).AsNoTracking().ProjectTo<TemplateSystemTranslateVM>(_autoMapper.ConfigurationProvider).ToListAsync();
+        }
+
+        public async Task<List<PresentationNotifierModel>> UpdateRange(IEnumerable<SystemTranslateViewModel> list)
+        {
+            List<PresentationNotifierModel> messages = new();
+
+            foreach (var item in list)
+                messages.AddRange(await _bus.SendCommand((Command)_autoMapper.Map(item, item.GetType(), typeof(DeleteSystemTranslateCommand))));
+
+            return messages;
         }
     }
 }

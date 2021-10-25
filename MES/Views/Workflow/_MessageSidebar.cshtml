@@ -1,5 +1,6 @@
 ﻿@model IEnumerable<MES.Application.ViewModels.Workflow.WorkflowMessageSidebarViewModel>
 
+<input id="total-item-count-input" type="hidden" value="@Model.Select(a => a.TotalItemCount).First()" />
 @if (Model.Any())
 {
     foreach (var item in Model)
@@ -21,7 +22,7 @@
                 </div>
             </div>
 
-            <span class="fa fa-trash"></span>
+            <span class="fa fa-trash" onclick="deleteMessage(this)"></span>
             @if (!string.IsNullOrEmpty(item.Attachment))
             {
                 <span class="fa fa-paperclip"></span>

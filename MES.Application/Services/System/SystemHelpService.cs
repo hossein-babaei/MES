@@ -10,16 +10,20 @@ using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Linq;
+using MES.Application.Library.PresentationNotifier;
+using MES.Domain.Core.Commands;
 
 namespace MES.Application.Services.System
 {
     public class SystemHelpService : Service<SystemHelp, SystemHelpViewModel, CreateSystemHelpCommand, EditSystemHelpCommand, DeleteSystemHelpCommand>, ISystemHelpService
     {
         private readonly ISystemHelpRepository _repository;
+        private readonly IMediatorHandler _bus;
         private readonly IMapper _autoMapper;
 
         public SystemHelpService(ISystemHelpRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSystemHelpCommand(),new EditSystemHelpCommand(), new DeleteSystemHelpCommand())
         {
+            _bus = bus;
             _repository = repository;
             _autoMapper = autoMapper;
         }
@@ -32,6 +36,16 @@ namespace MES.Application.Services.System
         public async Task<List<TemplateSystemHelpVM>> GetSystemHelpVMs()
         {
             return await _repository.Get().AsNoTracking().ProjectTo<TemplateSystemHelpVM>(_autoMapper.ConfigurationProvider).ToListAsync();
+        }
+
+        public async Task<List<PresentationNotifierModel>> UpdateRange(IEnumerable<SystemHelpViewModel> list)
+        {
+            List<PresentationNotifierModel> messages = new();
+
+            foreach (var item in list)
+                messages.AddRange(await _bus.SendCommand((Command)_autoMapper.Map(item, item.GetType(), typeof(DeleteSystemHelpCommand))));
+
+            return messages;
         }
     }
 }

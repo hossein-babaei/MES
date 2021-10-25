@@ -91,30 +91,30 @@ namespace MES.Application.Services
             return await _bus.SendCommand((Command)_autoMapper.Map(item, item.GetType(), _editCommand.GetType()));
         }
 
-        public async Task<List<PresentationNotifierModel>> UpdateRange(IEnumerable<ViewModel> list)
-        {
-            List<PresentationNotifierModel> messages = new();
+        //public async Task<List<PresentationNotifierModel>> UpdateRange(IEnumerable<ViewModel> list)
+        //{
+        //    List<PresentationNotifierModel> messages = new();
 
-            foreach (var item in list)
-                messages.AddRange(await _bus.SendCommand((Command)_autoMapper.Map(item, item.GetType(), _editCommand.GetType())));
+        //    foreach (var item in list)
+        //        messages.AddRange(await _bus.SendCommand((Command)_autoMapper.Map(item, item.GetType(), _editCommand.GetType())));
 
-            return messages;
-        }
+        //    return messages;
+        //}
 
         public async Task<List<PresentationNotifierModel>> Delete(ViewModel item)
         {
             return await _bus.SendCommand((Command)_autoMapper.Map(item, item.GetType(), _deleteCommand.GetType()));
         }
 
-        public async Task<List<PresentationNotifierModel>> DeleteRange(IEnumerable<ViewModel> list)
-        {
-            List<PresentationNotifierModel> messages = new();
+        //public async Task<List<PresentationNotifierModel>> DeleteRange(IEnumerable<ViewModel> list)
+        //{
+        //    List<PresentationNotifierModel> messages = new();
 
-            foreach (var item in list)
-                messages.AddRange(await _bus.SendCommand((Command)_autoMapper.Map(item, item.GetType(), _deleteCommand.GetType())));
+        //    foreach (var item in list)
+        //        messages.AddRange(await _bus.SendCommand((Command)_autoMapper.Map(item, item.GetType(), _deleteCommand.GetType())));
 
-            return messages;
-        }
+        //    return messages;
+        //}
 
         public async Task<List<PresentationNotifierModel>> Delete(long id)
         {

@@ -1,9 +1,12 @@
 ﻿using MES.Application.Interfaces.Workflow;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Extenstions;
+using MES.Domain.Base.Interfaces;
 using MES.Domain.Models;
+using MES.Mvc.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 using System.Threading.Tasks;
 
 namespace MES.Mvc.Controllers
@@ -11,13 +14,17 @@ namespace MES.Mvc.Controllers
     public class WorkflowController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IStringLocalizer<MessageResource> _localizer;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IWorkflowMessageService _messageService;
         private readonly IWorkflowRecipientService _recipientService;
         private readonly IWorkflowMessageCategoryService _messageCategoryService;
 
-        public WorkflowController(UserManager<ApplicationUser> userManager, IWorkflowMessageService messageService, IWorkflowRecipientService recipientService, IWorkflowMessageCategoryService messageCategoryService)
+        public WorkflowController(UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, IWorkflowMessageService messageService, IWorkflowRecipientService recipientService, IWorkflowMessageCategoryService messageCategoryService)
         {
             _userManager = userManager;
+            _localizer = localizer;
+            _unitOfWork = unitOfWork;
             _messageService = messageService;
             _recipientService = recipientService;
             _messageCategoryService = messageCategoryService;
@@ -27,7 +34,7 @@ namespace MES.Mvc.Controllers
         public async Task<IActionResult> Index()
         {
             string userId = _userManager.GetUserId(User);
-            ViewData["Categgories"] = await _messageCategoryService.GetByUserId(userId);
+            ViewData["Categories"] = await _messageCategoryService.GetByUserId(userId);
 
             return View(await _messageService.GetSidebar(1, 15, userId, EnumExtensions.GetEnumValue<WorkflowSystemicCategory>("Inbox").ToString(), "all"));
         }
@@ -45,9 +52,30 @@ namespace MES.Mvc.Controllers
                 return BadRequest();
 
             if (isUnread)
-               await _recipientService.UpdateIsReadByMessageRowId(rowId, _userManager.GetUserId(User));
+            {
+                await _recipientService.UpdateIsReadByMessageRowId(rowId, _userManager.GetUserId(User));
+                await _unitOfWork.CommitAsync();
+            }
 
             return PartialView("_MessageContent", await _messageService.GetMessageContent(rowId));
+        }
+
+        [HttpDelete]
+        public async Task<IActionResult> DeleteWorkflowMessage(string rowId)
+        {
+            if (string.IsNullOrWhiteSpace(rowId))
+                return NotFound();
+
+            try
+            {
+                await _recipientService.UpdateIsDeletedByMessageRowId(rowId, _userManager.GetUserId(User));
+                await _unitOfWork.CommitAsync();
+                return Json(new { Message = _localizer["The operation was successful."].ToString(), Status = "success" });
+            }
+            catch (System.Exception e)
+            {
+                return Json(new { Message = e.Message, Status = "error" });
+            }
         }
     }
 }

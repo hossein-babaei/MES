@@ -4,7 +4,7 @@
 @{
     ViewData["Title"] = "Index";
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
-    var messageCategories = (List<WorkflowMessageCategoryViewModel>)ViewData["Categgories"];
+    var messageCategories = (List<WorkflowMessageCategoryViewModel>)ViewData["Categories"];
 }
 
 @section Links{
@@ -37,13 +37,13 @@
 <div id="wf-main-menu">
     <ul>
         <li>
-            <a class="active" data-category="@((int)WorkflowSystemicCategory.Inbox)">@Localizer["Inbox"]</a>
+            <a class="active" data-category="@(WorkflowSystemicCategory.Inbox)">@Localizer["Inbox"]</a>
         </li>
         <li>
-            <a data-category="@((int)WorkflowSystemicCategory.Sent)">@Localizer["Sent Items"]</a>
+            <a data-category="@(WorkflowSystemicCategory.Sent)">@Localizer["Sent Items"]</a>
         </li>
         <li>
-            <a data-category="@((int)WorkflowSystemicCategory.Deleted)">@Localizer["Deleted Items"]</a>
+            <a data-category="@(WorkflowSystemicCategory.Deleted)">@Localizer["Deleted Items"]</a>
         </li>
         @if (messageCategories.Any())
             foreach (var category in messageCategories)
@@ -89,12 +89,12 @@
                     <div class="divider"></div>
                 </div>
                 <div class="col-12">
-                    <div id="wf-sidebar-item-container" data-page="1">
+                    <div id="wf-sidebar-item-container" data-page="1" data-total-item-count="@Model.Select(a => a.TotalItemCount).First()">
                         @if (Model.Any())
                         {
                             foreach (var item in Model)
                             {
-                                <div class="wf-sidebar-item @(item.IsRead ? "" : "unread")" onclick="getMessageContent(this)">
+                                <div class="wf-sidebar-item @(item.IsRead ? "" : "unread")" data-row-id="@item.RowId" onclick="getMessageContent(this)">
                                     <div>
                                         <div class="row">
                                             <div class="col-12">
@@ -111,7 +111,7 @@
                                         </div>
                                     </div>
 
-                                    <span class="fa fa-trash"></span>
+                                    <span class="fa fa-trash" onclick="deleteMessage(this)"></span>
                                     @if (!string.IsNullOrEmpty(item.Attachment))
                                     {
                                         <span class="fa fa-paperclip"></span>

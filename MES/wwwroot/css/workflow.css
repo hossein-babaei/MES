@@ -94,7 +94,7 @@
         padding: 10px;
     }
 
-    .wf-sidebar-item:hover > div {
+    .wf-sidebar-item:hover > div, .wf-sidebar-item.loaded > div {
         padding-left: 8px;
         border-left: 2px solid #8dd7f1;
         background: #dff2f8
@@ -114,10 +114,11 @@
         position: absolute;
         top: 18px;
         right: 10px;
-        z-index: 2;
+        z-index: 50;
     }
 
     .wf-sidebar-item .fa-trash {
+        cursor: pointer;
         display: none
     }
 

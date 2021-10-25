@@ -14,7 +14,7 @@ namespace MES.Application.Library.Extenstions
             }
             return Enum.TryParse(str, true, out T val) ? val : default;
         }
-
+       
         //convert int that contains enum value to value of enum type
         public static T GetEnumValue<T>(this int intValue) where T : struct, IConvertible
         {

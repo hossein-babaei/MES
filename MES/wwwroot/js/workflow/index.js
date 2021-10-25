@@ -28,18 +28,59 @@
 function getMessageContent(t) {
     let tag = $(t);
 
+    if (!tag.hasClass('loaded')) {
+        $.ajax({
+            type: 'POST',
+            url: '/Workflow/GetMessageContent',
+            data: { 'rowId': tag.data('row-id'), 'isUnread': tag.hasClass('unread') },
+            dataType: 'html',
+            beforeSend: function () {
+                preloader();
+            },
+            success: function (r) {
+                $('#wf-content').html(r);
+                $('#wf-footer-tools .total-count').text($('#wf-sidebar-item-container').data('total-item-count'));
+
+                $('.wf-sidebar-item').removeClass('loaded');
+                tag.addClass('loaded');
+                if (tag.hasClass('unread'))
+                    tag.removeClass('unread');
+            },
+            error: function (e) {
+                notify(e.responseText, 'error');
+            },
+            complete: function () {
+                preloader();
+            }
+        });
+
+        if (!$('#wf-content-container').hasClass('show'))
+            $('#wf-content-container').addClass('show');
+    }
+}
+
+function deleteMessage(t) {
+    let parent = $(t).parents('.wf-sidebar-item');
     $.ajax({
-        type: 'POST',
-        url: '/Workflow/GetMessageContent',
-        data: { 'rowId': tag.data('row-id'), 'isUnread': tag.hasClass('unread') },
-        dataType: 'html',
+        type: 'DELETE',
+        url: '/Workflow/DeleteWorkflowMessage',
+        data: { 'rowId': parent.data('row-id') },
+        dataType: 'json',
         beforeSend: function () {
             preloader();
         },
         success: function (r) {
-            $('#wf-content').html(r);
-            if (tag.hasClass('unread'))
-                tag.removeClass('unread');
+            notify(r.Message, r.Status);
+            if (r.Status == 'success') {
+                if (parent.hasClass('loaded'))
+                    $('#wf-content').html('');
+                parent.fadeOut(200);
+                setTimeout(function () {
+                    parent.remove();
+                }, 201);
+
+                $('#wf-sidebar-item-container').data('total-item-count', parseInt($('#wf-sidebar-item-container').data('total-item-count')) - 1);
+            }
         },
         error: function (e) {
             notify(e.responseText, 'error');
@@ -48,9 +89,6 @@ function getMessageContent(t) {
             preloader();
         }
     });
-
-    if (!$('#wf-content-container').hasClass('show'))
-        $('#wf-content-container').addClass('show');
 }
 
 function backToItems() {
@@ -59,25 +97,31 @@ function backToItems() {
 
 function loadMoreThread(page) {
 
-    $.ajax({
-        type: 'POST',
-        url: '/Workflow/Index',
-        data: { 'pageNumber': page, 'categoryRowId': $('#wf-main-menu a.active').data('category') },
-        dataType: 'html',
-        beforeSend: function () {
-            preloader();
-        },
-        success: function (r) {
-            $('#wf-sidebar-item-container .os-content').append(r);
-            $('#wf-sidebar-item-container').data('page', parseInt(page) + 1);
-        },
-        error: function (e) {
-            notify(e.responseText, 'error');
-        },
-        complete: function () {
-            preloader();
-        }
-    });
+    let totalItemCount = $('#wf-sidebar-item-container').data('total-item-count'),
+        totalItemLoaded = $('#wf-sidebar-item-container .wf-sidebar-item').length;
+
+    if (totalItemCount > totalItemLoaded)
+        $.ajax({
+            type: 'POST',
+            url: '/Workflow/Index',
+            data: { 'pageNumber': page, 'categoryRowId': $('#wf-main-menu a.active').data('category'), 'status': $('.wf-sidebar-tab.active').data('status') },
+            dataType: 'html',
+            beforeSend: function () {
+                preloader();
+            },
+            success: function (r) {
+                $('#wf-sidebar-item-container .os-content').append(r);
+                $('#wf-sidebar-item-container').data('page', parseInt(page) + 1);
+
+                $('#wf-sidebar-item-container').data('total-item-count', $('#total-item-count-input').val());
+            },
+            error: function (e) {
+                notify(e.responseText, 'error');
+            },
+            complete: function () {
+                preloader();
+            }
+        });
     
 }
 
@@ -94,6 +138,7 @@ $('#wf-main-menu a').click(function () {
         success: function (r) {
             $('#wf-sidebar-item-container .os-content').html(r);
             $('#wf-sidebar-item-container').data('page', 1);
+            $('#wf-sidebar-item-container').data('total-item-count', $('#total-item-count-input').val());
             $('#wf-main-menu a').removeClass('active');
             clickedItem.addClass('active');
         },
@@ -112,7 +157,7 @@ $('.wf-sidebar-tab').click(function () {
     $.ajax({
         type: 'POST',
         url: '/Workflow/Index',
-        data: { 'pageNumber': 1, 'categoryRowId': clickedItem.data('category'), 'status': clickedItem.data('status') },
+        data: { 'pageNumber': 1, 'categoryRowId': $('#wf-main-menu a.active').data('category'), 'status': clickedItem.data('status') },
         dataType: 'html',
         beforeSend: function () {
             preloader();
@@ -120,6 +165,7 @@ $('.wf-sidebar-tab').click(function () {
         success: function (r) {
             $('#wf-sidebar-item-container .os-content').html(r);
             $('#wf-sidebar-item-container').data('page', 1);
+            $('#wf-sidebar-item-container').data('total-item-count', $('#total-item-count-input').val());
             $('.wf-sidebar-tab').removeClass('active');
             clickedItem.addClass('active');
         },
@@ -146,7 +192,6 @@ $(function () {
             callbacks: {
                 onScroll: function () {
                     var scrollInfo = this.scroll();
-                    console.log(scrollInfo.ratio.y);
                     if (scrollInfo.ratio.y === 1)
                         loadMoreThread($('#wf-sidebar-item-container').data('page'));
                 }

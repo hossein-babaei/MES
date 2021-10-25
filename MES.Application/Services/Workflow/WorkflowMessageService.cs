@@ -32,7 +32,7 @@ namespace MES.Application.Services.Workflow
         public async Task<List<WorkflowMessageSidebarViewModel>> GetSidebar(int pageNumber, int pageSize, string userId, string categoryRowId, string status)
         {
             return await _repository.GetWorkflowSidebarMessages(userId, categoryRowId, status)
-                .Skip((pageNumber - 1) * pageSize).Take(pageSize)
+                .OrderByDescending(a => a.MessageTime).Skip((pageNumber - 1) * pageSize).Take(pageSize)
                 .ProjectTo<WorkflowMessageSidebarViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
     }

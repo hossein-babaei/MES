@@ -3,6 +3,8 @@ using MES.Application.Library.Enums;
 using MES.Domain.Base.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 
@@ -30,12 +32,12 @@ namespace MES.Infra.Data.Base
 
         public virtual IQueryable<T> Get()
         {
-                return DbSet.AsQueryable();
+            return DbSet.AsQueryable();
         }
 
         public virtual IQueryable<T> Get(Expression<Func<T, bool>> expression)
         {
-                return DbSet.Where(expression);
+            return DbSet.Where(expression);
         }
 
         public virtual void Add(T entity)
@@ -54,6 +56,18 @@ namespace MES.Infra.Data.Base
         {
             if (_validation.Invoke(CommandType.Delete, entity))
                 DbSet.Remove(entity);
+        }
+
+        public virtual void DeleteRange(IEnumerable<T> entities)
+        {
+            bool hasError = false;
+            foreach (var entity in entities)
+            {
+                hasError = _validation.Invoke(CommandType.Delete, entity);
+                if (hasError)
+                    return;
+            }
+            DbSet.RemoveRange(entities);
         }
     }
 }

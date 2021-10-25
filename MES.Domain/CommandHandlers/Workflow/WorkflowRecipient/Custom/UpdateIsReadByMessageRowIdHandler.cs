@@ -25,7 +25,7 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowRecipient.Custom
 
         public async Task<List<PresentationNotifierModel>> Handle(UpdateIsReadByMessageRowIdCommand request, CancellationToken cancellationToken)
         {
-            var messageId = await _messageRepository.Get().AsNoTracking().Where(a => a.RowId.Equals(request.MessageRowId)).FirstOrDefaultAsync();
+            var messageId = await _messageRepository.Get().AsNoTracking().Where(a => a.RowId.Equals(request.MessageRowId)).Select(a => a.Id).FirstOrDefaultAsync();
             var itemToUpdate = await _repository.Get().FirstOrDefaultAsync(a => a.MessageId.Equals(messageId) && a.ReceiverUserId.Equals(request.ReceiverId));
             itemToUpdate.IsRead = true;
 

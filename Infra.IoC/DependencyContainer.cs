@@ -14,6 +14,7 @@ using MES.Domain.CommandHandlers.Workflow.WorkflowInfo;
 using MES.Domain.CommandHandlers.Workflow.WorkflowMessage;
 using MES.Domain.CommandHandlers.Workflow.WorkflowMessageCategory;
 using MES.Domain.CommandHandlers.Workflow.WorkflowRecipient;
+using MES.Domain.CommandHandlers.Workflow.WorkflowRecipient.Custom;
 using MES.Domain.CommandHandlers.Workflow.WorkflowStep;
 using MES.Domain.CommandHandlers.Workflow.WorkflowStepData;
 using MES.Domain.Commands.System.SystemAttachment;
@@ -24,6 +25,7 @@ using MES.Domain.Commands.Workflow.WorkflowInfo;
 using MES.Domain.Commands.Workflow.WorkflowMessage;
 using MES.Domain.Commands.Workflow.WorkflowMessageCategory;
 using MES.Domain.Commands.Workflow.WorkflowRecipient;
+using MES.Domain.Commands.Workflow.WorkflowRecipient.Custom;
 using MES.Domain.Commands.Workflow.WorkflowStep;
 using MES.Domain.Commands.Workflow.WorkflowStepData;
 using MES.Domain.Core.Bus;
@@ -87,6 +89,8 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<CreateWorkflowRecipientCommand, List<PresentationNotifierModel>>, CreateWorkflowRecipientHandler>();
             services.AddScoped<IRequestHandler<EditWorkflowRecipientCommand, List<PresentationNotifierModel>>, EditWorkflowRecipientHandler>();
             services.AddScoped<IRequestHandler<DeleteWorkflowRecipientCommand, List<PresentationNotifierModel>>, DeleteWorkflowRecipientHandler>();
+            services.AddScoped<IRequestHandler<UpdateIsReadByMessageRowIdCommand, List<PresentationNotifierModel>>, UpdateIsReadByMessageRowIdHandler>();
+            services.AddScoped<IRequestHandler<UpdateIsDeletedByMessageRowIdCommand, List<PresentationNotifierModel>>, UpdateIsDeletedByMessageRowIdHandler>();
 
             services.AddScoped<IRequestHandler<CreateWorkflowStepDataCommand, List<PresentationNotifierModel>>, CreateWorkflowStepDataHandler>();
             services.AddScoped<IRequestHandler<EditWorkflowStepDataCommand, List<PresentationNotifierModel>>, EditWorkflowStepDataHandler>();

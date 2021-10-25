@@ -9,6 +9,7 @@ namespace MES.Application.Interfaces.Workflow
 {
     public interface IWorkflowRecipientService : IService<WorkflowRecipient, WorkflowRecipientViewModel, CreateWorkflowRecipientCommand, EditWorkflowRecipientCommand, DeleteWorkflowRecipientCommand>
     {
+        Task<List<PresentationNotifierModel>> UpdateIsDeletedByMessageRowId(string messageRowId, string receiverId);
         Task<List<PresentationNotifierModel>> UpdateIsReadByMessageRowId(string messageRowId, string receiverId);
     }
 }

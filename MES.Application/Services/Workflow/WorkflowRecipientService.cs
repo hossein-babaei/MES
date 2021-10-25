@@ -20,6 +20,11 @@ namespace MES.Application.Services.Workflow
             _bus = bus;
         }
 
+        public async Task<List<PresentationNotifierModel>> UpdateIsDeletedByMessageRowId(string messageRowId, string receiverId)
+        {
+            return await _bus.SendCommand(new UpdateIsDeletedByMessageRowIdCommand() { MessageRowId = messageRowId, ReceiverId = receiverId });
+        }
+
         public async Task<List<PresentationNotifierModel>> UpdateIsReadByMessageRowId(string messageRowId, string receiverId)
         {
             return await _bus.SendCommand(new UpdateIsReadByMessageRowIdCommand() { MessageRowId = messageRowId, ReceiverId = receiverId });

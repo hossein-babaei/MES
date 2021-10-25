@@ -30,6 +30,7 @@ namespace MES.Application.ViewModels.Workflow
         public DateTime MessageTime { get; set; }
         public bool IsRead { get; set; }
         public bool IsDeleted { get; set; }
+        public int TotalItemCount { get; set; }
         public string RowId { get; set; }
     }
 
