@@ -19,6 +19,21 @@ notificationConnection.on("DecreaseUnreadMessageQuantity", function (quantity) {
     }
 });
 
+
+notificationConnection.on("IncreaseUnreadWorkflowMessageQuantity", function (quantity) {
+    var currentQuantity = parseInt($('#workflow-message-quantity .badge-success').text());
+    $('#workflow-message-quantity .badge-success').text(currentQuantity + quantity);
+    msgSound.play();
+});
+
+notificationConnection.on("DecreaseUnreadWorkflowMessageQuantity", function (quantity) {
+    var currentQuantity = parseInt($('#workflow-message-quantity .badge-success').text());
+    if (quantity <= currentQuantity) {
+        var x = currentQuantity - quantity;
+        $('#workflow-message-quantity .badge-success').text(x);
+    }
+});
+
 async function start() {
     try {
         await notificationConnection.start().catch(function (err) {

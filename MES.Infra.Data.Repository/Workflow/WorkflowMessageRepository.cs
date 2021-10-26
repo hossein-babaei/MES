@@ -87,5 +87,66 @@ namespace MES.Infra.Data.Repository.Workflow
                         };
             return query;
         }
+
+        public IQueryable<UnreadWorkflowMessageCountCommand> GetUnreadWorkflowMessageCount(string userId)
+        {
+            var db = _dbFactory.DbContext;
+            return from a in db.WorkflowMessage
+                   join b in db.WorkflowRecipient on a.Id equals b.MessageId
+                   where b.ReceiverUserId.Equals(userId) && !b.IsRead
+                   select new UnreadWorkflowMessageCountCommand
+                   {
+                       Id = a.Id
+                   };
+        }
+
+        public IQueryable<GetWorkflowMessageSidebarCommand> GetWorkflowSidebarMessagesAsSearch(string userId, string categoryRowId, string status, string searchCategory, string keyword)
+        {
+            var db = _dbFactory.DbContext;
+            var query = from a in db.WorkflowMessage
+                        join b in db.WorkflowRecipient on a.Id equals b.MessageId
+                        join c in db.WorkflowStep on a.WorkflowStepId equals c.Id
+                        join d in db.ApplicationUser on c.CreatorId equals d.Id
+                        join e in db.WorkflowMessageCategory on b.CategoryId equals e.Id
+                        where (a.Title.Contains(keyword) || a.Note.Contains(keyword)) &&
+                        searchCategory.Equals("all") ? (b.IsDeleted && b.ReceiverUserId.Equals(userId)) || c.CreatorId.Equals(userId) || b.ReceiverUserId.Equals(userId) || e.RowId.Equals(categoryRowId) :
+                        categoryRowId.Equals(EnumExtensions.GetEnumValue<WorkflowSystemicCategory>("Deleted").ToString()) ? b.IsDeleted && b.ReceiverUserId.Equals(userId) :
+                        categoryRowId.Equals(EnumExtensions.GetEnumValue<WorkflowSystemicCategory>("Sent").ToString()) ? c.CreatorId.Equals(userId) :
+                        categoryRowId.Equals(EnumExtensions.GetEnumValue<WorkflowSystemicCategory>("Inbox").ToString()) ? b.ReceiverUserId.Equals(userId) :
+                        e.RowId.Equals(categoryRowId)
+                        select new GetWorkflowMessageSidebarCommand
+                        {
+                            Attachment = a.Attachment,
+                            Id = a.Id,
+                            IsDeleted = b.IsDeleted,
+                            IsDone = a.IsDone,
+                            IsRead = b.IsRead,
+                            MessageTime = c.CreateDateTime,
+                            SenderName = d.Firstname + " " + d.Lastname,
+                            Title = a.Title,
+                            Type = a.Type,
+                            WorkflowStepId = a.WorkflowStepId,
+                            TotalItemCount = (from f in db.WorkflowMessage
+                                              join g in db.WorkflowRecipient on f.Id equals g.MessageId
+                                              join h in db.WorkflowStep on f.WorkflowStepId equals h.Id
+                                              join i in db.ApplicationUser on h.CreatorId equals i.Id
+                                              join j in db.WorkflowMessageCategory on g.CategoryId equals j.Id
+                                              where (f.Title.Contains(keyword) || f.Note.Contains(keyword)) &&
+                                              searchCategory.Equals("all") ? (g.IsDeleted && g.ReceiverUserId.Equals(userId)) || h.CreatorId.Equals(userId) || g.ReceiverUserId.Equals(userId) || j.RowId.Equals(categoryRowId) :
+                                              categoryRowId.Equals(EnumExtensions.GetEnumValue<WorkflowSystemicCategory>("Deleted").ToString()) ? g.IsDeleted && g.ReceiverUserId.Equals(userId) :
+                                              categoryRowId.Equals(EnumExtensions.GetEnumValue<WorkflowSystemicCategory>("Sent").ToString()) ? h.CreatorId.Equals(userId) :
+                                              categoryRowId.Equals(EnumExtensions.GetEnumValue<WorkflowSystemicCategory>("Inbox").ToString()) ? g.ReceiverUserId.Equals(userId) :
+                                              j.RowId.Equals(categoryRowId)
+                                              select new { f, g }).Where(o => status == "all" || (status.Equals("read") && o.g.IsRead) || (status.Equals("unread") && !o.g.IsRead)).Count(),
+                            RowId = a.RowId
+                        };
+
+            if (status.Equals("read"))
+                query = query.Where(a => a.IsRead);
+            else if (status.Equals("unread"))
+                query = query.Where(a => !a.IsRead);
+
+            return query;
+        }
     }
 }

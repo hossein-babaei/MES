@@ -35,5 +35,17 @@ namespace MES.Application.Services.Workflow
                 .OrderByDescending(a => a.MessageTime).Skip((pageNumber - 1) * pageSize).Take(pageSize)
                 .ProjectTo<WorkflowMessageSidebarViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
+
+        public async Task<List<WorkflowMessageSidebarViewModel>> SearchSidebar(int pageNumber, int pageSize, string userId, string categoryRowId, string status, string searchCategory, string keyword)
+        {
+            return await _repository.GetWorkflowSidebarMessagesAsSearch(userId, categoryRowId, status, searchCategory, keyword)
+                .OrderByDescending(a => a.MessageTime).Skip((pageNumber - 1) * pageSize).Take(pageSize)
+                .ProjectTo<WorkflowMessageSidebarViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
+        }
+
+        public async Task<int> UnreadWorkflowMessageCount(string userId)
+        {
+            return await _repository.GetUnreadWorkflowMessageCount(userId).AsNoTracking().CountAsync();
+        }
     }
 }

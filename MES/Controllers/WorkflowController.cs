@@ -31,18 +31,25 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string status)
         {
             string userId = _userManager.GetUserId(User);
+            ViewData["Status"] = status;
             ViewData["Categories"] = await _messageCategoryService.GetByUserId(userId);
 
-            return View(await _messageService.GetSidebar(1, 15, userId, EnumExtensions.GetEnumValue<WorkflowSystemicCategory>("Inbox").ToString(), "all"));
+            return View(await _messageService.GetSidebar(1, 15, userId, EnumExtensions.GetEnumValue<WorkflowSystemicCategory>("Inbox").ToString(), string.IsNullOrWhiteSpace(status) ? "all" : status));
         }
 
         [HttpPost]
         public async Task<IActionResult> Index(int pageNumber, string categoryRowId, string status)
         {
             return PartialView("_MessageSidebar", await _messageService.GetSidebar(pageNumber, 15, _userManager.GetUserId(User), categoryRowId, status));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SidebarSearch(int pageNumber, string categoryRowId, string status, string searchCategory, string keyword)
+        {
+            return PartialView("_MessageSidebar", await _messageService.SearchSidebar(pageNumber, 15, _userManager.GetUserId(User), categoryRowId, status, searchCategory, keyword));
         }
 
         [HttpPost]

@@ -40,6 +40,7 @@ function getMessageContent(t) {
             success: function (r) {
                 $('#wf-content').html(r);
                 $('#wf-footer-tools .total-count').text($('#wf-sidebar-item-container').data('total-item-count'));
+                $('#wf-footer-tools .unread-count').text($('#workflow-message-quantity .badge-success').text());
 
                 $('.wf-sidebar-item').removeClass('loaded');
                 tag.addClass('loaded');
@@ -122,7 +123,77 @@ function loadMoreThread(page) {
                 preloader();
             }
         });
-    
+
+}
+
+function sidebarSearch() {
+    let keyword = $('#wf-sidebar-search-form input[name=keyword]').val(),
+        type = $('#wf-sidebar-item-container').data('type');
+
+    if ($.trim(keyword) == '' && type == 'search') {
+        let firstFolder = $($('#wf-main-menu li')[0]).find('a'),
+            firstTab = $($('.wf-sidebar-tab')[0]);
+
+        $.ajax({
+            type: 'POST',
+            url: '/Workflow/Index',
+            data: { 'pageNumber': 1, 'categoryRowId': firstFolder.data('category'), 'status': firstTab.data('status') },
+            dataType: 'html',
+            beforeSend: function () {
+                preloader();
+            },
+            success: function (r) {
+                $('#wf-sidebar-item-container .os-content').html(r);
+                $('#wf-sidebar-item-container').data('page', 1);
+                $('#wf-sidebar-item-container').data('total-item-count', $('#total-item-count-input').val());
+
+                $('#wf-main-menu a').removeClass('active');
+                $('.wf-sidebar-tab').removeClass('active');
+
+                firstFolder.addClass('active');
+                firstTab.addClass('active');
+            },
+            error: function (e) {
+                notify(e.responseText, 'error');
+            },
+            complete: function () {
+                preloader();
+            }
+        });
+
+    } else {
+        if (type == 'normal')
+            $('#wf-sidebar-item-container').data('page', 1);
+
+        $.ajax({
+            type: 'POST',
+            url: '/Workflow/SidebarSearch',
+            data:
+            {
+                'page': $('#wf-sidebar-item-container').data('page'),
+                'categoryRowId': $('#wf-main-menu a.active').data('category'),
+                'status': $('.wf-sidebar-tab.active').data('status'),
+                'searchCategory': $('#wf-sidebar-search-form input[name=category]').val(),
+                'keyword': keyword
+            },
+            dataType: 'html',
+            beforeSend: function () {
+                preloader();
+            },
+            success: function (r) {
+                $('#wf-sidebar-item-container .os-content').html(r);
+                $('#wf-sidebar-item-container').data('page', 1);
+                $('#wf-sidebar-item-container').data('total-item-count', $('#total-item-count-input').val());
+                $('#wf-sidebar-item-container').data('type', 'search');
+            },
+            error: function (e) {
+                notify(e.responseText, 'error');
+            },
+            complete: function () {
+                preloader();
+            }
+        });
+    }
 }
 
 $('#wf-main-menu a').click(function () {
@@ -176,6 +247,11 @@ $('.wf-sidebar-tab').click(function () {
             preloader();
         }
     });
+});
+
+$('#wf-sidebar-search-form').on('submit', function (e) {
+    e.preventDefault();
+    sidebarSearch();
 });
 
 $(function () {

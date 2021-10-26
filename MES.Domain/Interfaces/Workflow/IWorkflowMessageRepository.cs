@@ -7,7 +7,9 @@ namespace MES.Domain.Interfaces.Workflow
 {
     public interface IWorkflowMessageRepository : IRepository<WorkflowMessage>
     {
-        IQueryable<GetWorkflowMessageSidebarCommand> GetWorkflowSidebarMessages(string userId, string categoryRowId, string status);
+        IQueryable<UnreadWorkflowMessageCountCommand> GetUnreadWorkflowMessageCount(string userId);
         IQueryable<GetWorkflowMessageContentCommand> GetWorkflowMessageContent(string messageRowId);
+        IQueryable<GetWorkflowMessageSidebarCommand> GetWorkflowSidebarMessages(string userId, string categoryRowId, string status);
+        IQueryable<GetWorkflowMessageSidebarCommand> GetWorkflowSidebarMessagesAsSearch(string userId, string categoryRowId, string status, string searchCategory, string keyword);
     }
 }

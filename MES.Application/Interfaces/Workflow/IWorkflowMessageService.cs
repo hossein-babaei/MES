@@ -8,7 +8,9 @@ namespace MES.Application.Interfaces.Workflow
 {
     public interface IWorkflowMessageService : IService<WorkflowMessage, WorkflowMessageViewModel, CreateWorkflowMessageCommand, EditWorkflowMessageCommand, DeleteWorkflowMessageCommand>
     {
+        Task<int> UnreadWorkflowMessageCount(string userId);
         Task<WorkflowMessageContentViewModel> GetMessageContent(string messageRowId);
-        Task<List<WorkflowMessageSidebarViewModel>> GetSidebar(int pageNumber, int pageSize, string userId, string categoryRowId, string status); 
+        Task<List<WorkflowMessageSidebarViewModel>> GetSidebar(int pageNumber, int pageSize, string userId, string categoryRowId, string status);
+        Task<List<WorkflowMessageSidebarViewModel>> SearchSidebar(int pageNumber, int pageSize, string userId, string categoryRowId, string status, string searchCategory, string keyword);
     }
 }

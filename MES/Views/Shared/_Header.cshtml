@@ -179,12 +179,22 @@
 
         <li class="nav-item dropdown d-md-down-none">
             <a id="message-drop-toggle" class="nav-link" href="#" role="button" aria-haspopup="true" aria-expanded="false" data-url="@Url.Action("GetMessageDropdownContent", "Chat")">
-                <i class="icon-envelope-letter"></i>
+                <i class="icon-bubbles"></i>
 
                 @await Component.InvokeAsync("UnreadMessageQuantity")
 
             </a>
             <div id="message-dropdown-menu" class="dropdown-menu @dropdownMenuAlign dropdown-menu-lg"></div>
+        </li>
+
+
+        <li class="nav-item dropdown d-md-down-none">
+            <a id="workflow-message-quantity" class="nav-link" asp-action="Index" asp-controller="Workflow" asp-route-status="unread" role="button" aria-haspopup="true" aria-expanded="false">
+                <i class="icon-envelope-letter"></i>
+
+                @await Component.InvokeAsync("UnreadWorkflowMessageQuantity")
+
+            </a>
         </li>
 
 
@@ -213,8 +223,8 @@
                     <span class="badge badge-info">42</span>
                 </a>
                 @*<div class="dropdown-header text-center">
-            <strong>Settings</strong>
-        </div>*@
+                    <strong>Settings</strong>
+                </div>*@
                 <a class="dropdown-item" asp-action="ChangePassword" asp-controller="Account">
                     <i class="fa fa-unlock"></i> @Localizer["Change password"]
                 </a>

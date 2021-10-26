@@ -5,6 +5,9 @@
     ViewData["Title"] = "Index";
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
     var messageCategories = (List<WorkflowMessageCategoryViewModel>)ViewData["Categories"];
+    string status = "all";
+    if (ViewData["Status"] != null)
+        status = ViewData["Status"].ToString();
 }
 
 @section Links{
@@ -59,29 +62,33 @@
 
     <div class="col-12 col-sm-5 col-md-4 col-lg-3 col-xl-2 @(isRtl ? "pl-sm-0" : "pr-sm-0")">
         <div id="wf-sidebar">
-            <div class="row">
-                <div class="col pr-sm-0">
-                    <div class="position-relative">
-                        <input id="wf-sidebar-search" class="form-control form-control-sm" />
-                        <span class="fa fa-search position-absolute"></span>
+            <form id="wf-sidebar-search-form">
+                <div class="row">
+                    <div class="col pr-sm-0">
+                        <div class="position-relative">
+                            <input id="wf-sidebar-search" name="keyword" class="form-control form-control-sm" />
+                            <span class="fa fa-search position-absolute" onclick="sidebarSearch()"></span>
+                        </div>
+                    </div>
+                    <div class="col pl-sm-0">
+                        <select class="form-control form-control-sm" name="category">
+                            <option value="current" selected="selected">@Localizer["Current folder"]</option>
+                            <option value="all">@Localizer["All items"]</option>
+                        </select>
                     </div>
                 </div>
-                <div class="col pl-sm-0">
-                    <select class="form-control form-control-sm">
-                        <option>@Localizer["Current folder"]</option>
-                        <option>@Localizer["All items"]</option>
-                    </select>
-                </div>
+            </form>
+            <div class="row">
                 <div class="col-12">
                     <div class="row">
                         <div class="col-auto @(isRtl ? "pl-0" : "pr-0")">
-                            <span class="wf-sidebar-tab active" data-status="all">@Localizer["All"]</span>
+                            <span class="wf-sidebar-tab @(!(status.Equals("read") || status.Equals("unread")) ? "active" : "")" data-status="all">@Localizer["All"]</span>
                         </div>
                         <div class="col-auto @(isRtl ? "pl-0" : "pr-0")">
-                            <span class="wf-sidebar-tab" data-status="unread">@Localizer["Unread"]</span>
+                            <span class="wf-sidebar-tab @(status.Equals("unread") ? "active" : "")" data-status="unread">@Localizer["Unread"]</span>
                         </div>
                         <div class="col-auto @(isRtl ? "pl-0" : "pr-0")">
-                            <span class="wf-sidebar-tab" data-status="read">@Localizer["Read"]</span>
+                            <span class="wf-sidebar-tab @(status.Equals("read") ? "active" : "")" data-status="read">@Localizer["Read"]</span>
                         </div>
                     </div>
                 </div>
@@ -89,7 +96,7 @@
                     <div class="divider"></div>
                 </div>
                 <div class="col-12">
-                    <div id="wf-sidebar-item-container" data-page="1" data-total-item-count="@Model.Select(a => a.TotalItemCount).First()">
+                    <div id="wf-sidebar-item-container" data-page="1" data-type="normal" data-total-item-count="@Model.Select(a => a.TotalItemCount).First()">
                         @if (Model.Any())
                         {
                             foreach (var item in Model)
