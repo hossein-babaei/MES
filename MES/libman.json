@@ -37,6 +37,10 @@
       "provider": "jsdelivr",
       "library": "overlayscrollbars@1.13.1",
       "destination": "wwwroot/lib/overlayscrollbars/"
+    },
+    {
+      "library": "mark.js@8.11.1",
+      "destination": "wwwroot/lib/mark.js/"
     }
   ]
 }
