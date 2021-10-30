@@ -340,5 +340,11 @@
     "inputFiles": [
       "wwwroot/js/workflow/index.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/css/workflow-rtl.min.css",
+    "inputFiles": [
+      "wwwroot/css/workflow-rtl.css"
+    ]
   }
 ]

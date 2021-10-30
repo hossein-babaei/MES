@@ -12,10 +12,24 @@
 
 @section Links{
     <environment include="Development">
-        <link href="~/css/workflow.css" rel="stylesheet" asp-append-version="true" />
+        @if (isRtl)
+        {
+            <link href="~/css/workflow-rtl.css" rel="stylesheet" asp-append-version="true" />
+        }
+        else
+        {
+            <link href="~/css/workflow.css" rel="stylesheet" asp-append-version="true" />
+        }
     </environment>
     <environment exclude="Development">
-        <link href="~/css/workflow.min.css" rel="stylesheet" asp-append-version="true" />
+        @if (isRtl)
+        {
+            <link href="~/css/workflow-rtl.min.css" rel="stylesheet" asp-append-version="true" />
+        }
+        else
+        {
+            <link href="~/css/workflow.min.css" rel="stylesheet" asp-append-version="true" />
+        }
     </environment>
     <link href="~/lib/overlayscrollbars/css/OverlayScrollbars.min.css" rel="stylesheet" />
 }
@@ -23,6 +37,7 @@
 @section Scripts{
     <script src="~/lib/mark.js/jquery.mark.es6.min.js"></script>
     <script src="~/lib/overlayscrollbars/js/jquery.overlayScrollbars.min.js"></script>
+    <script src="~/lib/ckeditor/ckeditor.js"></script>
     <environment include="Development">
         <script src="~/js/workflow/index.js" asp-append-version="true"></script>
     </environment>
@@ -61,17 +76,17 @@
 
 <div class="row">
 
-    <div class="col-12 col-sm-5 col-md-4 col-lg-3 col-xl-2 @(isRtl ? "pl-sm-0" : "pr-sm-0")">
+    <div class="col-12 col-sm-5 col-md-4 col-lg-3 col-xl-2 @(isRtl ? "padd-sm-l-0" : "padd-sm-r-0")">
         <div id="wf-sidebar">
             <form id="wf-sidebar-search-form" autocomplete="off">
                 <div class="row">
-                    <div class="col pr-sm-0">
+                    <div class="col @(isRtl ? "padd-sm-l-0" : "padd-sm-r-0")">
                         <div class="position-relative">
                             <input id="wf-sidebar-search" name="keyword" class="form-control form-control-sm" />
                             <span class="fa fa-search position-absolute" onclick="sidebarSearch()"></span>
                         </div>
                     </div>
-                    <div class="col pl-sm-0">
+                    <div class="col @(isRtl ? "padd-sm-r-0" : "padd-sm-l-0")">
                         <select class="form-control form-control-sm" name="category" onchange="sidebarSearch()">
                             <option value="current" selected="selected">@Localizer["Current folder"]</option>
                             <option value="all">@Localizer["All items"]</option>
@@ -82,13 +97,13 @@
             <div class="row">
                 <div class="col-12">
                     <div class="row">
-                        <div class="col-auto @(isRtl ? "pl-0" : "pr-0")">
+                        <div class="col-auto @(isRtl ? "padd-l-0" : "padd-r-0")">
                             <span class="wf-sidebar-tab @(!(status.Equals("read") || status.Equals("unread")) ? "active" : "")" data-status="all">@Localizer["All"]</span>
                         </div>
-                        <div class="col-auto @(isRtl ? "pl-0" : "pr-0")">
+                        <div class="col-auto @(isRtl ? "padd-l-0" : "padd-r-0")">
                             <span class="wf-sidebar-tab @(status.Equals("unread") ? "active" : "")" data-status="unread">@Localizer["Unread"]</span>
                         </div>
-                        <div class="col-auto @(isRtl ? "pl-0" : "pr-0")">
+                        <div class="col-auto @(isRtl ? "padd-l-0" : "padd-r-0")">
                             <span class="wf-sidebar-tab @(status.Equals("read") ? "active" : "")" data-status="read">@Localizer["Read"]</span>
                         </div>
                     </div>
@@ -141,7 +156,7 @@
         </div>
     </div>
 
-    <div id="wf-content-container" class="col-12 col-sm-7 col-md-8 col-lg-9 col-xl-10 @(isRtl ? "pr-sm-0" : "pl-sm-0")">
+    <div id="wf-content-container" class="col-12 col-sm-7 col-md-8 col-lg-9 col-xl-10 @(isRtl ? "padd-sm-r-0" : "padd-sm-l-0")">
         <div id="wf-content" class="position-relative">
 
         </div>

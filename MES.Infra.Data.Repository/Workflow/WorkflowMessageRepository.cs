@@ -83,7 +83,8 @@ namespace MES.Infra.Data.Repository.Workflow
                             SenderName = d.Firstname + " " + d.Lastname,
                             Title = a.Title,
                             Type = a.Type,
-                            RowId = a.RowId
+                            RowId = a.RowId,
+                            SenderId = d.Id
                         };
             return query;
         }

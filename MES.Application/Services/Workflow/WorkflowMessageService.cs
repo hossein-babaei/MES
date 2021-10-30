@@ -1,8 +1,10 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.Workflow;
+using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.Workflow;
 using MES.Domain.Commands.Workflow.WorkflowMessage;
+using MES.Domain.Commands.Workflow.WorkflowMessage.Custom;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.Workflow;
 using MES.Domain.Models.Workflow;
@@ -16,6 +18,7 @@ namespace MES.Application.Services.Workflow
     public class WorkflowMessageService : Service<WorkflowMessage, WorkflowMessageViewModel, CreateWorkflowMessageCommand, EditWorkflowMessageCommand, DeleteWorkflowMessageCommand>, IWorkflowMessageService
     {
         private readonly IMapper _autoMapper;
+        private readonly IMediatorHandler _bus;
         private readonly IWorkflowMessageRepository _repository;
 
         public WorkflowMessageService(IWorkflowMessageRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateWorkflowMessageCommand(), new EditWorkflowMessageCommand(), new DeleteWorkflowMessageCommand())
@@ -34,6 +37,11 @@ namespace MES.Application.Services.Workflow
             return await _repository.GetWorkflowSidebarMessages(userId, categoryRowId, status)
                 .OrderByDescending(a => a.MessageTime).Skip((pageNumber - 1) * pageSize).Take(pageSize)
                 .ProjectTo<WorkflowMessageSidebarViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
+        }
+
+        public async Task<List<PresentationNotifierModel>> SaveReply(string userId, string rowId, string subject, string receiverId, string note)
+        {
+            return await _bus.SendCommand(new SaveReplyCommand(userId, rowId, subject, receiverId, note));
         }
 
         public async Task<List<WorkflowMessageSidebarViewModel>> SearchSidebar(int pageNumber, int pageSize, string userId, string categoryRowId, string status, string searchCategory, string keyword)

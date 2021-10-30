@@ -296,6 +296,69 @@ $('#wf-sidebar-search-form').on('submit', function (e) {
     sidebarSearch();
 });
 
+function wfReply(rowId) {
+    $.ajax({
+        type: 'GET',
+        url: '/Workflow/Reply',
+        data: { 'rowId': rowId },
+        dataType: 'html',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            $('#modal-section').html(r);
+
+            if (isRtl)
+                CKEDITOR.replace('reply-content', {
+                    customConfig: '/lib/ckeditor/config.js'
+                });
+            else
+                CKEDITOR.replace('reply-content', {
+                    customConfig: '/lib/ckeditor/config-ltr.js'
+                });
+
+            $('#reply-modal').modal('show');
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+}
+
+function saveWfReply() {
+    let replyModal = $('#reply-modal'),
+        userInput = CKEDITOR.instances['reply-content'].getData();
+
+    if (userInput != '') {
+
+        let subject = replyModal.find('#subject').val(),
+            rowId = replyModal.find('#row-id').val(),
+            receiverId = replyModal.find('#sender-id').val()
+
+        $.ajax({
+            type: 'POST',
+            url: '/Workflow/Reply',
+            data: { 'rowId': rowId, 'subject': subject, 'receiverId': receiverId, 'note': note },
+            dataType: 'html',
+            beforeSend: function () {
+                preloader();
+            },
+            success: function (r) {
+                $('#reply-modal').modal('show');
+            },
+            error: function (e) {
+                notify(e.responseText, 'error');
+            },
+            complete: function () {
+                preloader();
+            }
+        });
+    }
+}
+
 $(function () {
     //reseting sidebar search input tag onload
     $('#wf-sidebar-search').val('');

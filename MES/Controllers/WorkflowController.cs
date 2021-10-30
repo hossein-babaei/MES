@@ -84,5 +84,23 @@ namespace MES.Mvc.Controllers
                 return Json(new { Message = e.Message, Status = "error" });
             }
         }
+
+        [HttpGet]
+        public async Task<IActionResult> Reply(string rowId)
+        {
+            if (string.IsNullOrWhiteSpace(rowId))
+                return NotFound();
+
+            return PartialView("_Reply", await _messageService.GetMessageContent(rowId));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Reply(string rowId, string subject, string receiverId, string note)
+        {
+            if (string.IsNullOrWhiteSpace(rowId) || string.IsNullOrWhiteSpace(subject) || string.IsNullOrWhiteSpace(receiverId) || string.IsNullOrWhiteSpace(note))
+                return BadRequest();
+
+            string userId = _userManager.GetUserId(User);
+        }
     }
 }

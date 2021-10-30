@@ -1,4 +1,5 @@
-﻿using MES.Application.ViewModels.Workflow;
+﻿using MES.Application.Library.PresentationNotifier;
+using MES.Application.ViewModels.Workflow;
 using MES.Domain.Commands.Workflow.WorkflowMessage;
 using MES.Domain.Models.Workflow;
 using System.Collections.Generic;
@@ -8,6 +9,7 @@ namespace MES.Application.Interfaces.Workflow
 {
     public interface IWorkflowMessageService : IService<WorkflowMessage, WorkflowMessageViewModel, CreateWorkflowMessageCommand, EditWorkflowMessageCommand, DeleteWorkflowMessageCommand>
     {
+        Task<List<PresentationNotifierModel>> SaveReply(string userId, string rowId, string subject, string receiverId, string note);
         Task<int> UnreadWorkflowMessageCount(string userId);
         Task<WorkflowMessageContentViewModel> GetMessageContent(string messageRowId);
         Task<List<WorkflowMessageSidebarViewModel>> GetSidebar(int pageNumber, int pageSize, string userId, string categoryRowId, string status);

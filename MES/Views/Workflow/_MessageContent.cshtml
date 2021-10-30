@@ -15,7 +15,7 @@
 
     <div class="row">
         <div class="col-12">
-            <div class="d-inline-block my-1 pointer @(isRtl ? "ml-3" : "mr-3")">
+            <div class="d-inline-block my-1 pointer @(isRtl ? "ml-3" : "mr-3")" onclick="wfReply('@Model.RowId')">
                 <span class="fa fa-mail-reply"></span>
                 <span class="xs">@Localizer["Reply"]</span>
             </div>
@@ -36,7 +36,7 @@
                             <p class="lg m-0 title">@Model.Title</p>
                         </div>
                         <div class="col-auto">
-                            <span class="xs">@Model.MessageTime.ToShortDateString()</span>
+                            <span class="xs">@Model.MessageTime.ToString("yyyy/MM/dd - HH:mm:ss")</span>
                         </div>
                     </div>
                 </div>

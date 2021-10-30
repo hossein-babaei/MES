@@ -43,6 +43,7 @@ namespace MES.Application.ViewModels.Workflow
         public WorkflowMessageType Type { get; set; }
         public string SenderName { get; set; }
         public string SenderAvatar { get; set; }
+        public string SenderId { get; set; }
         public DateTime MessageTime { get; set; }
         public string RowId { get; set; }
     }
