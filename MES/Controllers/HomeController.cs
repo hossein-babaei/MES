@@ -183,6 +183,12 @@ namespace MES.Controllers
             return PartialView("_SystemHelpModal", item);
         }
 
+        [HttpPost]
+        public PartialViewResult ShowNotificationModalByAjax(List<PresentationNotifierModel> messages)
+        {
+            return PartialView("_NotificationModal", messages);
+        }
+
         public IActionResult AccessDenied()
         {
             return StatusCode(403);

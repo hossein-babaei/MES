@@ -450,6 +450,25 @@ function notificationCategoryHandler(select, selectType) {
     }
 }
 
+function showNotificationModal(messages) {
+
+    if (messages.length > 0)
+        $.ajax({
+            type: 'POST',
+            url: '/Home/ShowNotificationModalByAjax',
+            data: { 'messages': messages },
+            dataType: 'html',
+            success: function (r) {
+                $('#modal-section').find('#notification-list-modal').remove();
+                $('#modal-section').append(r);
+                $('#notification-list-modal').modal('show');
+            },
+            error: function (e) {
+                notify(e.responseText, 'error');
+            }
+        });
+}
+
 //data annotations click event to load system help
 $(document).on('click', '[data-help-key]', function () {
     getSystemHelpContent($(this).data('help-key'), 'dataAnnotations');

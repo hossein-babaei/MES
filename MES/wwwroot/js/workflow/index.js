@@ -307,6 +307,7 @@ function wfReply(rowId) {
         },
         success: function (r) {
             $('#modal-section').html(r);
+            bsCustomFileInput.init();
 
             if (isRtl)
                 CKEDITOR.replace('reply-content', {
@@ -336,26 +337,61 @@ function saveWfReply() {
 
         let subject = replyModal.find('#subject').val(),
             rowId = replyModal.find('#row-id').val(),
-            receiverId = replyModal.find('#sender-id').val()
+            receiverId = replyModal.find('#sender-id').val(),
+            files = replyModal.find('#reply-attachments')[0].files,
+            formData = new FormData();
 
-        $.ajax({
-            type: 'POST',
-            url: '/Workflow/Reply',
-            data: { 'rowId': rowId, 'subject': subject, 'receiverId': receiverId, 'note': note },
-            dataType: 'html',
-            beforeSend: function () {
+        if (files.length > 0) {
+            $.each(files, function (i, v) {
+                formData.append('files[]', v);
+            });
+        }
+
+        formData.append('rowId', rowId);
+        formData.append('subject', subject);
+        formData.append('receiverId', receiverId);
+        formData.append('note', userInput);
+
+        preloader();
+
+        ajax = new XMLHttpRequest();
+        //ajax.upload.addEventListener("progress", progressHandler, false);
+        ajax.addEventListener("load", completeHandler, false);
+        ajax.addEventListener("error", transferFailed);
+        ajax.open("POST", "/Workflow/Reply");
+        ajax.send(formData);
+
+        function completeHandler() {
+            notify('', 'success');
+            setTimeout(function () {
                 preloader();
-            },
-            success: function (r) {
-                $('#reply-modal').modal('show');
-            },
-            error: function (e) {
-                notify(e.responseText, 'error');
-            },
-            complete: function () {
+            }, 1000);
+        }
+        function transferFailed() {
+            notify('An error occurred while transferring the file.', 'error');
+            setTimeout(function () {
                 preloader();
-            }
-        });
+            }, 1000);
+        }
+
+        //$.ajax({
+        //    type: 'POST',
+        //    url: '/Workflow/Reply',
+        //    data: { 'rowId': rowId, 'subject': subject, 'receiverId': receiverId, 'note': note },
+        //    dataType: 'json',
+        //    beforeSend: function () {
+        //        preloader();
+        //    },
+        //    success: function (r) {
+        //        showNotificationModal(r);
+        //    },
+        //    error: function (e) {
+        //        notify(e.responseText, 'error');
+        //    },
+        //    complete: function () {
+        //        preloader();
+        //    }
+        //});
     }
 }
 

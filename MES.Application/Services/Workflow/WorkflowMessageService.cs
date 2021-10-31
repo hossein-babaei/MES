@@ -39,9 +39,9 @@ namespace MES.Application.Services.Workflow
                 .ProjectTo<WorkflowMessageSidebarViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
 
-        public async Task<List<PresentationNotifierModel>> SaveReply(string userId, string rowId, string subject, string receiverId, string note)
+        public async Task<List<PresentationNotifierModel>> SaveReply(string userId, long messageId, long workflowStepId, string subject, string receiverId, string note)
         {
-            return await _bus.SendCommand(new SaveReplyCommand(userId, rowId, subject, receiverId, note));
+            return await _bus.SendCommand(new SaveReplyCommand(userId, messageId, workflowStepId, subject, receiverId, note));
         }
 
         public async Task<List<WorkflowMessageSidebarViewModel>> SearchSidebar(int pageNumber, int pageSize, string userId, string categoryRowId, string status, string searchCategory, string keyword)

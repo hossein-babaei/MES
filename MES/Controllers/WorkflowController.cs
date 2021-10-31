@@ -1,30 +1,39 @@
-﻿using MES.Application.Interfaces.Workflow;
+﻿using MES.Application.Interfaces.System;
+using MES.Application.Interfaces.Workflow;
 using MES.Application.Library.Enums;
+using MES.Application.Library.Extensions;
 using MES.Application.Library.Extenstions;
 using MES.Domain.Base.Interfaces;
 using MES.Domain.Models;
 using MES.Mvc.Models;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
+using System;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace MES.Mvc.Controllers
 {
     public class WorkflowController : Controller
     {
+        private readonly IWebHostEnvironment _environment;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IStringLocalizer<MessageResource> _localizer;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ISystemAttachmentService _systemAttachmentService;
         private readonly IWorkflowMessageService _messageService;
         private readonly IWorkflowRecipientService _recipientService;
         private readonly IWorkflowMessageCategoryService _messageCategoryService;
 
-        public WorkflowController(UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, IWorkflowMessageService messageService, IWorkflowRecipientService recipientService, IWorkflowMessageCategoryService messageCategoryService)
+        public WorkflowController(IWebHostEnvironment environment, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, ISystemAttachmentService systemAttachmentService, IWorkflowMessageService messageService, IWorkflowRecipientService recipientService, IWorkflowMessageCategoryService messageCategoryService)
         {
+            _environment = environment;
             _userManager = userManager;
             _localizer = localizer;
             _unitOfWork = unitOfWork;
+            _systemAttachmentService = systemAttachmentService;
             _messageService = messageService;
             _recipientService = recipientService;
             _messageCategoryService = messageCategoryService;
@@ -101,6 +110,65 @@ namespace MES.Mvc.Controllers
                 return BadRequest();
 
             string userId = _userManager.GetUserId(User);
+
+            var message = await _messageService.Find(rowId);
+            if (message == null)
+                return NotFound();
+
+
+            var files = Request.Form.Files;
+
+            if (files.Any())
+                foreach (var file in files)
+                {
+                    try
+                    {
+                        string route = System.IO.Path.Combine(_environment.WebRootPath, "workflow-attachments");
+                        string newFileName = await FileUploader.Upload(file, route);
+                        await _systemAttachmentService.Create(new Application.ViewModels.System.SystemAttachmentViewModel
+                        {
+                            CreateDateTime = DateTime.Now,
+                            FileSize = file.Length.ToString(),
+                            Name = newFileName,
+                            Route = route,
+                            Type = SystemAttachmentType.WorkflowMessage,
+                            UploadedByUserId = userId
+                        });
+                    }
+                    catch (System.Exception)
+                    {
+
+                        throw;
+                    }
+                }
+
+
+            var result = await _messageService.SaveReply(userId, message.Id, message.WorkflowStepId, subject, receiverId, note);
+            if (!result.Any(a => a.Type.Equals(ViewNotificationTypes.error)))
+                try
+                {
+                    await _unitOfWork.CommitAsync();
+                    result.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
+                    {
+                        Description = _localizer[Application.Library.Messages.SuccessMessage.OperationSuccess],
+                        Title = _localizer["Success"],
+                        Type = ViewNotificationTypes.success
+                    });
+
+                }
+                catch (System.Exception ex)
+                {
+                    //throw new System.Exception(ex.Message, ex.InnerException);
+                    result.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
+                    {
+                        Description = _localizer[ex.Message],
+                        Title = _localizer["Exception"],
+                        Type = ViewNotificationTypes.error
+                    });
+                }
+
+
+            return Json(result);
         }
     }
 }
