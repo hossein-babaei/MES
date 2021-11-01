@@ -26,7 +26,7 @@ namespace MES.Application.AutoMapper
         public ViewModelToDomainProfile()
         {
             CreateMap<SystemAttachmentViewModel, CreateSystemAttachmentCommand>()
-                .ConstructUsing(c => new CreateSystemAttachmentCommand(c.Type, c.Name, c.Route, c.FileSize, c.UploadedByUserId));
+                .ConstructUsing(c => new CreateSystemAttachmentCommand(c.Type, c.Name, c.Route, c.FileSize, c.UploadedByUserId, c.RowId));
             CreateMap<SystemAttachmentViewModel, EditSystemAttachmentCommand>()
                 .ConstructUsing(c => new EditSystemAttachmentCommand(c.Id, c.Type, c.Name, c.Route, c.FileSize, c.CreateDateTime, c.UploadedByUserId));
             CreateMap<SystemAttachmentViewModel, DeleteSystemAttachmentCommand>()

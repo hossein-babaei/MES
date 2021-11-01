@@ -1,10 +1,13 @@
 ﻿using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemAttachment;
 using MES.Domain.Models.System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace MES.Application.Interfaces.System
 {
     public interface ISystemAttachmentService : IService<SystemAttachment, SystemAttachmentViewModel, CreateSystemAttachmentCommand, EditSystemAttachmentCommand, DeleteSystemAttachmentCommand>
     {
+        Task<List<string>> GetListOfIdsByListOfRowIds(List<string> RowIdList);
     }
 }

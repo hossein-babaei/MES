@@ -23,6 +23,7 @@ namespace MES.Application.Services.Workflow
 
         public WorkflowMessageService(IWorkflowMessageRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateWorkflowMessageCommand(), new EditWorkflowMessageCommand(), new DeleteWorkflowMessageCommand())
         {
+            _bus = bus;
             _repository = repository;
             _autoMapper = autoMapper;
         }
@@ -39,9 +40,10 @@ namespace MES.Application.Services.Workflow
                 .ProjectTo<WorkflowMessageSidebarViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
 
-        public async Task<List<PresentationNotifierModel>> SaveReply(string userId, long messageId, long workflowStepId, string subject, string receiverId, string note)
+        public async Task<List<PresentationNotifierModel>> SaveReply(string userId, long messageId, long workflowStepId, string subject, string receiverId, string note, string attachments)
         {
-            return await _bus.SendCommand(new SaveReplyCommand(userId, messageId, workflowStepId, subject, receiverId, note));
+            var cmd = new SaveReplyCommand() { UserId = userId, MessageId = messageId, WorkflowStepId = workflowStepId, Subject = subject, ReceiverId = receiverId, Note = note, Attachments = attachments };
+            return await _bus.SendCommand(cmd);
         }
 
         public async Task<List<WorkflowMessageSidebarViewModel>> SearchSidebar(int pageNumber, int pageSize, string userId, string categoryRowId, string status, string searchCategory, string keyword)

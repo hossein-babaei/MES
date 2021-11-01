@@ -23,7 +23,7 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowMessage.Custom
         {
             var message = new Models.Workflow.WorkflowMessage
             {
-                Attachment = "",
+                Attachment = request.Attachments,
                 Note = request.Note,
                 RelatedMessageId = request.MessageId,
                 Title = request.Subject,

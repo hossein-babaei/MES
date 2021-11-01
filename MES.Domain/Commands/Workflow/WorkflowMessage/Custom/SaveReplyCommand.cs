@@ -10,15 +10,17 @@ namespace MES.Domain.Commands.Workflow.WorkflowMessage.Custom
         public string Subject { get; set; }
         public string ReceiverId { get; set; }
         public string Note { get; set; }
+        public string Attachments { get; set; }
 
-        public SaveReplyCommand(string userId, long messageId, long workflowStepId, string subject, string receiverId, string note)
-        {
-            UserId = userId;
-            MessageId = messageId;
-            WorkflowStepId = workflowStepId;
-            Subject = subject;
-            ReceiverId = receiverId;
-            Note = note;
-        }
+        //public SaveReplyCommand(string userId, long messageId, long workflowStepId, string subject, string receiverId, string note, string attachments)
+        //{
+        //    UserId = userId;
+        //    MessageId = messageId;
+        //    WorkflowStepId = workflowStepId;
+        //    Subject = subject;
+        //    ReceiverId = receiverId;
+        //    Note = note;
+        //    Attachments = attachments;
+        //}
     }
 }

@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -44,6 +45,7 @@ namespace MES.Mvc.Controllers
         {
             string userId = _userManager.GetUserId(User);
             ViewData["Status"] = status;
+            ViewData["UserId"] = userId;
             ViewData["Categories"] = await _messageCategoryService.GetByUserId(userId);
 
             return View(await _messageService.GetSidebar(1, 15, userId, EnumExtensions.GetEnumValue<WorkflowSystemicCategory>("Inbox").ToString(), string.IsNullOrWhiteSpace(status) ? "all" : status));
@@ -117,10 +119,13 @@ namespace MES.Mvc.Controllers
 
 
             var files = Request.Form.Files;
+            List<string> fileRowIds = new();
 
             if (files.Any())
+            {
                 foreach (var file in files)
                 {
+                    string fileRowId = Guid.NewGuid().ToString();
                     try
                     {
                         string route = System.IO.Path.Combine(_environment.WebRootPath, "workflow-attachments");
@@ -132,18 +137,29 @@ namespace MES.Mvc.Controllers
                             Name = newFileName,
                             Route = route,
                             Type = SystemAttachmentType.WorkflowMessage,
-                            UploadedByUserId = userId
+                            UploadedByUserId = userId,
+                            RowId = fileRowId
                         });
+                        fileRowIds.Add(fileRowId);
                     }
-                    catch (System.Exception)
+                    catch (Exception)
                     {
-
                         throw;
                     }
                 }
+                try
+                {
+                    await _unitOfWork.CommitAsync();
+                }
+                catch (Exception)
+                {
+                    throw;
+                }
+            }
 
-
-            var result = await _messageService.SaveReply(userId, message.Id, message.WorkflowStepId, subject, receiverId, note);
+            var ids = await _systemAttachmentService.GetListOfIdsByListOfRowIds(fileRowIds);
+            string attachments = string.Join(',', ids);
+            var result = await _messageService.SaveReply(userId, message.Id, message.WorkflowStepId, subject, receiverId, note, attachments);
             if (!result.Any(a => a.Type.Equals(ViewNotificationTypes.error)))
                 try
                 {
@@ -156,9 +172,17 @@ namespace MES.Mvc.Controllers
                     });
 
                 }
-                catch (System.Exception ex)
+                catch (Exception ex)
                 {
                     //throw new System.Exception(ex.Message, ex.InnerException);
+                    if (fileRowIds.Any())
+                    {
+                        foreach (var item in fileRowIds)
+                            await _systemAttachmentService.Delete(item);
+
+                        await _unitOfWork.CommitAsync();
+                    }
+
                     result.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
                     {
                         Description = _localizer[ex.Message],

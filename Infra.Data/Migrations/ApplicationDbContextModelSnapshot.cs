@@ -1948,7 +1948,6 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<DateTime?>("ReadDateTime")
-                        .IsRequired()
                         .HasColumnType("datetime2");
 
                     b.Property<string>("ReceiverUserId")

@@ -12,6 +12,7 @@ using MES.Domain.CommandHandlers.System.SystemLanguage;
 using MES.Domain.CommandHandlers.System.SystemTranslate;
 using MES.Domain.CommandHandlers.Workflow.WorkflowInfo;
 using MES.Domain.CommandHandlers.Workflow.WorkflowMessage;
+using MES.Domain.CommandHandlers.Workflow.WorkflowMessage.Custom;
 using MES.Domain.CommandHandlers.Workflow.WorkflowMessageCategory;
 using MES.Domain.CommandHandlers.Workflow.WorkflowRecipient;
 using MES.Domain.CommandHandlers.Workflow.WorkflowRecipient.Custom;
@@ -23,6 +24,7 @@ using MES.Domain.Commands.System.SystemLanguage;
 using MES.Domain.Commands.System.SystemTranslate;
 using MES.Domain.Commands.Workflow.WorkflowInfo;
 using MES.Domain.Commands.Workflow.WorkflowMessage;
+using MES.Domain.Commands.Workflow.WorkflowMessage.Custom;
 using MES.Domain.Commands.Workflow.WorkflowMessageCategory;
 using MES.Domain.Commands.Workflow.WorkflowRecipient;
 using MES.Domain.Commands.Workflow.WorkflowRecipient.Custom;
@@ -85,6 +87,7 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<CreateWorkflowMessageCommand, List<PresentationNotifierModel>>, CreateWorkflowMessageHandler>();
             services.AddScoped<IRequestHandler<EditWorkflowMessageCommand, List<PresentationNotifierModel>>, EditWorkflowMessageHandler>();
             services.AddScoped<IRequestHandler<DeleteWorkflowMessageCommand, List<PresentationNotifierModel>>, DeleteWorkflowMessageHandler>();
+            services.AddScoped<IRequestHandler<SaveReplyCommand, List<PresentationNotifierModel>>, SaveReplyHandler>();
 
             services.AddScoped<IRequestHandler<CreateWorkflowRecipientCommand, List<PresentationNotifierModel>>, CreateWorkflowRecipientHandler>();
             services.AddScoped<IRequestHandler<EditWorkflowRecipientCommand, List<PresentationNotifierModel>>, EditWorkflowRecipientHandler>();

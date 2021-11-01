@@ -23,7 +23,6 @@ namespace MES.Domain.Models.Workflow
         public DateTime? ReminderDateTime { get; set; }
 
         [Display(Name = "WorkflowRecipient**ReadDateTime")]
-        [Required(ErrorMessage = "Filling {0} is required.")]
         public DateTime? ReadDateTime { get; set; }
 
         [Display(Name = "WorkflowRecipient**ReceiverUserId")]

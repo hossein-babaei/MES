@@ -1,4 +1,4 @@
-﻿let fetchType = $('#wf-sidebar-item-container').data('type');
+﻿let fetchType = $('#wf-sidebar-item-container').data('type'), userId = $('#wf-siebar').data('user-id');
 
 function pageZoom(op) {
     let step = 10, max = 200, min = 50, currentValue = parseInt($('#wf-footer-tools #zoom-val').val());
@@ -362,7 +362,9 @@ function saveWfReply() {
         ajax.send(formData);
 
         function completeHandler() {
-            notify('', 'success');
+            $('#reply-modal').modal('hide');
+            showNotificationModal(r);
+
             setTimeout(function () {
                 preloader();
             }, 1000);
