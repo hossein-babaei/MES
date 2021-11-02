@@ -6,6 +6,7 @@ namespace MES.Domain.DirectCommands.Workflow.WorkflowMessage
     public class GetWorkflowMessageSidebarCommand
     {
         public long Id { get; set; }
+        public long? RelatedMessageId { get; set; }
         public string Attachment { get; set; }
         public string Title { get; set; }
         public bool IsDone { get; set; } = false;

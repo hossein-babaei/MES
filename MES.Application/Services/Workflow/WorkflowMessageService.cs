@@ -6,9 +6,11 @@ using MES.Application.ViewModels.Workflow;
 using MES.Domain.Commands.Workflow.WorkflowMessage;
 using MES.Domain.Commands.Workflow.WorkflowMessage.Custom;
 using MES.Domain.Core.Bus;
+using MES.Domain.Interfaces.System;
 using MES.Domain.Interfaces.Workflow;
 using MES.Domain.Models.Workflow;
 using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -20,17 +22,46 @@ namespace MES.Application.Services.Workflow
         private readonly IMapper _autoMapper;
         private readonly IMediatorHandler _bus;
         private readonly IWorkflowMessageRepository _repository;
+        private readonly ISystemAttachmentRepository _attachmentRepository;
 
-        public WorkflowMessageService(IWorkflowMessageRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateWorkflowMessageCommand(), new EditWorkflowMessageCommand(), new DeleteWorkflowMessageCommand())
+        public WorkflowMessageService(IWorkflowMessageRepository repository, ISystemAttachmentRepository attachmentRepository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateWorkflowMessageCommand(), new EditWorkflowMessageCommand(), new DeleteWorkflowMessageCommand())
         {
             _bus = bus;
             _repository = repository;
             _autoMapper = autoMapper;
+            _attachmentRepository = attachmentRepository;
         }
 
         public async Task<WorkflowMessageContentViewModel> GetMessageContent(string messageRowId)
         {
-            return await _repository.GetWorkflowMessageContent(messageRowId).AsNoTracking().ProjectTo<WorkflowMessageContentViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();
+            var content = await _repository.GetWorkflowMessageContent(messageRowId).AsNoTracking().ProjectTo<WorkflowMessageContentViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();
+
+            if (!string.IsNullOrEmpty(content.Attachment))
+            {
+                var ids = content.Attachment.Split(',').ToList().Select(long.Parse).ToList();
+                content.Attachment = "";
+
+                var attachments = await _attachmentRepository.Get().AsNoTracking().Where(a => ids.Contains(a.Id)).ToListAsync();
+                foreach (var item in attachments)
+                {
+                    string route = "/";
+                    var routeArr = item.Route.Split('\\');
+                    var indexOfRequiredRoute = Array.IndexOf(routeArr, "wwwroot") + 1;
+
+                    while (indexOfRequiredRoute < routeArr.Length)
+                    {
+                        route += $"{routeArr[indexOfRequiredRoute]}/";
+                        indexOfRequiredRoute++;
+                    }
+
+                    if(item.Equals(attachments.Last()))
+                        content.Attachment += $"{route}{item.Name}";
+                    else
+                        content.Attachment += $"{route}{item.Name};;";
+                }
+            }
+
+            return content;
         }
 
         public async Task<List<WorkflowMessageSidebarViewModel>> GetSidebar(int pageNumber, int pageSize, string userId, string categoryRowId, string status)

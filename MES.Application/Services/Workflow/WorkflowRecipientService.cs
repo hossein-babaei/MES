@@ -7,7 +7,9 @@ using MES.Domain.Commands.Workflow.WorkflowRecipient.Custom;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.Workflow;
 using MES.Domain.Models.Workflow;
+using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace MES.Application.Services.Workflow
@@ -15,9 +17,18 @@ namespace MES.Application.Services.Workflow
     public class WorkflowRecipientService : Service<WorkflowRecipient, WorkflowRecipientViewModel, CreateWorkflowRecipientCommand, EditWorkflowRecipientCommand, DeleteWorkflowRecipientCommand>, IWorkflowRecipientService
     {
         private readonly IMediatorHandler _bus;
-        public WorkflowRecipientService(IWorkflowRecipientRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateWorkflowRecipientCommand(), new EditWorkflowRecipientCommand(), new DeleteWorkflowRecipientCommand())
+        private readonly IWorkflowRecipientRepository _repository;
+        private readonly IWorkflowMessageRepository _messageRepository;
+        public WorkflowRecipientService(IWorkflowRecipientRepository repository, IWorkflowMessageRepository messageRepository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateWorkflowRecipientCommand(), new EditWorkflowRecipientCommand(), new DeleteWorkflowRecipientCommand())
         {
             _bus = bus;
+            _repository = repository;
+            _messageRepository = messageRepository;
+        }
+
+        public async Task<bool> CheckUserIdInReceivers(string messageRowId, string userId)
+        {
+            return await _repository.Get().AnyAsync(a => a.ReceiverUserId.Equals(userId) && a.MessageId.Equals(_messageRepository.Get().AsNoTracking().Where(a => a.RowId.Equals(messageRowId)).Select(a => a.Id).First()));
         }
 
         public async Task<List<PresentationNotifierModel>> UpdateIsDeletedByMessageRowId(string messageRowId, string receiverId)

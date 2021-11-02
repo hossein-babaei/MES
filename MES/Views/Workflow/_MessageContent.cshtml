@@ -1,6 +1,6 @@
 ﻿@model MES.Application.ViewModels.Workflow.WorkflowMessageContentViewModel
 
-@{ 
+@{
     var isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
 }
 
@@ -48,7 +48,30 @@
     </div>
 </div>
 
-<div class="zoomable">@Html.Raw(Model.Note)</div>
+<div class="zoomable">
+
+    @if (!string.IsNullOrEmpty(Model.Attachment))
+    {
+        var attachments = Model.Attachment.Split(";;");
+
+        <div class="col-12">
+            <div class="row">
+                @foreach (var item in attachments)
+                {
+                    <div class="col-auto">
+                        <a class="attachment-item" href="@item" target="_blank">
+                            @item
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="col-12">
+            <hr />
+        </div>
+    }
+    @Html.Raw(Model.Note)
+</div>
 
 <div id="wf-footer-tools">
     <div class="row">

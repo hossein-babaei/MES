@@ -117,7 +117,7 @@
                         {
                             foreach (var item in Model)
                             {
-                                <div class="wf-sidebar-item @(item.IsRead ? "" : "unread")" data-row-id="@item.RowId" onclick="getMessageContent(this)">
+                                <div class="wf-sidebar-item @(item.IsRead ? "" : "unread")" data-related="@item.RelatedMessageId" data-row-id="@item.RowId" onclick="getMessageContent(this)">
                                     <div>
                                         <div class="row">
                                             <div class="col-12">

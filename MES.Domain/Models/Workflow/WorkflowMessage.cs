@@ -13,6 +13,9 @@ namespace MES.Domain.Models.Workflow
         [Key]
         public long Id { get; set; }
 
+        [Display(Name = "WorkflowMessage**CreateDateTime")]
+        public DateTime CreateDateTime { get; set; } = DateTime.Now;
+
         [Display(Name = "WorkflowMessage**Title")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]

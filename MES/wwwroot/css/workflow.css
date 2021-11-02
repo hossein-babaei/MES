@@ -132,9 +132,9 @@
             color: #ff0000
         }
 
-    .wf-sidebar-item:hover .fa-trash {
+    /*.wf-sidebar-item:hover .fa-trash {
         display: block
-    }
+    }*/
 
     .wf-sidebar-item:hover .fa-paperclip {
         right: 30px
@@ -172,6 +172,13 @@
 .wf-cnt-avatar {
     border-radius: 50%;
     border: 1px solid #c8ced3
+}
+
+.attachment-item{
+    display: inline-block;
+    border: 1px solid #ccc;
+    padding: 5px 10px;
+    max-width: 300px;
 }
 
 @media (max-width: 576px) {

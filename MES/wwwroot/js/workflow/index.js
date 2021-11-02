@@ -46,8 +46,11 @@ function getMessageContent(t) {
 
                 $('.wf-sidebar-item').removeClass('loaded');
                 tag.addClass('loaded');
-                if (tag.hasClass('unread'))
-                    tag.removeClass('unread');
+
+                if ($('#wf-main-menu a.active').data('category') == 'Inbox') {
+                    if (tag.hasClass('unread'))
+                        tag.removeClass('unread');
+                }
 
                 if (fetchType == 'search') {
                     let keyword = $('#wf-sidebar-search-form input[name=keyword]').val();
@@ -223,8 +226,12 @@ function sidebarSearch() {
 }
 
 $('#wf-main-menu a').click(function () {
-    let clickedItem = $(this),
-        type = $('#wf-sidebar-item-container').data('type'),
+    let clickedItem = $(this);
+
+    if (clickedItem.hasClass('active'))
+        return false;
+
+    let type = $('#wf-sidebar-item-container').data('type'),
         ajaxUrl = '/Workflow/Index',
         data = { 'pageNumber': 1, 'categoryRowId': clickedItem.data('category'), 'status': $('.wf-sidebar-tab.active').data('status') };
 
@@ -258,8 +265,12 @@ $('#wf-main-menu a').click(function () {
 });
 
 $('.wf-sidebar-tab').click(function () {
-    let clickedItem = $(this),
-        ajaxUrl = '/Workflow/Index',
+    let clickedItem = $(this);
+
+    if (clickedItem.hasClass('active'))
+        return false;
+
+    let ajaxUrl = '/Workflow/Index',
         data = { 'pageNumber': 1, 'categoryRowId': $('#wf-main-menu a.active').data('category'), 'status': clickedItem.data('status') };
 
     if (fetchType == 'search') {
@@ -396,6 +407,18 @@ function saveWfReply() {
         //});
     }
 }
+
+$(document).on('mouseenter', '.wf-sidebar-item', function () {
+    let related = $(this).data('related'),
+        category = $('#wf-main-menu a.active').data('category');
+
+    if (category != 'Sent' && related == '') 
+        $(this).find('.fa-trash').css('display', 'block');
+});
+
+$(document).on('mouseleave', '.wf-sidebar-item', function () {
+    $(this).find('.fa-trash').css('display', 'none');
+});
 
 $(function () {
     //reseting sidebar search input tag onload

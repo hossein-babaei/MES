@@ -71,8 +71,12 @@ namespace MES.Mvc.Controllers
 
             if (isUnread)
             {
-                await _recipientService.UpdateIsReadByMessageRowId(rowId, _userManager.GetUserId(User));
-                await _unitOfWork.CommitAsync();
+                string userId = _userManager.GetUserId(User);
+                if (await _recipientService.CheckUserIdInReceivers(rowId, userId))
+                {
+                    await _recipientService.UpdateIsReadByMessageRowId(rowId, userId);
+                    await _unitOfWork.CommitAsync();
+                }
             }
 
             return PartialView("_MessageContent", await _messageService.GetMessageContent(rowId));

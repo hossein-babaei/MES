@@ -19,6 +19,7 @@ namespace MES.Application.ViewModels.Workflow
     public class WorkflowMessageSidebarViewModel
     {
         public long Id { get; set; }
+        public long? RelatedMessageId { get; set; }
         public string Attachment { get; set; }
         public string Title { get; set; }
         public string Note { get; set; }
