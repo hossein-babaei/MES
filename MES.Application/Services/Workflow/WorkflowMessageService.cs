@@ -38,27 +38,21 @@ namespace MES.Application.Services.Workflow
 
             if (!string.IsNullOrEmpty(content.Attachment))
             {
+                content.Attachments = new List<ContentAttachment>();
+
                 var ids = content.Attachment.Split(',').ToList().Select(long.Parse).ToList();
-                content.Attachment = "";
 
                 var attachments = await _attachmentRepository.Get().AsNoTracking().Where(a => ids.Contains(a.Id)).ToListAsync();
                 foreach (var item in attachments)
-                {
-                    string route = "/";
-                    var routeArr = item.Route.Split('\\');
-                    var indexOfRequiredRoute = Array.IndexOf(routeArr, "wwwroot") + 1;
-
-                    while (indexOfRequiredRoute < routeArr.Length)
+                    content.Attachments.Add(new ContentAttachment
                     {
-                        route += $"{routeArr[indexOfRequiredRoute]}/";
-                        indexOfRequiredRoute++;
-                    }
-
-                    if(item.Equals(attachments.Last()))
-                        content.Attachment += $"{route}{item.Name}";
-                    else
-                        content.Attachment += $"{route}{item.Name};;";
-                }
+                        FileExtension = item.FileExtension,
+                        FileLocation = item.FileLocation,
+                        Name = item.Name,
+                        FileName = item.FileName,
+                        FileSize = item.FileSize,
+                        RowId = item.RowId
+                    });
             }
 
             return content;

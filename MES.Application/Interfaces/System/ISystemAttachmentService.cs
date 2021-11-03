@@ -1,4 +1,5 @@
-﻿using MES.Application.ViewModels.System;
+﻿using MES.Application.Library.PresentationNotifier;
+using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemAttachment;
 using MES.Domain.Models.System;
 using System.Collections.Generic;
@@ -8,6 +9,7 @@ namespace MES.Application.Interfaces.System
 {
     public interface ISystemAttachmentService : IService<SystemAttachment, SystemAttachmentViewModel, CreateSystemAttachmentCommand, EditSystemAttachmentCommand, DeleteSystemAttachmentCommand>
     {
+        Task<List<PresentationNotifierModel>> CreateByFile(CreateSystemAttachmentViewModel item);
         Task<List<string>> GetListOfIdsByListOfRowIds(List<string> RowIdList);
     }
 }

@@ -26,11 +26,11 @@ namespace MES.Application.AutoMapper
         public ViewModelToDomainProfile()
         {
             CreateMap<SystemAttachmentViewModel, CreateSystemAttachmentCommand>()
-                .ConstructUsing(c => new CreateSystemAttachmentCommand(c.Type, c.Name, c.Route, c.FileSize, c.UploadedByUserId, c.RowId));
+                .ConstructUsing(c => new CreateSystemAttachmentCommand(c.Type, c.Name, c.FileName, c.FileExtension, c.FileLocation, c.FileSize, c.VersionNumber, c.RowId));
             CreateMap<SystemAttachmentViewModel, EditSystemAttachmentCommand>()
-                .ConstructUsing(c => new EditSystemAttachmentCommand(c.Id, c.Type, c.Name, c.Route, c.FileSize, c.CreateDateTime, c.UploadedByUserId));
+                .ConstructUsing(c => new EditSystemAttachmentCommand(c.Id, c.Type, c.Name, c.FileName, c.FileExtension, c.FileLocation, c.FileSize, c.CreateDateTime, c.VersionNumber, c.IsCheckout, c.UploadedByUserId));
             CreateMap<SystemAttachmentViewModel, DeleteSystemAttachmentCommand>()
-                .ConstructUsing(c => new DeleteSystemAttachmentCommand(c.Id, c.Type, c.Name, c.Route, c.FileSize, c.CreateDateTime, c.UploadedByUserId));
+                .ConstructUsing(c => new DeleteSystemAttachmentCommand(c.Id, c.Type, c.Name, c.FileName, c.FileExtension, c.FileLocation, c.FileSize, c.CreateDateTime, c.VersionNumber, c.IsCheckout, c.UploadedByUserId));
             CreateMap<CreateSystemAttachmentCommand, SystemAttachment>();
             CreateMap<EditSystemAttachmentCommand, SystemAttachment>();
             CreateMap<DeleteSystemAttachmentCommand, SystemAttachment>();

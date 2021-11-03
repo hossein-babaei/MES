@@ -1,4 +1,5 @@
-﻿using MES.Application.Library.Attributes;
+﻿using MES.Application.Interfaces.System;
+using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
 using MES.Infra.Data.Context;
 using Microsoft.AspNetCore.Authorization;
@@ -16,11 +17,33 @@ namespace MES.Controllers
     {
         private readonly ApplicationDbContext db;
         private readonly IWebHostEnvironment _environment;
+        private readonly ISystemAttachmentService _attachmentService;
 
-        public DownloadController(ApplicationDbContext context, IWebHostEnvironment environment)
+        public DownloadController(ApplicationDbContext context, IWebHostEnvironment environment, ISystemAttachmentService attachmentService)
         {
             db = context;
             _environment = environment;
+            _attachmentService = attachmentService;
+        }
+
+        [HttpGet]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Download System Attachment")]
+        public async Task<IActionResult> SystemAttachment(string id)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+                return NotFound();
+
+            var item = await _attachmentService.Find(id);
+            if (item == null)
+                return NotFound();
+
+            string path = Path.Combine(_environment.WebRootPath, item.FileLocation.Replace('/', '\\'), item.Name);
+
+            if (!System.IO.File.Exists(path))
+                return NotFound("File not found.");
+
+            return File(System.IO.File.ReadAllBytes(path), "application/force-download", item.FileName + item.FileExtension);
         }
 
         [HttpGet]

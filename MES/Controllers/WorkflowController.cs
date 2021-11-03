@@ -3,6 +3,7 @@ using MES.Application.Interfaces.Workflow;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Extensions;
 using MES.Application.Library.Extenstions;
+using MES.Application.ViewModels.System;
 using MES.Domain.Base.Interfaces;
 using MES.Domain.Models;
 using MES.Mvc.Models;
@@ -121,7 +122,6 @@ namespace MES.Mvc.Controllers
             if (message == null)
                 return NotFound();
 
-
             var files = Request.Form.Files;
             List<string> fileRowIds = new();
 
@@ -132,17 +132,19 @@ namespace MES.Mvc.Controllers
                     string fileRowId = Guid.NewGuid().ToString();
                     try
                     {
-                        string route = System.IO.Path.Combine(_environment.WebRootPath, "workflow-attachments");
-                        string newFileName = await FileUploader.Upload(file, route);
-                        await _systemAttachmentService.Create(new Application.ViewModels.System.SystemAttachmentViewModel
+                        string path = System.IO.Path.Combine(_environment.WebRootPath, "workflow-attachments");
+                        string newFileName = await FileUploader.Upload(file, path);
+                        string extension = FileUploader.GetFileExtension(file);
+
+                        await _systemAttachmentService.CreateByFile(new CreateSystemAttachmentViewModel
                         {
-                            CreateDateTime = DateTime.Now,
-                            FileSize = file.Length.ToString(),
-                            Name = newFileName,
-                            Route = route,
+                            WebRootPath = _environment.WebRootPath,
+                            File = file,
+                            LocationPath = path,
+                            NewName = newFileName,
+                            RowId = fileRowId,
                             Type = SystemAttachmentType.WorkflowMessage,
-                            UploadedByUserId = userId,
-                            RowId = fileRowId
+                            UploadedByUserId = userId
                         });
                         fileRowIds.Add(fileRowId);
                     }

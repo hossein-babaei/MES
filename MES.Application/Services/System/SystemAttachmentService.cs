@@ -1,11 +1,14 @@
 ﻿using AutoMapper;
 using MES.Application.Interfaces.System;
+using MES.Application.Library.Extensions;
+using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemAttachment;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models.System;
 using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -14,11 +17,30 @@ namespace MES.Application.Services.System
 {
     public class SystemAttachmentService : Service<SystemAttachment, SystemAttachmentViewModel, CreateSystemAttachmentCommand, EditSystemAttachmentCommand, DeleteSystemAttachmentCommand>, ISystemAttachmentService
     {
+        private readonly IMediatorHandler _bus;
         private readonly ISystemAttachmentRepository _repository;
 
         public SystemAttachmentService(ISystemAttachmentRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSystemAttachmentCommand(), new EditSystemAttachmentCommand(), new DeleteSystemAttachmentCommand())
         {
+            _bus = bus;
             _repository = repository;
+        }
+
+        public async Task<List<PresentationNotifierModel>> CreateByFile(CreateSystemAttachmentViewModel item)
+        {
+            string extension = FileUploader.GetFileExtension(item.File);
+
+            return await _bus.SendCommand(new CreateSystemAttachmentCommand
+            {
+                UploadedByUserId = item.UploadedByUserId,
+                FileSize = item.File.Length.ToString(),
+                FileName = item.File.FileName.Replace(extension, ""),
+                FileExtension = extension,
+                FileLocation = item.LocationPath.Replace(item.WebRootPath, "").Replace('\\', '/').Substring(1),
+                Type = item.Type,
+                RowId = item.RowId,
+                Name = item.NewName
+            });
         }
 
         public async Task<List<string>> GetListOfIdsByListOfRowIds(List<string> rowIdList)

@@ -52,15 +52,18 @@
 
     @if (!string.IsNullOrEmpty(Model.Attachment))
     {
-        var attachments = Model.Attachment.Split(";;");
-
         <div class="col-12">
             <div class="row">
-                @foreach (var item in attachments)
+                @foreach (var item in Model.Attachments)
                 {
                     <div class="col-auto">
-                        <a class="attachment-item" href="@item" target="_blank">
-                            @item
+                        <a class="attachment-item" asp-action="SystemAttachment" asp-controller="Download" asp-route-id="@item.RowId">
+                            <div class="row">
+                                <div class="col-auto">
+                                    <img src="~/img/file-icons/@(item.FileExtension[1..]).png" width="30" />
+                                </div>
+                                <div class="col"></div>
+                            </div>
                         </a>
                     </div>
                 }

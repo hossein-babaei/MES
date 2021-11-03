@@ -20,9 +20,17 @@ namespace MES.Domain.Models.System
         [Required(ErrorMessage = "Filling {0} is required.")]
         public string Name { get; set; }
 
+        [Display(Name = "SystemAttachment**RealName")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string FileName { get; set; }
+
+        [Display(Name = "SystemAttachment**FileExtension")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string FileExtension { get; set; }
+
         [Display(Name = "SystemAttachment**Route")]
         [Required(ErrorMessage = "Filling {0} is required.")]
-        public string Route { get; set; }
+        public string FileLocation { get; set; }
 
         [Display(Name = "SystemAttachment**FileSize")]
         [Required(ErrorMessage = "Filling {0} is required.")]
@@ -31,6 +39,13 @@ namespace MES.Domain.Models.System
         [Display(Name = "SystemAttachment**CreateDateTime")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public DateTime CreateDateTime { get; set; } = DateTime.Now;
+
+        [Display(Name = "SystemAttachment**VersionNumber")]
+        public string VersionNumber { get; set; }
+
+        [Display(Name = "SystemAttachment**IsCheckout")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public bool IsCheckout { get; set; } = false;
 
         [Display(Name = "SystemAttachment**UploadedByUserId")]
         [Required(ErrorMessage = "Filling {0} is required.")]

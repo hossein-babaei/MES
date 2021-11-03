@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
+using System;
 using System.IO;
 using System.Threading.Tasks;
 
@@ -6,10 +7,12 @@ namespace MES.Application.Library.Extensions
 {
     public static class FileUploader
     {
+        public static string GetFileExtension(IFormFile file) => Path.GetExtension(file.FileName).ToLower();
+
         /// <returns>New file name</returns>
         public static async Task<string> Upload(IFormFile file, string folderPath)
         {
-            var fileName = Path.GetRandomFileName() + Path.GetExtension(file.FileName).ToLower();
+            var fileName = Guid.NewGuid().ToString();
             var path = Path.Combine(folderPath, fileName);
 
             if (!Directory.Exists(folderPath))

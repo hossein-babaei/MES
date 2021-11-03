@@ -1,5 +1,6 @@
 ﻿using MES.Application.Library.Enums;
 using System;
+using System.Collections.Generic;
 
 namespace MES.Application.ViewModels.Workflow
 {
@@ -46,6 +47,17 @@ namespace MES.Application.ViewModels.Workflow
         public string SenderAvatar { get; set; }
         public string SenderId { get; set; }
         public DateTime MessageTime { get; set; }
+        public string RowId { get; set; }
+        public List<ContentAttachment> Attachments { get; set; }
+    }
+
+    public class ContentAttachment
+    {
+        public string Name { get; set; }
+        public string FileName { get; set; }
+        public string FileLocation { get; set; }
+        public string FileSize { get; set; }
+        public string FileExtension { get; set; }
         public string RowId { get; set; }
     }
 }
