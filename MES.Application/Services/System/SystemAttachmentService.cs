@@ -7,8 +7,10 @@ using MES.Domain.Commands.System.SystemAttachment;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models.System;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using System;
+using System.IO;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -49,6 +51,23 @@ namespace MES.Application.Services.System
                 return await _repository.Get().AsNoTracking().Where(a => rowIdList.Contains(a.RowId)).Select(a => a.Id.ToString()).ToListAsync();
             else
                 return new List<string>();
+        }
+
+        public async Task<bool> CheckFileExist(IFormFile file, string webRootPath)
+        {
+            var items = await _repository.Get().AsNoTracking().Where(a => (a.FileName + a.FileExtension).Equals(file.FileName) && a.FileSize.Equals(file.Length.ToString())).ToListAsync();
+            if (items.Any())
+                foreach (var item in items)
+                    if (FileUploader.CompareFiles(Path.Combine(webRootPath, item.FileLocation, item.Name), file))
+                        return true;
+
+            return false;
+        }
+
+        public async Task<string> FileIdAsStringByFile(IFormFile file)
+        {
+            return await _repository.Get().AsNoTracking().Where(a => (a.FileName + a.FileExtension).Equals(file.FileName) && a.FileSize.Equals(file.Length.ToString()))
+                .Select(a => a.Id.ToString()).FirstOrDefaultAsync();
         }
     }
 }

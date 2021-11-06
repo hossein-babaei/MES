@@ -10,6 +10,7 @@ using MES.Mvc.Models;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using System;
 using System.Collections.Generic;
@@ -123,6 +124,7 @@ namespace MES.Mvc.Controllers
                 return NotFound();
 
             var files = Request.Form.Files;
+            List<string> fileIds = new();
             List<string> fileRowIds = new();
 
             if (files.Any())
@@ -132,21 +134,28 @@ namespace MES.Mvc.Controllers
                     string fileRowId = Guid.NewGuid().ToString();
                     try
                     {
-                        string path = System.IO.Path.Combine(_environment.WebRootPath, "workflow-attachments");
-                        string newFileName = await FileUploader.Upload(file, path);
-                        string extension = FileUploader.GetFileExtension(file);
-
-                        await _systemAttachmentService.CreateByFile(new CreateSystemAttachmentViewModel
+                        if (await _systemAttachmentService.CheckFileExist(file, _environment.WebRootPath))
                         {
-                            WebRootPath = _environment.WebRootPath,
-                            File = file,
-                            LocationPath = path,
-                            NewName = newFileName,
-                            RowId = fileRowId,
-                            Type = SystemAttachmentType.WorkflowMessage,
-                            UploadedByUserId = userId
-                        });
-                        fileRowIds.Add(fileRowId);
+                            fileIds.Add(await _systemAttachmentService.FileIdAsStringByFile(file));
+                        }
+                        else
+                        {
+                            string path = System.IO.Path.Combine(_environment.WebRootPath, "workflow-attachments");
+                            string newFileName = await FileUploader.Upload(file, path);
+                            string extension = FileUploader.GetFileExtension(file);
+
+                            await _systemAttachmentService.CreateByFile(new CreateSystemAttachmentViewModel
+                            {
+                                WebRootPath = _environment.WebRootPath,
+                                File = file,
+                                LocationPath = path,
+                                NewName = newFileName,
+                                RowId = fileRowId,
+                                Type = SystemAttachmentType.WorkflowMessage,
+                                UploadedByUserId = userId
+                            });
+                            fileRowIds.Add(fileRowId);
+                        }
                     }
                     catch (Exception)
                     {
@@ -163,8 +172,8 @@ namespace MES.Mvc.Controllers
                 }
             }
 
-            var ids = await _systemAttachmentService.GetListOfIdsByListOfRowIds(fileRowIds);
-            string attachments = string.Join(',', ids);
+            fileIds.AddRange(await _systemAttachmentService.GetListOfIdsByListOfRowIds(fileRowIds));
+            string attachments = string.Join(',', fileIds);
             var result = await _messageService.SaveReply(userId, message.Id, message.WorkflowStepId, subject, receiverId, note, attachments);
             if (!result.Any(a => a.Type.Equals(ViewNotificationTypes.error)))
                 try
@@ -199,6 +208,17 @@ namespace MES.Mvc.Controllers
 
 
             return Json(result);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Forward(string rowId)
+        {
+            if (string.IsNullOrWhiteSpace(rowId))
+                return NotFound();
+
+            ViewData["Receivers"] = await _userManager.Users.AsNoTracking().OrderBy(a => a.Firstname).ThenBy(a => a.Lastname).ToListAsync();
+
+            return PartialView("_Forward", await _messageService.GetMessageContent(rowId));
         }
     }
 }

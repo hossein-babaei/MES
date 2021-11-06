@@ -1,4 +1,4 @@
-﻿let fetchType = $('#wf-sidebar-item-container').data('type'), userId = $('#wf-siebar').data('user-id');
+﻿let fetchType = $('#wf-sidebar-item-container').data('type'), userId = $('#wf-siebar').data('user-id'), forwardFormData = new FormData(), forwardSelectedFiles = [];
 
 function pageZoom(op) {
     let step = 10, max = 200, min = 50, currentValue = parseInt($('#wf-footer-tools #zoom-val').val());
@@ -405,6 +405,82 @@ function saveWfReply() {
         //        preloader();
         //    }
         //});
+    }
+}
+
+function wfForward(rowId) {
+    $.ajax({
+        type: 'GET',
+        url: '/Workflow/Forward',
+        data: { 'rowId': rowId },
+        dataType: 'html',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            $('#modal-section').html(r);
+            attachmentItems = $('#forward-modal .form-group .attachment-item').length;
+            if (attachmentItems > 1) {
+
+            }
+
+            if (isRtl)
+                CKEDITOR.replace('forward-content', {
+                    customConfig: '/lib/ckeditor/config.js'
+                });
+            else
+                CKEDITOR.replace('forward-content', {
+                    customConfig: '/lib/ckeditor/config-ltr.js'
+                });
+
+            $('#forward-modal').modal('show');
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+}
+
+function forwardAttachmentHandler(e) {
+    let files = e.target.files;
+
+    if (files.length > 0) {
+
+        $.each(files, function (i, v) {
+            if (!forwardFormData.has(v.name)) {
+                forwardFormData.append(v.name, v);
+
+                let paddingClass = 'padd-l-0',
+                    fileSize = Math.ceil(v.size / 1000);
+
+                if (!isRtl)
+                    paddingClass = 'padd-r-0';
+
+                let extension = v.name.split('.')[v.name.split('.').length - 1];
+
+                $('#my-custom-upload').prepend('<div class="col-auto"><div class="attachment-item"><div class="attachment-overlay" onclick="removeWfAttachment(this, \'' + v.name + '\')"><div class="d-flex align-items-center justify-content-center"><span class="fa fa-2x fa-times"></span></div></div><div class="row align-items-center"><div class="col-auto"><img src="/img/file-icons/' + extension + '.png" width="30" /></div><div class="col ' + paddingClass + '"><p class="xs m-0">' + v.name + '</p><span class="xs">' + fileSize + ' KB</span></div></div></div></div>');
+            }
+        });
+    }
+
+    console.log('---------------------------------');
+    for (var pair of forwardFormData.entries()) {
+        console.log(pair[0] + ', ' + pair[1]);
+    }
+}
+
+function removeWfAttachment(tag, fileName) {
+    if (forwardFormData.has(fileName))
+        forwardFormData.delete(fileName);
+
+    $(tag).parents('.col-auto').remove();
+
+    console.log('---------------------------------');
+    for (var pair of forwardFormData.entries()) {
+        console.log(pair[0] + ', ' + pair[1]);
     }
 }
 

@@ -1,0 +1,176 @@
+﻿@model MES.Application.ViewModels.Workflow.WorkflowMessageContentViewModel
+
+@{
+    var isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    var receivers = (List<ApplicationUser>)ViewData["Receivers"];
+}
+
+<div class="modal fade" id="forward-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">@Localizer["Reply to {0}", Model.Title]</h4>
+                <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="form-group row">
+                            <label class="col-sm-1 col-form-label">@Localizer["To"]</label>
+                            <div class="col-sm-11">
+                                <input id="sender" readonly class="form-control form-control-sm" value="@Model.SenderName">
+                                <input id="sender-id" type="hidden" value="@Model.SenderId" />
+                                <input id="row-id" type="hidden" value="@Model.RowId" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-group row">
+                            <label class="col-sm-1 col-form-label">@Localizer["Subject"]</label>
+                            <div class="col-sm-11">
+                                <input id="subject" class="form-control form-control-sm" value="RE: @Model.Title">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-group row">
+                            <label class="col-sm-1 col-form-label">@Localizer["Attachments"]</label>
+                            <div class="col-sm-11">
+                                <div class="row" id="my-custom-upload">
+                                    @if (!string.IsNullOrEmpty(Model.Attachment))
+                                    {
+                                        foreach (var item in Model.Attachments)
+                                        {
+                                            string size = Math.Ceiling(Convert.ToDecimal(Convert.ToInt64(item.FileSize) / 1000)).ToString();
+
+                                            <div class="col-auto">
+                                                <div class="attachment-item">
+                                                    <div class="row align-items-center">
+                                                        <div class="col-auto">
+                                                            <img src="~/img/file-icons/@(item.FileExtension[1..]).png" width="30" />
+                                                        </div>
+                                                        <div class="col @(isRtl ? "padd-r-0" : "padd-l-0")">
+                                                            <p class="xs m-0">@item.FileName</p>
+                                                            <span class="xs">@size KB</span>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="attachment-overlay" onclick="removeWfAttachment(this, '@item.RowId')">
+                                                        <div class="d-flex align-items-center justify-content-center">
+                                                            <span class="fa fa-2x fa-times"></span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                        <div class="col-auto">
+                                            <div class="my-custom-upload">
+                                                <input type="file" onchange="forwardAttachmentHandler(event)" multiple />
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="col-auto">
+                                            <div class="my-custom-upload">
+                                                <div class="attachment-item">
+                                                    <div class="row align-items-center">
+                                                        <div class="col-auto">
+                                                            <span class="fa fa-upload"></span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <input type="file" onchange="forwardAttachmentHandler(event)" multiple />
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <textarea id="forward-content"></textarea>
+                    </div>
+
+                    <div class="col-12"><hr /></div>
+
+                    <div class="col-12">
+                        <div class="row text-center">
+                            <div class="col-auto">
+                                <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Discard"]</button>
+                            </div>
+                            <div class="col-auto">
+                                <button class="btn btn-primary" type="button" onclick="saveWfReply()">@Localizer["Send"]</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12"><hr /></div>
+
+                    <div class="col-12">
+                        <div class="modal-message-content-container">
+
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="row align-items-center">
+                                        <div class="col-auto">
+                                            <img src="~/img/avatar/@Model.SenderAvatar" class="wf-cnt-avatar" width="50" height="50" />
+                                        </div>
+                                        <div class="col">
+                                            <div class="row align-items-center">
+                                                <div class="col">
+                                                    <p class="font-weight-light mb-1 sm">@Model.SenderName</p>
+                                                    <p class="lg m-0 title">@Model.Title</p>
+                                                </div>
+                                                <div class="col-auto">
+                                                    <span class="xs">@Model.MessageTime.ToString("yyyy/MM/dd - HH:mm:ss")</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    @if (!string.IsNullOrEmpty(Model.Attachment))
+                                    {
+                                        <div class="col-12">
+                                            <hr />
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="row">
+                                                @foreach (var item in Model.Attachments)
+                                                {
+                                                    string size = Math.Ceiling(Convert.ToDecimal(Convert.ToInt64(item.FileSize) / 1000)).ToString();
+
+                                                    <div class="col-auto">
+                                                        <div class="attachment-item">
+                                                            <div class="row align-items-center">
+                                                                <div class="col-auto">
+                                                                    <img src="~/img/file-icons/@(item.FileExtension[1..]).png" width="30" />
+                                                                </div>
+                                                                <div class="col @(isRtl ? "padd-r-0" : "padd-l-0")">
+                                                                    <p class="xs m-0">@item.FileName</p>
+                                                                    <span class="xs">@size KB</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <hr />
+                                        </div>
+                                    }
+                                    <div class="mt-4">@Html.Raw(Model.Note)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

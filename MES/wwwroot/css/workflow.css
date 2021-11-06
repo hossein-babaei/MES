@@ -174,12 +174,60 @@
     border: 1px solid #c8ced3
 }
 
-.attachment-item{
+.attachment-item {
+    position: relative;
     display: inline-block;
     border: 1px solid #ccc;
-    padding: 5px 10px;
+    padding: 3px 8px;
     max-width: 300px;
 }
+
+.attachment-overlay {
+    display: none;
+    cursor: pointer;
+    z-index: 1560;
+    background: rgba(0,0,0,0.85);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    color: #fff;
+    -webkit-transition: all 350ms ease-in-out;
+    -moz-transition: all 350ms ease-in-out;
+    -o-transition: all 350ms ease-in-out;
+    transition: all 350ms ease-in-out;
+}
+
+.attachment-overlay > div {
+    width: 100%;
+    height: 100%;
+}
+
+.attachment-item:hover .attachment-overlay {
+    display: block
+}
+
+.modal-message-content-container {
+    border: 1px solid #c8ced3;
+    padding: 15px
+}
+
+.my-custom-upload {
+    position: relative;
+    z-index: 1;
+}
+
+    .my-custom-upload input {
+        position: absolute;
+        z-index: 2;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+        opacity: 0
+    }
 
 @media (max-width: 576px) {
     #wf-content-container {

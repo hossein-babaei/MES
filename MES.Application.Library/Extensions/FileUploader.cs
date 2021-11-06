@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using System;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace MES.Application.Library.Extensions
@@ -33,6 +34,18 @@ namespace MES.Application.Library.Extensions
 
             using var stream = new FileStream(path, FileMode.Create);
             await file.CopyToAsync(stream);
+        }
+
+        public static bool CompareFiles(string fileOnDiskPath, IFormFile uploadedFile)
+        {
+            byte[] fileOnDiskBytes = File.ReadAllBytes(fileOnDiskPath);
+            
+            byte[] uploadedFileBytes;
+            using var ms = new MemoryStream();
+            uploadedFile.CopyTo(ms);
+            uploadedFileBytes = ms.ToArray();
+
+            return fileOnDiskBytes.SequenceEqual(uploadedFileBytes);
         }
     }
 }
