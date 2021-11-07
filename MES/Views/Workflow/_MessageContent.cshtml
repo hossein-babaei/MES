@@ -1,4 +1,5 @@
 ﻿@model MES.Application.ViewModels.Workflow.WorkflowMessageContentViewModel
+@using Helpers
 
 @{
     var isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
@@ -56,7 +57,7 @@
             <div class="row">
                 @foreach (var item in Model.Attachments)
                 {
-                    string size = Math.Ceiling(Convert.ToDecimal(Convert.ToInt64(item.FileSize) / 1000)).ToString();
+                    string size = FormatFileSize.Format(item.FileSize);
 
                     <div class="col-auto">
                         <a class="attachment-item" asp-action="SystemAttachment" asp-controller="Download" asp-route-id="@item.RowId">
@@ -66,7 +67,7 @@
                                 </div>
                                 <div class="col @(isRtl ? "padd-r-0" : "padd-l-0")">
                                     <p class="xs m-0">@item.FileName</p>
-                                    <span class="xs">@size KB</span>
+                                    <span class="xs">@size</span>
                                 </div>
                             </div>
                         </a>

@@ -832,6 +832,9 @@ namespace MES.Infra.Data.Migrations
                     b.Property<bool>("IsCheckout")
                         .HasColumnType("bit");
 
+                    b.Property<DateTime>("ModifiedDateTime")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");

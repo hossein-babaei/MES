@@ -220,5 +220,112 @@ namespace MES.Mvc.Controllers
 
             return PartialView("_Forward", await _messageService.GetMessageContent(rowId));
         }
+
+        [HttpPost]
+        public async Task<IActionResult> Forward(string rowId, string subject, string receivers, string note, string preloadedAttachments)
+        {
+            if (string.IsNullOrWhiteSpace(rowId) || string.IsNullOrWhiteSpace(subject) || string.IsNullOrWhiteSpace(receivers) || string.IsNullOrWhiteSpace(note))
+                return BadRequest();
+
+            string userId = _userManager.GetUserId(User);
+
+            var message = await _messageService.Find(rowId);
+            if (message == null)
+                return NotFound();
+            var fileDetails = Request.Form["fileDetails[]"];
+            var files = Request.Form.Files;
+            List<string> fileIds = new();
+            List<string> fileRowIds = new();
+
+            if (!string.IsNullOrWhiteSpace(preloadedAttachments))
+            {
+                var preloadeds = preloadedAttachments.Split(',').AsEnumerable();
+                fileRowIds.AddRange(preloadeds);
+            }
+
+            if (files.Any())
+            {
+                for (int i = 0; i < files.Count; i++)
+                {
+                    var file = files[i];
+                    string fileRowId = Guid.NewGuid().ToString();
+                    try
+                    {
+                        if (await _systemAttachmentService.CheckFileExistByModifiedDate(file, fileDetails[i]))
+                        {
+                            fileIds.Add(await _systemAttachmentService.FileIdAsStringByFile(file));
+                        }
+                        else
+                        {
+                            string path = System.IO.Path.Combine(_environment.WebRootPath, "workflow-attachments");
+                            string newFileName = await FileUploader.Upload(file, path);
+                            string extension = FileUploader.GetFileExtension(file);
+
+                            await _systemAttachmentService.CreateByFile(new CreateSystemAttachmentViewModel
+                            {
+                                WebRootPath = _environment.WebRootPath,
+                                File = file,
+                                LocationPath = path,
+                                NewName = newFileName,
+                                RowId = fileRowId,
+                                Type = SystemAttachmentType.WorkflowMessage,
+                                UploadedByUserId = userId,
+                                ModifiedDateTimeUnix = fileDetails[i]
+                            });
+                            fileRowIds.Add(fileRowId);
+                        }
+                    }
+                    catch (Exception)
+                    {
+                        throw;
+                    }
+                }
+                try
+                {
+                    await _unitOfWork.CommitAsync();
+                }
+                catch (Exception)
+                {
+                    throw;
+                }
+            }
+
+            fileIds.AddRange(await _systemAttachmentService.GetListOfIdsByListOfRowIds(fileRowIds));
+            string attachments = string.Join(',', fileIds);
+            var result = await _messageService.SaveForward(userId, message.Id, message.WorkflowStepId, subject, receivers, note, attachments);
+            if (!result.Any(a => a.Type.Equals(ViewNotificationTypes.error)))
+                try
+                {
+                    await _unitOfWork.CommitAsync();
+                    result.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
+                    {
+                        Description = _localizer[Application.Library.Messages.SuccessMessage.OperationSuccess],
+                        Title = _localizer["Success"],
+                        Type = ViewNotificationTypes.success
+                    });
+
+                }
+                catch (Exception ex)
+                {
+                    //throw new System.Exception(ex.Message, ex.InnerException);
+                    if (fileRowIds.Any())
+                    {
+                        foreach (var item in fileRowIds)
+                            await _systemAttachmentService.Delete(item);
+
+                        await _unitOfWork.CommitAsync();
+                    }
+
+                    result.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
+                    {
+                        Description = _localizer[ex.Message],
+                        Title = _localizer["Exception"],
+                        Type = ViewNotificationTypes.error
+                    });
+                }
+
+
+            return Json(result);
+        }
     }
 }

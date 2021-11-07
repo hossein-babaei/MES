@@ -14,6 +14,7 @@ namespace MES.Domain.Commands.System.SystemAttachment
         public string FileLocation { get; set; }
         public string FileSize { get; set; }
         public DateTime CreateDateTime { get; set; } = DateTime.Now;
+        public DateTime ModifiedDateTime { get; set; }
         public string VersionNumber { get; set; }
         public bool IsCheckout { get; set; }
         public string UploadedByUserId { get; set; }

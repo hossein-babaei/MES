@@ -13,6 +13,7 @@ namespace MES.Application.Interfaces.System
         Task<List<PresentationNotifierModel>> CreateByFile(CreateSystemAttachmentViewModel item);
         Task<List<string>> GetListOfIdsByListOfRowIds(List<string> RowIdList);
         Task<bool> CheckFileExist(IFormFile file, string webRootPath);
+        Task<bool> CheckFileExistByModifiedDate(IFormFile file, string modifiedDateTimeUnix);
         Task<string> FileIdAsStringByFile(IFormFile file);
     }
 }

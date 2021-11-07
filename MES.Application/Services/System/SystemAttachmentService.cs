@@ -41,7 +41,8 @@ namespace MES.Application.Services.System
                 FileLocation = item.LocationPath.Replace(item.WebRootPath, "").Replace('\\', '/').Substring(1),
                 Type = item.Type,
                 RowId = item.RowId,
-                Name = item.NewName
+                Name = item.NewName,
+                ModifiedDateTime = UnixTimestamp.ConvertFromUnixTimestamp(item.ModifiedDateTimeUnix)
             });
         }
 
@@ -68,6 +69,17 @@ namespace MES.Application.Services.System
         {
             return await _repository.Get().AsNoTracking().Where(a => (a.FileName + a.FileExtension).Equals(file.FileName) && a.FileSize.Equals(file.Length.ToString()))
                 .Select(a => a.Id.ToString()).FirstOrDefaultAsync();
+        }
+
+        public async Task<bool> CheckFileExistByModifiedDate(IFormFile file, string modifiedDateTimeUnix)
+        {
+            var items = await _repository.Get().AsNoTracking().Where(a => (a.FileName + a.FileExtension).Equals(file.FileName) && a.FileSize.Equals(file.Length.ToString())).ToListAsync();
+            if (items.Any())
+                foreach (var item in items)
+                    if (item.ModifiedDateTime.Equals(UnixTimestamp.ConvertFromUnixTimestamp(modifiedDateTimeUnix)))
+                        return true;
+
+            return false;
         }
     }
 }

@@ -14,6 +14,7 @@ namespace MES.Application.ViewModels.System
         public string FileLocation { get; set; }
         public string FileSize { get; set; }
         public DateTime CreateDateTime { get; set; } = DateTime.Now;
+        public DateTime ModifiedDateTime { get; set; }
         public string VersionNumber { get; set; }
         public bool IsCheckout { get; set; }
         public string UploadedByUserId { get; set; }
@@ -24,6 +25,7 @@ namespace MES.Application.ViewModels.System
     {
         public SystemAttachmentType Type { get; set; }
         public IFormFile File { get; set; }
+        public string ModifiedDateTimeUnix { get; set; }
         public string NewName { get; set; }
         public string LocationPath { get; set; }
         public string WebRootPath { get; set; }

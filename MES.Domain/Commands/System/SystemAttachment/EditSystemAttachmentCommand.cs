@@ -10,7 +10,7 @@ namespace MES.Domain.Commands.System.SystemAttachment
 
         }
 
-        public EditSystemAttachmentCommand(long id, SystemAttachmentType type, string name, string fileName, string fileExtension, string fileLocation, string fileSize, DateTime createDateTime, string versionNumber, bool isCheckout, string uploadedByUserId)
+        public EditSystemAttachmentCommand(long id, SystemAttachmentType type, string name, string fileName, string fileExtension, string fileLocation, string fileSize, string versionNumber, bool isCheckout, string uploadedByUserId)
         {
             Id = id;
             Type = type;
@@ -19,7 +19,6 @@ namespace MES.Domain.Commands.System.SystemAttachment
             FileExtension = fileExtension;
             FileLocation = fileLocation;
             FileSize = fileSize;
-            CreateDateTime = createDateTime;
             VersionNumber = versionNumber;
             IsCheckout = isCheckout;
             UploadedByUserId = uploadedByUserId;

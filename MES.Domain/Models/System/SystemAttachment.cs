@@ -40,6 +40,10 @@ namespace MES.Domain.Models.System
         [Required(ErrorMessage = "Filling {0} is required.")]
         public DateTime CreateDateTime { get; set; } = DateTime.Now;
 
+        [Display(Name = "SystemAttachment**ModifiedDate")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public DateTime ModifiedDateTime { get; set; }
+
         [Display(Name = "SystemAttachment**VersionNumber")]
         public string VersionNumber { get; set; }
 

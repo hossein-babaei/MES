@@ -1,28 +1,19 @@
-﻿using MES.Application.Library.Enums;
-using System;
+﻿using MES.Domain.Core.Commands;
 
 namespace MES.Domain.Commands.System.SystemAttachment
 {
-    public class DeleteSystemAttachmentCommand : SystemAttachmentCommand
+    public class DeleteSystemAttachmentCommand : Command
     {
+        public long Id { get; set; }
+
         public DeleteSystemAttachmentCommand()
         {
 
         }
 
-        public DeleteSystemAttachmentCommand(long id, SystemAttachmentType type, string name, string fileName, string fileExtension, string fileLocation, string fileSize, DateTime createDateTime, string versionNumber, bool isCheckout, string uploadedByUserId)
+        public DeleteSystemAttachmentCommand(long id)
         {
             Id = id;
-            Type = type;
-            Name = name;
-            FileName = fileName;
-            FileExtension = fileExtension;
-            FileLocation = fileLocation;
-            FileSize = fileSize;
-            CreateDateTime = createDateTime;
-            VersionNumber = versionNumber;
-            IsCheckout = isCheckout;
-            UploadedByUserId = uploadedByUserId;
         }
     }
 }

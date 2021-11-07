@@ -1,4 +1,5 @@
 ﻿@model MES.Application.ViewModels.Workflow.WorkflowMessageContentViewModel
+@using Helpers
 
 @{
     var isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
@@ -9,7 +10,7 @@
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title">@Localizer["Reply to {0}", Model.Title]</h4>
+                <h4 class="modal-title">@Localizer["Forward {0}", Model.Title]</h4>
                 <button class="close" type="button" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">×</span>
                 </button>
@@ -20,8 +21,12 @@
                         <div class="form-group row">
                             <label class="col-sm-1 col-form-label">@Localizer["To"]</label>
                             <div class="col-sm-11">
-                                <input id="sender" readonly class="form-control form-control-sm" value="@Model.SenderName">
-                                <input id="sender-id" type="hidden" value="@Model.SenderId" />
+                                <select id="receivers" name="receivers[]" class="form-control form-control-sm select2-multiple" multiple>
+                                    @foreach (var receiver in receivers)
+                                    {
+                                        <option value="@receiver.Id">@receiver.Firstname @receiver.Lastname</option>
+                                    }
+                                </select>
                                 <input id="row-id" type="hidden" value="@Model.RowId" />
                             </div>
                         </div>
@@ -30,7 +35,7 @@
                         <div class="form-group row">
                             <label class="col-sm-1 col-form-label">@Localizer["Subject"]</label>
                             <div class="col-sm-11">
-                                <input id="subject" class="form-control form-control-sm" value="RE: @Model.Title">
+                                <input id="subject" class="form-control form-control-sm" value="FW: @Model.Title">
                             </div>
                         </div>
                     </div>
@@ -41,9 +46,10 @@
                                 <div class="row" id="my-custom-upload">
                                     @if (!string.IsNullOrEmpty(Model.Attachment))
                                     {
+                                        <input id="preloaded-attachments" type="hidden" value="@(string.Join(',', Model.Attachments.Select(a => a.RowId).ToArray()))" />
                                         foreach (var item in Model.Attachments)
                                         {
-                                            string size = Math.Ceiling(Convert.ToDecimal(Convert.ToInt64(item.FileSize) / 1000)).ToString();
+                                            string size = FormatFileSize.Format(item.FileSize);
 
                                             <div class="col-auto">
                                                 <div class="attachment-item">
@@ -53,7 +59,7 @@
                                                         </div>
                                                         <div class="col @(isRtl ? "padd-r-0" : "padd-l-0")">
                                                             <p class="xs m-0">@item.FileName</p>
-                                                            <span class="xs">@size KB</span>
+                                                            <span class="xs">@size</span>
                                                         </div>
                                                     </div>
 
@@ -67,7 +73,14 @@
                                         }
                                         <div class="col-auto">
                                             <div class="my-custom-upload">
-                                                <input type="file" onchange="forwardAttachmentHandler(event)" multiple />
+                                                <div class="attachment-item">
+                                                    <div class="row align-items-center">
+                                                        <div class="col-auto">
+                                                            <span class="fa fa-2x fa-upload"></span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <input type="file" onchange="wfMessageAttachmentHandler(event)" multiple />
                                             </div>
                                         </div>
                                     }
@@ -78,11 +91,11 @@
                                                 <div class="attachment-item">
                                                     <div class="row align-items-center">
                                                         <div class="col-auto">
-                                                            <span class="fa fa-upload"></span>
+                                                            <span class="fa fa-2x fa-upload"></span>
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <input type="file" onchange="forwardAttachmentHandler(event)" multiple />
+                                                <input type="file" onchange="wfMessageAttachmentHandler(event)" multiple />
                                             </div>
                                         </div>
                                     }
@@ -103,7 +116,7 @@
                                 <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Discard"]</button>
                             </div>
                             <div class="col-auto">
-                                <button class="btn btn-primary" type="button" onclick="saveWfReply()">@Localizer["Send"]</button>
+                                <button class="btn btn-primary" type="button" onclick="saveWfForward()">@Localizer["Send"]</button>
                             </div>
                         </div>
                     </div>
@@ -142,7 +155,7 @@
                                             <div class="row">
                                                 @foreach (var item in Model.Attachments)
                                                 {
-                                                    string size = Math.Ceiling(Convert.ToDecimal(Convert.ToInt64(item.FileSize) / 1000)).ToString();
+                                                    string size = FormatFileSize.Format(item.FileSize);
 
                                                     <div class="col-auto">
                                                         <div class="attachment-item">
@@ -152,7 +165,7 @@
                                                                 </div>
                                                                 <div class="col @(isRtl ? "padd-r-0" : "padd-l-0")">
                                                                     <p class="xs m-0">@item.FileName</p>
-                                                                    <span class="xs">@size KB</span>
+                                                                    <span class="xs">@size</span>
                                                                 </div>
                                                             </div>
                                                         </div>

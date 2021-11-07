@@ -26,7 +26,7 @@ namespace MES.Domain.CommandHandlers.System.SystemAttachment
         public async Task<List<PresentationNotifierModel>> Handle(DeleteSystemAttachmentCommand request, CancellationToken cancellationToken)
         {
             var item = await _repository.Get().AsNoTracking().FirstOrDefaultAsync(a => a.Id.Equals(request.Id));
-            _repository.Delete((Models.System.SystemAttachment)_mapper.Map(request, item, typeof(EditSystemAttachmentCommand), typeof(Models.System.SystemAttachment)));
+            _repository.Delete(item);
 
             return await Task.FromResult(_notifier.GetAll());
         }
