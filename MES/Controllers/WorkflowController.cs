@@ -123,36 +123,37 @@ namespace MES.Mvc.Controllers
             if (message == null)
                 return NotFound();
 
+            var fileDetails = Request.Form["fileDetails[]"];
             var files = Request.Form.Files;
             List<string> fileIds = new();
             List<string> fileRowIds = new();
 
             if (files.Any())
             {
-                foreach (var file in files)
+                for (int i = 0; i < files.Count; i++)
                 {
+                    var file = files[i];
                     string fileRowId = Guid.NewGuid().ToString();
                     try
                     {
-                        if (await _systemAttachmentService.CheckFileExist(file, _environment.WebRootPath))
+                        if (await _systemAttachmentService.CheckFileExistByModifiedDate(file, fileDetails[i]))
                         {
                             fileIds.Add(await _systemAttachmentService.FileIdAsStringByFile(file));
                         }
                         else
                         {
                             string path = System.IO.Path.Combine(_environment.WebRootPath, "workflow-attachments");
-                            string newFileName = await FileUploader.Upload(file, path);
-                            string extension = FileUploader.GetFileExtension(file);
 
                             await _systemAttachmentService.CreateByFile(new CreateSystemAttachmentViewModel
                             {
                                 WebRootPath = _environment.WebRootPath,
                                 File = file,
                                 LocationPath = path,
-                                NewName = newFileName,
+                                NewName = await FileUploader.Upload(file, path),
                                 RowId = fileRowId,
                                 Type = SystemAttachmentType.WorkflowMessage,
-                                UploadedByUserId = userId
+                                UploadedByUserId = userId,
+                                ModifiedDateTimeUnix = fileDetails[i]
                             });
                             fileRowIds.Add(fileRowId);
                         }

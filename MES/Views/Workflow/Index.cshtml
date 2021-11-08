@@ -20,6 +20,7 @@
         {
             <link href="~/css/workflow.css" rel="stylesheet" asp-append-version="true" />
         }
+        <link href="~/js/file-uploader/style.css" rel="stylesheet" />
     </environment>
     <environment exclude="Development">
         @if (isRtl)
@@ -31,6 +32,7 @@
             <link href="~/css/workflow.min.css" rel="stylesheet" asp-append-version="true" />
         }
     </environment>
+    <link href="~/js/file-uploader/style.min.css" rel="stylesheet" />
     <link href="~/lib/overlayscrollbars/css/OverlayScrollbars.min.css" rel="stylesheet" />
 }
 
@@ -39,9 +41,11 @@
     <script src="~/lib/overlayscrollbars/js/jquery.overlayScrollbars.min.js"></script>
     <script src="~/lib/ckeditor/ckeditor.js"></script>
     <environment include="Development">
+        <script src="~/js/file-uploader/script.js" asp-append-version="true"></script>
         <script src="~/js/workflow/index.js" asp-append-version="true"></script>
     </environment>
     <environment exclude="Development">
+        <script src="~/js/file-uploader/script.min.js" asp-append-version="true"></script>
         <script src="~/js/workflow/index.min.js" asp-append-version="true"></script>
     </environment>
 }
@@ -63,6 +67,9 @@
         </li>
         <li>
             <a data-category="@(WorkflowSystemicCategory.Deleted)">@Localizer["Deleted Items"]</a>
+        </li>
+        <li>
+            <a data-category="@(WorkflowSystemicCategory.SentMails)">@Localizer["Sent Mails"]</a>
         </li>
         @if (messageCategories.Any())
             foreach (var category in messageCategories)

@@ -43,6 +43,7 @@ namespace MES.Domain.Models
         public ICollection<MessageRoomUser> MessageRoomUsers_UserId { get; set; }
         public ICollection<MessageGroup> MessageGroups_OwnerUserId { get; set; }
         public ICollection<SchedulerAction> SchedulerActions_UserId { get; set; }
+        public ICollection<SystemMail> SystemMails_SenderUserId { get; set; }
         public ICollection<SystemModelSearchDefault> SearchDefaults_UserId { get; set; }
         public ICollection<SupportTicketingMessage> SupportTicketingMessages_SenderId { get; set; }
         public ICollection<SupportTicketingSupporter> SupportTicketingSupporters_UserId { get; set; }

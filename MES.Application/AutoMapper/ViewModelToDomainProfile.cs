@@ -7,6 +7,7 @@ using MES.Domain.Commands.System.SystemEnum;
 using MES.Domain.Commands.System.SystemEnumValue;
 using MES.Domain.Commands.System.SystemHelp;
 using MES.Domain.Commands.System.SystemLanguage;
+using MES.Domain.Commands.System.SystemMail;
 using MES.Domain.Commands.System.SystemTranslate;
 using MES.Domain.Commands.Workflow.WorkflowInfo;
 using MES.Domain.Commands.Workflow.WorkflowMessage;
@@ -64,6 +65,16 @@ namespace MES.Application.AutoMapper
             CreateMap<CreateSystemEnumValueCommand, SystemEnumValue>();
             CreateMap<EditSystemEnumValueCommand, SystemEnumValue>();
             CreateMap<DeleteSystemEnumValueCommand, SystemEnumValue>();
+
+            CreateMap<SystemMailViewModel, CreateSystemMailCommand>()
+                .ConstructUsing(c => new CreateSystemMailCommand(c.Attachment, c.Route, c.Subject, c.MailContent, c.ReceiverAddress, c.SenderUserId));
+            CreateMap<SystemMailViewModel, EditSystemMailCommand>()
+                .ConstructUsing(c => new EditSystemMailCommand(c.Id, c.Attachment, c.Route, c.Subject, c.MailContent, c.ReceiverAddress, c.SenderUserId));
+            CreateMap<SystemMailViewModel, DeleteSystemMailCommand>()
+                .ConstructUsing(c => new DeleteSystemMailCommand(c.Id));
+            CreateMap<CreateSystemMailCommand, SystemMail>();
+            CreateMap<EditSystemMailCommand, SystemMail>();
+            CreateMap<DeleteSystemMailCommand, SystemMail>();
 
             CreateMap<CreateSystemHelpCommand, SystemHelp>();
             CreateMap<EditSystemHelpCommand, SystemHelp>();

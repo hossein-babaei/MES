@@ -43,6 +43,7 @@ namespace MES.Infra.Data.Context
         public DbSet<SystemAttachment> SystemAttachment { get; set; }
         public DbSet<SystemHelp> SystemHelp { get; set; }
         public DbSet<SystemLanguage> SystemLanguage { get; set; }
+        public DbSet<SystemMail> SystemMail { get; set; }
         public DbSet<SystemModel> SystemModel { get; set; }
         public DbSet<SystemModelProperty> SystemModelProperties { get; set; }
         public DbSet<SystemModelSearchDefault> SystemModelSearchDefaults { get; set; }
@@ -97,6 +98,8 @@ namespace MES.Infra.Data.Context
             modelBuilder.Entity<SystemColumn>().HasOne(i => i.SystemFunction).WithMany(a => a.SystemColumns_SystemFunctionId).OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<SystemSubModule>().HasOne(i => i.SystemModule).WithMany(a => a.SubModules).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<SystemMail>().HasOne(i => i.ApplicationUser).WithMany(i => i.SystemMails_SenderUserId).OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<SystemHelp>().HasOne(i => i.SystemTranslate).WithMany(a => a.SystemHelps_SystemTranslateId).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<SystemHelp>().HasOne(i => i.ApplicationUser).WithMany(a => a.SystemHelps_UserId).OnDelete(DeleteBehavior.NoAction);

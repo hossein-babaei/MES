@@ -200,11 +200,13 @@
     {
         Inbox = -1,
         Sent = -2,
-        Deleted = -3
+        Deleted = -3,
+        SentMails = -4
     }
 
     public enum SystemAttachmentType
     {
-        WorkflowMessage
+        WorkflowMessage,
+        SystemMail
     }
 }

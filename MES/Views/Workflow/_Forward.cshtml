@@ -43,7 +43,7 @@
                         <div class="form-group row">
                             <label class="col-sm-1 col-form-label">@Localizer["Attachments"]</label>
                             <div class="col-sm-11">
-                                <div class="row" id="my-custom-upload">
+                                <div class="row" id="pear-upload">
                                     @if (!string.IsNullOrEmpty(Model.Attachment))
                                     {
                                         <input id="preloaded-attachments" type="hidden" value="@(string.Join(',', Model.Attachments.Select(a => a.RowId).ToArray()))" />
@@ -52,7 +52,7 @@
                                             string size = FormatFileSize.Format(item.FileSize);
 
                                             <div class="col-auto">
-                                                <div class="attachment-item">
+                                                <div class="pear-upload-item">
                                                     <div class="row align-items-center">
                                                         <div class="col-auto">
                                                             <img src="~/img/file-icons/@(item.FileExtension[1..]).png" width="30" />
@@ -63,7 +63,7 @@
                                                         </div>
                                                     </div>
 
-                                                    <div class="attachment-overlay" onclick="removeWfAttachment(this, '@item.RowId')">
+                                                    <div class="pear-upload-overlay" onclick="pearUploaderRemove(this, '@item.RowId')">
                                                         <div class="d-flex align-items-center justify-content-center">
                                                             <span class="fa fa-2x fa-times"></span>
                                                         </div>
@@ -71,33 +71,6 @@
                                                 </div>
                                             </div>
                                         }
-                                        <div class="col-auto">
-                                            <div class="my-custom-upload">
-                                                <div class="attachment-item">
-                                                    <div class="row align-items-center">
-                                                        <div class="col-auto">
-                                                            <span class="fa fa-2x fa-upload"></span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <input type="file" onchange="wfMessageAttachmentHandler(event)" multiple />
-                                            </div>
-                                        </div>
-                                    }
-                                    else
-                                    {
-                                        <div class="col-auto">
-                                            <div class="my-custom-upload">
-                                                <div class="attachment-item">
-                                                    <div class="row align-items-center">
-                                                        <div class="col-auto">
-                                                            <span class="fa fa-2x fa-upload"></span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <input type="file" onchange="wfMessageAttachmentHandler(event)" multiple />
-                                            </div>
-                                        </div>
                                     }
                                 </div>
                             </div>

@@ -28,6 +28,8 @@ namespace MES.Application.AutoMapper
 
             CreateMap<SystemLoginSlider, SystemLoginSliderViewModel>();
 
+            CreateMap<SystemMail, SystemMailViewModel>();
+
             CreateMap<SystemModel, SystemModelViewModel>();
 
             CreateMap<SystemModelProperty, SystemModelPropertyViewModel>();

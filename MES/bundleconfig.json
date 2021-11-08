@@ -346,5 +346,17 @@
     "inputFiles": [
       "wwwroot/css/workflow-rtl.css"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/file-uploader/script.min.js",
+    "inputFiles": [
+      "wwwroot/js/file-uploader/script.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/file-uploader/style.min.css",
+    "inputFiles": [
+      "wwwroot/js/file-uploader/style.css"
+    ]
   }
 ]
