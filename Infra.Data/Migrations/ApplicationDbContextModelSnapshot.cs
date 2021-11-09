@@ -868,6 +868,138 @@ namespace MES.Infra.Data.Migrations
                     b.ToTable("SystemAttachment");
                 });
 
+            modelBuilder.Entity("MES.Domain.Models.System.SystemConfig", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<long?>("LanguageId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("MailAddress")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("MailDisplayName")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("MailPassword")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("MailSmtpDomain")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<int>("MailSmtpPort")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("MailSsl")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("MailUsername")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LanguageId");
+
+                    b.HasIndex("RowId");
+
+                    b.ToTable("SystemConfig");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.System.SystemMail", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("Attachment")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MailContent")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Route")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime>("SendDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SenderUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Subject")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RowId");
+
+                    b.HasIndex("SenderUserId");
+
+                    b.ToTable("SystemMail");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.System.SystemMailReceivers", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<long>("SystemMailId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RowId");
+
+                    b.HasIndex("SystemMailId");
+
+                    b.ToTable("SystemMailReceiver");
+                });
+
             modelBuilder.Entity("MES.Domain.Models.SystemColumn", b =>
                 {
                     b.Property<long>("Id")
@@ -2430,6 +2562,37 @@ namespace MES.Infra.Data.Migrations
                     b.Navigation("ApplicationUser");
                 });
 
+            modelBuilder.Entity("MES.Domain.Models.System.SystemConfig", b =>
+                {
+                    b.HasOne("MES.Domain.Models.SystemLanguage", "SystemLanguage")
+                        .WithMany("SystemConfig_LanguageId")
+                        .HasForeignKey("LanguageId");
+
+                    b.Navigation("SystemLanguage");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.System.SystemMail", b =>
+                {
+                    b.HasOne("MES.Domain.Models.ApplicationUser", "ApplicationUser")
+                        .WithMany("SystemMails_SenderUserId")
+                        .HasForeignKey("SenderUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("ApplicationUser");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.System.SystemMailReceivers", b =>
+                {
+                    b.HasOne("MES.Domain.Models.System.SystemMail", "SystemMail")
+                        .WithMany("SystemMailReceivers_SystemMailId")
+                        .HasForeignKey("SystemMailId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SystemMail");
+                });
+
             modelBuilder.Entity("MES.Domain.Models.SystemColumn", b =>
                 {
                     b.HasOne("MES.Domain.Models.SystemFunction", "SystemFunction")
@@ -2882,6 +3045,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.Navigation("SystemHelps_UserId");
 
+                    b.Navigation("SystemMails_SenderUserId");
+
                     b.Navigation("SystemSecurityUserPermissions_UserId");
 
                     b.Navigation("WorkflowInfo_CreatorId");
@@ -2934,6 +3099,11 @@ namespace MES.Infra.Data.Migrations
                     b.Navigation("SupportTicketingRooms_SupportTicketingTypeId");
                 });
 
+            modelBuilder.Entity("MES.Domain.Models.System.SystemMail", b =>
+                {
+                    b.Navigation("SystemMailReceivers_SystemMailId");
+                });
+
             modelBuilder.Entity("MES.Domain.Models.SystemEnum", b =>
                 {
                     b.Navigation("SystemEnumValues_EnumId");
@@ -2960,6 +3130,8 @@ namespace MES.Infra.Data.Migrations
 
             modelBuilder.Entity("MES.Domain.Models.SystemLanguage", b =>
                 {
+                    b.Navigation("SystemConfig_LanguageId");
+
                     b.Navigation("SystemLoginSlider_LanguageId");
 
                     b.Navigation("SystemTranslates_LanguageId");

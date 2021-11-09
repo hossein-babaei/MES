@@ -32,9 +32,9 @@ namespace MES.Application.Services.Workflow
             _attachmentRepository = attachmentRepository;
         }
 
-        public async Task<WorkflowMessageContentViewModel> GetMessageContent(string messageRowId)
+        public async Task<WorkflowMessageContentViewModel> GetMessageContent(string messageRowId, string type)
         {
-            var content = await _repository.GetWorkflowMessageContent(messageRowId).AsNoTracking().ProjectTo<WorkflowMessageContentViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();
+            var content = await _repository.GetWorkflowMessageContent(messageRowId, type).AsNoTracking().ProjectTo<WorkflowMessageContentViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();
 
             if (!string.IsNullOrEmpty(content.Attachment))
             {

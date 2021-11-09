@@ -66,7 +66,7 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> GetMessageContent(string rowId, bool isUnread)
+        public async Task<IActionResult> GetMessageContent(string rowId, bool isUnread, string type)
         {
             if (string.IsNullOrEmpty(rowId))
                 return BadRequest();
@@ -81,7 +81,12 @@ namespace MES.Mvc.Controllers
                 }
             }
 
-            return PartialView("_MessageContent", await _messageService.GetMessageContent(rowId));
+            var data = await _messageService.GetMessageContent(rowId, type);
+
+            if (type.Equals("Mail"))
+                return PartialView("_MessageContentForMail", data);
+            else
+                return PartialView("_MessageContent", data);
         }
 
         [HttpDelete]
@@ -108,7 +113,7 @@ namespace MES.Mvc.Controllers
             if (string.IsNullOrWhiteSpace(rowId))
                 return NotFound();
 
-            return PartialView("_Reply", await _messageService.GetMessageContent(rowId));
+            return PartialView("_Reply", await _messageService.GetMessageContent(rowId, "Workflow"));
         }
 
         [HttpPost]
@@ -219,7 +224,7 @@ namespace MES.Mvc.Controllers
 
             ViewData["Receivers"] = await _userManager.Users.AsNoTracking().OrderBy(a => a.Firstname).ThenBy(a => a.Lastname).ToListAsync();
 
-            return PartialView("_Forward", await _messageService.GetMessageContent(rowId));
+            return PartialView("_Forward", await _messageService.GetMessageContent(rowId, "Workflow"));
         }
 
         [HttpPost]

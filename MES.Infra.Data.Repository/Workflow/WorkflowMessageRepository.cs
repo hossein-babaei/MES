@@ -120,28 +120,48 @@ namespace MES.Infra.Data.Repository.Workflow
             }
         }
 
-        public IQueryable<GetWorkflowMessageContentCommand> GetWorkflowMessageContent(string messageRowId)
+        public IQueryable<GetWorkflowMessageContentCommand> GetWorkflowMessageContent(string messageRowId, string type)
         {
             var db = _dbFactory.DbContext;
-            var query = from a in db.WorkflowMessage
-                        join b in db.WorkflowRecipient on a.Id equals b.MessageId
-                        join c in db.WorkflowStep on a.WorkflowStepId equals c.Id
-                        join d in db.ApplicationUser on c.CreatorId equals d.Id
-                        where a.RowId.Equals(messageRowId)
-                        select new GetWorkflowMessageContentCommand
-                        {
-                            Attachment = a.Attachment,
-                            IsDone = a.IsDone,
-                            MessageTime = a.CreateDateTime,
-                            Note = a.Note,
-                            SenderAvatar = d.Avatar,
-                            SenderName = d.Firstname + " " + d.Lastname,
-                            Title = a.Title,
-                            Type = a.Type,
-                            RowId = a.RowId,
-                            SenderId = d.Id
-                        };
-            return query;
+
+            if (type.Equals("Mail"))
+            {
+                return db.SystemMail.Include(a => a.ApplicationUser).Where(a => a.RowId.Equals(messageRowId)).Select(a => new GetWorkflowMessageContentCommand
+                {
+                    Attachment = a.Attachment,
+                    IsDone = true,
+                    MessageTime = a.SendDateTime,
+                    Note = a.MailContent,
+                    SenderAvatar = a.ApplicationUser.Avatar,
+                    SenderName = a.ApplicationUser.Firstname + " " + a.ApplicationUser.Lastname,
+                    Title = a.Subject,
+                    Type = WorkflowMessageType.Workflow,
+                    RowId = a.RowId,
+                    SenderId = a.SenderUserId
+                });
+            }
+            else
+            {
+                var query = from a in db.WorkflowMessage
+                            join b in db.WorkflowRecipient on a.Id equals b.MessageId
+                            join c in db.WorkflowStep on a.WorkflowStepId equals c.Id
+                            join d in db.ApplicationUser on c.CreatorId equals d.Id
+                            where a.RowId.Equals(messageRowId)
+                            select new GetWorkflowMessageContentCommand
+                            {
+                                Attachment = a.Attachment,
+                                IsDone = a.IsDone,
+                                MessageTime = a.CreateDateTime,
+                                Note = a.Note,
+                                SenderAvatar = d.Avatar,
+                                SenderName = d.Firstname + " " + d.Lastname,
+                                Title = a.Title,
+                                Type = a.Type,
+                                RowId = a.RowId,
+                                SenderId = d.Id
+                            };
+                return query;
+            }
         }
 
         public IQueryable<UnreadWorkflowMessageCountCommand> GetUnreadWorkflowMessageCount(string userId)

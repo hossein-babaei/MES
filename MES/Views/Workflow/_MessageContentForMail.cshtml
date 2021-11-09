@@ -1,0 +1,105 @@
+﻿@model MES.Application.ViewModels.Workflow.WorkflowMessageContentViewModel
+@using Helpers
+
+@{
+    var isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+<div id="wf-content-header">
+
+    <div class="row py-1 d-sm-none" id="wf-back-to-items">
+        <div class="col-12 pointer" onclick="backToItems()">
+            <span class="fa fa-arrow-left"></span>
+            <span class="font-weight-bold @(isRtl ? "mr-3" : "ml-3")">@Localizer["Back To Items"]</span>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-12">
+            <div class="row align-items-center">
+                <div class="col-auto">
+                    <img src="~/img/avatar/@Model.SenderAvatar" class="wf-cnt-avatar" width="50" height="50" />
+                </div>
+                <div class="col">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <p class="font-weight-light mb-1 sm">@Model.SenderName</p>
+                            <p class="lg m-0 title">@Model.Title</p>
+                        </div>
+                        <div class="col-auto">
+                            <span class="xs">@Model.MessageTime.ToString("yyyy/MM/dd - HH:mm:ss")</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12">
+            <hr />
+        </div>
+    </div>
+</div>
+
+<div class="zoomable">
+
+    @if (!string.IsNullOrEmpty(Model.Attachment))
+    {
+        <div class="col-12">
+            <div class="row">
+                @foreach (var item in Model.Attachments)
+                {
+                    string size = FormatFileSize.Format(item.FileSize);
+
+                    <div class="col-auto">
+                        <a class="attachment-item" asp-action="SystemAttachment" asp-controller="Download" asp-route-id="@item.RowId">
+                            <div class="row align-items-center">
+                                <div class="col-auto">
+                                    <img src="~/img/file-icons/@(item.FileExtension[1..]).png" width="30" />
+                                </div>
+                                <div class="col @(isRtl ? "padd-r-0" : "padd-l-0")">
+                                    <p class="xs m-0">@item.FileName</p>
+                                    <span class="xs">@size</span>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="col-12">
+            <hr />
+        </div>
+    }
+    @if (Model.Note.Contains("<head>"))
+    {
+        <iframe>@Html.Raw(Model.Note)</iframe>
+    }
+    else
+    {
+        @Html.Raw(Model.Note)
+    }
+</div>
+
+<div id="wf-footer-tools">
+    <div class="row">
+        <div class="col">
+            <span class="xxs @(isRtl ? "ml-4" : "mr-4")">@Localizer["Items"]: <span class="total-count">-</span></span>
+            <span class="xxs">@Localizer["Unreads"]: <span class="unread-count">-</span></span>
+        </div>
+        <div class="col-auto">
+            <div>
+                <input id="zoom-val" type="hidden" value="100" />
+                <div class="row">
+                    <div class="col">
+                        <span class="fa fa-minus-circle pointer" onclick="pageZoom('-')"></span>
+                    </div>
+                    <div class="col p-0">
+                        <span id="zoom-label" class="xs">100</span>%
+                    </div>
+                    <div class="col">
+                        <span class="fa fa-plus-circle pointer" onclick="pageZoom('+')"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

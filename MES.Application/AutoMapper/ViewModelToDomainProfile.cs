@@ -67,9 +67,9 @@ namespace MES.Application.AutoMapper
             CreateMap<DeleteSystemEnumValueCommand, SystemEnumValue>();
 
             CreateMap<SystemMailViewModel, CreateSystemMailCommand>()
-                .ConstructUsing(c => new CreateSystemMailCommand(c.Attachment, c.Route, c.Subject, c.MailContent, c.ReceiverAddress, c.SenderUserId));
+                .ConstructUsing(c => new CreateSystemMailCommand(c.Attachment, c.Route, c.Subject, c.MailContent, c.SenderUserId));
             CreateMap<SystemMailViewModel, EditSystemMailCommand>()
-                .ConstructUsing(c => new EditSystemMailCommand(c.Id, c.Attachment, c.Route, c.Subject, c.MailContent, c.ReceiverAddress, c.SenderUserId));
+                .ConstructUsing(c => new EditSystemMailCommand(c.Id, c.Attachment, c.Route, c.Subject, c.MailContent, c.SenderUserId));
             CreateMap<SystemMailViewModel, DeleteSystemMailCommand>()
                 .ConstructUsing(c => new DeleteSystemMailCommand(c.Id));
             CreateMap<CreateSystemMailCommand, SystemMail>();

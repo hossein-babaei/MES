@@ -209,4 +209,11 @@
         WorkflowMessage,
         SystemMail
     }
+
+    public enum EmailReceiverType
+    {
+        To,
+        CC,
+        BCC
+    }
 }

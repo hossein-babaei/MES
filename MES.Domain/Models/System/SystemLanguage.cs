@@ -1,4 +1,5 @@
 ﻿using MES.Application.Library.Attributes;
+using MES.Domain.Models.System;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using System;
@@ -46,6 +47,8 @@ namespace MES.Domain.Models
         public ICollection<SystemLoginSlider> SystemLoginSlider_LanguageId { get; set; }
         [JsonIgnore]
         public ICollection<SystemTranslate> SystemTranslates_LanguageId { get; set; }
+
+        public ICollection<SystemConfig> SystemConfig_LanguageId { get; set; }
 
         public bool IsSystemic { get; set; } = false;
 

@@ -7,13 +7,12 @@
 
         }
 
-        public CreateSystemMailCommand(string attachment, string route, string subject, string mailContent, string receiverAddress, string senderUserId)
+        public CreateSystemMailCommand(string attachment, string route, string subject, string mailContent, string senderUserId)
         {
             Attachment = attachment;
             Route = route;
             Subject = subject;
             MailContent = mailContent;
-            ReceiverAddress = receiverAddress;
             SenderUserId = senderUserId;
         }
     }

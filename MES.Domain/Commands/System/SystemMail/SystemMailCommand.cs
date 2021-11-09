@@ -9,7 +9,6 @@ namespace MES.Domain.Commands.System.SystemMail
         public string Route { get; set; }
         public string Subject { get; set; }
         public string MailContent { get; set; }
-        public string ReceiverAddress { get; set; }
         public string SenderUserId { get; set; }
     }
 }

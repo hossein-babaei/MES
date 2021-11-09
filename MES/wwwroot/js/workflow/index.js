@@ -28,13 +28,17 @@ function pageZoom(op) {
 }
 
 function getMessageContent(t) {
-    let tag = $(t);
+    let tag = $(t),
+        type = 'Workflow';
+
+    if (tag.data('type') == -1)
+        type = 'Mail';
 
     if (!tag.hasClass('loaded')) {
         $.ajax({
             type: 'POST',
             url: '/Workflow/GetMessageContent',
-            data: { 'rowId': tag.data('row-id'), 'isUnread': tag.hasClass('unread') },
+            data: { 'rowId': tag.data('row-id'), 'isUnread': tag.hasClass('unread'), 'type': type },
             dataType: 'html',
             beforeSend: function () {
                 preloader();
@@ -230,6 +234,14 @@ $('#wf-main-menu a').click(function () {
 
     if (clickedItem.hasClass('active'))
         return false;
+
+    if (clickedItem.data('category') == "SentMails") {
+        $('#wf-sidebar-tabs').fadeOut(100);
+        $('#wf-sidebar-tabs').next().fadeOut(100);
+    } else {
+        $('#wf-sidebar-tabs').fadeIn(100);
+        $('#wf-sidebar-tabs').next().fadeIn(100);
+    }
 
     let type = $('#wf-sidebar-item-container').data('type'),
         ajaxUrl = '/Workflow/Index',

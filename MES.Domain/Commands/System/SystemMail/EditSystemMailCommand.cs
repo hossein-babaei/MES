@@ -7,14 +7,13 @@
 
         }
 
-        public EditSystemMailCommand(long id, string attachment, string route, string subject, string mailContent, string receiverAddress, string senderUserId)
+        public EditSystemMailCommand(long id, string attachment, string route, string subject, string mailContent, string senderUserId)
         {
             Id = id;
             Attachment = attachment;
             Route = route;
             Subject = subject;
             MailContent = mailContent;
-            ReceiverAddress = receiverAddress;
             SenderUserId = senderUserId;
         }
     }
