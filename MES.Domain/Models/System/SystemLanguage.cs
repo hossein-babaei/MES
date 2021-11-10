@@ -48,7 +48,7 @@ namespace MES.Domain.Models
         [JsonIgnore]
         public ICollection<SystemTranslate> SystemTranslates_LanguageId { get; set; }
 
-        public ICollection<SystemConfig> SystemConfig_LanguageId { get; set; }
+        public ICollection<SystemCompany> SystemCompany_LanguageId { get; set; }
 
         public bool IsSystemic { get; set; } = false;
 

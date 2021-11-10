@@ -13,6 +13,14 @@ namespace MES.Application.AutoMapper
         {
             CreateMap<SystemAttachment, SystemAttachmentViewModel>();
 
+            CreateMap<SystemCompany, SystemCompanyViewModel>();
+
+            CreateMap<SystemCompanyMailSetting, SystemCompanyMailSettingViewModel>();
+
+            CreateMap<SystemCompanySmsSetting, SystemCompanySmsSettingViewModel>();
+
+            CreateMap<SystemCompanySmsTemplate, SystemCompanySmsTemplateViewModel>();
+
             CreateMap<SystemColumn, SystemColumnViewModel>();
 
             CreateMap<SystemEnum, SystemEnumViewModel>();

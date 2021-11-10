@@ -868,41 +868,19 @@ namespace MES.Infra.Data.Migrations
                     b.ToTable("SystemAttachment");
                 });
 
-            modelBuilder.Entity("MES.Domain.Models.System.SystemConfig", b =>
+            modelBuilder.Entity("MES.Domain.Models.System.SystemCompany", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
-                    b.Property<long?>("LanguageId")
+                    b.Property<long>("LanguageId")
                         .HasColumnType("bigint");
 
-                    b.Property<string>("MailAddress")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.Property<string>("MailDisplayName")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
-
-                    b.Property<string>("MailPassword")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
-
-                    b.Property<string>("MailSmtpDomain")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.Property<int>("MailSmtpPort")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("MailSsl")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("MailUsername")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RowId")
                         .HasMaxLength(36)
@@ -917,9 +895,152 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasIndex("LanguageId");
 
+                    b.ToTable("SystemCompany");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.System.SystemCompanyMailSetting", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("MailAddress")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<int>("MailType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Password")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("SmtpDomain")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<int>("SmtpPort")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Ssl")
+                        .HasColumnType("bit");
+
+                    b.Property<long>("SystemCompanyId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.HasKey("Id");
+
                     b.HasIndex("RowId");
 
-                    b.ToTable("SystemConfig");
+                    b.HasIndex("SystemCompanyId");
+
+                    b.ToTable("SystemCompanyMailSetting");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.System.SystemCompanySmsSetting", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Password")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("ProviderName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<long>("SystemCompanyId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RowId");
+
+                    b.HasIndex("SystemCompanyId");
+
+                    b.ToTable("SystemCompanySmsSetting");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.System.SystemCompanySmsTemplate", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("RowId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("SmsTemplate")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("SystemCompanySmsSettingId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RowId");
+
+                    b.HasIndex("SystemCompanySmsSettingId");
+
+                    b.ToTable("SystemCompanySmsTemplate");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.System.SystemMail", b =>
@@ -2562,13 +2683,48 @@ namespace MES.Infra.Data.Migrations
                     b.Navigation("ApplicationUser");
                 });
 
-            modelBuilder.Entity("MES.Domain.Models.System.SystemConfig", b =>
+            modelBuilder.Entity("MES.Domain.Models.System.SystemCompany", b =>
                 {
                     b.HasOne("MES.Domain.Models.SystemLanguage", "SystemLanguage")
-                        .WithMany("SystemConfig_LanguageId")
-                        .HasForeignKey("LanguageId");
+                        .WithMany("SystemCompany_LanguageId")
+                        .HasForeignKey("LanguageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("SystemLanguage");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.System.SystemCompanyMailSetting", b =>
+                {
+                    b.HasOne("MES.Domain.Models.System.SystemCompany", "SystemCompany")
+                        .WithMany("SystemCompanyMailSetting_SystemCompanyId")
+                        .HasForeignKey("SystemCompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SystemCompany");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.System.SystemCompanySmsSetting", b =>
+                {
+                    b.HasOne("MES.Domain.Models.System.SystemCompany", "SystemCompany")
+                        .WithMany()
+                        .HasForeignKey("SystemCompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SystemCompany");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.System.SystemCompanySmsTemplate", b =>
+                {
+                    b.HasOne("MES.Domain.Models.System.SystemCompanySmsSetting", "SystemCompanySmsSetting")
+                        .WithMany("SystemCompanySmsTemplates_SystemCompanySmsSettingId")
+                        .HasForeignKey("SystemCompanySmsSettingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SystemCompanySmsSetting");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.System.SystemMail", b =>
@@ -3099,6 +3255,16 @@ namespace MES.Infra.Data.Migrations
                     b.Navigation("SupportTicketingRooms_SupportTicketingTypeId");
                 });
 
+            modelBuilder.Entity("MES.Domain.Models.System.SystemCompany", b =>
+                {
+                    b.Navigation("SystemCompanyMailSetting_SystemCompanyId");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.System.SystemCompanySmsSetting", b =>
+                {
+                    b.Navigation("SystemCompanySmsTemplates_SystemCompanySmsSettingId");
+                });
+
             modelBuilder.Entity("MES.Domain.Models.System.SystemMail", b =>
                 {
                     b.Navigation("SystemMailReceivers_SystemMailId");
@@ -3130,7 +3296,7 @@ namespace MES.Infra.Data.Migrations
 
             modelBuilder.Entity("MES.Domain.Models.SystemLanguage", b =>
                 {
-                    b.Navigation("SystemConfig_LanguageId");
+                    b.Navigation("SystemCompany_LanguageId");
 
                     b.Navigation("SystemLoginSlider_LanguageId");
 

@@ -7,6 +7,10 @@ using MES.Application.Services.System;
 using MES.Application.Services.Workflow;
 using MES.Domain.Base.Interfaces;
 using MES.Domain.CommandHandlers.System.SystemAttachment;
+using MES.Domain.CommandHandlers.System.SystemCompany;
+using MES.Domain.CommandHandlers.System.SystemCompanyMailSetting;
+using MES.Domain.CommandHandlers.System.SystemCompanySmsSetting;
+using MES.Domain.CommandHandlers.System.SystemCompanySmsTemplate;
 using MES.Domain.CommandHandlers.System.SystemHelp;
 using MES.Domain.CommandHandlers.System.SystemLanguage;
 using MES.Domain.CommandHandlers.System.SystemMail;
@@ -20,6 +24,10 @@ using MES.Domain.CommandHandlers.Workflow.WorkflowRecipient.Custom;
 using MES.Domain.CommandHandlers.Workflow.WorkflowStep;
 using MES.Domain.CommandHandlers.Workflow.WorkflowStepData;
 using MES.Domain.Commands.System.SystemAttachment;
+using MES.Domain.Commands.System.SystemCompany;
+using MES.Domain.Commands.System.SystemCompanyMailSetting;
+using MES.Domain.Commands.System.SystemCompanySmsSetting;
+using MES.Domain.Commands.System.SystemCompanySmsTemplate;
 using MES.Domain.Commands.System.SystemHelp;
 using MES.Domain.Commands.System.SystemLanguage;
 using MES.Domain.Commands.System.SystemMail;
@@ -65,6 +73,22 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<CreateSystemAttachmentCommand, List<PresentationNotifierModel>>, CreateSystemAttachmentHandler>();
             services.AddScoped<IRequestHandler<EditSystemAttachmentCommand, List<PresentationNotifierModel>>, EditSystemAttachmentHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemAttachmentCommand, List<PresentationNotifierModel>>, DeleteSystemAttachmentHandler>();
+
+            services.AddScoped<IRequestHandler<CreateSystemCompanyCommand, List<PresentationNotifierModel>>, CreateSystemCompanyHandler>();
+            services.AddScoped<IRequestHandler<EditSystemCompanyCommand, List<PresentationNotifierModel>>, EditSystemCompanyHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemCompanyCommand, List<PresentationNotifierModel>>, DeleteSystemCompanyHandler>();
+
+            services.AddScoped<IRequestHandler<CreateSystemCompanyMailSettingCommand, List<PresentationNotifierModel>>, CreateSystemCompanyMailSettingHandler>();
+            services.AddScoped<IRequestHandler<EditSystemCompanyMailSettingCommand, List<PresentationNotifierModel>>, EditSystemCompanyMailSettingHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemCompanyMailSettingCommand, List<PresentationNotifierModel>>, DeleteSystemCompanyMailSettingHandler>();
+
+            services.AddScoped<IRequestHandler<CreateSystemCompanySmsSettingCommand, List<PresentationNotifierModel>>, CreateSystemCompanySmsSettingHandler>();
+            services.AddScoped<IRequestHandler<EditSystemCompanySmsSettingCommand, List<PresentationNotifierModel>>, EditSystemCompanySmsSettingHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemCompanySmsSettingCommand, List<PresentationNotifierModel>>, DeleteSystemCompanySmsSettingHandler>();
+
+            services.AddScoped<IRequestHandler<CreateSystemCompanySmsTemplateCommand, List<PresentationNotifierModel>>, CreateSystemCompanySmsTemplateHandler>();
+            services.AddScoped<IRequestHandler<EditSystemCompanySmsTemplateCommand, List<PresentationNotifierModel>>, EditSystemCompanySmsTemplateHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemCompanySmsTemplateCommand, List<PresentationNotifierModel>>, DeleteSystemCompanySmsTemplateHandler>();
 
             services.AddScoped<IRequestHandler<CreateSystemMailCommand, List<PresentationNotifierModel>>, CreateSystemMailHandler>();
             services.AddScoped<IRequestHandler<EditSystemMailCommand, List<PresentationNotifierModel>>, EditSystemMailHandler>();
@@ -112,6 +136,10 @@ namespace MES.IoC
 
             //Application Layer 
             services.AddScoped<ISystemAttachmentService, SystemAttachmentService>();
+            services.AddScoped<ISystemCompanyService, SystemCompanyService>();
+            services.AddScoped<ISystemCompanyMailSettingService, SystemCompanyMailSettingService>();
+            services.AddScoped<ISystemCompanySmsSettingService, SystemCompanySmsSettingService>();
+            services.AddScoped<ISystemCompanySmsTemplateService, SystemCompanySmsTemplateService>();
             services.AddScoped<ISystemMailService, SystemMailService>();
             services.AddScoped<ISystemLanguageService, SystemLanguageService>();
             services.AddScoped<ISystemHelpService, SystemHelpService>();
@@ -125,6 +153,10 @@ namespace MES.IoC
 
             //Infra.Data Layer
             services.AddScoped<ISystemAttachmentRepository, SystemAttachmentRepository>();
+            services.AddScoped<ISystemCompanyRepository, SystemCompanyRepository>();
+            services.AddScoped<ISystemCompanyMailSettingRepository, SystemCompanyMailSettingRepository>();
+            services.AddScoped<ISystemCompanySmsSettingRepository, SystemCompanySmsSettingRepository>();
+            services.AddScoped<ISystemCompanySmsTemplateRepository, SystemCompanySmsTemplateRepository>();
             services.AddScoped<ISystemMailRepository, SystemMailRepository>();
             services.AddScoped<ISystemLanguageRepository, SystemLanguageRepository>();
             services.AddScoped<ISystemHelpRepository, SystemHelpRepository>();

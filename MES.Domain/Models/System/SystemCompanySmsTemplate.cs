@@ -1,0 +1,33 @@
+﻿using Microsoft.EntityFrameworkCore;
+using System;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace MES.Domain.Models.System
+{
+    [Index(nameof(RowId))]
+    public class SystemCompanySmsTemplate
+    {
+        [Key]
+        public long Id { get; set; }
+
+        [Display(Name = "SystemCompanySmsTemplate**SmsTemplate")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string SmsTemplate { get; set; }
+
+        [Display(Name = "SystemCompanySmsTemplate**IsActive")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public bool IsActive { get; set; }
+
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [ForeignKey(nameof(SystemCompanySmsSetting))]
+        public long SystemCompanySmsSettingId { get; set; }
+        public SystemCompanySmsSetting SystemCompanySmsSetting { get; set; }
+
+        [StringLength(36)]
+        public string RowId { get; set; } = Guid.NewGuid().ToString();
+
+        [Timestamp]
+        public byte[] RowVersion { get; set; }
+    }
+}

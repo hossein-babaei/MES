@@ -3,6 +3,10 @@ using MES.Application.ViewModels.System;
 using MES.Application.ViewModels.Workflow;
 using MES.Domain.Commands.System.SystemAttachment;
 using MES.Domain.Commands.System.SystemColumn;
+using MES.Domain.Commands.System.SystemCompany;
+using MES.Domain.Commands.System.SystemCompanyMailSetting;
+using MES.Domain.Commands.System.SystemCompanySmsSetting;
+using MES.Domain.Commands.System.SystemCompanySmsTemplate;
 using MES.Domain.Commands.System.SystemEnum;
 using MES.Domain.Commands.System.SystemEnumValue;
 using MES.Domain.Commands.System.SystemHelp;
@@ -35,6 +39,50 @@ namespace MES.Application.AutoMapper
             CreateMap<CreateSystemAttachmentCommand, SystemAttachment>();
             CreateMap<EditSystemAttachmentCommand, SystemAttachment>();
             CreateMap<DeleteSystemAttachmentCommand, SystemAttachment>();
+
+
+            CreateMap<SystemCompanyViewModel, CreateSystemCompanyCommand>()
+                .ConstructUsing(c => new CreateSystemCompanyCommand(c.Name, c.LanguageId));
+            CreateMap<SystemCompanyViewModel, EditSystemCompanyCommand>()
+                .ConstructUsing(c => new EditSystemCompanyCommand(c.Id, c.Name, c.LanguageId));
+            CreateMap<SystemCompanyViewModel, DeleteSystemCompanyCommand>()
+                .ConstructUsing(c => new DeleteSystemCompanyCommand(c.Id));
+            CreateMap<CreateSystemCompanyCommand, SystemCompany>();
+            CreateMap<EditSystemCompanyCommand, SystemCompany>();
+            CreateMap<DeleteSystemCompanyCommand, SystemCompany>();
+
+
+            CreateMap<SystemCompanyMailSettingViewModel, CreateSystemCompanyMailSettingCommand>()
+                .ConstructUsing(c => new CreateSystemCompanyMailSettingCommand(c.MailType, c.SmtpDomain, c.SmtpPort, c.MailAddress, c.Username, c.Password, c.DisplayName, c.Ssl, c.SystemCompanyId));
+            CreateMap<SystemCompanyMailSettingViewModel, EditSystemCompanyMailSettingCommand>()
+                .ConstructUsing(c => new EditSystemCompanyMailSettingCommand(c.Id, c.MailType, c.SmtpDomain, c.SmtpPort, c.MailAddress, c.Username, c.Password, c.DisplayName, c.Ssl, c.SystemCompanyId));
+            CreateMap<SystemCompanyMailSettingViewModel, DeleteSystemCompanyMailSettingCommand>()
+                .ConstructUsing(c => new DeleteSystemCompanyMailSettingCommand(c.Id));
+            CreateMap<CreateSystemCompanyMailSettingCommand, SystemCompanyMailSetting>();
+            CreateMap<EditSystemCompanyMailSettingCommand, SystemCompanyMailSetting>();
+            CreateMap<DeleteSystemCompanyMailSettingCommand, SystemCompanyMailSetting>();
+
+
+            CreateMap<SystemCompanySmsSettingViewModel, CreateSystemCompanySmsSettingCommand>()
+                .ConstructUsing(c => new CreateSystemCompanySmsSettingCommand(c.ProviderName, c.Username, c.Password, c.IsDefault, c.IsActive, c.SystemCompanyId));
+            CreateMap<SystemCompanySmsSettingViewModel, EditSystemCompanySmsSettingCommand>()
+                .ConstructUsing(c => new EditSystemCompanySmsSettingCommand(c.Id, c.ProviderName, c.Username, c.Password, c.IsDefault, c.IsActive, c.SystemCompanyId));
+            CreateMap<SystemCompanySmsSettingViewModel, DeleteSystemCompanySmsSettingCommand>()
+                .ConstructUsing(c => new DeleteSystemCompanySmsSettingCommand(c.Id));
+            CreateMap<CreateSystemCompanySmsSettingCommand, SystemCompanySmsSetting>();
+            CreateMap<EditSystemCompanySmsSettingCommand, SystemCompanySmsSetting>();
+            CreateMap<DeleteSystemCompanySmsSettingCommand, SystemCompanySmsSetting>();
+
+
+            CreateMap<SystemCompanySmsTemplateViewModel, CreateSystemCompanySmsTemplateCommand>()
+                .ConstructUsing(c => new CreateSystemCompanySmsTemplateCommand(c.SmsTemplate, c.IsActive, c.SystemCompanySmsSettingId));
+            CreateMap<SystemCompanySmsTemplateViewModel, EditSystemCompanySmsTemplateCommand>()
+                .ConstructUsing(c => new EditSystemCompanySmsTemplateCommand(c.Id, c.SmsTemplate, c.IsActive, c.SystemCompanySmsSettingId));
+            CreateMap<SystemCompanySmsTemplateViewModel, DeleteSystemCompanySmsTemplateCommand>()
+                .ConstructUsing(c => new DeleteSystemCompanySmsTemplateCommand(c.Id));
+            CreateMap<CreateSystemCompanySmsTemplateCommand, SystemCompanySmsTemplate>();
+            CreateMap<EditSystemCompanySmsTemplateCommand, SystemCompanySmsTemplate>();
+            CreateMap<DeleteSystemCompanySmsTemplateCommand, SystemCompanySmsTemplate>();
 
             CreateMap<SystemColumnViewModel, CreateSystemColumnCommand>()
                 .ConstructUsing(c => new CreateSystemColumnCommand(c.Name, c.Type, c.IsDbRequired, c.Length, c.SystemFunctionId));

@@ -56,6 +56,7 @@ namespace MES.Mvc.Controllers
         [HttpPost]
         public async Task<IActionResult> Index(int pageNumber, string categoryRowId, string status)
         {
+            ViewData["CategoryRowId"] = categoryRowId;
             return PartialView("_MessageSidebar", await _messageService.GetSidebar(pageNumber, 15, _userManager.GetUserId(User), categoryRowId, status));
         }
 

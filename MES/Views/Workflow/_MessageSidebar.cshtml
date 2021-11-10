@@ -1,5 +1,9 @@
 ﻿@model IEnumerable<MES.Application.ViewModels.Workflow.WorkflowMessageSidebarViewModel>
 
+@{ 
+    var categoryRowId = ViewData["CategoryRowId"].ToString();
+}
+
 <input id="total-item-count-input" type="hidden" value="@(Model.Any() ? Model.Select(a => a.TotalItemCount).First() : 0)" />
 @if (Model.Any())
 {
@@ -34,7 +38,14 @@ else
 {
     <div class="p-4">
         <div class="alert alert-dark" role="alert">
-            @Localizer["No workflow messages found"]
+            @if (categoryRowId.Equals("SentMails"))
+            {
+                @Localizer["No sent mail found"]
+            }
+            else
+            {
+                @Localizer["No workflow messages found"]
+            }
         </div>
     </div>
 }

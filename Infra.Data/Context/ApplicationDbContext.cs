@@ -41,7 +41,10 @@ namespace MES.Infra.Data.Context
         public DbSet<SupportTicketingSupporterAccess> SupportTicketingSupporterAccess { get; set; }
         public DbSet<SupportTicketingType> SupportTicketingType { get; set; }
         public DbSet<SystemAttachment> SystemAttachment { get; set; }
-        public DbSet<SystemConfig> SystemConfig { get; set; }
+        public DbSet<SystemCompany> SystemCompany { get; set; }
+        public DbSet<SystemCompanyMailSetting> SystemCompanyMailSetting { get; set; }
+        public DbSet<SystemCompanySmsSetting> SystemCompanySmsSetting { get; set; }
+        public DbSet<SystemCompanySmsTemplate> SystemCompanySmsTemplate { get; set; }
         public DbSet<SystemHelp> SystemHelp { get; set; }
         public DbSet<SystemLanguage> SystemLanguage { get; set; }
         public DbSet<SystemMail> SystemMail { get; set; }

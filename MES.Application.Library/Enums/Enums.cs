@@ -216,4 +216,9 @@
         CC,
         BCC
     }
+
+    public enum SystemCompanyMailType
+    {
+        Public
+    }
 }
