@@ -201,11 +201,11 @@ namespace MES.Application.AutoMapper
             CreateMap<DeleteWorkflowStepCommand, WorkflowStep>();
 
             CreateMap<WorkflowStepDataViewModel, CreateWorkflowStepDataCommand>()
-                .ConstructUsing(c => new CreateWorkflowStepDataCommand(c.PropertyName, c.PropertyValue, c.PropertyType));
+                .ConstructUsing(c => new CreateWorkflowStepDataCommand(c.PropertyName, c.PropertyValue, c.PropertyType, c.WorkflowStepId));
             CreateMap<WorkflowStepDataViewModel, EditWorkflowStepDataCommand>()
-                .ConstructUsing(c => new EditWorkflowStepDataCommand(c.Id, c.PropertyName, c.PropertyValue, c.PropertyType));
+                .ConstructUsing(c => new EditWorkflowStepDataCommand(c.Id, c.PropertyName, c.PropertyValue, c.PropertyType, c.WorkflowStepId));
             CreateMap<WorkflowStepDataViewModel, DeleteWorkflowStepDataCommand>()
-                .ConstructUsing(c => new DeleteWorkflowStepDataCommand(c.Id, c.PropertyName, c.PropertyValue, c.PropertyType));
+                .ConstructUsing(c => new DeleteWorkflowStepDataCommand(c.Id));
             CreateMap<CreateWorkflowStepDataCommand, WorkflowStepData>();
             CreateMap<EditWorkflowStepDataCommand, WorkflowStepData>();
             CreateMap<DeleteWorkflowStepDataCommand, WorkflowStepData>();

@@ -10,7 +10,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MES.Domain.Models
 {
-    [Index(nameof(RowId))]
+    [Index(nameof(RowId), IsUnique = true)]
     public class SystemTranslate
     {
         [Key]
@@ -44,10 +44,12 @@ namespace MES.Domain.Models
         [JsonIgnore]
         public ICollection<SystemHelp> SystemHelps_SystemTranslateId { get; set; }
 
+        [Required]
         [StringLength(36)]
         [IgnoreProperty]
         public string RowId { get; set; } = Guid.NewGuid().ToString();
 
+        [Required]
         [Timestamp]
         [IgnoreProperty]
         public byte[] RowVersion { get; set; }

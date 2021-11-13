@@ -1,11 +1,12 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using MES.Application.Library.Attributes;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MES.Domain.Models.Workflow
 {
-    [Index(nameof(RowId))]
+    [Index(nameof(RowId), IsUnique = true)]
     public class WorkflowRecipient
     {
         [Key]
@@ -41,9 +42,13 @@ namespace MES.Domain.Models.Workflow
         public long MessageId { get; set; }
         public WorkflowMessage WorkflowMessage { get; set; }
 
+        [Required]
+        [IgnoreProperty]
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();
 
+        [Required]
+        [IgnoreProperty]
         [Timestamp]
         public byte[] RowVersion { get; set; }
     }

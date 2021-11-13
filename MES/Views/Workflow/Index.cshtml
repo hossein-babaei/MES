@@ -119,7 +119,8 @@
                     <div class="divider"></div>
                 </div>
                 <div class="col-12">
-                    <div id="wf-sidebar-item-container" data-page="1" data-type="normal" data-total-item-count="@Model.Select(a => a.TotalItemCount).First()">
+                    <div id="wf-sidebar-item-container" data-page="1" data-type="normal">
+                        <input id="wf-total-item-count-input" type="hidden" value="@(Model.Any() ? Model.Select(a => a.TotalItemCount).First() : 0)" />
                         @if (Model.Any())
                         {
                             foreach (var item in Model)

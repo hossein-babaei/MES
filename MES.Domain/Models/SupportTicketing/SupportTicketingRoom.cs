@@ -1,4 +1,5 @@
-﻿using MES.Application.Library.Enums;
+﻿using MES.Application.Library.Attributes;
+using MES.Application.Library.Enums;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -7,7 +8,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MES.Domain.Models
 {
-    [Index(nameof(RowId))]
+    [Index(nameof(RowId), IsUnique = true)]
     [Index(nameof(TicketCode))]
     public class SupportTicketingRoom
     {
@@ -64,9 +65,13 @@ namespace MES.Domain.Models
         public ICollection<SupportTicketingMessage> SupportTicketingMessages_SupportTicketingRoomId { get; set; }
 
 
+        [Required]
+        [IgnoreProperty]
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();
 
+        [Required]
+        [IgnoreProperty]
         [Timestamp]
         public byte[] RowVersion { get; set; }
     }

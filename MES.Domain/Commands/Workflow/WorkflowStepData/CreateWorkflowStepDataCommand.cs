@@ -9,12 +9,12 @@ namespace MES.Domain.Commands.Workflow.WorkflowStepData
 
         }
 
-        public CreateWorkflowStepDataCommand(string propertyName, string propertyValue, WorkflowStepDataPropType propertyType)
+        public CreateWorkflowStepDataCommand(string propertyName, string propertyValue, WorkflowStepDataPropType propertyType, long workflowStepId)
         {
-            Id = 0;
             PropertyName = propertyName;
             PropertyValue = propertyValue;
             PropertyType = propertyType;
+            WorkflowStepId = workflowStepId;
         }
     }
 }

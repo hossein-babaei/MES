@@ -9,12 +9,9 @@ namespace MES.Domain.Commands.Workflow.WorkflowStepData
 
         }
 
-        public DeleteWorkflowStepDataCommand(long id, string propertyName, string propertyValue, WorkflowStepDataPropType propertyType)
+        public DeleteWorkflowStepDataCommand(long id)
         {
             Id = id;
-            PropertyName = propertyName;
-            PropertyValue = propertyValue;
-            PropertyType = propertyType;
         }
     }
 }

@@ -88,5 +88,10 @@ namespace MES.Application.Services.Workflow
         {
             return await _repository.GetUnreadWorkflowMessageCount(userId).AsNoTracking().CountAsync();
         }
+
+        public async Task<List<WorkflowMessageSidebarViewModel>> UpdateIsDone(string dataRowId, long processTemplateId, string modifierUserId, int stepSequence, bool isDone)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

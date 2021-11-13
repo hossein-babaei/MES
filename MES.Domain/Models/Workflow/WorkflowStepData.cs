@@ -1,11 +1,12 @@
-﻿using MES.Application.Library.Enums;
+﻿using MES.Application.Library.Attributes;
+using MES.Application.Library.Enums;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace MES.Domain.Models.Workflow
 {
-    [Index(nameof(RowId))]
+    [Index(nameof(RowId), IsUnique = true)]
     public class WorkflowStepData
     {
         [Key]
@@ -24,9 +25,18 @@ namespace MES.Domain.Models.Workflow
         [Required(ErrorMessage = "Filling {0} is required.")]
         public WorkflowStepDataPropType PropertyType { get; set; }
 
+        [Display(Name = "WorkflowStepData**WorkflowStepId")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public long WorkflowStepId { get; set; }
+        public WorkflowStep WorkflowStep { get; set; }
+
+        [Required]
+        [IgnoreProperty]
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();
 
+        [Required]
+        [IgnoreProperty]
         [Timestamp]
         public byte[] RowVersion { get; set; }
     }

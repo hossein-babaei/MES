@@ -1,5 +1,7 @@
 ﻿let fetchType = $('#wf-sidebar-item-container').data('type'), userId = $('#wf-siebar').data('user-id');
 
+let wf_note = 'note';
+
 function pageZoom(op) {
     let step = 10, max = 200, min = 50, currentValue = parseInt($('#wf-footer-tools #zoom-val').val());
     if (op == '+') {
@@ -45,7 +47,7 @@ function getMessageContent(t) {
             },
             success: function (r) {
                 $('#wf-content').html(r);
-                $('#wf-footer-tools .total-count').text($('#wf-sidebar-item-container').data('total-item-count'));
+                $('#wf-footer-tools .total-count').text($('#wf-total-item-count-input').val());
                 $('#wf-footer-tools .unread-count').text($('#workflow-message-quantity .badge-success').text());
 
                 $('.wf-sidebar-item').removeClass('loaded');
@@ -97,7 +99,7 @@ function deleteMessage(t) {
                     parent.remove();
                 }, 201);
 
-                $('#wf-sidebar-item-container').data('total-item-count', parseInt($('#wf-sidebar-item-container').data('total-item-count')) - 1);
+                $('#wf-total-item-count-input').val(parseInt($('#wf-total-item-count-input').val() - 1));
             }
         },
         error: function (e) {
@@ -115,7 +117,7 @@ function backToItems() {
 
 function loadMoreThread(page) {
 
-    let totalItemCount = $('#wf-sidebar-item-container').data('total-item-count'),
+    let totalItemCount = $('#wf-total-item-count-input').val(),
         totalItemLoaded = $('#wf-sidebar-item-container .wf-sidebar-item').length,
         ajaxUrl = '/Workflow/Index',
         data = { 'pageNumber': 1, 'categoryRowId': $('#wf-main-menu a.active').data('category'), 'status': $('.wf-sidebar-tab.active').data('status') };
@@ -138,7 +140,7 @@ function loadMoreThread(page) {
                 $('#wf-sidebar-item-container .os-content').append(r);
                 $('#wf-sidebar-item-container').data('page', parseInt(page) + 1);
 
-                $('#wf-sidebar-item-container').data('total-item-count', $('#total-item-count-input').val());
+                //$('#wf-sidebar-item-container').data('total-item-count', $('#wf-total-item-count-input').val());
             },
             error: function (e) {
                 notify(e.responseText, 'error');
@@ -168,7 +170,7 @@ function sidebarSearch() {
             success: function (r) {
                 $('#wf-sidebar-item-container .os-content').html(r);
                 $('#wf-sidebar-item-container').data('page', 1);
-                $('#wf-sidebar-item-container').data('total-item-count', $('#total-item-count-input').val());
+                //$('#wf-sidebar-item-container').data('total-item-count', $('#wf-total-item-count-input').val());
                 $('#wf-sidebar-item-container').data('type', 'normal');
                 fetchType = 'normal';
 
@@ -212,7 +214,7 @@ function sidebarSearch() {
             success: function (r) {
                 $('#wf-sidebar-item-container .os-content').html(r);
                 $('#wf-sidebar-item-container').data('page', 1);
-                $('#wf-sidebar-item-container').data('total-item-count', $('#total-item-count-input').val());
+                //$('#wf-sidebar-item-container').data('total-item-count', $('#wf-total-item-count-input').val());
                 $('#wf-sidebar-item-container').data('type', 'search');
                 fetchType = 'search';
 
@@ -263,7 +265,7 @@ $('#wf-main-menu a').click(function () {
         success: function (r) {
             $('#wf-sidebar-item-container .os-content').html(r);
             $('#wf-sidebar-item-container').data('page', 1);
-            $('#wf-sidebar-item-container').data('total-item-count', $('#total-item-count-input').val());
+            //$('#wf-sidebar-item-container').data('total-item-count', $('#wf-total-item-count-input').val());
             $('#wf-main-menu a').removeClass('active');
             clickedItem.addClass('active');
         },
@@ -301,7 +303,7 @@ $('.wf-sidebar-tab').click(function () {
         success: function (r) {
             $('#wf-sidebar-item-container .os-content').html(r);
             $('#wf-sidebar-item-container').data('page', 1);
-            $('#wf-sidebar-item-container').data('total-item-count', $('#total-item-count-input').val());
+            //$('#wf-sidebar-item-container').data('total-item-count', $('#wf-total-item-count-input').val());
             $('.wf-sidebar-tab').removeClass('active');
             clickedItem.addClass('active');
         },
@@ -367,7 +369,7 @@ function saveWfReply() {
         formData.append('rowId', rowId);
         formData.append('subject', subject);
         formData.append('receiverId', receiverId);
-        formData.append('note', userInput);
+        formData.append(wf_note, userInput);
 
         preloader();
 
@@ -455,7 +457,7 @@ function saveWfForward() {
             formData.append('rowId', rowId);
             formData.append('subject', subject);
             formData.append('receivers', receivers);
-            formData.append('note', userInput);
+            formData.append(wf_note, userInput);
             formData.append('preloadedAttachments', preloadedAttachments);
 
             preloader();

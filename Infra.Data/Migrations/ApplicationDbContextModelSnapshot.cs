@@ -162,11 +162,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -181,7 +183,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasIndex("ReplyMessageId");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.HasIndex("SenderId");
 
@@ -207,11 +210,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -236,7 +241,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasIndex("OwnerUserId");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.ToTable("MessageGroup");
                 });
@@ -258,11 +264,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -275,7 +283,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasIndex("MessageId");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.HasIndex("UserId");
 
@@ -296,11 +305,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -314,7 +325,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.ToTable("MessageRoom");
                 });
@@ -330,11 +342,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -353,7 +367,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasIndex("MessageRoomId");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.HasIndex("UserId");
 
@@ -377,11 +392,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -392,7 +409,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.HasIndex("UserId")
                         .IsUnique();
@@ -429,11 +447,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -442,7 +462,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.HasIndex("UserId");
 
@@ -460,11 +481,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -476,7 +499,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.HasIndex("SchedulerActionId");
 
@@ -529,11 +553,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -553,7 +579,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.ToTable("SchedulerPlan");
                 });
@@ -579,11 +606,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -597,7 +626,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.HasIndex("SenderId");
 
@@ -624,11 +654,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -666,7 +698,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasIndex("FunctionId");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.HasIndex("SubModuleId");
 
@@ -692,11 +725,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("nvarchar(256)");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -711,7 +746,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.HasIndex("UserId");
 
@@ -729,11 +765,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -753,7 +791,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasIndex("FunctionId");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.HasIndex("SubModuleId");
 
@@ -777,11 +816,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -798,7 +839,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.ToTable("SupportTicketingType");
                 });
@@ -840,11 +882,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -861,7 +905,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.HasIndex("UploadedByUserId");
 
@@ -883,11 +928,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -924,11 +971,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("nvarchar(128)");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -953,7 +1002,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.HasIndex("SystemCompanyId");
 
@@ -983,11 +1033,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -1001,7 +1053,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.HasIndex("SystemCompanyId");
 
@@ -1019,11 +1072,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -1036,7 +1091,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.HasIndex("SystemCompanySmsSettingId");
 
@@ -1061,11 +1117,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -1083,7 +1141,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.HasIndex("SenderUserId");
 
@@ -1098,11 +1157,13 @@ namespace MES.Infra.Data.Migrations
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -1114,7 +1175,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.HasIndex("SystemMailId");
 
@@ -1140,11 +1202,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("nvarchar(64)");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -1156,7 +1220,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.HasIndex("SystemFunctionId");
 
@@ -1176,17 +1241,20 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("nvarchar(128)");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.ToTable("SystemEnum");
                 });
@@ -1210,11 +1278,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -1222,7 +1292,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasIndex("EnumId");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.ToTable("SystemEnumValues");
                 });
@@ -1257,11 +1328,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -1282,7 +1355,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasIndex("CreatorId");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.HasIndex("SubModuleId");
 
@@ -1303,11 +1377,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -1327,7 +1403,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.HasIndex("SystemTranslateId");
 
@@ -1375,17 +1452,20 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("nvarchar(2)");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.ToTable("SystemLanguage");
 
@@ -1436,11 +1516,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -1460,7 +1542,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasIndex("LanguageId");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.ToTable("SystemLoginSlider");
                 });
@@ -1493,17 +1576,20 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("nvarchar(256)");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.ToTable("SystemModel");
                 });
@@ -1524,11 +1610,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -1545,7 +1633,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.HasIndex("SystemModelId");
 
@@ -1565,11 +1654,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("nvarchar(128)");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -1608,11 +1699,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("nvarchar(64)");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -1623,7 +1716,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.ToTable("SystemModule");
                 });
@@ -1651,11 +1745,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -1685,7 +1781,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasIndex("RouteId");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.HasIndex("TypeId");
 
@@ -1704,17 +1801,20 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("nvarchar(64)");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.ToTable("NavigationMapIconGallery");
                 });
@@ -1730,11 +1830,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -1745,7 +1847,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.ToTable("NavigationMapType");
 
@@ -1788,11 +1891,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -1803,7 +1908,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasIndex("FunctionId");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.ToTable("SystemSecurityRoutes");
                 });
@@ -1830,11 +1936,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -1851,7 +1959,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.HasIndex("SubModuleId");
 
@@ -1869,11 +1978,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -1884,7 +1995,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasIndex("RolePermissionId");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.ToTable("SystemSecurityRolePermissionType");
                 });
@@ -1909,11 +2021,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -1933,7 +2047,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasIndex("ParentId");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.HasIndex("SubModuleId");
 
@@ -1950,11 +2065,13 @@ namespace MES.Infra.Data.Migrations
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -1966,7 +2083,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.HasIndex("UserPermissionId");
 
@@ -1998,11 +2116,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -2015,7 +2135,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasIndex("ModuleId");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.ToTable("SystemSubModule");
                 });
@@ -2041,11 +2162,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -2062,7 +2185,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasIndex("LanguageId");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.ToTable("SystemTranslate");
                 });
@@ -2082,6 +2206,9 @@ namespace MES.Infra.Data.Migrations
                         .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<bool>("IsClosed")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime>("LastModifiedDateTime")
                         .HasColumnType("datetime2");
 
@@ -2090,15 +2217,17 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
-                    b.Property<long>("Sequence")
+                    b.Property<long>("WorkflowProcessTemplateId")
                         .HasColumnType("bigint");
 
                     b.HasKey("Id");
@@ -2107,7 +2236,10 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasIndex("ModifierUserId");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
+
+                    b.HasIndex("WorkflowProcessTemplateId");
 
                     b.ToTable("WorkflowInfo");
                 });
@@ -2136,11 +2268,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -2159,7 +2293,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasIndex("RelatedMessageId");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.HasIndex("WorkflowStepId");
 
@@ -2174,11 +2309,13 @@ namespace MES.Infra.Data.Migrations
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -2194,7 +2331,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.HasIndex("UserId");
 
@@ -2231,11 +2369,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -2247,7 +2387,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasIndex("ReceiverUserId");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.ToTable("WorkflowRecipient");
                 });
@@ -2281,11 +2422,13 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -2313,7 +2456,8 @@ namespace MES.Infra.Data.Migrations
 
                     b.HasIndex("RouteId");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.HasIndex("WorkflowInfoId");
 
@@ -2340,19 +2484,119 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RowId")
+                        .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
+                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RowId");
+                    b.HasIndex("RowId")
+                        .IsUnique();
 
                     b.ToTable("WorkflowStepData");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.Workflow.WorkflowTempInfo", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("DataRowId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("RowId")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<long>("WorkflowInfoId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("WorkflowProcessTemplateId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RowId")
+                        .IsUnique();
+
+                    b.HasIndex("WorkflowInfoId")
+                        .IsUnique();
+
+                    b.HasIndex("WorkflowProcessTemplateId")
+                        .IsUnique();
+
+                    b.HasIndex("DataRowId", "WorkflowInfoId")
+                        .IsUnique();
+
+                    b.HasIndex("DataRowId", "WorkflowProcessTemplateId")
+                        .IsUnique();
+
+                    b.ToTable("WorkflowTempInfo");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.WorkflowProcess.WorkflowProcessTemplate", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreateDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatorId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("LastModifiedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ModifierUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("RowId")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatorId");
+
+                    b.HasIndex("ModifierUserId");
+
+                    b.HasIndex("RowId")
+                        .IsUnique();
+
+                    b.ToTable("WorkflowProcessTemplate");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -3022,9 +3266,17 @@ namespace MES.Infra.Data.Migrations
                         .HasForeignKey("ModifierUserId")
                         .OnDelete(DeleteBehavior.NoAction);
 
+                    b.HasOne("MES.Domain.Models.WorkflowProcess.WorkflowProcessTemplate", "WorkflowProcessTemplate")
+                        .WithMany("Workflow_WorkFlowProcessTemplateId")
+                        .HasForeignKey("WorkflowProcessTemplateId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
                     b.Navigation("Creator");
 
                     b.Navigation("Modifier");
+
+                    b.Navigation("WorkflowProcessTemplate");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.Workflow.WorkflowMessage", b =>
@@ -3119,6 +3371,43 @@ namespace MES.Infra.Data.Migrations
                     b.Navigation("WorkflowInfo");
                 });
 
+            modelBuilder.Entity("MES.Domain.Models.Workflow.WorkflowTempInfo", b =>
+                {
+                    b.HasOne("MES.Domain.Models.Workflow.WorkflowInfo", "WorkflowInfo")
+                        .WithOne("WorkflowTempInfo_WorkflowInfoId")
+                        .HasForeignKey("MES.Domain.Models.Workflow.WorkflowTempInfo", "WorkflowInfoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MES.Domain.Models.WorkflowProcess.WorkflowProcessTemplate", "WorkflowProcessTemplate")
+                        .WithOne("WorkflowTempInfo_WorkflowProcessTemplateId")
+                        .HasForeignKey("MES.Domain.Models.Workflow.WorkflowTempInfo", "WorkflowProcessTemplateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("WorkflowInfo");
+
+                    b.Navigation("WorkflowProcessTemplate");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.WorkflowProcess.WorkflowProcessTemplate", b =>
+                {
+                    b.HasOne("MES.Domain.Models.ApplicationUser", "Creator")
+                        .WithMany("WorkflowProcessTemplate_CreatorId")
+                        .HasForeignKey("CreatorId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("MES.Domain.Models.ApplicationUser", "Modifier")
+                        .WithMany("WorkflowProcessTemplate_ModifierId")
+                        .HasForeignKey("ModifierUserId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Creator");
+
+                    b.Navigation("Modifier");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("MES.Domain.Models.ApplicationRole", null)
@@ -3208,6 +3497,10 @@ namespace MES.Infra.Data.Migrations
                     b.Navigation("WorkflowInfo_CreatorId");
 
                     b.Navigation("WorkflowInfo_ModifierId");
+
+                    b.Navigation("WorkflowProcessTemplate_CreatorId");
+
+                    b.Navigation("WorkflowProcessTemplate_ModifierId");
 
                     b.Navigation("WorkflowRecipients_ReceiverUserId");
 
@@ -3357,6 +3650,11 @@ namespace MES.Infra.Data.Migrations
                     b.Navigation("SystemHelps_SystemTranslateId");
                 });
 
+            modelBuilder.Entity("MES.Domain.Models.Workflow.WorkflowInfo", b =>
+                {
+                    b.Navigation("WorkflowTempInfo_WorkflowInfoId");
+                });
+
             modelBuilder.Entity("MES.Domain.Models.Workflow.WorkflowMessage", b =>
                 {
                     b.Navigation("Recipients");
@@ -3370,6 +3668,13 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.Workflow.WorkflowStep", b =>
                 {
                     b.Navigation("WorkflowMessages_WorkflowStepId");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.WorkflowProcess.WorkflowProcessTemplate", b =>
+                {
+                    b.Navigation("Workflow_WorkFlowProcessTemplateId");
+
+                    b.Navigation("WorkflowTempInfo_WorkflowProcessTemplateId");
                 });
 #pragma warning restore 612, 618
         }

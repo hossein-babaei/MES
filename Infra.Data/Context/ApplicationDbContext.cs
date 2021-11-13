@@ -3,6 +3,7 @@ using MES.Domain.Models.Message;
 using MES.Domain.Models.Scheduler;
 using MES.Domain.Models.System;
 using MES.Domain.Models.Workflow;
+using MES.Domain.Models.WorkflowProcess;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -172,6 +173,10 @@ namespace MES.Infra.Data.Context
 
             modelBuilder.Entity<WorkflowInfo>().HasOne(i => i.Creator).WithMany(a => a.WorkflowInfo_CreatorId).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<WorkflowInfo>().HasOne(i => i.Modifier).WithMany(a => a.WorkflowInfo_ModifierId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<WorkflowInfo>().HasOne(i => i.WorkflowProcessTemplate).WithMany(a => a.Workflow_WorkFlowProcessTemplateId).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<WorkflowProcessTemplate>().HasOne(i => i.Creator).WithMany(a => a.WorkflowProcessTemplate_CreatorId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<WorkflowProcessTemplate>().HasOne(i => i.Modifier).WithMany(a => a.WorkflowProcessTemplate_ModifierId).OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<WorkflowRecipient>().HasOne(i => i.WorkflowMessage).WithMany(a => a.Recipients).OnDelete(DeleteBehavior.NoAction);
         }

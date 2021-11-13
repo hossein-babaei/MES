@@ -2,6 +2,7 @@
 using MES.Domain.Models.Scheduler;
 using MES.Domain.Models.System;
 using MES.Domain.Models.Workflow;
+using MES.Domain.Models.WorkflowProcess;
 using Microsoft.AspNetCore.Identity;
 using System;
 using System.Collections.Generic;
@@ -51,6 +52,8 @@ namespace MES.Domain.Models
         public ICollection<WorkflowInfo> WorkflowInfo_CreatorId { get; set; }
         public ICollection<WorkflowInfo> WorkflowInfo_ModifierId { get; set; }
         public ICollection<WorkflowStep> WorkflowStep_CreatorId { get; set; }
+        public ICollection<WorkflowProcessTemplate> WorkflowProcessTemplate_ModifierId { get; set; }
+        public ICollection<WorkflowProcessTemplate> WorkflowProcessTemplate_CreatorId { get; set; }
         public ICollection<WorkflowRecipient> WorkflowRecipients_ReceiverUserId { get; set; }
     }
 }

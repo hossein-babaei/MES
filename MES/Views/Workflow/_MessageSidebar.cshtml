@@ -4,7 +4,7 @@
     var categoryRowId = ViewData["CategoryRowId"].ToString();
 }
 
-<input id="total-item-count-input" type="hidden" value="@(Model.Any() ? Model.Select(a => a.TotalItemCount).First() : 0)" />
+<input id="wf-total-item-count-input" type="hidden" value="@(Model.Any() ? Model.Select(a => a.TotalItemCount).First() : 0)" />
 @if (Model.Any())
 {
     foreach (var item in Model)

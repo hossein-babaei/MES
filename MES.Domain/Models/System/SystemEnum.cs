@@ -1,11 +1,12 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using MES.Application.Library.Attributes;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace MES.Domain.Models
 {
-    [Index(nameof(RowId))]
+    [Index(nameof(RowId), IsUnique = true)]
     public class SystemEnum
     {
         [Key]
@@ -18,9 +19,13 @@ namespace MES.Domain.Models
 
         public ICollection<SystemEnumValue> SystemEnumValues_EnumId { get; set; }
 
+        [Required]
+        [IgnoreProperty]
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();
 
+        [Required]
+        [IgnoreProperty]
         [Timestamp]
         public byte[] RowVersion { get; set; }
     }

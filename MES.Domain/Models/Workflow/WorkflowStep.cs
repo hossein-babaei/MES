@@ -1,4 +1,5 @@
-﻿using MES.Application.Library.Enums;
+﻿using MES.Application.Library.Attributes;
+using MES.Application.Library.Enums;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -7,7 +8,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MES.Domain.Models.Workflow
 {
-    [Index(nameof(RowId))]
+    [Index(nameof(RowId), IsUnique = true)]
     public class WorkflowStep
     {
         [Key]
@@ -63,10 +64,15 @@ namespace MES.Domain.Models.Workflow
         public ApplicationUser Creator { get; set; }
 
         public ICollection<WorkflowMessage> WorkflowMessages_WorkflowStepId { get; set; }
+        public ICollection<WorkflowStepData> WorkflowStepDatas_WorkflowStepId { get; set; }
 
+        [Required]
+        [IgnoreProperty]
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();
 
+        [Required]
+        [IgnoreProperty]
         [Timestamp]
         public byte[] RowVersion { get; set; }
     }

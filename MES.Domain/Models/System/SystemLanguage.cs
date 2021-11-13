@@ -8,7 +8,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace MES.Domain.Models
 {
-    [Index(nameof(RowId))]
+    [Index(nameof(RowId), IsUnique = true)]
     public class SystemLanguage
     {
         [Key]
@@ -52,12 +52,14 @@ namespace MES.Domain.Models
 
         public bool IsSystemic { get; set; } = false;
 
-        [StringLength(36)]
+        [Required]
         [IgnoreProperty]
+        [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();
 
-        [Timestamp]
+        [Required]
         [IgnoreProperty]
+        [Timestamp]
         public byte[] RowVersion { get; set; }
     }
 }

@@ -26,7 +26,7 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowStepData
         public async Task<List<PresentationNotifierModel>> Handle(DeleteWorkflowStepDataCommand request, CancellationToken cancellationToken)
         {
             var item = await _repository.Get().AsNoTracking().FirstOrDefaultAsync(a => a.Id.Equals(request.Id));
-            _repository.Delete((Models.Workflow.WorkflowStepData)_mapper.Map(request, item, typeof(DeleteWorkflowStepDataCommand), typeof(Models.Workflow.WorkflowStepData)));
+            _repository.Delete(item);
 
             return await Task.FromResult(_notifier.GetAll());
         }

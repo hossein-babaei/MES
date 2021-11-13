@@ -1,4 +1,5 @@
-﻿using System;
+﻿using MES.Application.Library.Attributes;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -22,9 +23,13 @@ namespace MES.Domain.Models.System
 
         public ICollection<SystemCompanyMailSetting> SystemCompanyMailSetting_SystemCompanyId { get; set; }
 
+        [Required]
+        [IgnoreProperty]
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();
 
+        [Required]
+        [IgnoreProperty]
         [Timestamp]
         public byte[] RowVersion { get; set; }
     }

@@ -3,10 +3,11 @@ using System;
 using System.ComponentModel.DataAnnotations;
 using MES.Application.Library.Enums;
 using System.ComponentModel.DataAnnotations.Schema;
+using MES.Application.Library.Attributes;
 
 namespace MES.Domain.Models
 {
-    [Index(nameof(RowId))]
+    [Index(nameof(RowId), IsUnique = true)]
     public class SystemModelProperty
     {
         [Key]
@@ -35,9 +36,13 @@ namespace MES.Domain.Models
         public long SystemModelId { get; set; }
         public SystemModel SystemModel { get; set; }
 
+        [Required]
+        [IgnoreProperty]
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();
 
+        [Required]
+        [IgnoreProperty]
         [Timestamp]
         public byte[] RowVersion { get; set; }
     }

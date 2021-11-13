@@ -7,7 +7,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MES.Domain.Models
 {
-    [Index(nameof(RowId))]
+    [Index(nameof(RowId), IsUnique = true)]
     public class SystemSubModule
     {
         [Key]
@@ -43,10 +43,12 @@ namespace MES.Domain.Models
         public ICollection<SystemSecurityUserPermission> SystemSecurityUserPermissions_SubModuleId { get; set; }
         public ICollection<SystemSecurityRolePermission> SystemSecurityRolePermissions_SubModuleId { get; set; }
 
+        [Required]
         [StringLength(36)]
         [IgnoreProperty]
         public string RowId { get; set; } = Guid.NewGuid().ToString();
 
+        [Required]
         [Timestamp]
         [IgnoreProperty]
         public byte[] RowVersion { get; set; }

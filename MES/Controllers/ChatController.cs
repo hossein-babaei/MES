@@ -275,7 +275,6 @@ namespace MES.Controllers
                     MessageRoom = item.MessageRoom,
                     MessageRoomId = item.MessageRoomId,
                     RowId = item.RowId,
-                    RowVersion = item.RowVersion,
                     SenderId = item.SenderId,
                     MessageFile = item.MessageFile,
                     MessageRecipients_MessageId = new List<MessageRecipient>(),
@@ -295,7 +294,6 @@ namespace MES.Controllers
                         MessageId = i.MessageId,
                         ReadDateTime = i.ReadDateTime,
                         RowId = i.RowId,
-                        RowVersion = i.RowVersion,
                         UserId = i.UserId,
                         Message = m
                     };

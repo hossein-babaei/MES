@@ -184,6 +184,7 @@
 
     public enum WorkflowStepStatus
     {
+        InProgress,
         Approve,
         Reject,
         Return

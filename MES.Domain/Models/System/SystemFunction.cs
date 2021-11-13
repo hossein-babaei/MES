@@ -1,4 +1,5 @@
-﻿using MES.Domain.Models.Workflow;
+﻿using MES.Application.Library.Attributes;
+using MES.Domain.Models.Workflow;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -7,7 +8,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MES.Domain.Models
 {
-    [Index(nameof(RowId))]
+    [Index(nameof(RowId), IsUnique = true)]
     public class SystemFunction
     {
         [Key]
@@ -67,9 +68,13 @@ namespace MES.Domain.Models
 
         public ICollection<WorkflowStep> WorkflowSteps_FunctionId { get; set; }
 
+        [Required]
+        [IgnoreProperty]
         [StringLength(36)]
         public string RowId { get; set; } = Guid.NewGuid().ToString();
 
+        [Required]
+        [IgnoreProperty]
         [Timestamp]
         public byte[] RowVersion { get; set; }
     }
