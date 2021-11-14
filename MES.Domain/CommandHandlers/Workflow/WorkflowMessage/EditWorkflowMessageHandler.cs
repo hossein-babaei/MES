@@ -26,7 +26,7 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowMessage
         public async Task<List<PresentationNotifierModel>> Handle(EditWorkflowMessageCommand request, CancellationToken cancellationToken)
         {
             var item = await _repository.Get().AsNoTracking().FirstOrDefaultAsync(a => a.Id.Equals(request.Id));
-            _repository.Update((Models.Workflow.WorkflowMessage)_mapper.Map(request, item, typeof(EditWorkflowMessageCommand), typeof(Models.Workflow.WorkflowMessage)));
+            _repository.Update(item);
 
             return await Task.FromResult(_notifier.GetAll());
         }

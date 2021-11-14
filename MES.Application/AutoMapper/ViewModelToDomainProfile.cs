@@ -158,11 +158,11 @@ namespace MES.Application.AutoMapper
             CreateMap<DeleteWorkflowInfoCommand, WorkflowInfo>();
 
             CreateMap<WorkflowMessageViewModel, CreateWorkflowMessageCommand>()
-                .ConstructUsing(c => new CreateWorkflowMessageCommand(c.Title, c.Note, c.IsDone, c.Type, c.RelatedMessageId, c.WorkflowStepId));
+                .ConstructUsing(c => new CreateWorkflowMessageCommand(c.Title, c.MessageContent, c.IsDone, c.Type, c.RelatedMessageId, c.WorkflowStepId));
             CreateMap<WorkflowMessageViewModel, EditWorkflowMessageCommand>()
-                .ConstructUsing(c => new EditWorkflowMessageCommand(c.Id, c.Title, c.Note, c.IsDone, c.Type, c.RelatedMessageId, c.WorkflowStepId));
+                .ConstructUsing(c => new EditWorkflowMessageCommand(c.Id, c.Title, c.MessageContent, c.IsDone, c.Type, c.RelatedMessageId, c.WorkflowStepId));
             CreateMap<WorkflowMessageViewModel, DeleteWorkflowMessageCommand>()
-                .ConstructUsing(c => new DeleteWorkflowMessageCommand(c.Id, c.Title, c.Note, c.IsDone, c.Type, c.RelatedMessageId, c.WorkflowStepId));
+                .ConstructUsing(c => new DeleteWorkflowMessageCommand(c.Id));
             CreateMap<CreateWorkflowMessageCommand, WorkflowMessage>();
             CreateMap<EditWorkflowMessageCommand, WorkflowMessage>();
             CreateMap<DeleteWorkflowMessageCommand, WorkflowMessage>();
@@ -191,11 +191,11 @@ namespace MES.Application.AutoMapper
             CreateMap<DeleteWorkflowRecipientCommand, WorkflowRecipient>();
 
             CreateMap<WorkflowStepViewModel, CreateWorkflowStepCommand>()
-                .ConstructUsing(c => new CreateWorkflowStepCommand(c.Title, c.ReturnToStepSequence, c.Status, c.WorkflowInfoId, c.FunctionId, c.RouteId, c.PreviousStepId, c.CreatorId));
+                .ConstructUsing(c => new CreateWorkflowStepCommand(c.Title, c.ReturnToStepSequence, c.Status, c.WorkflowInfoId, c.FunctionId, c.RouteId, c.PreviousStepId, c.CreatorId, c.ModifierId));
             CreateMap<WorkflowStepViewModel, EditWorkflowStepCommand>()
-                .ConstructUsing(c => new EditWorkflowStepCommand(c.Id, c.Title, c.ReturnToStepSequence, c.Status, c.WorkflowInfoId, c.FunctionId, c.RouteId, c.PreviousStepId, c.CreateDateTime, c.CreatorId));
+                .ConstructUsing(c => new EditWorkflowStepCommand(c.Id, c.Title, c.ReturnToStepSequence, c.Status, c.WorkflowInfoId, c.FunctionId, c.RouteId, c.PreviousStepId, c.CreateDateTime, c.CreatorId, c.ModifierId));
             CreateMap<WorkflowStepViewModel, DeleteWorkflowStepCommand>()
-                .ConstructUsing(c => new DeleteWorkflowStepCommand(c.Id, c.Title, c.ReturnToStepSequence, c.Status, c.WorkflowInfoId, c.FunctionId, c.RouteId, c.PreviousStepId, c.CreateDateTime, c.CreatorId));
+                .ConstructUsing(c => new DeleteWorkflowStepCommand(c.Id));
             CreateMap<CreateWorkflowStepCommand, WorkflowStep>();
             CreateMap<EditWorkflowStepCommand, WorkflowStep>();
             CreateMap<DeleteWorkflowStepCommand, WorkflowStep>();

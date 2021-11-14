@@ -9,7 +9,7 @@ namespace MES.Domain.Commands.Workflow.WorkflowMessage.Custom
         public long WorkflowStepId { get; set; }
         public string Subject { get; set; }
         public string Receivers { get; set; }
-        public string Note { get; set; }
+        public string MessageContent { get; set; }
         public string Attachments { get; set; }
     }
 }

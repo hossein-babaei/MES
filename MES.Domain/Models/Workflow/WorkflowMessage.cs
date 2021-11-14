@@ -22,9 +22,9 @@ namespace MES.Domain.Models.Workflow
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Title { get; set; }
 
-        [Display(Name = "WorkflowMessage**Note")]
+        [Display(Name = "WorkflowMessage**MessageContent")]
         [Required(ErrorMessage = "Filling {0} is required.")]
-        public string Note { get; set; }
+        public string MessageContent { get; set; }
 
         [Display(Name = "WorkflowMessage**Attachment")]
         public string Attachment { get; set; }

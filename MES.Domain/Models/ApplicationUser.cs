@@ -52,6 +52,7 @@ namespace MES.Domain.Models
         public ICollection<WorkflowInfo> WorkflowInfo_CreatorId { get; set; }
         public ICollection<WorkflowInfo> WorkflowInfo_ModifierId { get; set; }
         public ICollection<WorkflowStep> WorkflowStep_CreatorId { get; set; }
+        public ICollection<WorkflowStep> WorkflowStep_ModifierId { get; set; }
         public ICollection<WorkflowProcessTemplate> WorkflowProcessTemplate_ModifierId { get; set; }
         public ICollection<WorkflowProcessTemplate> WorkflowProcessTemplate_CreatorId { get; set; }
         public ICollection<WorkflowRecipient> WorkflowRecipients_ReceiverUserId { get; set; }

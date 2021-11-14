@@ -31,7 +31,7 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowMessage
             var item = await _repository.Get().AsNoTracking().FirstOrDefaultAsync(a => a.Id.Equals(request.Id));
             var messageRecipients = await _recipientRepository.Get().AsNoTracking().Where(a => a.MessageId.Equals(item.Id)).ToListAsync();
             _recipientRepository.DeleteRange(messageRecipients);
-            _repository.Delete((Models.Workflow.WorkflowMessage)_mapper.Map(request, item, typeof(DeleteWorkflowMessageCommand), typeof(Models.Workflow.WorkflowMessage)));
+            _repository.Delete(item);
 
             return await Task.FromResult(_notifier.GetAll());
         }

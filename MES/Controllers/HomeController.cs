@@ -30,6 +30,8 @@ using MES.Application.ViewModels.System;
 using MES.Domain.Base.Interfaces;
 using MES.Application.Library.PresentationNotifier;
 using System.Collections.Generic;
+using MES.Application.Interfaces.Workflow;
+using MES.Application.Library.DTO;
 
 namespace MES.Controllers
 {
@@ -42,21 +44,31 @@ namespace MES.Controllers
         private readonly ILogger<HomeController> _logger;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ISystemTranslateService _systemTranslate;
+        private readonly IWorkflowInfoService _workflowInfoService;
+        private readonly IWorkflowStepService _workflowStepService;
         private readonly string culture = CultureInfo.CurrentCulture.Name;
 
-        public HomeController(IUnitOfWork unitOfWork, ApplicationDbContext context, ILogger<HomeController> logger, UserManager<ApplicationUser> userManager, ISystemTranslateService systemTranslate)
+        public HomeController(IUnitOfWork unitOfWork, ApplicationDbContext context, ILogger<HomeController> logger, UserManager<ApplicationUser> userManager, ISystemTranslateService systemTranslate, IWorkflowInfoService workflowInfoService, IWorkflowStepService workflowStepService)
         {
             _unitOfWork = unitOfWork;
             db = context;
             _logger = logger;
             _userManager = userManager;
             _systemTranslate = systemTranslate;
+            _workflowInfoService = workflowInfoService;
+            _workflowStepService = workflowStepService;
         }
 
         [HttpGet]
         [Display(Name = "Home Page")]
         public async Task<IActionResult> Index()
         {
+            //await _workflowInfoService.CreateWorkflow(3, _userManager.GetUserId(User), "Step 1", 174, 58, "Test", "<h1>Test</h1>", "", new List<string> { "f3c896a7-b175-439d-b1bd-d219a62c5ecd" },
+            //    new List<WorkflowStepDataDTO>() { new WorkflowStepDataDTO { PropertyName = "Id", PropertyType = WorkflowStepDataPropType.PrimaryKey, PropertyValue = "e9b9954c-27b7-4bbd-84a7-483aea6e8261" } });
+
+            //await _unitOfWork.CommitAsync();
+
+
             //var date = UnixTimestamp.ConvertFromUnixTimestamp(1633865704253);
 
             //var messages = new List<PresentationNotifierModel>();

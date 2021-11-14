@@ -9,15 +9,9 @@ namespace MES.Domain.Commands.Workflow.WorkflowMessage
 
         }
 
-        public DeleteWorkflowMessageCommand(long id, string title, string note, bool isDone, WorkflowMessageType type, long? relatedMessageId, long workflowStepId)
+        public DeleteWorkflowMessageCommand(long id)
         {
             Id = id;
-            Title = title;
-            Note = note;
-            IsDone = isDone;
-            Type = type;
-            RelatedMessageId = relatedMessageId;
-            WorkflowStepId = workflowStepId;
         }
     }
 }

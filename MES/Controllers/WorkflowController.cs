@@ -118,9 +118,9 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Reply(string rowId, string subject, string receiverId, string note)
+        public async Task<IActionResult> Reply(string rowId, string subject, string receiverId, string messageContent)
         {
-            if (string.IsNullOrWhiteSpace(rowId) || string.IsNullOrWhiteSpace(subject) || string.IsNullOrWhiteSpace(receiverId) || string.IsNullOrWhiteSpace(note))
+            if (string.IsNullOrWhiteSpace(rowId) || string.IsNullOrWhiteSpace(subject) || string.IsNullOrWhiteSpace(receiverId) || string.IsNullOrWhiteSpace(messageContent))
                 return BadRequest();
 
             string userId = _userManager.GetUserId(User);
@@ -181,7 +181,7 @@ namespace MES.Mvc.Controllers
 
             fileIds.AddRange(await _systemAttachmentService.GetListOfIdsByListOfRowIds(fileRowIds));
             string attachments = string.Join(',', fileIds);
-            var result = await _messageService.SaveReply(userId, message.Id, message.WorkflowStepId, subject, receiverId, note, attachments);
+            var result = await _messageService.SaveReply(userId, message.Id, message.WorkflowStepId, subject, receiverId, messageContent, attachments);
             if (!result.Any(a => a.Type.Equals(ViewNotificationTypes.error)))
                 try
                 {

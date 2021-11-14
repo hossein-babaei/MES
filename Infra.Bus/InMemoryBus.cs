@@ -17,9 +17,9 @@ namespace MES.Infra.Bus
             _mediator = mediator;
         }
 
-        public Task<List<PresentationNotifierModel>> SendCommand<T>(T command) where T : Command
+        public async Task<List<PresentationNotifierModel>> SendCommand<T>(T command) where T : Command
         {
-            return _mediator.Send(command);
+            return await _mediator.Send(command);
         }
     }
 

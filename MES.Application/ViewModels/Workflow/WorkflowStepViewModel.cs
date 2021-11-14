@@ -15,6 +15,7 @@ namespace MES.Application.ViewModels.Workflow
         public long? PreviousStepId { get; set; }
         public DateTime CreateDateTime { get; set; } = DateTime.Now;
         public string CreatorId { get; set; }
+        public string ModifierId { get; set; }
         public string RowId { get; set; }
     }
 }

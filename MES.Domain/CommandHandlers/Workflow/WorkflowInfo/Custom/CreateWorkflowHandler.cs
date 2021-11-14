@@ -72,7 +72,7 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowInfo.Custom
                 Attachment = request.MessageAttachment,
                 CreateDateTime = DateTime.Now,
                 IsDone = false,
-                Note = request.MessageContent,
+                MessageContent = request.MessageContent,
                 Title = request.MessageTitle,
                 WorkflowStep = step,
                 Type = WorkflowMessageType.Workflow,

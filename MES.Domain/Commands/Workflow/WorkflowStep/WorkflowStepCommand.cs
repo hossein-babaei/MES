@@ -16,5 +16,6 @@ namespace MES.Domain.Commands.Workflow.WorkflowStep
         public long? PreviousStepId { get; set; }
         public DateTime CreateDateTime { get; set; }
         public string CreatorId { get; set; }
+        public string ModifierId { get; set; }
     }
 }

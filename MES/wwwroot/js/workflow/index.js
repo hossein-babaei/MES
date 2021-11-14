@@ -1,7 +1,5 @@
 ﻿let fetchType = $('#wf-sidebar-item-container').data('type'), userId = $('#wf-siebar').data('user-id');
 
-let wf_note = 'note';
-
 function pageZoom(op) {
     let step = 10, max = 200, min = 50, currentValue = parseInt($('#wf-footer-tools #zoom-val').val());
     if (op == '+') {
@@ -369,7 +367,7 @@ function saveWfReply() {
         formData.append('rowId', rowId);
         formData.append('subject', subject);
         formData.append('receiverId', receiverId);
-        formData.append(wf_note, userInput);
+        formData.append('messageContent', userInput);
 
         preloader();
 
@@ -457,7 +455,7 @@ function saveWfForward() {
             formData.append('rowId', rowId);
             formData.append('subject', subject);
             formData.append('receivers', receivers);
-            formData.append(wf_note, userInput);
+            formData.append('messageContent', userInput);
             formData.append('preloadedAttachments', preloadedAttachments);
 
             preloader();

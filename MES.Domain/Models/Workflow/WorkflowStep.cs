@@ -24,7 +24,6 @@ namespace MES.Domain.Models.Workflow
         public int StepSequence { get; set; }
 
         [Display(Name = "WorkflowStep**ReturnToStepSequence")]
-        [Required(ErrorMessage = "Filling {0} is required.")]
         public int? ReturnToStepSequence { get; set; }
 
         [Display(Name = "WorkflowStep**Status")]
@@ -62,6 +61,12 @@ namespace MES.Domain.Models.Workflow
         [Display(Name = "WorkflowStep**CreatorId")]
         public string CreatorId { get; set; }
         public ApplicationUser Creator { get; set; }
+
+        [StringLength(450)]
+        [ForeignKey(nameof(Modifier))]
+        [Display(Name = "WorkflowStep**ModifierId")]
+        public string ModifierId { get; set; }
+        public ApplicationUser Modifier { get; set; }
 
         public ICollection<WorkflowMessage> WorkflowMessages_WorkflowStepId { get; set; }
         public ICollection<WorkflowStepData> WorkflowStepDatas_WorkflowStepId { get; set; }

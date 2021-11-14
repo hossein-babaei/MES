@@ -68,9 +68,11 @@ namespace MES.Infra.Data.Context
         public DbSet<WorkflowInfo> WorkflowInfo { get; set; }
         public DbSet<WorkflowMessage> WorkflowMessage { get; set; }
         public DbSet<WorkflowMessageCategory> WorkflowMessageCategory { get; set; }
+        public DbSet<WorkflowProcessTemplate> WorkflowProcessTemplate { get; set; }
         public DbSet<WorkflowRecipient> WorkflowRecipient { get; set; }
         public DbSet<WorkflowStep> WorkflowStep { get; set; }
         public DbSet<WorkflowStepData> WorkflowStepData { get; set; }
+        public DbSet<WorkflowTempInfo> WorkflowTempInfo { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -174,6 +176,8 @@ namespace MES.Infra.Data.Context
             modelBuilder.Entity<WorkflowInfo>().HasOne(i => i.Creator).WithMany(a => a.WorkflowInfo_CreatorId).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<WorkflowInfo>().HasOne(i => i.Modifier).WithMany(a => a.WorkflowInfo_ModifierId).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<WorkflowInfo>().HasOne(i => i.WorkflowProcessTemplate).WithMany(a => a.Workflow_WorkFlowProcessTemplateId).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<WorkflowStep>().HasOne(i => i.Modifier).WithMany(a => a.WorkflowStep_ModifierId).OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<WorkflowProcessTemplate>().HasOne(i => i.Creator).WithMany(a => a.WorkflowProcessTemplate_CreatorId).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<WorkflowProcessTemplate>().HasOne(i => i.Modifier).WithMany(a => a.WorkflowProcessTemplate_ModifierId).OnDelete(DeleteBehavior.NoAction);

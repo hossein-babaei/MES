@@ -65,15 +65,15 @@ namespace MES.Application.Services.Workflow
                 .ProjectTo<WorkflowMessageSidebarViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
 
-        public async Task<List<PresentationNotifierModel>> SaveForward(string userId, long messageId, long workflowStepId, string subject, string receivers, string note, string attachments)
+        public async Task<List<PresentationNotifierModel>> SaveForward(string userId, long messageId, long workflowStepId, string subject, string receivers, string messageContent, string attachments)
         {
-            var cmd = new SaveForwardCommand() { UserId = userId, MessageId = messageId, WorkflowStepId = workflowStepId, Subject = subject, Receivers = receivers, Note = note, Attachments = attachments };
+            var cmd = new SaveForwardCommand() { UserId = userId, MessageId = messageId, WorkflowStepId = workflowStepId, Subject = subject, Receivers = receivers, MessageContent = messageContent, Attachments = attachments };
             return await _bus.SendCommand(cmd);
         }
 
-        public async Task<List<PresentationNotifierModel>> SaveReply(string userId, long messageId, long workflowStepId, string subject, string receiverId, string note, string attachments)
+        public async Task<List<PresentationNotifierModel>> SaveReply(string userId, long messageId, long workflowStepId, string subject, string receiverId, string messageContent, string attachments)
         {
-            var cmd = new SaveReplyCommand() { UserId = userId, MessageId = messageId, WorkflowStepId = workflowStepId, Subject = subject, ReceiverId = receiverId, Note = note, Attachments = attachments };
+            var cmd = new SaveReplyCommand() { UserId = userId, MessageId = messageId, WorkflowStepId = workflowStepId, Subject = subject, ReceiverId = receiverId, MessageContent = messageContent, Attachments = attachments };
             return await _bus.SendCommand(cmd);
         }
 

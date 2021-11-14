@@ -81,6 +81,8 @@ namespace MES.Application.AutoMapper
             CreateMap<WorkflowStep, WorkflowStepViewModel>();
 
             CreateMap<WorkflowStepData, WorkflowStepDataViewModel>();
+
+            CreateMap<WorkflowTempInfo, WorkflowTempInfoViewModel>();
         }
     }
 }

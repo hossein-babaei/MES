@@ -24,7 +24,7 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowMessage.Custom
             var message = new Models.Workflow.WorkflowMessage
             {
                 Attachment = request.Attachments,
-                Note = request.Note,
+                MessageContent = request.MessageContent,
                 RelatedMessageId = request.MessageId,
                 Title = request.Subject,
                 Type = Application.Library.Enums.WorkflowMessageType.Reply,

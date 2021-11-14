@@ -9,11 +9,11 @@ namespace MES.Domain.Commands.Workflow.WorkflowMessage
 
         }
 
-        public CreateWorkflowMessageCommand(string title, string note, bool isDone, WorkflowMessageType type, long? relatedMessageId, long workflowStepId)
+        public CreateWorkflowMessageCommand(string title, string messageCommand, bool isDone, WorkflowMessageType type, long? relatedMessageId, long workflowStepId)
         {
             Id = 0;
             Title = title;
-            Note = note;
+            MessageCommand = messageCommand;
             IsDone = isDone;
             Type = type;
             RelatedMessageId = relatedMessageId;

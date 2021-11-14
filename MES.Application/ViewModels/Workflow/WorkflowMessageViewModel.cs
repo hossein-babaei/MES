@@ -9,7 +9,7 @@ namespace MES.Application.ViewModels.Workflow
         public long Id { get; set; }
         public string Attachment { get; set; }
         public string Title { get; set; }
-        public string Note { get; set; }
+        public string MessageContent { get; set; }
         public bool IsDone { get; set; } = false;
         public WorkflowMessageType Type { get; set; }
         public long? RelatedMessageId { get; set; }
@@ -23,7 +23,7 @@ namespace MES.Application.ViewModels.Workflow
         public long? RelatedMessageId { get; set; }
         public string Attachment { get; set; }
         public string Title { get; set; }
-        public string Note { get; set; }
+        public string MessageContent { get; set; }
         public bool IsDone { get; set; } = false;
         public WorkflowMessageType Type { get; set; }
         public long WorkflowStepId { get; set; }

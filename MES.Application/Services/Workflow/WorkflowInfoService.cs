@@ -15,18 +15,21 @@ namespace MES.Application.Services.Workflow
 {
     public class WorkflowInfoService : Service<WorkflowInfo, WorkflowInfoViewModel, CreateWorkflowInfoCommand, EditWorkflowInfoCommand, DeleteWorkflowInfoCommand>, IWorkflowInfoService
     {
-        private readonly IMapper _autoMapper;
         private readonly IMediatorHandler _bus;
 
         public WorkflowInfoService(IWorkflowInfoRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateWorkflowInfoCommand(), new EditWorkflowInfoCommand(), new DeleteWorkflowInfoCommand())
         {
-            _autoMapper = autoMapper;
             _bus = bus;
         }
 
-        public Task<List<PresentationNotifierModel>> CloseWorkflow(string dataRowId, long processTemplateId, string userId)
+        public async Task<List<PresentationNotifierModel>> CloseWorkflow(string dataRowId, long processTemplateId, string userId)
         {
-            throw new global::System.NotImplementedException();
+            return await _bus.SendCommand(new CloseWorkflowCommand
+            {
+                DataRowId = dataRowId,
+                ProcessTemplateId = processTemplateId,
+                UserId = userId
+            });
         }
 
         public async Task<List<PresentationNotifierModel>> CreateWorkflow(long processTemplateId, string userId, string stepTitle, long functionId, long routeId, string messageTitle, string messageContent, string messageAttachment, List<string> receivers, List<WorkflowStepDataDTO> stepData)

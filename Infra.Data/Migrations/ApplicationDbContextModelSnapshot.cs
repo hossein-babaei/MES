@@ -2260,7 +2260,7 @@ namespace MES.Infra.Data.Migrations
                     b.Property<bool>("IsDone")
                         .HasColumnType("bit");
 
-                    b.Property<string>("Note")
+                    b.Property<string>("MessageContent")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -2411,11 +2411,14 @@ namespace MES.Infra.Data.Migrations
                     b.Property<long>("FunctionId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("ModifierId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<long?>("PreviousStepId")
                         .HasColumnType("bigint");
 
                     b.Property<int?>("ReturnToStepSequence")
-                        .IsRequired()
                         .HasColumnType("int");
 
                     b.Property<long?>("RouteId")
@@ -2451,6 +2454,8 @@ namespace MES.Infra.Data.Migrations
                     b.HasIndex("CreatorId");
 
                     b.HasIndex("FunctionId");
+
+                    b.HasIndex("ModifierId");
 
                     b.HasIndex("PreviousStepId");
 
@@ -2494,10 +2499,15 @@ namespace MES.Infra.Data.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
+                    b.Property<long>("WorkflowStepId")
+                        .HasColumnType("bigint");
+
                     b.HasKey("Id");
 
                     b.HasIndex("RowId")
                         .IsUnique();
+
+                    b.HasIndex("WorkflowStepId");
 
                     b.ToTable("WorkflowStepData");
                 });
@@ -3346,6 +3356,11 @@ namespace MES.Infra.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("MES.Domain.Models.ApplicationUser", "Modifier")
+                        .WithMany("WorkflowStep_ModifierId")
+                        .HasForeignKey("ModifierId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("MES.Domain.Models.Workflow.WorkflowStep", "PreviousStep")
                         .WithMany()
                         .HasForeignKey("PreviousStepId");
@@ -3355,12 +3370,14 @@ namespace MES.Infra.Data.Migrations
                         .HasForeignKey("RouteId");
 
                     b.HasOne("MES.Domain.Models.Workflow.WorkflowInfo", "WorkflowInfo")
-                        .WithMany()
+                        .WithMany("WorkflowSteps_WorkflowInfoId")
                         .HasForeignKey("WorkflowInfoId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Creator");
+
+                    b.Navigation("Modifier");
 
                     b.Navigation("PreviousStep");
 
@@ -3369,6 +3386,17 @@ namespace MES.Infra.Data.Migrations
                     b.Navigation("SystemRoute");
 
                     b.Navigation("WorkflowInfo");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.Workflow.WorkflowStepData", b =>
+                {
+                    b.HasOne("MES.Domain.Models.Workflow.WorkflowStep", "WorkflowStep")
+                        .WithMany("WorkflowStepDatas_WorkflowStepId")
+                        .HasForeignKey("WorkflowStepId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("WorkflowStep");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.Workflow.WorkflowTempInfo", b =>
@@ -3505,6 +3533,8 @@ namespace MES.Infra.Data.Migrations
                     b.Navigation("WorkflowRecipients_ReceiverUserId");
 
                     b.Navigation("WorkflowStep_CreatorId");
+
+                    b.Navigation("WorkflowStep_ModifierId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.Message.Message", b =>
@@ -3652,6 +3682,8 @@ namespace MES.Infra.Data.Migrations
 
             modelBuilder.Entity("MES.Domain.Models.Workflow.WorkflowInfo", b =>
                 {
+                    b.Navigation("WorkflowSteps_WorkflowInfoId");
+
                     b.Navigation("WorkflowTempInfo_WorkflowInfoId");
                 });
 
@@ -3668,6 +3700,8 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.Workflow.WorkflowStep", b =>
                 {
                     b.Navigation("WorkflowMessages_WorkflowStepId");
+
+                    b.Navigation("WorkflowStepDatas_WorkflowStepId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.WorkflowProcess.WorkflowProcessTemplate", b =>

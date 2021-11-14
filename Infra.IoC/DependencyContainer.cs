@@ -16,13 +16,16 @@ using MES.Domain.CommandHandlers.System.SystemLanguage;
 using MES.Domain.CommandHandlers.System.SystemMail;
 using MES.Domain.CommandHandlers.System.SystemTranslate;
 using MES.Domain.CommandHandlers.Workflow.WorkflowInfo;
+using MES.Domain.CommandHandlers.Workflow.WorkflowInfo.Custom;
 using MES.Domain.CommandHandlers.Workflow.WorkflowMessage;
 using MES.Domain.CommandHandlers.Workflow.WorkflowMessage.Custom;
 using MES.Domain.CommandHandlers.Workflow.WorkflowMessageCategory;
 using MES.Domain.CommandHandlers.Workflow.WorkflowRecipient;
 using MES.Domain.CommandHandlers.Workflow.WorkflowRecipient.Custom;
 using MES.Domain.CommandHandlers.Workflow.WorkflowStep;
+using MES.Domain.CommandHandlers.Workflow.WorkflowStep.Custom;
 using MES.Domain.CommandHandlers.Workflow.WorkflowStepData;
+using MES.Domain.CommandHandlers.Workflow.WorkflowTempInfo;
 using MES.Domain.Commands.System.SystemAttachment;
 using MES.Domain.Commands.System.SystemCompany;
 using MES.Domain.Commands.System.SystemCompanyMailSetting;
@@ -33,13 +36,16 @@ using MES.Domain.Commands.System.SystemLanguage;
 using MES.Domain.Commands.System.SystemMail;
 using MES.Domain.Commands.System.SystemTranslate;
 using MES.Domain.Commands.Workflow.WorkflowInfo;
+using MES.Domain.Commands.Workflow.WorkflowInfo.Custom;
 using MES.Domain.Commands.Workflow.WorkflowMessage;
 using MES.Domain.Commands.Workflow.WorkflowMessage.Custom;
 using MES.Domain.Commands.Workflow.WorkflowMessageCategory;
 using MES.Domain.Commands.Workflow.WorkflowRecipient;
 using MES.Domain.Commands.Workflow.WorkflowRecipient.Custom;
 using MES.Domain.Commands.Workflow.WorkflowStep;
+using MES.Domain.Commands.Workflow.WorkflowStep.Custom;
 using MES.Domain.Commands.Workflow.WorkflowStepData;
+using MES.Domain.Commands.Workflow.WorkflowTempInfo;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Interfaces.Workflow;
@@ -109,6 +115,8 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<CreateWorkflowInfoCommand, List<PresentationNotifierModel>>, CreateWorkflowInfoHandler>();
             services.AddScoped<IRequestHandler<EditWorkflowInfoCommand, List<PresentationNotifierModel>>, EditWorkflowInfoHandler>();
             services.AddScoped<IRequestHandler<DeleteWorkflowInfoCommand, List<PresentationNotifierModel>>, DeleteWorkflowInfoHandler>();
+            services.AddScoped<IRequestHandler<CreateWorkflowCommand, List<PresentationNotifierModel>>, CreateWorkflowHandler>();
+            services.AddScoped<IRequestHandler<CloseWorkflowCommand, List<PresentationNotifierModel>>, CloseWorkflowHandler>();
 
             services.AddScoped<IRequestHandler<CreateWorkflowMessageCategoryCommand, List<PresentationNotifierModel>>, CreateWorkflowMessageCategoryHandler>();
             services.AddScoped<IRequestHandler<EditWorkflowMessageCategoryCommand, List<PresentationNotifierModel>>, EditWorkflowMessageCategoryHandler>();
@@ -132,6 +140,12 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<CreateWorkflowStepCommand, List<PresentationNotifierModel>>, CreateWorkflowStepHandler>();
             services.AddScoped<IRequestHandler<EditWorkflowStepCommand, List<PresentationNotifierModel>>, EditWorkflowStepHandler>();
             services.AddScoped<IRequestHandler<DeleteWorkflowStepCommand, List<PresentationNotifierModel>>, DeleteWorkflowStepHandler>();
+            services.AddScoped<IRequestHandler<UpdateWorkflowStepStatusCommand, List<PresentationNotifierModel>>, UpdateWorkflowStepStatusHandler>();
+            services.AddScoped<IRequestHandler<CreateWorkflowNextStepCommand, List<PresentationNotifierModel>>, CreateWorkflowNextStepHandler>();
+
+            services.AddScoped<IRequestHandler<CreateWorkflowTempInfoCommand, List<PresentationNotifierModel>>, CreateWorkflowTempInfoHandler>();
+            services.AddScoped<IRequestHandler<EditWorkflowTempInfoCommand, List<PresentationNotifierModel>>, EditWorkflowTempInfoHandler>();
+            services.AddScoped<IRequestHandler<DeleteWorkflowTempInfoCommand, List<PresentationNotifierModel>>, DeleteWorkflowTempInfoHandler>();
 
 
             //Application Layer 
@@ -145,6 +159,7 @@ namespace MES.IoC
             services.AddScoped<ISystemHelpService, SystemHelpService>();
             services.AddScoped<ISystemTranslateService, SystemTranslateService>();
             services.AddScoped<IWorkflowInfoService, WorkflowInfoService>();
+            services.AddScoped<IWorkflowTempInfoService, WorkflowTempInfoService>();
             services.AddScoped<IWorkflowMessageCategoryService, WorkflowMessageCategoryService>();
             services.AddScoped<IWorkflowMessageService, WorkflowMessageService>();
             services.AddScoped<IWorkflowRecipientService, WorkflowRecipientService>();
@@ -162,6 +177,7 @@ namespace MES.IoC
             services.AddScoped<ISystemHelpRepository, SystemHelpRepository>();
             services.AddScoped<ISystemTranslateRepository, SystemTranslateRepository>();
             services.AddScoped<IWorkflowInfoRepository, WorkflowInfoRepository>();
+            services.AddScoped<IWorkflowTempInfoRepository, WorkflowTempInfoRepository>();
             services.AddScoped<IWorkflowMessageCategoryRepository, WorkflowMessageCategoryRepoistory>();
             services.AddScoped<IWorkflowMessageRepository, WorkflowMessageRepository>();
             services.AddScoped<IWorkflowRecipientRepository, WorkflowRecipientRepository>();

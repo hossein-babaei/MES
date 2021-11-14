@@ -8,7 +8,7 @@ namespace MES.Domain.Commands.Workflow.WorkflowMessage
         public long Id { get; set; }
         public string Attachment { get; set; }
         public string Title { get; set; }
-        public string Note { get; set; }
+        public string MessageCommand { get; set; }
         public bool IsDone { get; set; } = false;
         public WorkflowMessageType Type { get; set; }
         public long? RelatedMessageId { get; set; }
