@@ -20,6 +20,7 @@ using MES.Domain.Commands.Workflow.WorkflowRecipient;
 using MES.Domain.Commands.Workflow.WorkflowStep;
 using MES.Domain.Commands.Workflow.WorkflowStepData;
 using MES.Domain.DirectCommands.Workflow.WorkflowMessage;
+using MES.Domain.DirectCommands.Workflow.WorkflowStep;
 using MES.Domain.Models;
 using MES.Domain.Models.System;
 using MES.Domain.Models.Workflow;
@@ -199,6 +200,7 @@ namespace MES.Application.AutoMapper
             CreateMap<CreateWorkflowStepCommand, WorkflowStep>();
             CreateMap<EditWorkflowStepCommand, WorkflowStep>();
             CreateMap<DeleteWorkflowStepCommand, WorkflowStep>();
+            CreateMap<MakeCategoryFromFunctionsCommand, MakeCategoryFromFunctionsViewModel>();
 
             CreateMap<WorkflowStepDataViewModel, CreateWorkflowStepDataCommand>()
                 .ConstructUsing(c => new CreateWorkflowStepDataCommand(c.PropertyName, c.PropertyValue, c.PropertyType, c.WorkflowStepId));

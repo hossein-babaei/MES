@@ -31,6 +31,7 @@ namespace MES.Domain.DirectCommands.Workflow.WorkflowMessage
         public string SenderAvatar { get; set; }
         public string SenderId { get; set; }
         public DateTime MessageTime { get; set; }
+        public string Route { get; set; }
         public string RowId { get; set; }
     }
 }

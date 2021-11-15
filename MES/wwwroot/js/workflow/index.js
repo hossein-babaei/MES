@@ -118,11 +118,11 @@ function loadMoreThread(page) {
     let totalItemCount = $('#wf-total-item-count-input').val(),
         totalItemLoaded = $('#wf-sidebar-item-container .wf-sidebar-item').length,
         ajaxUrl = '/Workflow/Index',
-        data = { 'pageNumber': 1, 'categoryRowId': $('#wf-main-menu a.active').data('category'), 'status': $('.wf-sidebar-tab.active').data('status') };
+        data = { 'pageNumber': 1, 'requestType': $('#wf-main-menu a.active').data('type'), 'categoryRowId': $('#wf-main-menu a.active').data('category'), 'status': $('.wf-sidebar-tab.active').data('status') };
 
     if (fetchType == 'search') {
         ajaxUrl = '/Workflow/SidebarSearch';
-        data = { 'pageNumber': 1, 'categoryRowId': $('#wf-main-menu a.active').data('category'), 'status': $('.wf-sidebar-tab.active').data('status'), 'searchCategory': $('#wf-sidebar-search-form select[name=category]').val(), 'keyword': $('#wf-sidebar-search-form input[name=keyword]').val() };
+        data = { 'pageNumber': 1, 'requestType': $('#wf-main-menu a.active').data('type'), 'categoryRowId': $('#wf-main-menu a.active').data('category'), 'status': $('.wf-sidebar-tab.active').data('status'), 'searchCategory': $('#wf-sidebar-search-form select[name=category]').val(), 'keyword': $('#wf-sidebar-search-form input[name=keyword]').val() };
     }
 
     if (totalItemCount > totalItemLoaded)
@@ -160,7 +160,7 @@ function sidebarSearch() {
         $.ajax({
             type: 'POST',
             url: '/Workflow/Index',
-            data: { 'pageNumber': 1, 'categoryRowId': firstFolder.data('category'), 'status': firstTab.data('status') },
+            data: { 'pageNumber': 1, 'requestType': firstFolder.data('type'), 'categoryRowId': firstFolder.data('category'), 'status': firstTab.data('status') },
             dataType: 'html',
             beforeSend: function () {
                 preloader();
@@ -200,6 +200,7 @@ function sidebarSearch() {
             data:
             {
                 'pageNumber': $('#wf-sidebar-item-container').data('page'),
+                'requestType': $('#wf-main-menu a.active').data('type'),
                 'categoryRowId': $('#wf-main-menu a.active').data('category'),
                 'status': $('.wf-sidebar-tab.active').data('status'),
                 'searchCategory': $('#wf-sidebar-search-form select[name=category]').val(),
@@ -245,11 +246,11 @@ $('#wf-main-menu a').click(function () {
 
     let type = $('#wf-sidebar-item-container').data('type'),
         ajaxUrl = '/Workflow/Index',
-        data = { 'pageNumber': 1, 'categoryRowId': clickedItem.data('category'), 'status': $('.wf-sidebar-tab.active').data('status') };
+        data = { 'pageNumber': 1, 'requestType': clickedItem.data('type'), 'categoryRowId': clickedItem.data('category'), 'status': $('.wf-sidebar-tab.active').data('status') };
 
     if (type == 'search') {
         ajaxUrl = '/Workflow/SidebarSearch';
-        data = { 'pageNumber': 1, 'categoryRowId': clickedItem.data('category'), 'status': $('.wf-sidebar-tab.active').data('status'), 'searchCategory': $('#wf-sidebar-search-form select[name=category]').val(), 'keyword': $('#wf-sidebar-search-form input[name=keyword]').val() };
+        data = { 'pageNumber': 1, 'requestType': clickedItem.data('type'), 'categoryRowId': clickedItem.data('category'), 'status': $('.wf-sidebar-tab.active').data('status'), 'searchCategory': $('#wf-sidebar-search-form select[name=category]').val(), 'keyword': $('#wf-sidebar-search-form input[name=keyword]').val() };
     }
 
     $.ajax({
@@ -283,11 +284,11 @@ $('.wf-sidebar-tab').click(function () {
         return false;
 
     let ajaxUrl = '/Workflow/Index',
-        data = { 'pageNumber': 1, 'categoryRowId': $('#wf-main-menu a.active').data('category'), 'status': clickedItem.data('status') };
+        data = { 'pageNumber': 1, 'requestType': $('#wf-main-menu a.active').data('type'), 'categoryRowId': $('#wf-main-menu a.active').data('category'), 'status': clickedItem.data('status') };
 
     if (fetchType == 'search') {
         ajaxUrl = '/Workflow/SidebarSearch';
-        data = { 'pageNumber': 1, 'categoryRowId': $('#wf-main-menu a.active').data('category'), 'status': clickedItem.data('status'), 'searchCategory': $('#wf-sidebar-search-form select[name=category]').val(), 'keyword': $('#wf-sidebar-search-form input[name=keyword]').val() };
+        data = { 'pageNumber': 1, 'requestType': $('#wf-main-menu a.active').data('type'), 'categoryRowId': $('#wf-main-menu a.active').data('category'), 'status': clickedItem.data('status'), 'searchCategory': $('#wf-sidebar-search-form select[name=category]').val(), 'keyword': $('#wf-sidebar-search-form input[name=keyword]').val() };
     }
 
     $.ajax({

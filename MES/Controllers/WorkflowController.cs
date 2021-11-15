@@ -25,17 +25,19 @@ namespace MES.Mvc.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IStringLocalizer<MessageResource> _localizer;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IWorkflowStepService _stepService;
         private readonly ISystemAttachmentService _systemAttachmentService;
         private readonly IWorkflowMessageService _messageService;
         private readonly IWorkflowRecipientService _recipientService;
         private readonly IWorkflowMessageCategoryService _messageCategoryService;
 
-        public WorkflowController(IWebHostEnvironment environment, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, ISystemAttachmentService systemAttachmentService, IWorkflowMessageService messageService, IWorkflowRecipientService recipientService, IWorkflowMessageCategoryService messageCategoryService)
+        public WorkflowController(IWebHostEnvironment environment, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, IWorkflowStepService stepService, ISystemAttachmentService systemAttachmentService, IWorkflowMessageService messageService, IWorkflowRecipientService recipientService, IWorkflowMessageCategoryService messageCategoryService)
         {
             _environment = environment;
             _userManager = userManager;
             _localizer = localizer;
             _unitOfWork = unitOfWork;
+            _stepService = stepService;
             _systemAttachmentService = systemAttachmentService;
             _messageService = messageService;
             _recipientService = recipientService;
@@ -49,21 +51,22 @@ namespace MES.Mvc.Controllers
             ViewData["Status"] = status;
             ViewData["UserId"] = userId;
             ViewData["Categories"] = await _messageCategoryService.GetByUserId(userId);
+            ViewData["FunctionCategories"] = await _stepService.MakeCategoryFromFunctions(userId);
 
-            return View(await _messageService.GetSidebar(1, 15, userId, EnumExtensions.GetEnumValue<WorkflowSystemicCategory>("Inbox").ToString(), string.IsNullOrWhiteSpace(status) ? "all" : status));
+            return View(await _messageService.GetSidebar(1, 15, userId, EnumExtensions.GetEnumValue<WorkflowSystemicCategory>("Inbox").ToString(), EnumExtensions.GetEnumValue<WorkflowSystemicCategory>("Inbox").ToString(), string.IsNullOrWhiteSpace(status) ? "all" : status));
         }
 
         [HttpPost]
-        public async Task<IActionResult> Index(int pageNumber, string categoryRowId, string status)
+        public async Task<IActionResult> Index(int pageNumber, string requestType, string categoryRowId, string status)
         {
             ViewData["CategoryRowId"] = categoryRowId;
-            return PartialView("_MessageSidebar", await _messageService.GetSidebar(pageNumber, 15, _userManager.GetUserId(User), categoryRowId, status));
+            return PartialView("_MessageSidebar", await _messageService.GetSidebar(pageNumber, 15, _userManager.GetUserId(User), requestType, categoryRowId, status));
         }
 
         [HttpPost]
-        public async Task<IActionResult> SidebarSearch(int pageNumber, string categoryRowId, string status, string searchCategory, string keyword)
+        public async Task<IActionResult> SidebarSearch(int pageNumber, string requestType, string categoryRowId, string status, string searchCategory, string keyword)
         {
-            return PartialView("_MessageSidebar", await _messageService.SearchSidebar(pageNumber, 15, _userManager.GetUserId(User), categoryRowId, status, searchCategory, keyword));
+            return PartialView("_MessageSidebar", await _messageService.SearchSidebar(pageNumber, 15, _userManager.GetUserId(User), requestType, categoryRowId, status, searchCategory, keyword));
         }
 
         [HttpPost]

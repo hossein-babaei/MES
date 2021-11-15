@@ -18,4 +18,10 @@ namespace MES.Application.ViewModels.Workflow
         public string ModifierId { get; set; }
         public string RowId { get; set; }
     }
+
+    public class MakeCategoryFromFunctionsViewModel
+    {
+        public string FunctionRowId { get; set; }
+        public string FunctionName { get; set; }
+    }
 }

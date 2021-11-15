@@ -48,6 +48,7 @@ namespace MES.Application.ViewModels.Workflow
         public string SenderId { get; set; }
         public DateTime MessageTime { get; set; }
         public string RowId { get; set; }
+        public string Route { get; set; }
         public List<ContentAttachment> Attachments { get; set; }
     }
 

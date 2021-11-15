@@ -199,10 +199,12 @@
 
     public enum WorkflowSystemicCategory
     {
-        Inbox = -1,
-        Sent = -2,
-        Deleted = -3,
-        SentMails = -4
+        Inbox,
+        Sent,
+        Deleted,
+        SentMails,
+        FunctionRowId,
+        MessageCategoryRowId
     }
 
     public enum SystemAttachmentType

@@ -58,9 +58,9 @@ namespace MES.Application.Services.Workflow
             return content;
         }
 
-        public async Task<List<WorkflowMessageSidebarViewModel>> GetSidebar(int pageNumber, int pageSize, string userId, string categoryRowId, string status)
+        public async Task<List<WorkflowMessageSidebarViewModel>> GetSidebar(int pageNumber, int pageSize, string userId, string requestType, string categoryRowId, string status)
         {
-            return await _repository.GetWorkflowSidebarMessages(userId, categoryRowId, status)
+            return await _repository.GetWorkflowSidebarMessages(userId, requestType, categoryRowId, status)
                 .OrderByDescending(a => a.MessageTime).Skip((pageNumber - 1) * pageSize).Take(pageSize)
                 .ProjectTo<WorkflowMessageSidebarViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
@@ -77,9 +77,9 @@ namespace MES.Application.Services.Workflow
             return await _bus.SendCommand(cmd);
         }
 
-        public async Task<List<WorkflowMessageSidebarViewModel>> SearchSidebar(int pageNumber, int pageSize, string userId, string categoryRowId, string status, string searchCategory, string keyword)
+        public async Task<List<WorkflowMessageSidebarViewModel>> SearchSidebar(int pageNumber, int pageSize, string userId, string requestType, string categoryRowId, string status, string searchCategory, string keyword)
         {
-            return await _repository.GetWorkflowSidebarMessagesAsSearch(userId, categoryRowId, status, searchCategory, keyword)
+            return await _repository.GetWorkflowSidebarMessagesAsSearch(userId, requestType, categoryRowId, status, searchCategory, keyword)
                 .OrderByDescending(a => a.MessageTime).Skip((pageNumber - 1) * pageSize).Take(pageSize)
                 .ProjectTo<WorkflowMessageSidebarViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
@@ -87,11 +87,6 @@ namespace MES.Application.Services.Workflow
         public async Task<int> UnreadWorkflowMessageCount(string userId)
         {
             return await _repository.GetUnreadWorkflowMessageCount(userId).AsNoTracking().CountAsync();
-        }
-
-        public async Task<List<WorkflowMessageSidebarViewModel>> UpdateIsDone(string dataRowId, long processTemplateId, string modifierUserId, int stepSequence, bool isDone)
-        {
-            throw new NotImplementedException();
         }
     }
 }

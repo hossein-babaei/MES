@@ -5,6 +5,7 @@
     ViewData["Title"] = "Index";
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
     var messageCategories = (List<WorkflowMessageCategoryViewModel>)ViewData["Categories"];
+    var functionCategories = (List<MakeCategoryFromFunctionsViewModel>)ViewData["FunctionCategories"];
     string status = "all";
     if (ViewData["Status"] != null)
         status = ViewData["Status"].ToString();
@@ -60,22 +61,29 @@
 <div id="wf-main-menu">
     <ul>
         <li>
-            <a class="active" data-category="@(WorkflowSystemicCategory.Inbox)">@Localizer["Inbox"]</a>
+            <a class="active" data-category="@(WorkflowSystemicCategory.Inbox)" data-type="@(WorkflowSystemicCategory.Inbox)">@Localizer["Inbox"]</a>
+        </li>
+        @if (functionCategories.Any())
+            foreach (var category in functionCategories)
+            {
+                <li>
+                    <a data-category="@category.FunctionRowId" data-type="@(WorkflowSystemicCategory.FunctionRowId)">@category.FunctionName</a>
+                </li>
+            }
+        <li>
+            <a data-category="@(WorkflowSystemicCategory.Sent)" data-type="@(WorkflowSystemicCategory.Sent)">@Localizer["Sent Items"]</a>
         </li>
         <li>
-            <a data-category="@(WorkflowSystemicCategory.Sent)">@Localizer["Sent Items"]</a>
+            <a data-category="@(WorkflowSystemicCategory.Deleted)" data-type="@(WorkflowSystemicCategory.Deleted)">@Localizer["Deleted Items"]</a>
         </li>
         <li>
-            <a data-category="@(WorkflowSystemicCategory.Deleted)">@Localizer["Deleted Items"]</a>
-        </li>
-        <li>
-            <a data-category="@(WorkflowSystemicCategory.SentMails)">@Localizer["Sent Mails"]</a>
+            <a data-category="@(WorkflowSystemicCategory.SentMails)" data-type="@(WorkflowSystemicCategory.SentMails)">@Localizer["Sent Mails"]</a>
         </li>
         @if (messageCategories.Any())
             foreach (var category in messageCategories)
             {
                 <li>
-                    <a data-category="@category.RowId">@category.Title</a>
+                    <a data-category="@category.RowId" data-type="@(WorkflowSystemicCategory.MessageCategoryRowId)">@category.Title</a>
                 </li>
             }
     </ul>

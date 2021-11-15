@@ -39,7 +39,7 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowStep.Custom
                 Title = request.StepTitle,
                 WorkflowInfoId = workflowInfoId,
                 StepSequence = request.StepSequence,
-                PreviousStepId = request.PrevStepId ?? _repository.Get().Where(a => a.WorkflowInfoId.Equals(workflowInfoId)).OrderByDescending(a => a.CreateDateTime).Select(a => a.Id).FirstOrDefault(),
+                PreviousStepId = _repository.Get().Where(a => a.WorkflowInfoId.Equals(workflowInfoId)).OrderByDescending(a => a.Id).Select(a => a.Id).FirstOrDefault(),
                 WorkflowStepDatas_WorkflowStepId = new List<Models.Workflow.WorkflowStepData>(),
                 WorkflowMessages_WorkflowStepId = new List<Models.Workflow.WorkflowMessage>()
             };

@@ -10,7 +10,6 @@ namespace MES.Domain.Commands.Workflow.WorkflowStep.Custom
         public long ProcessTemplateId { get; set; }
         public string UserId { get; set; }
         public int StepSequence { get; set; }
-        public long? PrevStepId { get; set; }
         public long? FunctionId { get; set; }
         public long? RouteId { get; set; }
         public string StepTitle { get; set; }

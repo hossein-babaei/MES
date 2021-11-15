@@ -16,13 +16,27 @@
 
     <div class="row">
         <div class="col-12">
-            <div class="d-inline-block my-1 pointer @(isRtl ? "ml-3" : "mr-3")" onclick="wfReply('@Model.RowId')">
-                <span class="fa fa-mail-reply"></span>
-                <span class="xs">@Localizer["Reply"]</span>
-            </div>
-            <div class="d-inline-block my-1 pointer" onclick="wfForward('@Model.RowId')">
-                <span class="fa fa-mail-forward"></span>
-                <span class="xs">@Localizer["Forward"]</span>
+            <div class="row justify-content-between">
+                <div class="col-auto">
+                    <div class="d-inline-block my-1 pointer @(isRtl ? "ml-3" : "mr-3")" onclick="wfReply('@Model.RowId')">
+                        <span class="fa fa-mail-reply"></span>
+                        <span class="xs">@Localizer["Reply"]</span>
+                    </div>
+                    <div class="d-inline-block my-1 pointer" onclick="wfForward('@Model.RowId')">
+                        <span class="fa fa-mail-forward"></span>
+                        <span class="xs">@Localizer["Forward"]</span>
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <div class="d-inline-block my-1 pointer @(isRtl ? "ml-3" : "mr-3")">
+                        <span class="icon-share-alt icons"></span>
+                        <span class="xs">@Localizer["Go To Item"]</span>
+                    </div>
+                    <div class="d-inline-block my-1 pointer">
+                        <span class="icons cui-graph"></span>
+                        <span class="xs">@Localizer["History"]</span>
+                    </div>
+                </div>
             </div>
         </div>
         <div class="col-12">

@@ -25,7 +25,7 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowStep.Custom
 
         public async Task<List<PresentationNotifierModel>> Handle(UpdateWorkflowStepStatusCommand request, CancellationToken cancellationToken)
         {
-            var step = await _repository.Get().AsNoTracking().Where(a => a.WorkflowInfoId.Equals(
+            var step = await _repository.Get().Include(a => a.WorkflowMessages_WorkflowStepId).AsNoTracking().Where(a => a.WorkflowInfoId.Equals(
                 _tempInfoRepository.Get().AsNoTracking().Where(a => a.DataRowId.Equals(request.DataRowId) && a.WorkflowProcessTemplateId.Equals(request.ProcessTemplateId))
                 .Select(a => a.WorkflowInfoId).First()
                 ) && a.StepSequence.Equals(request.StepSequence)).FirstOrDefaultAsync();
@@ -38,6 +38,10 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowStep.Custom
 
             step.Status = request.Status;
             step.ModifierId = request.ModifierUserId;
+
+            //updating messages isDone
+            foreach (var message in step.WorkflowMessages_WorkflowStepId)
+                message.IsDone = true;
             
             _repository.Update(step);
 
