@@ -201,6 +201,7 @@ namespace MES.Application.AutoMapper
             CreateMap<EditWorkflowStepCommand, WorkflowStep>();
             CreateMap<DeleteWorkflowStepCommand, WorkflowStep>();
             CreateMap<MakeCategoryFromFunctionsCommand, MakeCategoryFromFunctionsViewModel>();
+            CreateMap<WorkflowStepDiagramCommand, WorkflowStepDiagramViewModel>();
 
             CreateMap<WorkflowStepDataViewModel, CreateWorkflowStepDataCommand>()
                 .ConstructUsing(c => new CreateWorkflowStepDataCommand(c.PropertyName, c.PropertyValue, c.PropertyType, c.WorkflowStepId));

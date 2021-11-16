@@ -28,11 +28,11 @@
                     </div>
                 </div>
                 <div class="col-auto">
-                    <div class="d-inline-block my-1 pointer @(isRtl ? "ml-3" : "mr-3")">
+                    <a href="@Model.Route" class="d-inline-block my-1 pointer @(isRtl ? "ml-3" : "mr-3")">
                         <span class="icon-share-alt icons"></span>
                         <span class="xs">@Localizer["Go To Item"]</span>
-                    </div>
-                    <div class="d-inline-block my-1 pointer">
+                    </a>
+                    <div class="d-inline-block my-1 pointer" onclick="showWorkflowSteps('@Model.RowId')">
                         <span class="icons cui-graph"></span>
                         <span class="xs">@Localizer["History"]</span>
                     </div>

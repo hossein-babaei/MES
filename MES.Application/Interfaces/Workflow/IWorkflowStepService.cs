@@ -20,5 +20,7 @@ namespace MES.Application.Interfaces.Workflow
         public Task<List<MakeCategoryFromFunctionsViewModel>> MakeCategoryFromFunctions(string receiverUserId);
 
         public Task<List<PresentationNotifierModel>> UpdateStatus(string dataRowId, long processTemplateId, string modifierUserId, int stepSequence, WorkflowStepStatus status);
+
+        public Task<List<WorkflowStepDiagramViewModel>> WorkflowStepDiagram(string messsageRowId);
     }
 }

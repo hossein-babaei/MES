@@ -84,5 +84,10 @@ namespace MES.Application.Services.Workflow
                 StepSequence = stepSequence
             });
         }
+
+        public async Task<List<WorkflowStepDiagramViewModel>> WorkflowStepDiagram(string messsageRowId)
+        {
+            return await _repository.WorkflowStepDiagrams(messsageRowId).AsNoTracking().ProjectTo<WorkflowStepDiagramViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.Id).ToListAsync();
+        }
     }
 }

@@ -28,9 +28,38 @@ namespace MES.Infra.Data.Repository.Workflow
                    };
         }
 
+        public IQueryable<WorkflowStepDiagramCommand> WorkflowStepDiagrams(string messageRowId)
+        {
+            var db = _dbFactory.DbContext;
+
+            return from step in db.WorkflowStep
+                   join creator in db.ApplicationUser on step.CreatorId equals creator.Id
+                   join m in db.ApplicationUser on step.ModifierId equals m.Id into mm
+                   from modifier in mm.DefaultIfEmpty()
+                   where step.WorkflowInfoId.Equals
+                   (
+                       from i in db.WorkflowStep
+                       join j in db.WorkflowMessage on i.Id equals j.WorkflowStepId
+                       where j.RowId.Equals(messageRowId)
+                       select i.WorkflowInfoId
+                   )
+                   select new WorkflowStepDiagramCommand
+                   {
+                       StepSequence = step.StepSequence,
+                       CreatorName = creator.Firstname + " " + creator.Lastname,
+                       ModifierName = modifier == null ? string.Empty : modifier.Firstname + " " + modifier.Lastname,
+                       ReturnToStepSequence = step.ReturnToStepSequence,
+                       Status = step.Status,
+                       StepRowId = step.RowId,
+                       Title = step.Title,
+                       CreateDateTime = step.CreateDateTime,
+                       Id = step.Id
+                   };
+        }
+
         private bool Validation(CommandType commandType, WorkflowStep workflowStep)
         {
-           return true;
+            return true;
         }
     }
 }

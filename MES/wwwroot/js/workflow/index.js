@@ -230,6 +230,29 @@ function sidebarSearch() {
     }
 }
 
+function showWorkflowSteps(rowId) {
+    $.ajax({
+        type: 'POST',
+        url: '/Workflow/WorkflowStepDiagram',
+        data: { 'messageRowId': rowId },
+        dataType: 'html',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            $('#modal-section').html(r);
+
+            $('#step-modal').modal('show');
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+}
+
 $('#wf-main-menu a').click(function () {
     let clickedItem = $(this);
 

@@ -337,5 +337,14 @@ namespace MES.Mvc.Controllers
 
             return Json(result);
         }
+
+        [HttpPost]
+        public async Task<IActionResult> WorkflowStepDiagram(string messageRowId)
+        {
+            if (string.IsNullOrWhiteSpace(messageRowId))
+                return NotFound();
+
+            return PartialView("_WorkflowStepDiagram", await _stepService.WorkflowStepDiagram(messageRowId));
+        }
     }
 }

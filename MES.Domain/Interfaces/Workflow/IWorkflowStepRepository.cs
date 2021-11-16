@@ -8,5 +8,6 @@ namespace MES.Domain.Interfaces.Workflow
     public interface IWorkflowStepRepository : IRepository<WorkflowStep>
     {
         public IQueryable<MakeCategoryFromFunctionsCommand> MakeCategoryFromFunctions(string receiverUserId);
+        public IQueryable<WorkflowStepDiagramCommand> WorkflowStepDiagrams(string messageRowId);
     }
 }
