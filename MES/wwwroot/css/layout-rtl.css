@@ -757,6 +757,13 @@ nav .svg {
         right: 0;
     }
 
+@media (max-width: 3000px) {
+    .modal-xl {
+        width: 90vw !important;
+        max-width: 90vw !important;
+    }
+}
+
 @media (max-width: 768px) {
     #ticket-dialog {
         position: fixed;

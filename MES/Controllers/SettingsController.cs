@@ -28,6 +28,7 @@ using X.PagedList;
 using MES.Mvc.Helpers.Controller;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Attributes;
+using MES.Application.Interfaces.Workflow;
 
 namespace MES.Controllers
 {
@@ -39,6 +40,8 @@ namespace MES.Controllers
         private readonly IWebHostEnvironment _environment;
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IWorkflowInfoService _workflowInfoService;
+        private readonly IWorkflowStepService _workflowStepService;
         private readonly IStringLocalizer<MessageResource> _localizer;
         private readonly string culture = CultureInfo.CurrentCulture.Name;
         private readonly IMemoryCache _memoryCache;
@@ -50,6 +53,8 @@ namespace MES.Controllers
             IWebHostEnvironment environment,
             GenerateViewNotification notification,
             UserManager<ApplicationUser> userManager,
+            IWorkflowInfoService workflowInfoService,
+            IWorkflowStepService workflowStepService,
             IStringLocalizer<MessageResource> localizer,
             IMemoryCache memoryCache)
         {
@@ -58,6 +63,8 @@ namespace MES.Controllers
             _environment = environment;
             _notification = notification;
             _userManager = userManager;
+            _workflowInfoService = workflowInfoService;
+            _workflowStepService = workflowStepService;
             _localizer = localizer;
             _memoryCache = memoryCache;
         }
@@ -681,7 +688,7 @@ namespace MES.Controllers
             return PartialView("_SystemHelpHistory", await db.SystemHelp.Include(a => a.ApplicationUser).Where(a => a.SystemTranslateId.Equals(id)).OrderBy(a => a.ValidFrom).ToListAsync());
         }
 
-        [HttpGet]
+        [HttpGet("{controller}/{action}/{translateId}")]
         [Display(Name = "Create System Help")]
         public async Task<IActionResult> CreateSystemHelp(string translateId, string returnUrl)
         {
@@ -715,6 +722,10 @@ namespace MES.Controllers
 
                     lastItem.ValidTo = DateTime.Now;
                     db.Update(lastItem);
+                }
+                else
+                {
+                    //_workflowInfoService.CreateWorkflow(1, _userManager.GetUserId(User), "Initial Step", )
                 }
 
                 h.UserId = _userManager.GetUserId(User);

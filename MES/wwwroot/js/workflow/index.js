@@ -242,6 +242,16 @@ function showWorkflowSteps(rowId) {
         success: function (r) {
             $('#modal-section').html(r);
 
+            //var newline = String.fromCharCode(13, 10);
+            //var x = $('#modal-section .mermaid').text();.replaceAll('\\n', newline);
+
+            //console.log(x);
+
+            mermaid.render('preparedScheme', $('#modal-section .mermaid').text(), function myfunction(x) {
+                $('#modal-section .mermaid').html(x);
+            });
+
+            $('#step-modal').css('z-index', '1201');
             $('#step-modal').modal('show');
         },
         error: function (e) {
@@ -518,7 +528,7 @@ $(document).on('mouseenter', '.wf-sidebar-item', function () {
     let related = $(this).data('related'),
         category = $('#wf-main-menu a.active').data('category');
 
-    if (category != 'Sent' && related == '') 
+    if (category != 'Sent' && related == '')
         $(this).find('.fa-trash').css('display', 'block');
 });
 
@@ -566,4 +576,17 @@ $(function () {
                 autoHideDelay: 800
             }
         });
+
 });
+
+//mermaid.initialize({
+//    theme: 'forest',
+//    // themeCSS: '.node rect { fill: red; }',
+//    logLevel: 3,
+//    securityLevel: 'loose',
+//    flowchart: { curve: 'basis' },
+//    gantt: { axisFormat: '%m/%d/%Y' },
+//    sequence: { actorMargin: 50 },
+//    // sequenceDiagram: { actorMargin: 300 } // deprecated
+//});
+

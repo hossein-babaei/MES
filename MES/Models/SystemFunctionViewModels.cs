@@ -22,6 +22,7 @@ namespace MES.Mvc.Models
         public DateTime? HelpLastEdit { get; set; }
 
         public long TranslateId { get; set; }
+        public string TranslateRowId { get; set; }
     }
 
     public class EditSystemFunctionVM

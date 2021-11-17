@@ -25,16 +25,16 @@ namespace MES.Application.ViewModels.Workflow
         public string FunctionName { get; set; }
     }
 
-    public class WorkflowStepDiagramViewModel
-    {
-        public long Id { get; set; }
-        public DateTime CreateDateTime { get; set; }
-        public string StepRowId { get; set; }
-        public string Title { get; set; }
-        public int StepSequence { get; set; }
-        public int? ReturnToStepSequence { get; set; }
-        public WorkflowStepStatus Status { get; set; }
-        public string CreatorName { get; set; }
-        public string ModifierName { get; set; }
-    }
+    //public class WorkflowStepDiagramViewModel
+    //{
+    //    public long Id { get; set; }
+    //    public DateTime CreateDateTime { get; set; }
+    //    public string StepRowId { get; set; }
+    //    public string Title { get; set; }
+    //    public int StepSequence { get; set; }
+    //    public int? ReturnToStepSequence { get; set; }
+    //    public WorkflowStepStatus Status { get; set; }
+    //    public string CreatorName { get; set; }
+    //    public string ModifierName { get; set; }
+    //}
 }

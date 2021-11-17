@@ -51,6 +51,6 @@ namespace MES.Domain.Models
         [Required]
         [Timestamp]
         [IgnoreProperty]
-        public byte[] RowVersion { get; set; }
+        public byte[] RowVersion { get; set; } = new byte[] { (byte)DateTime.Now.Ticks };
     }
 }

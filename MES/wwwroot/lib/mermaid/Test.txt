@@ -1,0 +1,51 @@
+flowchart LR
+  
+    direction TB
+    subgraph B1
+        direction RL
+        1((id))  --> 2[(sasa)]
+    end
+    subgraph B2
+        direction TB
+        22 --> 33
+    end
+
+    
+  
+
+    subgraph STEP2
+      subgraph B11
+          direction RL
+          111 --> 222
+      end
+      subgraph B22
+          direction TB
+          2222 --> 3333
+      end
+    end
+    subgraph STEP3
+      direction TB
+      subgraph B111
+          direction RL
+          A111 --> A222
+      end
+      subgraph B222
+          direction TB
+          A2222 --> A3333
+      end
+end
+
+  A <-..-> B1 
+  
+  2 --> 22
+  B1 -...-> B2
+  B2 --> B11 
+  B11--> B22
+  B22 --> B111 
+  B111 --> B222
+  
+
+
+style A fill:#f9f,stroke:#333,stroke-width:4px
+style B1 fill:#bbf,stroke:#000,stroke-width:2px,color:#ff2,stroke-dasharray: 5 1
+style B2 fill:#bbf,stroke:#000,stroke-width:2px,color:#fff,stroke-dasharray: 5 5

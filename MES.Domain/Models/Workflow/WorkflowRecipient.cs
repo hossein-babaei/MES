@@ -50,6 +50,6 @@ namespace MES.Domain.Models.Workflow
         [Required]
         [IgnoreProperty]
         [Timestamp]
-        public byte[] RowVersion { get; set; }
+        public byte[] RowVersion { get; set; } = new byte[] { (byte)DateTime.Now.Ticks };
     }
 }

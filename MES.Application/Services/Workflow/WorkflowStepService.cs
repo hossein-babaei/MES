@@ -13,6 +13,7 @@ using MES.Domain.Models.Workflow;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 
 namespace MES.Application.Services.Workflow
@@ -85,9 +86,61 @@ namespace MES.Application.Services.Workflow
             });
         }
 
-        public async Task<List<WorkflowStepDiagramViewModel>> WorkflowStepDiagram(string messsageRowId)
+        public async Task<string> WorkflowStepDiagram(string messsageRowId)
         {
-            return await _repository.WorkflowStepDiagrams(messsageRowId).AsNoTracking().ProjectTo<WorkflowStepDiagramViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.Id).ToListAsync();
+            var data = await _repository.WorkflowStepDiagrams(messsageRowId).AsNoTracking().OrderBy(a => a.Id).ToListAsync();
+            StringBuilder sb = new();
+            sb.AppendLine(@" flowchart LR
+            direction TB
+            subgraph B1
+            direction RL
+            1((id))  --> 2[(sasa)]
+            end
+            subgraph B2
+            direction TB
+            22 --> 33
+            end
+
+
+
+
+            subgraph STEP2
+            subgraph B11
+            direction RL
+            111 --> 222
+            end
+            subgraph B22
+            direction TB
+            2222 --> 3333
+            end
+            end
+
+
+            subgraph B111
+            direction RL
+            A111 --> A222
+            end
+            subgraph B222
+            direction TB
+            A2222 --> A3333
+            end
+
+
+            A <-..->B1
+
+                2 --> 22
+
+                B2 --> B11
+                B11--> B22
+                B22 --> B111
+                B111 --> B222
+
+
+
+                style A fill:#f9f,stroke:#333,stroke-width:4px
+                style B1 fill:#bbf,stroke:#000,stroke-width:2px,color:#ff2,stroke-dasharray: 5 1
+                style B2 fill:#bbf,stroke:#000,stroke-width:2px,color:#fff,stroke-dasharray: 5 5");
+            return sb.ToString();
         }
     }
 }

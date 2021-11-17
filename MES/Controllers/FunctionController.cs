@@ -41,30 +41,30 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "System Functions")]
-        public async Task<IActionResult> Index(int? p, int? size)
+        public IActionResult Index(/*int? p, int? size*/)
         {
-            int pageNum = p ?? 1;
-            int pageSize = size ?? PagedListDefaults.GetPageSize();
+            //int pageNum = p ?? 1;
+            //int pageSize = size ?? PagedListDefaults.GetPageSize();
 
-            var languageId = await db.SystemLanguage.AsNoTracking().Where(a => a.Name.Equals(culture)).Select(a => a.Id).SingleAsync();
+            //var languageId = await db.SystemLanguage.AsNoTracking().Where(a => a.Name.Equals(culture)).Select(a => a.Id).SingleAsync();
 
-            var data = from a in db.SystemFunction
-                       join b in db.SystemTranslate on a.Name equals b.Key
-                       where b.LanguageId.Value.Equals(languageId) && b.Type.Equals((byte)SystemTranslateTypes.Function)
-                       join c in db.SystemHelp on b.Id equals c.SystemTranslateId into cc
-                       from d in cc.DefaultIfEmpty()
-                       where d == null ? true : !d.ValidTo.HasValue
-                       select new SystemFunctionVM
-                       {
-                           Code = a.Code,
-                           Id = a.Id,
-                           Name = a.Name,
-                           Predecessor = a.Predecessor,
-                           TranslateId = b.Id,
-                           HelpLastEdit = d == null ? null : d.ValidFrom
-                       };
+            //var data = from a in db.SystemFunction
+            //           join b in db.SystemTranslate on a.Name equals b.Key
+            //           where b.LanguageId.Value.Equals(languageId) && b.Type.Equals((byte)SystemTranslateTypes.Function)
+            //           join c in db.SystemHelp on b.Id equals c.SystemTranslateId into cc
+            //           from d in cc.DefaultIfEmpty()
+            //           where d == null ? true : !d.ValidTo.HasValue
+            //           select new SystemFunctionVM
+            //           {
+            //               Code = a.Code,
+            //               Id = a.Id,
+            //               Name = a.Name,
+            //               Predecessor = a.Predecessor,
+            //               TranslateId = b.Id,
+            //               HelpLastEdit = d == null ? null : d.ValidFrom
+            //           };
 
-            ViewData["Data"] = await data.AsNoTracking().OrderBy(a => a.Code).ToPagedListAsync(pageNum, pageSize);
+            //ViewData["Data"] = await data.AsNoTracking().OrderBy(a => a.Code).ToPagedListAsync(pageNum, pageSize);
             return View();
         }
 
@@ -86,7 +86,7 @@ namespace MES.Controllers
 
             var data = from a in db.SystemFunction
                        join b in db.SystemTranslate on a.Name equals b.Key
-                       where b.LanguageId.Value.Equals(languageId) && b.Type.Equals((byte)SystemTranslateTypes.Function)
+                       where b.LanguageId.Value.Equals(languageId) && b.Type.Equals(SystemTranslateTypes.Function)
                        join c in db.SystemHelp on b.Id equals c.SystemTranslateId into cc
                        from d in cc.DefaultIfEmpty()
                        where d == null || !d.ValidTo.HasValue
@@ -97,7 +97,8 @@ namespace MES.Controllers
                            Name = a.Name,
                            Predecessor = a.Predecessor,
                            TranslateId = b.Id,
-                           Url = db.SystemSecurityRoutes.Where(route => route.FunctionId.HasValue && route.FunctionId.Value.Equals(a.Id) && (route.Type.Equals((byte)SystemRouteTypes.Read) || route.Type.Equals((byte)SystemRouteTypes.Execute)))
+                           TranslateRowId = b.RowId,
+                           Url = db.SystemSecurityRoutes.Where(route => route.FunctionId.HasValue && route.FunctionId.Value.Equals(a.Id) && (route.Type.Equals(SystemRouteTypes.Read) || route.Type.Equals(SystemRouteTypes.Execute)))
                            .OrderBy(route => route.Type).Select(route => $"/{route.ControllerName}/{route.ActionName}{route.QueryString}").FirstOrDefault(),
                            HelpLastEdit = d == null ? null : d.ValidFrom
                        };
@@ -153,7 +154,7 @@ namespace MES.Controllers
                 var languages = await db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).ToListAsync();
                 var currentLanguageId = languages.Single(a => a.Name.Equals(culture)).Id;
 
-                var availableTranslations = await db.SystemTranslate.AsNoTracking().Where(a => a.Key.Equals(f.Name) && a.Type.Equals((byte)SystemTranslateTypes.Function)).Select(a => a.LanguageId).ToListAsync();
+                var availableTranslations = await db.SystemTranslate.AsNoTracking().Where(a => a.Key.Equals(f.Name) && a.Type.Equals(SystemTranslateTypes.Function)).Select(a => a.LanguageId).ToListAsync();
                 foreach (var item in languages)
                 {
                     if (!availableTranslations.Contains(item.Id))
@@ -237,7 +238,7 @@ namespace MES.Controllers
             var item = await db.SystemFunction.Include(a => a.SystemSecurityRoutes_FunctionId).FirstAsync(a => a.Id.Equals(id));
 
             var translateInfo = await db.SystemTranslate.AsNoTracking().FirstOrDefaultAsync(
-               a => a.Key.Equals(item.Name) && a.Type.Equals((byte)SystemTranslateTypes.Function) && a.LanguageId.Equals(db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id));
+               a => a.Key.Equals(item.Name) && a.Type.Equals(SystemTranslateTypes.Function) && a.LanguageId.Equals(db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id));
 
             ViewData["SubModules"] = await db.SystemSubModule.AsNoTracking().OrderBy(a => a.Code).ToListAsync();
             ViewData["Routes"] = await db.SystemSecurityRoutes.AsNoTracking().Where(a => !a.FunctionId.HasValue || item.SystemSecurityRoutes_FunctionId.Select(a => a.Id).Contains(a.Id)).OrderBy(a => a.DisplayName).ToListAsync();
@@ -282,7 +283,7 @@ namespace MES.Controllers
                 //translate section
                 var languageId = db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id;
                 var translateInfo = await db.SystemTranslate
-                    .SingleOrDefaultAsync(a => a.Key.Equals(item.Name) && a.Type.Equals((byte)SystemTranslateTypes.Function) && a.LanguageId.Equals(languageId));
+                    .SingleOrDefaultAsync(a => a.Key.Equals(item.Name) && a.Type.Equals(SystemTranslateTypes.Function) && a.LanguageId.Equals(languageId));
                 if (translateInfo == null)
                 {
                     db.Add(new SystemTranslate
@@ -315,7 +316,7 @@ namespace MES.Controllers
                 if (f.TranslateNavigationMap)
                 {
                     translateInfo = await db.SystemTranslate
-                    .SingleOrDefaultAsync(a => a.Key.Equals(item.Name) && a.Type.Equals((byte)SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(languageId));
+                    .SingleOrDefaultAsync(a => a.Key.Equals(item.Name) && a.Type.Equals(SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(languageId));
 
                     if (translateInfo != null)
                     {
@@ -383,9 +384,9 @@ namespace MES.Controllers
         public async Task<IActionResult> RedirectByCode(string code)
         {
             var function = await db.SystemFunction.Include(a => a.SystemSecurityRoutes_FunctionId).AsNoTracking().FirstOrDefaultAsync(a =>
-            a.Code.Equals(code) && a.SystemSecurityRoutes_FunctionId == null ? false : a.SystemSecurityRoutes_FunctionId.Any(a => a.Type.Equals((byte)SystemRouteTypes.Read) || a.Type.Equals((byte)SystemRouteTypes.Execute)));
+            a.Code.Equals(code) && a.SystemSecurityRoutes_FunctionId == null ? false : a.SystemSecurityRoutes_FunctionId.Any(a => a.Type.Equals(SystemRouteTypes.Read) || a.Type.Equals(SystemRouteTypes.Execute)));
 
-            var route = function.SystemSecurityRoutes_FunctionId.FirstOrDefault(a => a.Type.Equals((byte)SystemRouteTypes.Read) || a.Type.Equals((byte)SystemRouteTypes.Execute));
+            var route = function.SystemSecurityRoutes_FunctionId.FirstOrDefault(a => a.Type.Equals(SystemRouteTypes.Read) || a.Type.Equals(SystemRouteTypes.Execute));
             if (function != null)
                 return Redirect($"{route.ControllerName}/{route.ActionName}{(route.QueryString.Contains('=') ? "?" : "/")}{route.QueryString}");
 

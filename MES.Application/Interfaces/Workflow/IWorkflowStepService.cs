@@ -21,6 +21,6 @@ namespace MES.Application.Interfaces.Workflow
 
         public Task<List<PresentationNotifierModel>> UpdateStatus(string dataRowId, long processTemplateId, string modifierUserId, int stepSequence, WorkflowStepStatus status);
 
-        public Task<List<WorkflowStepDiagramViewModel>> WorkflowStepDiagram(string messsageRowId);
+        public Task<string> WorkflowStepDiagram(string messsageRowId);
     }
 }

@@ -3,6 +3,8 @@ using MES.Domain.DirectCommands.Workflow.WorkflowStep;
 using MES.Domain.Interfaces.Workflow;
 using MES.Domain.Models.Workflow;
 using MES.Infra.Data.Base;
+using Microsoft.EntityFrameworkCore;
+using System;
 using System.Linq;
 
 namespace MES.Infra.Data.Repository.Workflow
@@ -38,10 +40,7 @@ namespace MES.Infra.Data.Repository.Workflow
                    from modifier in mm.DefaultIfEmpty()
                    where step.WorkflowInfoId.Equals
                    (
-                       from i in db.WorkflowStep
-                       join j in db.WorkflowMessage on i.Id equals j.WorkflowStepId
-                       where j.RowId.Equals(messageRowId)
-                       select i.WorkflowInfoId
+                       db.WorkflowMessage.Where(a => a.RowId.Equals(messageRowId)).Include(a => a.WorkflowStep).Select(a => a.WorkflowStep.WorkflowInfoId).First()
                    )
                    select new WorkflowStepDiagramCommand
                    {

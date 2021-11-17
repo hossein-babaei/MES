@@ -41,6 +41,7 @@ namespace Helpers
 
                 if (isAuthenticated)
                 {
+
                     var permissionData = _memoryCache.Get<List<UserSecurityTreeModel>>("UserPermissionTree");
 
                     if (permissionData != null)
@@ -48,6 +49,13 @@ namespace Helpers
                         var routeItem = permissionData.Where(a => a.Action.Equals(action) && a.Controller.Equals(controller)).ToList();
                         if (routeItem.Any())
                             context.Succeed(requirement);
+                        else
+                        {
+                            //temporary
+                            if (action.Contains("_Read"))
+                                context.Succeed(requirement);
+                            //temporary
+                        }
                     }
                 }
             }
