@@ -49,12 +49,11 @@ namespace MES.Application.Services.Workflow
             });
         }
 
-        public async Task<List<PresentationNotifierModel>> CreateNextStep(string dataRowId, long processTemplateId, string userId, int stepSequence, string stepTitle, long functionId, long routeId, string messageTitle, string messageContent, string messageAttachment, List<string> receivers, List<WorkflowStepDataDTO> StepData, int? returnToStepSequence)
+        public async Task<List<PresentationNotifierModel>> CreateNextStep(string dataRowId, long processTemplateId, string userId, WorkflowStepStatus previousStepStatus, string stepTitle, string messageTitle, string messageContent, string messageAttachment, List<string> receivers, List<WorkflowStepDataDTO> StepData, int? returnToStepSequence)
         {
             return await _bus.SendCommand(new CreateWorkflowNextStepCommand
             {
-                FunctionId = functionId,
-                RouteId = routeId,
+                PreviousStepStatus = previousStepStatus,
                 DataRowId = dataRowId,
                 MessageAttachment = messageAttachment,
                 MessageContent = messageContent,
@@ -64,7 +63,25 @@ namespace MES.Application.Services.Workflow
                 StepData = StepData,
                 StepTitle = stepTitle,
                 ReturnToStepSequence = returnToStepSequence,
+                UserId = userId
+            });
+        }
+
+        public async Task<List<PresentationNotifierModel>> CreateNextStep(string dataRowId, long processTemplateId, string userId, int stepSequence, WorkflowStepStatus previousStepStatus, string stepTitle, string messageTitle, string messageContent, string messageAttachment, List<string> receivers, List<WorkflowStepDataDTO> StepData, int? returnToStepSequence)
+        {
+            return await _bus.SendCommand(new CreateWorkflowNextStepCommand
+            {
                 StepSequence = stepSequence,
+                PreviousStepStatus = previousStepStatus,
+                DataRowId = dataRowId,
+                MessageAttachment = messageAttachment,
+                MessageContent = messageContent,
+                MessageTitle = messageTitle,
+                ProcessTemplateId = processTemplateId,
+                Receivers = receivers,
+                StepData = StepData,
+                StepTitle = stepTitle,
+                ReturnToStepSequence = returnToStepSequence,
                 UserId = userId
             });
         }

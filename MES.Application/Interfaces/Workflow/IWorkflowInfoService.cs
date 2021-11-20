@@ -1,4 +1,5 @@
 ﻿using MES.Application.Library.DTO;
+using MES.Application.Library.Enums;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.Workflow;
 using MES.Domain.Commands.Workflow.WorkflowInfo;
@@ -14,5 +15,6 @@ namespace MES.Application.Interfaces.Workflow
            string messageTitle, string messageContent, string messageAttachment, List<string> receivers, List<WorkflowStepDataDTO> stepData);
 
         public Task<List<PresentationNotifierModel>> CloseWorkflow(string dataRowId, long processTemplateId, string userId);
+        public Task<List<PresentationNotifierModel>> CloseWorkflow(string dataRowId, long processTemplateId, string userId, WorkflowStepStatus previousStepStatus);
     }
 }

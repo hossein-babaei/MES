@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using MES.Application.Interfaces.Workflow;
 using MES.Application.Library.DTO;
+using MES.Application.Library.Enums;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.Workflow;
 using MES.Domain.Commands.Workflow.WorkflowInfo;
@@ -29,6 +30,17 @@ namespace MES.Application.Services.Workflow
                 DataRowId = dataRowId,
                 ProcessTemplateId = processTemplateId,
                 UserId = userId
+            });
+        }
+
+        public async Task<List<PresentationNotifierModel>> CloseWorkflow(string dataRowId, long processTemplateId, string userId, WorkflowStepStatus previousStepStatus)
+        {
+            return await _bus.SendCommand(new CloseWorkflowCommand
+            {
+                DataRowId = dataRowId,
+                ProcessTemplateId = processTemplateId,
+                UserId = userId,
+                PreviousStepStatus = previousStepStatus
             });
         }
 

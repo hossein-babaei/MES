@@ -14,6 +14,7 @@ using MES.Domain.CommandHandlers.System.SystemCompanySmsTemplate;
 using MES.Domain.CommandHandlers.System.SystemHelp;
 using MES.Domain.CommandHandlers.System.SystemLanguage;
 using MES.Domain.CommandHandlers.System.SystemMail;
+using MES.Domain.CommandHandlers.System.SystemRoute;
 using MES.Domain.CommandHandlers.System.SystemTranslate;
 using MES.Domain.CommandHandlers.Workflow.WorkflowInfo;
 using MES.Domain.CommandHandlers.Workflow.WorkflowInfo.Custom;
@@ -34,6 +35,7 @@ using MES.Domain.Commands.System.SystemCompanySmsTemplate;
 using MES.Domain.Commands.System.SystemHelp;
 using MES.Domain.Commands.System.SystemLanguage;
 using MES.Domain.Commands.System.SystemMail;
+using MES.Domain.Commands.System.SystemRoute;
 using MES.Domain.Commands.System.SystemTranslate;
 using MES.Domain.Commands.Workflow.WorkflowInfo;
 using MES.Domain.Commands.Workflow.WorkflowInfo.Custom;
@@ -100,13 +102,17 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<EditSystemMailCommand, List<PresentationNotifierModel>>, EditSystemMailHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemMailCommand, List<PresentationNotifierModel>>, DeleteSystemMailHandler>();
 
-            services.AddScoped<IRequestHandler<CreateSystemTranslateCommand , List<PresentationNotifierModel>>, CreateSystemTranslateHandler>();
+            services.AddScoped<IRequestHandler<CreateSystemTranslateCommand, List<PresentationNotifierModel>>, CreateSystemTranslateHandler>();
             services.AddScoped<IRequestHandler<EditSystemTranslateCommand, List<PresentationNotifierModel>>, EditSystemTranslateHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemTranslateCommand, List<PresentationNotifierModel>>, DeleteSystemTranslateHandler>();
 
+            services.AddScoped<IRequestHandler<CreateSystemRouteCommand , List<PresentationNotifierModel>>, CreateSystemRouteHandler>();
+            services.AddScoped<IRequestHandler<EditSystemRouteCommand, List<PresentationNotifierModel>>, EditSystemRouteHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemRouteCommand, List<PresentationNotifierModel>>, DeleteSystemRouteHandler>();
+
             services.AddScoped<IRequestHandler<CreateSystemLanguageCommand, List<PresentationNotifierModel>>, CreateSystemLanguageHandler>();
             services.AddScoped<IRequestHandler<EditSystemLanguageCommand, List<PresentationNotifierModel>>, EditSystemLanguageHandler>();
-            services.AddScoped<IRequestHandler<DeleteSystemTranslateCommand, List<PresentationNotifierModel>>, DeleteSystemTranslateHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemLanguageCommand, List<PresentationNotifierModel>>, DeleteSystemLanguageHandler>();
 
             services.AddScoped<IRequestHandler<CreateSystemHelpCommand, List<PresentationNotifierModel>>, CreateSystemHelpHandler>();
             services.AddScoped<IRequestHandler<EditSystemHelpCommand, List<PresentationNotifierModel>>, EditSystemHelpHandler>();
@@ -157,6 +163,7 @@ namespace MES.IoC
             services.AddScoped<ISystemMailService, SystemMailService>();
             services.AddScoped<ISystemLanguageService, SystemLanguageService>();
             services.AddScoped<ISystemHelpService, SystemHelpService>();
+            services.AddScoped<ISystemRouteService, SystemRouteService>();
             services.AddScoped<ISystemTranslateService, SystemTranslateService>();
             services.AddScoped<IWorkflowInfoService, WorkflowInfoService>();
             services.AddScoped<IWorkflowTempInfoService, WorkflowTempInfoService>();
@@ -175,6 +182,7 @@ namespace MES.IoC
             services.AddScoped<ISystemMailRepository, SystemMailRepository>();
             services.AddScoped<ISystemLanguageRepository, SystemLanguageRepository>();
             services.AddScoped<ISystemHelpRepository, SystemHelpRepository>();
+            services.AddScoped<ISystemRouteRepository, SystemRouteRepository>();
             services.AddScoped<ISystemTranslateRepository, SystemTranslateRepository>();
             services.AddScoped<IWorkflowInfoRepository, WorkflowInfoRepository>();
             services.AddScoped<IWorkflowTempInfoRepository, WorkflowTempInfoRepository>();

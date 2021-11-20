@@ -29,6 +29,16 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowStep.Custom
             var workflowInfoId = await _tempInfoRepository.Get().AsNoTracking().Where(a => a.DataRowId.Equals(request.DataRowId) && a.WorkflowProcessTemplateId.Equals(request.ProcessTemplateId))
                 .Select(a => a.WorkflowInfoId).FirstOrDefaultAsync();
 
+            var prevStep = await _repository.Get().AsNoTracking().Where(a => a.WorkflowInfoId.Equals(workflowInfoId)).FirstOrDefaultAsync();
+            if (request.PreviousStepStatus.HasValue)
+            {
+                prevStep.Status = request.PreviousStepStatus.Value;
+                _repository.Update(prevStep);
+
+                if (!request.StepSequence.HasValue)
+                    request.StepSequence = prevStep.StepSequence;
+            }
+
             var step = new Models.Workflow.WorkflowStep
             {
                 ReturnToStepSequence = request.ReturnToStepSequence,
@@ -38,24 +48,13 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowStep.Custom
                 Status = Application.Library.Enums.WorkflowStepStatus.InProgress,
                 Title = request.StepTitle,
                 WorkflowInfoId = workflowInfoId,
-                StepSequence = request.StepSequence,
-                PreviousStepId = _repository.Get().Where(a => a.WorkflowInfoId.Equals(workflowInfoId)).OrderByDescending(a => a.Id).Select(a => a.Id).FirstOrDefault(),
+                StepSequence = request.StepSequence.Value,
+                PreviousStepId = prevStep.Id,
+                FunctionId = prevStep.FunctionId,
+                RouteId = prevStep.RouteId,
                 WorkflowStepDatas_WorkflowStepId = new List<Models.Workflow.WorkflowStepData>(),
                 WorkflowMessages_WorkflowStepId = new List<Models.Workflow.WorkflowMessage>()
             };
-
-            if (request.FunctionId.HasValue)
-            {
-                step.FunctionId = request.FunctionId.Value;
-                step.RouteId = request.RouteId;
-            }
-            else
-            {
-                var prevStep = await _repository.Get().AsNoTracking().Where(a => a.Id.Equals(step.PreviousStepId.Value)).Select(a => new { a.FunctionId, a.RouteId }).FirstOrDefaultAsync();
-
-                step.FunctionId = prevStep.FunctionId;
-                step.RouteId = prevStep.RouteId;
-            }
 
             foreach (var stepData in request.StepData)
             {

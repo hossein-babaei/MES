@@ -13,4 +13,10 @@ namespace MES.Application.ViewModels.System
         public long? FunctionId { get; set; }
         public string RowId { get; set; }
     }
+
+    public class SystemRouteFunctionRoutePairViewModel
+    {
+        public long? FunctionId { get; set; }
+        public long RouteId { get; set; }
+    }
 }

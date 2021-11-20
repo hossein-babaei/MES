@@ -14,8 +14,11 @@ namespace MES.Application.Interfaces.Workflow
         public Task<List<PresentationNotifierModel>> CreateNextStep(string dataRowId, long processTemplateId, string userId, int stepSequence, string stepTitle,
             string messageTitle, string messageContent, string messageAttachment, List<string> receivers, List<WorkflowStepDataDTO> StepData, int? returnToStepSequence);
 
-        public Task<List<PresentationNotifierModel>> CreateNextStep(string dataRowId, long processTemplateId, string userId, int stepSequence, string stepTitle,
-            long functionId, long routeId, string messageTitle, string messageContent, string messageAttachment, List<string> receivers, List<WorkflowStepDataDTO> StepData, int? returnToStepSequence);
+        public Task<List<PresentationNotifierModel>> CreateNextStep(string dataRowId, long processTemplateId, string userId, WorkflowStepStatus previousStepStatus, string stepTitle,
+            string messageTitle, string messageContent, string messageAttachment, List<string> receivers, List<WorkflowStepDataDTO> StepData, int? returnToStepSequence);
+
+        public Task<List<PresentationNotifierModel>> CreateNextStep(string dataRowId, long processTemplateId, string userId, int stepSequence, WorkflowStepStatus previousStepStatus, string stepTitle,
+            string messageTitle, string messageContent, string messageAttachment, List<string> receivers, List<WorkflowStepDataDTO> StepData, int? returnToStepSequence);
 
         public Task<List<MakeCategoryFromFunctionsViewModel>> MakeCategoryFromFunctions(string receiverUserId);
 

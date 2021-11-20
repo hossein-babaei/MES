@@ -1545,19 +1545,19 @@ namespace MES.Infra.Data.Migrations
                 column: "RowId",
                 unique: true);
 
-            migrationBuilder.CreateIndex(
-                name: "IX_WorkflowTempInfo_WorkflowInfoId",
-                schema: "dbo",
-                table: "WorkflowTempInfo",
-                column: "WorkflowInfoId",
-                unique: true);
+            //migrationBuilder.CreateIndex(
+            //    name: "IX_WorkflowTempInfo_WorkflowInfoId",
+            //    schema: "dbo",
+            //    table: "WorkflowTempInfo",
+            //    column: "WorkflowInfoId",
+            //    unique: true);
 
-            migrationBuilder.CreateIndex(
-                name: "IX_WorkflowTempInfo_WorkflowProcessTemplateId",
-                schema: "dbo",
-                table: "WorkflowTempInfo",
-                column: "WorkflowProcessTemplateId",
-                unique: true);
+            //migrationBuilder.CreateIndex(
+            //    name: "IX_WorkflowTempInfo_WorkflowProcessTemplateId",
+            //    schema: "dbo",
+            //    table: "WorkflowTempInfo",
+            //    column: "WorkflowProcessTemplateId",
+            //    unique: true);
 
             migrationBuilder.AddForeignKey(
                 name: "FK_WorkflowInfo_WorkflowProcessTemplate_WorkflowProcessTemplateId",

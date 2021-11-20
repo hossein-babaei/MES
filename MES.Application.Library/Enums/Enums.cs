@@ -179,7 +179,8 @@
     public enum WorkflowStepDataPropType
     {
         MetaData,
-        PrimaryKey
+        PrimaryKey,
+        RowId
     }
 
     public enum WorkflowStepStatus

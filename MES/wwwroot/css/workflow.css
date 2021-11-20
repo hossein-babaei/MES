@@ -40,6 +40,15 @@
             border-right: none
         }
 
+#wf-sidebar-tabs .custom-switch{
+    margin-top: 8px
+}
+
+    #wf-sidebar-tabs .custom-switch label {
+        cursor: pointer;
+        font-size: 12px
+    }
+
 #wf-sidebar {
     background: #fefefe;
     border-right: 1px solid #c8ced3;
@@ -103,7 +112,9 @@
     .wf-sidebar-item:hover > div, .wf-sidebar-item.loaded > div {
         padding-left: 8px;
         border-left: 2px solid #8dd7f1;
-        background: #dff2f8
+        background: #dff2f8;
+        border-top-right-radius: 8px;
+        border-bottom-right-radius: 8px
     }
 
     .wf-sidebar-item.unread > div {
@@ -140,6 +151,28 @@
         right: 30px
     }
 
+    .wf-sidebar-item .is-done-badge {
+        position: absolute;
+        border-radius: 50%;
+        background: #fff;
+        padding: 0 !important;
+        width: 14px;
+        height: 14px;
+        line-height: 14px;
+        top: 5px;
+        right: 2px
+    }
+
+
+    .wf-sidebar-item:hover .is-done-badge, .wf-sidebar-item.loaded > .is-done-badge {
+        padding: 0 !important;
+        border: none;
+    }
+
+        .wf-sidebar-item:hover .is-done-badge span, .wf-sidebar-item.loaded > .is-done-badge span {
+            color: #20a8d8 !important
+        }
+
 #wf-content {
     background: #fff;
     overflow-y: auto;
@@ -150,6 +183,7 @@
     #wf-content .zoomable {
         min-height: calc(100vh - 336px);
         height: max-content;
+        padding: 0 10px
     }
 
 #wf-footer-tools {

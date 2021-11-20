@@ -12,6 +12,7 @@ using MES.Domain.Commands.System.SystemEnumValue;
 using MES.Domain.Commands.System.SystemHelp;
 using MES.Domain.Commands.System.SystemLanguage;
 using MES.Domain.Commands.System.SystemMail;
+using MES.Domain.Commands.System.SystemRoute;
 using MES.Domain.Commands.System.SystemTranslate;
 using MES.Domain.Commands.Workflow.WorkflowInfo;
 using MES.Domain.Commands.Workflow.WorkflowMessage;
@@ -138,6 +139,16 @@ namespace MES.Application.AutoMapper
             CreateMap<CreateSystemLanguageCommand, SystemLanguage>();
             CreateMap<EditSystemLanguageCommand, SystemLanguage>();
             CreateMap<DeleteSystemLanguageCommand, SystemLanguage>();
+
+            CreateMap<SystemRouteViewModel, CreateSystemRouteCommand>()
+                .ConstructUsing(c => new CreateSystemRouteCommand(c.ControllerName, c.ActionName, c.QueryString, c.DisplayName, c.Type, c.FunctionId));
+            CreateMap<SystemRouteViewModel, EditSystemRouteCommand>()
+                .ConstructUsing(c => new EditSystemRouteCommand(c.Id, c.ControllerName, c.ActionName, c.QueryString, c.DisplayName, c.Type, c.FunctionId));
+            CreateMap<SystemRouteViewModel, DeleteSystemRouteCommand>()
+                .ConstructUsing(c => new DeleteSystemRouteCommand(c.Id));
+            CreateMap<CreateSystemRouteCommand, SystemRoute>();
+            CreateMap<EditSystemRouteCommand, SystemRoute>();
+            CreateMap<DeleteSystemRouteCommand, SystemRoute>();
 
             CreateMap<SystemTranslateViewModel, CreateSystemTranslateCommand>()
                 .ConstructUsing(c => new CreateSystemTranslateCommand(c.Key, c.Value, c.Type, c.SystemType, c.LanguageId));

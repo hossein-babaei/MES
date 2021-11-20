@@ -28,7 +28,7 @@
                     </div>
                 </div>
                 <div class="col-auto">
-                    <a href="@Model.Route" class="d-inline-block my-1 pointer @(isRtl ? "ml-3" : "mr-3")">
+                    <a href="@Model.Route" class="d-inline-block my-1 pointer @(isRtl ? "ml-3" : "mr-3")" target="_blank">
                         <span class="icon-share-alt icons"></span>
                         <span class="xs">@Localizer["Go To Item"]</span>
                     </a>
@@ -52,6 +52,10 @@
                         </div>
                         <div class="col-auto">
                             <span class="xs">@Model.MessageTime.ToString("yyyy/MM/dd - HH:mm:ss")</span>
+                            @if (Model.IsDone)
+                            {
+                                <span class="icon-check icons @(isRtl ? "mr-3" : "ml-3")"></span>
+                            }
                         </div>
                     </div>
                 </div>

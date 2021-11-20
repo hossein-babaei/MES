@@ -152,7 +152,7 @@ namespace MES.Infra.Data.Repository.Workflow
                             join d in db.ApplicationUser on c.CreatorId equals d.Id
                             join e in db.SystemSecurityRoutes on c.RouteId equals e.Id
                             join f in db.WorkflowStepData on c.Id equals f.WorkflowStepId
-                            where a.RowId.Equals(messageRowId) && f.PropertyType.Equals(WorkflowStepDataPropType.PrimaryKey)
+                            where a.RowId.Equals(messageRowId) && f.PropertyType.Equals(WorkflowStepDataPropType.RowId)
                             select new GetWorkflowMessageContentCommand
                             {
                                 Attachment = a.Attachment,

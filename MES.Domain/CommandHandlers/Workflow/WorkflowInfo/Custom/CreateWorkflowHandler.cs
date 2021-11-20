@@ -36,9 +36,9 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowInfo.Custom
 
             wf.WorkflowTempInfo_WorkflowInfoId = new Models.Workflow.WorkflowTempInfo
             {
-                WorkflowInfoId = wf.Id,
+                WorkflowInfo = wf,
                 WorkflowProcessTemplateId = request.ProcessTemplateId,
-                DataRowId = request.StepData.Single(a => a.PropertyType.Equals(WorkflowStepDataPropType.PrimaryKey)).PropertyValue
+                DataRowId = request.StepData.Single(a => a.PropertyType.Equals(WorkflowStepDataPropType.RowId)).PropertyValue
             };
 
             var step = new Models.Workflow.WorkflowStep

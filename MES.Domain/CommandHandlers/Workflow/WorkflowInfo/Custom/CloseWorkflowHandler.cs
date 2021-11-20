@@ -14,12 +14,14 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowInfo.Custom
     {
         private readonly IPresentationNotifier _notifier;
         private readonly IWorkflowInfoRepository _repository;
+        private readonly IWorkflowStepRepository _stepRepository;
         private readonly IWorkflowTempInfoRepository _tempInfoRepository;
 
-        public CloseWorkflowHandler(IPresentationNotifier notifier, IWorkflowInfoRepository repository, IWorkflowTempInfoRepository tempInfoRepository)
+        public CloseWorkflowHandler(IPresentationNotifier notifier, IWorkflowInfoRepository repository, IWorkflowStepRepository stepRepository, IWorkflowTempInfoRepository tempInfoRepository)
         {
             _notifier = notifier;
             _repository = repository;
+            _stepRepository = stepRepository;
             _tempInfoRepository = tempInfoRepository;
         }
 
@@ -32,6 +34,18 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowInfo.Custom
             {
                 _notifier.RaiseError("", "");
                 return await Task.FromResult(_notifier.GetAll());
+            }
+
+            if (request.PreviousStepStatus.HasValue)
+            {
+                var lastStep = await _stepRepository.Get().Include(a => a.WorkflowMessages_WorkflowStepId).Where(a => a.WorkflowInfoId.Equals(workflowInfo.Id)).OrderByDescending(a => a.Id).FirstAsync();
+                lastStep.Status = request.PreviousStepStatus.Value;
+
+                //updating messages isDone
+                foreach (var message in lastStep.WorkflowMessages_WorkflowStepId)
+                    message.IsDone = true;
+
+                _stepRepository.Update(lastStep);
             }
 
             workflowInfo.IsClosed = true;

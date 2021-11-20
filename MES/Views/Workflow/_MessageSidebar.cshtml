@@ -1,6 +1,6 @@
 ﻿@model IEnumerable<MES.Application.ViewModels.Workflow.WorkflowMessageSidebarViewModel>
 
-@{ 
+@{
     var categoryRowId = ViewData["CategoryRowId"].ToString();
 }
 
@@ -25,6 +25,13 @@
                     </div>
                 </div>
             </div>
+
+            @if (item.IsDone)
+            {
+                <div class="is-done-badge">
+                    <span class="icon-check icons text-success"></span>
+                </div>
+            }
 
             <span class="fa fa-trash" onclick="deleteMessage(this)"></span>
             @if (!string.IsNullOrEmpty(item.Attachment))

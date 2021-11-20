@@ -1,4 +1,4 @@
-﻿let fetchType = $('#wf-sidebar-item-container').data('type'), userId = $('#wf-siebar').data('user-id');
+﻿let fetchType = $('#wf-sidebar-item-container').data('type'), userId = $('#wf-siebar').data('user-id'), isDoneStatus = false;
 
 function pageZoom(op) {
     let step = 10, max = 200, min = 50, currentValue = parseInt($('#wf-footer-tools #zoom-val').val());
@@ -351,6 +351,13 @@ $('.wf-sidebar-tab').click(function () {
 $('#wf-sidebar-search-form').on('submit', function (e) {
     e.preventDefault();
     sidebarSearch();
+});
+
+$('#is-done-switch').change(function () {
+    if ($(this).is(":checked"))
+        isDoneStatus = true;
+    else
+        isDoneStatus = false;
 });
 
 function wfReply(rowId) {

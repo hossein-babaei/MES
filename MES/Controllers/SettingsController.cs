@@ -29,6 +29,8 @@ using MES.Mvc.Helpers.Controller;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Attributes;
 using MES.Application.Interfaces.Workflow;
+using MES.Application.Interfaces.System;
+using MES.Domain.Base.Interfaces;
 
 namespace MES.Controllers
 {
@@ -40,6 +42,8 @@ namespace MES.Controllers
         private readonly IWebHostEnvironment _environment;
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly ISystemRouteService _routeService;
         private readonly IWorkflowInfoService _workflowInfoService;
         private readonly IWorkflowStepService _workflowStepService;
         private readonly IStringLocalizer<MessageResource> _localizer;
@@ -53,6 +57,8 @@ namespace MES.Controllers
             IWebHostEnvironment environment,
             GenerateViewNotification notification,
             UserManager<ApplicationUser> userManager,
+            IUnitOfWork unitOfWork,
+            ISystemRouteService routeService,
             IWorkflowInfoService workflowInfoService,
             IWorkflowStepService workflowStepService,
             IStringLocalizer<MessageResource> localizer,
@@ -63,6 +69,8 @@ namespace MES.Controllers
             _environment = environment;
             _notification = notification;
             _userManager = userManager;
+            _unitOfWork = unitOfWork;
+            _routeService = routeService;
             _workflowInfoService = workflowInfoService;
             _workflowStepService = workflowStepService;
             _localizer = localizer;
@@ -707,7 +715,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Help")]
-        public async Task<IActionResult> CreateSystemHelp(SystemHelp h)
+        public async Task<IActionResult> CreateSystemHelp(SystemHelp h, string SystemTranslateRowId)
         {
             if (ModelState.IsValid)
             {
@@ -723,16 +731,51 @@ namespace MES.Controllers
                     lastItem.ValidTo = DateTime.Now;
                     db.Update(lastItem);
                 }
-                else
-                {
-                    //_workflowInfoService.CreateWorkflow(1, _userManager.GetUserId(User), "Initial Step", )
-                }
 
                 h.UserId = _userManager.GetUserId(User);
                 db.Add(h);
                 try
                 {
                     await db.SaveChangesAsync();
+
+                    //create workflow info and first step
+                    //var routeInfo = await _routeService.FindFunctionIdAndRouteIdByRouteName("Create System Help");
+                    //await _workflowInfoService.CreateWorkflow(3, _userManager.GetUserId(User), "Initial Step", routeInfo.FunctionId.Value, routeInfo.RouteId,
+                    //    "Test from controller", "<h2>Created from settings controller<h2/>", string.Empty, new List<string> { _userManager.GetUserId(User) },
+                    //    new List<Application.Library.DTO.WorkflowStepDataDTO>
+                    //    {
+                    //        new Application.Library.DTO.WorkflowStepDataDTO
+                    //        {
+                    //            PropertyName = "Id", PropertyType = WorkflowStepDataPropType.PrimaryKey, PropertyValue = h.Id.ToString()
+                    //        },
+                    //        new Application.Library.DTO.WorkflowStepDataDTO
+                    //        {
+                    //             PropertyName = "SystemTranslateRowId", PropertyType = WorkflowStepDataPropType.RowId, PropertyValue = SystemTranslateRowId
+                    //        }
+                    //    });
+
+                    //create next step
+
+                    //await _workflowStepService.UpdateStatus("239", 3, _userManager.GetUserId(User), 1, WorkflowStepStatus.Approve);
+
+                    //await _workflowStepService.CreateNextStep("239", 3, _userManager.GetUserId(User), 2, "Step 2", "Step 2 message", "<h2>Created from settings controller<h2/>", string.Empty, new List<string> { _userManager.GetUserId(User) },
+                    //    new List<Application.Library.DTO.WorkflowStepDataDTO>
+                    //    {
+                    //        new Application.Library.DTO.WorkflowStepDataDTO
+                    //        {
+                    //            PropertyName = "Id", PropertyType = WorkflowStepDataPropType.PrimaryKey, PropertyValue = h.Id.ToString()
+                    //        },
+                    //        new Application.Library.DTO.WorkflowStepDataDTO
+                    //        {
+                    //             PropertyName = "SystemTranslateRowId", PropertyType = WorkflowStepDataPropType.RowId, PropertyValue = SystemTranslateRowId
+                    //        }
+                    //    }, null);
+
+                    //close workflow
+                    // await _workflowInfoService.CloseWorkflow("239", 3, _userManager.GetUserId(User), WorkflowStepStatus.Approve);
+
+                    //await _unitOfWork.CommitAsync();
+
                     TempData.Put("Notification", _notification.GlobalSuccess());
                 }
                 catch (Exception e)
