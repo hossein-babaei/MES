@@ -19,7 +19,7 @@ namespace MES.Infra.Data.Repository.Workflow
             return true;
         }
 
-        public IQueryable<GetWorkflowMessageSidebarCommand> GetWorkflowSidebarMessages(string userId, string requestType, string categoryRowId, string status)
+        public IQueryable<GetWorkflowMessageSidebarCommand> GetWorkflowSidebarMessages(string userId, string requestType, string categoryRowId, string status, bool isDone)
         {
             //WorkflowSystemicCategory
 
@@ -120,6 +120,9 @@ namespace MES.Infra.Data.Repository.Workflow
                 else if (status.Equals("unread"))
                     query = query.Where(a => !a.IsRead);
 
+                if (isDone)
+                    query = query.Where(a => a.IsDone);
+
                 return query;
             }
         }
@@ -184,7 +187,7 @@ namespace MES.Infra.Data.Repository.Workflow
                    };
         }
 
-        public IQueryable<GetWorkflowMessageSidebarCommand> GetWorkflowSidebarMessagesAsSearch(string userId, string requestType, string categoryRowId, string status, string searchCategory, string keyword)
+        public IQueryable<GetWorkflowMessageSidebarCommand> GetWorkflowSidebarMessagesAsSearch(string userId, string requestType, string categoryRowId, string status, string searchCategory, string keyword, bool isDone)
         {
             var db = _dbFactory.DbContext;
             if (requestType.Equals(EnumExtensions.GetEnumValue<WorkflowSystemicCategory>("SentMails").ToString()))
@@ -253,6 +256,9 @@ namespace MES.Infra.Data.Repository.Workflow
                     query = query.Where(a => a.IsRead);
                 else if (status.Equals("unread"))
                     query = query.Where(a => !a.IsRead);
+
+                if (isDone)
+                    query = query.Where(a => a.IsDone);
 
                 return query;
             }

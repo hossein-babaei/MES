@@ -974,30 +974,55 @@ table.sortable td.edited::after {
     }
 
     .ctxmenu ul {
+        border-radius: 7px;
         list-style-type: none;
-        padding: 0;
+        padding: 5px;
         margin: 0;
         display: flex;
         flex-direction: column;
         border: 1px solid rgba(0, 0, 0, .125);
     }
 
-        .ctxmenu ul li {
-            min-width: 180px;
-            position: relative;
-            display: block;
+    .ctxmenu .menu-item {
+        border-radius: 5px;
+        min-width: 200px;
+        position: relative;
+        display: block;
+        padding: 4px 15px;
+        cursor: pointer;
+        font-size: 0.75rem;
+        font-weight: 600
+    }
+
+    .ctxmenu .menu-divider {
+        display: block;
+        padding: 5px 0;
+    }
+
+        .ctxmenu .menu-divider div {
             border-bottom: 1px solid rgba(0, 0, 0, .125);
-            padding: 6px 15px;
-            cursor: pointer;
-            font-size: 0.75rem
         }
 
-            .ctxmenu ul li:last-child {
-                border-bottom: none;
-            }
-
-    .ctxmenu li:hover {
+    .ctxmenu .menu-item:hover {
         background-color: rgba(233, 233, 233, .5);
+    }
+
+        .ctxmenu .menu-item:hover .submenu {
+            display: block
+        }
+
+    .ctxmenu .submenu {
+        position: absolute;
+        left: 90%;
+        top: 0;
+        background: #fff;
+        display: none;
+    }
+
+    .ctxmenu .caret{
+        position: absolute;
+        right: 5px;
+        top: 7px
     }
 
 

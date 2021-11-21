@@ -163,8 +163,32 @@
 
     <div class="ctxmenu">
         <ul>
-            <li>@Localizer["Edit"]</li>
-            <li>@Localizer["Discard Changes"]</li>
+            <li class="menu-item">
+                <span>@Localizer["Go To Item"]</span>
+            </li>
+            <li class="menu-item">
+                <span>@Localizer["Delete"]</span>
+            </li>
+            <li class="menu-item">
+                <span>@Localizer["History"]</span>
+            </li>
+            <li class="menu-divider"><div></div></li>
+            <li class="menu-item">
+                <span>@Localizer["Move"]</span>
+                <span class="caret fa fa-caret-@(isRtl? "left" : "right")"></span>
+                <ul class="submenu">
+                    <li class="menu-item">
+                        <span>test</span>
+                    </li>
+                    <li class="menu-item">
+                        <span>test 2</span>
+                    </li>
+                    <li class="menu-divider"><div></div></li>
+                    <li class="menu-item">
+                        <span>test</span>
+                    </li>
+                </ul>
+            </li>
         </ul>
     </div>
 

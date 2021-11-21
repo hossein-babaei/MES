@@ -40,13 +40,31 @@
             border-right: none
         }
 
-#wf-sidebar-tabs .custom-switch{
+#wf-sidebar-tabs .custom-switch {
     margin-top: 8px
 }
 
     #wf-sidebar-tabs .custom-switch label {
         cursor: pointer;
-        font-size: 12px
+        font-size: 1rem;
+        line-height: 18px;
+    }
+
+div.custom-control-right {
+    padding-right: 40px;
+    padding-left: 0;
+    margin-left: 0;
+    margin-right: 0;
+}
+
+    div.custom-control-right .custom-control-label::after {
+        right: -1.3rem;
+        left: auto;
+    }
+
+    div.custom-control-right .custom-control-label::before {
+        right: -2.15rem;
+        left: auto;
     }
 
 #wf-sidebar {
@@ -101,7 +119,6 @@
 .wf-sidebar-item {
     position: relative;
     cursor: pointer;
-    padding: 2px 0;
     border-bottom: 1px solid #c8ced3
 }
 
@@ -113,8 +130,6 @@
         padding-left: 8px;
         border-left: 2px solid #8dd7f1;
         background: #dff2f8;
-        border-top-right-radius: 8px;
-        border-bottom-right-radius: 8px
     }
 
     .wf-sidebar-item.unread > div {
@@ -153,25 +168,22 @@
 
     .wf-sidebar-item .is-done-badge {
         position: absolute;
-        border-radius: 50%;
-        background: #fff;
+        background: #4dbd74;
         padding: 0 !important;
-        width: 14px;
+        width: 30px;
         height: 14px;
         line-height: 14px;
-        top: 5px;
-        right: 2px
+        top: -3px;
+        right: -11px;
+        transform: rotate(45deg);
     }
 
 
     .wf-sidebar-item:hover .is-done-badge, .wf-sidebar-item.loaded > .is-done-badge {
         padding: 0 !important;
         border: none;
+        background: #20a8d8
     }
-
-        .wf-sidebar-item:hover .is-done-badge span, .wf-sidebar-item.loaded > .is-done-badge span {
-            color: #20a8d8 !important
-        }
 
 #wf-content {
     background: #fff;

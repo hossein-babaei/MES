@@ -122,9 +122,9 @@
                         <div class="col-auto @(isRtl ? "padd-l-0" : "padd-r-0")">
                             <span class="wf-sidebar-tab @(status.Equals("read") ? "active" : "")" data-status="read">@Localizer["Read"]</span>
                         </div>
-                        <div class="col-auto">
-                            <div class="custom-control custom-switch">
-                                <input type="checkbox" class="custom-control-input" id="is-done-switch">
+                        <div class="col-auto @(isRtl ? "padd-l-0" : "padd-r-0")">
+                            <div class="custom-control custom-control-right custom-switch">
+                                <input type="checkbox" class="custom-control-input" id="is-done-switch" autocomplete="off">
                                 <label class="custom-control-label" for="is-done-switch">
                                     @Localizer["Is Done?"]
                                 </label>
@@ -161,9 +161,7 @@
 
                                     @if (item.IsDone)
                                     {
-                                        <div class="is-done-badge">
-                                            <span class="icon-check icons text-success"></span>
-                                        </div>
+                                        <div class="is-done-badge"></div>
                                     }
 
                                     <span class="fa fa-trash" onclick="deleteMessage(this)"></span>

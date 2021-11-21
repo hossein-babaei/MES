@@ -1,4 +1,5 @@
-﻿let fetchType = $('#wf-sidebar-item-container').data('type'), userId = $('#wf-siebar').data('user-id'), isDoneStatus = false;
+﻿const ctxmenu = $('.ctxmenu');
+let fetchType = $('#wf-sidebar-item-container').data('type'), userId = $('#wf-siebar').data('user-id'), isDoneStatus = false;
 
 function pageZoom(op) {
     let step = 10, max = 200, min = 50, currentValue = parseInt($('#wf-footer-tools #zoom-val').val());
@@ -77,6 +78,37 @@ function getMessageContent(t) {
     }
 }
 
+function deleteMessageByRowId(rowId) {
+    $.ajax({
+        type: 'DELETE',
+        url: '/Workflow/DeleteWorkflowMessage',
+        data: { 'rowId': rowId },
+        dataType: 'json',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            notify(r.Message, r.Status);
+            if (r.Status == 'success') {
+                if (parent.hasClass('loaded'))
+                    $('#wf-content').html('');
+                parent.fadeOut(200);
+                setTimeout(function () {
+                    parent.remove();
+                }, 201);
+
+                $('#wf-total-item-count-input').val(parseInt($('#wf-total-item-count-input').val() - 1));
+            }
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+}
+
 function deleteMessage(t) {
     let parent = $(t).parents('.wf-sidebar-item');
     $.ajax({
@@ -118,11 +150,11 @@ function loadMoreThread(page) {
     let totalItemCount = $('#wf-total-item-count-input').val(),
         totalItemLoaded = $('#wf-sidebar-item-container .wf-sidebar-item').length,
         ajaxUrl = '/Workflow/Index',
-        data = { 'pageNumber': 1, 'requestType': $('#wf-main-menu a.active').data('type'), 'categoryRowId': $('#wf-main-menu a.active').data('category'), 'status': $('.wf-sidebar-tab.active').data('status') };
+        data = { 'pageNumber': 1, 'requestType': $('#wf-main-menu a.active').data('type'), 'categoryRowId': $('#wf-main-menu a.active').data('category'), 'status': $('.wf-sidebar-tab.active').data('status'), 'isDone': isDoneStatus };
 
     if (fetchType == 'search') {
         ajaxUrl = '/Workflow/SidebarSearch';
-        data = { 'pageNumber': 1, 'requestType': $('#wf-main-menu a.active').data('type'), 'categoryRowId': $('#wf-main-menu a.active').data('category'), 'status': $('.wf-sidebar-tab.active').data('status'), 'searchCategory': $('#wf-sidebar-search-form select[name=category]').val(), 'keyword': $('#wf-sidebar-search-form input[name=keyword]').val() };
+        data = { 'pageNumber': 1, 'requestType': $('#wf-main-menu a.active').data('type'), 'categoryRowId': $('#wf-main-menu a.active').data('category'), 'status': $('.wf-sidebar-tab.active').data('status'), 'searchCategory': $('#wf-sidebar-search-form select[name=category]').val(), 'keyword': $('#wf-sidebar-search-form input[name=keyword]').val(), 'isDone': isDoneStatus };
     }
 
     if (totalItemCount > totalItemLoaded)
@@ -160,7 +192,7 @@ function sidebarSearch() {
         $.ajax({
             type: 'POST',
             url: '/Workflow/Index',
-            data: { 'pageNumber': 1, 'requestType': firstFolder.data('type'), 'categoryRowId': firstFolder.data('category'), 'status': firstTab.data('status') },
+            data: { 'pageNumber': 1, 'requestType': firstFolder.data('type'), 'categoryRowId': firstFolder.data('category'), 'status': firstTab.data('status'), 'isDone': isDoneStatus },
             dataType: 'html',
             beforeSend: function () {
                 preloader();
@@ -204,7 +236,8 @@ function sidebarSearch() {
                 'categoryRowId': $('#wf-main-menu a.active').data('category'),
                 'status': $('.wf-sidebar-tab.active').data('status'),
                 'searchCategory': $('#wf-sidebar-search-form select[name=category]').val(),
-                'keyword': keyword
+                'keyword': keyword,
+                'isDone': isDoneStatus
             },
             dataType: 'html',
             beforeSend: function () {
@@ -279,11 +312,11 @@ $('#wf-main-menu a').click(function () {
 
     let type = $('#wf-sidebar-item-container').data('type'),
         ajaxUrl = '/Workflow/Index',
-        data = { 'pageNumber': 1, 'requestType': clickedItem.data('type'), 'categoryRowId': clickedItem.data('category'), 'status': $('.wf-sidebar-tab.active').data('status') };
+        data = { 'pageNumber': 1, 'requestType': clickedItem.data('type'), 'categoryRowId': clickedItem.data('category'), 'status': $('.wf-sidebar-tab.active').data('status'), 'isDone': isDoneStatus };
 
     if (type == 'search') {
         ajaxUrl = '/Workflow/SidebarSearch';
-        data = { 'pageNumber': 1, 'requestType': clickedItem.data('type'), 'categoryRowId': clickedItem.data('category'), 'status': $('.wf-sidebar-tab.active').data('status'), 'searchCategory': $('#wf-sidebar-search-form select[name=category]').val(), 'keyword': $('#wf-sidebar-search-form input[name=keyword]').val() };
+        data = { 'pageNumber': 1, 'requestType': clickedItem.data('type'), 'categoryRowId': clickedItem.data('category'), 'status': $('.wf-sidebar-tab.active').data('status'), 'searchCategory': $('#wf-sidebar-search-form select[name=category]').val(), 'keyword': $('#wf-sidebar-search-form input[name=keyword]').val(), 'isDone': isDoneStatus };
     }
 
     $.ajax({
@@ -317,11 +350,11 @@ $('.wf-sidebar-tab').click(function () {
         return false;
 
     let ajaxUrl = '/Workflow/Index',
-        data = { 'pageNumber': 1, 'requestType': $('#wf-main-menu a.active').data('type'), 'categoryRowId': $('#wf-main-menu a.active').data('category'), 'status': clickedItem.data('status') };
+        data = { 'pageNumber': 1, 'requestType': $('#wf-main-menu a.active').data('type'), 'categoryRowId': $('#wf-main-menu a.active').data('category'), 'status': clickedItem.data('status'), 'isDone': isDoneStatus };
 
     if (fetchType == 'search') {
         ajaxUrl = '/Workflow/SidebarSearch';
-        data = { 'pageNumber': 1, 'requestType': $('#wf-main-menu a.active').data('type'), 'categoryRowId': $('#wf-main-menu a.active').data('category'), 'status': clickedItem.data('status'), 'searchCategory': $('#wf-sidebar-search-form select[name=category]').val(), 'keyword': $('#wf-sidebar-search-form input[name=keyword]').val() };
+        data = { 'pageNumber': 1, 'requestType': $('#wf-main-menu a.active').data('type'), 'categoryRowId': $('#wf-main-menu a.active').data('category'), 'status': clickedItem.data('status'), 'searchCategory': $('#wf-sidebar-search-form select[name=category]').val(), 'keyword': $('#wf-sidebar-search-form input[name=keyword]').val(), 'isDone': isDoneStatus };
     }
 
     $.ajax({
@@ -358,6 +391,46 @@ $('#is-done-switch').change(function () {
         isDoneStatus = true;
     else
         isDoneStatus = false;
+
+    if (parseInt($('#wf-total-item-count-input').val()) > 0) {
+        let activeItem = $('#wf-main-menu a.active');
+        if (activeItem.data('category') == "SentMails") {
+            $('#wf-sidebar-tabs').fadeOut(100);
+            $('#wf-sidebar-tabs').next().fadeOut(100);
+        } else {
+            $('#wf-sidebar-tabs').fadeIn(100);
+            $('#wf-sidebar-tabs').next().fadeIn(100);
+        }
+
+        let type = $('#wf-sidebar-item-container').data('type'),
+            ajaxUrl = '/Workflow/Index',
+            data = { 'pageNumber': 1, 'requestType': activeItem.data('type'), 'categoryRowId': activeItem.data('category'), 'status': $('.wf-sidebar-tab.active').data('status'), 'isDone': isDoneStatus };
+
+        if (type == 'search') {
+            ajaxUrl = '/Workflow/SidebarSearch';
+            data = { 'pageNumber': 1, 'requestType': activeItem.data('type'), 'categoryRowId': activeItem.data('category'), 'status': $('.wf-sidebar-tab.active').data('status'), 'searchCategory': $('#wf-sidebar-search-form select[name=category]').val(), 'keyword': $('#wf-sidebar-search-form input[name=keyword]').val(), 'isDone': isDoneStatus };
+        }
+
+        $.ajax({
+            type: 'POST',
+            url: ajaxUrl,
+            data: data,
+            dataType: 'html',
+            beforeSend: function () {
+                preloader();
+            },
+            success: function (r) {
+                $('#wf-sidebar-item-container .os-content').html(r);
+                $('#wf-sidebar-item-container').data('page', 1);
+            },
+            error: function (e) {
+                notify(e.responseText, 'error');
+            },
+            complete: function () {
+                preloader();
+            }
+        });
+    }
 });
 
 function wfReply(rowId) {
@@ -531,6 +604,89 @@ function saveWfForward() {
     }
 }
 
+function moveToCategory(li) {
+    $.ajax({
+        type: 'POST',
+        url: '/Workflow/RemoveFromDeleted',
+        data: { 'messageRowId': $(li).data('row-id'), 'destinationType': $(li).data('type'), 'categoryRowId': $(li).data('category') },
+        dataType: 'json',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            if (r.status == 'success')
+                $('#wf-main-menu a.active').click();
+            else
+                showNotificationModal(r.message);
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+}
+
+$(document).on('click', function (e) {
+    ctxmenu.removeClass('show');
+});
+
+$(document).on('contextmenu', '.wf-sidebar-item', function (e) {
+    let sidebarItem = $(e.target);
+    if (!sidebarItem.hasClass('wf-sidebar-item'))
+        sidebarItem = sidebarItem.parents('.wf-sidebar-item');
+    const event = e.originalEvent,
+        messageRowId = sidebarItem.data('row-id');
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    let categories = $('#wf-main-menu a'),
+        caretClass = 'fa-caret-left',
+        menuItems = '[status-action]<li class="menu-divider"><div></div></li>' +
+            '<li class="menu-item"><span>Go To Item</span></li>' +
+            '<li class="menu-item" onclick="showWorkflowSteps(\'' + messageRowId + '\')"><span>History</span></li>' +
+            '<li class="menu-item" onclick="deleteMessageByRowId(\'' + messageRowId + '\')"><span>Delete</span></li>' +
+            '<li class="menu-divider"><div></div></li>' +
+            '<li class="menu-item"><span>Move</span><span class="caret fa [caret-class]"></span><ul class="submenu">[submenu]</ul></li>';
+    //localizing caret direction
+    if (isRtl == 0)
+        caretClass = 'fa-caret-right';
+
+    menuItems = menuItems.replace('[caret-class]', caretClass);
+
+    //change message status option
+    if (sidebarItem.hasClass('unread'))
+        menuItems = menuItems.replace('[status-action]', '<li onclick="changeMessageStatus(\'' + messageRowId + '\', \'unread\')" class="menu-item"><span>Mark As Read</span></li>');
+    else
+        menuItems = menuItems.replace('[status-action]', '<li onclick="changeMessageStatus(\'' + messageRowId + '\', \'read\')" class="menu-item"><span>Mark As Unread</span></li>');
+
+    //making submenu
+    let submenuItems = '';
+    $.each(categories, function (i, v) {
+        let vObj = $(v);
+        if (!vObj.hasClass('active'))
+            if (vObj.data('type') != 'FunctionRowId' && vObj.data('type') != 'SentMails')
+                submenuItems += '<li class="menu-item" data-category="' + vObj.data('category') + '" data-type="' + vObj.data('type') + '" data-row-id="\'' + messageRowId + '\'" onclick="moveToCategory(this)"><span>' + vObj.text() + '</span></li>';
+    });
+
+    menuItems = menuItems.replace('[submenu]', submenuItems);
+
+    //removing delete option if the active category is deleted
+    if ($('#wf-main-menu a.active').data('type') == 'Deleted')
+        menuItems = menuItems.replace('<li class="menu-item" onclick="deleteMessageByRowId(\'' + messageRowId + '\')"><span>Delete</span></li>', '');
+
+    //make menu
+    ctxmenu.find('ul').html(menuItems);
+    //move element
+    ctxmenu.css('top', event.y + 'px').css('left', event.x + 'px');
+    //save event to context menu
+    ctxmenu.data('event', event.target);
+    //show element
+    ctxmenu.addClass('show');
+});
+
 $(document).on('mouseenter', '.wf-sidebar-item', function () {
     let related = $(this).data('related'),
         category = $('#wf-main-menu a.active').data('category');
@@ -596,4 +752,3 @@ $(function () {
 //    sequence: { actorMargin: 50 },
 //    // sequenceDiagram: { actorMargin: 300 } // deprecated
 //});
-

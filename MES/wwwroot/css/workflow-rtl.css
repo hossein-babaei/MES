@@ -46,7 +46,8 @@
 
     #wf-sidebar-tabs .custom-switch label {
         cursor: pointer;
-        font-size: 12px
+        font-size: 1rem;
+        line-height: 18px;
     }
 
 #wf-sidebar {
@@ -101,7 +102,6 @@
 .wf-sidebar-item {
     position: relative;
     cursor: pointer;
-    padding: 2px 0;
     border-bottom: 1px solid #c8ced3
 }
 
@@ -113,8 +113,6 @@
         padding-right: 8px;
         border-right: 2px solid #8dd7f1;
         background: #dff2f8;
-        border-top-left-radius: 8px;
-        border-bottom-left-radius: 8px
     }
 
     .wf-sidebar-item.unread > div {
@@ -156,22 +154,20 @@
         border-radius: 50%;
         background: #fff;
         padding: 0 !important;
-        width: 14px;
+        width: 30px;
         height: 14px;
         line-height: 14px;
-        top: 5px;
-        left: 2px
+        top: -3px;
+        left: -11px;
+        transform: rotate(45deg);
     }
 
 
     .wf-sidebar-item:hover .is-done-badge, .wf-sidebar-item.loaded > .is-done-badge {
         padding: 0 !important;
         border: none;
+        background: #20a8d8
     }
-
-        .wf-sidebar-item:hover .is-done-badge span, .wf-sidebar-item.loaded > .is-done-badge span {
-            color: #20a8d8 !important
-        }
 
 #wf-content {
     background: #fff;

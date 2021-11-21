@@ -53,20 +53,20 @@ namespace MES.Mvc.Controllers
             ViewData["Categories"] = await _messageCategoryService.GetByUserId(userId);
             ViewData["FunctionCategories"] = await _stepService.MakeCategoryFromFunctions(userId);
 
-            return View(await _messageService.GetSidebar(1, 15, userId, EnumExtensions.GetEnumValue<WorkflowSystemicCategory>("Inbox").ToString(), EnumExtensions.GetEnumValue<WorkflowSystemicCategory>("Inbox").ToString(), string.IsNullOrWhiteSpace(status) ? "all" : status));
+            return View(await _messageService.GetSidebar(1, 15, userId, EnumExtensions.GetEnumValue<WorkflowSystemicCategory>("Inbox").ToString(), EnumExtensions.GetEnumValue<WorkflowSystemicCategory>("Inbox").ToString(), string.IsNullOrWhiteSpace(status) ? "all" : status, false));
         }
 
         [HttpPost]
-        public async Task<IActionResult> Index(int pageNumber, string requestType, string categoryRowId, string status)
+        public async Task<IActionResult> Index(int pageNumber, string requestType, string categoryRowId, string status, bool isDone)
         {
             ViewData["CategoryRowId"] = categoryRowId;
-            return PartialView("_MessageSidebar", await _messageService.GetSidebar(pageNumber, 15, _userManager.GetUserId(User), requestType, categoryRowId, status));
+            return PartialView("_MessageSidebar", await _messageService.GetSidebar(pageNumber, 15, _userManager.GetUserId(User), requestType, categoryRowId, status, isDone));
         }
 
         [HttpPost]
-        public async Task<IActionResult> SidebarSearch(int pageNumber, string requestType, string categoryRowId, string status, string searchCategory, string keyword)
+        public async Task<IActionResult> SidebarSearch(int pageNumber, string requestType, string categoryRowId, string status, string searchCategory, string keyword, bool isDone)
         {
-            return PartialView("_MessageSidebar", await _messageService.SearchSidebar(pageNumber, 15, _userManager.GetUserId(User), requestType, categoryRowId, status, searchCategory, keyword));
+            return PartialView("_MessageSidebar", await _messageService.SearchSidebar(pageNumber, 15, _userManager.GetUserId(User), requestType, categoryRowId, status, searchCategory, keyword, isDone));
         }
 
         [HttpPost]

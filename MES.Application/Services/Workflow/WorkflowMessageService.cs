@@ -58,9 +58,9 @@ namespace MES.Application.Services.Workflow
             return content;
         }
 
-        public async Task<List<WorkflowMessageSidebarViewModel>> GetSidebar(int pageNumber, int pageSize, string userId, string requestType, string categoryRowId, string status)
+        public async Task<List<WorkflowMessageSidebarViewModel>> GetSidebar(int pageNumber, int pageSize, string userId, string requestType, string categoryRowId, string status, bool isDone)
         {
-            return await _repository.GetWorkflowSidebarMessages(userId, requestType, categoryRowId, status)
+            return await _repository.GetWorkflowSidebarMessages(userId, requestType, categoryRowId, status, isDone)
                 .OrderByDescending(a => a.MessageTime).Skip((pageNumber - 1) * pageSize).Take(pageSize)
                 .ProjectTo<WorkflowMessageSidebarViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
@@ -77,9 +77,9 @@ namespace MES.Application.Services.Workflow
             return await _bus.SendCommand(cmd);
         }
 
-        public async Task<List<WorkflowMessageSidebarViewModel>> SearchSidebar(int pageNumber, int pageSize, string userId, string requestType, string categoryRowId, string status, string searchCategory, string keyword)
+        public async Task<List<WorkflowMessageSidebarViewModel>> SearchSidebar(int pageNumber, int pageSize, string userId, string requestType, string categoryRowId, string status, string searchCategory, string keyword, bool isDone)
         {
-            return await _repository.GetWorkflowSidebarMessagesAsSearch(userId, requestType, categoryRowId, status, searchCategory, keyword)
+            return await _repository.GetWorkflowSidebarMessagesAsSearch(userId, requestType, categoryRowId, status, searchCategory, keyword, isDone)
                 .OrderByDescending(a => a.MessageTime).Skip((pageNumber - 1) * pageSize).Take(pageSize)
                 .ProjectTo<WorkflowMessageSidebarViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
