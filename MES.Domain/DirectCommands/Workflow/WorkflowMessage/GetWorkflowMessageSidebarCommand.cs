@@ -18,6 +18,7 @@ namespace MES.Domain.DirectCommands.Workflow.WorkflowMessage
         public bool IsDeleted { get; set; }
         public int TotalItemCount { get; set; }
         public string RowId { get; set; }
+        public string Route { get; set; }
     }
 
     public class GetWorkflowMessageContentCommand

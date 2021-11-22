@@ -10,6 +10,7 @@ using MES.Domain.Models.Workflow;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace MES.Application.Services.Workflow
@@ -26,9 +27,31 @@ namespace MES.Application.Services.Workflow
             _messageRepository = messageRepository;
         }
 
+        public async Task<List<PresentationNotifierModel>> ChangeIsRead(string messageRowId, string modifierId)
+        {
+            return await _bus.SendCommand(new ChangeIsReadCommand 
+            {
+                RowId = messageRowId,
+                ModifierId = modifierId
+            });
+        }
+
         public async Task<bool> CheckUserIdInReceivers(string messageRowId, string userId)
         {
             return await _repository.Get().AnyAsync(a => a.ReceiverUserId.Equals(userId) && a.MessageId.Equals(_messageRepository.Get().AsNoTracking().Where(a => a.RowId.Equals(messageRowId)).Select(a => a.Id).First()));
+        }
+
+        public async Task<List<PresentationNotifierModel>> MoveToFolder(string messageRowId, string destinationType, string categoryRowId, string modifierId)
+        {
+
+
+            return await _bus.SendCommand(new MoveToFolderCommand
+            {
+                RowId = messageRowId,
+                CategoryRowId = categoryRowId,
+                DestinationType = destinationType,
+                ModifierId = modifierId
+            });
         }
 
         public async Task<List<PresentationNotifierModel>> UpdateIsDeletedByMessageRowId(string messageRowId, string receiverId)

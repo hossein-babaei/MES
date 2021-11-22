@@ -346,5 +346,61 @@ namespace MES.Mvc.Controllers
 
             return PartialView("_WorkflowStepDiagram", await _stepService.WorkflowStepDiagram(messageRowId));
         }
+
+        [HttpPost]
+        public async Task<IActionResult> ChangeMessageIsRead(string messageRowId)
+        {
+            if (string.IsNullOrWhiteSpace(messageRowId))
+                return BadRequest();
+
+            string status = "success";
+
+            var result = await _recipientService.ChangeIsRead(messageRowId, _userManager.GetUserId(User));
+            if (!result.Any(a => a.Type.Equals(ViewNotificationTypes.error)))
+                try
+                {
+                    await _unitOfWork.CommitAsync();
+                }
+                catch (Exception ex)
+                {
+                    status = "error";
+                    result.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
+                    {
+                        Description = _localizer[ex.Message],
+                        Title = _localizer["Exception"],
+                        Type = ViewNotificationTypes.error
+                    });
+                }
+
+            return Json(new { status, message = result });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> MoveToFolder(string messageRowId, string destinationType, string categoryRowId)
+        {
+            if (string.IsNullOrWhiteSpace(messageRowId) || string.IsNullOrWhiteSpace(destinationType) || string.IsNullOrWhiteSpace(categoryRowId))
+                return BadRequest();
+
+            string status = "success";
+
+            var result = await _recipientService.MoveToFolder(messageRowId, destinationType, categoryRowId, _userManager.GetUserId(User));
+            if (!result.Any(a => a.Type.Equals(ViewNotificationTypes.error)))
+                try
+                {
+                    await _unitOfWork.CommitAsync();
+                }
+                catch (Exception ex)
+                {
+                    status = "error";
+                    result.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
+                    {
+                        Description = _localizer[ex.Message],
+                        Title = _localizer["Exception"],
+                        Type = ViewNotificationTypes.error
+                    });
+                }
+
+            return Json(new { status, message = result });
+        }
     }
 }

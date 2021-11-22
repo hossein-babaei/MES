@@ -604,10 +604,34 @@ function saveWfForward() {
     }
 }
 
+function changeMessageIsRead(messageRowId, status) {
+    $.ajax({
+        type: 'POST',
+        url: '/Workflow/ChangeMessageIsRead',
+        data: { 'messageRowId': messageRowId },
+        dataType: 'json',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            if (r.status == 'success')
+                $('#wf-main-menu a.active').click();
+            else
+                showNotificationModal(r.message);
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+}
+
 function moveToCategory(li) {
     $.ajax({
         type: 'POST',
-        url: '/Workflow/RemoveFromDeleted',
+        url: '/Workflow/MoveToFolder',
         data: { 'messageRowId': $(li).data('row-id'), 'destinationType': $(li).data('type'), 'categoryRowId': $(li).data('category') },
         dataType: 'json',
         beforeSend: function () {
@@ -632,72 +656,86 @@ $(document).on('click', function (e) {
     ctxmenu.removeClass('show');
 });
 
-$(document).on('contextmenu', '.wf-sidebar-item', function (e) {
-    let sidebarItem = $(e.target);
-    if (!sidebarItem.hasClass('wf-sidebar-item'))
-        sidebarItem = sidebarItem.parents('.wf-sidebar-item');
-    const event = e.originalEvent,
-        messageRowId = sidebarItem.data('row-id');
+$(document)
+    .on('contextmenu', '.wf-sidebar-item', function (e) {
+        let sidebarItem = $(e.target);
+        if (!sidebarItem.hasClass('wf-sidebar-item'))
+            sidebarItem = sidebarItem.parents('.wf-sidebar-item');
+        const event = e.originalEvent,
+            messageRowId = sidebarItem.data('row-id');
 
-    event.preventDefault();
-    event.stopPropagation();
+        event.preventDefault();
+        event.stopPropagation();
 
-    let categories = $('#wf-main-menu a'),
-        caretClass = 'fa-caret-left',
-        menuItems = '[status-action]<li class="menu-divider"><div></div></li>' +
-            '<li class="menu-item"><span>Go To Item</span></li>' +
-            '<li class="menu-item" onclick="showWorkflowSteps(\'' + messageRowId + '\')"><span>History</span></li>' +
-            '<li class="menu-item" onclick="deleteMessageByRowId(\'' + messageRowId + '\')"><span>Delete</span></li>' +
-            '<li class="menu-divider"><div></div></li>' +
-            '<li class="menu-item"><span>Move</span><span class="caret fa [caret-class]"></span><ul class="submenu">[submenu]</ul></li>';
-    //localizing caret direction
-    if (isRtl == 0)
-        caretClass = 'fa-caret-right';
+        let categories = $('#wf-main-menu a'),
+            caretClass = 'fa-caret-left',
+            menuItems = '[status-action]<li class="menu-divider"><div></div></li>' +
+                '<li class="menu-item"><a target="_blank" href="' + sidebarItem.data('route') + '">Go To Item</a></li>' +
+                '<li class="menu-item" onclick="showWorkflowSteps(\'' + messageRowId + '\')"><span>History</span></li>';
+        //localizing caret direction
+        if (isRtl == 0)
+            caretClass = 'fa-caret-right';
 
-    menuItems = menuItems.replace('[caret-class]', caretClass);
+        //change message status option
+        if (sidebarItem.hasClass('unread'))
+            menuItems = menuItems.replace('[status-action]', '<li onclick="changeMessageIsRead(\'' + messageRowId + '\', \'unread\')" class="menu-item"><span>Mark As Read</span></li>');
+        else
+            menuItems = menuItems.replace('[status-action]', '<li onclick="changeMessageIsRead(\'' + messageRowId + '\', \'read\')" class="menu-item"><span>Mark As Unread</span></li>');
 
-    //change message status option
-    if (sidebarItem.hasClass('unread'))
-        menuItems = menuItems.replace('[status-action]', '<li onclick="changeMessageStatus(\'' + messageRowId + '\', \'unread\')" class="menu-item"><span>Mark As Read</span></li>');
-    else
-        menuItems = menuItems.replace('[status-action]', '<li onclick="changeMessageStatus(\'' + messageRowId + '\', \'read\')" class="menu-item"><span>Mark As Unread</span></li>');
+        if ($('#wf-main-menu a.active').data('type') != 'SentMails') {
+            menuItems += '<li class="menu-item" onclick="deleteMessageByRowId(\'' + messageRowId + '\')"><span>Delete</span></li>' +
+                '<li class="menu-divider"><div></div></li>' +
+                '<li class="menu-item"><span>Move</span><span class="caret fa ' + caretClass + '"></span><ul class="submenu">[submenu]</ul></li>';
 
-    //making submenu
-    let submenuItems = '';
-    $.each(categories, function (i, v) {
-        let vObj = $(v);
-        if (!vObj.hasClass('active'))
-            if (vObj.data('type') != 'FunctionRowId' && vObj.data('type') != 'SentMails')
-                submenuItems += '<li class="menu-item" data-category="' + vObj.data('category') + '" data-type="' + vObj.data('type') + '" data-row-id="\'' + messageRowId + '\'" onclick="moveToCategory(this)"><span>' + vObj.text() + '</span></li>';
+            //making submenu
+            let submenuItems = '';
+            $.each(categories, function (i, v) {
+                let vObj = $(v);
+                if (!vObj.hasClass('active'))
+                    if (vObj.data('type') != 'FunctionRowId' && vObj.data('type') != 'SentMails' && vObj.data('type') != 'Sent' &&
+                        !($('#wf-main-menu a.active').data('type') == 'FunctionRowId' && vObj.data('type') == 'Inbox'))
+                        submenuItems += '<li class="menu-item" data-category="' + vObj.data('category') + '" data-type="' + vObj.data('type') + '" data-row-id="' + messageRowId + '" onclick="moveToCategory(this)"><span>' + vObj.text() + '</span></li>';
+            });
+
+            menuItems = menuItems.replace('[submenu]', submenuItems);
+
+            //removing delete option if the active category is deleted
+            if ($('#wf-main-menu a.active').data('type') == 'Deleted')
+                menuItems = menuItems.replace('<li class="menu-item" onclick="deleteMessageByRowId(\'' + messageRowId + '\')"><span>Delete</span></li>', '');
+
+        } else {
+            menuItems += '<li class="menu-item" onclick="deleteMailByRowId(\'' + messageRowId + '\')"><span>Delete</span></li>';
+        }
+
+        //make menu
+        ctxmenu.find('ul').html(menuItems);
+        //move element
+        ctxmenu.css('top', event.y + 'px').css('left', event.x + 'px');
+        //save event to context menu
+        ctxmenu.data('event', event.target);
+        //show element
+        ctxmenu.addClass('show');
+    })
+    .on('click', '.wf-sidebar-item', function (e) {
+        const item = this;
+        debounceSingleClickOnly(function () {
+            getMessageContent(item);
+        });
+    })
+    .on('dblclick', '.wf-sidebar-item', function (e) {
+        clearTimeout(dblClickTimeout);
+        window.open($(this).data('route'), '_blank');
+    })
+    .on('mouseenter', '.wf-sidebar-item', function () {
+        let related = $(this).data('related'),
+            category = $('#wf-main-menu a.active').data('category');
+
+        if (category != 'Sent' && related == '')
+            $(this).find('.fa-trash').css('display', 'block');
+    })
+    .on('mouseleave', '.wf-sidebar-item', function () {
+        $(this).find('.fa-trash').css('display', 'none');
     });
-
-    menuItems = menuItems.replace('[submenu]', submenuItems);
-
-    //removing delete option if the active category is deleted
-    if ($('#wf-main-menu a.active').data('type') == 'Deleted')
-        menuItems = menuItems.replace('<li class="menu-item" onclick="deleteMessageByRowId(\'' + messageRowId + '\')"><span>Delete</span></li>', '');
-
-    //make menu
-    ctxmenu.find('ul').html(menuItems);
-    //move element
-    ctxmenu.css('top', event.y + 'px').css('left', event.x + 'px');
-    //save event to context menu
-    ctxmenu.data('event', event.target);
-    //show element
-    ctxmenu.addClass('show');
-});
-
-$(document).on('mouseenter', '.wf-sidebar-item', function () {
-    let related = $(this).data('related'),
-        category = $('#wf-main-menu a.active').data('category');
-
-    if (category != 'Sent' && related == '')
-        $(this).find('.fa-trash').css('display', 'block');
-});
-
-$(document).on('mouseleave', '.wf-sidebar-item', function () {
-    $(this).find('.fa-trash').css('display', 'none');
-});
 
 $(function () {
     //reseting sidebar search input tag onload

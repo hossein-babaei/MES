@@ -119,7 +119,8 @@ div.custom-control-right {
 .wf-sidebar-item {
     position: relative;
     cursor: pointer;
-    border-bottom: 1px solid #c8ced3
+    border-bottom: 1px solid #c8ced3;
+    overflow: hidden
 }
 
     .wf-sidebar-item > div {

@@ -1046,6 +1046,11 @@ table.sortable td.edited::after {
         font-weight: 600
     }
 
+        .ctxmenu .menu-item > * {
+            color: #000;
+            display: block
+        }
+
     .ctxmenu .menu-divider {
         display: block;
         padding: 5px 0;

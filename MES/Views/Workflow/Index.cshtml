@@ -91,7 +91,6 @@
 </div>
 
 <div class="row">
-
     <div class="col-12 col-sm-5 col-md-4 col-lg-3 col-xl-2 @(isRtl ? "padd-sm-l-0" : "padd-sm-r-0")">
         <div id="wf-sidebar" data-user-id="@ViewData["UserId"].ToString()">
             <form id="wf-sidebar-search-form" autocomplete="off">
@@ -142,7 +141,8 @@
                         {
                             foreach (var item in Model)
                             {
-                                <div class="wf-sidebar-item @(item.IsRead ? "" : "unread")" data-related="@item.RelatedMessageId" data-row-id="@item.RowId" onclick="getMessageContent(this)">
+                                <div class="wf-sidebar-item @(item.IsRead ? "" : "unread")" 
+                                     data-route="@item.Route" data-related="@item.RelatedMessageId" data-row-id="@item.RowId">
                                     <div>
                                         <div class="row">
                                             <div class="col-12">

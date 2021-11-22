@@ -113,6 +113,7 @@
         padding-right: 8px;
         border-right: 2px solid #8dd7f1;
         background: #dff2f8;
+        overflow: hidden
     }
 
     .wf-sidebar-item.unread > div {

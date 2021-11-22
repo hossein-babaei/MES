@@ -1,6 +1,6 @@
 ﻿const deleteForm = $('#delete-form'), culture = $('#current-language').val(), isRtl = $('#is-rtl').val(), sendButton = $('#ticket-send-btn'), roomId = $('#room-id').val(), url = window.location.href, pathName = window.location.pathname;
 
-let ckConfig = '/lib/ckeditor/config-ltr.js';
+let ckConfig = '/lib/ckeditor/config-ltr.js', dblClickTimeout;
 if (isRtl)
     ckConfig = '/lib/ckeditor/config.js';
 
@@ -467,6 +467,34 @@ function showNotificationModal(messages) {
                 notify(e.responseText, 'error');
             }
         });
+}
+
+//set timeout for click event to user double click before single click
+//used in workflow/index.js for workflow-sidebar-item
+function debounce(func, wait, immediate) {
+
+    const context = this,
+        args = arguments;
+    const later = function () {
+        dblClickTimeout = null;
+        if (!immediate) func.apply(context, args);
+    };
+    const callNow = immediate && !dblClickTimeout;
+    clearTimeout(dblClickTimeout);
+    dblClickTimeout = setTimeout(later, wait);
+    if (callNow) func.apply(context, args);
+}
+function debounceSingleClickOnly(func, dblClickTimeout = 250) {
+    function eventHandler(event) {
+        const { detail } = event;
+        if (detail > 1) {
+            return;
+        }
+
+        func.apply(this, arguments);
+    }
+
+    return debounce(eventHandler, dblClickTimeout);
 }
 
 //data annotations click event to load system help

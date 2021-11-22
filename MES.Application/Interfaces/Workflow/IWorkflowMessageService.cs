@@ -9,9 +9,9 @@ namespace MES.Application.Interfaces.Workflow
 {
     public interface IWorkflowMessageService : IService<WorkflowMessage, WorkflowMessageViewModel, CreateWorkflowMessageCommand, EditWorkflowMessageCommand, DeleteWorkflowMessageCommand>
     {
+        Task<int> UnreadWorkflowMessageCount(string userId);
         Task<List<PresentationNotifierModel>> SaveReply(string userId, long messageId, long workflowStepId, string subject, string receiverId, string messageContent, string attachments);
         Task<List<PresentationNotifierModel>> SaveForward(string userId, long messageId, long workflowStepId, string subject, string receivers, string messageContent, string attachments);
-        Task<int> UnreadWorkflowMessageCount(string userId);
         Task<WorkflowMessageContentViewModel> GetMessageContent(string messageRowId, string type);
         Task<List<WorkflowMessageSidebarViewModel>> GetSidebar(int pageNumber, int pageSize, string userId, string requestType, string categoryRowId, string status, bool isDone);
         Task<List<WorkflowMessageSidebarViewModel>> SearchSidebar(int pageNumber, int pageSize, string userId, string requestType, string categoryRowId, string status, string searchCategory, string keyword, bool isDone);

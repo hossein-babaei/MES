@@ -34,6 +34,7 @@ namespace MES.Application.ViewModels.Workflow
         public bool IsDeleted { get; set; }
         public int TotalItemCount { get; set; }
         public string RowId { get; set; }
+        public string Route { get; set; }
     }
 
     public class WorkflowMessageContentViewModel

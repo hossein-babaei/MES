@@ -138,6 +138,8 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<DeleteWorkflowRecipientCommand, List<PresentationNotifierModel>>, DeleteWorkflowRecipientHandler>();
             services.AddScoped<IRequestHandler<UpdateIsReadByMessageRowIdCommand, List<PresentationNotifierModel>>, UpdateIsReadByMessageRowIdHandler>();
             services.AddScoped<IRequestHandler<UpdateIsDeletedByMessageRowIdCommand, List<PresentationNotifierModel>>, UpdateIsDeletedByMessageRowIdHandler>();
+            services.AddScoped<IRequestHandler<MoveToFolderCommand, List<PresentationNotifierModel>>, MoveToFolderHandler>();
+            services.AddScoped<IRequestHandler<ChangeIsReadCommand, List<PresentationNotifierModel>>, ChangeIsReadHandler>();
 
             services.AddScoped<IRequestHandler<CreateWorkflowStepDataCommand, List<PresentationNotifierModel>>, CreateWorkflowStepDataHandler>();
             services.AddScoped<IRequestHandler<EditWorkflowStepDataCommand, List<PresentationNotifierModel>>, EditWorkflowStepDataHandler>();
