@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.System;
+using MES.Application.Library.Enums;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemTranslate;
@@ -10,6 +11,7 @@ using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using X.PagedList;
 
@@ -26,6 +28,13 @@ namespace MES.Application.Services.System
             _bus = bus;
             _autoMapper = autoMapper;
             _repository = repository;
+        }
+
+        public async Task<List<ClientSideTranslatesVM>> GetClientSideTranslates(List<string> translateKeys)
+        {
+            return await _repository.Get().Include(a => a.SystemLanguage).AsNoTracking()
+                .Where(a => translateKeys.Contains(a.Key) && a.Type.Equals(SystemTranslateTypes.ViewsAndContents))
+                .ProjectTo<ClientSideTranslatesVM>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
 
         public async Task<List<SystemTranslateViewModel>> GetSystemTranslates(List<long> systemTranslateIdList)

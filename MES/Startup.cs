@@ -25,6 +25,7 @@ using System.Linq;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using MediatR;
+using MES.Mvc.Middlewares;
 
 namespace MES
 {
@@ -229,6 +230,8 @@ namespace MES
             //Add user fullname and avatar to session memory
             app.UseUserFullnameSession();
 
+            //Cache client side translate with "ClientSideTranslates" cache key
+            app.UseClientSideTranslateCache();
 
             app.UseEndpoints(endpoints =>
             {

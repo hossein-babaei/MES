@@ -69,6 +69,9 @@ namespace MES.Application.AutoMapper
                 .ForMember(dto => dto.LanguageName, conf => conf.MapFrom(item => item.SystemLanguage.Name))
                 .ForMember(dto => dto.RegionShortName, conf => conf.MapFrom(item => item.SystemLanguage.RegionShortName))
                 .ForMember(dto => dto.RowState, conf => conf.MapFrom (item => Library.Enums.ChangeTrackerState.None));
+            CreateMap<SystemTranslate, ClientSideTranslatesVM>()
+                .ForMember(dto => dto.Value, conf => conf.MapFrom(item => string.IsNullOrWhiteSpace(item.Value) ? item.Key : item.Value))
+                .ForMember(dto => dto.LanguageName, conf => conf.MapFrom(item => item.SystemLanguage.Name));
 
             CreateMap<WorkflowInfo, WorkflowInfoViewModel>();
 

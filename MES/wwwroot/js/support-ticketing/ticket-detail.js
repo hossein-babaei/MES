@@ -1,7 +1,7 @@
 ﻿const receiverId = $('#receiver-id').val();
 
 ticketConnection.on('BuildMessage', function (message, senderName) {
-    var saidTranslate = $('#said-translate').val();
+    var saidTranslate = translate('said');
     var now = new Date();
 
     if (isRtl == 1) {
@@ -14,7 +14,7 @@ ticketConnection.on('BuildMessage', function (message, senderName) {
 });
 
 ticketConnection.on('BuildMessageWithAttachment', function (senderName, realFileName, fileUrl) {
-    var saidTranslate = $('#said-translate').val();
+    var saidTranslate = translate('said');
     var now = new Date();
 
     if (isRtl == 1) {
@@ -61,7 +61,7 @@ ClassicEditor
 //-------------ckeditor init-------------------
 
 function sendMessage(message) {
-    var saidTranslate = $('#said-translate').val();
+    var saidTranslate = translate('said');
     var userFullName = $('#user-full-name').val();
 
     if ($.trim(message) != '') {
@@ -121,14 +121,14 @@ $('#ticket-attachment-input').on('change', function (e) {
     //disabling send message button and ckeditor
     sendButton.attr('disabled', true);
     ticketInput.isReadOnly = true;
-    var saidTranslate = $('#said-translate').val();
+    var saidTranslate = translate('said');
     var userFullName = $('#user-full-name').val();
     var fileInput = $(this);
 
     var fileName = fileInput.val();
     var fileNameArray = fileName.split('\\');
     var realFileName = fileNameArray[fileNameArray.length - 1];
-    notify(realFileName + ' ' + $('#file-selected').val(), 'success');
+    notify(realFileName + ' ' + translate('has been selected'), 'success');
 
     var formData = new FormData();
     formData.append('roomId', roomId)
@@ -197,14 +197,14 @@ function progressHandler(event) {
     bar.attr("aria-valuenow", percent);
 }
 function completeHandler() {
-    notify($('#file-complete-handler').val(), 'success');
+    notify(translate('Your file has been uploaded successfully'), 'success');
     $('#' + tagId + ' .progress').fadeOut(700);
     //enabling send button
     sendButton.attr('disabled', false);
     ticketInput.isReadOnly = false;
 }
 function transferFailed() {
-    notify($('#file-error-handler').val(), 'error');
+    notify(translate('An error occurred while transferring the file')), 'error');
     setTimeout(function () {
         $('#' + tagId).remove();
         //enabling send button

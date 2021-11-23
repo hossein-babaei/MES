@@ -150,22 +150,22 @@ function validateAdvancedSearchForm(form) {
 function makeTypeSelectOptions(colType, colRelType) {
 
     let input = '';
-    let searchType = '<option value="eq">' + $('#equals-to-translate').val() + '</option>' +
-        '<option value="%a%">' + $('#contains-translate').val() + '</option>' +
-        '<option value="a%">' + $('#start-with-translate').val() + '</option>' +
-        '<option value="%a">' + $('#end-with-translate').val() + '</option>' +
+    let searchType = '<option value="eq">' + translate('Equals to') + '</option>' +
+        '<option value="%a%">' + translate('Contains') + '</option>' +
+        '<option value="a%">' + translate('Start with') + '</option>' +
+        '<option value="%a">' + translate('End with') + '</option>' +
         '<option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>';
 
     if (colType == 'int' || colType == 'long') {
 
         input = '<input name="Keyword" class="form-control form-control-sm" type="text" placeholder="' + $('#type-here-translate').val() + '">';
-        searchType = '<option value="=" selected="selected">' + $('#equals-to-translate').val() + '</option>' +
+        searchType = '<option value="=" selected="selected">' + translate('Equals to') + '</option>' +
             '<option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>';
 
     }
     else if (colType == 'bool') {
         input = '<div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="Keyword" value="1" checked><label class="form-check-label">True</label></div><div class="form-check form-check-inline"> <input class="form-check-input" type="radio" name="Keyword" value="0"><label class="form-check-label">False</label></div>';
-        searchType = '<option value="=" selected="selected">' + $('#equals-to-translate').val() + '</option>';
+        searchType = '<option value="=" selected="selected">' + translate('Equals to') + '</option>';
     }
     else if (colType == 'DateTime') {
         let year = parseInt(fixNumbers(fYear.format(new Date()))), yearOptions = '',
@@ -188,9 +188,9 @@ function makeTypeSelectOptions(colType, colRelType) {
             '<div class="col"><select name="Year" class="form-control form-control-sm">' + yearOptions + '</select></div>' +
             '<div class="col"><select name="Month" class="form-control form-control-sm" onchange="checkAdvancedSearchMonth(this)">' + monthOptions + '</select></div>' +
             '<div class="col"><select name="Day" class="form-control form-control-sm" onchange="checkAdvancedSearchDay(this)">' + dayOptions + '</select></div>' +
-            '<div class="col-auto"><a class="btn btn-primary btn-sm" onclick="setTodayForAdvancedSearchDate(this)">' + $('#today-translate').val() + '</a></div>' +
+            '<div class="col-auto"><a class="btn btn-primary btn-sm" onclick="setTodayForAdvancedSearchDate(this)">' + translate('Today') + '</a></div>' +
             '</div>';
-        searchType = '<option value="=" selected="selected">' + $('#equals-to-translate').val() + '</option>' +
+        searchType = '<option value="=" selected="selected">' + translate('Equals to') + '</option>' +
             '<option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>';
     }
     else {
@@ -231,14 +231,14 @@ function makeTypeSelectOptions(colType, colRelType) {
             }
         } else {
             input = '<div class="form-row">' +
-                '<div class="col-auto"><a class="btn btn-outline-primary btn-sm" onclick="searchInRelation(this)">' + $('#see-more-translate').val() + '</a></div>' +
+                '<div class="col-auto"><a class="btn btn-outline-primary btn-sm" onclick="searchInRelation(this)">' + translate('See More') + '</a></div>' +
                 '<div class="col"><input name="Keyword" class="form-control form-control-sm" type="text" placeholder="' + $('#type-here-translate').val() + '"></div>' +
                 '</div>';
 
             searchType =
-                '<option value="eq">' + $('#equals-to-translate').val() + '</option>' +
-                '<option value="a%">' + $('#start-with-translate').val() + '</option>' +
-                '<option value="%a">' + $('#end-with-translate').val() + '</option>' +
+                '<option value="eq">' + translate('Equals to') + '</option>' +
+                '<option value="a%">' + translate('Start with') + '</option>' +
+                '<option value="%a">' + translate('End with') + '</option>' +
                 '<option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>';
         }
     }
@@ -359,17 +359,17 @@ function getAdvancedSearchModal(modelName, type) {
                                     '<input name="ConditionType" value="normal" type="hidden" />' +
                                     '<input name="ColumnType" value="' + colType + '" type="hidden" />' +
                                     '<input name="ColumnRelationType" value="' + colRelType + '" type="hidden" />' +
-                                    '<label class="label-sm">' + $('#table-column-translate').val() + '</label>' +
+                                    '<label class="label-sm">' + translate('Table column') + '</label>' +
                                     '<select name="Column" class="form-control form-control-sm" onchange="searchColumnChange(this)">' + section1SelectOptions + '</select>' +
                                     '</div></div>';
                             } else {
                                 statusContainerClass = 'col-3';
                                 section1 = '<div class="col-2">' +
                                     '<div class="form-group">' +
-                                    '<label class="label-sm">' + $('#query-glue-translate').val() + '</label>' +
+                                    '<label class="label-sm">' + translate('Query glue') + '</label>' +
                                     '<select name="Glue" class="form-control form-control-sm">' +
-                                    '<option value="and">' + $('#and-translate').val() + '</option>' +
-                                    '<option value="or">' + $('#or-translate').val() + '</option>' +
+                                    '<option value="and">' + translate('And') + '</option>' +
+                                    '<option value="or">' + translate('Or') + '</option>' +
                                     '</select>' +
                                     '</div>' +
                                     '<input name="ConditionType" value="normal" type="hidden" />' +
@@ -378,7 +378,7 @@ function getAdvancedSearchModal(modelName, type) {
                                     '</div>' +
                                     '<div class="col-3">' +
                                     '<div class="form-group">' +
-                                    '<label class="label-sm">' + $('#table-column-translate').val() + '</label>' +
+                                    '<label class="label-sm">' + translate('Table column') + '</label>' +
                                     '<select name="Column" class="form-control form-control-sm" onchange="searchColumnChange(this)">' + section1SelectOptions + '</select>' +
                                     '</div></div>';
                             }
@@ -387,7 +387,7 @@ function getAdvancedSearchModal(modelName, type) {
                                 makeResult = makeTypeSelectOptions(colType, colRelType),
                                 section3 = '<div class="col-4">' +
                                     '<div class="form-group">' +
-                                    '<label class="label-sm">' + $('#type-translate').val() + '</label>' +
+                                    '<label class="label-sm">' + translate('Type') + '</label>' +
                                     '<select name="Type" class="form-control form-control-sm">' + makeResult.searchType + '</select>' +
                                     '</div></div>',
                                 htmlMarkup = '<div class="new-row">' +
@@ -530,7 +530,7 @@ function newSearchCondition() {
         searchModal.find('.modal-body').append(template);
     } else {
         $(lastForm).find('input[name=Keyword]').get(0).focus();
-        notify($('#search-validation-message-translate').val(), 'error');
+        notify(translate('Form validation was failed. Please review your information.'), 'error');
     }
 }
 
@@ -746,7 +746,7 @@ function submitSearch(modelName) {
         });
     } else {
         $(lastForm).find('input[name=Keyword]').get(0).focus();
-        notify($('#search-validation-message-translate').val(), 'error');
+        notify(translate('Form validation was failed. Please review your information.'), 'error');
     }
 }
 

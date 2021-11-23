@@ -141,6 +141,37 @@ function deleteMessage(t) {
     });
 }
 
+function deleteMailByRowId(rowId) {
+    $.ajax({
+        type: 'DELETE',
+        url: '/Workflow/DeleteMail',
+        data: { 'rowId': rowId },
+        dataType: 'json',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            notify(r.Message, r.Status);
+            if (r.Status == 'success') {
+                if (parent.hasClass('loaded'))
+                    $('#wf-content').html('');
+                parent.fadeOut(200);
+                setTimeout(function () {
+                    parent.remove();
+                }, 201);
+
+                $('#wf-total-item-count-input').val(parseInt($('#wf-total-item-count-input').val() - 1));
+            }
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            preloader();
+        }
+    });
+}
+
 function backToItems() {
     $('#wf-content-container').removeClass('show');
 }
@@ -614,8 +645,23 @@ function changeMessageIsRead(messageRowId, status) {
             preloader();
         },
         success: function (r) {
-            if (r.status == 'success')
-                $('#wf-main-menu a.active').click();
+            if (r.status == 'success') {
+                const sidebarItem = $(ctxmenu.data('event')),
+                    activeTabStatus = $('.wf-sidebar-tab.active').data('status');
+                if (status == 'read') {
+                    sidebarItem.addClass('unread');
+                    if (activeTabStatus == 'read') {
+                        sidebarItem.fadeOut(200);
+                        setTimeout(() => { sidebarItem.remove() }, 201);
+                    }
+                } else {
+                    sidebarItem.removeClass('unread');
+                    if (activeTabStatus == 'unread') {
+                        sidebarItem.fadeOut(200);
+                        setTimeout(() => { sidebarItem.remove() }, 201);
+                    }
+                }
+            }
             else
                 showNotificationModal(r.message);
         },
@@ -638,8 +684,13 @@ function moveToCategory(li) {
             preloader();
         },
         success: function (r) {
-            if (r.status == 'success')
-                $('#wf-main-menu a.active').click();
+            if (r.status == 'success') {
+                const sidebarItem = $(ctxmenu.data('event'));
+                sidebarItem.fadeOut(200);
+                setTimeout(() => { sidebarItem.remove() }, 201);
+
+                //$('#wf-main-menu a[data-category=' + $(li).data('category') + ']').click();
+            }
             else
                 showNotificationModal(r.message);
         },
@@ -657,6 +708,10 @@ $(document).on('click', function (e) {
 });
 
 $(document)
+    .on('contextmenu', function (e) {
+        if (ctxmenu.hasClass('show'))
+            e.originalEvent.preventDefault();
+    })
     .on('contextmenu', '.wf-sidebar-item', function (e) {
         let sidebarItem = $(e.target);
         if (!sidebarItem.hasClass('wf-sidebar-item'))
@@ -670,22 +725,22 @@ $(document)
         let categories = $('#wf-main-menu a'),
             caretClass = 'fa-caret-left',
             menuItems = '[status-action]<li class="menu-divider"><div></div></li>' +
-                '<li class="menu-item"><a target="_blank" href="' + sidebarItem.data('route') + '">Go To Item</a></li>' +
-                '<li class="menu-item" onclick="showWorkflowSteps(\'' + messageRowId + '\')"><span>History</span></li>';
+                '<li class="menu-item"><a target="_blank" href="' + sidebarItem.data('route') + '">' + translate('Go To Item') + '</a></li>' +
+                '<li class="menu-item" onclick="showWorkflowSteps(\'' + messageRowId + '\')"><span>' + translate('History') + '</span></li>';
         //localizing caret direction
         if (isRtl == 0)
             caretClass = 'fa-caret-right';
 
         //change message status option
         if (sidebarItem.hasClass('unread'))
-            menuItems = menuItems.replace('[status-action]', '<li onclick="changeMessageIsRead(\'' + messageRowId + '\', \'unread\')" class="menu-item"><span>Mark As Read</span></li>');
+            menuItems = menuItems.replace('[status-action]', '<li onclick="changeMessageIsRead(\'' + messageRowId + '\', \'unread\')" class="menu-item"><span>' + translate('Mark As Read') + '</span></li>');
         else
-            menuItems = menuItems.replace('[status-action]', '<li onclick="changeMessageIsRead(\'' + messageRowId + '\', \'read\')" class="menu-item"><span>Mark As Unread</span></li>');
+            menuItems = menuItems.replace('[status-action]', '<li onclick="changeMessageIsRead(\'' + messageRowId + '\', \'read\')" class="menu-item"><span>' + translate('Mark As Unread') + '</span></li>');
 
         if ($('#wf-main-menu a.active').data('type') != 'SentMails') {
-            menuItems += '<li class="menu-item" onclick="deleteMessageByRowId(\'' + messageRowId + '\')"><span>Delete</span></li>' +
+            menuItems += '<li class="menu-item" onclick="deleteMessageByRowId(\'' + messageRowId + '\')"><span>' + translate('Delete') + '</span></li>' +
                 '<li class="menu-divider"><div></div></li>' +
-                '<li class="menu-item"><span>Move</span><span class="caret fa ' + caretClass + '"></span><ul class="submenu">[submenu]</ul></li>';
+                '<li class="menu-item"><span>' + translate('Move') + '</span><span class="caret fa ' + caretClass + '"></span><ul class="submenu">[submenu]</ul></li>';
 
             //making submenu
             let submenuItems = '';
@@ -701,10 +756,10 @@ $(document)
 
             //removing delete option if the active category is deleted
             if ($('#wf-main-menu a.active').data('type') == 'Deleted')
-                menuItems = menuItems.replace('<li class="menu-item" onclick="deleteMessageByRowId(\'' + messageRowId + '\')"><span>Delete</span></li>', '');
+                menuItems = menuItems.replace('<li class="menu-item" onclick="deleteMessageByRowId(\'' + messageRowId + '\')"><span>' + translate('Delete') + '</span></li>', '');
 
         } else {
-            menuItems += '<li class="menu-item" onclick="deleteMailByRowId(\'' + messageRowId + '\')"><span>Delete</span></li>';
+            menuItems += '<li class="menu-item" onclick="deleteMailByRowId(\'' + messageRowId + '\')"><span>' + translate('Delete') + '</span></li>';
         }
 
         //make menu
@@ -712,7 +767,7 @@ $(document)
         //move element
         ctxmenu.css('top', event.y + 'px').css('left', event.x + 'px');
         //save event to context menu
-        ctxmenu.data('event', event.target);
+        ctxmenu.data('event', sidebarItem);
         //show element
         ctxmenu.addClass('show');
     })

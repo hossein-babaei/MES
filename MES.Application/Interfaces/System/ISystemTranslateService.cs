@@ -9,6 +9,7 @@ namespace MES.Application.Interfaces.System
 {
     public interface ISystemTranslateService : IService<SystemTranslate, SystemTranslateViewModel, CreateSystemTranslateCommand, EditSystemTranslateCommand, DeleteSystemTranslateCommand>
     {
+        Task<List<ClientSideTranslatesVM>> GetClientSideTranslates(List<string> translateKeys);
         Task<List<SystemTranslateViewModel>> GetSystemTranslates(List<long> systemTranslateIdList);
         Task<List<TemplateSystemTranslateVM>> GetSystemTranslatesVM();
         Task<List<PresentationNotifierModel>> UpdateRange(IEnumerable<SystemTranslateViewModel> list);

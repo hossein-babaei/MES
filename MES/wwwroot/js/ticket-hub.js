@@ -244,9 +244,9 @@ function createNewTicket() {
                     dialog.find('header > span').text(r.subject);
                     dialog.find('.body').html('<div class="clearfix"><div class="msg-ballon self">' + text + '</div></div>');
                     if (isRtl == 1) {
-                        dialog.find('footer').html('<div class="d-flex"><div class= "flex-grow-1"><textarea data-room-id="' + r.roomId + '" data-receiver="' + r.receiverId + '" onkeyup="textareaKeyUp(this)" onkeydown="textAreaKeyDown(event)" placeholder="' + $('#translate-type-here').val() + '"></textarea></div><div id="ticket-btn-wrapper" class="mr-3"><i class="icons font-2xl cui-paperclip d-inline-block"></i><input id="ticket-dialog-attachment-input" type="file" /></div></div>');
+                        dialog.find('footer').html('<div class="d-flex"><div class= "flex-grow-1"><textarea data-room-id="' + r.roomId + '" data-receiver="' + r.receiverId + '" onkeyup="textareaKeyUp(this)" onkeydown="textAreaKeyDown(event)" placeholder="' + translate('Type here...') + '"></textarea></div><div id="ticket-btn-wrapper" class="mr-3"><i class="icons font-2xl cui-paperclip d-inline-block"></i><input id="ticket-dialog-attachment-input" type="file" /></div></div>');
                     } else {
-                        dialog.find('footer').html('<div class="d-flex"><div class= "flex-grow-1"><textarea data-room-id="' + r.roomId + '" data-receiver="' + r.receiverId + '" onkeyup="textareaKeyUp(this)" onkeydown="textAreaKeyDown(event)" placeholder="' + $('#translate-type-here').val() + '"></textarea></div><div id="ticket-btn-wrapper" class="ml-3"><i class="icons font-2xl cui-paperclip d-inline-block"></i><input id="ticket-dialog-attachment-input" type="file" /></div></div>');
+                        dialog.find('footer').html('<div class="d-flex"><div class= "flex-grow-1"><textarea data-room-id="' + r.roomId + '" data-receiver="' + r.receiverId + '" onkeyup="textareaKeyUp(this)" onkeydown="textAreaKeyDown(event)" placeholder="' + translate('Type here...') + '"></textarea></div><div id="ticket-btn-wrapper" class="ml-3"><i class="icons font-2xl cui-paperclip d-inline-block"></i><input id="ticket-dialog-attachment-input" type="file" /></div></div>');
                     }
                     setTimeout(function () {
                         dialog.find('.body').html('<div class="clearfix"><div class="msg-ballon other">' + r.defaultMessage + '</div></div>');
@@ -366,11 +366,11 @@ function progressHandler(event) {
     bar.attr("aria-valuenow", percent);
 }
 function completeHandler() {
-    notify($('#file-complete-handler').val(), 'success');
+    notify(translate('Your file has been uploaded successfully'), 'success');
     $('#' + tagId + ' .progress').fadeOut(700);
 }
 function transferFailed() {
-    notify($('#file-error-handler').val(), 'error');
+    notify(translate('An error occurred while transferring the file'), 'error');
     setTimeout(function () {
         $('#' + tagId).remove();
     }, 1000)

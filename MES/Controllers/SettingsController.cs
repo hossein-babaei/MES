@@ -25,12 +25,12 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Web;
 using X.PagedList;
-using MES.Mvc.Helpers.Controller;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Attributes;
 using MES.Application.Interfaces.Workflow;
 using MES.Application.Interfaces.System;
 using MES.Domain.Base.Interfaces;
+using MES.Application.Library.StaticContents;
 
 namespace MES.Controllers
 {

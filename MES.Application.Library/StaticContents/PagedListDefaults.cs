@@ -1,7 +1,7 @@
-﻿using MES.Mvc.Configurations;
+﻿using MES.Application.Library.Configurations;
 using System;
 
-namespace MES.Mvc.Helpers.Controller
+namespace MES.Application.Library.StaticContents
 {
     public static class PagedListDefaults
     {

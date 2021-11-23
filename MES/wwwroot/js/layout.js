@@ -1,6 +1,13 @@
-﻿const deleteForm = $('#delete-form'), culture = $('#current-language').val(), isRtl = $('#is-rtl').val(), sendButton = $('#ticket-send-btn'), roomId = $('#room-id').val(), url = window.location.href, pathName = window.location.pathname;
+﻿const deleteForm = $('#delete-form'),
+    culture = $('#current-language').val(),
+    isRtl = $('#is-rtl').val(),
+    sendButton = $('#ticket-send-btn'),
+    roomId = $('#room-id').val(),
+    url = window.location.href,
+    pathName = window.location.pathname;
 
-let ckConfig = '/lib/ckeditor/config-ltr.js', dblClickTimeout;
+let ckConfig = '/lib/ckeditor/config-ltr.js', systemTranslates = [], dblClickTimeout;
+
 if (isRtl)
     ckConfig = '/lib/ckeditor/config.js';
 
@@ -414,7 +421,7 @@ function getSystemHelpContent(key, type) {
             }
         });
     } else
-        notify($('#help-key-null-translate').val(), 'error');
+        notify(translate('Key is empty'), 'error');
 }
 
 function notificationCategoryHandler(select, selectType) {
@@ -495,6 +502,18 @@ function debounceSingleClickOnly(func, dblClickTimeout = 250) {
     }
 
     return debounce(eventHandler, dblClickTimeout);
+}
+
+//translate the given key from system translates array
+function translate(key) {
+    let index = systemTranslates.findIndex(a => a.Key == key);
+    if (index > -1) {
+        let translate = systemTranslates[index].Value;
+
+        if (translate != '')
+            return translate;
+    }
+    return key;
 }
 
 //data annotations click event to load system help
@@ -583,4 +602,7 @@ $(document).ready(function () {
 
         notificationListModal.modal('show');
     }
+
+    //getting client side translates
+    $.post('/Home/GetClientSideTranslates', {}, (r) => { systemTranslates = JSON.parse(r) }, 'json');
 });

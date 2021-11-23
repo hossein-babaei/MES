@@ -1,7 +1,7 @@
 ﻿using MES.Application.Library.Enums;
 using MES.Application.Library.Extenstions;
+using MES.Application.Library.StaticContents;
 using MES.Infra.Data.Context;
-using MES.Mvc.Helpers.Controller;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;

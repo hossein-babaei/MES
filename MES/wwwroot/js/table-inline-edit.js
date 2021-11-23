@@ -96,7 +96,7 @@ function saveInlineEdit(t) {
         newVal = $.trim(newVal);
         if (newVal == '') {
             isValid = false;
-            notify($('#search-validation-message-translate').val(), 'error');
+            notify(translate('Form validation was failed. Please review your information.'), 'error');
         } else {
             if (!td.hasClass('edited'))
                 if (newVal != initialValue)
@@ -143,7 +143,7 @@ function saveInlineEdit(t) {
         var regex = /^[0-9]+$/;
         if (!newVal.match(regex)) {
             isValid = false;
-            notify($('#search-validation-message-translate').val(), 'error');
+            notify(translate('Form validation was failed. Please review your information.'), 'error');
         } else {
             if (!td.hasClass('edited'))
                 if (newVal != initialValue)

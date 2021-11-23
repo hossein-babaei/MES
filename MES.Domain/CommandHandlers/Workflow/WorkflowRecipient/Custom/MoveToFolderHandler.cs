@@ -35,6 +35,7 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowRecipient.Custom
             if (request.DestinationType.Equals(EnumExtensions.GetEnumValue<WorkflowSystemicCategory>("Deleted").ToString()))
             {
                 item.IsDeleted = true;
+                item.CategoryId = null;
                 _repository.Update(item);
             }
             else if (request.DestinationType.Equals(EnumExtensions.GetEnumValue<WorkflowSystemicCategory>("Inbox").ToString()))

@@ -1,4 +1,5 @@
 ﻿using Helpers;
+using MES.Application.Library.StaticContents;
 using MES.Domain.Models;
 using MES.Infra.Data.Context;
 using Microsoft.AspNetCore.Authorization;
@@ -12,6 +13,7 @@ using RestSharp;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
@@ -30,6 +32,56 @@ namespace MES.Controllers
             db = context;
             _environment = environment;
             _userManager = userManager;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> UpdateClientSideTranslates()
+        {
+            var currentLanguageName = CultureInfo.CurrentCulture.Name;
+            var keys = ClientSideTranslateKeyList.Get();
+
+            var languages = await db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).Select(a => new { a.Id, a.Name }).ToListAsync();
+
+            var data = await db.SystemTranslate.AsNoTracking().Where(a => a.LanguageId.Equals(languages.Where(b => b.Name.Equals(currentLanguageName)).Select(b => b.Id).First()) &&
+            keys.Contains(a.Key)).ToListAsync();
+
+            bool isChanged = false;
+            foreach (var key in keys)
+            {
+               var item = data.SingleOrDefault(a => a.Key.Equals(key));
+                if (item == null)
+                {
+                    foreach (var lang in languages)
+                    {
+                        db.Add(new SystemTranslate
+                        {
+                            LanguageId = lang.Id,
+                            Key = key,
+                            Type = Application.Library.Enums.SystemTranslateTypes.ViewsAndContents,
+                            SystemType = Application.Library.Enums.SystemTranslateSystemTypes.ViewsAndContents,
+                            Value = lang.Name.Equals("en-US") ? key : string.Empty
+                        });
+                    }
+                    isChanged = true;
+                }
+            }
+
+            if (isChanged)
+            {
+                try
+                {
+                    await db.SaveChangesAsync();
+                }
+                catch (Exception)
+                {
+                    throw;
+                }
+            }
+
+            if (Request.Headers["Referer"] == "")
+                return Ok("Done");
+            else
+                return Redirect(Request.Headers["Referer"].ToString());
         }
 
         [HttpGet]

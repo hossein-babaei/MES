@@ -18,6 +18,13 @@ namespace MES.Application.ViewModels.System
         public string RowId { get; set; }
     }
 
+    public class ClientSideTranslatesVM
+    {
+        public string Key { get; set; }
+        public string Value { get; set; }
+        public string LanguageName { get; set; }
+    }
+
     public class TemplateSystemTranslateVM
     {
         public long Id { get; set; }

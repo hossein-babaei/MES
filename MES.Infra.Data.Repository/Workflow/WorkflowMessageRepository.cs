@@ -96,7 +96,8 @@ namespace MES.Infra.Data.Repository.Workflow
                                         join d in db.ApplicationUser on c.CreatorId equals d.Id
                                         join route in db.SystemSecurityRoutes on c.RouteId equals route.Id
                                         join stepData in db.WorkflowStepData on c.Id equals stepData.WorkflowStepId
-                                        where a.RelatedMessageId.HasValue && stepData.PropertyType.Equals(WorkflowStepDataPropType.RowId) && (from x in db.WorkflowRecipient where x.MessageId.Equals(a.RelatedMessageId) && x.ReceiverUserId.Equals(userId) select x.Id).Any()
+                                        where stepData.PropertyType.Equals(WorkflowStepDataPropType.RowId) && 
+                                        (a.RelatedMessageId.HasValue && (from x in db.WorkflowRecipient where x.MessageId.Equals(a.RelatedMessageId) && x.ReceiverUserId.Equals(userId) select x.Id).Any())
                                         select new GetWorkflowMessageSidebarCommand
                                         {
                                             Attachment = a.Attachment,
@@ -113,7 +114,6 @@ namespace MES.Infra.Data.Repository.Workflow
                                             TotalItemCount = (from f in db.WorkflowMessage
                                                               join g in db.WorkflowRecipient on f.Id equals g.MessageId
                                                               join h in db.WorkflowStep on f.WorkflowStepId equals h.Id
-                                                              join i in db.ApplicationUser on h.CreatorId equals i.Id
                                                               where f.RelatedMessageId.HasValue && (from y in db.WorkflowRecipient where y.MessageId.Equals(f.RelatedMessageId) && y.ReceiverUserId.Equals(userId) select y.Id).Any()
                                                               select new { f, g }).Where(o => status == "all" || (status.Equals("read") && o.g.IsRead) || (status.Equals("unread") && !o.g.IsRead)).Count(),
                                             RowId = a.RowId,
