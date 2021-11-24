@@ -23,6 +23,10 @@ namespace MES.Domain.Models.Workflow
         [Required(ErrorMessage = "Filling {0} is required.")]
         public int StepSequence { get; set; }
 
+        [Display(Name = "WorkflowStep**EntrySequence")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public int EntrySequence { get; set; }
+
         [Display(Name = "WorkflowStep**ReturnToStepSequence")]
         public int? ReturnToStepSequence { get; set; }
 

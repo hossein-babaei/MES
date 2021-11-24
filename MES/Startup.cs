@@ -139,7 +139,6 @@ namespace MES
             });
             #endregion
 
-
             services.AddDistributedMemoryCache();
             services.AddSession();
 

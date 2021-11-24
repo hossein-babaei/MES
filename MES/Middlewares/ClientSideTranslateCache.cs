@@ -2,7 +2,9 @@
 using MES.Application.Library.StaticContents;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Caching.Memory;
+using Newtonsoft.Json;
 using System;
 using System.Threading.Tasks;
 
@@ -18,17 +20,17 @@ namespace MES.Mvc.Middlewares
             _next = next;
         }
 
-        public async Task InvokeAsync(HttpContext httpContext, IMemoryCache memoryCache, ISystemTranslateService translateService)
+        public async Task InvokeAsync(HttpContext httpContext, IDistributedCache distributedCache, ISystemTranslateService translateService)
         {
-            var cache = memoryCache.Get("ClientSideTranslates");
+            var cache = distributedCache.Get("ClientSideTranslates");
             if (cache is null)
             {
                 var keyList = ClientSideTranslateKeyList.Get();
-                var data = await translateService.GetClientSideTranslates(keyList);
-                memoryCache.Set("ClientSideTranslates", data, new MemoryCacheEntryOptions
+                var data = JsonConvert.SerializeObject(await translateService.GetClientSideTranslates(keyList));
+                
+                distributedCache.SetString("ClientSideTranslates", data, new DistributedCacheEntryOptions
                 {
-                    Priority = CacheItemPriority.High,
-                    SlidingExpiration = TimeSpan.FromMinutes(30)
+                    SlidingExpiration = TimeSpan.FromMinutes(600)
                 });
             }
 

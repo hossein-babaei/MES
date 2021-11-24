@@ -1,8 +1,12 @@
 ﻿using MediatR;
 using MES.Application.Library.PresentationNotifier;
+using MES.Domain.Base.Interfaces;
 using MES.Domain.Commands.Workflow.WorkflowMessage.Custom;
 using MES.Domain.Interfaces.Workflow;
+using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -10,11 +14,13 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowMessage.Custom
 {
     public class SaveReplyHandler : IRequestHandler<SaveReplyCommand, List<PresentationNotifierModel>>
     {
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IPresentationNotifier _notifier;
         private readonly IWorkflowMessageRepository _repository;
 
-        public SaveReplyHandler(IPresentationNotifier notifier, IWorkflowMessageRepository repository)
+        public SaveReplyHandler(IUnitOfWork unitOfWork, IPresentationNotifier notifier, IWorkflowMessageRepository repository)
         {
+            _unitOfWork = unitOfWork;
             _notifier = notifier;
             _repository = repository;
         }
@@ -43,6 +49,19 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowMessage.Custom
             };
 
             _repository.Add(message);
+
+            try
+            {
+                await _unitOfWork.CommitAsync();
+
+                var prevMessageTreeId = await _repository.Get().AsNoTracking().Where(a => a.Id.Equals(request.MessageId)).Select(a => a.TreeId).FirstAsync();
+                message.TreeId = $"{prevMessageTreeId}{message.Id}/";
+                _repository.Update(message);
+            }
+            catch (Exception)
+            {
+                _notifier.RaiseError("", "");
+            }
 
             return await Task.FromResult(_notifier.GetAll());
         }

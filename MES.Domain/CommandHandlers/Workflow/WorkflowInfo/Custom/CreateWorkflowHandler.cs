@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using MES.Application.Library.Enums;
 using MES.Application.Library.PresentationNotifier;
+using MES.Domain.Base.Interfaces;
 using MES.Domain.Commands.Workflow.WorkflowInfo.Custom;
 using MES.Domain.Interfaces.Workflow;
 using System;
@@ -13,13 +14,17 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowInfo.Custom
 {
     public class CreateWorkflowHandler : IRequestHandler<CreateWorkflowCommand, List<PresentationNotifierModel>>
     {
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IPresentationNotifier _notifier;
         private readonly IWorkflowInfoRepository _repository;
+        private readonly IWorkflowMessageRepository _messageRepository;
 
-        public CreateWorkflowHandler(IPresentationNotifier notifier, IWorkflowInfoRepository repository)
+        public CreateWorkflowHandler(IUnitOfWork unitOfWork, IPresentationNotifier notifier, IWorkflowInfoRepository repository, IWorkflowMessageRepository messageRepository)
         {
+            _unitOfWork = unitOfWork;
             _notifier = notifier;
             _repository = repository;
+            _messageRepository = messageRepository;
         }
 
         public async Task<List<PresentationNotifierModel>> Handle(CreateWorkflowCommand request, CancellationToken cancellationToken)
@@ -49,6 +54,7 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowInfo.Custom
                 RouteId = request.RouteId,
                 Title = request.StepTitle,
                 StepSequence = 1,
+                EntrySequence = 1,
                 Status = WorkflowStepStatus.InProgress,
                 WorkflowInfo = wf,
                 WorkflowStepDatas_WorkflowStepId = new List<Models.Workflow.WorkflowStepData>(),
@@ -93,6 +99,18 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowInfo.Custom
             }
 
             _repository.Add(wf);
+
+            try
+            {
+                await _unitOfWork.CommitAsync();
+
+                message.TreeId = $"/{message.Id}/";
+                _messageRepository.Update(message);
+            }
+            catch (Exception)
+            {
+                _notifier.RaiseError("", "");
+            }
 
             return await Task.FromResult(_notifier.GetAll());
         }

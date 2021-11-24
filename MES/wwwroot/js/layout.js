@@ -491,7 +491,7 @@ function debounce(func, wait, immediate) {
     dblClickTimeout = setTimeout(later, wait);
     if (callNow) func.apply(context, args);
 }
-function debounceSingleClickOnly(func, dblClickTimeout = 250) {
+function debounceSingleClickOnly(func, dblClickTimeout = 150) {
     function eventHandler(event) {
         const { detail } = event;
         if (detail > 1) {
@@ -604,5 +604,5 @@ $(document).ready(function () {
     }
 
     //getting client side translates
-    $.post('/Home/GetClientSideTranslates', {}, (r) => { systemTranslates = JSON.parse(r) }, 'json');
+    $.post('/Home/GetClientSideTranslates', {}, (r) => { systemTranslates = r }, 'json');
 });

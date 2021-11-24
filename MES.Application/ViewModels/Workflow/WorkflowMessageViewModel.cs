@@ -39,6 +39,8 @@ namespace MES.Application.ViewModels.Workflow
 
     public class WorkflowMessageContentViewModel
     {
+        public long Id { get; set; }
+        public long WorkflowStepId { get; set; }
         public string Attachment { get; set; }
         public string Title { get; set; }
         public string Note { get; set; }
@@ -50,7 +52,9 @@ namespace MES.Application.ViewModels.Workflow
         public DateTime MessageTime { get; set; }
         public string RowId { get; set; }
         public string Route { get; set; }
+        public long? RelatedMessageId { get; set; }
         public List<ContentAttachment> Attachments { get; set; }
+        public List<WorkflowMessageContentViewModel> RelatedMessages { get; set; } = new List<WorkflowMessageContentViewModel>();
     }
 
     public class ContentAttachment

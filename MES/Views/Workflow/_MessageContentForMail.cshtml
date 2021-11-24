@@ -13,12 +13,19 @@
             <span class="font-weight-bold @(isRtl ? "mr-3" : "ml-3")">@Localizer["Back To Items"]</span>
         </div>
     </div>
-    
+
     <div class="row">
         <div class="col-12">
             <div class="row align-items-center">
                 <div class="col-auto">
-                    <img src="~/img/avatar/@Model.SenderAvatar" class="wf-cnt-avatar" width="50" height="50" />
+                    @if (Model.SenderAvatar is null)
+                    {
+                        <i class="icon-user icons font-3xl px-3"></i>
+                    }
+                    else
+                    {
+                        <img src="~/img/avatar/@Model.SenderAvatar" alt="@Model.SenderName" class="wf-cnt-avatar" width="50" height="50" />
+                    }
                 </div>
                 <div class="col">
                     <div class="row align-items-center">

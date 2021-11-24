@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using MES.Application.Library.PresentationNotifier;
+using MES.Domain.Base.Interfaces;
 using MES.Domain.Commands.Workflow.WorkflowStep.Custom;
 using MES.Domain.Interfaces.Workflow;
 using Microsoft.EntityFrameworkCore;
@@ -13,14 +14,18 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowStep.Custom
 {
     public class CreateWorkflowNextStepHandler : IRequestHandler<CreateWorkflowNextStepCommand, List<PresentationNotifierModel>>
     {
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IPresentationNotifier _notifier;
         private readonly IWorkflowStepRepository _repository;
+        private readonly IWorkflowMessageRepository _messageRepository;
         private readonly IWorkflowTempInfoRepository _tempInfoRepository;
 
-        public CreateWorkflowNextStepHandler(IPresentationNotifier notifier, IWorkflowStepRepository repository, IWorkflowTempInfoRepository tempInfoRepository)
+        public CreateWorkflowNextStepHandler(IUnitOfWork unitOfWork, IPresentationNotifier notifier, IWorkflowStepRepository repository, IWorkflowMessageRepository messageRepository, IWorkflowTempInfoRepository tempInfoRepository)
         {
+            _unitOfWork = unitOfWork;
             _notifier = notifier;
             _repository = repository;
+            _messageRepository = messageRepository;
             _tempInfoRepository = tempInfoRepository;
         }
 
@@ -29,7 +34,7 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowStep.Custom
             var workflowInfoId = await _tempInfoRepository.Get().AsNoTracking().Where(a => a.DataRowId.Equals(request.DataRowId) && a.WorkflowProcessTemplateId.Equals(request.ProcessTemplateId))
                 .Select(a => a.WorkflowInfoId).FirstOrDefaultAsync();
 
-            var prevStep = await _repository.Get().AsNoTracking().Where(a => a.WorkflowInfoId.Equals(workflowInfoId)).FirstOrDefaultAsync();
+            var prevStep = await _repository.Get().AsNoTracking().Where(a => a.WorkflowInfoId.Equals(workflowInfoId)).OrderByDescending(a => a.Id).FirstOrDefaultAsync();
             if (request.PreviousStepStatus.HasValue)
             {
                 prevStep.Status = request.PreviousStepStatus.Value;
@@ -49,6 +54,7 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowStep.Custom
                 Title = request.StepTitle,
                 WorkflowInfoId = workflowInfoId,
                 StepSequence = request.StepSequence.Value,
+                EntrySequence = prevStep.EntrySequence + 1,
                 PreviousStepId = prevStep.Id,
                 FunctionId = prevStep.FunctionId,
                 RouteId = prevStep.RouteId,
@@ -93,6 +99,19 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowStep.Custom
             step.WorkflowMessages_WorkflowStepId.Add(msg);
 
             _repository.Add(step);
+
+            try
+            {
+                await _unitOfWork.CommitAsync();
+
+                var prevMessageTreeId = await _messageRepository.Get().AsNoTracking().Where(a => a.WorkflowStepId.Equals(prevStep.Id)).OrderBy(a => a.Id).Select(a => a.TreeId).FirstAsync();
+                msg.TreeId = $"{prevMessageTreeId}{msg.Id}/";
+                _messageRepository.Update(msg);
+            }
+            catch (Exception)
+            {
+                _notifier.RaiseError("", "");
+            }
 
             return await Task.FromResult(_notifier.GetAll());
         }

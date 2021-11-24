@@ -66,6 +66,7 @@ namespace MES.Mvc.Controllers
         [HttpPost]
         public async Task<IActionResult> SidebarSearch(int pageNumber, string requestType, string categoryRowId, string status, string searchCategory, string keyword, bool isDone)
         {
+            ViewData["CategoryRowId"] = categoryRowId;
             return PartialView("_MessageSidebar", await _messageService.SearchSidebar(pageNumber, 15, _userManager.GetUserId(User), requestType, categoryRowId, status, searchCategory, keyword, isDone));
         }
 

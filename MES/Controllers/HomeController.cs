@@ -33,6 +33,8 @@ using System.Collections.Generic;
 using MES.Application.Interfaces.Workflow;
 using MES.Application.Library.DTO;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Caching.Distributed;
+using Newtonsoft.Json;
 
 namespace MES.Controllers
 {
@@ -42,7 +44,7 @@ namespace MES.Controllers
 
         private readonly IUnitOfWork _unitOfWork;
         private readonly ApplicationDbContext db;
-        private readonly IMemoryCache _memoryCache;
+        private readonly IDistributedCache _distributedCache;
         private readonly ILogger<HomeController> _logger;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ISystemTranslateService _systemTranslate;
@@ -50,11 +52,11 @@ namespace MES.Controllers
         private readonly IWorkflowStepService _workflowStepService;
         private readonly string culture = CultureInfo.CurrentCulture.Name;
 
-        public HomeController(IUnitOfWork unitOfWork, ApplicationDbContext context, IMemoryCache memoryCache, ILogger<HomeController> logger, UserManager<ApplicationUser> userManager, ISystemTranslateService systemTranslate, IWorkflowInfoService workflowInfoService, IWorkflowStepService workflowStepService)
+        public HomeController(IUnitOfWork unitOfWork, ApplicationDbContext context, IDistributedCache distributedCache, ILogger<HomeController> logger, UserManager<ApplicationUser> userManager, ISystemTranslateService systemTranslate, IWorkflowInfoService workflowInfoService, IWorkflowStepService workflowStepService)
         {
             _unitOfWork = unitOfWork;
             db = context;
-            _memoryCache = memoryCache;
+            _distributedCache = distributedCache;
             _logger = logger;
             _userManager = userManager;
             _systemTranslate = systemTranslate;
@@ -207,9 +209,10 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ResponseCache(Duration = 600)]
         public JsonResult GetClientSideTranslates()
         {
-            return Json(_memoryCache.Get<List<ClientSideTranslatesVM>>("ClientSideTranslates").Where(a => a.LanguageName.Equals(culture)).ToList());
+            return Json(JsonConvert.DeserializeObject<List<ClientSideTranslatesVM>>(_distributedCache.GetString("ClientSideTranslates")).Where(a => a.LanguageName.Equals(culture)).ToList());
         }
 
         public IActionResult AccessDenied()

@@ -1,5 +1,6 @@
 ﻿using MES.Application.Library.Enums;
 using System;
+using System.Collections.Generic;
 
 namespace MES.Domain.DirectCommands.Workflow.WorkflowMessage
 {
@@ -23,6 +24,8 @@ namespace MES.Domain.DirectCommands.Workflow.WorkflowMessage
 
     public class GetWorkflowMessageContentCommand
     {
+        public long Id { get; set; }
+        public long WorkflowStepId { get; set; }
         public string Attachment { get; set; }
         public string Title { get; set; }
         public string Note { get; set; }
@@ -34,5 +37,6 @@ namespace MES.Domain.DirectCommands.Workflow.WorkflowMessage
         public DateTime MessageTime { get; set; }
         public string Route { get; set; }
         public string RowId { get; set; }
+        public long? RelatedMessageId { get; set; }
     }
 }

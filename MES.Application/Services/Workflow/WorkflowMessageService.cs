@@ -55,6 +55,10 @@ namespace MES.Application.Services.Workflow
                     });
             }
 
+            if (content.RelatedMessageId.HasValue)
+                content.RelatedMessages = await _repository.GetWorkflowMessageRelatedContents(content.Id, content.WorkflowStepId)
+                    .AsNoTracking().ProjectTo<WorkflowMessageContentViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
+
             return content;
         }
 

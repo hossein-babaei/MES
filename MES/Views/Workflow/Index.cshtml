@@ -71,6 +71,13 @@
                     <a data-category="@category.FunctionRowId" data-type="@(WorkflowSystemicCategory.FunctionRowId)">@category.FunctionName</a>
                 </li>
             }
+        @if (messageCategories.Any())
+            foreach (var category in messageCategories)
+            {
+                <li>
+                    <a data-category="@category.RowId" data-type="@(WorkflowSystemicCategory.MessageCategoryRowId)">@category.Title</a>
+                </li>
+            }
         <li>
             <a data-category="@(WorkflowSystemicCategory.Sent)" data-type="@(WorkflowSystemicCategory.Sent)">@Localizer["Sent Items"]</a>
         </li>
@@ -80,13 +87,6 @@
         <li>
             <a data-category="@(WorkflowSystemicCategory.SentMails)" data-type="@(WorkflowSystemicCategory.SentMails)">@Localizer["Sent Mails"]</a>
         </li>
-        @if (messageCategories.Any())
-            foreach (var category in messageCategories)
-            {
-                <li>
-                    <a data-category="@category.RowId" data-type="@(WorkflowSystemicCategory.MessageCategoryRowId)">@category.Title</a>
-                </li>
-            }
     </ul>
 </div>
 

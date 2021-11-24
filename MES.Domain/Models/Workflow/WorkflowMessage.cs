@@ -37,6 +37,10 @@ namespace MES.Domain.Models.Workflow
         [Required(ErrorMessage = "Filling {0} is required.")]
         public WorkflowMessageType Type { get; set; }
 
+        [Display(Name = "WorkflowMessage**TreeId")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string TreeId { get; set; }
+
         [Display(Name = "WorkflowMessage**RelatedMessage")]
         [ForeignKey(nameof(RelatedMessage))]
         public long? RelatedMessageId { get; set; }

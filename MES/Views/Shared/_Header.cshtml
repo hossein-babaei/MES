@@ -203,7 +203,14 @@
         <li class="nav-item dropdown">
 
             <a class="nav-link nav-link" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">
-                <img class="img-avatar" src="@(string.IsNullOrEmpty(avatar) ? "/img/user-icon.png" : $"/img/avatar/{avatar}")">
+                @if (string.IsNullOrEmpty(avatar))
+                {
+                    <i class="icon-user icons font-2xl px-2"></i>
+                }
+                else
+                {
+                    <img class="img-avatar" src="/img/avatar/@avatar">
+                }
             </a>
 
             <div class="dropdown-menu @dropdownMenuAlign">

@@ -141,37 +141,6 @@ function deleteMessage(t) {
     });
 }
 
-function deleteMailByRowId(rowId) {
-    $.ajax({
-        type: 'DELETE',
-        url: '/Workflow/DeleteMail',
-        data: { 'rowId': rowId },
-        dataType: 'json',
-        beforeSend: function () {
-            preloader();
-        },
-        success: function (r) {
-            notify(r.Message, r.Status);
-            if (r.Status == 'success') {
-                if (parent.hasClass('loaded'))
-                    $('#wf-content').html('');
-                parent.fadeOut(200);
-                setTimeout(function () {
-                    parent.remove();
-                }, 201);
-
-                $('#wf-total-item-count-input').val(parseInt($('#wf-total-item-count-input').val() - 1));
-            }
-        },
-        error: function (e) {
-            notify(e.responseText, 'error');
-        },
-        complete: function () {
-            preloader();
-        }
-    });
-}
-
 function backToItems() {
     $('#wf-content-container').removeClass('show');
 }
@@ -686,8 +655,11 @@ function moveToCategory(li) {
         success: function (r) {
             if (r.status == 'success') {
                 const sidebarItem = $(ctxmenu.data('event'));
-                sidebarItem.fadeOut(200);
-                setTimeout(() => { sidebarItem.remove() }, 201);
+
+                if ($(li).data('type') != 'MessageCategoryRowId' && sidebarItem.data('type') != 'Inbox') {
+                    sidebarItem.fadeOut(200);
+                    setTimeout(() => { sidebarItem.remove() }, 201);
+                }
 
                 //$('#wf-main-menu a[data-category=' + $(li).data('category') + ']').click();
             }
@@ -758,8 +730,6 @@ $(document)
             if ($('#wf-main-menu a.active').data('type') == 'Deleted')
                 menuItems = menuItems.replace('<li class="menu-item" onclick="deleteMessageByRowId(\'' + messageRowId + '\')"><span>' + translate('Delete') + '</span></li>', '');
 
-        } else {
-            menuItems += '<li class="menu-item" onclick="deleteMailByRowId(\'' + messageRowId + '\')"><span>' + translate('Delete') + '</span></li>';
         }
 
         //make menu

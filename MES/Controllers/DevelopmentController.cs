@@ -41,8 +41,8 @@ namespace MES.Controllers
             var keys = ClientSideTranslateKeyList.Get();
 
             var languages = await db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).Select(a => new { a.Id, a.Name }).ToListAsync();
-
-            var data = await db.SystemTranslate.AsNoTracking().Where(a => a.LanguageId.Equals(languages.Where(b => b.Name.Equals(currentLanguageName)).Select(b => b.Id).First()) &&
+            var currentLanguageId = languages.Where(b => b.Name.Equals(currentLanguageName)).Select(b => b.Id).First();
+            var data = await db.SystemTranslate.AsNoTracking().Where(a => a.LanguageId.Equals(currentLanguageId) &&
             keys.Contains(a.Key)).ToListAsync();
 
             bool isChanged = false;
