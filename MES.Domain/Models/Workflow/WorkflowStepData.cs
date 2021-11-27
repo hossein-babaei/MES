@@ -23,6 +23,7 @@ namespace MES.Domain.Models.Workflow
 
         [Display(Name = "WorkflowStepData**PropertyType")]
         [Required(ErrorMessage = "Filling {0} is required.")]
+        [EnumDataType(typeof(WorkflowStepDataPropType))]
         public WorkflowStepDataPropType PropertyType { get; set; }
 
         [Display(Name = "WorkflowStepData**WorkflowStepId")]

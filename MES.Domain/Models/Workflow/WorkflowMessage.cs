@@ -35,6 +35,7 @@ namespace MES.Domain.Models.Workflow
 
         [Display(Name = "WorkflowMessage**Type")]
         [Required(ErrorMessage = "Filling {0} is required.")]
+        [EnumDataType(typeof(WorkflowMessageType))]
         public WorkflowMessageType Type { get; set; }
 
         [Display(Name = "WorkflowMessage**TreeId")]

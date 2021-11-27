@@ -10,7 +10,6 @@ namespace MES.Domain.Models.Workflow
     [Index(nameof(RowId), IsUnique = true)]
     [Index(new string[] { nameof(DataRowId), nameof(WorkflowInfoId) }, IsUnique = true)]
     [Index(new string[] { nameof(DataRowId), nameof(WorkflowProcessTemplateId) }, IsUnique = true)]
-
     public class WorkflowTempInfo
     {
         [Key]

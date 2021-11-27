@@ -10,9 +10,10 @@ namespace MES.Domain.Commands.Workflow.WorkflowStep
 
         }
 
-        public CreateWorkflowStepCommand(string title, int? returnToStepSequence, WorkflowStepStatus status, long workflowInfoId, long functionId, long? routeId, long? previousStepId, string creatorId, string modifierId)
+        public CreateWorkflowStepCommand(string title, int entrySequence, int? returnToStepSequence, WorkflowStepStatus status, long workflowInfoId, long functionId, long? routeId, long? previousStepId, string creatorId, string modifierId)
         {
             Title = title;
+            EntrySequence = entrySequence;
             ReturnToStepSequence = returnToStepSequence;
             Status = status;
             WorkflowInfoId = workflowInfoId;

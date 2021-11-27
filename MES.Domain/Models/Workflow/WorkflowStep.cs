@@ -32,6 +32,7 @@ namespace MES.Domain.Models.Workflow
 
         [Display(Name = "WorkflowStep**Status")]
         [Required(ErrorMessage = "Filling {0} is required.")]
+        [EnumDataType(typeof(WorkflowStepStatus))]
         public WorkflowStepStatus Status { get; set; }
 
         [Required]

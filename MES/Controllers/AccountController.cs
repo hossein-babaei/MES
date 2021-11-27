@@ -20,6 +20,7 @@ using MES.Application.Library.Enums;
 
 namespace MES.Controllers
 {
+    [Authorize]
     public class AccountController : Controller
     {
         private readonly ApplicationDbContext db;
@@ -214,6 +215,7 @@ namespace MES.Controllers
             return RedirectToAction(nameof(Login));
         }
 
+        [AllowAnonymous]
         public async Task<IActionResult> Logout(string returnUrl = null)
         {
             await _signInManager.SignOutAsync();
@@ -266,6 +268,13 @@ namespace MES.Controllers
             await _signInManager.RefreshSignInAsync(user);
             TempData.Put("Notification", _notification.GlobalSuccess());
 
+            return View();
+        }
+
+        [Authorize]
+        [HttpGet]
+        public IActionResult Register()
+        {
             return View();
         }
     }

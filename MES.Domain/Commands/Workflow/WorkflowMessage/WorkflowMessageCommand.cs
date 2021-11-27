@@ -11,6 +11,7 @@ namespace MES.Domain.Commands.Workflow.WorkflowMessage
         public string MessageCommand { get; set; }
         public bool IsDone { get; set; } = false;
         public WorkflowMessageType Type { get; set; }
+        public string TreeId { get; set; }
         public long? RelatedMessageId { get; set; }
         public long WorkflowStepId { get; set; }
     }

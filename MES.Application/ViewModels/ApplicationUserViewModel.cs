@@ -1,0 +1,73 @@
+﻿using System;
+using System.ComponentModel.DataAnnotations;
+
+namespace MES.Application.ViewModels
+{
+    public class ApplicationUserViewModel
+    {
+        public string UserName { get; set; }
+        public string Email { get; set; }
+        public string PhoneNumber { get; set; }
+        public string Password { get; set; }
+        public string Firstname { get; set; }
+        public string Lastname { get; set; }
+        public string Avatar { get; set; }
+        public DateTime ValidFrom { get; set; }
+        public DateTime ValidTo { get; set; }
+        public string LockoutReason { get; set; }
+        public string AccessibleFromPcNames { get; set; }
+        public string AccessibleFromIpAddesses { get; set; }
+        public string WindowsUser { get; set; }
+    }
+
+    public class CreateUserViewModel
+    {
+        [Display(Name = "CreateUserViewModel**UserName")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string UserName { get; set; }
+
+        [Display(Name = "CreateUserViewModel**Email")]
+        [EmailAddress(ErrorMessage = "Please enter a valid email address")]
+        [StringLength(128, MinimumLength = 5, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string Email { get; set; }
+
+        [Display(Name = "CreateUserViewModel**PhoneNumber")]
+        [StringLength(20, MinimumLength = 11, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        [RegularExpression(@"09(0[0-9]|1[0-9]|3[1-9]|2[1-9]|9[0-9])-?[0-9]{3}-?[0-9]{4}", ErrorMessage = "The phone number is not valid.")]
+        public string PhoneNumber { get; set; }
+
+        [Display(Name = "CreateUserViewModel**Password")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [StringLength(128, MinimumLength = 6, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        [RegularExpression(@"((?=.*\d)(?=.*[a-z]).{6,100})", ErrorMessage = "The password must be at least 6 characters long and a combination of numbers ('0' - '9') and lowercase English letters ('a' - 'z').")]
+        [DataType(DataType.Password)]
+        public string Password { get; set; }
+
+        [Display(Name = "CreateUserViewModel**Firstname")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string Firstname { get; set; }
+
+        [Display(Name = "CreateUserViewModel**Lastname")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string Lastname { get; set; }
+
+        [Display(Name = "CreateUserViewModel**ValidFromDateString")]
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string ValidFromDateString { get; set; }
+
+        [Display(Name = "CreateUserViewModel**ValidToDateString")]
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string ValidToDateString { get; set; }
+
+        [Display(Name = "CreateUserViewModel**AccessibleFromPcNames")]
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string AccessibleFromPcNames { get; set; }
+
+        [Display(Name = "CreateUserViewModel**AccessibleFromIpAddesses")]
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string AccessibleFromIpAddesses { get; set; }
+    }
+}

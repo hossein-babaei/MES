@@ -35,6 +35,20 @@ namespace MES.Domain.Models
 
         public DateTime? ApiAccessKeyGenerateTime { get; set; }
 
+        public DateTime ValidFrom { get; set; } = DateTime.Now;
+
+        public DateTime? ValidTo { get; set; }
+
+        [Display(Name = "ApplicationUser**AccessibleFromPcNames")]
+        public string AccessibleFromPcNames { get; set; }
+
+        [Display(Name = "ApplicationUser**AccessibleFromIpAddesses")]
+        public string AccessibleFromIpAddesses { get; set; }
+
+        [Display(Name = "ApplicationUser**WindowsUser")]
+        public string WindowsUser { get; set; }
+
+
         public ICollection<SystemAttachment> SystemAttachment_UploadedByUserId { get; set; }
         public ICollection<SystemHelp> SystemHelps_UserId { get; set; }
         public ICollection<SystemFunction> SystemFunctions_CreatorId { get; set; }

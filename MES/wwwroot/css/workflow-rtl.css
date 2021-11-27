@@ -222,6 +222,10 @@
     padding: 15px
 }
 
+.related-message-container {
+    padding: 20px 40px
+}
+
 @media (max-width: 576px) {
     #wf-content-container {
         z-index: 1200;
@@ -257,6 +261,10 @@
 
     #wf-sidebar {
         border-left: none;
+    }
+
+    .related-message-container {
+        padding: 15px 20px
     }
 }
 

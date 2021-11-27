@@ -8,6 +8,7 @@ namespace MES.Domain.Commands.Workflow.WorkflowStep
     {
         public long Id { get; set; }
         public string Title { get; set; }
+        public int EntrySequence { get; set; }
         public int? ReturnToStepSequence { get; set; }
         public WorkflowStepStatus Status { get; set; }
         public long WorkflowInfoId { get; set; }

@@ -111,81 +111,149 @@
 
     @if (Model.RelatedMessages.Any())
     {
-        <hr />
-        <div class="text-center mb-3">
-            <a class="btn btn-primary btn-sm" data-toggle="collapse" href="#collapse-related" role="button" aria-expanded="false" aria-controls="collapseExample">@Localizer["Related Messages"]</a>
-        </div>
-        <div>
-            <div class="collapse" id="collapse-related">
-                <div class="card card-body m-0">
-                    <div class="row">
-                        @foreach (var rm in Model.RelatedMessages)
+        var firstMessage = Model.RelatedMessages.First();
+        Model.RelatedMessages.Remove(firstMessage);
+        <div class="related-message-container">
+            <hr />
+            <h4>@Localizer["Related messages"]</h4>
+            <div class="card card-body m-0">
+                <div class="row align-items-center">
+                    <div class="col-auto">
+                        @if (firstMessage.SenderAvatar is null)
                         {
-                            <div class="col-12">
-                                <div class="card card-body m-0">
-                                    <div class="row align-items-center">
-                                        <div class="col-auto">
-                                            @if (rm.SenderAvatar is null)
-                                            {
-                                                <i class="icon-user icons font-3xl px-3"></i>
-                                            }
-                                            else
-                                            {
-                                                <img src="~/img/avatar/@rm.SenderAvatar" alt="@rm.SenderName" class="wf-cnt-avatar" width="50" height="50" />
-                                            }
-                                        </div>
-                                        <div class="col">
-                                            <div class="row align-items-center">
-                                                <div class="col">
-                                                    <p class="font-weight-light mb-1 sm">@rm.SenderName</p>
-                                                    <p class="lg m-0 title">@rm.Title</p>
-                                                </div>
-                                                <div class="col-auto">
-                                                    <span class="xs">@rm.MessageTime.ToString("yyyy/MM/dd - HH:mm:ss")</span>
-                                                    @if (rm.IsDone)
-                                                    {
-                                                        <span class="icon-check icons @(isRtl ? "mr-3" : "ml-3")"></span>
-                                                    }
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    @if (!string.IsNullOrEmpty(Model.Attachment))
-                                    {
-                                        <div class="col-12">
-                                            <div class="row">
-                                                @foreach (var item in rm.Attachments)
-                                                {
-                                                    string size = FormatFileSize.Format(item.FileSize);
-
-                                                    <div class="col-auto">
-                                                        <a class="attachment-item" asp-action="SystemAttachment" asp-controller="Download" asp-route-id="@item.RowId">
-                                                            <div class="row align-items-center">
-                                                                <div class="col-auto">
-                                                                    <img src="~/img/file-icons/@(item.FileExtension[1..]).png" width="30" />
-                                                                </div>
-                                                                <div class="col @(isRtl ? "padd-r-0" : "padd-l-0")">
-                                                                    <p class="xs m-0">@item.FileName</p>
-                                                                    <span class="xs">@size</span>
-                                                                </div>
-                                                            </div>
-                                                        </a>
-                                                    </div>
-                                                }
-                                            </div>
-                                        </div>
-                                        <div class="col-12">
-                                            <hr />
-                                        </div>
-                                    }
-                                    @Html.Raw(rm.Note)
-                                </div>
-                            </div>
+                            <i class="icon-user icons font-3xl px-3"></i>
+                        }
+                        else
+                        {
+                            <img src="~/img/avatar/@firstMessage.SenderAvatar" alt="@firstMessage.SenderName" class="wf-cnt-avatar" width="50" height="50" />
                         }
                     </div>
+                    <div class="col">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <p class="font-weight-light mb-1 sm">@firstMessage.SenderName</p>
+                                <p class="lg m-0 title">@firstMessage.Title</p>
+                            </div>
+                            <div class="col-auto">
+                                <span class="xs">@firstMessage.MessageTime.ToString("yyyy/MM/dd - HH:mm:ss")</span>
+                                @if (firstMessage.IsDone)
+                                {
+                                    <span class="icon-check icons @(isRtl ? "mr-3" : "ml-3")"></span>
+                                }
+                            </div>
+                        </div>
+                    </div>
                 </div>
+
+                @if (!string.IsNullOrEmpty(firstMessage.Attachment))
+                {
+                    <div class="col-12">
+                        <div class="row">
+                            @foreach (var item in firstMessage.Attachments)
+                            {
+                                string size = FormatFileSize.Format(item.FileSize);
+
+                                <div class="col-auto">
+                                    <a class="attachment-item" asp-action="SystemAttachment" asp-controller="Download" asp-route-id="@item.RowId">
+                                        <div class="row align-items-center">
+                                            <div class="col-auto">
+                                                <img src="~/img/file-icons/@(item.FileExtension[1..]).png" width="30" />
+                                            </div>
+                                            <div class="col @(isRtl ? "padd-r-0" : "padd-l-0")">
+                                                <p class="xs m-0">@item.FileName</p>
+                                                <span class="xs">@size</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <hr />
+                    </div>
+                }
+                @Html.Raw(firstMessage.Note)
             </div>
+            @if (Model.RelatedMessages.Any())
+            {
+                <hr />
+                <div class="text-center mb-3">
+                    <a class="btn btn-primary btn-sm" data-toggle="collapse" href="#collapse-related" role="button" aria-expanded="false" aria-controls="collapseExample">@Localizer["More Messages"]</a>
+                </div>
+                <div>
+                    <div class="collapse" id="collapse-related">
+                        <div class="card card-body m-0">
+                            <div class="row">
+                                @foreach (var rm in Model.RelatedMessages)
+                                {
+                                    <div class="col-12">
+                                        <div class="card card-body m-0">
+                                            <div class="row align-items-center">
+                                                <div class="col-auto">
+                                                    @if (rm.SenderAvatar is null)
+                                                    {
+                                                        <i class="icon-user icons font-3xl px-3"></i>
+                                                    }
+                                                    else
+                                                    {
+                                                        <img src="~/img/avatar/@rm.SenderAvatar" alt="@rm.SenderName" class="wf-cnt-avatar" width="50" height="50" />
+                                                    }
+                                                </div>
+                                                <div class="col">
+                                                    <div class="row align-items-center">
+                                                        <div class="col">
+                                                            <p class="font-weight-light mb-1 sm">@rm.SenderName</p>
+                                                            <p class="lg m-0 title">@rm.Title</p>
+                                                        </div>
+                                                        <div class="col-auto">
+                                                            <span class="xs">@rm.MessageTime.ToString("yyyy/MM/dd - HH:mm:ss")</span>
+                                                            @if (rm.IsDone)
+                                                            {
+                                                                <span class="icon-check icons @(isRtl ? "mr-3" : "ml-3")"></span>
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            @if (!string.IsNullOrEmpty(rm.Attachment))
+                                            {
+                                                <div class="col-12">
+                                                    <div class="row">
+                                                        @foreach (var item in rm.Attachments)
+                                                        {
+                                                            string size = FormatFileSize.Format(item.FileSize);
+
+                                                            <div class="col-auto">
+                                                                <a class="attachment-item" asp-action="SystemAttachment" asp-controller="Download" asp-route-id="@item.RowId">
+                                                                    <div class="row align-items-center">
+                                                                        <div class="col-auto">
+                                                                            <img src="~/img/file-icons/@(item.FileExtension[1..]).png" width="30" />
+                                                                        </div>
+                                                                        <div class="col @(isRtl ? "padd-r-0" : "padd-l-0")">
+                                                                            <p class="xs m-0">@item.FileName</p>
+                                                                            <span class="xs">@size</span>
+                                                                        </div>
+                                                                    </div>
+                                                                </a>
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <hr />
+                                                </div>
+                                            }
+                                            @Html.Raw(rm.Note)
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
         </div>
     }
 </div>

@@ -12,6 +12,7 @@ namespace MES.Application.ViewModels.Workflow
         public string MessageContent { get; set; }
         public bool IsDone { get; set; } = false;
         public WorkflowMessageType Type { get; set; }
+        public string TreeId { get; set; }
         public long? RelatedMessageId { get; set; }
         public long WorkflowStepId { get; set; }
         public string RowId { get; set; }

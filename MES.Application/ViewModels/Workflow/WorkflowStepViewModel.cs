@@ -7,6 +7,7 @@ namespace MES.Application.ViewModels.Workflow
     {
         public long Id { get; set; }
         public string Title { get; set; }
+        public int EntrySequence { get; set; }
         public int? ReturnToStepSequence { get; set; }
         public WorkflowStepStatus Status { get; set; }
         public long WorkflowInfoId { get; set; }
