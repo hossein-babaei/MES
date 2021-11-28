@@ -17,6 +17,12 @@ using System.Linq;
 using System.Threading.Tasks;
 using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
+using MES.Application.ViewModels;
+using System;
+using MES.Application.Library.Extensions;
+using System.Collections.Generic;
+using MES.Application.Library.StaticContents;
+using X.PagedList;
 
 namespace MES.Controllers
 {
@@ -275,6 +281,93 @@ namespace MES.Controllers
         [HttpGet]
         public IActionResult Register()
         {
+            return View();
+        }
+
+        [Authorize]
+        [HttpPost]
+        public async Task<IActionResult> Register(CreateUserViewModel input)
+        {
+            var user = new ApplicationUser
+            {
+                Email = input.Email,
+                EmailConfirmed = false,
+                Firstname = input.Firstname,
+                Lastname = input.Lastname,
+                PhoneNumber = input.PhoneNumber,
+                PhoneNumberConfirmed = false,
+                UserName = input.UserName,
+                AccessibleFromIpAddesses = input.AccessibleFromIpAddesses,
+                AccessibleFromPcNames = string.IsNullOrWhiteSpace(input.AccessibleFromPcNames) ? System.Net.Dns.GetHostEntry(HttpContext.Connection.RemoteIpAddress).HostName : input.AccessibleFromPcNames
+            };
+
+            if (!string.IsNullOrWhiteSpace(input.ValidFromDateString))
+            {
+                var date = input.ValidFromDateString.PersianToEnglish().Split('/');
+                user.ValidFrom = new DateTime(Convert.ToInt32(date[0]), Convert.ToInt32(date[1]), Convert.ToInt32(date[2]), CultureInfo.CurrentCulture.Calendar);
+            }
+
+            if (!string.IsNullOrWhiteSpace(input.ValidToDateString))
+            {
+                var date = input.ValidToDateString.PersianToEnglish().Split('/');
+                user.ValidTo = new DateTime(Convert.ToInt32(date[0]), Convert.ToInt32(date[1]), Convert.ToInt32(date[2]), CultureInfo.CurrentCulture.Calendar);
+            }
+
+            var notifications = new List<Application.Library.PresentationNotifier.PresentationNotifierModel>();
+            var result = await _userManager.CreateAsync(user, input.Password);
+            if (result.Succeeded)
+            {
+                if (input.Avatar is not null)
+                {
+                    string path = Path.Combine(_environment.WebRootPath, "img", "avatar");
+                    string name = user.Id + FileUploader.GetFileExtension(input.Avatar);
+                    await FileUploader.Upload(input.Avatar, path, name);
+                    user.Avatar = name;
+
+                    var updateResult = await _userManager.UpdateAsync(user);
+                    if (!result.Succeeded)
+                    {
+                        foreach (var err in result.Errors)
+                            notifications.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
+                            {
+                                Description = _localizer[err.Description],
+                                Title = _localizer["Exception"],
+                                Type = ViewNotificationTypes.error
+                            });
+
+                        TempData.Put("NotificationList", notifications);
+
+                        return View();
+                    }
+                }
+
+                notifications.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
+                {
+                    Description = _localizer[Application.Library.Messages.SuccessMessage.OperationSuccess],
+                    Title = _localizer["Success"],
+                    Type = ViewNotificationTypes.success
+                });
+            }
+            else
+                foreach (var err in result.Errors)
+                    notifications.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
+                    {
+                        Description = _localizer[err.Description],
+                        Title = _localizer["Exception"],
+                        Type = ViewNotificationTypes.error
+                    });
+
+            TempData.Put("NotificationList", notifications);
+            return RedirectToAction(nameof(Register));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> SystemUser(int? p, int? size)
+        {
+            int pageNum = p ?? 1;
+            int pageSize = size ?? PagedListDefaults.GetPageSize();
+
+            ViewData["Data"] = await _userManager.Users.AsNoTracking().OrderByDescending(a => a.RegisterDate).ToPagedListAsync(pageNum, pageSize);
             return View();
         }
     }

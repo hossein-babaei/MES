@@ -68,6 +68,8 @@ namespace MES.Controllers
         [Display(Name = "Home Page")]
         public async Task<IActionResult> Index()
         {
+            //var x = HttpContext.Request.Host.Value;
+            //var xx = Dns.GetHostEntry("10.1.10.229").HostName;
             //await _workflowInfoService.CreateWorkflow(3, _userManager.GetUserId(User), "Step 1", 174, 58, "Test", "<h1>Test</h1>", "", new List<string> { "f3c896a7-b175-439d-b1bd-d219a62c5ecd" },
             //    new List<WorkflowStepDataDTO>() { new WorkflowStepDataDTO { PropertyName = "Id", PropertyType = WorkflowStepDataPropType.PrimaryKey, PropertyValue = "e9b9954c-27b7-4bbd-84a7-483aea6e8261" } });
 

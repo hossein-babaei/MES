@@ -12,6 +12,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using X.PagedList;
 using MES.Application.Library.Enums;
+using MES.Domain.Models;
 
 namespace MES.Mvc.Controllers
 {
@@ -105,6 +106,71 @@ namespace MES.Mvc.Controllers
 
             return PartialView(data);
         }
+
+        #region SystemUser
+        [HttpPost]
+        public async Task<IActionResult> SystemUser(PagedListRequestModel request)
+        {
+            request = AdvancedSearch.ProccessRequest(request, "Id", "desc");
+
+            var data = await db.ApplicationUser.FromSqlRaw(AdvancedSearch.MakeQuery(request.Input, "SystemUser", db))
+                .OrderBy(request.SortBy, request.SortType).ToPagedListAsync(request);
+
+            ViewData["Data"] = data;
+
+            return PartialView();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditSystemUser(InlineEditVM input)
+        {
+            if (string.IsNullOrEmpty(input.CacheId))
+            {
+                var item = await db.ApplicationUser.SingleOrDefaultAsync(a => a.Id.Equals(input.RowId));
+                if (item == null)
+                    return NotFound();
+
+                if (input.Column == "Firstname")
+                    item.Firstname = input.Value;
+                else if (input.Column == "Lastname")
+                    item.Lastname = input.Value;
+                else if (input.Column == "Email")
+                    item.Email = input.Value;
+                else if (input.Column == "PhoneNumber")
+                    item.PhoneNumber = input.Value;
+
+                try
+                {
+                    await db.SaveChangesAsync();
+                }
+                catch (Exception e)
+                {
+                    return StatusCode(500, e.Message);
+                }
+            }
+            else
+            {
+                var cachedData = _memoryCache.Get<List<ApplicationUser>>(input.CacheId);
+                var item = cachedData.SingleOrDefault(a => a.Id.Equals(input.RowId));
+                if (item == null)
+                    return NotFound();
+
+                if (input.Column == "Firstname")
+                    item.Firstname = input.Value;
+                else if (input.Column == "Lastname")
+                    item.Lastname = input.Value;
+                else if (input.Column == "Email")
+                    item.Email = input.Value;
+                else if (input.Column == "PhoneNumber")
+                    item.PhoneNumber = input.Value;
+
+                cachedData.Add(item);
+
+                _memoryCache.Set(input.CacheId, cachedData);
+            }
+            return Json(true);
+        }
+        #endregion
 
         #region SystemTranslate
         [HttpPost]

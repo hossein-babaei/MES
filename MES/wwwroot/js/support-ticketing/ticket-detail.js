@@ -194,7 +194,7 @@ function progressHandler(event) {
     $('#' + tagId + ' .progress').fadeIn(10);
     var bar = $('#' + tagId + ' .progress-bar');
     bar.css('width', percent);
-    bar.attr("aria-valuenow", percent);
+    bar.attr('aria-valuenow', percent);
 }
 function completeHandler() {
     notify(translate('Your file has been uploaded successfully'), 'success');
@@ -204,13 +204,13 @@ function completeHandler() {
     ticketInput.isReadOnly = false;
 }
 function transferFailed() {
-    notify(translate('An error occurred while transferring the file')), 'error');
+    notify(translate('An error occurred while transferring the file'), 'error');
     setTimeout(function () {
         $('#' + tagId).remove();
         //enabling send button
         sendButton.attr('disabled', false);
         ticketInput.isReadOnly = false;
-    }, 1000)
+    }, 1000);
 }
 //------------------------------------attachment upload--------------------------------------------
 

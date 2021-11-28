@@ -38,13 +38,16 @@ function goUp() {
         scrollTop: 0
     }, 500);
 }
-function submitGeneral(form) {
-    if ($(form).data('valid') == 1) {
-        if ($(form).valid() == true) {
+function submitGeneral(formId) {
+    if ($(formId).data('valid') == 1) {
+        if ($(formId).valid() == true) {
             preloader();
-            $(form).submit();
+            $(formId).submit();
         }
     }
+}
+function resetForm(formId) {
+    $(formId).get(0).reset();
 }
 function notify(msg, type) {
     toastr.options = {
@@ -398,6 +401,155 @@ function imgToSvg(tag) {
 $('img.svg').each(function () {
     imgToSvg(this);
 });
+
+function initializeDateTimePicker(type, selector) {
+    let calType = 'persian';
+    let initialValType = 'persian';
+    if (isRtl == 0) {
+        calType = 'gregorian';
+        initialValType = 'gregorian';
+    }
+
+    switch (type) {
+        case (DateTimePickerType.time):
+            $(selector).persianDatepicker({
+                calendarType: calType,
+                initialValueType: initialValType,
+                initialValue: true,
+                onlyTimePicker: true,
+                autoClose: true,
+                position: "auto",
+                format: 'HH:mm',
+                timePicker: {
+                    second: {
+                        enabled: false
+                    }
+                }
+            });
+            break;
+        case (DateTimePickerType.nullableTime):
+            $(selector).persianDatepicker({
+                calendarType: calType,
+                initialValue: false,
+                onlyTimePicker: true,
+                autoClose: true,
+                position: "auto",
+                format: 'HH:mm',
+                timePicker: {
+                    second: {
+                        enabled: false
+                    }
+                }
+            });
+            break;
+        case (DateTimePickerType.date):
+            $(selector).persianDatepicker({
+                calendarType: calType,
+                initialValueType: initialValType,
+                initialValue: true,
+                autoClose: true,
+                minDate: new persianDate().unix() * 1000,
+                timePicker: {
+                    enabled: false
+                },
+                format: 'YYYY/MM/DD',
+                position: "auto",
+                navigator: {
+                    enabled: true,
+                    scroll: {
+                        "enabled": false
+                    }
+                },
+                toolbox: {
+                    calendarSwitch: {
+                        enabled: false
+                    }
+                }
+            });
+            break;
+        case (DateTimePickerType.nullableDate):
+            $(selector).persianDatepicker({
+                calendarType: calType,
+                initialValue: false,
+                autoClose: true,
+                minDate: new persianDate().unix() * 1000,
+                timePicker: {
+                    enabled: false
+                },
+                format: 'YYYY/MM/DD',
+                position: "auto",
+                navigator: {
+                    enabled: true,
+                    scroll: {
+                        "enabled": false
+                    }
+                },
+                toolbox: {
+                    calendarSwitch: {
+                        enabled: false
+                    }
+                }
+            });
+            break;
+        case (DateTimePickerType.datetime):
+            $(selector).persianDatepicker({
+                calendarType: calType,
+                initialValueType: initialValType,
+                initialValue: true,
+                autoClose: true,
+                minDate: new persianDate().unix() * 1000,
+                timePicker: {
+                    enabled: true,
+                    second: {
+                        enabled: false
+                    }
+                },
+                format: 'YYYY/MM/DD HH:mm',
+                position: "auto",
+                navigator: {
+                    enabled: true,
+                    scroll: {
+                        "enabled": false
+                    }
+                },
+                toolbox: {
+                    calendarSwitch: {
+                        enabled: false
+                    }
+                }
+            });
+            break;
+        case (DateTimePickerType.nullableDatetime):
+            $(selector).persianDatepicker({
+                calendarType: calType,
+                initialValue: false,
+                autoClose: true,
+                minDate: new persianDate().unix() * 1000,
+                timePicker: {
+                    enabled: true,
+                    second: {
+                        enabled: false
+                    }
+                },
+                format: 'YYYY/MM/DD HH:mm',
+                position: "auto",
+                navigator: {
+                    enabled: true,
+                    scroll: {
+                        "enabled": false
+                    }
+                },
+                toolbox: {
+                    calendarSwitch: {
+                        enabled: false
+                    }
+                }
+            });
+            break;
+        default:
+            break;
+    }
+}
 
 function getSystemHelpContent(key, type) {
     if ($.trim(key) != '') {

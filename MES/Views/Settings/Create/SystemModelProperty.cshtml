@@ -41,6 +41,19 @@
                                 <span asp-validation-for="RelationType" class="text-danger"></span>
                             </div>
 
+                            <div class="form-group col-12">
+                                <label asp-for="SearchVisibility"></label>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="SearchVisibility" value="true" checked>
+                                    <label class="form-check-label" for="inlineRadio1">@Localizer["Visible"]</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="SearchVisibility" value="false">
+                                    <label class="form-check-label" for="inlineRadio2">@Localizer["Hidden"]</label>
+                                </div>
+                                <span asp-validation-for="SearchVisibility" class="text-danger"></span>
+                            </div>
+
                         </div>
                     </div>
                 </form>

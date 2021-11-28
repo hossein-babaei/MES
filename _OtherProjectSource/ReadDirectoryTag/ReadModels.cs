@@ -90,6 +90,9 @@ namespace ReadDirectoryTag
                         else
                         {
                             modelName = thisLine.Replace("public class ", "");
+                            if (modelName.Contains(':'))
+                                modelName = modelName.Split(':')[0].Trim();
+
                             item = new ModelsOutput
                             {
                                 Name = modelName,

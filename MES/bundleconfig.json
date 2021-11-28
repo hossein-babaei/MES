@@ -358,5 +358,17 @@
     "inputFiles": [
       "wwwroot/js/file-uploader/style.css"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/enums.min.js",
+    "inputFiles": [
+      "wwwroot/js/enums.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/account/register.min.js",
+    "inputFiles": [
+      "wwwroot/js/account/register.js"
+    ]
   }
 ]

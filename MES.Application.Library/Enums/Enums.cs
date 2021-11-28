@@ -225,4 +225,13 @@
     {
         Public
     }
+
+    public enum InlineEditDataType
+    {
+        Text,
+        Bool,
+        Enum,
+        Date,
+        Number
+    }
 }

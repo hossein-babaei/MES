@@ -4,6 +4,15 @@
     ViewData["Title"] = PgLocalizer["Register"];
 }
 
+@section Scripts{
+    <environment include="Development">
+        <script src="~/js/account/register.js" asp-append-version="true"></script>
+    </environment>
+    <environment exclude="Development">
+        <script src="~/js/account/register.min.js" asp-append-version="true"></script>
+    </environment>
+}
+
 <ol class="breadcrumb">
     <li class="breadcrumb-item">
         <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
@@ -18,13 +27,13 @@
         <div class="card-header">
             <div class="row">
                 <div class="col-auto">
-                    <button class="btn btn-primary" asp-action="SystemUser">@Localizer["Back to list"]</button>
+                    <a class="btn btn-primary" asp-action="SystemUser">@Localizer["Back to list"]</a>
                 </div>
             </div>
         </div>
         <div class="card-body">
 
-            <form asp-action="CreateSystemLanguage" data-valid="1" method="post" id="create-form" autocomplete="off">
+            <form asp-action="Register" data-valid="1" method="post" id="create-form" autocomplete="off" enctype="multipart/form-data">
                 <div class="container">
                     <div class="row d-flex align-items-end">
 
@@ -78,14 +87,20 @@
 
                         <div class="form-group col-md-6">
                             <label asp-for="ValidFromDateString"></label>
-                            <input asp-for="ValidFromDateString" class="form-control">
+                            <input asp-for="ValidFromDateString" readonly class="form-control">
                             <span asp-validation-for="ValidFromDateString" class="text-danger"></span>
                         </div>
 
                         <div class="form-group col-md-6">
                             <label asp-for="ValidToDateString"></label>
-                            <input asp-for="ValidToDateString" class="form-control">
+                            <input asp-for="ValidToDateString" readonly class="form-control">
                             <span asp-validation-for="ValidToDateString" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-12">
+                            <label asp-for="Avatar"></label>
+                            <input asp-for="Avatar" type="file" accept=".jpg,.png" class="form-control">
+                            <span asp-validation-for="Avatar" class="text-danger"></span>
                         </div>
 
                     </div>
@@ -93,8 +108,7 @@
             </form>
         </div>
         <div class="card-footer text-center">
-            <button class="btn btn-primary">@Localizer["Submit"]</button>
-            <button class="btn btn-danger">@Localizer["Cancel"]</button>
+            <button class="btn btn-primary" onclick="submitGeneral('#create-form')">@Localizer["Submit"]</button>
         </div>
     </div>
 </div>

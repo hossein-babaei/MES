@@ -1053,7 +1053,7 @@ namespace MES.Controllers
             return Json(await db.SystemModel.AsNoTracking().OrderBy(a => a.Name).ToDataSourceResultAsync(request));
         }
 
-        [HttpGet]
+        [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Model")]
         public async Task<IActionResult> CreateSystemModel(SystemModel s)
@@ -1207,6 +1207,7 @@ namespace MES.Controllers
                 item.Name = s.Name;
                 item.Type = s.Type;
                 item.RelationType = s.RelationType;
+                item.SearchVisibility = s.SearchVisibility;
 
                 try
                 {

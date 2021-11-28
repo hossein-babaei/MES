@@ -1,6 +1,6 @@
 ﻿//This file must be imported after the advanced search
 
-// usable types => text, bool, enum, date, number
+// usable types => text, bool, enum, date, number as InlineEditDataType in enum.js
 
 // -> enum type td must have [data-enum-name] attr
 // -> number type can has [data-step, data-min, data-max] attr
@@ -65,7 +65,7 @@ function cancelInlineEdit(t) {
     else
         td.text(initialValue);
 
-    if (type == 'number') {
+    if (type == InlineEditDataType.number) {
         let thisTdIndex = 0,
             colName = td.data('col-name'),
             thisTdNeighbor = td.parents('tr').find('td');
@@ -91,7 +91,7 @@ function saveInlineEdit(t) {
 
     let newVal = '',
         isValid = true;
-    if (type == 'text' || type == 'date') {
+    if (type == InlineEditDataType.text || type == InlineEditDataType.date) {
         newVal = td.find('input').val();
         newVal = $.trim(newVal);
         if (newVal == '') {
@@ -108,7 +108,7 @@ function saveInlineEdit(t) {
             td.data('val', newVal);
             td.text(newVal);
         }
-    } else if (type == 'enum') {
+    } else if (type == InlineEditDataType.enum) {
 
         newVal = td.find('select').val();
         if (!td.hasClass('edited'))
@@ -121,7 +121,7 @@ function saveInlineEdit(t) {
         td.data('val', newVal);
         td.text(newVal);
 
-    } else if (type == 'bool') {
+    } else if (type == InlineEditDataType.bool) {
         newVal = 'false';
         if (td.find('input').prop('checked'))
             newVal = 'true';
@@ -189,7 +189,7 @@ function makeTdEditable(td) {
     else
         v = newValue;
 
-    if (type == 'text') {
+    if (type == InlineEditDataType.text) {
 
         tag.append('<div class="td-input-container">' +
             '<input class="td-input" type="text" value="' + v + '" />' +
@@ -199,7 +199,7 @@ function makeTdEditable(td) {
 
         tag.find('input').focus();
         tag.find('input[type=text]').select();
-    } else if (type == 'enum') {
+    } else if (type == InlineEditDataType.enum) {
         //getting enum values and making select tag
         const enumName = tag.data('enum-name');
         $.post('/get-enum-values', { 'enumName': enumName }, function (r) {
@@ -220,7 +220,7 @@ function makeTdEditable(td) {
             tag.find('select').focus();
         }, 'json');
 
-    } else if (type == 'date') {
+    } else if (type == InlineEditDataType.date) {
 
         tag.append('<div class="td-input-container">' +
             '<input class="td-input date-picker" readonly type="text" value="' + v + '" />' +
@@ -259,7 +259,7 @@ function makeTdEditable(td) {
         });
 
         tag.find('input').focus();
-    } else if (type == 'bool') {
+    } else if (type == InlineEditDataType.bool) {
         let checked = '';
         if (v == 'true')
             checked = 'checked';
@@ -368,9 +368,9 @@ function onContextMenu(e) {
     ctxmenu.css('top', e.y + 'px').css('left', e.x + 'px');
     //save event to context menu
     ctxmenu.data('event', e.target);
-    ctxmenu.find('ul').html('<li onclick="makeTdEditableByCtxMenu(this)">Edit</li>');
+    ctxmenu.find('ul').html('<li class="menu-item" onclick="makeTdEditableByCtxMenu(this)"><span>' + translate('Edit') + '</span></li>');
     if ($(e.target).hasClass('edited'))
-        ctxmenu.find('ul').append('<li onclick="discardInlineEditChanges(this)">Discard Changes</li>');
+        ctxmenu.find('ul').append('<li class="menu-item" onclick="discardInlineEditChanges(this)"><span>' + translate('Discard Changes') + '</span></li>');
 
     //alert($(e.target).text() + ' clicked!');
     //show element

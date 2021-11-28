@@ -38,7 +38,9 @@ namespace MES.Application.Library.StaticContents
                 "Type",
                 "Or",
                 "And",
-                "Query glue"
+                "Query glue",
+                "Edit",
+                "Discard Changes"
             };
         }
     }

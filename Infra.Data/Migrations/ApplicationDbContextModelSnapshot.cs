@@ -55,6 +55,12 @@ namespace MES.Infra.Data.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
 
+                    b.Property<string>("AccessibleFromIpAddesses")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AccessibleFromPcNames")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ApiAccessKey")
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
@@ -124,6 +130,15 @@ namespace MES.Infra.Data.Migrations
                     b.Property<string>("UserName")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime>("ValidFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ValidTo")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("WindowsUser")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -1481,7 +1496,7 @@ namespace MES.Infra.Data.Migrations
                             NativeName = "English (United States)",
                             RegionShortName = "US",
                             RowId = "409f398b-5efd-4ab2-bd0c-36106b069fa6",
-                            RowVersion = new byte[] { 177 }
+                            RowVersion = new byte[] { 252 }
                         },
                         new
                         {
@@ -1494,7 +1509,7 @@ namespace MES.Infra.Data.Migrations
                             NativeName = "فارسی (ایران)",
                             RegionShortName = "IR",
                             RowId = "3f41223e-8e23-4d04-b2f4-cd109acf7ae8",
-                            RowVersion = new byte[] { 230 }
+                            RowVersion = new byte[] { 228 }
                         });
                 });
 
@@ -1860,7 +1875,7 @@ namespace MES.Infra.Data.Migrations
                             Id = 1L,
                             IsSystemic = true,
                             RowId = "072256ca-ff84-4b8f-814e-c5c6f994f19a",
-                            RowVersion = new byte[] { 110 },
+                            RowVersion = new byte[] { 40 },
                             Title = "Default"
                         });
                 });
