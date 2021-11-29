@@ -15,6 +15,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using MES.Mvc.Configurations;
 using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
 using MES.Application.ViewModels;
@@ -367,8 +368,95 @@ namespace MES.Controllers
             int pageNum = p ?? 1;
             int pageSize = size ?? PagedListDefaults.GetPageSize();
 
+            ViewData["DefaultPassword"] = ConfigurationManager.AppSetting["Config:DefaultPassword"];
+
             ViewData["Data"] = await _userManager.Users.AsNoTracking().OrderByDescending(a => a.RegisterDate).ToPagedListAsync(pageNum, pageSize);
             return View();
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "User Lock (Ajax)")]
+        public async Task<IActionResult> UserLock(string id, string note)
+        {
+            if (!string.IsNullOrEmpty(id))
+            {
+                var user = await _userManager.FindByIdAsync(id);
+                if (user != null)
+                {
+                    if (!string.IsNullOrWhiteSpace(note))
+                    {
+                        user.LockoutReason = note;
+                        var updateResult = await _userManager.UpdateAsync(user);
+                        if (!updateResult.Succeeded)
+                        {
+                            TempData.Put("Notification", _notification.CustomError(_localizer["The operation was not successful. Error in note update."].ToString()));
+                            return Redirect(Request.Headers["Referer"].ToString());
+                        }
+                    }
+                    await _userManager.SetLockoutEnabledAsync(user, true);
+                    var result = await _userManager.SetLockoutEndDateAsync(user, DateTime.Now.AddYears(10));
+                    if (result.Succeeded)
+                        TempData.Put("Notification", _notification.GlobalSuccess());
+                    else
+                        TempData.Put("Notification", _notification.CustomError(_localizer["The operation was not successful."].ToString()));
+                }
+                else
+                    TempData.Put("Notification", _notification.CustomError(_localizer["The user not found."].ToString()));
+            }
+            else
+                TempData.Put("Notification", _notification.CustomError(_localizer["The request not valid."].ToString()));
+
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "User Unlock (Ajax)")]
+        public async Task<IActionResult> UserUnlock(string id)
+        {
+            if (!string.IsNullOrEmpty(id))
+            {
+                var user = await _userManager.FindByIdAsync(id);
+                if (user != null)
+                {
+                    user.LockoutReason = "";
+                    var updateResult = await _userManager.UpdateAsync(user);
+                    if (!updateResult.Succeeded)
+                    {
+                        TempData.Put("Notification", _notification.CustomError(_localizer["The operation was not successful. Error in note update."].ToString()));
+                        return Redirect(Request.Headers["Referer"].ToString());
+                    }
+                    var result = await _userManager.SetLockoutEndDateAsync(user, null);
+                    if (result.Succeeded)
+                        TempData.Put("Notification", _notification.GlobalSuccess());
+                    else
+                        TempData.Put("Notification", _notification.CustomError(_localizer["The operation was not successful."].ToString()));
+                }
+                else
+                    TempData.Put("Notification", _notification.CustomError(_localizer["The user not found."].ToString()));
+            }
+            else
+                TempData.Put("Notification", _notification.CustomError(_localizer["The request not valid."].ToString()));
+
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Reset Password (Ajax)")]
+        public async Task<IActionResult> ResetPassword(string id)
+        {
+            var userInfo = await _userManager.FindByIdAsync(id);
+            var removePasswordResult = await _userManager.RemovePasswordAsync(userInfo);
+            if (removePasswordResult.Succeeded)
+            {
+                var addPasswordResult = await _userManager.AddPasswordAsync(userInfo, ConfigurationManager.AppSetting["Config:DefaultPassword"]);
+                if (addPasswordResult.Succeeded)
+                    return Json(new { msg = _localizer["The opration was successful."].ToString(), status = "success" });
+            }
+
+            return Json(new { msg = _localizer["The opration was not successful."].ToString(), status = "error" });
         }
     }
 }

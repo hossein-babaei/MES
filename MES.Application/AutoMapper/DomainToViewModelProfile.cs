@@ -38,6 +38,10 @@ namespace MES.Application.AutoMapper
 
             CreateMap<SystemMail, SystemMailViewModel>();
 
+            CreateMap<ApplicationRole, SystemRoleViewModel>();
+
+            CreateMap<ApplicationUser, SystemUserViewModel>();
+
             CreateMap<SystemModel, SystemModelViewModel>();
 
             CreateMap<SystemModelProperty, SystemModelPropertyViewModel>();

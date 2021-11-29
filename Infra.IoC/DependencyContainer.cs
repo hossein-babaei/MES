@@ -14,8 +14,10 @@ using MES.Domain.CommandHandlers.System.SystemCompanySmsTemplate;
 using MES.Domain.CommandHandlers.System.SystemHelp;
 using MES.Domain.CommandHandlers.System.SystemLanguage;
 using MES.Domain.CommandHandlers.System.SystemMail;
+using MES.Domain.CommandHandlers.System.SystemRole;
 using MES.Domain.CommandHandlers.System.SystemRoute;
 using MES.Domain.CommandHandlers.System.SystemTranslate;
+using MES.Domain.CommandHandlers.System.SystemUser;
 using MES.Domain.CommandHandlers.Workflow.WorkflowInfo;
 using MES.Domain.CommandHandlers.Workflow.WorkflowInfo.Custom;
 using MES.Domain.CommandHandlers.Workflow.WorkflowMessage;
@@ -35,8 +37,10 @@ using MES.Domain.Commands.System.SystemCompanySmsTemplate;
 using MES.Domain.Commands.System.SystemHelp;
 using MES.Domain.Commands.System.SystemLanguage;
 using MES.Domain.Commands.System.SystemMail;
+using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
 using MES.Domain.Commands.System.SystemTranslate;
+using MES.Domain.Commands.System.SystemUser;
 using MES.Domain.Commands.Workflow.WorkflowInfo;
 using MES.Domain.Commands.Workflow.WorkflowInfo.Custom;
 using MES.Domain.Commands.Workflow.WorkflowMessage;
@@ -118,6 +122,14 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<EditSystemHelpCommand, List<PresentationNotifierModel>>, EditSystemHelpHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemHelpCommand, List<PresentationNotifierModel>>, DeleteSystemHelpHandler>();
 
+            services.AddScoped<IRequestHandler<CreateSystemRoleCommand, List<PresentationNotifierModel>>, CreateSystemRoleHandler>();
+            services.AddScoped<IRequestHandler<EditSystemRoleCommand, List<PresentationNotifierModel>>, EditSystemRoleHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemRoleCommand, List<PresentationNotifierModel>>, DeleteSystemRoleHandler>();
+
+            services.AddScoped<IRequestHandler<CreateSystemUserCommand, List<PresentationNotifierModel>>, CreateSystemUserHandler>();
+            services.AddScoped<IRequestHandler<EditSystemUserCommand, List<PresentationNotifierModel>>, EditSystemUserHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemUserCommand, List<PresentationNotifierModel>>, DeleteSystemUserHandler>();
+
             services.AddScoped<IRequestHandler<CreateWorkflowInfoCommand, List<PresentationNotifierModel>>, CreateWorkflowInfoHandler>();
             services.AddScoped<IRequestHandler<EditWorkflowInfoCommand, List<PresentationNotifierModel>>, EditWorkflowInfoHandler>();
             services.AddScoped<IRequestHandler<DeleteWorkflowInfoCommand, List<PresentationNotifierModel>>, DeleteWorkflowInfoHandler>();
@@ -167,6 +179,8 @@ namespace MES.IoC
             services.AddScoped<ISystemHelpService, SystemHelpService>();
             services.AddScoped<ISystemRouteService, SystemRouteService>();
             services.AddScoped<ISystemTranslateService, SystemTranslateService>();
+            services.AddScoped<ISystemRoleService, SystemRoleService>();
+            services.AddScoped<ISystemUserService, SystemUserService>();
             services.AddScoped<IWorkflowInfoService, WorkflowInfoService>();
             services.AddScoped<IWorkflowTempInfoService, WorkflowTempInfoService>();
             services.AddScoped<IWorkflowMessageCategoryService, WorkflowMessageCategoryService>();
@@ -186,6 +200,8 @@ namespace MES.IoC
             services.AddScoped<ISystemHelpRepository, SystemHelpRepository>();
             services.AddScoped<ISystemRouteRepository, SystemRouteRepository>();
             services.AddScoped<ISystemTranslateRepository, SystemTranslateRepository>();
+            services.AddScoped<ISystemRoleRepository, SystemRoleRepository>();
+            services.AddScoped<ISystemUserRepository, SystemUserRepository>();
             services.AddScoped<IWorkflowInfoRepository, WorkflowInfoRepository>();
             services.AddScoped<IWorkflowTempInfoRepository, WorkflowTempInfoRepository>();
             services.AddScoped<IWorkflowMessageCategoryRepository, WorkflowMessageCategoryRepoistory>();

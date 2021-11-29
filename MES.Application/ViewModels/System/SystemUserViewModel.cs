@@ -2,23 +2,24 @@
 using System;
 using System.ComponentModel.DataAnnotations;
 
-namespace MES.Application.ViewModels
+namespace MES.Application.ViewModels.System
 {
-    public class ApplicationUserViewModel
+    public class SystemUserViewModel
     {
+        public string Id { get; set; }
+        public string Password { get; set; }
         public string UserName { get; set; }
         public string Email { get; set; }
+        public bool EmailConfirmed { get; set; }
         public string PhoneNumber { get; set; }
-        public string Password { get; set; }
+        public bool PhoneNumberConfirmed { get; set; }
         public string Firstname { get; set; }
         public string Lastname { get; set; }
         public string Avatar { get; set; }
-        public DateTime ValidFrom { get; set; }
-        public DateTime ValidTo { get; set; }
-        public string LockoutReason { get; set; }
-        public string AccessibleFromPcNames { get; set; }
         public string AccessibleFromIpAddesses { get; set; }
-        public string WindowsUser { get; set; }
+        public string AccessibleFromPcNames { get; set; }
+        public DateTime ValidFrom { get; set; }
+        public DateTime? ValidTo { get; set; }
     }
 
     public class CreateUserViewModel

@@ -1,6 +1,7 @@
 ﻿@model ApplicationUser
 
 @{
+    string defaultPassword = ViewData["DefaultPassword"].ToString();
     ViewData["Title"] = PgLocalizer["System User"];
     var data = (IPagedList<ApplicationUser>)ViewData["Data"];
 
@@ -21,6 +22,7 @@
 
 @section Scripts{
     <script src="~/js/table-inline-edit.js" asp-append-version="true"></script>
+    <script src="~/js/account/system-user.min.js" asp-append-version="true"></script>
 }
 
 <ol class="breadcrumb">
@@ -84,7 +86,15 @@
                                         @Localizer["Extra"]
                                     </button>
                                     <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                        <a class="dropdown-item">@Localizer["Reset Password"]</a>
+                                        <button class="dropdown-item" onclick="resetPassword('@item.Id')">@Localizer["Reset Password"]</button>
+                                        @if (item.LockoutEnd.HasValue && item.LockoutEnd.Value > DateTime.Now)
+                                        {
+                                            <a class="dropdown-item" asp-action="UserUnlock" asp-controller="Account">@Localizer["Unblock"]</a>
+                                        }
+                                        else
+                                        {
+                                            <button class="dropdown-item" onclick="blockUser('@item.Id')">@Localizer["Block"]</button>
+                                        }
                                         <a class="dropdown-item" href="#">Print</a>
                                         <a class="dropdown-item" href="#">Report</a>
                                     </div>
@@ -116,6 +126,64 @@
                 </div>
             </div>
 
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="reset-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">@Localizer["Reset user password"]</h4>
+                <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="reset-form" autocomplete="off" asp-controller="Account" asp-action="ResetPassword">
+
+                    <input type="hidden" name="id" />
+
+                    <div class="alert alert-dark" role="alert">
+                        <p>
+                            @Localizer["If you want to reset the user password, click the reset button."]
+                        </p>
+                        <p>
+                            @Localizer[$"The user password will change to {defaultPassword}."]
+                        </p>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+                <button class="btn btn-primary" type="button" onclick="submitReset()">@Localizer["Reset"]</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="block-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">@Localizer["Block account"]</h4>
+                <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <form id="block-from" asp-action="UserLock" asp-controller="Account" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <div>
+                        <label>@Localizer["Lockout reason"]</label>
+                        <input class="form-control" name="note" autocomplete="off" placeholder="@Localizer["Type here..."]">
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+                <button class="btn btn-primary" type="button" onclick="$('#block-form').submit()">@Localizer["Submit"]</button>
+            </div>
         </div>
     </div>
 </div>

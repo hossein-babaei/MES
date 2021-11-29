@@ -370,5 +370,11 @@
     "inputFiles": [
       "wwwroot/js/account/register.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/account/system-user.min.js",
+    "inputFiles": [
+      "wwwroot/js/account/system-user.js"
+    ]
   }
 ]

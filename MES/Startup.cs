@@ -26,6 +26,7 @@ using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using MediatR;
 using MES.Mvc.Middlewares;
+using Microsoft.AspNetCore.Server.IISIntegration;
 
 namespace MES
 {

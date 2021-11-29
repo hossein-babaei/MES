@@ -12,8 +12,10 @@ using MES.Domain.Commands.System.SystemEnumValue;
 using MES.Domain.Commands.System.SystemHelp;
 using MES.Domain.Commands.System.SystemLanguage;
 using MES.Domain.Commands.System.SystemMail;
+using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
 using MES.Domain.Commands.System.SystemTranslate;
+using MES.Domain.Commands.System.SystemUser;
 using MES.Domain.Commands.Workflow.WorkflowInfo;
 using MES.Domain.Commands.Workflow.WorkflowMessage;
 using MES.Domain.Commands.Workflow.WorkflowMessageCategory;
@@ -52,6 +54,26 @@ namespace MES.Application.AutoMapper
             CreateMap<CreateSystemCompanyCommand, SystemCompany>();
             CreateMap<EditSystemCompanyCommand, SystemCompany>();
             CreateMap<DeleteSystemCompanyCommand, SystemCompany>();
+
+            CreateMap<SystemRoleViewModel, CreateSystemRoleCommand>()
+                .ConstructUsing(c => new CreateSystemRoleCommand(c.Name));
+            CreateMap<SystemRoleViewModel, EditSystemRoleCommand>()
+                .ConstructUsing(c => new EditSystemRoleCommand(c.Id, c.Name));
+            CreateMap<SystemRoleViewModel, DeleteSystemRoleCommand>()
+                .ConstructUsing(c => new DeleteSystemRoleCommand(c.Id));
+            CreateMap<CreateSystemRoleCommand, ApplicationRole>();
+            CreateMap<EditSystemRoleCommand, ApplicationRole>();
+            CreateMap<DeleteSystemRoleCommand, ApplicationRole>();
+
+            CreateMap<SystemUserViewModel, CreateSystemUserCommand>()
+                .ConstructUsing(c => new CreateSystemUserCommand(c.Password, c.UserName, c.Email, c.EmailConfirmed, c.PhoneNumber, c.PhoneNumberConfirmed, c.Firstname, c.Lastname, c.Avatar, c.AccessibleFromIpAddesses, c.AccessibleFromPcNames, c.ValidFrom, c.ValidTo));
+            CreateMap<SystemUserViewModel, EditSystemUserCommand>()
+                .ConstructUsing(c => new EditSystemUserCommand(c.Id, c.UserName, c.Email, c.EmailConfirmed, c.PhoneNumber, c.PhoneNumberConfirmed, c.Firstname, c.Lastname, c.Avatar, c.AccessibleFromIpAddesses, c.AccessibleFromPcNames, c.ValidFrom, c.ValidTo));
+            CreateMap<SystemUserViewModel, DeleteSystemUserCommand>()
+                .ConstructUsing(c => new DeleteSystemUserCommand(c.Id));
+            CreateMap<CreateSystemUserCommand, ApplicationUser>();
+            CreateMap<EditSystemUserCommand, ApplicationUser>();
+            CreateMap<DeleteSystemUserCommand, ApplicationUser>();
 
 
             CreateMap<SystemCompanyMailSettingViewModel, CreateSystemCompanyMailSettingCommand>()

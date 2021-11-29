@@ -35,6 +35,7 @@ using MES.Application.Library.DTO;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Caching.Distributed;
 using Newtonsoft.Json;
+using Microsoft.AspNetCore.HttpOverrides;
 
 namespace MES.Controllers
 {
@@ -52,7 +53,7 @@ namespace MES.Controllers
         private readonly IWorkflowStepService _workflowStepService;
         private readonly string culture = CultureInfo.CurrentCulture.Name;
 
-        public HomeController(IUnitOfWork unitOfWork, ApplicationDbContext context, IDistributedCache distributedCache, ILogger<HomeController> logger, UserManager<ApplicationUser> userManager, ISystemTranslateService systemTranslate, IWorkflowInfoService workflowInfoService, IWorkflowStepService workflowStepService)
+        public HomeController(IUnitOfWork unitOfWork,  ApplicationDbContext context, IDistributedCache distributedCache, ILogger<HomeController> logger, UserManager<ApplicationUser> userManager, ISystemTranslateService systemTranslate, IWorkflowInfoService workflowInfoService, IWorkflowStepService workflowStepService)
         {
             _unitOfWork = unitOfWork;
             db = context;
@@ -64,6 +65,7 @@ namespace MES.Controllers
             _workflowStepService = workflowStepService;
         }
 
+        [Authorize]
         [HttpGet]
         [Display(Name = "Home Page")]
         public async Task<IActionResult> Index()
