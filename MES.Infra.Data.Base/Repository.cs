@@ -40,6 +40,11 @@ namespace MES.Infra.Data.Base
             return DbSet.Where(expression);
         }
 
+        public virtual IQueryable<T> RawSql(string sql)
+        {
+            return DbSet.FromSqlRaw(sql);
+        }
+
         public virtual void Add(T entity)
         {
             if (_validation.Invoke(CommandType.Insert, entity))

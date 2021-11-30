@@ -41,6 +41,9 @@ namespace MES.Application.AutoMapper
             CreateMap<ApplicationRole, SystemRoleViewModel>();
 
             CreateMap<ApplicationUser, SystemUserViewModel>();
+            CreateMap<ApplicationUser, EditUserViewModel>()
+                .ForMember(dto => dto.ValidFromDateString, conf => conf.MapFrom(item => item.ValidFrom.ToString("yyyy/MM/dd")))
+                .ForMember(dto => dto.ValidToDateString, conf => conf.MapFrom(item => item.ValidTo.HasValue ? item.ValidTo.Value.ToString("yyyy/MM/dd") : null));
 
             CreateMap<SystemModel, SystemModelViewModel>();
 

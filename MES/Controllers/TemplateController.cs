@@ -1,5 +1,6 @@
 ﻿using Helpers;
 using Helpers.Controller;
+using MES.Application.Interfaces;
 using MES.Application.Interfaces.System;
 using MES.Application.Library.Enums;
 using MES.Application.Library.PresentationNotifier;
@@ -33,6 +34,7 @@ namespace MES.Mvc.Controllers
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IStringLocalizer<MessageResource> _localizer;
+        private readonly IAdvancedSearchService _advancedSearch;
         private readonly MemoryCacheEntryOptions options = new() { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(20) };
 
         public TemplateController(
@@ -41,10 +43,11 @@ namespace MES.Mvc.Controllers
             ISystemLanguageService languageService,
             ISystemTranslateService translateService,
             ISystemHelpService helpService,
-            IMemoryCache memoryCache, 
-            GenerateViewNotification notification, 
+            IMemoryCache memoryCache,
+            GenerateViewNotification notification,
             UserManager<ApplicationUser> userManager,
-            IStringLocalizer<MessageResource> localizer)
+            IStringLocalizer<MessageResource> localizer, 
+            IAdvancedSearchService advancedSearch)
         {
             db = context;
             _uow = uow;
@@ -55,6 +58,7 @@ namespace MES.Mvc.Controllers
             _notification = notification;
             _userManager = userManager;
             _localizer = localizer;
+            _advancedSearch = advancedSearch;
         }
 
         public IActionResult DiscardEditForm(string id)
@@ -110,7 +114,7 @@ namespace MES.Mvc.Controllers
             {
                 SortBy = "Id",
                 SortType = "desc",
-                Input = AdvancedSearch.MakeSearchString(AdvancedSearchGlue.Initial, "readonly", "SystemLanguage", SystemModelPropertyRelationType.One, "SystemLanguage", true, "eq", item.Id.ToString()),
+                Input = _advancedSearch.MakeSearchString(AdvancedSearchGlue.Initial, "readonly", "SystemLanguage", SystemModelPropertyRelationType.One, "SystemLanguage", true, "eq", item.Id.ToString()),
                 TargetControllerForEditUrl = "Template"
             };
 
@@ -263,7 +267,7 @@ namespace MES.Mvc.Controllers
             {
                 SortBy = "Id",
                 SortType = "desc",
-                Input = AdvancedSearch.MakeSearchString(AdvancedSearchGlue.Initial, "readonly", "SystemLanguage", SystemModelPropertyRelationType.One, "SystemLanguage", true, "eq", item.Id.ToString()),
+                Input = _advancedSearch.MakeSearchString(AdvancedSearchGlue.Initial, "readonly", "SystemLanguage", SystemModelPropertyRelationType.One, "SystemLanguage", true, "eq", item.Id.ToString()),
                 TargetControllerForEditUrl = "Template"
             };
 
@@ -423,7 +427,7 @@ namespace MES.Mvc.Controllers
             {
                 SortBy = "Id",
                 SortType = "desc",
-                Input = AdvancedSearch.MakeSearchString(AdvancedSearchGlue.Initial, "readonly", "SystemTranslate", SystemModelPropertyRelationType.One, "SystemTranslate", true, "eq", item.Id.ToString()),
+                Input = _advancedSearch.MakeSearchString(AdvancedSearchGlue.Initial, "readonly", "SystemTranslate", SystemModelPropertyRelationType.One, "SystemTranslate", true, "eq", item.Id.ToString()),
                 TargetControllerForEditUrl = "Template"
             };
             ViewData["SystemHelps"] = help;

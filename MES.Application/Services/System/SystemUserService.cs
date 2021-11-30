@@ -1,17 +1,67 @@
 ﻿using AutoMapper;
+using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.System;
+using MES.Application.Library.StaticContents;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemUser;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
+using Microsoft.EntityFrameworkCore;
+using MES.Application.Library.Extenstions;
+using System.Linq;
+using System.Threading.Tasks;
+using X.PagedList;
+using MES.Domain.Interfaces.Helpers;
 
 namespace MES.Application.Services.System
 {
     public class SystemUserService : Service<ApplicationUser, SystemUserViewModel, CreateSystemUserCommand, EditSystemUserCommand, DeleteSystemUserCommand>, ISystemUserService
     {
-        public SystemUserService(ISystemUserRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSystemUserCommand(), new EditSystemUserCommand(), new DeleteSystemUserCommand())
+        private readonly IMapper _autoMapper;
+        private readonly IAdvancedSearch _advancedSearch;
+        private readonly ISystemUserRepository _repository;
+
+        public SystemUserService(IAdvancedSearch advancedSearch, ISystemUserRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSystemUserCommand(), new EditSystemUserCommand(), new DeleteSystemUserCommand())
         {
+            _autoMapper = autoMapper;
+            _repository = repository;
+            _advancedSearch = advancedSearch;
+        }
+
+        public async Task<EditUserViewModel> GetEdit(string id)
+        {
+            return await _repository.Get().Where(a => a.Id.Equals(id)).AsNoTracking().ProjectTo<EditUserViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();
+        }
+
+        public async Task<bool> PhoneNumberIsDuplicate(string phoneNumber, string userId)
+        {
+            return await _repository.Get().AnyAsync(a => a.PhoneNumber.Equals(phoneNumber) && !a.Id.Equals(userId));
+        }
+
+        public async Task<IPagedList<SystemUserListViewModel>> SystemUserList(int? pageNumber, int? pageSize)
+        {
+            return await _repository.SystemUserList().AsNoTracking().ProjectTo<SystemUserListViewModel>(_autoMapper.ConfigurationProvider)
+                .OrderByDescending(a => a.RegisterDate).ToPagedListAsync(pageNumber ?? 1, pageSize ?? PagedListDefaults.GetPageSize());
+        }
+
+        public async Task<IPagedList<SystemUserListViewModel>> SystemUserListSearch(PagedListRequestModel request, string defaultSortBy, string defaultSortType)
+        {
+            request = _advancedSearch.ProccessRequest(request, defaultSortBy, defaultSortType);
+
+            return await _repository.RawSql(_advancedSearch.MakeQuery(request.Input, "SystemUser")).Select(a => new SystemUserListViewModel
+            {
+                Avatar = a.Avatar,
+                Email = a.Email,
+                Firstname = a.Firstname,
+                HasRole = a.UserRoles_User.Any(),
+                Id = a.Id,
+                Lastname = a.Lastname,
+                LockoutEnd = a.LockoutEnd,
+                PhoneNumber = a.PhoneNumber,
+                RegisterDate = a.RegisterDate,
+                UserName = a.UserName
+            }).OrderBy(request.SortBy, request.SortType).ToPagedListAsync(request.PageNumber ?? 1, request.PageSize ?? PagedListDefaults.GetPageSize());
         }
     }
 }

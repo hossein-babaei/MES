@@ -22,6 +22,7 @@ using MES.Domain.Commands.Workflow.WorkflowMessageCategory;
 using MES.Domain.Commands.Workflow.WorkflowRecipient;
 using MES.Domain.Commands.Workflow.WorkflowStep;
 using MES.Domain.Commands.Workflow.WorkflowStepData;
+using MES.Domain.DirectCommands.System.SystemUser;
 using MES.Domain.DirectCommands.Workflow.WorkflowMessage;
 using MES.Domain.DirectCommands.Workflow.WorkflowStep;
 using MES.Domain.Models;
@@ -74,6 +75,7 @@ namespace MES.Application.AutoMapper
             CreateMap<CreateSystemUserCommand, ApplicationUser>();
             CreateMap<EditSystemUserCommand, ApplicationUser>();
             CreateMap<DeleteSystemUserCommand, ApplicationUser>();
+            CreateMap<SystemUserListCommand, SystemUserListViewModel>();
 
 
             CreateMap<SystemCompanyMailSettingViewModel, CreateSystemCompanyMailSettingCommand>()

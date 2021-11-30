@@ -1,7 +1,8 @@
-﻿@model CreateUserViewModel
+﻿@model MES.Application.ViewModels.System.CreateUserViewModel
 
 @{
     ViewData["Title"] = PgLocalizer["Register"];
+    var roles = (List<ApplicationRole>)ViewData["Roles"];
 }
 
 @section Scripts{
@@ -36,6 +37,16 @@
             <form asp-action="Register" data-valid="1" method="post" id="create-form" autocomplete="off" enctype="multipart/form-data">
                 <div class="container">
                     <div class="row d-flex align-items-end">
+
+                        <fieldset class="form-group col-12">
+                            <label asp-for="RoleName"></label>
+                            <select asp-for="RoleName" class="form-control select2-multiple" multiple>
+                                @foreach (var role in roles)
+                                {
+                                    <!option value="@role.Name">@role.Name</!option>
+                                }
+                            </select>
+                        </fieldset>
 
                         <div class="form-group col-md-6">
                             <label asp-for="Firstname"></label>
@@ -97,10 +108,18 @@
                             <span asp-validation-for="ValidToDateString" class="text-danger"></span>
                         </div>
 
-                        <div class="form-group col-12">
-                            <label asp-for="Avatar"></label>
-                            <input asp-for="Avatar" type="file" accept=".jpg,.png" class="form-control">
-                            <span asp-validation-for="Avatar" class="text-danger"></span>
+                        <div class="col-12">
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label>@Localizer["Select user avatar"]</label>
+                                        <input type="file" class="form-control-file mt-1" asp-for="Avatar" accept=".jpg,.png">
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <p>@Localizer["Recommended size is width: {0} and height: {1}", new string[] { "500 pixel", "500 pixel" }]</p>
+                                </div>
+                            </div>
                         </div>
 
                     </div>
@@ -108,7 +127,7 @@
             </form>
         </div>
         <div class="card-footer text-center">
-            <button class="btn btn-primary" onclick="submitGeneral('#create-form')">@Localizer["Submit"]</button>
+            <button class="btn btn-primary" onclick="submitUser()">@Localizer["Submit"]</button>
         </div>
     </div>
 </div>

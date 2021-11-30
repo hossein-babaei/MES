@@ -1,9 +1,10 @@
-﻿@model ApplicationUser
+﻿@using MES.Application.ViewModels.System
+@model SystemUserListViewModel
 
 @{
     string defaultPassword = ViewData["DefaultPassword"].ToString();
     ViewData["Title"] = PgLocalizer["System User"];
-    var data = (IPagedList<ApplicationUser>)ViewData["Data"];
+    var data = (IPagedList<SystemUserListViewModel>)ViewData["Data"];
 
     int i = 1;
     int p = data.PageNumber;
@@ -40,13 +41,13 @@
                     <a class="btn btn-primary" asp-action="Register" asp-controller="Account" target="_blank">@Localizer["Create new"]</a>
                 </div>
                 <div class="col-auto">
-                    <button class="btn btn-secondary search-btn" onclick="advancedSearch('SystemUser')">@Localizer["Search"]</button>
+                    <button class="btn btn-secondary search-btn" onclick="advancedSearch('SystemUserListViewModel')">@Localizer["Search"]</button>
                 </div>
             </div>
         </div>
-        <div class="card-body">
+        <div class="card-body overflow-auto">
             <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="SystemUserTable"
-                   data-model="SystemUser" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="Account">
+                   data-model="SystemUserListViewModel" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="Account">
                 <thead>
                     <tr>
                         <th class="d-none">@Localizer["Select"]</th>
@@ -54,6 +55,8 @@
                         <th data-col="Firstname">@Html.DisplayNameFor(model => model.Firstname)</th>
                         <th data-col="Lastname">@Html.DisplayNameFor(model => model.Lastname)</th>
                         <th data-col="UserName">@Html.DisplayNameFor(model => model.UserName)</th>
+                        <th data-col="RegisterDate">@Html.DisplayNameFor(model => model.RegisterDate)</th>
+                        <th data-col="HasRole">@Html.DisplayNameFor(model => model.HasRole)</th>
                         <th data-col="Email">@Html.DisplayNameFor(model => model.Email)</th>
                         <th data-col="PhoneNumber">@Html.DisplayNameFor(model => model.PhoneNumber)</th>
                         <th class="s-d-none">@Localizer["Edit"]</th>
@@ -73,6 +76,17 @@
                             <td class="editable" data-initial-val="@item.Firstname" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Firstname">@item.Firstname</td>
                             <td class="editable" data-initial-val="@item.Lastname" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Lastname">@item.Lastname</td>
                             <td class="h6">@item.UserName</td>
+                            <td>@item.RegisterDate.ToString("yyyy/MM/dd")</td>
+                            <td>
+                                @if (item.HasRole)
+                                {
+                                    <span class="badge badge-success">@Localizer["Yes"]</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-success">@Localizer["No"]</span>
+                                }
+                            </td>
                             <td class="editable" data-initial-val="@item.Email" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Email">@item.Email</td>
                             <td class="editable" data-initial-val="@item.PhoneNumber" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="PhoneNumber">@item.PhoneNumber</td>
                             <td class="s-d-none">

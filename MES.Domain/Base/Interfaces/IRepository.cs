@@ -14,6 +14,7 @@ namespace MES.Domain.Base.Interfaces
         delegate bool Validation(CommandType commandType, T entity);
         IQueryable<T> Get();
         IQueryable<T> Get(Expression<Func<T, bool>> expression);
+        IQueryable<T> RawSql(string sql);
         void Add(T entity);
         void Update(T entity);
         void Delete(T entity);

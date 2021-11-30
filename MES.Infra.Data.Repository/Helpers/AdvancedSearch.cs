@@ -1,6 +1,7 @@
 ﻿using MES.Application.Library.Enums;
 using MES.Application.Library.Extenstions;
 using MES.Application.Library.StaticContents;
+using MES.Domain.Interfaces.Helpers;
 using MES.Infra.Data.Context;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -9,14 +10,21 @@ using System.Linq;
 using System.Web;
 using X.PagedList;
 
-namespace Helpers.Controller
+namespace MES.Infra.Data.Repository.Helpers
 {
-    public static class AdvancedSearch
+    public class AdvancedSearch : IAdvancedSearch
     {
-        public static string MakeSearchString(AdvancedSearchGlue glue, string conditionType, string columnType, SystemModelPropertyRelationType columnRelationType, string column, bool status, string type, string keyword)
-            => $"Glue={glue.ToString().ToLower()}&ConditionType={conditionType}&ColumnType={columnType}&ColumnRelationType={columnRelationType}&Column={column}&Status={Convert.ToInt32(status)}&type={type}&keyword={keyword}";
+        private readonly ApplicationDbContext db;
 
-        public static PagedListRequestModel ProccessRequest(PagedListRequestModel request, string defaultSortColumn, string defaultSortType)
+        public AdvancedSearch(ApplicationDbContext dbContext)
+        {
+            db = dbContext;
+        }
+
+        public string MakeSearchString(AdvancedSearchGlue glue, string conditionType, string columnType, SystemModelPropertyRelationType columnRelationType, string column, bool status, string type, string keyword)
+           => $"Glue={glue.ToString().ToLower()}&ConditionType={conditionType}&ColumnType={columnType}&ColumnRelationType={columnRelationType}&Column={column}&Status={Convert.ToInt32(status)}&type={type}&keyword={keyword}";
+
+        public PagedListRequestModel ProccessRequest(PagedListRequestModel request, string defaultSortColumn, string defaultSortType)
         {
             request.PageNumber ??= 1;
             request.PageSize ??= PagedListDefaults.GetPageSize();
@@ -26,7 +34,7 @@ namespace Helpers.Controller
             return request;
         }
 
-        public static string MakeQuery(string[] input, string tableName, ApplicationDbContext db)
+        public string MakeQuery(string[] input, string tableName)
         {
             string query = $"select * from {tableName} with(nolock)";
 
@@ -165,7 +173,7 @@ namespace Helpers.Controller
                                 };
 
                                 var relatedTables = db.SystemModel.AsNoTracking().Where(a => tableNames.Contains(a.Name)).Select(a => new { a.Name, a.Namespace }).ToList();
-                                var foreignKey = EntityFrameworkExtensions.GetRelationKey(db, 
+                                var foreignKey = EntityFrameworkExtensions.GetRelationKey(db,
                                     relatedTables.Where(a => a.Name.Equals(columnType)).Select(a => $"{a.Namespace}.{a.Name}").Single(),
                                     relatedTables.Where(a => a.Name.Equals(tableName)).Select(a => $"{a.Namespace}.{a.Name}").Single());
 
@@ -260,7 +268,7 @@ namespace Helpers.Controller
             return query;
         }
 
-        public static string MakeWhereCondition(string[] input, string tableName, ApplicationDbContext db)
+        public string MakeWhereCondition(string[] input, string tableName)
         {
             string where = "";
             if (input != null)

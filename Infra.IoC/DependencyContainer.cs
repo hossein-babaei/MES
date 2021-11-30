@@ -1,8 +1,10 @@
 ﻿using MediatR;
+using MES.Application.Interfaces;
 using MES.Application.Interfaces.System;
 using MES.Application.Interfaces.Workflow;
 using MES.Application.Library.Localizer;
 using MES.Application.Library.PresentationNotifier;
+using MES.Application.Services;
 using MES.Application.Services.System;
 using MES.Application.Services.Workflow;
 using MES.Domain.Base.Interfaces;
@@ -53,11 +55,13 @@ using MES.Domain.Commands.Workflow.WorkflowStep.Custom;
 using MES.Domain.Commands.Workflow.WorkflowStepData;
 using MES.Domain.Commands.Workflow.WorkflowTempInfo;
 using MES.Domain.Core.Bus;
+using MES.Domain.Interfaces.Helpers;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Interfaces.Workflow;
 using MES.Infra.Bus;
 using MES.Infra.Data.Base;
 using MES.Infra.Data.Context;
+using MES.Infra.Data.Repository.Helpers;
 using MES.Infra.Data.Repository.System;
 using MES.Infra.Data.Repository.Workflow;
 using Microsoft.Extensions.DependencyInjection;
@@ -77,6 +81,9 @@ namespace MES.IoC
 
             services.AddScoped<ILocalizer, Localizer>();
             services.AddSingleton<IPresentationNotifier, PresentationNotifier>();
+
+            services.AddScoped<IAdvancedSearch, AdvancedSearch>();
+            services.AddScoped<IAdvancedSearchService, AdvancedSearchService>();
 
             //Domain InMemoryBus MediatR
             services.AddScoped<IMediatorHandler, InMemoryBus>();

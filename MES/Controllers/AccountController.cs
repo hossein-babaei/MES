@@ -18,12 +18,14 @@ using System.Threading.Tasks;
 using MES.Mvc.Configurations;
 using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
-using MES.Application.ViewModels;
 using System;
 using MES.Application.Library.Extensions;
 using System.Collections.Generic;
 using MES.Application.Library.StaticContents;
 using X.PagedList;
+using MES.Application.ViewModels.System;
+using MES.Application.Interfaces.System;
+using Helpers.Controller;
 
 namespace MES.Controllers
 {
@@ -31,26 +33,32 @@ namespace MES.Controllers
     public class AccountController : Controller
     {
         private readonly ApplicationDbContext db;
+        private readonly ISystemUserService _userService;
         private readonly IWebHostEnvironment _environment;
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly RoleManager<ApplicationRole> _roleManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IStringLocalizer<MessageResource> _localizer;
         private readonly string culture = CultureInfo.CurrentCulture.Name;
 
         public AccountController(
             ApplicationDbContext context,
+            ISystemUserService userService,
             IWebHostEnvironment environment,
             GenerateViewNotification notification,
             UserManager<ApplicationUser> userManager,
+            RoleManager<ApplicationRole> roleManager,
             SignInManager<ApplicationUser> signInManager,
             IStringLocalizer<MessageResource> localizer)
         {
             db = context;
+            _userService = userService;
             _environment = environment;
             _notification = notification;
             _userManager = userManager;
             _signInManager = signInManager;
+            _roleManager = roleManager;
             _localizer = localizer;
         }
 
@@ -278,14 +286,13 @@ namespace MES.Controllers
             return View();
         }
 
-        [Authorize]
         [HttpGet]
-        public IActionResult Register()
+        public async Task<IActionResult> Register()
         {
-            return View();
+            ViewData["Roles"] = await _roleManager.Roles.OrderBy(a => a.Name).ToListAsync();
+            return View("~/Views/Account/Create/Register.cshtml");
         }
 
-        [Authorize]
         [HttpPost]
         public async Task<IActionResult> Register(CreateUserViewModel input)
         {
@@ -342,6 +349,30 @@ namespace MES.Controllers
                     }
                 }
 
+                bool isRoleSucceed = true;
+                foreach (var role in input.RoleName)
+                {
+                    var addToRoleResult = await _userManager.AddToRoleAsync(user, role);
+                    if (!addToRoleResult.Succeeded)
+                        isRoleSucceed = false;
+                }
+                if (isRoleSucceed)
+                {
+                    TempData.Put("Notification", _notification.GlobalSuccess());
+
+                    try
+                    {
+                        await Functions.CreateDefaultSecurityUserPermission(user.Id, db);
+                    }
+                    catch (Exception e)
+                    {
+                        TempData.Put("Notification", _notification.GlobalException(e));
+                        return Redirect(Request.Headers["Referer"].ToString());
+                    }
+                }
+                else
+                    TempData.Put("Notification", _notification.CustomError(_localizer["The user was successfully registered but an error occurred while assigning the role to the user."].ToString()));
+
                 notifications.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
                 {
                     Description = _localizer[Application.Library.Messages.SuccessMessage.OperationSuccess],
@@ -365,13 +396,114 @@ namespace MES.Controllers
         [HttpGet]
         public async Task<IActionResult> SystemUser(int? p, int? size)
         {
-            int pageNum = p ?? 1;
-            int pageSize = size ?? PagedListDefaults.GetPageSize();
-
             ViewData["DefaultPassword"] = ConfigurationManager.AppSetting["Config:DefaultPassword"];
 
-            ViewData["Data"] = await _userManager.Users.AsNoTracking().OrderByDescending(a => a.RegisterDate).ToPagedListAsync(pageNum, pageSize);
+            ViewData["Data"] = await _userService.SystemUserList(p, size);
             return View();
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditUser(string id)
+        {
+            return View("~/Views/Account/Edit/User.cshtml", await _userService.GetEdit(id));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditUser(EditUserViewModel input, IFormFile pic)
+        {
+            if (ModelState.IsValid)
+            {
+                input.PhoneNumber = input.PhoneNumber.PersianToEnglish();
+                if (!input.PhoneNumber.isNumber())
+                {
+                    TempData.Put("Notification", _notification.CustomError(_localizer["The entered mobile number must be a number."].ToString()));
+                    return Redirect(Request.Headers["Referer"].ToString());
+                }
+                if (await _userService.PhoneNumberIsDuplicate(input.PhoneNumber, input.Id))
+                {
+                    TempData.Put("Notification", _notification.CustomError(_localizer["The mobile number entered in the system is registered."].ToString()));
+                    return Redirect(Request.Headers["Referer"].ToString());
+                }
+
+                var user = await _userManager.FindByIdAsync(input.Id);
+
+                user.Firstname = input.Firstname;
+                user.Lastname = input.Lastname;
+                user.Email = input.Email;
+                user.PhoneNumber = input.PhoneNumber;
+
+                var validTypes = new string[] { "image/jpeg", "image/png" };
+                if (pic != null)
+                {
+                    if (validTypes.Contains(pic.ContentType))
+                    {
+                        var fileName = Path.GetRandomFileName() + Path.GetExtension(pic.FileName).ToLower();
+                        using (var stream = new FileStream(Path.Combine(_environment.WebRootPath, "img\\avatar", fileName), FileMode.Create))
+                        {
+                            await pic.CopyToAsync(stream);
+                        }
+                        if (!string.IsNullOrEmpty(user.Avatar))
+                        {
+                            try
+                            {
+                                System.IO.File.Delete(Path.Combine(_environment.WebRootPath, "img\\avatar", user.Avatar));
+                            }
+                            catch (Exception e)
+                            {
+                                TempData.Put("Notification", _notification.GlobalException(e));
+                                return Redirect(Request.Headers["Referer"].ToString());
+                            }
+                        }
+                        user.Avatar = fileName;
+                    }
+                    else
+                    {
+                        TempData.Put("Notification", _notification.CustomError(_localizer["This image type is not allowed. |danger"].ToString()));
+                        return Redirect(Request.Headers["Referer"].ToString());
+                    }
+                }
+
+                var update = await _userManager.UpdateAsync(user);
+                if (update.Succeeded)
+                {
+                    TempData.Put("Notification", _notification.GlobalSuccess());
+
+                    if (!await db.SystemSecurityUserPermissions.AnyAsync(a => a.UserId.Equals(user.Id)))
+                    {
+                        try
+                        {
+                            await Functions.CreateDefaultSecurityUserPermission(user.Id, db);
+                        }
+                        catch (Exception e)
+                        {
+                            TempData.Put("Notification", _notification.GlobalException(e));
+                            return Redirect(Request.Headers["Referer"].ToString());
+                        }
+                    }
+
+                    return RedirectToAction(nameof(EditUser));
+                }
+                else
+                {
+                    string error = "";
+                    foreach (var item in update.Errors)
+                    {
+                        if (item.Equals(update.Errors.Last()))
+                        {
+                            error = error + item.Code + " " + item.Description;
+                        }
+                        else
+                        {
+                            error = error + item.Code + " " + item.Description + " | ";
+                        }
+                    }
+                    TempData.Put("Notification", _notification.CustomError(_localizer["The operation was not successful. Details: {0} |danger", error].ToString()));
+                }
+            }
+            else
+                TempData.Put("Notification", _notification.GlobalFormInvalid());
+
+            return Redirect(Request.Headers["Referer"].ToString());
         }
 
         [HttpPost]
