@@ -376,5 +376,11 @@
     "inputFiles": [
       "wwwroot/js/account/system-user.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/account/user-roles.min.js",
+    "inputFiles": [
+      "wwwroot/js/account/user-roles.js"
+    ]
   }
 ]

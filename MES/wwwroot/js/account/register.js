@@ -7,6 +7,11 @@
             theme: 'bootstrap'
         }
     );
+    $('.dynamic-tag').select2({
+        width: '100%',
+        theme: 'bootstrap',
+        tags: true
+    });
 });
 
 function submitUser() {

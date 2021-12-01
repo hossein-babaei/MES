@@ -32,6 +32,20 @@ namespace MES.Infra.Data.Repository.System
                    };
         }
 
+        public IQueryable<SystemUserRolesCommand> SystemUserRoles(string userId)
+        {
+            var db = _dbFactory.DbContext;
+
+            return from a in db.UserRoles
+                   join b in db.Roles on a.RoleId equals b.Id
+                   where a.UserId.Equals(userId)
+                   select new SystemUserRolesCommand
+                   {
+                       Id = b.Id,
+                       Name = b.Name
+                   };
+        }
+
         private bool Validation(CommandType commandType, ApplicationUser applicationUser)
         {
             return true;

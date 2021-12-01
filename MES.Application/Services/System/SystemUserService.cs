@@ -13,6 +13,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using X.PagedList;
 using MES.Domain.Interfaces.Helpers;
+using System.Collections.Generic;
 
 namespace MES.Application.Services.System
 {
@@ -62,6 +63,18 @@ namespace MES.Application.Services.System
                 RegisterDate = a.RegisterDate,
                 UserName = a.UserName
             }).OrderBy(request.SortBy, request.SortType).ToPagedListAsync(request.PageNumber ?? 1, request.PageSize ?? PagedListDefaults.GetPageSize());
+        }
+
+        public async Task<IPagedList<SystemUserRolesViewModel>> SystemUserRoles(string userId, int? pageNumber, int? pageSize)
+        {
+            return await _repository.SystemUserRoles(userId).AsNoTracking().OrderBy(a => a.Name).ProjectTo<SystemUserRolesViewModel>(_autoMapper.ConfigurationProvider)
+                .OrderBy(a => a.Name).ToPagedListAsync(pageNumber ?? 1, pageSize ?? PagedListDefaults.GetPageSize());
+        }
+
+        public async Task<List<SystemUserRolesViewModel>> SystemUserRoles(string userId)
+        {
+            return await _repository.SystemUserRoles(userId).AsNoTracking().OrderBy(a => a.Name).ProjectTo<SystemUserRolesViewModel>(_autoMapper.ConfigurationProvider)
+                .OrderBy(a => a.Name).ToListAsync();
         }
     }
 }

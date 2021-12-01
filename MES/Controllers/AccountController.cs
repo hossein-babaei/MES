@@ -21,11 +21,11 @@ using MES.Application.Library.Enums;
 using System;
 using MES.Application.Library.Extensions;
 using System.Collections.Generic;
-using MES.Application.Library.StaticContents;
 using X.PagedList;
 using MES.Application.ViewModels.System;
 using MES.Application.Interfaces.System;
 using Helpers.Controller;
+using MES.Application.Library.StaticContents;
 
 namespace MES.Controllers
 {
@@ -287,6 +287,8 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.Create)]
+        [Display(Name = "Register User")]
         public async Task<IActionResult> Register()
         {
             ViewData["Roles"] = await _roleManager.Roles.OrderBy(a => a.Name).ToListAsync();
@@ -305,8 +307,10 @@ namespace MES.Controllers
                 PhoneNumber = input.PhoneNumber,
                 PhoneNumberConfirmed = false,
                 UserName = input.UserName,
-                AccessibleFromIpAddesses = input.AccessibleFromIpAddesses,
-                AccessibleFromPcNames = string.IsNullOrWhiteSpace(input.AccessibleFromPcNames) ? System.Net.Dns.GetHostEntry(HttpContext.Connection.RemoteIpAddress).HostName : input.AccessibleFromPcNames
+                AccessibleFromIpAddesses = input.AccessibleFromIpAddesses.Any() ? string.Join(";;", input.AccessibleFromIpAddesses) : string.Empty,
+                AccessibleFromPcNames = input.AccessibleFromPcNames.Any() ? 
+                string.Join(";;", input.AccessibleFromPcNames) :
+                System.Net.Dns.GetHostEntry(HttpContext.Connection.RemoteIpAddress).HostName
             };
 
             if (!string.IsNullOrWhiteSpace(input.ValidFromDateString))
@@ -394,6 +398,8 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
+        [Display(Name = "System User Management List")]
         public async Task<IActionResult> SystemUser(int? p, int? size)
         {
             ViewData["DefaultPassword"] = ConfigurationManager.AppSetting["Config:DefaultPassword"];
@@ -403,13 +409,17 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
+        [Display(Name = "Get Edit User")]
         public async Task<IActionResult> EditUser(string id)
         {
             return View("~/Views/Account/Edit/User.cshtml", await _userService.GetEdit(id));
         }
 
         [HttpPost]
-        public async Task<IActionResult> EditUser(EditUserViewModel input, IFormFile pic)
+        [ActionType(SystemRouteTypes.PostUpdate)]
+        [Display(Name = "Save Edit User")]
+        public async Task<IActionResult> EditUser(EditUserViewModel input, string[] ipList, string[] pcNames, IFormFile pic)
         {
             if (ModelState.IsValid)
             {
@@ -431,6 +441,9 @@ namespace MES.Controllers
                 user.Lastname = input.Lastname;
                 user.Email = input.Email;
                 user.PhoneNumber = input.PhoneNumber;
+                user.UserName = input.UserName;
+                user.AccessibleFromIpAddesses = ipList.Any() ? string.Join(";;", ipList) : string.Empty;
+                user.AccessibleFromPcNames = pcNames.Any() ? string.Join(";;", pcNames) : System.Net.Dns.GetHostEntry(HttpContext.Connection.RemoteIpAddress).HostName;
 
                 var validTypes = new string[] { "image/jpeg", "image/png" };
                 if (pic != null)
@@ -589,6 +602,38 @@ namespace MES.Controllers
             }
 
             return Json(new { msg = _localizer["The opration was not successful."].ToString(), status = "error" });
+        }
+
+        [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
+        [Display(Name = "User Roles Management")]
+        public async Task<IActionResult> UserRoles(string id, int? p, int? size)
+        {
+            ViewData["UserId"] = _userManager.GetUserId(User);
+            var userRoles = await _userService.SystemUserRoles(id);
+            ViewData["Roles"] = await _roleManager.Roles.Where(a => !userRoles.Select(a => a.Name).Contains(a.Name)).OrderBy(a => a.Name).ToListAsync();
+            ViewData["UserRoles"] = userRoles.ToPagedList(p ?? 1, size ?? PagedListDefaults.GetPageSize());
+            return View();
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Set Role To User")]
+        public async Task<IActionResult> SetRoleToUser(string roleId, string userId)
+        {
+            var role = await _roleManager.FindByIdAsync(roleId);
+            if (role is null) return NotFound();
+
+            var result = await _userManager.AddToRoleAsync(await _userManager.FindByIdAsync(userId), role.Name);
+            if (result.Succeeded)
+            {
+                ViewData["UserRoles"] = _userService.SystemUserRoles(userId, 1, PagedListDefaults.GetPageSize());
+                return PartialView();
+            }
+            else
+            {
+                return BadRequest();
+            }
         }
     }
 }

@@ -52,6 +52,14 @@ namespace MES.Application.ViewModels.System
         public DateTimeOffset? LockoutEnd { get; set; }
     }
 
+    public class SystemUserRolesViewModel
+    {
+        public string Id { get; set; }
+
+        [Display(Name = "SystemUserRolesViewModel**Name")]
+        public string Name { get; set; }
+    }
+
     public class CreateUserViewModel
     {
         [Display(Name = "CreateUserViewModel**RoleName")]
@@ -99,11 +107,11 @@ namespace MES.Application.ViewModels.System
 
         [Display(Name = "CreateUserViewModel**AccessibleFromPcNames")]
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
-        public string AccessibleFromPcNames { get; set; }
+        public string[] AccessibleFromPcNames { get; set; }
 
         [Display(Name = "CreateUserViewModel**AccessibleFromIpAddesses")]
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
-        public string AccessibleFromIpAddesses { get; set; }
+        public string[] AccessibleFromIpAddesses { get; set; }
 
         [Display(Name = "CreateUserViewModel**Avatar")]
         public IFormFile Avatar { get; set; }

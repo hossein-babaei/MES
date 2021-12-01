@@ -1,0 +1,157 @@
+﻿@model MES.Application.ViewModels.System.EditUserViewModel
+
+@{
+    ViewData["Title"] = PgLocalizer["Edit User"];
+}
+
+@section Scripts{
+    <environment include="Development">
+        <script src="~/js/account/register.js" asp-append-version="true"></script>
+    </environment>
+    <environment exclude="Development">
+        <script src="~/js/account/register.min.js" asp-append-version="true"></script>
+    </environment>
+}
+
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a asp-action="SystemUser" asp-controller="Account">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+</ol>
+<div class="container-fluid">
+    <div class="card" id="append">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-auto">
+                    <a class="btn btn-primary" asp-action="SystemUser">@Localizer["Back to list"]</a>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+
+            <form asp-action="EditUser" data-valid="1" method="post" id="edit-form" autocomplete="off" enctype="multipart/form-data">
+                <input asp-for="Id" type="hidden" />
+                <div class="container">
+                    <div class="row d-flex align-items-end">
+
+                        <div class="form-group col-md-6">
+                            <label asp-for="Firstname"></label>
+                            <input asp-for="Firstname" class="form-control">
+                            <span asp-validation-for="Firstname" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-md-6">
+                            <label asp-for="Lastname"></label>
+                            <input asp-for="Lastname" class="form-control">
+                            <span asp-validation-for="Lastname" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-md-6">
+                            <label asp-for="UserName"></label>
+                            <input asp-for="UserName" class="form-control">
+                            <span asp-validation-for="UserName" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-md-6">
+                            <label asp-for="Email"></label>
+                            <input asp-for="Email" class="form-control">
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-md-6">
+                            <label asp-for="PhoneNumber"></label>
+                            <input asp-for="PhoneNumber" class="form-control">
+                            <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-md-6">
+                            <label asp-for="AccessibleFromPcNames"></label>
+                            <select name="pcNames" class="form-control dynamic-tag" multiple>
+                                @if (!string.IsNullOrWhiteSpace(Model.AccessibleFromPcNames))
+                                {
+                                    var pcNames = Model.AccessibleFromPcNames.Split(";;");
+                                    foreach (var item in pcNames)
+                                    {
+                                        <option value="@item" selected>@item</option>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="AccessibleFromPcNames" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-md-6">
+                            <label asp-for="AccessibleFromIpAddesses"></label>
+                            <select name="ipList" class="form-control dynamic-tag" multiple>
+                                @if (!string.IsNullOrWhiteSpace(Model.AccessibleFromIpAddesses))
+                                {
+                                    var ipList = Model.AccessibleFromIpAddesses.Split(";;");
+                                    foreach (var item in ipList)
+                                    {
+                                        <option value="@item" selected>@item</option>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="AccessibleFromIpAddesses" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-md-6">
+                            <label asp-for="ValidFromDateString"></label>
+                            <input asp-for="ValidFromDateString" readonly class="form-control">
+                            <span asp-validation-for="ValidFromDateString" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-md-6">
+                            <label asp-for="ValidToDateString"></label>
+                            <input asp-for="ValidToDateString" readonly class="form-control">
+                            <span asp-validation-for="ValidToDateString" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-12">
+                            @if (string.IsNullOrEmpty(Model.Avatar))
+                            {
+                                <div class="alert alert-dark" role="alert">
+                                    <h4 class="alert-heading">@Localizer["Notice"]</h4>
+                                    <p>@Localizer["No image has been uploaded as a profile picture yet"]</p>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="row row-equal">
+                                    <div class="col-auto">
+                                        <img class="uk-border-circle" src="~/img/avatar/@Model.Avatar" width="60" alt="Avatar" />
+                                    </div>
+                                    <div class="col">
+                                        <h4 class="alert-heading">@Localizer["Notice"]</h4>
+                                        <p>@Localizer["To change your profile picture, you can replace the new image from this section."]</p>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="col-12">
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label>@Localizer["Select user avatar"]</label>
+                                        <input type="file" class="form-control-file mt-1" name="pic" accept=".jpg,.png">
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <p>@Localizer["Recommended size is width: {0} and height: {1}", new string[] { "500 pixel", "500 pixel" }]</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="card-footer text-center">
+            <button class="btn btn-primary" onclick="submitGeneral('#edit-form')">@Localizer["Submit"]</button>
+        </div>
+    </div>
+</div>

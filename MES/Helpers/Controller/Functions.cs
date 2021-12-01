@@ -176,7 +176,7 @@ namespace Helpers.Controller
 
                 var userPermission = new SystemSecurityUserPermission
                 {
-                    ParentId = module.Id,
+                    Parent = module,
                     SubModuleId = sub.Id,
                     UserId = userId,
                     RolePermissionType = (SystemPermissionTypes.Deny).ToString()
@@ -199,7 +199,7 @@ namespace Helpers.Controller
 
                 var userPermission = new SystemSecurityUserPermission
                 {
-                    ParentId = subModule.Id,
+                    Parent = subModule,
                     FunctionId = func.Id,
                     UserId = userId,
                     RolePermissionType = (SystemPermissionTypes.Deny).ToString()

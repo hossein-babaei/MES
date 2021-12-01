@@ -76,6 +76,7 @@ namespace MES.Application.AutoMapper
             CreateMap<EditSystemUserCommand, ApplicationUser>();
             CreateMap<DeleteSystemUserCommand, ApplicationUser>();
             CreateMap<SystemUserListCommand, SystemUserListViewModel>();
+            CreateMap<SystemUserRolesCommand, SystemUserRolesViewModel>();
 
 
             CreateMap<SystemCompanyMailSettingViewModel, CreateSystemCompanyMailSettingCommand>()

@@ -86,13 +86,13 @@
 
                         <div class="form-group col-md-6">
                             <label asp-for="AccessibleFromPcNames"></label>
-                            <input asp-for="AccessibleFromPcNames" class="form-control">
+                            <select asp-for="AccessibleFromPcNames" class="form-control dynamic-tag" multiple></select>
                             <span asp-validation-for="AccessibleFromPcNames" class="text-danger"></span>
                         </div>
 
                         <div class="form-group col-md-6">
                             <label asp-for="AccessibleFromIpAddesses"></label>
-                            <input asp-for="AccessibleFromIpAddesses" class="form-control">
+                            <select asp-for="AccessibleFromIpAddesses" class="form-control dynamic-tag" multiple></select>
                             <span asp-validation-for="AccessibleFromIpAddesses" class="text-danger"></span>
                         </div>
 

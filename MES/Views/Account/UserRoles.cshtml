@@ -1,0 +1,160 @@
+﻿@using MES.Application.ViewModels.System
+@model SystemUserRolesViewModel
+
+@{
+    ViewData["Title"] = PgLocalizer["System User roles"];
+    var roles = (List<ApplicationRole>)ViewData["Roles"];
+    var data = (IPagedList<SystemUserRolesViewModel>)ViewData["UserRoles"];
+
+    int i = 1;
+    int p = data.PageNumber;
+    if (p > 1)
+    {
+        i = (data.PageSize * p) - (data.PageSize - 1);
+    }
+
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    string mAuto = "ml-auto";
+    if (isRtl)
+    {
+        mAuto = "mr-auto";
+    }
+}
+
+@section Scripts{
+    <script src="~/js/account/user-roles.min.js" asp-append-version="true"></script>
+}
+
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a asp-action="SystemUser">@Localizer["System User"]</a>
+    </li>
+    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+</ol>
+
+<div class="container-fluid">
+
+    <ul class="nav nav-tabs" id="myTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <a class="nav-link active" id="tab-1" data-toggle="tab" href="#tab-content-1" role="tab" aria-selected="true">@Localizer["User Roles"]</a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a class="nav-link" id="tab-2" data-toggle="tab" href="#tab-content-2" role="tab" aria-selected="false">@Localizer["User Permissions"]</a>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="myTabContent">
+        <div class="tab-pane fade show active" id="tab-content-1" role="tabpanel">
+            <div class="card">
+
+                <h5 class="card-header text-center">@Localizer["Manage User Roles"]</h5>
+
+                <div class="card-body">
+                    <div class="form-group col-12">
+                        <label>@Localizer["Available Roles"]</label>
+                        <select id="role-select" class="form-control" onchange="setRole(this)" data-user-id="@ViewData["UserId"].ToString()">
+                            <option value="0" selected="selected">---</option>
+                            @foreach (var item in roles)
+                            {
+                                <option value="@item.Id">@item.Name</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="card-footer text-center">
+                    <a asp-action="SystemUser" class="btn btn-secondary btn-sm">@Localizer["Back"]</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-3" id="append">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-auto">
+                    <button class="btn btn-secondary btn-sm">@Localizer["Search"]</button>
+                </div>
+
+                <div class="col"></div>
+
+                <div class="col-auto">
+                    <button class="btn btn-secondary btn-sm">
+                        <span class="fa fa-print"></span>
+                    </button>
+                </div>
+
+                <div class="col-auto">
+                    <div class="dropdown">
+                        <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            @Localizer["Export"]
+                        </button>
+                        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                            <a class="dropdown-item" href="#">Pdf</a>
+                            <a class="dropdown-item" href="#">Excel</a>
+                            <a class="dropdown-item" href="#">Email</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-auto">
+                    <span class="fa fa-question pointer"></span>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <table class="table table-sm table-responsive-sm table-bordered m-0 sortable"
+                   data-model="" data-page="" data-page-size="" data-sort-type="desc" data-type="initial">
+                <thead>
+                    <tr>
+                        <th class="d-none">@Localizer["Select"]</th>
+                        <th>#</th>
+                        <th data-col="Name" class="pointer">@Html.DisplayNameFor(a => a.Name)</th>
+                        <th class="s-d-none">@Localizer["Remove"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in data)
+                    {
+                        <tr>
+                            <td class="d-none">
+                                <div class="form-group form-check">
+                                    <input type="checkbox" value="@i" class="form-check-input" />
+                                </div>
+                            </td>
+                            <td>@i</td>
+                            <td>@item.Name</td>
+                            <td class="s-d-none">
+                                <button class="btn btn-info btn-sm" onclick="removeRole('@item.Id')"><span class="fa fa-trash"></span></button>
+                            </td>
+                        </tr>
+                        i++;
+                    }
+                </tbody>
+            </table>
+            <input type="hidden" value="" />
+        </div>
+        <div class="card-footer">
+
+            <div class="container">
+                <div class="row overflow-auto">
+                    <div class="col-auto text-md-center mb-2 mb-sm-0">
+                        @Html.PagedListPager(data, page => Url.Action("UserRoles", new { p = page, size = data.PageSize }), Bootstrap4PagedListRenderOptions.ClassicPlusFirstAndLast)
+                    </div>
+                    <div class="col-auto @mAuto text-center">
+                        <label>@Localizer["Page size"]: </label>
+                        <select class="form-control w-50 d-inline-block" onchange="changePageSize(this)">
+                            @for (int s = 15; s <= 50; s += 5)
+                            {
+                                <!option value="@s" @if (data.PageSize.Equals(s)) { <text> selected="selected" </text> }>@s</!option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

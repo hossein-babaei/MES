@@ -8,5 +8,6 @@ namespace MES.Domain.Interfaces.System
     public interface ISystemUserRepository : IRepository<ApplicationUser>
     {
         public IQueryable<SystemUserListCommand> SystemUserList();
+        public IQueryable<SystemUserRolesCommand> SystemUserRoles(string userId);
     }
 }

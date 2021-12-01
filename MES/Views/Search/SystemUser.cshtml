@@ -77,9 +77,9 @@
                         <td class="editable" data-initial-val="@item.Email" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Email">@item.Email</td>
                         <td class="editable" data-initial-val="@item.PhoneNumber" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="PhoneNumber">@item.PhoneNumber</td>
                         <td class="s-d-none">
-                            <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemTranslate", "Settings")', '@item.Id')">
+                            <a asp-action="EditUser" asp-route-id="@item.Id" class="btn btn-info btn-sm" target="_blank">
                                 @Localizer["Edit"]
-                            </button>
+                            </a>
                         </td>
                         <td class="s-d-none">
                             <div class="dropdown">
@@ -96,6 +96,8 @@
                                     {
                                         <button class="dropdown-item" onclick="blockUser('@item.Id')">@Localizer["Block"]</button>
                                     }
+                                    <a class="dropdown-item" asp-action="UserRoles" asp-route-id="@item.Id" target="_blank">@Localizer["Roles"]</a>
+                                    <a class="dropdown-item" asp-action="UserPermissions" asp-route-id="@item.Id" target="_blank">@Localizer["Permissions"]</a>
                                     <a class="dropdown-item" href="#">Print</a>
                                     <a class="dropdown-item" href="#">Report</a>
                                 </div>
