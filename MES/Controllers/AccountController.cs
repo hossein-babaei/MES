@@ -609,7 +609,7 @@ namespace MES.Controllers
         [Display(Name = "User Roles Management")]
         public async Task<IActionResult> UserRoles(string id, int? p, int? size)
         {
-            ViewData["UserId"] = _userManager.GetUserId(User);
+            ViewData["UserId"] = id;
             var userRoles = await _userService.SystemUserRoles(id);
             ViewData["Roles"] = await _roleManager.Roles.Where(a => !userRoles.Select(a => a.Name).Contains(a.Name)).OrderBy(a => a.Name).ToListAsync();
             ViewData["UserRoles"] = userRoles.ToPagedList(p ?? 1, size ?? PagedListDefaults.GetPageSize());
@@ -628,7 +628,7 @@ namespace MES.Controllers
             if (result.Succeeded)
             {
                 ViewData["UserRoles"] = _userService.SystemUserRoles(userId, 1, PagedListDefaults.GetPageSize());
-                return PartialView();
+                return PartialView("_SetRoleToUser");
             }
             else
             {

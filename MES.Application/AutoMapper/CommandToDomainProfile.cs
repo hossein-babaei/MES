@@ -1,0 +1,113 @@
+﻿using AutoMapper;
+using MES.Domain.Commands.System.SystemAttachment;
+using MES.Domain.Commands.System.SystemColumn;
+using MES.Domain.Commands.System.SystemCompany;
+using MES.Domain.Commands.System.SystemCompanyMailSetting;
+using MES.Domain.Commands.System.SystemCompanySmsSetting;
+using MES.Domain.Commands.System.SystemCompanySmsTemplate;
+using MES.Domain.Commands.System.SystemEnum;
+using MES.Domain.Commands.System.SystemEnumValue;
+using MES.Domain.Commands.System.SystemHelp;
+using MES.Domain.Commands.System.SystemLanguage;
+using MES.Domain.Commands.System.SystemMail;
+using MES.Domain.Commands.System.SystemRole;
+using MES.Domain.Commands.System.SystemRoute;
+using MES.Domain.Commands.System.SystemTranslate;
+using MES.Domain.Commands.System.SystemUser;
+using MES.Domain.Commands.Workflow.WorkflowInfo;
+using MES.Domain.Commands.Workflow.WorkflowMessage;
+using MES.Domain.Commands.Workflow.WorkflowMessageCategory;
+using MES.Domain.Commands.Workflow.WorkflowStep;
+using MES.Domain.Commands.Workflow.WorkflowStepData;
+using MES.Domain.Models;
+using MES.Domain.Models.System;
+using MES.Domain.Models.Workflow;
+
+namespace MES.Application.AutoMapper
+{
+    public class CommandToDomainProfile : Profile
+    {
+        public CommandToDomainProfile()
+        {
+            CreateMap<CreateSystemAttachmentCommand, SystemAttachment>();
+            CreateMap<EditSystemAttachmentCommand, SystemAttachment>();
+            CreateMap<DeleteSystemAttachmentCommand, SystemAttachment>();
+
+            CreateMap<CreateSystemCompanyCommand, SystemCompany>();
+            CreateMap<EditSystemCompanyCommand, SystemCompany>();
+            CreateMap<DeleteSystemCompanyCommand, SystemCompany>();
+
+            CreateMap<CreateSystemRoleCommand, ApplicationRole>();
+            CreateMap<EditSystemRoleCommand, ApplicationRole>();
+            CreateMap<DeleteSystemRoleCommand, ApplicationRole>();
+
+            CreateMap<CreateSystemUserCommand, ApplicationUser>();
+            CreateMap<EditSystemUserCommand, ApplicationUser>();
+            CreateMap<DeleteSystemUserCommand, ApplicationUser>();
+
+            CreateMap<CreateSystemCompanyMailSettingCommand, SystemCompanyMailSetting>();
+            CreateMap<EditSystemCompanyMailSettingCommand, SystemCompanyMailSetting>();
+            CreateMap<DeleteSystemCompanyMailSettingCommand, SystemCompanyMailSetting>();
+
+            CreateMap<CreateSystemCompanySmsSettingCommand, SystemCompanySmsSetting>();
+            CreateMap<EditSystemCompanySmsSettingCommand, SystemCompanySmsSetting>();
+            CreateMap<DeleteSystemCompanySmsSettingCommand, SystemCompanySmsSetting>();
+
+            CreateMap<CreateSystemCompanySmsTemplateCommand, SystemCompanySmsTemplate>();
+            CreateMap<EditSystemCompanySmsTemplateCommand, SystemCompanySmsTemplate>();
+            CreateMap<DeleteSystemCompanySmsTemplateCommand, SystemCompanySmsTemplate>();
+
+            CreateMap<CreateSystemColumnCommand, SystemColumn>();
+            CreateMap<EditSystemColumnCommand, SystemColumn>();
+            CreateMap<DeleteSystemColumnCommand, SystemColumn>();
+
+            CreateMap<CreateSystemEnumCommand, SystemEnum>();
+            CreateMap<EditSystemEnumCommand, SystemEnum>();
+            CreateMap<DeleteSystemEnumCommand, SystemEnum>();
+
+            CreateMap<CreateSystemEnumValueCommand, SystemEnumValue>();
+            CreateMap<EditSystemEnumValueCommand, SystemEnumValue>();
+            CreateMap<DeleteSystemEnumValueCommand, SystemEnumValue>();
+
+            CreateMap<CreateSystemMailCommand, SystemMail>();
+            CreateMap<EditSystemMailCommand, SystemMail>();
+            CreateMap<DeleteSystemMailCommand, SystemMail>();
+
+            CreateMap<CreateSystemHelpCommand, SystemHelp>();
+            CreateMap<EditSystemHelpCommand, SystemHelp>();
+            CreateMap<DeleteSystemHelpCommand, SystemHelp>();
+
+            CreateMap<CreateSystemLanguageCommand, SystemLanguage>();
+            CreateMap<EditSystemLanguageCommand, SystemLanguage>();
+            CreateMap<DeleteSystemLanguageCommand, SystemLanguage>();
+
+            CreateMap<CreateSystemRouteCommand, SystemRoute>();
+            CreateMap<EditSystemRouteCommand, SystemRoute>();
+            CreateMap<DeleteSystemRouteCommand, SystemRoute>();
+
+            CreateMap<CreateSystemTranslateCommand, SystemTranslate>();
+            CreateMap<EditSystemTranslateCommand, SystemTranslate>();
+            CreateMap<DeleteSystemTranslateCommand, SystemTranslate>();
+
+            CreateMap<CreateWorkflowInfoCommand, WorkflowInfo>();
+            CreateMap<EditWorkflowInfoCommand, WorkflowInfo>();
+            CreateMap<DeleteWorkflowInfoCommand, WorkflowInfo>();
+
+            CreateMap<CreateWorkflowMessageCommand, WorkflowMessage>();
+            CreateMap<EditWorkflowMessageCommand, WorkflowMessage>();
+            CreateMap<DeleteWorkflowMessageCommand, WorkflowMessage>();
+
+            CreateMap<CreateWorkflowMessageCategoryCommand, WorkflowMessageCategory>();
+            CreateMap<EditWorkflowMessageCategoryCommand, WorkflowMessageCategory>();
+            CreateMap<DeleteWorkflowMessageCategoryCommand, WorkflowMessageCategory>();
+
+            CreateMap<CreateWorkflowStepCommand, WorkflowStep>();
+            CreateMap<EditWorkflowStepCommand, WorkflowStep>();
+            CreateMap<DeleteWorkflowStepCommand, WorkflowStep>();
+
+            CreateMap<CreateWorkflowStepDataCommand, WorkflowStepData>();
+            CreateMap<EditWorkflowStepDataCommand, WorkflowStepData>();
+            CreateMap<DeleteWorkflowStepDataCommand, WorkflowStepData>();
+        }
+    }
+}

@@ -36,13 +36,13 @@ namespace MES.Infra.Data.Repository.Helpers
 
         public string MakeQuery(string[] input, string tableName)
         {
-            string query = $"select * from {tableName} with(nolock)";
+            string query = $"Select * From {tableName} With(NoLock)";
 
             if (input != null)
             {
                 if (input.Length > 0)
                 {
-                    query += " where ";
+                    query += " Where ";
 
                     foreach (var item in input)
                     {
@@ -89,9 +89,9 @@ namespace MES.Infra.Data.Repository.Helpers
                                     }
 
                                 if (status == 0)
-                                    query += $"(not ({tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' and {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}'))";
+                                    query += $"(Not ({tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' And {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}'))";
                                 else
-                                    query += $"({tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' and {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}')";
+                                    query += $"({tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' And {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}')";
                             }
                             else if (month != "0" && day == "0")
                             {
@@ -112,9 +112,9 @@ namespace MES.Infra.Data.Repository.Helpers
                                     }
 
                                 if (status == 0)
-                                    query += $"(not ({tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' and {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}'))";
+                                    query += $"(Not ({tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' And {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}'))";
                                 else
-                                    query += $"({tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' and {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}')";
+                                    query += $"({tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' And {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}')";
                             }
                             else
                             {
@@ -154,13 +154,13 @@ namespace MES.Infra.Data.Repository.Helpers
                                         if (i == values.Length - 1)
                                             subQuery += $"{MakeDecision(status, type, "Id", values[i])})";
                                         else if (i == 0)
-                                            subQuery += $"({MakeDecision(status, type, "Id", values[i])} or ";
+                                            subQuery += $"({MakeDecision(status, type, "Id", values[i])} Or ";
                                         else
-                                            subQuery += $"{MakeDecision(status, type, "Id", values[i])} or ";
+                                            subQuery += $"{MakeDecision(status, type, "Id", values[i])} Or ";
                                     }
                                 }
 
-                                query += $"{tableName}.Id in (select {relatedTable}.{tableColumn.Split("_")[1]} from {relatedTable} where ({subQuery}))";
+                                query += $"{tableName}.Id in (select {relatedTable}.{tableColumn.Split("_")[1]} From {relatedTable} Where ({subQuery}))";
 
                                 ignoreFollowing = true;
                             }
@@ -189,9 +189,9 @@ namespace MES.Infra.Data.Repository.Helpers
                                         if (i == values.Length - 1)
                                             queryExt += $"{MakeDecision(status, type, foreignKey, values[i])})";
                                         else if (i == 0)
-                                            queryExt += $"({MakeDecision(status, type, foreignKey, values[i])} or ";
+                                            queryExt += $"({MakeDecision(status, type, foreignKey, values[i])} Or ";
                                         else
-                                            queryExt += $"{MakeDecision(status, type, foreignKey, values[i])} or ";
+                                            queryExt += $"{MakeDecision(status, type, foreignKey, values[i])} Or ";
                                     }
 
                                     query += queryExt;
@@ -211,9 +211,9 @@ namespace MES.Infra.Data.Repository.Helpers
                                         if (i == values.Length - 1)
                                             queryExt += $"{MakeDecision(status, type, tableColumn, values[i])})";
                                         else if (i == 0)
-                                            queryExt += $"({MakeDecision(status, type, tableColumn, values[i])} or ";
+                                            queryExt += $"({MakeDecision(status, type, tableColumn, values[i])} Or ";
                                         else
-                                            queryExt += $"{MakeDecision(status, type, tableColumn, values[i])} or ";
+                                            queryExt += $"{MakeDecision(status, type, tableColumn, values[i])} Or ";
                                     }
 
                                     query += queryExt;

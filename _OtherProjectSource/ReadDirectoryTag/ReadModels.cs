@@ -9,6 +9,7 @@ namespace ReadDirectoryTag
     public static class ReadModels
     {
         public static List<ModelsOutput> Outputs = new List<ModelsOutput>();
+        private static List<ModelsOutput> CacheData = new List<ModelsOutput>();
         public static List<ModelsOutput> GetAll(string directoryPath)
         {
             ProcessDirectory(directoryPath);
@@ -50,14 +51,18 @@ namespace ReadDirectoryTag
                 "DateTimeOffset?",
                 "HierarchyId"
             };
+            var filePathSplited = path.Split(@"\", System.StringSplitOptions.RemoveEmptyEntries);
 
             string endsWith = "";
             if (path.Contains("\\MES.Domain"))
                 endsWith = ".cs";
+            else if (path.Contains("\\MES.Application"))
+                endsWith = "ViewModel.cs";
             else
                 endsWith = "ViewModels.cs";
 
-            if (path.EndsWith(endsWith))
+            if (path.EndsWith(endsWith) || (path.Contains("\\MES.Domain\\Commands") || path.Contains("\\MES.Domain\\DirectCommands")) &&
+                filePathSplited.Last().Replace(".cs", "").StartsWith(filePathSplited[filePathSplited.Length - 2]))
             {
                 string relativePath = path.Replace("\\", "/");
 
@@ -66,6 +71,7 @@ namespace ReadDirectoryTag
                 int startingBrace = 0;
                 int endingBrace = 0;
                 string modelName = "";
+                string inheritanceModelName = "";
                 string nameSpace = "";
                 var item = new ModelsOutput();
                 bool classFinded = false;
@@ -90,8 +96,14 @@ namespace ReadDirectoryTag
                         else
                         {
                             modelName = thisLine.Replace("public class ", "");
+                            inheritanceModelName = string.Empty;
+
                             if (modelName.Contains(':'))
-                                modelName = modelName.Split(':')[0].Trim();
+                            {
+                                var nameArray = modelName.Split(':');
+                                modelName = nameArray[0].Trim();
+                                inheritanceModelName = nameArray[1].Trim();
+                            }
 
                             item = new ModelsOutput
                             {
@@ -100,6 +112,14 @@ namespace ReadDirectoryTag
                                 Namespace = nameSpace,
                                 Properties = new List<ModelProperties>()
                             };
+
+                            if (inheritanceModelName != string.Empty)
+                            {
+                                var result = CacheData.FirstOrDefault(o => o.Name == inheritanceModelName);
+                                if (result != null)
+                                    item.Properties.AddRange(result.Properties);
+                            }
+
                             classFinded = true;
                             continue;
                         }
@@ -178,6 +198,7 @@ namespace ReadDirectoryTag
                         endingBrace = 0;
                         classFinded = false;
                         Outputs.Add(item);
+                        CacheData.Add(item);
                     }
 
                 }

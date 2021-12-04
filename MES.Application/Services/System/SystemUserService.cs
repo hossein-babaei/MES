@@ -50,19 +50,8 @@ namespace MES.Application.Services.System
         {
             request = _advancedSearch.ProccessRequest(request, defaultSortBy, defaultSortType);
 
-            return await _repository.RawSql(_advancedSearch.MakeQuery(request.Input, "SystemUser")).Select(a => new SystemUserListViewModel
-            {
-                Avatar = a.Avatar,
-                Email = a.Email,
-                Firstname = a.Firstname,
-                HasRole = a.UserRoles_User.Any(),
-                Id = a.Id,
-                Lastname = a.Lastname,
-                LockoutEnd = a.LockoutEnd,
-                PhoneNumber = a.PhoneNumber,
-                RegisterDate = a.RegisterDate,
-                UserName = a.UserName
-            }).OrderBy(request.SortBy, request.SortType).ToPagedListAsync(request.PageNumber ?? 1, request.PageSize ?? PagedListDefaults.GetPageSize());
+            return await _repository.SystemUserSearchList(_advancedSearch.MakeQuery(request.Input, "SystemUserListView")).ProjectTo<SystemUserListViewModel>(_autoMapper.ConfigurationProvider)
+                .OrderBy(request.SortBy, request.SortType).ToPagedListAsync(request);
         }
 
         public async Task<IPagedList<SystemUserRolesViewModel>> SystemUserRoles(string userId, int? pageNumber, int? pageSize)
@@ -73,7 +62,7 @@ namespace MES.Application.Services.System
 
         public async Task<List<SystemUserRolesViewModel>> SystemUserRoles(string userId)
         {
-            return await _repository.SystemUserRoles(userId).AsNoTracking().OrderBy(a => a.Name).ProjectTo<SystemUserRolesViewModel>(_autoMapper.ConfigurationProvider)
+            return await _repository.SystemUserRoles(userId).AsNoTracking().ProjectTo<SystemUserRolesViewModel>(_autoMapper.ConfigurationProvider)
                 .OrderBy(a => a.Name).ToListAsync();
         }
     }

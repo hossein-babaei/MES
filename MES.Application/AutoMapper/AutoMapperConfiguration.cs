@@ -1,7 +1,4 @@
 ﻿using AutoMapper;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MES.Application.AutoMapper
 {
@@ -11,8 +8,11 @@ namespace MES.Application.AutoMapper
         {
             return new MapperConfiguration(cfg =>
             {
-                cfg.AddProfile(new ViewModelToDomainProfile());
+                cfg.AddProfile(new ViewModelToCommandProfile());
                 cfg.AddProfile(new DomainToViewModelProfile());
+                cfg.AddProfile(new ViewToCommandProfile());
+                cfg.AddProfile(new CommandToViewModelProfile());
+                cfg.AddProfile(new CommandToDomainProfile());
             });
         }
     }

@@ -312,11 +312,20 @@ namespace MES.Controllers
 
         private List<ModelsOutput> ReadAllModelFiles(List<ModelsOutput> freshData)
         {
-            ReadModels.Outputs = new List<ModelsOutput>();
-            freshData.AddRange(ReadModels.GetAll(_environment.ContentRootPath + "\\Models"));
+
+            ReadModels.GetAll(_environment.ContentRootPath.Remove(_environment.ContentRootPath.Length - 4) + "\\MES.Domain\\Commands");
+            ReadModels.GetAll(_environment.ContentRootPath.Remove(_environment.ContentRootPath.Length - 4) + "\\MES.Domain\\DirectCommands");
 
             ReadModels.Outputs = new List<ModelsOutput>();
-            freshData.AddRange(ReadModels.GetAll(_environment.ContentRootPath.Remove(_environment.ContentRootPath.Length - 4) + "\\MES.Domain\\Models"));
+
+            ReadModels.GetAll(_environment.ContentRootPath + "\\Models");
+            ReadModels.GetAll(_environment.ContentRootPath.Remove(_environment.ContentRootPath.Length - 4) + "\\MES.Domain\\Models");
+            ReadModels.GetAll(_environment.ContentRootPath.Remove(_environment.ContentRootPath.Length - 4) + "\\MES.Domain\\Views");
+            ReadModels.GetAll(_environment.ContentRootPath.Remove(_environment.ContentRootPath.Length - 4) + "\\MES.Application\\ViewModels");
+
+            
+            freshData.AddRange(ReadModels.Outputs);
+
 
             freshData = freshData.Where(a => a.Properties.Any()).ToList();
             return freshData;

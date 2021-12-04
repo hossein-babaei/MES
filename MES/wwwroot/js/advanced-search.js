@@ -158,7 +158,7 @@ function makeTypeSelectOptions(colType, colRelType) {
 
     if (colType == 'int' || colType == 'long') {
 
-        input = '<input name="Keyword" class="form-control form-control-sm" type="text" placeholder="' + $('#type-here-translate').val() + '">';
+        input = '<input name="Keyword" class="form-control form-control-sm" type="text" placeholder="' + translate('Type here...') + '">';
         searchType = '<option value="=" selected="selected">' + translate('Equals to') + '</option>' +
             '<option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>';
 
@@ -227,12 +227,12 @@ function makeTypeSelectOptions(colType, colRelType) {
                 console.log(optTag);
                 input = '<select name="Keyword" class="form-control form-control-sm">' + optTag + '</select>';
             } else {
-                input = '<input name="Keyword" class="form-control form-control-sm" type="text" placeholder="' + $('#type-here-translate').val() + '">';
+                input = '<input name="Keyword" class="form-control form-control-sm" type="text" placeholder="' + translate('Type here...') + '">';
             }
         } else {
             input = '<div class="form-row">' +
                 '<div class="col-auto"><a class="btn btn-outline-primary btn-sm" onclick="searchInRelation(this)">' + translate('See More') + '</a></div>' +
-                '<div class="col"><input name="Keyword" class="form-control form-control-sm" type="text" placeholder="' + $('#type-here-translate').val() + '"></div>' +
+                '<div class="col"><input name="Keyword" class="form-control form-control-sm" type="text" placeholder="' + translate('Type here...') + '"></div>' +
                 '</div>';
 
             searchType =

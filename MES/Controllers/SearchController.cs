@@ -117,7 +117,7 @@ namespace MES.Mvc.Controllers
 
         #region SystemUser
         [HttpPost]
-        public async Task<IActionResult> SystemUser(PagedListRequestModel request)
+        public async Task<IActionResult> SystemUserListViewModel(PagedListRequestModel request)
         {
             ViewData["Data"] = await _userService.SystemUserListSearch(request, "RegisterDate", "desc");
 
@@ -125,7 +125,7 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> EditSystemUser(InlineEditVM input)
+        public async Task<IActionResult> EditSystemUserListViewModel(InlineEditVM input)
         {
             if (string.IsNullOrEmpty(input.CacheId))
             {

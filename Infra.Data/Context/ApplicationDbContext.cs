@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MES.Infra.Data.Context
 {
-    public class ApplicationDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, string>
+    public partial class ApplicationDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, string>
     {
         public ApplicationDbContext()
         {
@@ -82,7 +82,11 @@ namespace MES.Infra.Data.Context
 
 
             modelBuilder.Entity<ApplicationUser>().ToTable("SystemUser");
-            modelBuilder.Entity<IdentityUserRole<string>>().ToTable("SystemUserRole");
+            modelBuilder.Entity<IdentityUserRole<string>>(o =>
+            {
+                o.Ignore("Discriminator");
+                o.ToTable("SystemUserRole");
+            });
             modelBuilder.Entity<IdentityUserLogin<string>>().ToTable("SystemUserLogin");
             modelBuilder.Entity<IdentityUserClaim<string>>().ToTable("SystemUserClaim");
             modelBuilder.Entity<ApplicationRole>().ToTable("SystemRole");
