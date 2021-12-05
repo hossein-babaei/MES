@@ -12,6 +12,7 @@ using MES.Domain.Commands.System.SystemLanguage;
 using MES.Domain.Commands.System.SystemMail;
 using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
+using MES.Domain.Commands.System.SystemSecurityUserPermission;
 using MES.Domain.Commands.System.SystemTranslate;
 using MES.Domain.Commands.System.SystemUser;
 using MES.Domain.Commands.Workflow.WorkflowInfo;
@@ -84,6 +85,10 @@ namespace MES.Application.AutoMapper
             CreateMap<CreateSystemRouteCommand, SystemRoute>();
             CreateMap<EditSystemRouteCommand, SystemRoute>();
             CreateMap<DeleteSystemRouteCommand, SystemRoute>();
+
+            CreateMap<CreateSystemSecurityUserPermissionCommand, SystemSecurityUserPermission>();
+            CreateMap<EditSystemSecurityUserPermissionCommand, SystemSecurityUserPermission>();
+            CreateMap<DeleteSystemSecurityUserPermissionCommand, SystemSecurityUserPermission>();
 
             CreateMap<CreateSystemTranslateCommand, SystemTranslate>();
             CreateMap<EditSystemTranslateCommand, SystemTranslate>();

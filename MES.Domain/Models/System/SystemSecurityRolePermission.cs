@@ -14,7 +14,7 @@ namespace MES.Domain.Models
     {
         [Key]
         public long Id { get; set; }
-
+     
         [StringLength(450)]
         [Required]
         [ForeignKey(nameof(ApplicationRole))]

@@ -16,3 +16,9 @@ const InlineEditDataType = {
     'number': 4
 }
 Object.freeze(InlineEditDataType);
+
+const SortType = {
+    'asc': 0,
+    'desc': 1
+}
+Object.freeze(SortType);

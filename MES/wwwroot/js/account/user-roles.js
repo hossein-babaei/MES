@@ -1,6 +1,6 @@
 ﻿function setRole(t) {
     const selectedOption = $(t).val();
-    alert($(t).data('user-id'));
+
     if (selectedOption == 0) 
         return false;
 
@@ -29,7 +29,7 @@ function removeRole(roleId, roleName) {
     $.ajax({
         type: 'POST',
         url: '/Account/RemoveRoleFromUser',
-        data: { 'roleId': selectedOption, 'userId': $(t).data('user-id') },
+        data: { 'roleId': roleId, 'userId': $('#role-select').data('user-id') },
         dataType: 'html',
         beforeSend: function () {
             preloader();
@@ -37,7 +37,8 @@ function removeRole(roleId, roleName) {
         success: function (r) {
             $('#append').html(r);
             $('#role-select').append(`<option value="${roleId}">${roleName}</option>`);
-            sortSelect($('#role-select'));
+            sortAndReplace($('#role-select option'), '#role-select', SortType.asc);
+            $('#role-select').val(0);
         },
         error: function (e) {
             notify(e.responseText, 'error');
@@ -46,24 +47,6 @@ function removeRole(roleId, roleName) {
             preloader();
         }
     });
-}
-
-function sortSelect(selElem) {
-    var tmpAry = new Array();
-    for (var i = 0; i < selElem.options.length; i++) {
-        tmpAry[i] = new Array();
-        tmpAry[i][0] = selElem.options[i].text;
-        tmpAry[i][1] = selElem.options[i].value;
-    }
-    tmpAry.sort();
-    while (selElem.options.length > 0) {
-        selElem.options[0] = null;
-    }
-    for (var i = 0; i < tmpAry.length; i++) {
-        var op = new Option(tmpAry[i][0], tmpAry[i][1]);
-        selElem.options[i] = op;
-    }
-    return;
 }
 
 $(document).ready(function () {

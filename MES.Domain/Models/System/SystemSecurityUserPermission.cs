@@ -14,7 +14,7 @@ namespace MES.Domain.Models
     {
         [Key]
         public long Id { get; set; }
-
+     
         [StringLength(450)]
         [Required]
         [ForeignKey(nameof(ApplicationUser))]
@@ -36,6 +36,7 @@ namespace MES.Domain.Models
         [ForeignKey(nameof(Parent))]
         public long? ParentId { get; set; }
         public SystemSecurityUserPermission Parent { get; set; }
+
 
         /*public string PermissionType { get; set; }*/ //(byte)SystemPermissionTypes.NotSet;
 

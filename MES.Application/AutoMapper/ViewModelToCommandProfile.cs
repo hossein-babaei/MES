@@ -13,6 +13,7 @@ using MES.Domain.Commands.System.SystemLanguage;
 using MES.Domain.Commands.System.SystemMail;
 using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
+using MES.Domain.Commands.System.SystemSecurityUserPermission;
 using MES.Domain.Commands.System.SystemTranslate;
 using MES.Domain.Commands.System.SystemUser;
 using MES.Domain.Commands.Workflow.WorkflowInfo;
@@ -125,6 +126,13 @@ namespace MES.Application.AutoMapper
                 .ConstructUsing(c => new EditSystemRouteCommand(c.Id, c.ControllerName, c.ActionName, c.QueryString, c.DisplayName, c.Type, c.FunctionId));
             CreateMap<SystemRouteViewModel, DeleteSystemRouteCommand>()
                 .ConstructUsing(c => new DeleteSystemRouteCommand(c.Id));
+
+            CreateMap<SystemSecurityUserPermissionViewModel, CreateSystemSecurityUserPermissionCommand>()
+                .ConstructUsing(c => new CreateSystemSecurityUserPermissionCommand(c.UserId, c.ModuleId, c.SubModuleId, c.FunctionId, c.RolePermissionType));
+            CreateMap<SystemSecurityUserPermissionViewModel, EditSystemSecurityUserPermissionCommand>()
+                .ConstructUsing(c => new EditSystemSecurityUserPermissionCommand(c.Id, c.UserId, c.ModuleId, c.SubModuleId, c.FunctionId, c.RolePermissionType));
+            CreateMap<SystemSecurityUserPermissionViewModel, DeleteSystemSecurityUserPermissionCommand>()
+                .ConstructUsing(c => new DeleteSystemSecurityUserPermissionCommand(c.Id));
 
             CreateMap<SystemTranslateViewModel, CreateSystemTranslateCommand>()
                 .ConstructUsing(c => new CreateSystemTranslateCommand(c.Key, c.Value, c.Type, c.SystemType, c.LanguageId));

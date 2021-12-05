@@ -36,6 +36,7 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Caching.Distributed;
 using Newtonsoft.Json;
 using Microsoft.AspNetCore.HttpOverrides;
+using MES.Application.Library.Extensions;
 
 namespace MES.Controllers
 {
@@ -52,8 +53,10 @@ namespace MES.Controllers
         private readonly IWorkflowInfoService _workflowInfoService;
         private readonly IWorkflowStepService _workflowStepService;
         private readonly string culture = CultureInfo.CurrentCulture.Name;
+        private readonly ISystemSecurityUserPermissionService _userPermissionService;
 
-        public HomeController(IUnitOfWork unitOfWork,  ApplicationDbContext context, IDistributedCache distributedCache, ILogger<HomeController> logger, UserManager<ApplicationUser> userManager, ISystemTranslateService systemTranslate, IWorkflowInfoService workflowInfoService, IWorkflowStepService workflowStepService)
+
+        public HomeController(IUnitOfWork unitOfWork, ApplicationDbContext context, IDistributedCache distributedCache, ILogger<HomeController> logger, UserManager<ApplicationUser> userManager, ISystemTranslateService systemTranslate, IWorkflowInfoService workflowInfoService, IWorkflowStepService workflowStepService, ISystemSecurityUserPermissionService userPermissionService)
         {
             _unitOfWork = unitOfWork;
             db = context;
@@ -63,6 +66,7 @@ namespace MES.Controllers
             _systemTranslate = systemTranslate;
             _workflowInfoService = workflowInfoService;
             _workflowStepService = workflowStepService;
+            _userPermissionService = userPermissionService;
         }
 
         [Authorize]
@@ -70,6 +74,9 @@ namespace MES.Controllers
         [Display(Name = "Home Page")]
         public async Task<IActionResult> Index()
         {
+            var result = await _userPermissionService.GetTreeByUserId("f3c896a7-b175-439d-b1bd-d219a62c5ecd", null);
+            var i = result.AsQueryable().Build(0);
+
             //var x = HttpContext.Request.Host.Value;
             //var xx = Dns.GetHostEntry("10.1.10.229").HostName;
             //await _workflowInfoService.CreateWorkflow(3, _userManager.GetUserId(User), "Step 1", 174, 58, "Test", "<h1>Test</h1>", "", new List<string> { "f3c896a7-b175-439d-b1bd-d219a62c5ecd" },

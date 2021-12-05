@@ -1,4 +1,8 @@
-﻿using Helpers;
+﻿using System;
+using Helpers;
+using System.IO;
+using System.Linq;
+using X.PagedList;
 using MES.Extenstions;
 using MES.Domain.Models;
 using MES.Infra.Data.Context;
@@ -12,16 +16,12 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
-using System.IO;
-using System.Linq;
 using System.Threading.Tasks;
 using MES.Mvc.Configurations;
 using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
-using System;
 using MES.Application.Library.Extensions;
 using System.Collections.Generic;
-using X.PagedList;
 using MES.Application.ViewModels.System;
 using MES.Application.Interfaces.System;
 using Helpers.Controller;
@@ -40,6 +40,7 @@ namespace MES.Controllers
         private readonly RoleManager<ApplicationRole> _roleManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IStringLocalizer<MessageResource> _localizer;
+        private readonly ISystemSecurityUserPermissionService _userPermissionService;
         private readonly string culture = CultureInfo.CurrentCulture.Name;
 
         public AccountController(
@@ -50,6 +51,7 @@ namespace MES.Controllers
             UserManager<ApplicationUser> userManager,
             RoleManager<ApplicationRole> roleManager,
             SignInManager<ApplicationUser> signInManager,
+            ISystemSecurityUserPermissionService userPermissionService,
             IStringLocalizer<MessageResource> localizer)
         {
             db = context;
@@ -59,6 +61,7 @@ namespace MES.Controllers
             _userManager = userManager;
             _signInManager = signInManager;
             _roleManager = roleManager;
+            _userPermissionService = userPermissionService;
             _localizer = localizer;
         }
 
@@ -308,7 +311,7 @@ namespace MES.Controllers
                 PhoneNumberConfirmed = false,
                 UserName = input.UserName,
                 AccessibleFromIpAddesses = input.AccessibleFromIpAddesses.Any() ? string.Join(";;", input.AccessibleFromIpAddesses) : string.Empty,
-                AccessibleFromPcNames = input.AccessibleFromPcNames.Any() ? 
+                AccessibleFromPcNames = input.AccessibleFromPcNames.Any() ?
                 string.Join(";;", input.AccessibleFromPcNames) :
                 System.Net.Dns.GetHostEntry(HttpContext.Connection.RemoteIpAddress).HostName
             };
@@ -627,13 +630,48 @@ namespace MES.Controllers
             var result = await _userManager.AddToRoleAsync(await _userManager.FindByIdAsync(userId), role.Name);
             if (result.Succeeded)
             {
-                ViewData["UserRoles"] = _userService.SystemUserRoles(userId, 1, PagedListDefaults.GetPageSize());
+                //todo set permissions
+                ViewData["UserRoles"] = await _userService.SystemUserRoles(userId, 1, PagedListDefaults.GetPageSize());
                 return PartialView("_SetRoleToUser");
             }
             else
             {
                 return BadRequest();
             }
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "RemoveRoleFromUser")]
+        public async Task<IActionResult> RemoveRoleFromUser(string roleId, string userId)
+        {
+            var user = await _userManager.FindByIdAsync(userId);
+            var role = await _roleManager.FindByIdAsync(roleId);
+
+            if (user == null || role == null)
+                return NotFound();
+
+            var result = await _userManager.RemoveFromRoleAsync(user, role.Name);
+            if (result.Succeeded)
+            {
+                //todo set permissions
+                ViewData["UserRoles"] = await _userService.SystemUserRoles(userId, 1, PagedListDefaults.GetPageSize());
+                return PartialView("_SetRoleToUser");
+            }
+            else
+            {
+                return BadRequest();
+            }
+        }
+
+        [HttpGet("/{controller}/{action}/{userId}")]
+        [ActionType(SystemRouteTypes.GetUpdate)]
+        [Display(Name = "User Permission")]
+        public async Task<IActionResult> UserPermission(string userId, long? parentId)
+        {
+            var result = await _userPermissionService.GetTreeByUserId(userId, parentId);
+            var i = result.AsQueryable().Build(0);
+            return View();
         }
     }
 }

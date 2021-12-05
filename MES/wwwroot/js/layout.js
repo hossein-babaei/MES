@@ -668,6 +668,25 @@ function translate(key) {
     return key;
 }
 
+//function to sort jquery elements object array and replace to the string selector
+//sort type is SortType in enum.js
+function sortAndReplace(elementsObject, tagToReplaceSelector, sortType) {
+    if (sortType == SortType.asc)
+        elementsObject.sort(function (a, b) {
+            if (a.text.toUpperCase() > b.text.toUpperCase()) return 1;
+            else if (a.text.toUpperCase() < b.text.toUpperCase()) return -1;
+            else return 0;
+        });
+    else
+        elementsObject.sort(function (a, b) {
+            if (a.text.toUpperCase() > b.text.toUpperCase()) return -1;
+            else if (a.text.toUpperCase() < b.text.toUpperCase()) return 1;
+            else return 0;
+        });
+
+    $(tagToReplaceSelector).html(elementsObject);
+}
+
 //data annotations click event to load system help
 $(document).on('click', '[data-help-key]', function () {
     getSystemHelpContent($(this).data('help-key'), 'dataAnnotations');

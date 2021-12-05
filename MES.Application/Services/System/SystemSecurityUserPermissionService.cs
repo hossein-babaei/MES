@@ -1,0 +1,45 @@
+﻿using AutoMapper;
+using MES.Application.Interfaces.System;
+using MES.Application.ViewModels.System;
+using MES.Domain.Commands.System.SystemSecurityUserPermission;
+using MES.Domain.Core.Bus;
+using MES.Domain.Interfaces.System;
+using MES.Domain.Models;
+using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using System.Linq;
+using MES.Application.Library.Enums;
+
+namespace MES.Application.Services.System
+{
+    public class SystemSecurityUserPermissionService : Service<SystemSecurityUserPermission, SystemSecurityUserPermissionViewModel, CreateSystemSecurityUserPermissionCommand, EditSystemSecurityUserPermissionCommand, DeleteSystemSecurityUserPermissionCommand>, ISystemSecurityUserPermissionService
+    {
+        ISystemSecurityUserPermissionRepository _repository;
+
+        public SystemSecurityUserPermissionService(ISystemSecurityUserPermissionRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSystemSecurityUserPermissionCommand(), new EditSystemSecurityUserPermissionCommand(), new DeleteSystemSecurityUserPermissionCommand())
+        {
+            _repository = repository;
+        }
+
+        public async Task<List<SystemSecurityUserPermissionTreeViewModel>> GetTreeByUserId(string userId, long? parentId)
+        {
+            return await _repository.Get().Include(a => a.Types_UserPermissionId).Include(a => a.SystemModule).Include(a => a.SystemSubModule).Include(a => a.SystemFunction)
+                .Where(a => a.UserId.Equals(userId) && a.ParentId.Equals(parentId))
+                .Select(a => new SystemSecurityUserPermissionTreeViewModel
+                {
+                    Id = a.Id,
+                    Type = a.ModuleId.HasValue ? (byte)PermissionVMRelationType.Module : a.SubModuleId.HasValue ? (byte)PermissionVMRelationType.Submodule : a.FunctionId.HasValue ? (byte)PermissionVMRelationType.Function : byte.MaxValue,
+                    ItemId = a.ModuleId.HasValue ? a.ModuleId.Value : a.SubModuleId.HasValue ? a.SubModuleId.Value : a.FunctionId.HasValue ? a.FunctionId.Value : 0,
+                    ParentId = a.ParentId,
+                    PermissionTypes = string.Join(',', a.Types_UserPermissionId.Select(a => a.Type)),
+                    Expanded = !a.Types_UserPermissionId.Any(a => a.Type.Equals((byte)SystemPermissionTypes.Deny)),
+                    RolePermissionType = a.RolePermissionType,
+                    UserId = a.UserId,
+                    Title = a.ModuleId.HasValue ? a.SystemModule.Name : a.SubModuleId.HasValue ? a.SystemSubModule.Name : a.FunctionId.HasValue ? a.SystemFunction.Name : "",
+                    LevelNo = a.ModuleId.HasValue ? 0 : a.SubModuleId.HasValue ? 1 : 2,
+                    HasChild = a.FunctionId.HasValue ? false : true
+                }).ToListAsync();
+        }
+    }
+}
