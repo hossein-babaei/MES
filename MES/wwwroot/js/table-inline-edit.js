@@ -28,7 +28,7 @@ function saveInlineEditToServer(rowId, colName, value) {
 
     $.ajax({
         type: 'POST',
-        url: `/Search/Edit${$(`#${currentTableId}`).data('model')}`,
+        url: `/InlineEdit/${$(`#${currentTableId}`).data('model')}`,
         data: data,
         dataType: 'json',
         success: function (r) {

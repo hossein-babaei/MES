@@ -15,20 +15,20 @@ using MES.Domain.Models;
 using MES.Application.Interfaces.System;
 using MES.Application.Interfaces;
 using MES.Domain.Base.Interfaces;
+using MES.Application.ViewModels.System;
+using MES.Application.Library.Extensions;
 
 namespace MES.Mvc.Controllers
 {
     public class SearchController : Controller
     {
-        private readonly IUnitOfWork _unitOfWork;
         private readonly ApplicationDbContext db;
         private readonly IMemoryCache _memoryCache;
         private readonly ISystemUserService _userService;
         private readonly IAdvancedSearchService _advancedSearch;
 
-        public SearchController(IUnitOfWork unitOfWork, ApplicationDbContext context, IMemoryCache memoryCache, ISystemUserService userService, IAdvancedSearchService advancedSearch)
+        public SearchController(ApplicationDbContext context, IMemoryCache memoryCache, ISystemUserService userService, IAdvancedSearchService advancedSearch)
         {
-            _unitOfWork = unitOfWork;
             db = context;
             _memoryCache = memoryCache;
             _userService = userService;
@@ -51,33 +51,33 @@ namespace MES.Mvc.Controllers
             return Json(res.OrderBy(a => a.Value));
         }
 
-        [HttpPost("/advanced-search")]
-        public async Task<IActionResult> AdvancedSearchContent(string modelName, string type)
-        {
-            var data = await db.SystemModel.Include(a => a.Properties_SystemModelId.Where(a => a.SearchVisibility)).AsNoTracking().FirstOrDefaultAsync(a => a.Name.ToLower().Equals(modelName.ToLower()));
+        //[HttpPost("/advanced-search")]
+        //public async Task<IActionResult> AdvancedSearchContent(string modelName, string type)
+        //{
+        //    var data = await db.SystemModel.Include(a => a.Properties_SystemModelId.Where(a => a.SearchVisibility)).AsNoTracking().FirstOrDefaultAsync(a => a.Name.ToLower().Equals(modelName.ToLower()));
 
-            if (data == null) return NotFound();
+        //    if (data == null) return NotFound();
 
-            var defaultColumn = data.Properties_SystemModelId.Single(a => a.Name.Equals(data.DefaultSelectedProperty));
-            if(defaultColumn.RelationType.Equals(SystemModelPropertyRelationType.None) && defaultColumn.Type.Contains("|enum"))
-            {
-                var enumValues = await (from a in db.SystemEnum
-                                        join b in db.SystemEnumValues on a.Id equals b.EnumId
-                                        where a.Name.Equals(defaultColumn.Type.Replace("|enum", ""))
-                                        select new EnumNameValuePairVM
-                                        {
-                                            Name = b.EnumValName,
-                                            Value = b.EnumValValue
-                                        }).ToListAsync();
-                ViewData["EnumValues"] = enumValues;
-            }
+        //    var defaultColumn = data.Properties_SystemModelId.Single(a => a.Name.Equals(data.DefaultSelectedProperty));
+        //    if(defaultColumn.RelationType.Equals(SystemModelPropertyRelationType.None) && defaultColumn.Type.Contains("|enum"))
+        //    {
+        //        var enumValues = await (from a in db.SystemEnum
+        //                                join b in db.SystemEnumValues on a.Id equals b.EnumId
+        //                                where a.Name.Equals(defaultColumn.Type.Replace("|enum", ""))
+        //                                select new EnumNameValuePairVM
+        //                                {
+        //                                    Name = b.EnumValName,
+        //                                    Value = b.EnumValValue
+        //                                }).ToListAsync();
+        //        ViewData["EnumValues"] = enumValues;
+        //    }
 
-            string partialName = "_AdvancedSearchInRelation";
-            if (type == "initial")
-                partialName = "_AdvancedSearch";
+        //    string partialName = "_AdvancedSearchInRelation";
+        //    if (type == "initial")
+        //        partialName = "_AdvancedSearch";
 
-            return PartialView(partialName, data);
-        }
+        //    return PartialView(partialName, data);
+        //}
 
         [HttpPost]
         public async Task<IActionResult> SystemLoginSlider(PagedListRequestModel request)
@@ -123,57 +123,6 @@ namespace MES.Mvc.Controllers
 
             return PartialView();
         }
-
-        [HttpPost]
-        public async Task<IActionResult> EditSystemUserListViewModel(InlineEditVM input)
-        {
-            if (string.IsNullOrEmpty(input.CacheId))
-            {
-                var item = await _userService.Find(input.RowId);
-                if (item == null)
-                    return NotFound();
-
-                if (input.Column == "Firstname")
-                    item.Firstname = input.Value;
-                else if (input.Column == "Lastname")
-                    item.Lastname = input.Value;
-                else if (input.Column == "Email")
-                    item.Email = input.Value;
-                else if (input.Column == "PhoneNumber")
-                    item.PhoneNumber = input.Value;
-
-                try
-                {
-                    await _userService.Update(item);
-                    await _unitOfWork.CommitAsync();
-                }
-                catch (Exception e)
-                {
-                    return StatusCode(500, e.Message);
-                }
-            }
-            else
-            {
-                var cachedData = _memoryCache.Get<List<ApplicationUser>>(input.CacheId);
-                var item = cachedData.SingleOrDefault(a => a.Id.Equals(input.RowId));
-                if (item == null)
-                    return NotFound();
-
-                if (input.Column == "Firstname")
-                    item.Firstname = input.Value;
-                else if (input.Column == "Lastname")
-                    item.Lastname = input.Value;
-                else if (input.Column == "Email")
-                    item.Email = input.Value;
-                else if (input.Column == "PhoneNumber")
-                    item.PhoneNumber = input.Value;
-
-                cachedData.Add(item);
-
-                _memoryCache.Set(input.CacheId, cachedData);
-            }
-            return Json(true);
-        }
         #endregion
 
         #region SystemTranslate
@@ -184,7 +133,7 @@ namespace MES.Mvc.Controllers
 
             var data = await db.SystemTranslate.FromSqlRaw(_advancedSearch.MakeQuery(request.Input, "SystemTranslate")).Include(a => a.SystemLanguage)
                 .OrderBy(request.SortBy, request.SortType).ToPagedListAsync(request);
-           
+
             ViewData["Data"] = data;
 
             return PartialView();
@@ -199,59 +148,13 @@ namespace MES.Mvc.Controllers
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
 
             var cachedData = _memoryCache.Get<FormViewModel>(cacheId);
-            
+
             var data = cachedData.SystemTranslateList.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "SystemTranslate"))
                 .OrderBy(request.SortBy, request.SortType).ToPagedList(request);
 
             ViewData["Data"] = data;
 
             return PartialView(nameof(SystemTranslate));
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> EditSystemTranslate(InlineEditVM input)
-        {
-            if (string.IsNullOrEmpty(input.CacheId))
-            {
-                var item = await db.SystemTranslate.SingleOrDefaultAsync(a => a.RowId.Equals(input.RowId));
-                if (item == null)
-                    return NotFound();
-
-                if (input.Column == "Key")
-                    item.Key = input.Value;
-                else if (input.Column == "Value")
-                    item.Value = input.Value;
-                else if (input.Column == "Type")
-                    item.Type = input.Value.GetEnumValue<SystemTranslateTypes>();
-
-                try
-                {
-                    await db.SaveChangesAsync();
-                }
-                catch (Exception e)
-                {
-                    return StatusCode(500, e.Message);
-                }
-            }
-            else
-            {
-                var cachedData = _memoryCache.Get<FormViewModel>(input.CacheId);
-                var item = cachedData.SystemTranslateList.SingleOrDefault(a => a.RowId.Equals(input.RowId));
-                if (item == null)
-                    return NotFound();
-
-                if (input.Column == "Key")
-                    item.Key = input.Value;
-                else if (input.Column == "Value")
-                    item.Value = input.Value;
-                else if (input.Column == "Type")
-                    item.Type = input.Value.GetEnumValue<SystemTranslateTypes>();
-
-                cachedData.SystemTranslatesChangedId.Add(item.Id);
-
-                _memoryCache.Set(input.CacheId, cachedData);
-            }
-            return Json(true);
         }
 
         #endregion
@@ -293,5 +196,50 @@ namespace MES.Mvc.Controllers
 
             return PartialView();
         }
+
+
+        #region Tree
+
+        [HttpPost]
+        public IActionResult SystemSecurityUserPermissionTreeViewModel(PagedListRequestModel request, string cacheId)
+        {
+            if (string.IsNullOrEmpty(request.CacheId))
+                return BadRequest();
+
+            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
+
+            List<SystemSecurityUserPermissionTreeViewModel> searchData = new();
+
+
+            if (!_memoryCache.TryGetValue("search-" + cacheId, out List<SystemSecurityUserPermissionTreeViewModel> cachedData))
+            {
+                _memoryCache.Set("search-" + cacheId, cachedData, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
+                _memoryCache.Set("searchKey-" + cacheId, request, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
+            }
+
+            if (!((PagedListRequestModel)_memoryCache.Get("searchKey-" + cacheId)).Equals(request))
+            {
+                _memoryCache.Set("search-" + cacheId, cachedData, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
+                _memoryCache.Set("searchKey-" + cacheId, request, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
+            }
+
+            searchData = (List<SystemSecurityUserPermissionTreeViewModel>)_memoryCache.Get("search-" + cacheId);
+
+            var searchIds = searchData.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "SystemSecurityUserPermissionTreeViewModel")).Select(o => o.Id).ToList();
+            searchData = searchData.GetSearchTree(searchIds).ToList();
+            request.PageSize = searchData.Count();
+
+            _memoryCache.Set("search-" + cacheId, searchData, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
+
+
+            IPagedList<SystemSecurityUserPermissionTreeViewModel> result = searchData.ToPagedList(request);
+
+            ViewData["Data"] = result;
+            ViewData["CacheId"] = cacheId;
+
+            return PartialView();
+        }
+        #endregion
+
     }
 }

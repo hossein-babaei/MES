@@ -1,0 +1,132 @@
+﻿using MES.Application.Interfaces;
+using MES.Application.Interfaces.System;
+using MES.Application.Library.Enums;
+using MES.Application.Library.Extenstions;
+using MES.Domain.Base.Interfaces;
+using MES.Infra.Data.Context;
+using MES.Mvc.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace MES.Mvc.Controllers
+{
+    public class InlineEditController : Controller
+    {
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly ApplicationDbContext db;
+        private readonly IMemoryCache _memoryCache;
+        private readonly ISystemUserService _userService;
+
+        public InlineEditController(IUnitOfWork unitOfWork, ApplicationDbContext context, IMemoryCache memoryCache, ISystemUserService userService)
+        {
+            _unitOfWork = unitOfWork;
+            db = context;
+            _memoryCache = memoryCache;
+            _userService = userService;
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditSystemUserListViewModel(InlineEditVM input)
+        {
+            if (string.IsNullOrEmpty(input.CacheId))
+            {
+                var item = await _userService.Find(input.RowId);
+                if (item == null)
+                    return NotFound();
+
+                if (input.Column == "Firstname")
+                    item.Firstname = input.Value;
+                else if (input.Column == "Lastname")
+                    item.Lastname = input.Value;
+                else if (input.Column == "Email")
+                    item.Email = input.Value;
+                else if (input.Column == "PhoneNumber")
+                    item.PhoneNumber = input.Value;
+
+                try
+                {
+                    await _userService.Update(item);
+                    await _unitOfWork.CommitAsync();
+                }
+                catch (Exception e)
+                {
+                    return StatusCode(500, e.Message);
+                }
+            }
+            //else
+            //{
+            //    var cachedData = _memoryCache.Get<List<ApplicationUser>>(input.CacheId);
+            //    var item = cachedData.SingleOrDefault(a => a.Id.Equals(input.RowId));
+            //    if (item == null)
+            //        return NotFound();
+
+            //    if (input.Column == "Firstname")
+            //        item.Firstname = input.Value;
+            //    else if (input.Column == "Lastname")
+            //        item.Lastname = input.Value;
+            //    else if (input.Column == "Email")
+            //        item.Email = input.Value;
+            //    else if (input.Column == "PhoneNumber")
+            //        item.PhoneNumber = input.Value;
+
+            //    cachedData.Add(item);
+
+            //    _memoryCache.Set(input.CacheId, cachedData);
+            //}
+            return Json(true);
+        }
+
+
+
+        [HttpPost]
+        public async Task<IActionResult> EditSystemTranslate(InlineEditVM input)
+        {
+            if (string.IsNullOrEmpty(input.CacheId))
+            {
+                var item = await db.SystemTranslate.SingleOrDefaultAsync(a => a.RowId.Equals(input.RowId));
+                if (item == null)
+                    return NotFound();
+
+                if (input.Column == "Key")
+                    item.Key = input.Value;
+                else if (input.Column == "Value")
+                    item.Value = input.Value;
+                else if (input.Column == "Type")
+                    item.Type = input.Value.GetEnumValue<SystemTranslateTypes>();
+
+                try
+                {
+                    await db.SaveChangesAsync();
+                }
+                catch (Exception e)
+                {
+                    return StatusCode(500, e.Message);
+                }
+            }
+            else
+            {
+                var cachedData = _memoryCache.Get<FormViewModel>(input.CacheId);
+                var item = cachedData.SystemTranslateList.SingleOrDefault(a => a.RowId.Equals(input.RowId));
+                if (item == null)
+                    return NotFound();
+
+                if (input.Column == "Key")
+                    item.Key = input.Value;
+                else if (input.Column == "Value")
+                    item.Value = input.Value;
+                else if (input.Column == "Type")
+                    item.Type = input.Value.GetEnumValue<SystemTranslateTypes>();
+
+                cachedData.SystemTranslatesChangedId.Add(item.Id);
+
+                _memoryCache.Set(input.CacheId, cachedData);
+            }
+            return Json(true);
+        }
+    }
+}

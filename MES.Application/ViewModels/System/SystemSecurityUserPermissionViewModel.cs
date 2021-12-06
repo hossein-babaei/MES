@@ -43,5 +43,7 @@ namespace MES.Application.ViewModels.System
         public int LevelNo { get; set; }
 
         public bool HasChild { get; set; }
+
+        public string TreeId { get; set; }
     }
 }

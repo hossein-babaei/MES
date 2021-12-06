@@ -22,10 +22,10 @@ namespace MES.Application.Services.System
             _repository = repository;
         }
 
-        public async Task<List<SystemSecurityUserPermissionTreeViewModel>> GetTreeByUserId(string userId, long? parentId)
+        public async Task<List<SystemSecurityUserPermissionTreeViewModel>> GetTreeByUserId(string userId)
         {
             return await _repository.Get().Include(a => a.Types_UserPermissionId).Include(a => a.SystemModule).Include(a => a.SystemSubModule).Include(a => a.SystemFunction)
-                .Where(a => a.UserId.Equals(userId) && a.ParentId.Equals(parentId))
+                .Where(a => a.UserId.Equals(userId))
                 .Select(a => new SystemSecurityUserPermissionTreeViewModel
                 {
                     Id = a.Id,
@@ -38,7 +38,8 @@ namespace MES.Application.Services.System
                     UserId = a.UserId,
                     Title = a.ModuleId.HasValue ? a.SystemModule.Name : a.SubModuleId.HasValue ? a.SystemSubModule.Name : a.FunctionId.HasValue ? a.SystemFunction.Name : "",
                     LevelNo = a.ModuleId.HasValue ? 0 : a.SubModuleId.HasValue ? 1 : 2,
-                    HasChild = a.FunctionId.HasValue ? false : true
+                    HasChild = a.FunctionId.HasValue ? false : true,
+                    TreeId = a.TreeId
                 }).ToListAsync();
         }
     }

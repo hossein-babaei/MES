@@ -14,7 +14,10 @@ namespace MES.Domain.Models
     {
         [Key]
         public long Id { get; set; }
-     
+
+        [Required]
+        public string TreeId { get; set; }
+
         [StringLength(450)]
         [Required]
         [ForeignKey(nameof(ApplicationUser))]

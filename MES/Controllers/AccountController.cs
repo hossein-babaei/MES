@@ -1,11 +1,15 @@
-﻿using System;
-using Helpers;
-using System.IO;
-using System.Linq;
-using X.PagedList;
-using MES.Extenstions;
+﻿using Helpers;
+using Helpers.Controller;
+using MES.Application.Interfaces.System;
+using MES.Application.Library.Attributes;
+using MES.Application.Library.Enums;
+using MES.Application.Library.Extensions;
+using MES.Application.Library.StaticContents;
+using MES.Application.ViewModels.System;
 using MES.Domain.Models;
+using MES.Extenstions;
 using MES.Infra.Data.Context;
+using MES.Mvc.Configurations;
 using MES.Mvc.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
@@ -13,19 +17,16 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Localization;
+using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
+using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
-using MES.Mvc.Configurations;
-using MES.Application.Library.Attributes;
-using MES.Application.Library.Enums;
-using MES.Application.Library.Extensions;
-using System.Collections.Generic;
-using MES.Application.ViewModels.System;
-using MES.Application.Interfaces.System;
-using Helpers.Controller;
-using MES.Application.Library.StaticContents;
+using X.PagedList;
 
 namespace MES.Controllers
 {
@@ -33,6 +34,7 @@ namespace MES.Controllers
     public class AccountController : Controller
     {
         private readonly ApplicationDbContext db;
+        private readonly IMemoryCache _memoryCache;
         private readonly ISystemUserService _userService;
         private readonly IWebHostEnvironment _environment;
         private readonly GenerateViewNotification _notification;
@@ -45,6 +47,7 @@ namespace MES.Controllers
 
         public AccountController(
             ApplicationDbContext context,
+            IMemoryCache memoryCache,
             ISystemUserService userService,
             IWebHostEnvironment environment,
             GenerateViewNotification notification,
@@ -55,6 +58,7 @@ namespace MES.Controllers
             IStringLocalizer<MessageResource> localizer)
         {
             db = context;
+            _memoryCache = memoryCache;
             _userService = userService;
             _environment = environment;
             _notification = notification;
@@ -667,11 +671,31 @@ namespace MES.Controllers
         [HttpGet("/{controller}/{action}/{userId}")]
         [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "User Permission")]
-        public async Task<IActionResult> UserPermission(string userId, long? parentId)
+        public IActionResult UserPermission(string userId, long? parentId)
         {
-            var result = await _userPermissionService.GetTreeByUserId(userId, parentId);
-            var i = result.AsQueryable().Build(0);
             return View();
+        }
+
+        public async Task<IActionResult> UserPermission_Tree(string userId, long? parentId, int? level, string cacheId)
+        {
+            List<SystemSecurityUserPermissionTreeViewModel> data = new();
+            if (!_memoryCache.TryGetValue(cacheId, out List<SystemSecurityUserPermissionTreeViewModel> cachedData))
+            {
+                cachedData = await _userPermissionService.GetTreeByUserId(userId);
+                _memoryCache.Set(cacheId, cachedData, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
+            }
+
+
+            data = cachedData;
+
+            if (level.HasValue)
+                data = cachedData.GetTreeByLevel(level.Value).ToList();
+            else if (parentId.HasValue)
+                data = cachedData.GetTreeByParentId(parentId.Value).ToList();
+
+            _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
+
+            return PartialView("_UserPermission", data);
         }
     }
 }

@@ -1,9 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace MES.Application.Library.Extensions
 {
@@ -17,10 +14,9 @@ namespace MES.Application.Library.Extensions
             const string HasChild = "HasChild";
             const string ExpandedLevel = "ExpandedLevel";
 
-            var data = query.ToList();
             int levelNo = 0;
-            DataTable dataTable = new DataTable(typeof(T).Name);
-            dataTable = data.ToDataTable();
+            DataTable dataTable = new(typeof(T).Name);
+            dataTable = query.ToList().ToDataTable();
 
             foreach (var row in dataTable.AsEnumerable().Where(o => o[ParentId] == null))
                 row[LevelNo] = levelNo;

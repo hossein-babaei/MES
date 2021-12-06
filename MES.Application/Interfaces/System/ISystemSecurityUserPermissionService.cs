@@ -8,6 +8,6 @@ namespace MES.Application.Interfaces.System
 {
     public interface ISystemSecurityUserPermissionService : IService<SystemSecurityUserPermission, SystemSecurityUserPermissionViewModel, CreateSystemSecurityUserPermissionCommand, EditSystemSecurityUserPermissionCommand, DeleteSystemSecurityUserPermissionCommand>
     {
-        public Task<List<SystemSecurityUserPermissionTreeViewModel>> GetTreeByUserId(string userId, long? parentId);
+        public Task<List<SystemSecurityUserPermissionTreeViewModel>> GetTreeByUserId(string userId);
     }
 }
