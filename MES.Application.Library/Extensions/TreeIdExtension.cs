@@ -5,6 +5,16 @@ using System.Linq;
 
 namespace MES.Application.Library.Extensions
 {
+    static class TreeIdExtensionConst
+    {
+        public const string Id = "Id";
+        public const string TreeId = "TreeId";
+        public const string Level = "LevelNo";
+        public const string ParentId = "ParentId";
+        public const string IsExpanded = "IsExpanded";
+        public const string IsVisible = "IsVisible";
+    }
+
     public static class TreeIdExtension
     {
         public static int GetLevel<T>(this IEnumerable<T> treeData, long id)
@@ -60,23 +70,23 @@ namespace MES.Application.Library.Extensions
 
         public static IEnumerable<T> GetTreeByParentId<T>(this IEnumerable<T> treeData, long id)
         {
-            var dataTable = MakeDataTable(treeData);
+            //var dataTable = MakeDataTable(treeData);
+            IEnumerable<dynamic> dynamicTreeData = (IEnumerable<dynamic>)treeData;
 
-            var parentRow = dataTable.Where(a => (long)a[TreeIdExtensionConst.Id] == id).First();
-            parentRow[TreeIdExtensionConst.IsExpanded] = !(bool)parentRow[TreeIdExtensionConst.IsExpanded];
+            var parentRow = dynamicTreeData.Where(a => Convert.ToInt64(a.Id) == id).First();
+            parentRow.IsExpanded = !Convert.ToBoolean(parentRow.IsExpanded);
 
-            foreach (var row in dataTable.Where(a => a[TreeIdExtensionConst.TreeId].ToString().StartsWith(parentRow[TreeIdExtensionConst.TreeId].ToString()) &&
-            !a[TreeIdExtensionConst.Id].Equals(parentRow[TreeIdExtensionConst.Id])).AsParallel())
+            foreach (var row in dynamicTreeData.Where(a => a.TreeId.StartsWith(parentRow.TreeId) && !a.Id.Equals(parentRow.Id)).AsParallel())
             {
-                row[TreeIdExtensionConst.IsExpanded] = false;
+                row.IsExpanded = false;
 
-                if ((int)row[TreeIdExtensionConst.Level] == (int)parentRow[TreeIdExtensionConst.Level] + 1)
-                    row[TreeIdExtensionConst.IsVisible] = parentRow[TreeIdExtensionConst.IsExpanded];
+                if (row.LevelNo == parentRow.LevelNo + 1)
+                    row.IsVisible = parentRow.IsExpanded;
                 else
-                    row[TreeIdExtensionConst.IsVisible] = false;
+                    row.IsVisible = false;
             }
 
-            return dataTable.OrderBy(a => a[TreeIdExtensionConst.TreeId]).AsEnumerable().Cast<T>();
+            return dynamicTreeData.OrderBy(a => a.TreeId).AsEnumerable().Cast<T>();
         }
 
         public static IEnumerable<T> GetSearchTree<T>(this IEnumerable<T> treeData, List<long> searchIdList)
@@ -92,7 +102,7 @@ namespace MES.Application.Library.Extensions
                     parentRow[TreeIdExtensionConst.IsVisible] = true;
                 }
 
-            return dataTable.OrderBy(a=>a[TreeIdExtensionConst.TreeId]).AsEnumerable().Cast<T>();
+            return dataTable.OrderBy(a => a[TreeIdExtensionConst.TreeId]).AsEnumerable().Cast<T>();
         }
 
         private static IEnumerable<DataRow> MakeDataTable<T>(IEnumerable<T> treeData)
@@ -114,15 +124,5 @@ namespace MES.Application.Library.Extensions
         }
 
         private static string GetItemTreeId(long id, IEnumerable<DataRow> dataTable) => dataTable.Where(a => a[TreeIdExtensionConst.Id].Equals(id)).Select(a => a[TreeIdExtensionConst.TreeId].ToString()).Single();
-    }
-
-    static class TreeIdExtensionConst
-    {
-        public const string Id = "Id";
-        public const string TreeId = "TreeId";
-        public const string Level = "Level";
-        public const string ParentId = "ParentId";
-        public const string IsExpanded = "IsExpanded";
-        public const string IsVisible = "IsVisible";
     }
 }

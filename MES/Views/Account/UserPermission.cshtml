@@ -1,0 +1,36 @@
+﻿
+@{
+    ViewData["Title"] = PgLocalizer["User Permissions"];
+
+    string userId = ViewData["UserId"].ToString();
+
+    var treeRouteParam = "{ \"userId\":" + "\"" + userId + "\"}";
+}
+
+@section Scripts{
+    <script src="~/js/tree.js" asp-append-version="true"></script>
+}
+
+@section Links{
+    <link href="~/core-ui/vendors/spinkit/css/spinkit.css" rel="stylesheet" />
+}
+
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a asp-action="SystemUser">@Localizer["System User"]</a>
+    </li>
+    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+</ol>
+<div class="container-fluid">
+    <div class="card" id="tree-container" data-model="SystemSecurityUserPermissionTreeViewModel" data-source="@Url.Action("UserPermission_Tree")" data-route-params="@treeRouteParam">
+        <div class="sk-folding-cube my-5">
+            <div class="sk-cube1 sk-cube"></div>
+            <div class="sk-cube2 sk-cube"></div>
+            <div class="sk-cube4 sk-cube"></div>
+            <div class="sk-cube3 sk-cube"></div>
+        </div>
+    </div>
+</div>

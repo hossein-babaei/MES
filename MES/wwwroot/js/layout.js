@@ -29,6 +29,13 @@ var fTimeSimple = new Intl.DateTimeFormat(culture, {
 function preloader() {
     $('#preloader').fadeToggle();
 }
+function blockUserAction() {
+    let tagId = 'block-user-action';
+    if ($(`#${tagId}`).length == 0)
+        $('body').append(`<div id="${tagId}"></div>`);
+    else
+        $(`#${tagId}`).remove();
+}
 function parseValidator(t) {
     $(t).data('validator', null);
     $.validator.unobtrusive.parse($(t));
@@ -685,6 +692,14 @@ function sortAndReplace(elementsObject, tagToReplaceSelector, sortType) {
         });
 
     $(tagToReplaceSelector).html(elementsObject);
+}
+
+function logThis(input, delay = 100) {
+    setTimeout(() => {
+        console.warn('*======================================================*');
+        console.log(input);
+        console.warn('*======================================================*');
+    }, delay);
 }
 
 //data annotations click event to load system help

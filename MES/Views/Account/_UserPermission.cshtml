@@ -1,0 +1,178 @@
+﻿@using MES.Application.ViewModels.System
+
+@model IEnumerable<SystemSecurityUserPermissionTreeViewModel>
+
+@{
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+<style>
+    .badge.badge-info {
+        padding: 7px 10px;
+        cursor: pointer
+    }
+</style>
+
+<div class="card-header">
+    <div class="row">
+        <div class="col-auto">
+            <a class="btn btn-primary" asp-action="Register" asp-controller="Account" target="_blank">@Localizer["Create new"]</a>
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-secondary search-btn" onclick="">@Localizer["Search"]</button>
+        </div>
+    </div>
+</div>
+<div class="card-body overflow-auto">
+    <table class="table table-sm table-responsive-sm table-bordered m-0">
+        <thead>
+            <tr>
+                <th class="d-none">@Localizer["Select"]</th>
+                <th data-col="reset" title="@Localizer["Reset Sort"]">#</th>
+                <th data-col="Title">@Html.DisplayNameFor(model => model.Title)</th>
+                <th data-col="RolePermissionType">@Html.DisplayNameFor(model => model.RolePermissionType)</th>
+                <th data-col="PermissionTypes">@Html.DisplayNameFor(model => model.PermissionTypes)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td class="d-none">
+                        <div class="form-group form-check">
+                            <input type="checkbox" value="@item.Id" class="form-check-input" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="@(isRtl ? "text-right" : "text-left")" style="@(isRtl ? $"padding-right: {10 * (item.LevelNo + 1)}px" : $"padding-left: {10 * (item.LevelNo + 1)}px")">
+                            @if (item.HasChild)
+                            {
+                                <span onclick="getTree(@item.Id)" class="pointer fa @(item.IsExpanded ? "fa-caret-down" : "fa-caret-right")"></span>
+                            }
+                            else
+                            {
+                                <span>&emsp;</span>
+                            }
+                            <span>@item.Id</span>
+                        </div>
+                    </td>
+                    <td>@item.Title</td>
+                    <td>
+                        @if (item.RolePermissionType == null)
+                        {
+                            <span class="badge badge-info">@Localizer["Not Set"]</span>
+                        }
+                        else
+                        {
+                            var typeArr = item.RolePermissionType.Split(',', StringSplitOptions.RemoveEmptyEntries);
+                            if (typeArr.Contains(((byte)SystemPermissionTypes.Deny).ToString()))
+                            {
+                                <div class='col-auto'><span class="badge badge-info">@Localizer["Deny"]</span></div>
+                            }
+                            if (typeArr.Contains(((byte)SystemPermissionTypes.Full).ToString()))
+                            {
+                                <div class='col-auto'><span class="badge badge-info">@Localizer["Full"]</span></div>
+                            }
+                            if (typeArr.Contains(((byte)SystemPermissionTypes.Read).ToString()))
+                            {
+                                <div class='col-auto'><span class="badge badge-info">@Localizer["Read"]</span></div>
+                            }
+                            if (typeArr.Contains(((byte)SystemPermissionTypes.Create).ToString()))
+                            {
+                                <div class='col-auto'><span class="badge badge-info">@Localizer["Create"]</span></div>
+                            }
+                            if (typeArr.Contains(((byte)SystemPermissionTypes.Delete).ToString()))
+                            {
+                                <div class='col-auto'><span class="badge badge-info">@Localizer["Delete"]</span></div>
+                            }
+                            if (typeArr.Contains(((byte)SystemPermissionTypes.GetUpdate).ToString()))
+                            {
+                                <div class='col-auto'><span class="badge badge-info">@Localizer["GetUpdate"]</span></div>
+                            }
+                            if (typeArr.Contains(((byte)SystemPermissionTypes.PostUpdate).ToString()))
+                            {
+                                <div class='col-auto'><span class="badge badge-info">@Localizer["PostUpdate"]</span></div>
+                            }
+                            if (typeArr.Contains(((byte)SystemPermissionTypes.Email).ToString()))
+                            {
+                                <div class='col-auto'><span class="badge badge-info">@Localizer["Email"]</span></div>
+                            }
+                            if (typeArr.Contains(((byte)SystemPermissionTypes.Execute).ToString()))
+                            {
+                                <div class='col-auto'><span class="badge badge-info">@Localizer["Execute"]</span></div>
+                            }
+                            if (typeArr.Contains(((byte)SystemPermissionTypes.Export).ToString()))
+                            {
+                                <div class='col-auto'><span class="badge badge-info">@Localizer["Export"]</span></div>
+                            }
+                            if (typeArr.Contains(((byte)SystemPermissionTypes.Other).ToString()))
+                            {
+                                <div class='col-auto'><span class="badge badge-info">@Localizer["Other"]</span></div>
+                            }
+                            if (typeArr.Contains(((byte)SystemPermissionTypes.Print).ToString()))
+                            {
+                                <div class='col-auto'><span class="badge badge-info">@Localizer["Print"]</span></div>
+                            }
+                        }
+                    </td>
+                    <td>
+                        <select class="select2-multiple" @*onchange="typeChanged(event, this)"*@ multiple>
+                            @{
+                                var permTypeArr = item.PermissionTypes.Split(',', StringSplitOptions.RemoveEmptyEntries);
+                            }
+                            <!option @if (permTypeArr.Contains(((byte)SystemPermissionTypes.Deny).ToString())) { <text> selected="selected" </text> }
+                                     value="@((byte)SystemPermissionTypes.Deny)">
+                                @Localizer["Deny"]
+                            </!option>
+                            <!option @if (permTypeArr.Contains(((byte)SystemPermissionTypes.Full).ToString())) { <text> selected="selected" </text> }
+                                     value="@((byte)SystemPermissionTypes.Full)">
+                                @Localizer["Full"]
+                            </!option>
+                            <!option @if (permTypeArr.Contains(((byte)SystemPermissionTypes.Read).ToString())) { <text> selected="selected" </text> }
+                                     value="@((byte)SystemPermissionTypes.Read)">
+                                @Localizer["Read"]
+                            </!option>
+                            <!option @if (permTypeArr.Contains(((byte)SystemPermissionTypes.Create).ToString())) { <text> selected="selected" </text> }
+                                     value="@((byte)SystemPermissionTypes.Create)">
+                                @Localizer["Create"]
+                            </!option>
+                            <!option @if (permTypeArr.Contains(((byte)SystemPermissionTypes.Delete).ToString())) { <text> selected="selected" </text> }
+                                     value="@((byte)SystemPermissionTypes.Delete)">
+                                @Localizer["Delete"]
+                            </!option>
+                            <!option @if (permTypeArr.Contains(((byte)SystemPermissionTypes.GetUpdate).ToString())) { <text> selected="selected" </text> }
+                                     value="@((byte)SystemPermissionTypes.GetUpdate)">
+                                @Localizer["GetUpdate"]
+                            </!option>
+                            <!option @if (permTypeArr.Contains(((byte)SystemPermissionTypes.PostUpdate).ToString())) { <text> selected="selected" </text> }
+                                     value="@((byte)SystemPermissionTypes.PostUpdate)">
+                                @Localizer["PostUpdate"]
+                            </!option>
+                            <!option @if (permTypeArr.Contains(((byte)SystemPermissionTypes.Email).ToString())) { <text> selected="selected" </text> }
+                                     value="@((byte)SystemPermissionTypes.Email)">
+                                @Localizer["Email"]
+                            </!option>
+                            <!option @if (permTypeArr.Contains(((byte)SystemPermissionTypes.Execute).ToString())) { <text> selected="selected" </text> }
+                                     value="@((byte)SystemPermissionTypes.Execute)">
+                                @Localizer["Execute"]
+                            </!option>
+                            <!option @if (permTypeArr.Contains(((byte)SystemPermissionTypes.Export).ToString())) { <text> selected="selected" </text> }
+                                     value="@((byte)SystemPermissionTypes.Export)">
+                                @Localizer["Export"]
+                            </!option>
+                            <!option @if (permTypeArr.Contains(((byte)SystemPermissionTypes.Other).ToString())) { <text> selected="selected" </text> }
+                                     value="@((byte)SystemPermissionTypes.Other)">
+                                @Localizer["Other"]
+                            </!option>
+                            <!option @if (permTypeArr.Contains(((byte)SystemPermissionTypes.Print).ToString())) { <text> selected="selected" </text> }
+                                     value="@((byte)SystemPermissionTypes.Print)">
+                                @Localizer["Print"]
+                            </!option>
+                        </select>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <input type="hidden" value="" />
+</div>

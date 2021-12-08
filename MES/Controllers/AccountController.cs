@@ -671,31 +671,28 @@ namespace MES.Controllers
         [HttpGet("/{controller}/{action}/{userId}")]
         [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "User Permission")]
-        public IActionResult UserPermission(string userId, long? parentId)
+        public IActionResult UserPermission(string userId)
         {
+            ViewData["UserId"] = userId;
             return View();
         }
 
         public async Task<IActionResult> UserPermission_Tree(string userId, long? parentId, int? level, string cacheId)
         {
-            List<SystemSecurityUserPermissionTreeViewModel> data = new();
-            if (!_memoryCache.TryGetValue(cacheId, out List<SystemSecurityUserPermissionTreeViewModel> cachedData))
+            if (!_memoryCache.TryGetValue(cacheId, out List<SystemSecurityUserPermissionTreeViewModel> data))
             {
-                cachedData = await _userPermissionService.GetTreeByUserId(userId);
-                _memoryCache.Set(cacheId, cachedData, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
+                data = await _userPermissionService.GetTreeByUserId(userId);
+                _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
             }
 
-
-            data = cachedData;
-
             if (level.HasValue)
-                data = cachedData.GetTreeByLevel(level.Value).ToList();
+                data = data.GetTreeByLevel(level.Value).ToList();
             else if (parentId.HasValue)
-                data = cachedData.GetTreeByParentId(parentId.Value).ToList();
+                data = data.GetTreeByParentId(parentId.Value).ToList();
 
             _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
 
-            return PartialView("_UserPermission", data);
+            return PartialView("_UserPermission", data.Where(a => a.IsVisible));
         }
     }
 }

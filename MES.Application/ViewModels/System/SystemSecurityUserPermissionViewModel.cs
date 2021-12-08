@@ -38,7 +38,9 @@ namespace MES.Application.ViewModels.System
 
         public string UserId { get; set; }
 
-        public bool Expanded { get; set; }
+        public bool IsVisible { get; set; }
+
+        public bool IsExpanded { get; set; }
 
         public int LevelNo { get; set; }
 

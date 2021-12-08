@@ -33,14 +33,15 @@ namespace MES.Application.Services.System
                     ItemId = a.ModuleId.HasValue ? a.ModuleId.Value : a.SubModuleId.HasValue ? a.SubModuleId.Value : a.FunctionId.HasValue ? a.FunctionId.Value : 0,
                     ParentId = a.ParentId,
                     PermissionTypes = string.Join(',', a.Types_UserPermissionId.Select(a => a.Type)),
-                    Expanded = !a.Types_UserPermissionId.Any(a => a.Type.Equals((byte)SystemPermissionTypes.Deny)),
+                    IsExpanded = false,// !a.Types_UserPermissionId.Any(a => a.Type.Equals((byte)SystemPermissionTypes.Deny)),
+                    IsVisible = a.ModuleId.HasValue,  //!a.Types_UserPermissionId.Any(a => a.Type.Equals((byte)SystemPermissionTypes.Deny)),
                     RolePermissionType = a.RolePermissionType,
                     UserId = a.UserId,
                     Title = a.ModuleId.HasValue ? a.SystemModule.Name : a.SubModuleId.HasValue ? a.SystemSubModule.Name : a.FunctionId.HasValue ? a.SystemFunction.Name : "",
                     LevelNo = a.ModuleId.HasValue ? 0 : a.SubModuleId.HasValue ? 1 : 2,
-                    HasChild = a.FunctionId.HasValue ? false : true,
+                    HasChild = _repository.Get().AsNoTracking().Any(o => o.ParentId == a.Id) ? true : false,
                     TreeId = a.TreeId
-                }).ToListAsync();
+                }).AsNoTracking().ToListAsync();
         }
     }
 }

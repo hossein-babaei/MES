@@ -97,7 +97,7 @@
                                         <button class="dropdown-item" onclick="blockUser('@item.Id')">@Localizer["Block"]</button>
                                     }
                                     <a class="dropdown-item" asp-action="UserRoles" asp-route-id="@item.Id" target="_blank">@Localizer["Roles"]</a>
-                                    <a class="dropdown-item" asp-action="UserPermissions" asp-route-id="@item.Id" target="_blank">@Localizer["Permissions"]</a>
+                                    <a class="dropdown-item" asp-action="UserPermission" asp-route-id="@item.Id" target="_blank">@Localizer["Permissions"]</a>
                                     <a class="dropdown-item" href="#">Print</a>
                                     <a class="dropdown-item" href="#">Report</a>
                                 </div>
