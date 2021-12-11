@@ -3,13 +3,13 @@
     treeSource = treeContrainer.data('source'),
     treeRouteParam = treeContrainer.data('route-params');
 
-function getTree(parentId = 0, level = 0) {
+function getTree(parentId = 0, level = -1) {
     let data = $.extend(treeRouteParam, { 'cacheId': sessionStorage.getItem('serverCacheId')});
 
     if (parentId > 0)
         data = $.extend(treeRouteParam, { 'parentId': parentId });
 
-    if (level > 0)
+    if (level >= 0)
         data = $.extend(treeRouteParam, { 'level': level });
 
     $.ajax({
@@ -39,10 +39,22 @@ function getTree(parentId = 0, level = 0) {
     });
 }
 
-$(document).on('click', 'tbody td', () => {
-    $(this).parents('tbody td').removeClass('active');
-    $(this).parents('tr').addClass('active');
-})
+//select table row on click
+$(document).on('click', 'tbody td', (e) => {
+    if (!$(e.target).hasClass('toggle-tree')) {
+        $(e.target).parents('tbody').find('tr').removeClass('active');
+        $(e.target).parents('tr').addClass('active');
+    }
+});
+
+//unselect table row on click other page elements
+$(document).on('click', (e) => {
+    let selectedTr = $('table tbody tr.active');
+    if (selectedTr.length > 0) {
+        if ($(e.target).parents('table').length == 0)
+            selectedTr.removeClass('active');
+    }
+});
 
 $(document).ready(function () {
     //making tree server cacheId for every tab

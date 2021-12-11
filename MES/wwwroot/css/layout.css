@@ -117,6 +117,10 @@
     margin: 0
 }
 
+table tbody tr.active {
+    background: rgba(30, 131, 255, 0.2);
+}
+
 .form-control[readonly] {
     background-color: unset
 }

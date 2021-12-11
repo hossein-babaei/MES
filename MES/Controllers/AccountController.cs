@@ -692,6 +692,8 @@ namespace MES.Controllers
 
             _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
 
+            ViewData["Level"] = level;
+
             return PartialView("_UserPermission", data.Where(a => a.IsVisible));
         }
     }

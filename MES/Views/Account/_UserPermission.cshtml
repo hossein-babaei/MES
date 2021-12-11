@@ -3,6 +3,7 @@
 @model IEnumerable<SystemSecurityUserPermissionTreeViewModel>
 
 @{
+    int? level = (int?)ViewData["Level"];
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
 }
 
@@ -47,7 +48,7 @@
                         <div class="@(isRtl ? "text-right" : "text-left")" style="@(isRtl ? $"padding-right: {10 * (item.LevelNo + 1)}px" : $"padding-left: {10 * (item.LevelNo + 1)}px")">
                             @if (item.HasChild)
                             {
-                                <span onclick="getTree(@item.Id)" class="pointer fa @(item.IsExpanded ? "fa-caret-down" : "fa-caret-right")"></span>
+                                <span onclick="getTree(@item.Id)" class="toggle-tree pointer fa @(item.IsExpanded ? "fa-caret-down" : "fa-caret-right")"></span>
                             }
                             else
                             {
@@ -116,7 +117,7 @@
                         }
                     </td>
                     <td>
-                        <select class="select2-multiple" @*onchange="typeChanged(event, this)"*@ multiple>
+                        <select class="select2-multiple" onchange="typeChanged(this, @item.Id)" multiple>
                             @{
                                 var permTypeArr = item.PermissionTypes.Split(',', StringSplitOptions.RemoveEmptyEntries);
                             }
@@ -175,4 +176,25 @@
         </tbody>
     </table>
     <input type="hidden" value="" />
+</div>
+<div class="card-footer">
+
+    <label>@Localizer["Show Level"]: </label>
+    <select class="form-control form-control-sm d-inline-block w-auto" onchange="getTree(null, parseInt($(this).val() - 1))">
+        @if (level.HasValue)
+        {
+            for (int s = 1; s <= 3; s++)
+            {
+                <!option value="@s" @if (level.Value + 1 == s) { <text> selected="selected" </text> }>@s</!option>
+            }
+        }
+        else
+        {
+            for (int s = 1; s <= 3; s++)
+            {
+                <!option value="@s" @if (s == 1) { <text> selected="selected" </text> }>@s</!option>
+            }
+        }
+    </select>
+
 </div>
