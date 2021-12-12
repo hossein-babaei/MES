@@ -19,6 +19,7 @@ using MES.Domain.CommandHandlers.System.SystemMail;
 using MES.Domain.CommandHandlers.System.SystemRole;
 using MES.Domain.CommandHandlers.System.SystemRoute;
 using MES.Domain.CommandHandlers.System.SystemSecurityUserPermission;
+using MES.Domain.CommandHandlers.System.SystemSecurityUserPermissionType;
 using MES.Domain.CommandHandlers.System.SystemTranslate;
 using MES.Domain.CommandHandlers.System.SystemUser;
 using MES.Domain.CommandHandlers.Workflow.WorkflowInfo;
@@ -43,6 +44,7 @@ using MES.Domain.Commands.System.SystemMail;
 using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
 using MES.Domain.Commands.System.SystemSecurityUserPermission;
+using MES.Domain.Commands.System.SystemSecurityUserPermissionType;
 using MES.Domain.Commands.System.SystemTranslate;
 using MES.Domain.Commands.System.SystemUser;
 using MES.Domain.Commands.Workflow.WorkflowInfo;
@@ -127,6 +129,10 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<EditSystemSecurityUserPermissionCommand, List<PresentationNotifierModel>>, EditSystemSecurityUserPermissionHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemSecurityUserPermissionCommand, List<PresentationNotifierModel>>, DeleteSystemSecurityUserPermissionHandler>();
 
+            services.AddScoped<IRequestHandler<CreateSystemSecurityUserPermissionTypeCommand, List<PresentationNotifierModel>>, CreateSystemSecurityUserPermissionTypeHandler>();
+            services.AddScoped<IRequestHandler<EditSystemSecurityUserPermissionTypeCommand, List<PresentationNotifierModel>>, EditSystemSecurityUserPermissionTypeHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemSecurityUserPermissionTypeCommand, List<PresentationNotifierModel>>, DeleteSystemSecurityUserPermissionTypeHandler>();
+
             services.AddScoped<IRequestHandler<CreateSystemLanguageCommand, List<PresentationNotifierModel>>, CreateSystemLanguageHandler>();
             services.AddScoped<IRequestHandler<EditSystemLanguageCommand, List<PresentationNotifierModel>>, EditSystemLanguageHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemLanguageCommand, List<PresentationNotifierModel>>, DeleteSystemLanguageHandler>();
@@ -192,6 +198,7 @@ namespace MES.IoC
             services.AddScoped<ISystemHelpService, SystemHelpService>();
             services.AddScoped<ISystemRouteService, SystemRouteService>();
             services.AddScoped<ISystemSecurityUserPermissionService, SystemSecurityUserPermissionService>();
+            services.AddScoped<ISystemSecurityUserPermissionTypeService, SystemSecurityUserPermissionTypeService>();
             services.AddScoped<ISystemTranslateService, SystemTranslateService>();
             services.AddScoped<ISystemRoleService, SystemRoleService>();
             services.AddScoped<ISystemUserService, SystemUserService>();
@@ -214,6 +221,7 @@ namespace MES.IoC
             services.AddScoped<ISystemHelpRepository, SystemHelpRepository>();
             services.AddScoped<ISystemRouteRepository, SystemRouteRepository>();
             services.AddScoped<ISystemSecurityUserPermissionRepository, SystemSecurityUserPermissionRepository>();
+            services.AddScoped<ISystemSecurityUserPermissionTypeRepository, SystemSecurityUserPermissionTypeRepository>();
             services.AddScoped<ISystemTranslateRepository, SystemTranslateRepository>();
             services.AddScoped<ISystemRoleRepository, SystemRoleRepository>();
             services.AddScoped<ISystemUserRepository, SystemUserRepository>();

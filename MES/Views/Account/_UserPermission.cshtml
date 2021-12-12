@@ -5,6 +5,7 @@
 @{
     int? level = (int?)ViewData["Level"];
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    bool hasChanges = Model.Any(a => a.IsChanged);
 }
 
 <style>
@@ -121,6 +122,10 @@
                             @{
                                 var permTypeArr = item.PermissionTypes.Split(',', StringSplitOptions.RemoveEmptyEntries);
                             }
+                            <!option @if (permTypeArr.Contains(((byte)SystemPermissionTypes.NotSet).ToString())) { <text> selected="selected" </text> }
+                                     value="@((byte)SystemPermissionTypes.NotSet)">
+                                @Localizer["NotSet"]
+                            </!option>
                             <!option @if (permTypeArr.Contains(((byte)SystemPermissionTypes.Deny).ToString())) { <text> selected="selected" </text> }
                                      value="@((byte)SystemPermissionTypes.Deny)">
                                 @Localizer["Deny"]
@@ -179,22 +184,37 @@
 </div>
 <div class="card-footer">
 
-    <label>@Localizer["Show Level"]: </label>
-    <select class="form-control form-control-sm d-inline-block w-auto" onchange="getTree(null, parseInt($(this).val() - 1))">
-        @if (level.HasValue)
-        {
-            for (int s = 1; s <= 3; s++)
+    <div class="row">
+        <div class="col">
+            <label>@Localizer["Show Level"]: </label>
+            <select class="form-control form-control-sm d-inline-block w-auto" onchange="getTree(null, parseInt($(this).val() - 1))">
+                @if (level.HasValue)
+                {
+                    for (int s = 1; s <= 3; s++)
+                    {
+                        <!option value="@s" @if (level.Value + 1 == s) { <text> selected="selected" </text> }>@s</!option>
+                    }
+                }
+                else
+                {
+                    for (int s = 1; s <= 3; s++)
+                    {
+                        <!option value="@s" @if (s == 1) { <text> selected="selected" </text> }>@s</!option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-auto">
+            @if (hasChanges)
             {
-                <!option value="@s" @if (level.Value + 1 == s) { <text> selected="selected" </text> }>@s</!option>
+                <button class="btn btn-primary btn-sm" onclick="submitChanges()">@Localizer["Submit Changes"]</button>
             }
-        }
-        else
-        {
-            for (int s = 1; s <= 3; s++)
+            else
             {
-                <!option value="@s" @if (s == 1) { <text> selected="selected" </text> }>@s</!option>
+                <button class="btn btn-outline-primary btn-sm" disabled>@Localizer["Submit Changes"]</button>
             }
-        }
-    </select>
+        </div>
+    </div>
+
 
 </div>

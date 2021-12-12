@@ -6,6 +6,7 @@ using MES.Application.Library.Enums;
 using MES.Application.Library.Extensions;
 using MES.Application.Library.StaticContents;
 using MES.Application.ViewModels.System;
+using MES.Domain.Base.Interfaces;
 using MES.Domain.Models;
 using MES.Extenstions;
 using MES.Infra.Data.Context;
@@ -33,6 +34,7 @@ namespace MES.Controllers
     [Authorize]
     public class AccountController : Controller
     {
+        private readonly IUnitOfWork _unitOfWork;
         private readonly ApplicationDbContext db;
         private readonly IMemoryCache _memoryCache;
         private readonly ISystemUserService _userService;
@@ -43,9 +45,11 @@ namespace MES.Controllers
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IStringLocalizer<MessageResource> _localizer;
         private readonly ISystemSecurityUserPermissionService _userPermissionService;
+        private readonly ISystemSecurityUserPermissionTypeService _userPermissionTypeService;
         private readonly string culture = CultureInfo.CurrentCulture.Name;
 
         public AccountController(
+            IUnitOfWork unitOfWork,
             ApplicationDbContext context,
             IMemoryCache memoryCache,
             ISystemUserService userService,
@@ -55,8 +59,10 @@ namespace MES.Controllers
             RoleManager<ApplicationRole> roleManager,
             SignInManager<ApplicationUser> signInManager,
             ISystemSecurityUserPermissionService userPermissionService,
+            ISystemSecurityUserPermissionTypeService userPermissionTypeService,
             IStringLocalizer<MessageResource> localizer)
         {
+            _unitOfWork = unitOfWork;
             db = context;
             _memoryCache = memoryCache;
             _userService = userService;
@@ -66,6 +72,7 @@ namespace MES.Controllers
             _signInManager = signInManager;
             _roleManager = roleManager;
             _userPermissionService = userPermissionService;
+            _userPermissionTypeService = userPermissionTypeService;
             _localizer = localizer;
         }
 
@@ -694,7 +701,62 @@ namespace MES.Controllers
 
             ViewData["Level"] = level;
 
-            return PartialView("_UserPermission", data.Where(a => a.IsVisible));
+            return PartialView("_UserPermission", data.Where(a => a.IsVisible).OrderBy(a => a.TreeId));
+        }
+
+        [HttpPost]
+        public IActionResult ChangeUserPermission(long id, List<byte> values, string cacheId)
+        {
+            //if cache is empty, user must be refresh the page
+            if (!_memoryCache.TryGetValue(cacheId, out List<SystemSecurityUserPermissionTreeViewModel> data))
+                return NotFound();
+
+            var items = data.GetChilds(id).Select(a => a.Id);
+            foreach (var item in data.Where(a => items.Contains(a.Id)))
+            {
+                if (item.HasChild)
+                    item.IsExpanded = true;
+                
+                item.IsVisible = true;
+                item.IsChanged = true;
+                item.PermissionTypes = string.Join(',', values);
+            }
+
+            return PartialView("_UserPermission", data.Where(a => a.IsVisible).OrderBy(a=> a.TreeId));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SaveUserPermissionChanges(string cacheId)
+        {
+            if (!_memoryCache.TryGetValue(cacheId, out List<SystemSecurityUserPermissionTreeViewModel> data))
+                return NotFound();
+
+            var changedItems = data.Where(a => a.IsChanged).ToList();
+            var result = await _userPermissionTypeService.EditUserPermissions(changedItems);
+
+            if (!result.Any(a => a.Type.Equals(ViewNotificationTypes.error)))
+            {
+                try
+                {
+                    await _unitOfWork.CommitAsync();
+                    result.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
+                    {
+                        Description = _localizer[Application.Library.Messages.SuccessMessage.OperationSuccess],
+                        Title = _localizer["Success"],
+                        Type = ViewNotificationTypes.success
+                    });
+                }
+                catch (Exception ex)
+                {
+                    result.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
+                    {
+                        Description = _localizer[ex.Message],
+                        Title = _localizer["Exception"],
+                        Type = ViewNotificationTypes.error
+                    });
+                }
+            }
+            return Json(result);
         }
     }
 }

@@ -32,8 +32,8 @@ namespace MES.Application.Library.Extensions
         public static IEnumerable<T> GetChilds<T>(this IEnumerable<T> treeData, long id)
         {
             IEnumerable<dynamic> dynamicTreeData = (IEnumerable<dynamic>)treeData;
-
-            return dynamicTreeData.Where(a => a.TreeId.StartsWith(GetItemTreeId(id, dynamicTreeData))).OrderBy(a => a.TreeId).AsEnumerable().Cast<T>();
+            var parentTreeId = GetItemTreeId(id, dynamicTreeData);
+            return dynamicTreeData.Where(a => a.TreeId.StartsWith(parentTreeId)).OrderBy(a => a.TreeId).AsEnumerable().Cast<T>();
         }
 
         public static T GetParent<T>(this IEnumerable<T> treeData, long id)

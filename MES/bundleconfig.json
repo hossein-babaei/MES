@@ -382,5 +382,11 @@
     "inputFiles": [
       "wwwroot/js/account/user-roles.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/account/user-permission.min.js",
+    "inputFiles": [
+      "wwwroot/js/account/user-permission.js"
+    ]
   }
 ]

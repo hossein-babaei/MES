@@ -15,7 +15,7 @@ namespace MES.Application.Services.System
 {
     public class SystemSecurityUserPermissionService : Service<SystemSecurityUserPermission, SystemSecurityUserPermissionViewModel, CreateSystemSecurityUserPermissionCommand, EditSystemSecurityUserPermissionCommand, DeleteSystemSecurityUserPermissionCommand>, ISystemSecurityUserPermissionService
     {
-        ISystemSecurityUserPermissionRepository _repository;
+        private readonly ISystemSecurityUserPermissionRepository _repository;
 
         public SystemSecurityUserPermissionService(ISystemSecurityUserPermissionRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSystemSecurityUserPermissionCommand(), new EditSystemSecurityUserPermissionCommand(), new DeleteSystemSecurityUserPermissionCommand())
         {
@@ -40,7 +40,8 @@ namespace MES.Application.Services.System
                     Title = a.ModuleId.HasValue ? a.SystemModule.Name : a.SubModuleId.HasValue ? a.SystemSubModule.Name : a.FunctionId.HasValue ? a.SystemFunction.Name : "",
                     LevelNo = a.ModuleId.HasValue ? 0 : a.SubModuleId.HasValue ? 1 : 2,
                     HasChild = _repository.Get().AsNoTracking().Any(o => o.ParentId == a.Id) ? true : false,
-                    TreeId = a.TreeId
+                    TreeId = a.TreeId,
+                    IsChanged = false
                 }).AsNoTracking().ToListAsync();
         }
     }

@@ -47,5 +47,6 @@ namespace MES.Application.ViewModels.System
         public bool HasChild { get; set; }
 
         public string TreeId { get; set; }
+        public bool IsChanged { get; set; } = false;
     }
 }
