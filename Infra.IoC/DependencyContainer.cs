@@ -20,6 +20,7 @@ using MES.Domain.CommandHandlers.System.SystemRole;
 using MES.Domain.CommandHandlers.System.SystemRoute;
 using MES.Domain.CommandHandlers.System.SystemSecurityUserPermission;
 using MES.Domain.CommandHandlers.System.SystemSecurityUserPermissionType;
+using MES.Domain.CommandHandlers.System.SystemSecurityUserPermissionType.Custom;
 using MES.Domain.CommandHandlers.System.SystemTranslate;
 using MES.Domain.CommandHandlers.System.SystemUser;
 using MES.Domain.CommandHandlers.Workflow.WorkflowInfo;
@@ -45,6 +46,7 @@ using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
 using MES.Domain.Commands.System.SystemSecurityUserPermission;
 using MES.Domain.Commands.System.SystemSecurityUserPermissionType;
+using MES.Domain.Commands.System.SystemSecurityUserPermissionType.Custom;
 using MES.Domain.Commands.System.SystemTranslate;
 using MES.Domain.Commands.System.SystemUser;
 using MES.Domain.Commands.Workflow.WorkflowInfo;
@@ -132,6 +134,8 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<CreateSystemSecurityUserPermissionTypeCommand, List<PresentationNotifierModel>>, CreateSystemSecurityUserPermissionTypeHandler>();
             services.AddScoped<IRequestHandler<EditSystemSecurityUserPermissionTypeCommand, List<PresentationNotifierModel>>, EditSystemSecurityUserPermissionTypeHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemSecurityUserPermissionTypeCommand, List<PresentationNotifierModel>>, DeleteSystemSecurityUserPermissionTypeHandler>();
+            services.AddScoped<IRequestHandler<DeleteUserPermissionTypeByPermissionIdListCommand, List<PresentationNotifierModel>>, DeleteUserPermissionTypeByPermissionIdListHandler>();
+            services.AddScoped<IRequestHandler<EditUserPermissionsCommand, List<PresentationNotifierModel>>, EditUserPermissionsHandler>();
 
             services.AddScoped<IRequestHandler<CreateSystemLanguageCommand, List<PresentationNotifierModel>>, CreateSystemLanguageHandler>();
             services.AddScoped<IRequestHandler<EditSystemLanguageCommand, List<PresentationNotifierModel>>, EditSystemLanguageHandler>();

@@ -1,9 +1,13 @@
-﻿var previouslySelected = [];
+﻿let previouslySelected = [];
+
+function setPreviouslySelected(t) {
+    previouslySelected = $(t).val();
+}
 
 function typeChanged(t, id) {
     // Get newly selected elements
-    var value = $(t).val();
-    var newSelections = value.filter(function (element) {
+    let value = $(t).val();
+    let newSelections = value.filter(function (element) {
         return previouslySelected.indexOf(element) == -1;
     });
     previouslySelected = value;
@@ -14,23 +18,23 @@ function typeChanged(t, id) {
     }
 
     if (value.length == 0) {
-        $(t).val('12');
+        $(t).val('NotSet');
         $(t).trigger('change');
         return false;
     }
 
-    var indexOfNotSet = value.indexOf('12');
-    var indexOfDeny = value.indexOf('11');
-    var indexOfFull = value.indexOf('10');
+    const indexOfNotSet = value.indexOf('NotSet'),
+        indexOfDeny = value.indexOf('Deny'),
+        indexOfFull = value.indexOf('Full');
 
-    if (lastSelected !== undefined && (lastSelected == '10' || lastSelected == '11' || lastSelected == '12') && value.length > 1) {
+    if (lastSelected !== undefined && (lastSelected == 'Full' || lastSelected == 'Deny' || lastSelected == 'NotSet') && value.length > 1) {
         $(t).val(lastSelected);
         $(t).trigger('change');
         return false;
     }
 
     if (indexOfNotSet > -1 && value.length > 1) {
-        value = arrayRemove(value, '12');
+        value = arrayRemove(value, 'NotSet');
 
         $(t).val(value);
         $(t).trigger('change');
@@ -38,7 +42,7 @@ function typeChanged(t, id) {
     }
 
     if (indexOfDeny > -1 && value.length > 1) {
-        value = arrayRemove(value, '11');
+        value = arrayRemove(value, 'Deny');
 
         $(t).val(value);
         $(t).trigger('change');
@@ -46,7 +50,7 @@ function typeChanged(t, id) {
     }
 
     if (indexOfFull > -1 && value.length > 1) {
-        value = arrayRemove(value, '10');
+        value = arrayRemove(value, 'Full');
 
         $(t).val(value);
         $(t).trigger('change');
@@ -54,7 +58,7 @@ function typeChanged(t, id) {
     }
 
     if ((indexOfDeny > -1 && indexOfFull > -1)) {
-        $(t).val('10');
+        $(t).val('Full');
         $(t).trigger('change');
         return false;
     }
@@ -72,13 +76,17 @@ function typeChanged(t, id) {
 
             $('#tree-container').html(r);
 
-            if ($('.select2-multiple').length > 0)
-                $('.select2-multiple').select2(
-                    {
-                        width: '100%',
-                        theme: 'bootstrap'
-                    }
-                );
+            $('.select2-multiple').select2(
+                {
+                    width: '100%',
+                    theme: 'bootstrap'
+                }
+            );
+
+            $('.select2-multiple').on('select2:opening', function (e) {
+                setPreviouslySelected(e.target);
+            });
+
             $('.select2-results__options').slideUp(300);
             setTimeout(() => { $('.select2-results__options').remove(); }, 301);
 
@@ -93,6 +101,7 @@ function typeChanged(t, id) {
 }
 
 function submitChanges() {
-
-    showNotificationModal(response);
+    blockUserAction();
+    $('body').append('<form id="temp-form" action="/Account/SaveUserPermissionChanges" method="post"><input name="cacheId" type="hidden" value="' + sessionStorage.getItem('serverCacheId') + '" /></form>');
+    $('#temp-form').submit();
 }

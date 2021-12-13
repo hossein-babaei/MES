@@ -22,13 +22,21 @@ function getTree(parentId = 0, level = -1) {
         },
         success: function (r) {
             treeContrainer.html(r);
-            if ($('.select2-multiple').length > 0)
+            if ($('.select2-multiple').length > 0) {
                 $('.select2-multiple').select2(
                     {
                         width: '100%',
                         theme: 'bootstrap'
                     }
                 );
+                $('.select2-multiple').on('select2:opening', function (e) {
+                    try {
+                        setPreviouslySelected(e.target);
+                    } catch (err) {
+                        console.log(err);
+                    }
+                });
+            }
         },
         error: function (e) {
             notify(e.responseText, 'error');

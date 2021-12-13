@@ -1,5 +1,4 @@
-﻿
-using MES.Application.Library.Enums;
+﻿using MES.Application.Library.Enums;
 using MES.Domain.Base.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -65,13 +64,10 @@ namespace MES.Infra.Data.Base
 
         public virtual void DeleteRange(IEnumerable<T> entities)
         {
-            bool hasError = false;
             foreach (var entity in entities)
-            {
-                hasError = _validation.Invoke(CommandType.Delete, entity);
-                if (hasError)
+                if (!_validation.Invoke(CommandType.Delete, entity))
                     return;
-            }
+
             DbSet.RemoveRange(entities);
         }
     }

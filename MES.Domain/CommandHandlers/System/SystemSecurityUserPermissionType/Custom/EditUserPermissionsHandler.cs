@@ -26,11 +26,6 @@ namespace MES.Domain.CommandHandlers.System.SystemSecurityUserPermissionType.Cus
 
         public async Task<List<PresentationNotifierModel>> Handle(EditUserPermissionsCommand request, CancellationToken cancellationToken)
         {
-            var items = await _repository.Get().Where(a => a.UserPermissionId.Equals(request.Id)).ToListAsync();
-
-            if (items.Any())
-                _repository.DeleteRange(items.AsEnumerable());
-
             var types = request.PermissionTypes.Split(',', StringSplitOptions.RemoveEmptyEntries);
 
             foreach (var type in types)

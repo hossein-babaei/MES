@@ -122,56 +122,56 @@
                             @{
                                 var permTypeArr = item.PermissionTypes.Split(',', StringSplitOptions.RemoveEmptyEntries);
                             }
-                            <!option @if (permTypeArr.Contains(((byte)SystemPermissionTypes.NotSet).ToString())) { <text> selected="selected" </text> }
-                                     value="@((byte)SystemPermissionTypes.NotSet)">
+                            <!option @if (permTypeArr.Contains(SystemPermissionTypes.NotSet.ToString())) { <text> selected="selected" </text> }
+                                     value="@SystemPermissionTypes.NotSet.ToString()">
                                 @Localizer["NotSet"]
                             </!option>
-                            <!option @if (permTypeArr.Contains(((byte)SystemPermissionTypes.Deny).ToString())) { <text> selected="selected" </text> }
-                                     value="@((byte)SystemPermissionTypes.Deny)">
+                            <!option @if (permTypeArr.Contains(SystemPermissionTypes.Deny.ToString())) { <text> selected="selected" </text> }
+                                     value="@SystemPermissionTypes.Deny.ToString()">
                                 @Localizer["Deny"]
                             </!option>
-                            <!option @if (permTypeArr.Contains(((byte)SystemPermissionTypes.Full).ToString())) { <text> selected="selected" </text> }
-                                     value="@((byte)SystemPermissionTypes.Full)">
+                            <!option @if (permTypeArr.Contains(SystemPermissionTypes.Full.ToString())) { <text> selected="selected" </text> }
+                                     value="@SystemPermissionTypes.Full.ToString()">
                                 @Localizer["Full"]
                             </!option>
-                            <!option @if (permTypeArr.Contains(((byte)SystemPermissionTypes.Read).ToString())) { <text> selected="selected" </text> }
-                                     value="@((byte)SystemPermissionTypes.Read)">
+                            <!option @if (permTypeArr.Contains(SystemPermissionTypes.Read.ToString())) { <text> selected="selected" </text> }
+                                     value="@SystemPermissionTypes.Read.ToString()">
                                 @Localizer["Read"]
                             </!option>
-                            <!option @if (permTypeArr.Contains(((byte)SystemPermissionTypes.Create).ToString())) { <text> selected="selected" </text> }
-                                     value="@((byte)SystemPermissionTypes.Create)">
+                            <!option @if (permTypeArr.Contains(SystemPermissionTypes.Create.ToString())) { <text> selected="selected" </text> }
+                                     value="@SystemPermissionTypes.Create.ToString()">
                                 @Localizer["Create"]
                             </!option>
-                            <!option @if (permTypeArr.Contains(((byte)SystemPermissionTypes.Delete).ToString())) { <text> selected="selected" </text> }
-                                     value="@((byte)SystemPermissionTypes.Delete)">
+                            <!option @if (permTypeArr.Contains(SystemPermissionTypes.Delete.ToString())) { <text> selected="selected" </text> }
+                                     value="@SystemPermissionTypes.Delete.ToString()">
                                 @Localizer["Delete"]
                             </!option>
-                            <!option @if (permTypeArr.Contains(((byte)SystemPermissionTypes.GetUpdate).ToString())) { <text> selected="selected" </text> }
-                                     value="@((byte)SystemPermissionTypes.GetUpdate)">
+                            <!option @if (permTypeArr.Contains(SystemPermissionTypes.GetUpdate.ToString())) { <text> selected="selected" </text> }
+                                     value="@SystemPermissionTypes.GetUpdate.ToString()">
                                 @Localizer["GetUpdate"]
                             </!option>
-                            <!option @if (permTypeArr.Contains(((byte)SystemPermissionTypes.PostUpdate).ToString())) { <text> selected="selected" </text> }
-                                     value="@((byte)SystemPermissionTypes.PostUpdate)">
+                            <!option @if (permTypeArr.Contains(SystemPermissionTypes.PostUpdate.ToString())) { <text> selected="selected" </text> }
+                                     value="@SystemPermissionTypes.PostUpdate.ToString()">
                                 @Localizer["PostUpdate"]
                             </!option>
-                            <!option @if (permTypeArr.Contains(((byte)SystemPermissionTypes.Email).ToString())) { <text> selected="selected" </text> }
-                                     value="@((byte)SystemPermissionTypes.Email)">
+                            <!option @if (permTypeArr.Contains(SystemPermissionTypes.Email.ToString())) { <text> selected="selected" </text> }
+                                     value="@SystemPermissionTypes.Email.ToString()">
                                 @Localizer["Email"]
                             </!option>
-                            <!option @if (permTypeArr.Contains(((byte)SystemPermissionTypes.Execute).ToString())) { <text> selected="selected" </text> }
-                                     value="@((byte)SystemPermissionTypes.Execute)">
+                            <!option @if (permTypeArr.Contains(SystemPermissionTypes.Execute.ToString())) { <text> selected="selected" </text> }
+                                     value="@SystemPermissionTypes.Execute.ToString()">
                                 @Localizer["Execute"]
                             </!option>
-                            <!option @if (permTypeArr.Contains(((byte)SystemPermissionTypes.Export).ToString())) { <text> selected="selected" </text> }
-                                     value="@((byte)SystemPermissionTypes.Export)">
+                            <!option @if (permTypeArr.Contains(SystemPermissionTypes.Export.ToString())) { <text> selected="selected" </text> }
+                                     value="@SystemPermissionTypes.Export.ToString()">
                                 @Localizer["Export"]
                             </!option>
-                            <!option @if (permTypeArr.Contains(((byte)SystemPermissionTypes.Other).ToString())) { <text> selected="selected" </text> }
-                                     value="@((byte)SystemPermissionTypes.Other)">
+                            <!option @if (permTypeArr.Contains(SystemPermissionTypes.Other.ToString())) { <text> selected="selected" </text> }
+                                     value="@SystemPermissionTypes.Other.ToString()">
                                 @Localizer["Other"]
                             </!option>
-                            <!option @if (permTypeArr.Contains(((byte)SystemPermissionTypes.Print).ToString())) { <text> selected="selected" </text> }
-                                     value="@((byte)SystemPermissionTypes.Print)">
+                            <!option @if (permTypeArr.Contains(SystemPermissionTypes.Print.ToString())) { <text> selected="selected" </text> }
+                                     value="@SystemPermissionTypes.Print.ToString()">
                                 @Localizer["Print"]
                             </!option>
                         </select>

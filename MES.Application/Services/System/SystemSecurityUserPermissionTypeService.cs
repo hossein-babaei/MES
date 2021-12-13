@@ -8,6 +8,7 @@ using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace MES.Application.Services.System
@@ -25,7 +26,8 @@ namespace MES.Application.Services.System
 
         public async Task<List<PresentationNotifierModel>> EditUserPermissions(List<SystemSecurityUserPermissionTreeViewModel> changedItems)
         {
-            var result = new List<PresentationNotifierModel>();
+            var result = await _bus.SendCommand(new DeleteUserPermissionTypeByPermissionIdListCommand { PermissionIds = changedItems.Select(a => a.Id).ToList() });
+
             foreach (var item in changedItems)
             {
                 result.AddRange(await _bus.SendCommand(new EditUserPermissionsCommand() { Id = item.Id, PermissionTypes = item.PermissionTypes }));

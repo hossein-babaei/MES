@@ -705,7 +705,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
-        public IActionResult ChangeUserPermission(long id, List<byte> values, string cacheId)
+        public IActionResult ChangeUserPermission(long id, List<string> values, string cacheId)
         {
             //if cache is empty, user must be refresh the page
             if (!_memoryCache.TryGetValue(cacheId, out List<SystemSecurityUserPermissionTreeViewModel> data))
@@ -756,7 +756,9 @@ namespace MES.Controllers
                     });
                 }
             }
-            return Json(result);
+
+            TempData.Put("NotificationList", result);
+            return Redirect(Request.Headers["Referer"].ToString());
         }
     }
 }
