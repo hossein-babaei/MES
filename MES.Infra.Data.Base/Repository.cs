@@ -2,7 +2,6 @@
 using MES.Domain.Base.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
@@ -69,6 +68,15 @@ namespace MES.Infra.Data.Base
                     return;
 
             DbSet.RemoveRange(entities);
+        }
+
+        public virtual void AddRange(IEnumerable<T> entities)
+        {
+            foreach (var entity in entities)
+                if (!_validation.Invoke(CommandType.Insert, entity))
+                    return;
+
+            DbSet.AddRange(entities);
         }
     }
 }

@@ -312,6 +312,9 @@ namespace MES.Controllers
         [HttpPost]
         public async Task<IActionResult> Register(CreateUserViewModel input)
         {
+            if (input.AccessibleFromIpAddesses == null) input.AccessibleFromIpAddesses = new List<string>();
+            if (input.AccessibleFromPcNames == null) input.AccessibleFromPcNames = new List<string>();
+
             var user = new ApplicationUser
             {
                 Email = input.Email,
@@ -378,15 +381,22 @@ namespace MES.Controllers
                 {
                     TempData.Put("Notification", _notification.GlobalSuccess());
 
-                    try
+                    var createPermissionDefaultsResult = await _userPermissionService.CreateSecurityUserPermissionDefaultsForUser(user.Id);
+                    if (!createPermissionDefaultsResult.Any(a => a.Type.Equals(ViewNotificationTypes.error)))
                     {
-                        await Functions.CreateDefaultSecurityUserPermission(user.Id, db);
+                        try
+                        {
+                            await _unitOfWork.CommitAsync();
+                            await db.Database.ExecuteSqlRawAsync($"Update SystemSecurityUserPermissions Set TreeId = dbo.CreateSecurityUserPermissionTreeId(Id) where TreeId='/'");
+                        }
+                        catch (Exception e)
+                        {
+                            TempData.Put("Notification", _notification.GlobalException(e));
+                            return Redirect(Request.Headers["Referer"].ToString());
+                        }
                     }
-                    catch (Exception e)
-                    {
-                        TempData.Put("Notification", _notification.GlobalException(e));
-                        return Redirect(Request.Headers["Referer"].ToString());
-                    }
+                    else
+                        notifications.AddRange(createPermissionDefaultsResult);
                 }
                 else
                     TempData.Put("Notification", _notification.CustomError(_localizer["The user was successfully registered but an error occurred while assigning the role to the user."].ToString()));
@@ -449,6 +459,8 @@ namespace MES.Controllers
                     return Redirect(Request.Headers["Referer"].ToString());
                 }
 
+                var notifications = new List<Application.Library.PresentationNotifier.PresentationNotifierModel>();
+
                 var user = await _userManager.FindByIdAsync(input.Id);
 
                 user.Firstname = input.Firstname;
@@ -493,43 +505,48 @@ namespace MES.Controllers
                 var update = await _userManager.UpdateAsync(user);
                 if (update.Succeeded)
                 {
-                    TempData.Put("Notification", _notification.GlobalSuccess());
-
-                    if (!await db.SystemSecurityUserPermissions.AnyAsync(a => a.UserId.Equals(user.Id)))
+                    notifications.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
                     {
-                        try
+                        Description = _localizer[Application.Library.Messages.SuccessMessage.OperationSuccess],
+                        Title = _localizer["Success"],
+                        Type = ViewNotificationTypes.success
+                    });
+
+                    if (!await _userPermissionService.IsUserHasPermission(user.Id))
+                    {
+                        var createPermissionDefaultsResult = await _userPermissionService.CreateSecurityUserPermissionDefaultsForUser(user.Id);
+                        if (!createPermissionDefaultsResult.Any(a => a.Type.Equals(ViewNotificationTypes.error)))
                         {
-                            await Functions.CreateDefaultSecurityUserPermission(user.Id, db);
+                            try
+                            {
+                                await _unitOfWork.CommitAsync();
+                            }
+                            catch (Exception e)
+                            {
+                                TempData.Put("Notification", _notification.GlobalException(e));
+                                return Redirect(Request.Headers["Referer"].ToString());
+                            }
                         }
-                        catch (Exception e)
-                        {
-                            TempData.Put("Notification", _notification.GlobalException(e));
-                            return Redirect(Request.Headers["Referer"].ToString());
-                        }
+                        else
+                            notifications.AddRange(createPermissionDefaultsResult);
                     }
 
+                    TempData.Put("NotificationList", notifications);
                     return RedirectToAction(nameof(EditUser));
                 }
                 else
                 {
-                    string error = "";
-                    foreach (var item in update.Errors)
-                    {
-                        if (item.Equals(update.Errors.Last()))
+                    foreach (var err in update.Errors)
+                        notifications.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
                         {
-                            error = error + item.Code + " " + item.Description;
-                        }
-                        else
-                        {
-                            error = error + item.Code + " " + item.Description + " | ";
-                        }
-                    }
-                    TempData.Put("Notification", _notification.CustomError(_localizer["The operation was not successful. Details: {0} |danger", error].ToString()));
+                            Description = _localizer[err.Description],
+                            Title = _localizer["Exception"],
+                            Type = ViewNotificationTypes.error
+                        });
                 }
             }
             else
                 TempData.Put("Notification", _notification.GlobalFormInvalid());
-
             return Redirect(Request.Headers["Referer"].ToString());
         }
 
@@ -675,6 +692,7 @@ namespace MES.Controllers
             }
         }
 
+        #region UserPermission
         [HttpGet("/{controller}/{action}/{userId}")]
         [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "User Permission")]
@@ -705,6 +723,8 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Change User Permission In Tree Cache")]
         public IActionResult ChangeUserPermission(long id, List<string> values, string cacheId)
         {
             //if cache is empty, user must be refresh the page
@@ -726,6 +746,8 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Save User Permission From Tree Cache")]
         public async Task<IActionResult> SaveUserPermissionChanges(string cacheId)
         {
             if (!_memoryCache.TryGetValue(cacheId, out List<SystemSecurityUserPermissionTreeViewModel> data))
@@ -760,5 +782,6 @@ namespace MES.Controllers
             TempData.Put("NotificationList", result);
             return Redirect(Request.Headers["Referer"].ToString());
         }
+        #endregion
     }
 }

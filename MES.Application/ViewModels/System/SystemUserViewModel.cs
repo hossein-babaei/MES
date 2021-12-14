@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace MES.Application.ViewModels.System
@@ -107,11 +108,11 @@ namespace MES.Application.ViewModels.System
 
         [Display(Name = "CreateUserViewModel**AccessibleFromPcNames")]
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
-        public string[] AccessibleFromPcNames { get; set; }
+        public List<string> AccessibleFromPcNames { get; set; }
 
         [Display(Name = "CreateUserViewModel**AccessibleFromIpAddesses")]
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
-        public string[] AccessibleFromIpAddesses { get; set; }
+        public List<string> AccessibleFromIpAddesses { get; set; }
 
         [Display(Name = "CreateUserViewModel**Avatar")]
         public IFormFile Avatar { get; set; }

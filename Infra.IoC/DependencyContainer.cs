@@ -19,6 +19,7 @@ using MES.Domain.CommandHandlers.System.SystemMail;
 using MES.Domain.CommandHandlers.System.SystemRole;
 using MES.Domain.CommandHandlers.System.SystemRoute;
 using MES.Domain.CommandHandlers.System.SystemSecurityUserPermission;
+using MES.Domain.CommandHandlers.System.SystemSecurityUserPermission.Custom;
 using MES.Domain.CommandHandlers.System.SystemSecurityUserPermissionType;
 using MES.Domain.CommandHandlers.System.SystemSecurityUserPermissionType.Custom;
 using MES.Domain.CommandHandlers.System.SystemTranslate;
@@ -45,6 +46,7 @@ using MES.Domain.Commands.System.SystemMail;
 using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
 using MES.Domain.Commands.System.SystemSecurityUserPermission;
+using MES.Domain.Commands.System.SystemSecurityUserPermission.Custom;
 using MES.Domain.Commands.System.SystemSecurityUserPermissionType;
 using MES.Domain.Commands.System.SystemSecurityUserPermissionType.Custom;
 using MES.Domain.Commands.System.SystemTranslate;
@@ -130,6 +132,7 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<CreateSystemSecurityUserPermissionCommand, List<PresentationNotifierModel>>, CreateSystemSecurityUserPermissionHandler>();
             services.AddScoped<IRequestHandler<EditSystemSecurityUserPermissionCommand, List<PresentationNotifierModel>>, EditSystemSecurityUserPermissionHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemSecurityUserPermissionCommand, List<PresentationNotifierModel>>, DeleteSystemSecurityUserPermissionHandler>();
+            services.AddScoped<IRequestHandler<CreateSecurityUserPermissionDefaultsForUserCommand, List<PresentationNotifierModel>>, CreateSecurityUserPermissionDefaultsForUserHandler>();
 
             services.AddScoped<IRequestHandler<CreateSystemSecurityUserPermissionTypeCommand, List<PresentationNotifierModel>>, CreateSystemSecurityUserPermissionTypeHandler>();
             services.AddScoped<IRequestHandler<EditSystemSecurityUserPermissionTypeCommand, List<PresentationNotifierModel>>, EditSystemSecurityUserPermissionTypeHandler>();
@@ -224,6 +227,7 @@ namespace MES.IoC
             services.AddScoped<ISystemLanguageRepository, SystemLanguageRepository>();
             services.AddScoped<ISystemHelpRepository, SystemHelpRepository>();
             services.AddScoped<ISystemRouteRepository, SystemRouteRepository>();
+            services.AddScoped<ISystemModuleRepository, SystemModuleRepository>();
             services.AddScoped<ISystemSecurityUserPermissionRepository, SystemSecurityUserPermissionRepository>();
             services.AddScoped<ISystemSecurityUserPermissionTypeRepository, SystemSecurityUserPermissionTypeRepository>();
             services.AddScoped<ISystemTranslateRepository, SystemTranslateRepository>();

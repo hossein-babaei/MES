@@ -11,17 +11,25 @@ using System.Threading.Tasks;
 using System.Linq;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Extenstions;
-using sys = System;
+using MES.Domain.Commands.System.SystemSecurityUserPermission.Custom;
+using MES.Application.Library.PresentationNotifier;
 
 namespace MES.Application.Services.System
 {
     public class SystemSecurityUserPermissionService : Service<SystemSecurityUserPermission, SystemSecurityUserPermissionViewModel, CreateSystemSecurityUserPermissionCommand, EditSystemSecurityUserPermissionCommand, DeleteSystemSecurityUserPermissionCommand>, ISystemSecurityUserPermissionService
     {
+        private readonly IMediatorHandler _bus;
         private readonly ISystemSecurityUserPermissionRepository _repository;
 
         public SystemSecurityUserPermissionService(ISystemSecurityUserPermissionRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSystemSecurityUserPermissionCommand(), new EditSystemSecurityUserPermissionCommand(), new DeleteSystemSecurityUserPermissionCommand())
         {
+            _bus = bus;
             _repository = repository;
+        }
+
+        public async Task<List<PresentationNotifierModel>> CreateSecurityUserPermissionDefaultsForUser(string userId)
+        {
+            return await _bus.SendCommand(new CreateSecurityUserPermissionDefaultsForUserCommand { UserId = userId });
         }
 
         public async Task<List<SystemSecurityUserPermissionTreeViewModel>> GetTreeByUserId(string userId)
@@ -45,6 +53,11 @@ namespace MES.Application.Services.System
                     TreeId = a.TreeId,
                     IsChanged = false
                 }).AsNoTracking().ToListAsync();
+        }
+
+        public async Task<bool> IsUserHasPermission(string userId)
+        {
+            return await _repository.Get().AsNoTracking().AnyAsync(a => a.UserId.Equals(userId));
         }
     }
 }
