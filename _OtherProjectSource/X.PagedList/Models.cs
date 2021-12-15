@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace X.PagedList
+﻿namespace X.PagedList
 {
     public class PagedListRequestModel
     {
@@ -14,6 +10,7 @@ namespace X.PagedList
         public string CacheId { get; set; }
         public string TargetControllerForEditUrl { get; set; }
     }
+
     public class SearchDataResponseModel
     {
         public string Input { get; set; }

@@ -1,5 +1,6 @@
 ﻿
 @{
+    ViewData["ExcludeAdvancedSearch"] = true;
     ViewData["Title"] = PgLocalizer["User Permissions"];
 
     string userId = ViewData["UserId"].ToString();
@@ -27,7 +28,7 @@
         <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
     </li>
     <li class="breadcrumb-item">
-        <a asp-action="SystemUser">@Localizer["System User"]</a>
+        <a asp-action="SystemUser">@PgLocalizer["System User"]</a>
     </li>
     <li class="breadcrumb-item active">@ViewData["Title"]</li>
 </ol>

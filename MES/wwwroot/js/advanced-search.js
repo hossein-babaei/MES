@@ -982,69 +982,14 @@ function standardSearch(url, modalId) {
         success: function (r) {
             $(modalId).html(r);
 
-            //handling datepicker
-            let calType = 'persian';
-            let initialValType = 'persian';
-            if (isRtl == 0) {
-                calType = 'gregorian';
-                initialValType = 'gregorian';
-            }
-
             var datePicker = $(modalId).find('.date-picker');
             var dateTimePicker = $(modalId).find('.datetime-picker');
 
-            if (datePicker.length > 0) {
-                datePicker.persianDatepicker({
-                    calendarType: calType,
-                    initialValueType: initialValType,
-                    initialValue: true,
-                    autoClose: true,
-                    minDate: new persianDate().unix() * 1000,
-                    timePicker: {
-                        enabled: false
-                    },
-                    format: 'YYYY/MM/DD',
-                    position: "auto",
-                    navigator: {
-                        enabled: true,
-                        scroll: {
-                            "enabled": false
-                        }
-                    },
-                    toolbox: {
-                        calendarSwitch: {
-                            enabled: false
-                        }
-                    }
-                });
-            }
-            if (dateTimePicker.length) {
-                dateTimePicker.persianDatepicker({
-                    calendarType: calType,
-                    initialValueType: initialValType,
-                    initialValue: true,
-                    autoClose: true,
-                    minDate: new persianDate().unix() * 1000,
-                    timePicker: {
-                        second: {
-                            enabled: false
-                        }
-                    },
-                    format: 'YYYY/MM/DD HH:mm',
-                    position: "auto",
-                    navigator: {
-                        enabled: true,
-                        scroll: {
-                            "enabled": false
-                        }
-                    },
-                    toolbox: {
-                        calendarSwitch: {
-                            enabled: false
-                        }
-                    }
-                });
-            }
+            if (datePicker.length > 0)
+                initializeDateTimePicker(DateTimePickerType.date, '.date-picker');
+
+            if (dateTimePicker.length > 0)
+                initializeDateTimePicker(DateTimePickerType.datetime, '.datetime-picker');
 
             $(modalId).modal('show');
         },

@@ -100,7 +100,7 @@ namespace MES.Application.Library.Extensions
             IEnumerable<dynamic> dynamicTreeData = (IEnumerable<dynamic>)treeData;
 
             foreach (var row in dynamicTreeData.Where(a => searchIdList.Contains(a.Id).AsParallel()))
-                foreach (var parentRow in dynamicTreeData.Where(a => row.TreeId.ToString().Split("/", StringSplitOptions.RemoveEmptyEntries).Contains(a.Id)))
+                foreach (var parentRow in dynamicTreeData.Where(a => row.TreeId.Split("/", StringSplitOptions.RemoveEmptyEntries).Contains(a.Id.ToString())))
                 {
                     if (parentRow.Id != row.Id)
                         parentRow.IsExpanded = true;

@@ -6,6 +6,7 @@ using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
 using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Linq;
@@ -34,7 +35,7 @@ namespace MES.Application.Services.System
 
         public async Task<List<SystemSecurityUserPermissionTreeViewModel>> GetTreeByUserId(string userId)
         {
-            return await _repository.Get().Include(a => a.Types_UserPermissionId).Include(a => a.SystemModule).Include(a => a.SystemSubModule).Include(a => a.SystemFunction)
+            var data = await _repository.Get().Include(a => a.Types_UserPermissionId).Include(a => a.SystemModule).Include(a => a.SystemSubModule).Include(a => a.SystemFunction)
                 .Where(a => a.UserId.Equals(userId))
                 .Select(a => new SystemSecurityUserPermissionTreeViewModel
                 {
@@ -53,6 +54,20 @@ namespace MES.Application.Services.System
                     TreeId = a.TreeId,
                     IsChanged = false
                 }).AsNoTracking().ToListAsync();
+            foreach (var item in data.Where(a => !a.PermissionTypes.Contains("NotSet")))
+            {
+                item.IsVisible = true;
+                if (item.LevelNo != 0)
+                {
+                    var parents = data.Where(a => item.TreeId.Split('/', StringSplitOptions.None).Contains(a.Id.ToString()) && a.Id != item.Id).ToList();
+                    foreach (var parent in parents)
+                    {
+                        parent.IsExpanded = true;
+                        parent.IsVisible = true;
+                    }
+                }
+            }
+            return data;
         }
 
         public async Task<bool> IsUserHasPermission(string userId)

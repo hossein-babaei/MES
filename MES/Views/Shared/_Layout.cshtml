@@ -143,7 +143,7 @@
 
     <div class="modal fade" id="system-help-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
 
-    @if (TempData["NotificationList"] != null)
+    @if (TempData["NotificationList"] is not null)
     {
         var notifications = TempData.Get<List<MES.Application.Library.PresentationNotifier.PresentationNotifierModel>>("NotificationList");
         if (notifications.Any())
@@ -219,18 +219,25 @@
     <environment include="Development">
         <script src="~/js/enums.js" asp-append-version="true"></script>
         <script src="~/js/layout.js" asp-append-version="true"></script>
-        <script src="~/js/advanced-search.js" asp-append-version="true"></script>
     </environment>
     <environment exclude="Development">
         <script src="~/js/enums.min.js" asp-append-version="true"></script>
         <script src="~/js/layout.min.js" asp-append-version="true"></script>
-        <script src="~/js/advanced-search.min.js" asp-append-version="true"></script>
     </environment>
+    @if (ViewData["ExcludeAdvancedSearch"] is null)
+    {
+        <environment include="Development">
+            <script src="~/js/advanced-search.js" asp-append-version="true"></script>
+        </environment>
+        <environment exclude="Development">
+            <script src="~/js/advanced-search.min.js" asp-append-version="true"></script>
+        </environment>
+    }
     <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js"></script>
     <script src="~/js/notification-hub.js" asp-append-version="true"></script>
     <script src="~/js/ticket-hub.js" asp-append-version="true"></script>
 
-    @if (TempData["Notification"] != null)
+    @if (TempData["Notification"] is not null)
     {
         var notifications = TempData.Get<List<ViewNotification>>("Notification");
         <script>

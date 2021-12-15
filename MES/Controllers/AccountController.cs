@@ -722,6 +722,8 @@ namespace MES.Controllers
             return PartialView("_UserPermission", data.Where(a => a.IsVisible).OrderBy(a => a.TreeId));
         }
 
+        public async Task<IActionResult> UserPermission_Search()
+
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Change User Permission In Tree Cache")]
