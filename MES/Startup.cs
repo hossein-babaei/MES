@@ -233,6 +233,9 @@ namespace MES
             //Cache client side translate with "ClientSideTranslates" cache key
             app.UseClientSideTranslateCache();
 
+            //Cache all system models and system enums to distributed cache
+            app.UseSystemModelAndEnumCache();
+
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllerRoute(

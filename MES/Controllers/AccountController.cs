@@ -722,7 +722,10 @@ namespace MES.Controllers
             return PartialView("_UserPermission", data.Where(a => a.IsVisible).OrderBy(a => a.TreeId));
         }
 
-        public async Task<IActionResult> UserPermission_Search()
+        //public async Task<IActionResult> UserPermission_Search()
+        //{
+
+        //}
 
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]

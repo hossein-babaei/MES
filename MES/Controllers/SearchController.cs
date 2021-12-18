@@ -51,33 +51,33 @@ namespace MES.Mvc.Controllers
             return Json(res.OrderBy(a => a.Value));
         }
 
-        //[HttpPost("/advanced-search")]
-        //public async Task<IActionResult> AdvancedSearchContent(string modelName, string type)
-        //{
-        //    var data = await db.SystemModel.Include(a => a.Properties_SystemModelId.Where(a => a.SearchVisibility)).AsNoTracking().FirstOrDefaultAsync(a => a.Name.ToLower().Equals(modelName.ToLower()));
+        [HttpPost("/advanced-search")]
+        public async Task<IActionResult> AdvancedSearchContent(string modelName, string type)
+        {
+            var data = await db.SystemModel.Include(a => a.Properties_SystemModelId.Where(a => a.SearchVisibility)).AsNoTracking().FirstOrDefaultAsync(a => a.Name.ToLower().Equals(modelName.ToLower()));
 
-        //    if (data == null) return NotFound();
+            if (data == null) return NotFound();
 
-        //    var defaultColumn = data.Properties_SystemModelId.Single(a => a.Name.Equals(data.DefaultSelectedProperty));
-        //    if(defaultColumn.RelationType.Equals(SystemModelPropertyRelationType.None) && defaultColumn.Type.Contains("|enum"))
-        //    {
-        //        var enumValues = await (from a in db.SystemEnum
-        //                                join b in db.SystemEnumValues on a.Id equals b.EnumId
-        //                                where a.Name.Equals(defaultColumn.Type.Replace("|enum", ""))
-        //                                select new EnumNameValuePairVM
-        //                                {
-        //                                    Name = b.EnumValName,
-        //                                    Value = b.EnumValValue
-        //                                }).ToListAsync();
-        //        ViewData["EnumValues"] = enumValues;
-        //    }
+            var defaultColumn = data.Properties_SystemModelId.Single(a => a.Name.Equals(data.DefaultSelectedProperty));
+            if (defaultColumn.RelationType.Equals(SystemModelPropertyRelationType.None) && defaultColumn.Type.Contains("|enum"))
+            {
+                var enumValues = await (from a in db.SystemEnum
+                                        join b in db.SystemEnumValues on a.Id equals b.EnumId
+                                        where a.Name.Equals(defaultColumn.Type.Replace("|enum", ""))
+                                        select new EnumNameValuePairVM
+                                        {
+                                            Name = b.EnumValName,
+                                            Value = b.EnumValValue
+                                        }).ToListAsync();
+                ViewData["EnumValues"] = enumValues;
+            }
 
-        //    string partialName = "_AdvancedSearchInRelation";
-        //    if (type == "initial")
-        //        partialName = "_AdvancedSearch";
+            string partialName = "_AdvancedSearchInRelation";
+            if (type == "initial")
+                partialName = "_AdvancedSearch";
 
-        //    return PartialView(partialName, data);
-        //}
+            return PartialView(partialName, data);
+        }
 
         [HttpPost]
         public async Task<IActionResult> SystemLoginSlider(PagedListRequestModel request)

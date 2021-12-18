@@ -13,9 +13,13 @@ using MES.Domain.CommandHandlers.System.SystemCompany;
 using MES.Domain.CommandHandlers.System.SystemCompanyMailSetting;
 using MES.Domain.CommandHandlers.System.SystemCompanySmsSetting;
 using MES.Domain.CommandHandlers.System.SystemCompanySmsTemplate;
+using MES.Domain.CommandHandlers.System.SystemEnum;
+using MES.Domain.CommandHandlers.System.SystemEnumValue;
 using MES.Domain.CommandHandlers.System.SystemHelp;
 using MES.Domain.CommandHandlers.System.SystemLanguage;
 using MES.Domain.CommandHandlers.System.SystemMail;
+using MES.Domain.CommandHandlers.System.SystemModel;
+using MES.Domain.CommandHandlers.System.SystemModelProperty;
 using MES.Domain.CommandHandlers.System.SystemRole;
 using MES.Domain.CommandHandlers.System.SystemRoute;
 using MES.Domain.CommandHandlers.System.SystemSecurityUserPermission;
@@ -40,9 +44,13 @@ using MES.Domain.Commands.System.SystemCompany;
 using MES.Domain.Commands.System.SystemCompanyMailSetting;
 using MES.Domain.Commands.System.SystemCompanySmsSetting;
 using MES.Domain.Commands.System.SystemCompanySmsTemplate;
+using MES.Domain.Commands.System.SystemEnum;
+using MES.Domain.Commands.System.SystemEnumValue;
 using MES.Domain.Commands.System.SystemHelp;
 using MES.Domain.Commands.System.SystemLanguage;
 using MES.Domain.Commands.System.SystemMail;
+using MES.Domain.Commands.System.SystemModel;
+using MES.Domain.Commands.System.SystemModelProperty;
 using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
 using MES.Domain.Commands.System.SystemSecurityUserPermission;
@@ -117,9 +125,25 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<EditSystemCompanySmsTemplateCommand, List<PresentationNotifierModel>>, EditSystemCompanySmsTemplateHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemCompanySmsTemplateCommand, List<PresentationNotifierModel>>, DeleteSystemCompanySmsTemplateHandler>();
 
+            services.AddScoped<IRequestHandler<CreateSystemEnumCommand, List<PresentationNotifierModel>>, CreateSystemEnumHandler>();
+            services.AddScoped<IRequestHandler<EditSystemEnumCommand, List<PresentationNotifierModel>>, EditSystemEnumHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemEnumCommand, List<PresentationNotifierModel>>, DeleteSystemEnumHandler>();
+
+            services.AddScoped<IRequestHandler<CreateSystemEnumValueCommand, List<PresentationNotifierModel>>, CreateSystemEnumValueHandler>();
+            services.AddScoped<IRequestHandler<EditSystemEnumValueCommand, List<PresentationNotifierModel>>, EditSystemEnumValueHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemEnumValueCommand, List<PresentationNotifierModel>>, DeleteSystemEnumValueHandler>();
+
             services.AddScoped<IRequestHandler<CreateSystemMailCommand, List<PresentationNotifierModel>>, CreateSystemMailHandler>();
             services.AddScoped<IRequestHandler<EditSystemMailCommand, List<PresentationNotifierModel>>, EditSystemMailHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemMailCommand, List<PresentationNotifierModel>>, DeleteSystemMailHandler>();
+
+            services.AddScoped<IRequestHandler<CreateSystemModelCommand, List<PresentationNotifierModel>>, CreateSystemModelHandler>();
+            services.AddScoped<IRequestHandler<EditSystemModelCommand, List<PresentationNotifierModel>>, EditSystemModelHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemModelCommand, List<PresentationNotifierModel>>, DeleteSystemModelHandler>();
+
+            services.AddScoped<IRequestHandler<CreateSystemModelPropertyCommand, List<PresentationNotifierModel>>, CreateSystemModelPropertyHandler>();
+            services.AddScoped<IRequestHandler<EditSystemModelPropertyCommand, List<PresentationNotifierModel>>, EditSystemModelPropertyHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemModelPropertyCommand, List<PresentationNotifierModel>>, DeleteSystemModelPropertyHandler>();
 
             services.AddScoped<IRequestHandler<CreateSystemTranslateCommand, List<PresentationNotifierModel>>, CreateSystemTranslateHandler>();
             services.AddScoped<IRequestHandler<EditSystemTranslateCommand, List<PresentationNotifierModel>>, EditSystemTranslateHandler>();
@@ -200,7 +224,11 @@ namespace MES.IoC
             services.AddScoped<ISystemCompanyMailSettingService, SystemCompanyMailSettingService>();
             services.AddScoped<ISystemCompanySmsSettingService, SystemCompanySmsSettingService>();
             services.AddScoped<ISystemCompanySmsTemplateService, SystemCompanySmsTemplateService>();
+            services.AddScoped<ISystemEnumService, SystemEnumService>();
+            services.AddScoped<ISystemEnumValueService, SystemEnumValueService>();
             services.AddScoped<ISystemMailService, SystemMailService>();
+            services.AddScoped<ISystemModelService, SystemModelService>();
+            services.AddScoped<ISystemModelPropertyService, SystemModelPropertyService>();
             services.AddScoped<ISystemLanguageService, SystemLanguageService>();
             services.AddScoped<ISystemHelpService, SystemHelpService>();
             services.AddScoped<ISystemRouteService, SystemRouteService>();
@@ -223,7 +251,11 @@ namespace MES.IoC
             services.AddScoped<ISystemCompanyMailSettingRepository, SystemCompanyMailSettingRepository>();
             services.AddScoped<ISystemCompanySmsSettingRepository, SystemCompanySmsSettingRepository>();
             services.AddScoped<ISystemCompanySmsTemplateRepository, SystemCompanySmsTemplateRepository>();
+            services.AddScoped<ISystemEnumRepository, SystemEnumRepository>();
+            services.AddScoped<ISystemEnumValueRepository, SystemEnumValueRepository>();
             services.AddScoped<ISystemMailRepository, SystemMailRepository>();
+            services.AddScoped<ISystemModelRepository, SystemModelRepository>();
+            services.AddScoped<ISystemModelPropertyRepository, SystemModelPropertyRepository>();
             services.AddScoped<ISystemLanguageRepository, SystemLanguageRepository>();
             services.AddScoped<ISystemHelpRepository, SystemHelpRepository>();
             services.AddScoped<ISystemRouteRepository, SystemRouteRepository>();

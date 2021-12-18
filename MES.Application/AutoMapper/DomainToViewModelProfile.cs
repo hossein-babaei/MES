@@ -24,6 +24,8 @@ namespace MES.Application.AutoMapper
             CreateMap<SystemColumn, SystemColumnViewModel>();
 
             CreateMap<SystemEnum, SystemEnumViewModel>();
+            CreateMap<SystemEnum, EnumWithValueCollectionViewModel>()
+                .ForMember(dto => dto.EnumValues, conf => conf.MapFrom(item => item.SystemEnumValues_EnumId));
 
             CreateMap<SystemEnumValue, SystemEnumValueViewModel>();
 
@@ -46,8 +48,11 @@ namespace MES.Application.AutoMapper
                 .ForMember(dto => dto.ValidToDateString, conf => conf.MapFrom(item => item.ValidTo.HasValue ? item.ValidTo.Value.ToString("yyyy/MM/dd") : null));
 
             CreateMap<SystemModel, SystemModelViewModel>();
+            CreateMap<SystemModel, SystemModelWithPropetiesForCacheViewModel>()
+                .ForMember(dto => dto.Properties, conf => conf.MapFrom(item => item.Properties_SystemModelId));
 
             CreateMap<SystemModelProperty, SystemModelPropertyViewModel>();
+            CreateMap<SystemModelProperty, SystemModelPropertyForCacheViewModel>();
 
             CreateMap<SystemModelSearchDefault, SystemModelSearchDefaultViewModel>();
 

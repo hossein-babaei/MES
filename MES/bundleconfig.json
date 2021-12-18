@@ -388,5 +388,11 @@
     "inputFiles": [
       "wwwroot/js/account/user-permission.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/tree-search.min.js",
+    "inputFiles": [
+      "wwwroot/js/tree-search.js"
+    ]
   }
 ]

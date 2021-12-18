@@ -1,0 +1,30 @@
+﻿using MediatR;
+using MES.Application.Library.PresentationNotifier;
+using MES.Domain.Commands.System.SystemEnumValue;
+using MES.Domain.Interfaces.System;
+using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace MES.Domain.CommandHandlers.System.SystemEnumValue
+{
+    public class DeleteSystemEnumValueHandler : IRequestHandler<DeleteSystemEnumValueCommand, List<PresentationNotifierModel>>
+    {
+        private readonly IPresentationNotifier _notifier;
+        private readonly ISystemEnumValueRepository _repository;
+
+        public DeleteSystemEnumValueHandler(IPresentationNotifier notifier, ISystemEnumValueRepository repository)
+        {
+            _notifier = notifier;
+            _repository = repository;
+        }
+        public async Task<List<PresentationNotifierModel>> Handle(DeleteSystemEnumValueCommand request, CancellationToken cancellationToken)
+        {
+            var item = await _repository.Get().AsNoTracking().FirstOrDefaultAsync(a => a.Id.Equals(request.Id));
+            _repository.Delete(item);
+
+            return await Task.FromResult(_notifier.GetAll());
+        }
+    }
+}

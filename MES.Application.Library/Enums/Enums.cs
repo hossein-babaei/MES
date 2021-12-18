@@ -234,4 +234,11 @@
         Date,
         Number
     }
+
+    public enum DistributedCacheIds
+    {
+        ClientSideTranslates,
+        SystemModels,
+        SystemEnums
+    }
 }

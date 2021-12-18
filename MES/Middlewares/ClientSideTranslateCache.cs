@@ -1,9 +1,9 @@
 ﻿using MES.Application.Interfaces.System;
+using MES.Application.Library.Enums;
 using MES.Application.Library.StaticContents;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Caching.Distributed;
-using Microsoft.Extensions.Caching.Memory;
 using Newtonsoft.Json;
 using System;
 using System.Threading.Tasks;
@@ -22,13 +22,13 @@ namespace MES.Mvc.Middlewares
 
         public async Task InvokeAsync(HttpContext httpContext, IDistributedCache distributedCache, ISystemTranslateService translateService)
         {
-            var cache = distributedCache.Get("ClientSideTranslates");
+            var cache = distributedCache.Get(DistributedCacheIds.ClientSideTranslates.ToString());
             if (cache is null)
             {
                 var keyList = ClientSideTranslateKeyList.Get();
                 var data = JsonConvert.SerializeObject(await translateService.GetClientSideTranslates(keyList));
                 
-                distributedCache.SetString("ClientSideTranslates", data, new DistributedCacheEntryOptions
+                distributedCache.SetString(DistributedCacheIds.ClientSideTranslates.ToString(), data, new DistributedCacheEntryOptions
                 {
                     SlidingExpiration = TimeSpan.FromMinutes(600)
                 });

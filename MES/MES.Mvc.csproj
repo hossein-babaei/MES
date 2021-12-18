@@ -18,6 +18,7 @@
     <Content Remove="wwwroot\js\layout.min.js" />
     <Content Remove="wwwroot\js\support-ticketing\supporters.min.js" />
     <Content Remove="wwwroot\js\support-ticketing\type.min.js" />
+    <Content Remove="wwwroot\js\tree-search.min.js" />
   </ItemGroup>
 
   <ItemGroup>
@@ -26,6 +27,7 @@
     <_ContentIncludedByDefault Remove="wwwroot\js\layout.min.js" />
     <_ContentIncludedByDefault Remove="wwwroot\js\support-ticketing\supporters.min.js" />
     <_ContentIncludedByDefault Remove="wwwroot\js\support-ticketing\type.min.js" />
+    <_ContentIncludedByDefault Remove="wwwroot\js\tree-search.min.js" />
   </ItemGroup>
 
   <ItemGroup>
@@ -76,6 +78,7 @@
     <None Include="wwwroot\js\layout.min.js" />
     <None Include="wwwroot\js\support-ticketing\supporters.min.js" />
     <None Include="wwwroot\js\support-ticketing\type.min.js" />
+    <None Include="wwwroot\js\tree-search.min.js" />
   </ItemGroup>
 
   <ItemGroup>

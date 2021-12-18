@@ -45,7 +45,6 @@ function resetAdvancedSearch() {
         {
             Input: localStorageCacheInput,
             ModelName: cache.ModelName,
-            PageSize: cache.PageSize,
             SortColumn: cache.SortColumn,
             SortType: cache.SortType,
             EditController: cache.EditController
@@ -59,7 +58,7 @@ function resetAdvancedSearch() {
     else
         input = input.split(';;;');
 
-    getTableData(cache.ModelName, input, 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
+    getTableData(cache.ModelName, input, cache.SortColumn, cache.SortType, cache.EditController);
 }
 
 function generateMinimizedConditionTitle(glue, colName, status, queryType, keyword) {
@@ -477,13 +476,13 @@ function newSearchCondition() {
         //minimize last condition
         const formToMinimizeObject = $(lastForm).serializeArray();
 
-        let glue = formToMinimizeObject[0].value;
-        let conditionType = formToMinimizeObject[1].value;
-        let colType = formToMinimizeObject[2].value;
-        let colRelType = formToMinimizeObject[3].value;
-        let colName = formToMinimizeObject[4].value;
-        let status = formToMinimizeObject[5].value; //0 for Antonym and 1 for normal
-        let queryType = formToMinimizeObject[6].value;
+        let glue = formToMinimizeObject[0].value,
+            conditionType = formToMinimizeObject[1].value,
+            colType = formToMinimizeObject[2].value,
+            colRelType = formToMinimizeObject[3].value,
+            colName = formToMinimizeObject[4].value,
+            status = formToMinimizeObject[5].value, //0 for Antonym and 1 for normal
+            queryType = formToMinimizeObject[6].value;
 
         let keyword = formToMinimizeObject[7].value;
         if (colType == 'DateTime') {
@@ -972,7 +971,7 @@ $(document).ready(function () {
     //chaking sortable table exist in page to proccess local storage cache
     if (treeContrainer.length > 0) {
 
-        currentTreeId = treeContrainer.attr('id');
+        currentTreeId = treeContrainer.find('table').attr('id');
         tableCacheHandler();
 
     }
