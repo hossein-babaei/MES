@@ -17,6 +17,10 @@ using MES.Application.Interfaces;
 using MES.Domain.Base.Interfaces;
 using MES.Application.ViewModels.System;
 using MES.Application.Library.Extensions;
+using Microsoft.Extensions.Caching.Distributed;
+using Newtonsoft.Json;
+using AutoMapper;
+using AutoMapper.QueryableExtensions;
 
 namespace MES.Mvc.Controllers
 {
@@ -24,22 +28,29 @@ namespace MES.Mvc.Controllers
     {
         private readonly ApplicationDbContext db;
         private readonly IMemoryCache _memoryCache;
+        private readonly IDistributedCache _distributedCache;
         private readonly ISystemUserService _userService;
         private readonly IAdvancedSearchService _advancedSearch;
+        private readonly IMapper _autoMapper;
 
-        public SearchController(ApplicationDbContext context, IMemoryCache memoryCache, ISystemUserService userService, IAdvancedSearchService advancedSearch)
+        public SearchController(ApplicationDbContext context, IMemoryCache memoryCache, IDistributedCache distributedCache, ISystemUserService userService, IAdvancedSearchService advancedSearch, IMapper autoMapper)
         {
             db = context;
             _memoryCache = memoryCache;
+            _distributedCache = distributedCache;
             _userService = userService;
             _advancedSearch = advancedSearch;
+            _autoMapper = autoMapper;
         }
 
         [HttpPost("/get-enum-values")]
         [ResponseCache(Duration = 1800)]
         public async Task<IActionResult> EnumValues(string enumName)
         {
-            var data = await db.SystemEnum.Include(a => a.SystemEnumValues_EnumId).AsNoTracking().Where(a => a.Name.Equals(enumName)).Select(a => a.SystemEnumValues_EnumId).FirstOrDefaultAsync();
+            var cachedDataString = await _distributedCache.GetStringAsync(DistributedCacheIds.SystemEnums.ToString());
+            var cachedData = JsonConvert.DeserializeObject<List<EnumWithValueCollectionViewModel>>(cachedDataString);
+            var data = cachedData.Where(a => a.Name.Equals(enumName)).Select(a => a.EnumValues).FirstOrDefault();
+
             if (data == null)
                 return StatusCode(404);
 
@@ -54,21 +65,22 @@ namespace MES.Mvc.Controllers
         [HttpPost("/advanced-search")]
         public async Task<IActionResult> AdvancedSearchContent(string modelName, string type)
         {
-            var data = await db.SystemModel.Include(a => a.Properties_SystemModelId.Where(a => a.SearchVisibility)).AsNoTracking().FirstOrDefaultAsync(a => a.Name.ToLower().Equals(modelName.ToLower()));
+            var cachedDataString = await _distributedCache.GetStringAsync(DistributedCacheIds.SystemModels.ToString());
+            var cachedData = JsonConvert.DeserializeObject<List<SystemModelWithPropetiesForCacheViewModel>>(cachedDataString);
+            var data = cachedData.Where(a => a.Name.ToLower().Equals(modelName.ToLower())).FirstOrDefault();
 
             if (data == null) return NotFound();
 
-            var defaultColumn = data.Properties_SystemModelId.Single(a => a.Name.Equals(data.DefaultSelectedProperty));
+            data.Properties = data.Properties.Where(a => a.SearchVisibility).ToList();
+            var defaultColumn = data.Properties.Single(a => a.Name.Equals(data.DefaultSelectedProperty));
             if (defaultColumn.RelationType.Equals(SystemModelPropertyRelationType.None) && defaultColumn.Type.Contains("|enum"))
             {
-                var enumValues = await (from a in db.SystemEnum
-                                        join b in db.SystemEnumValues on a.Id equals b.EnumId
-                                        where a.Name.Equals(defaultColumn.Type.Replace("|enum", ""))
-                                        select new EnumNameValuePairVM
-                                        {
-                                            Name = b.EnumValName,
-                                            Value = b.EnumValValue
-                                        }).ToListAsync();
+                var cachedEnumDataString = await _distributedCache.GetStringAsync(DistributedCacheIds.SystemEnums.ToString());
+                var cachedEnumData = JsonConvert.DeserializeObject<List<EnumWithValueCollectionViewModel>>(cachedDataString);
+                var enumData = cachedEnumData.Where(a => a.Name.Equals(defaultColumn.Type.Replace("|enum", ""))).Select(a => a.EnumValues).FirstOrDefault();
+
+                var enumValues = _autoMapper.Map<List<SystemEnumValueViewModel>, List<EnumNameValuePairViewModel>>(enumData);
+
                 ViewData["EnumValues"] = enumValues;
             }
 

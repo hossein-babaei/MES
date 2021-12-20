@@ -209,7 +209,7 @@ function makeTypeSelectOptions(colType, colRelType) {
                     },
                     dataType: 'json',
                     beforeSend: function () {
-                        preloader();
+                        blockUserAction();
                     },
                     success: function (r) {
                         $.each(r, function (i, v) {
@@ -221,7 +221,7 @@ function makeTypeSelectOptions(colType, colRelType) {
                         notify(e.responseText, 'error');
                     },
                     complete: function () {
-                        preloader();
+                        blockUserAction();
                     }
                 });
                 console.log(optTag);
@@ -276,7 +276,7 @@ function getAdvancedSearchModal(modelName, type) {
         data: { 'modelName': modelName, 'type': type },
         dataType: 'html',
         beforeSend: function () {
-            preloader();
+            blockUserAction();
         },
         success: function (r) {
 
@@ -430,7 +430,7 @@ function getAdvancedSearchModal(modelName, type) {
             notify(e.responseText, 'error');
         },
         complete: function () {
-            preloader();
+            blockUserAction();
         }
     });
     searchModal = $(modalName);
@@ -688,7 +688,7 @@ function submitSearch(modelName) {
             },
             dataType: 'html',
             beforeSend: function () {
-                preloader();
+                blockUserAction();
             },
             success: function (r) {
 
@@ -740,7 +740,7 @@ function submitSearch(modelName) {
                 notify(e.responseText, 'error');
             },
             complete: function () {
-                preloader();
+                blockUserAction();
                 searchButtonHandler();
             }
         });
@@ -845,7 +845,7 @@ function getTableData(modelName, input, pageNumber, pageSize, colName, sortType,
         },
         dataType: 'html',
         beforeSend: function () {
-            preloader();
+            blockUserAction();
         },
         success: function (r) {
 
@@ -902,7 +902,7 @@ function getTableData(modelName, input, pageNumber, pageSize, colName, sortType,
             notify(e.responseText, 'error');
         },
         complete: function () {
-            preloader();
+            blockUserAction();
             searchButtonHandler();
         }
     });
@@ -977,7 +977,7 @@ function standardSearch(url, modalId) {
         data: { 'action': path[2] },
         dataType: 'html',
         beforeSend: function () {
-            preloader();
+            blockUserAction();
         },
         success: function (r) {
             $(modalId).html(r);
@@ -997,7 +997,7 @@ function standardSearch(url, modalId) {
             notify(e.responseText, 'error');
         },
         complete: function () {
-            preloader();
+            blockUserAction();
         }
     });
 }

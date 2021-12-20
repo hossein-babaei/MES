@@ -13,6 +13,7 @@ namespace MES.Application.AutoMapper
                 cfg.AddProfile(new ViewToCommandProfile());
                 cfg.AddProfile(new CommandToViewModelProfile());
                 cfg.AddProfile(new CommandToDomainProfile());
+                cfg.AddProfile(new ViewModelToViewModelProfile());
             });
         }
     }

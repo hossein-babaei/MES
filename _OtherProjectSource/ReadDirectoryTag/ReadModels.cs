@@ -68,16 +68,20 @@ namespace ReadDirectoryTag
 
                 var lines = File.ReadAllLines(path).AsParallel();
 
-                int startingBrace = 0;
-                int endingBrace = 0;
-                string modelName = "";
-                string inheritanceModelName = "";
-                string nameSpace = "";
                 var item = new ModelsOutput();
-                bool classFinded = false;
-                bool isForeignKey = false;
-                bool isEnum = false;
-                bool searchVisibility = true;
+
+                int startingBrace = 0,
+                    endingBrace = 0;
+
+                string modelName = "",
+                    inheritanceModelName = "",
+                    nameSpace = "",
+                    enumName = "";
+
+                bool classFinded = false,
+                    isForeignKey = false,
+                    isEnum = false,
+                    searchVisibility = true;
 
                 for (int i = 0; i < lines.Count(); i++)
                 {
@@ -138,6 +142,7 @@ namespace ReadDirectoryTag
                     if (thisLine.Contains("[EnumDataType"))
                     {
                         isEnum = true;
+                        enumName = thisLine.Replace("[EnumDataType(typeof(", "").Replace("))]", "");
                         continue;
                     }
 
@@ -166,7 +171,15 @@ namespace ReadDirectoryTag
                         SystemModelPropertyRelationType relType;
                         string type = itemArr[0];
                         if (types.Contains(type))
+                        {
                             relType = SystemModelPropertyRelationType.None;
+                            if (isEnum)
+                            {
+                                type = $"{enumName}|enum";
+                                isEnum = false;
+                                enumName = "";
+                            }
+                        }
                         else if (type.Contains("ICollection") || type.Contains("List"))
                             relType = SystemModelPropertyRelationType.Many;
                         else

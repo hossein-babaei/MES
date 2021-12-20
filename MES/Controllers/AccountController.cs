@@ -1,10 +1,13 @@
 ﻿using Helpers;
 using Helpers.Controller;
+using MES.Application.Interfaces;
 using MES.Application.Interfaces.System;
 using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Extensions;
+using MES.Application.Library.Extenstions;
 using MES.Application.Library.StaticContents;
+using MES.Application.ViewModels;
 using MES.Application.ViewModels.System;
 using MES.Domain.Base.Interfaces;
 using MES.Domain.Models;
@@ -46,6 +49,7 @@ namespace MES.Controllers
         private readonly IStringLocalizer<MessageResource> _localizer;
         private readonly ISystemSecurityUserPermissionService _userPermissionService;
         private readonly ISystemSecurityUserPermissionTypeService _userPermissionTypeService;
+        private readonly IAdvancedSearchService _advancedSearch;
         private readonly string culture = CultureInfo.CurrentCulture.Name;
 
         public AccountController(
@@ -60,7 +64,8 @@ namespace MES.Controllers
             SignInManager<ApplicationUser> signInManager,
             ISystemSecurityUserPermissionService userPermissionService,
             ISystemSecurityUserPermissionTypeService userPermissionTypeService,
-            IStringLocalizer<MessageResource> localizer)
+            IStringLocalizer<MessageResource> localizer,
+            IAdvancedSearchService advancedSearch)
         {
             _unitOfWork = unitOfWork;
             db = context;
@@ -74,6 +79,7 @@ namespace MES.Controllers
             _userPermissionService = userPermissionService;
             _userPermissionTypeService = userPermissionTypeService;
             _localizer = localizer;
+            _advancedSearch = advancedSearch;
         }
 
         [HttpGet]
@@ -722,10 +728,38 @@ namespace MES.Controllers
             return PartialView("_UserPermission", data.Where(a => a.IsVisible).OrderBy(a => a.TreeId));
         }
 
-        //public async Task<IActionResult> UserPermission_Search()
-        //{
+        public IActionResult UserPermission_Search(TreeSearchData request)
+        {
+            if (string.IsNullOrEmpty(request.CacheId))
+                return BadRequest();
 
-        //}
+            List<SystemSecurityUserPermissionTreeViewModel> searchData = new();
+
+
+            if (!_memoryCache.TryGetValue("search-" + request.CacheId, out List<SystemSecurityUserPermissionTreeViewModel> cachedData))
+            {
+                _memoryCache.Set("search-" + request.CacheId, cachedData, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
+                _memoryCache.Set("searchKey-" + request.CacheId, request, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
+            }
+
+            if (!((TreeSearchData)_memoryCache.Get("searchKey-" + request.CacheId)).Equals(request))
+            {
+                _memoryCache.Set("search-" + request.CacheId, cachedData, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
+                _memoryCache.Set("searchKey-" + request.CacheId, request, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
+            }
+
+            searchData = (List<SystemSecurityUserPermissionTreeViewModel>)_memoryCache.Get(request.CacheId);
+
+            var searchIds = searchData.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "SystemSecurityUserPermissionTreeViewModel")).Select(o => o.Id).ToList();
+            searchData = searchData.GetSearchTree(searchIds).ToList();
+
+            _memoryCache.Set("search-" + request.CacheId, searchData, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
+
+            ViewData["Data"] = searchData;
+            ViewData["Request"] = request;
+
+            return PartialView();
+        }
 
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]

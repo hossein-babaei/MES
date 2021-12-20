@@ -25,7 +25,7 @@ namespace MES.Application.Services.System
 
         public async Task<List<SystemModelWithPropetiesForCacheViewModel>> GetModelWithPropertiesForCache()
         {
-            return await _repository.Get().Include(a => a.Properties_SystemModelId.Where(a => a.SearchVisibility)).AsNoTracking()
+            return await _repository.Get().Include(a => a.Properties_SystemModelId).AsNoTracking()
                 .ProjectTo<SystemModelWithPropetiesForCacheViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
     }

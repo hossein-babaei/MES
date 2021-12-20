@@ -1,5 +1,4 @@
-﻿const treeSearchUrl = treeContrainer.find('table').data('url');
-let searchModal, activeModalCount = 0, zIndex = 1050, lastSortColumn = '', currentTreeId = '', treeCacheName = '';
+﻿let treeSearchUrl = '', searchModal, activeModalCount = 0, zIndex = 1050, lastSortColumn = '', currentTreeId = '', treeCacheName = '';
 
 $('#edit-condition-modal').on('show.bs.modal', function (event) {
     $(this).css('z-index', zIndex);
@@ -45,8 +44,6 @@ function resetAdvancedSearch() {
         {
             Input: localStorageCacheInput,
             ModelName: cache.ModelName,
-            SortColumn: cache.SortColumn,
-            SortType: cache.SortType,
             EditController: cache.EditController
         },
         20);
@@ -58,7 +55,7 @@ function resetAdvancedSearch() {
     else
         input = input.split(';;;');
 
-    getTableData(cache.ModelName, input, cache.SortColumn, cache.SortType, cache.EditController);
+    getTableData(cache.ModelName, input, cache.EditController);
 }
 
 function generateMinimizedConditionTitle(glue, colName, status, queryType, keyword) {
@@ -206,7 +203,7 @@ function makeTypeSelectOptions(colType, colRelType) {
                     },
                     dataType: 'json',
                     beforeSend: function () {
-                        preloader();
+                        blockUserAction();
                     },
                     success: function (r) {
                         $.each(r, function (i, v) {
@@ -218,7 +215,7 @@ function makeTypeSelectOptions(colType, colRelType) {
                         notify(e.responseText, 'error');
                     },
                     complete: function () {
-                        preloader();
+                        blockUserAction();
                     }
                 });
                 console.log(optTag);
@@ -273,7 +270,7 @@ function getAdvancedSearchModal(modelName, type) {
         data: { 'modelName': modelName, 'type': type },
         dataType: 'html',
         beforeSend: function () {
-            preloader();
+            blockUserAction();
         },
         success: function (r) {
 
@@ -427,7 +424,7 @@ function getAdvancedSearchModal(modelName, type) {
             notify(e.responseText, 'error');
         },
         complete: function () {
-            preloader();
+            blockUserAction();
         }
     });
     searchModal = $(modalName);
@@ -668,19 +665,19 @@ function submitSearch(modelName) {
 
         //console.log(dataList);
 
-        let cacheId = $('input[name=cacheId]').val();
+        let cacheId = sessionStorage.getItem('serverCacheId');
 
         $.ajax({
             type: 'POST',
             url: treeSearchUrl,
             data: {
                 'Input': dataList,
-                'cacheId': cacheId,
+                'CacheId': cacheId,
                 'TargetControllerForEditUrl': $(`#${currentTreeId}`).data('edit-controller')
             },
             dataType: 'html',
             beforeSend: function () {
-                preloader();
+                blockUserAction();
             },
             success: function (r) {
 
@@ -696,8 +693,6 @@ function submitSearch(modelName) {
                         {
                             Input: $(`#${currentTreeId}`).next().val(),
                             ModelName: cache.ModelName,
-                            SortColumn: cache.SortColumn,
-                            SortType: cache.SortType,
                             EditController: cache.EditController
                         },
                         20);
@@ -722,7 +717,7 @@ function submitSearch(modelName) {
                 notify(e.responseText, 'error');
             },
             complete: function () {
-                preloader();
+                blockUserAction();
                 searchButtonHandler();
             }
         });
@@ -767,22 +762,20 @@ function moveResult(t) {
     searchModal.modal('hide');
 }
 
-function getTableData(modelName, input, colName, sortType, editController) {
-    let cacheId = $('input[name=cacheId]').val();
+function getTableData(modelName, input, editController) {
+    let cacheId = sessionStorage.getItem('serverCacheId');
 
     $.ajax({
         type: 'POST',
         url: treeSearchUrl,
         data: {
             'Input': input,
-            'SortBy': colName,
-            'SortType': sortType,
-            'cacheId': cacheId,
+            'CacheId': cacheId,
             'TargetControllerForEditUrl': editController
         },
         dataType: 'html',
         beforeSend: function () {
-            preloader();
+            blockUserAction();
         },
         success: function (r) {
 
@@ -795,8 +788,6 @@ function getTableData(modelName, input, colName, sortType, editController) {
                     {
                         Input: $(`#${currentTreeId}`).next().val(),
                         ModelName: modelName,
-                        SortColumn: colName,
-                        SortType: sortType,
                         EditController: editController
                     },
                     20);
@@ -817,19 +808,12 @@ function getTableData(modelName, input, colName, sortType, editController) {
                 searchModal.find('#append-result').html('<div id="append">' + htmlStr + '</div>');
 
             }
-
-            //appending arrow template
-            if (colName != 'reset')
-                if (sortType == 'asc')
-                    $('table.sortable th[data-col=' + colName + ']').append(ascIcon);
-                else
-                    $('table.sortable th[data-col=' + colName + ']').append(descIcon);
         },
         error: function (e) {
             notify(e.responseText, 'error');
         },
         complete: function () {
-            preloader();
+            blockUserAction();
             searchButtonHandler();
         }
     });
@@ -882,9 +866,7 @@ function tableCacheHandler() {
         table = $(`#${currentTreeId}`),
         currentInputData = table.next().val(),
         currentSortData = {
-            modelName: table.data('model'),
-            sortColumn: table.data('sort-column'),
-            sortType: table.data('sort-type')
+            modelName: table.data('model')
         };
 
     if (currentInputData != '') {
@@ -898,21 +880,13 @@ function tableCacheHandler() {
             if (cache.Input != currentInputData)
                 refreshData = true;
 
-            //checking other stuffs
-            if (cache.SortColumn != currentSortData.sortColumn ||
-                cache.SortType != currentSortData.sortType) {
-                refreshData = true;
-            }
-
             if (refreshData)
-                getTableData(cache.ModelName, cache.Input.split(';;;'), 1, cache.SortColumn, cache.SortType, cache.EditController);
+                getTableData(cache.ModelName, cache.Input.split(';;;'), cache.EditController);
 
             setToLocalStorageWithExpiry(treeCacheName,
                 {
                     Input: cache.Input,
                     ModelName: cache.ModelName,
-                    SortColumn: cache.SortColumn,
-                    SortType: cache.SortType,
                     EditController: cache.EditController
                 },
                 20);
@@ -921,8 +895,6 @@ function tableCacheHandler() {
                 {
                     Input: currentInputData,
                     ModelName: table.data('model'),
-                    SortColumn: table.data('sort-column'),
-                    SortType: table.data('sort-type'),
                     EditController: table.data('edit-controller')
                 },
                 20);
@@ -942,16 +914,14 @@ function tableCacheHandler() {
 
             if (refreshData)
                 if (cache.Input != '' && cache.Input != null)
-                    getTableData(cache.ModelName, cache.Input.split(';;;'), 1, cache.SortColumn, cache.SortType, cache.EditController);
+                    getTableData(cache.ModelName, cache.Input.split(';;;'), cache.EditController);
                 else
-                    getTableData(cache.ModelName, [], 1, cache.SortColumn, cache.SortType, cache.EditController);
+                    getTableData(cache.ModelName, [], cache.EditController);
         } else
             setToLocalStorageWithExpiry(treeCacheName,
                 {
                     Input: [],
                     ModelName: table.data('model'),
-                    SortColumn: table.data('sort-column'),
-                    SortType: table.data('sort-type'),
                     EditController: table.data('edit-controller')
                 },
                 20);
@@ -966,13 +936,15 @@ $(document).on('click', '.table-sm.table-hover tbody tr', function () {
     $(this).find('input[type=checkbox]').prop("checked", !$(this).find('input[type=checkbox]').prop("checked"));
 });
 
-$(document).ready(function () {
-
-    //chaking sortable table exist in page to proccess local storage cache
-    if (treeContrainer.length > 0) {
-
-        currentTreeId = treeContrainer.find('table').attr('id');
-        tableCacheHandler();
-
-    }
+//tracking tree container changes
+elementToObserve = treeContrainer.get(0);
+// create a new instance of 'MutationObserver' named 'observer', 
+// passing it a callback function
+observer = new MutationObserver(function (mutationsList, observer) {
+    currentTreeId = treeContrainer.find('table').attr('id');
+    treeSearchUrl = treeContrainer.find('table').data('url');
+    tableCacheHandler();
 });
+// call 'observe' on that MutationObserver instance, 
+// passing it the element to observe, and the options object
+observer.observe(elementToObserve, { characterData: false, childList: true, attributes: false });

@@ -1,4 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using MES.Application.Library.Attributes;
+using MES.Application.Library.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace MES.Application.ViewModels.System
 {
@@ -22,31 +24,44 @@ namespace MES.Application.ViewModels.System
         [Display(Name = "SystemSecurityUserPermissionTreeViewModel**Id")]
         public long Id { get; set; }
 
+        [IgnoreProperty]
         [Display(Name = "SystemSecurityUserPermissionTreeViewModel**Type")]
         public byte Type { get; set; } // PermissionVMRelationType
 
+        [IgnoreProperty]
         [Display(Name = "SystemSecurityUserPermissionTreeViewModel**ParentId")]
         public long? ParentId { get; set; }
 
         [Display(Name = "SystemSecurityUserPermissionTreeViewModel**PermissionTypes")]
+        [EnumDataType(typeof(SystemPermissionTypes))]
         public string PermissionTypes { get; set; }
 
         [Display(Name = "SystemSecurityUserPermissionTreeViewModel**RolePermissionType")]
+        [EnumDataType(typeof(SystemPermissionTypes))]
         public string RolePermissionType { get; set; }
 
+        [IgnoreProperty]
         public long ItemId { get; set; }
 
+        [IgnoreProperty]
         public string UserId { get; set; }
 
+        [IgnoreProperty]
         public bool IsVisible { get; set; }
 
+        [IgnoreProperty]
         public bool IsExpanded { get; set; }
 
+        [IgnoreProperty]
         public int LevelNo { get; set; }
 
+        [IgnoreProperty]
         public bool HasChild { get; set; }
 
+        [IgnoreProperty]
         public string TreeId { get; set; }
+
+        [IgnoreProperty]
         public bool IsChanged { get; set; } = false;
     }
 }

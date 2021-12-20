@@ -8,4 +8,10 @@
         public long EnumId { get; set; }
         public string RowId { get; set; }
     }
+
+    public class EnumNameValuePairViewModel
+    {
+        public string Name { get; set; }
+        public int Value { get; set; }
+    }
 }
