@@ -51,6 +51,7 @@ namespace MES.Controllers
         private readonly ISystemSecurityUserPermissionTypeService _userPermissionTypeService;
         private readonly IAdvancedSearchService _advancedSearch;
         private readonly string culture = CultureInfo.CurrentCulture.Name;
+        private readonly int _memoryCacheTimeout = 120;
 
         public AccountController(
             IUnitOfWork unitOfWork,
@@ -710,55 +711,67 @@ namespace MES.Controllers
 
         public async Task<IActionResult> UserPermission_Tree(string userId, long? parentId, int? level, string cacheId)
         {
-            if (!_memoryCache.TryGetValue(cacheId, out List<SystemSecurityUserPermissionTreeViewModel> data))
+            if (_memoryCache.TryGetValue($"searchData-{cacheId}", out TreeSearchData searchData))
             {
-                data = await _userPermissionService.GetTreeByUserId(userId);
-                _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
+                return UserPermission_Search(searchData);
             }
+            else
+            {
+                if (!_memoryCache.TryGetValue(cacheId, out List<SystemSecurityUserPermissionTreeViewModel> data))
+                {
+                    data = await _userPermissionService.GetTreeByUserId(userId);
+                    _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
+                }
 
-            if (level.HasValue)
-                data = data.GetTreeByLevel(level.Value).ToList();
-            else if (parentId.HasValue)
-                data = data.GetTreeByParentId(parentId.Value).ToList();
+                if (level.HasValue)
+                {
+                    data = data.GetTreeByLevel(level.Value).ToList();
+                    _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
+                }
+                else if (parentId.HasValue)
+                {
+                    data = data.GetTreeByParentId(parentId.Value).ToList();
+                    _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
+                }
 
-            _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
 
-            ViewData["Level"] = level;
+                ViewData["Level"] = level;
 
-            return PartialView("_UserPermission", data.Where(a => a.IsVisible).OrderBy(a => a.TreeId));
+                return PartialView("_UserPermission", data.Where(a => a.IsVisible).OrderBy(a => a.TreeId));
+            }
         }
 
+        
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Search In User Permission Tree Cache")]
         public IActionResult UserPermission_Search(TreeSearchData request)
         {
             if (string.IsNullOrEmpty(request.CacheId))
                 return BadRequest();
 
-            List<SystemSecurityUserPermissionTreeViewModel> searchData = new();
+            var searchData = (List<SystemSecurityUserPermissionTreeViewModel>)_memoryCache.Get(request.CacheId);
+            List<SystemSecurityUserPermissionTreeViewModel> searchData1 = searchData.Select(o => o.ShallowCopy()).ToList();
 
+            var where = _advancedSearch.MakeWhereCondition(request.Input, "SystemSecurityUserPermissionTreeViewModel");
+            var searchIds = searchData1.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "SystemSecurityUserPermissionTreeViewModel")).Select(o => o.Id).ToList();
+            searchData1 = searchData1.GetSearchTree(searchIds).ToList();
 
-            if (!_memoryCache.TryGetValue("search-" + request.CacheId, out List<SystemSecurityUserPermissionTreeViewModel> cachedData))
-            {
-                _memoryCache.Set("search-" + request.CacheId, cachedData, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
-                _memoryCache.Set("searchKey-" + request.CacheId, request, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
-            }
+            _memoryCache.Set($"searchData-{request.CacheId}", request, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
 
-            if (!((TreeSearchData)_memoryCache.Get("searchKey-" + request.CacheId)).Equals(request))
-            {
-                _memoryCache.Set("search-" + request.CacheId, cachedData, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
-                _memoryCache.Set("searchKey-" + request.CacheId, request, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
-            }
-
-            searchData = (List<SystemSecurityUserPermissionTreeViewModel>)_memoryCache.Get(request.CacheId);
-
-            var searchIds = searchData.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "SystemSecurityUserPermissionTreeViewModel")).Select(o => o.Id).ToList();
-            searchData = searchData.GetSearchTree(searchIds).ToList();
-
-            _memoryCache.Set("search-" + request.CacheId, searchData, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
-
-            ViewData["Data"] = searchData;
             ViewData["Request"] = request;
+            return PartialView("_UserPermission", searchData1.Where(a => a.IsVisible).OrderBy(a => a.TreeId).ToList());
+        }
 
-            return PartialView();
+        [HttpDelete]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Delete User Permission In Tree Search Cache")]
+        public IActionResult UserPermission_Search(string cacheId)
+        {
+            
+            _memoryCache.Remove($"searchData-{cacheId}");
+
+            return PartialView("_UserPermission", _memoryCache.Get<List<SystemSecurityUserPermissionTreeViewModel>>(cacheId).Where(a => a.IsVisible).OrderBy(a => a.TreeId));
         }
 
         [HttpPost]
@@ -775,13 +788,13 @@ namespace MES.Controllers
             {
                 if (item.HasChild)
                     item.IsExpanded = true;
-                
+
                 item.IsVisible = true;
                 item.IsChanged = true;
                 item.PermissionTypes = string.Join(',', values);
             }
 
-            return PartialView("_UserPermission", data.Where(a => a.IsVisible).OrderBy(a=> a.TreeId));
+            return PartialView("_UserPermission", data.Where(a => a.IsVisible).OrderBy(a => a.TreeId));
         }
 
         [HttpPost]

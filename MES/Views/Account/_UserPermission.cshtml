@@ -180,7 +180,16 @@
             }
         </tbody>
     </table>
-    <input type="hidden" value="" />
+    @if (ViewData["Request"] is null)
+    {
+        <input type="hidden" value="" />
+    }
+    else
+    {
+        string[] Input = ((TreeSearchData)ViewData["Request"]).Input;
+
+        <input type="hidden" value="@string.Join(";;;", Input)" />
+    }
 </div>
 <div class="card-footer">
 

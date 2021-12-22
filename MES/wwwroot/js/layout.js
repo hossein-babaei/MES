@@ -792,3 +792,8 @@ $(document).ready(function () {
     //getting client side translates
     $.post('/Home/GetClientSideTranslates', {}, (r) => { systemTranslates = r }, 'json');
 });
+
+//window.addEventListener('beforeunload', function (e) {
+//    e.preventDefault();
+//    setToLocalStorageWithExpiry('beforeunload', 'beforeunload', 1);
+//});

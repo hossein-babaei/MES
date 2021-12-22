@@ -208,50 +208,5 @@ namespace MES.Mvc.Controllers
 
             return PartialView();
         }
-
-
-        #region Tree
-
-        [HttpPost]
-        public IActionResult SystemSecurityUserPermissionTreeViewModel(PagedListRequestModel request, string cacheId)
-        {
-            if (string.IsNullOrEmpty(request.CacheId))
-                return BadRequest();
-
-            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-
-            List<SystemSecurityUserPermissionTreeViewModel> searchData = new();
-
-
-            if (!_memoryCache.TryGetValue("search-" + cacheId, out List<SystemSecurityUserPermissionTreeViewModel> cachedData))
-            {
-                _memoryCache.Set("search-" + cacheId, cachedData, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
-                _memoryCache.Set("searchKey-" + cacheId, request, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
-            }
-
-            if (!((PagedListRequestModel)_memoryCache.Get("searchKey-" + cacheId)).Equals(request))
-            {
-                _memoryCache.Set("search-" + cacheId, cachedData, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
-                _memoryCache.Set("searchKey-" + cacheId, request, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
-            }
-
-            searchData = (List<SystemSecurityUserPermissionTreeViewModel>)_memoryCache.Get("search-" + cacheId);
-
-            var searchIds = searchData.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "SystemSecurityUserPermissionTreeViewModel")).Select(o => o.Id).ToList();
-            searchData = searchData.GetSearchTree(searchIds).ToList();
-            request.PageSize = searchData.Count();
-
-            _memoryCache.Set("search-" + cacheId, searchData, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromHours(2) });
-
-
-            IPagedList<SystemSecurityUserPermissionTreeViewModel> result = searchData.ToPagedList(request);
-
-            ViewData["Data"] = result;
-            ViewData["CacheId"] = cacheId;
-
-            return PartialView();
-        }
-        #endregion
-
     }
 }

@@ -16,8 +16,14 @@ namespace MES.Application.ViewModels.System
         public string RowId { get; set; }
     }
 
-    public class SystemSecurityUserPermissionTreeViewModel
+    public class SystemSecurityUserPermissionTreeViewModel 
     {
+        //public SystemSecurityUserPermissionTreeViewModel ShallowCopy()
+        //{
+            
+        //    return (SystemSecurityUserPermissionTreeViewModel)this.MemberwiseClone();
+        //}
+
         [Display(Name = "SystemSecurityUserPermissionTreeViewModel**Title")]
         public string Title { get; set; }
 

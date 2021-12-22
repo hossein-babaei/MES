@@ -99,13 +99,28 @@ namespace MES.Application.Library.Extensions
         {
             IEnumerable<dynamic> dynamicTreeData = (IEnumerable<dynamic>)treeData;
 
-            foreach (var row in dynamicTreeData.Where(a => searchIdList.Contains(a.Id)).AsParallel())
-                foreach (var parentRow in dynamicTreeData.Where(a => row.TreeId.Split("/", StringSplitOptions.RemoveEmptyEntries).Contains(a.Id.ToString())))
-                {
-                    if (parentRow.Id != row.Id)
-                        parentRow.IsExpanded = true;
+            foreach (var item in dynamicTreeData.AsParallel())
+            {
+                item.IsExpanded = false;
 
-                    parentRow.IsVisible = true;
+                if (searchIdList.Contains(item.Id))
+                    item.IsVisible = true;
+                else
+                    item.IsVisible = false;
+            }
+
+            var searchedItemTreeIdList = dynamicTreeData.Where(a => searchIdList.Contains(a.Id)).Select(a => a.TreeId).ToList();
+
+            foreach (var item in searchedItemTreeIdList)
+                foreach (var parent in dynamicTreeData.Where(a => item.Contains($@"/{a.Id}/")))
+                {
+                    var itemArray = item.ToString().Split("/", StringSplitOptions.RemoveEmptyEntries);
+
+                    if (itemArray[itemArray.Length - 1] != parent.Id.ToString())
+                    {
+                        parent.IsExpanded = true;
+                        parent.IsVisible = true;
+                    }
                 }
 
             return dynamicTreeData.OrderBy(a => a.TreeId).AsEnumerable().Cast<T>();

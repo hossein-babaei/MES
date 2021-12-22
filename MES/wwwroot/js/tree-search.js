@@ -14,48 +14,45 @@ function closeSearchModal() {
 }
 
 function resetAdvancedSearch() {
-    $(searchModal).modal('hide');
-
-    let inputData = $(`#${currentTreeId}`).next().val(),
-        localStorageCacheInput = '';
-
-    //extracting readonly conditions (They should not be removed)
-    if (inputData != '') {
-        let inputArr = inputData.split(';;;'),
-            readOnlyInputs = [];
-
-        $.each(inputArr, function (i, v) {
-            let searchStrArray = v.split('&');
-            let conditionType = searchStrArray[1].split('=')[1];
-            if (conditionType == 'readonly')
-                readOnlyInputs.push(v);
-        });
-
-        if (readOnlyInputs.length > 0) {
-            readOnlyInputsStr = readOnlyInputs.join(';;;')
-            $(`#${currentTreeId}`).next().val(readOnlyInputsStr);
-            localStorageCacheInput = readOnlyInputsStr;
-        }
-    }
-
-    //updating local storage cache with new input
-    let cache = getLocalStorageValueWithExpiry(treeCacheName);
-    setToLocalStorageWithExpiry(treeCacheName,
-        {
-            Input: localStorageCacheInput,
-            ModelName: cache.ModelName,
-            EditController: cache.EditController
+    $.ajax({
+        type: 'DELETE',
+        url: treeSearchUrl,
+        data: {
+            'cacheId': sessionStorage.getItem('serverCacheId')
         },
-        20);
+        dataType: 'html',
+        beforeSend: function () {
+            blockUserAction();
+        },
+        success: function (r) {
 
-    //refresh table data
-    let input = localStorageCacheInput;
-    if (input == '')
-        input = [];
-    else
-        input = input.split(';;;');
+            treeContrainer.html(r);
+            if ($('.select2-multiple').length > 0) {
+                $('.select2-multiple').select2(
+                    {
+                        width: '100%',
+                        theme: 'bootstrap'
+                    }
+                );
+                $('.select2-multiple').on('select2:opening', function (e) {
+                    try {
+                        setPreviouslySelected(e.target);
+                    } catch (err) {
+                        console.log(err);
+                    }
+                });
+            }
+            searchModal.modal('hide');
 
-    getTableData(cache.ModelName, input, cache.EditController);
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            blockUserAction();
+            searchButtonHandler();
+        }
+    });
 }
 
 function generateMinimizedConditionTitle(glue, colName, status, queryType, keyword) {
@@ -685,18 +682,23 @@ function submitSearch(modelName) {
 
                     treeContrainer.html(r);
 
+                    if ($('.select2-multiple').length > 0) {
+                        $('.select2-multiple').select2(
+                            {
+                                width: '100%',
+                                theme: 'bootstrap'
+                            }
+                        );
+                        $('.select2-multiple').on('select2:opening', function (e) {
+                            try {
+                                setPreviouslySelected(e.target);
+                            } catch (err) {
+                                console.log(err);
+                            }
+                        });
+                    }
+
                     searchModal.modal('hide');
-
-                    //updating local storage cache after successful response
-                    let cache = getLocalStorageValueWithExpiry(treeCacheName);
-                    setToLocalStorageWithExpiry(treeCacheName,
-                        {
-                            Input: $(`#${currentTreeId}`).next().val(),
-                            ModelName: cache.ModelName,
-                            EditController: cache.EditController
-                        },
-                        20);
-
                 } else {
 
                     let htmlObject = $($.parseHTML(r)),
@@ -783,14 +785,21 @@ function getTableData(modelName, input, editController) {
 
                 treeContrainer.html(r);
 
-                //updating local storage cache after successful response
-                setToLocalStorageWithExpiry(treeCacheName,
-                    {
-                        Input: $(`#${currentTreeId}`).next().val(),
-                        ModelName: modelName,
-                        EditController: editController
-                    },
-                    20);
+                if ($('.select2-multiple').length > 0) {
+                    $('.select2-multiple').select2(
+                        {
+                            width: '100%',
+                            theme: 'bootstrap'
+                        }
+                    );
+                    $('.select2-multiple').on('select2:opening', function (e) {
+                        try {
+                            setPreviouslySelected(e.target);
+                        } catch (err) {
+                            console.log(err);
+                        }
+                    });
+                }
 
             } else {
 
@@ -825,7 +834,6 @@ function refreshTable(table) {
     const
         tbl = $(table),
         colName = 'reset',
-        sortType = 'desc',
         modelName = tbl.data('model'),
         editController = tbl.data('edit-controller');
 
@@ -837,98 +845,18 @@ function refreshTable(table) {
     else
         input = input.split(';;;');
 
-    getTableData(modelName, input, colName, sortType, editController);
+    getTableData(modelName, input, editController);
 }
 
 //This function changes the appearance of the search button based on existing conditions
 function searchButtonHandler() {
-    let btn = $(`#${currentTreeId}`).parents('.card').find('button.search-btn'),
-        cache = getLocalStorageValueWithExpiry(treeCacheName);
+    let btn = $(`#${currentTreeId}`).parents('.card').find('button.search-btn')
 
-    if (cache.Input != '' && !btn.hasClass('active'))
+    if ($(`#${currentTreeId}`).next().val() != '' && !btn.hasClass('active'))
         btn.addClass('active');
 
-    if (cache.Input == '')
+    if ($(`#${currentTreeId}`).next().val() == '')
         btn.removeClass('active');
-}
-
-function tableCacheHandler() {
-
-    const controllerName = pathName.split('/')[1],
-        urlParam = pathName.split('/')[3];
-
-    if ($.trim(urlParam) == '')
-        treeCacheName = `${currentTreeId}-${controllerName}-cache`;
-    else
-        treeCacheName = `${currentTreeId}-${controllerName}-${urlParam.toLowerCase()}-cache`;
-
-    let cache = getLocalStorageValueWithExpiry(treeCacheName),
-        table = $(`#${currentTreeId}`),
-        currentInputData = table.next().val(),
-        currentSortData = {
-            modelName: table.data('model')
-        };
-
-    if (currentInputData != '') {
-
-        let refreshData = false;
-        //let currentInputDataArr = currentInputData.split(';;;');
-
-        if (cache != null) {
-
-            //checking input
-            if (cache.Input != currentInputData)
-                refreshData = true;
-
-            if (refreshData)
-                getTableData(cache.ModelName, cache.Input.split(';;;'), cache.EditController);
-
-            setToLocalStorageWithExpiry(treeCacheName,
-                {
-                    Input: cache.Input,
-                    ModelName: cache.ModelName,
-                    EditController: cache.EditController
-                },
-                20);
-        } else {
-            setToLocalStorageWithExpiry(treeCacheName,
-                {
-                    Input: currentInputData,
-                    ModelName: table.data('model'),
-                    EditController: table.data('edit-controller')
-                },
-                20);
-        }
-
-    } else {
-
-        let refreshData = false;
-
-        if (cache != null) {
-            if (cache.SortColumn != currentSortData.sortColumn ||
-                cache.SortType != currentSortData.sortType)
-                refreshData = true;
-
-            if (cache.Input != '')
-                refreshData = true;
-
-            if (refreshData)
-                if (cache.Input != '' && cache.Input != null)
-                    getTableData(cache.ModelName, cache.Input.split(';;;'), cache.EditController);
-                else
-                    getTableData(cache.ModelName, [], cache.EditController);
-        } else
-            setToLocalStorageWithExpiry(treeCacheName,
-                {
-                    Input: [],
-                    ModelName: table.data('model'),
-                    EditController: table.data('edit-controller')
-                },
-                20);
-
-    }
-
-    searchButtonHandler();
 }
 
 //click event for table row of result table and toggle checkbox in the table
