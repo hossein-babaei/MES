@@ -1,9 +1,6 @@
 ﻿@model MES.Application.ViewModels.System.SystemModelWithPropetiesForCacheViewModel
 
 @{
-    string selectedColumnType = Model.Properties.Single(a => a.Name.Equals(Model.DefaultSelectedProperty)).Type;
-    var selectedRelationType = Model.Properties.Single(a => a.Name.Equals(Model.DefaultSelectedProperty)).RelationType;
-
     //following viewdatas used in _AdvancedSearchConditionTemplate partial view
     ViewData["SearchType"] = "normal";
     ViewData["ConditionType"] = "initial";

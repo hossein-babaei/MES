@@ -768,7 +768,6 @@ namespace MES.Controllers
         [Display(Name = "Delete User Permission In Tree Search Cache")]
         public IActionResult UserPermission_Search(string cacheId)
         {
-            
             _memoryCache.Remove($"searchData-{cacheId}");
 
             return PartialView("_UserPermission", _memoryCache.Get<List<SystemSecurityUserPermissionTreeViewModel>>(cacheId).Where(a => a.IsVisible).OrderBy(a => a.TreeId));
@@ -777,7 +776,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Change User Permission In Tree Cache")]
-        public IActionResult ChangeUserPermission(long id, List<string> values, string cacheId)
+        public IActionResult ChangeUserPermission(long id, List<SystemPermissionTypes> values, string cacheId)
         {
             //if cache is empty, user must be refresh the page
             if (!_memoryCache.TryGetValue(cacheId, out List<SystemSecurityUserPermissionTreeViewModel> data))
@@ -791,7 +790,7 @@ namespace MES.Controllers
 
                 item.IsVisible = true;
                 item.IsChanged = true;
-                item.PermissionTypes = string.Join(',', values);
+                item.PermissionTypes = string.Join(',', values.Select(a => (int)a));
             }
 
             return PartialView("_UserPermission", data.Where(a => a.IsVisible).OrderBy(a => a.TreeId));

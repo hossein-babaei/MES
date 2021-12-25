@@ -81,7 +81,8 @@ namespace ReadDirectoryTag
                 bool classFinded = false,
                     isForeignKey = false,
                     isEnum = false,
-                    searchVisibility = true;
+                    searchVisibility = true,
+                    isCommaSeparatedEnum = false;
 
                 for (int i = 0; i < lines.Count(); i++)
                 {
@@ -152,6 +153,12 @@ namespace ReadDirectoryTag
                         continue;
                     }
 
+                    if (thisLine.Contains("[CommaSeparatedEnum]"))
+                    {
+                        isCommaSeparatedEnum = true;
+                        continue;
+                    }
+
                     if (thisLine.Contains("{"))
                         startingBrace++;
 
@@ -175,7 +182,7 @@ namespace ReadDirectoryTag
                             relType = SystemModelPropertyRelationType.None;
                             if (isEnum)
                             {
-                                type = $"{enumName}|enum";
+                                type = $"{enumName}|commaSeparatedEnum";
                                 isEnum = false;
                                 enumName = "";
                             }

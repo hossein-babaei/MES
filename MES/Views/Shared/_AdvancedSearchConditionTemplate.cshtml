@@ -176,7 +176,7 @@
             {
                 if (selectedRelationType == SystemModelPropertyRelationType.None)
                 {
-                    if (selectedColumnType.Contains("|enum"))
+                    if (selectedColumnType.Contains("|enum") || selectedColumnType.Contains("|commaSeparatedEnum"))
                     {
                         var enumValues = (List<EnumNameValuePairVM>)ViewData["EnumValues"];
                         <select name="Keyword" class="form-control form-control-sm">

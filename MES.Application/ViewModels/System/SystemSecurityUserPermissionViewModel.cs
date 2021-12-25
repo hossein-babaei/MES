@@ -16,7 +16,7 @@ namespace MES.Application.ViewModels.System
         public string RowId { get; set; }
     }
 
-    public class SystemSecurityUserPermissionTreeViewModel 
+    public class SystemSecurityUserPermissionTreeViewModel
     {
         //public SystemSecurityUserPermissionTreeViewModel ShallowCopy()
         //{
@@ -40,10 +40,12 @@ namespace MES.Application.ViewModels.System
 
         [Display(Name = "SystemSecurityUserPermissionTreeViewModel**PermissionTypes")]
         [EnumDataType(typeof(SystemPermissionTypes))]
+        [CommaSeparatedEnum]
         public string PermissionTypes { get; set; }
 
         [Display(Name = "SystemSecurityUserPermissionTreeViewModel**RolePermissionType")]
         [EnumDataType(typeof(SystemPermissionTypes))]
+        [CommaSeparatedEnum]
         public string RolePermissionType { get; set; }
 
         [IgnoreProperty]

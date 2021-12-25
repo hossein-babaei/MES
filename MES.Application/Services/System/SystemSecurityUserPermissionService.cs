@@ -43,7 +43,7 @@ namespace MES.Application.Services.System
                     Type = a.ModuleId.HasValue ? (byte)PermissionVMRelationType.Module : a.SubModuleId.HasValue ? (byte)PermissionVMRelationType.Submodule : a.FunctionId.HasValue ? (byte)PermissionVMRelationType.Function : byte.MaxValue,
                     ItemId = a.ModuleId.HasValue ? a.ModuleId.Value : a.SubModuleId.HasValue ? a.SubModuleId.Value : a.FunctionId.HasValue ? a.FunctionId.Value : 0,
                     ParentId = a.ParentId,
-                    PermissionTypes = string.Join(',', a.Types_UserPermissionId.Select(a => a.Type)),
+                    PermissionTypes = string.Join(',', a.Types_UserPermissionId.Select(a => (int)a.Type)),
                     IsExpanded = false,// !a.Types_UserPermissionId.Any(a => a.Type.Equals((byte)SystemPermissionTypes.Deny)),
                     IsVisible = a.ModuleId.HasValue,  //!a.Types_UserPermissionId.Any(a => a.Type.Equals((byte)SystemPermissionTypes.Deny)),
                     RolePermissionType = a.RolePermissionType,
@@ -54,7 +54,7 @@ namespace MES.Application.Services.System
                     TreeId = a.TreeId,
                     IsChanged = false
                 }).AsNoTracking().ToListAsync();
-            foreach (var item in data.Where(a => !a.PermissionTypes.Contains("NotSet")))
+            foreach (var item in data.Where(a => !a.PermissionTypes.Contains(((int)SystemPermissionTypes.NotSet).ToString())))
             {
                 item.IsVisible = true;
                 if (item.LevelNo != 0)

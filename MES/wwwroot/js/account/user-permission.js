@@ -18,23 +18,23 @@ function typeChanged(t, id) {
     }
 
     if (value.length == 0) {
-        $(t).val('NotSet');
+        $(t).val('12');
         $(t).trigger('change');
         return false;
     }
 
-    const indexOfNotSet = value.indexOf('NotSet'),
-        indexOfDeny = value.indexOf('Deny'),
-        indexOfFull = value.indexOf('Full');
+    const indexOfNotSet = value.indexOf('12'),
+        indexOfDeny = value.indexOf('11'),
+        indexOfFull = value.indexOf('10');
 
-    if (lastSelected !== undefined && (lastSelected == 'Full' || lastSelected == 'Deny' || lastSelected == 'NotSet') && value.length > 1) {
+    if (lastSelected !== undefined && (lastSelected == '10' || lastSelected == '11' || lastSelected == '12') && value.length > 1) {
         $(t).val(lastSelected);
         $(t).trigger('change');
         return false;
     }
 
     if (indexOfNotSet > -1 && value.length > 1) {
-        value = arrayRemove(value, 'NotSet');
+        value = arrayRemove(value, '12');
 
         $(t).val(value);
         $(t).trigger('change');
@@ -42,7 +42,7 @@ function typeChanged(t, id) {
     }
 
     if (indexOfDeny > -1 && value.length > 1) {
-        value = arrayRemove(value, 'Deny');
+        value = arrayRemove(value, '11');
 
         $(t).val(value);
         $(t).trigger('change');
@@ -50,7 +50,7 @@ function typeChanged(t, id) {
     }
 
     if (indexOfFull > -1 && value.length > 1) {
-        value = arrayRemove(value, 'Full');
+        value = arrayRemove(value, '10');
 
         $(t).val(value);
         $(t).trigger('change');
@@ -58,7 +58,7 @@ function typeChanged(t, id) {
     }
 
     if ((indexOfDeny > -1 && indexOfFull > -1)) {
-        $(t).val('Full');
+        $(t).val('10');
         $(t).trigger('change');
         return false;
     }
