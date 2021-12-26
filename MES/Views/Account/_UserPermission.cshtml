@@ -66,52 +66,51 @@
                         }
                         else
                         {
-                            var typeArr = item.RolePermissionType.Split(',', StringSplitOptions.RemoveEmptyEntries);
-                            if (typeArr.Contains(((int)SystemPermissionTypes.Deny).ToString()))
+                            if (item.RolePermissionType.Contains(SystemPermissionTypes.Deny))
                             {
                                 <div class='col-auto'><span class="badge badge-info">@Localizer["Deny"]</span></div>
                             }
-                            if (typeArr.Contains(((int)SystemPermissionTypes.Full).ToString()))
+                            if (item.RolePermissionType.Contains(SystemPermissionTypes.Full))
                             {
                                 <div class='col-auto'><span class="badge badge-info">@Localizer["Full"]</span></div>
                             }
-                            if (typeArr.Contains(((int)SystemPermissionTypes.Read).ToString()))
+                            if (item.RolePermissionType.Contains(SystemPermissionTypes.Read))
                             {
                                 <div class='col-auto'><span class="badge badge-info">@Localizer["Read"]</span></div>
                             }
-                            if (typeArr.Contains(((int)SystemPermissionTypes.Create).ToString()))
+                            if (item.RolePermissionType.Contains(SystemPermissionTypes.Create))
                             {
                                 <div class='col-auto'><span class="badge badge-info">@Localizer["Create"]</span></div>
                             }
-                            if (typeArr.Contains(((int)SystemPermissionTypes.Delete).ToString()))
+                            if (item.RolePermissionType.Contains(SystemPermissionTypes.Delete))
                             {
                                 <div class='col-auto'><span class="badge badge-info">@Localizer["Delete"]</span></div>
                             }
-                            if (typeArr.Contains(((int)SystemPermissionTypes.GetUpdate).ToString()))
+                            if (item.RolePermissionType.Contains(SystemPermissionTypes.GetUpdate))
                             {
                                 <div class='col-auto'><span class="badge badge-info">@Localizer["GetUpdate"]</span></div>
                             }
-                            if (typeArr.Contains(((int)SystemPermissionTypes.PostUpdate).ToString()))
+                            if (item.RolePermissionType.Contains(SystemPermissionTypes.PostUpdate))
                             {
                                 <div class='col-auto'><span class="badge badge-info">@Localizer["PostUpdate"]</span></div>
                             }
-                            if (typeArr.Contains(((int)SystemPermissionTypes.Email).ToString()))
+                            if (item.RolePermissionType.Contains(SystemPermissionTypes.Email))
                             {
                                 <div class='col-auto'><span class="badge badge-info">@Localizer["Email"]</span></div>
                             }
-                            if (typeArr.Contains(((int)SystemPermissionTypes.Execute).ToString()))
+                            if (item.RolePermissionType.Contains(SystemPermissionTypes.Execute))
                             {
                                 <div class='col-auto'><span class="badge badge-info">@Localizer["Execute"]</span></div>
                             }
-                            if (typeArr.Contains(((int)SystemPermissionTypes.Export).ToString()))
+                            if (item.RolePermissionType.Contains(SystemPermissionTypes.Export))
                             {
                                 <div class='col-auto'><span class="badge badge-info">@Localizer["Export"]</span></div>
                             }
-                            if (typeArr.Contains(((int)SystemPermissionTypes.Other).ToString()))
+                            if (item.RolePermissionType.Contains(SystemPermissionTypes.Other))
                             {
                                 <div class='col-auto'><span class="badge badge-info">@Localizer["Other"]</span></div>
                             }
-                            if (typeArr.Contains(((int)SystemPermissionTypes.Print).ToString()))
+                            if (item.RolePermissionType.Contains(SystemPermissionTypes.Print))
                             {
                                 <div class='col-auto'><span class="badge badge-info">@Localizer["Print"]</span></div>
                             }
@@ -119,58 +118,55 @@
                     </td>
                     <td>
                         <select class="select2-multiple" onchange="typeChanged(this, @item.Id)" multiple>
-                            @{
-                                var permTypeArr = item.PermissionTypes.Split(',', StringSplitOptions.RemoveEmptyEntries);
-                            }
-                            <!option @if (permTypeArr.Contains(((int)SystemPermissionTypes.NotSet).ToString())) { <text> selected="selected" </text> }
+                            <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.NotSet)) { <text> selected="selected" </text> }
                                      value="@((int)SystemPermissionTypes.NotSet)">
                                 @Localizer["NotSet"]
                             </!option>
-                            <!option @if (permTypeArr.Contains(((int)SystemPermissionTypes.Deny).ToString())) { <text> selected="selected" </text> }
+                            <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Deny)) { <text> selected="selected" </text> }
                                      value="@((int)SystemPermissionTypes.Deny)">
                                 @Localizer["Deny"]
                             </!option>
-                            <!option @if (permTypeArr.Contains(((int)SystemPermissionTypes.Full).ToString())) { <text> selected="selected" </text> }
+                            <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Full)) { <text> selected="selected" </text> }
                                      value="@((int)SystemPermissionTypes.Full)">
                                 @Localizer["Full"]
                             </!option>
-                            <!option @if (permTypeArr.Contains(((int)SystemPermissionTypes.Read).ToString())) { <text> selected="selected" </text> }
+                            <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Read)) { <text> selected="selected" </text> }
                                      value="@((int)SystemPermissionTypes.Read)">
                                 @Localizer["Read"]
                             </!option>
-                            <!option @if (permTypeArr.Contains(((int)SystemPermissionTypes.Create).ToString())) { <text> selected="selected" </text> }
+                            <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Create)) { <text> selected="selected" </text> }
                                      value="@((int)SystemPermissionTypes.Create)">
                                 @Localizer["Create"]
                             </!option>
-                            <!option @if (permTypeArr.Contains(((int)SystemPermissionTypes.Delete).ToString())) { <text> selected="selected" </text> }
+                            <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Delete)) { <text> selected="selected" </text> }
                                      value="@((int)SystemPermissionTypes.Delete)">
                                 @Localizer["Delete"]
                             </!option>
-                            <!option @if (permTypeArr.Contains(((int)SystemPermissionTypes.GetUpdate).ToString())) { <text> selected="selected" </text> }
+                            <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.GetUpdate)) { <text> selected="selected" </text> }
                                      value="@((int)SystemPermissionTypes.GetUpdate)">
                                 @Localizer["GetUpdate"]
                             </!option>
-                            <!option @if (permTypeArr.Contains(((int)SystemPermissionTypes.PostUpdate).ToString())) { <text> selected="selected" </text> }
+                            <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.PostUpdate)) { <text> selected="selected" </text> }
                                      value="@((int)SystemPermissionTypes.PostUpdate)">
                                 @Localizer["PostUpdate"]
                             </!option>
-                            <!option @if (permTypeArr.Contains(((int)SystemPermissionTypes.Email).ToString())) { <text> selected="selected" </text> }
+                            <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Email)) { <text> selected="selected" </text> }
                                      value="@((int)SystemPermissionTypes.Email)">
                                 @Localizer["Email"]
                             </!option>
-                            <!option @if (permTypeArr.Contains(((int)SystemPermissionTypes.Execute).ToString())) { <text> selected="selected" </text> }
+                            <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Execute)) { <text> selected="selected" </text> }
                                      value="@((int)SystemPermissionTypes.Execute)">
                                 @Localizer["Execute"]
                             </!option>
-                            <!option @if (permTypeArr.Contains(((int)SystemPermissionTypes.Export).ToString())) { <text> selected="selected" </text> }
+                            <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Export)) { <text> selected="selected" </text> }
                                      value="@((int)SystemPermissionTypes.Export)">
                                 @Localizer["Export"]
                             </!option>
-                            <!option @if (permTypeArr.Contains(((int)SystemPermissionTypes.Other).ToString())) { <text> selected="selected" </text> }
+                            <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Other)) { <text> selected="selected" </text> }
                                      value="@((int)SystemPermissionTypes.Other)">
                                 @Localizer["Other"]
                             </!option>
-                            <!option @if (permTypeArr.Contains(((int)SystemPermissionTypes.Print).ToString())) { <text> selected="selected" </text> }
+                            <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Print)) { <text> selected="selected" </text> }
                                      value="@((int)SystemPermissionTypes.Print)">
                                 @Localizer["Print"]
                             </!option>

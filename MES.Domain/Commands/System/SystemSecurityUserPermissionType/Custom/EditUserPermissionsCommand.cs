@@ -1,10 +1,12 @@
-﻿using MES.Domain.Core.Commands;
+﻿using MES.Application.Library.Enums;
+using MES.Domain.Core.Commands;
+using System.Collections.Generic;
 
 namespace MES.Domain.Commands.System.SystemSecurityUserPermissionType.Custom
 {
     public class EditUserPermissionsCommand : Command
     {
         public long Id { get; set; }
-        public string PermissionTypes { get; set; }
+        public List<SystemPermissionTypes> PermissionTypes { get; set; }
     }
 }

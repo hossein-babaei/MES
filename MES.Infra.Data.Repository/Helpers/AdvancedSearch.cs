@@ -4,6 +4,8 @@ using MES.Application.Library.StaticContents;
 using MES.Domain.Interfaces.Helpers;
 using MES.Infra.Data.Context;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Distributed;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,10 +17,12 @@ namespace MES.Infra.Data.Repository.Helpers
     public class AdvancedSearch : IAdvancedSearch
     {
         private readonly ApplicationDbContext db;
+        private readonly IDistributedCache _distributedCache;
 
-        public AdvancedSearch(ApplicationDbContext dbContext)
+        public AdvancedSearch(ApplicationDbContext dbContext, IDistributedCache distributedCache)
         {
             db = dbContext;
+            _distributedCache = distributedCache;
         }
 
         public string MakeSearchString(AdvancedSearchGlue glue, string conditionType, string columnType, SystemModelPropertyRelationType columnRelationType, string column, bool status, string type, string keyword)
@@ -270,7 +274,14 @@ namespace MES.Infra.Data.Repository.Helpers
 
         public string MakeWhereCondition(string[] input, string tableName)
         {
+            return MakeWhereCondition(input, tableName, new List<(string EnumName, int Index)>());
+        }
+
+        public string MakeWhereCondition(string[] input, string tableName, List<(string EnumName, int Index)> enumList)
+        {
             string where = "";
+
+
             if (input != null)
             {
                 if (input.Length > 0)
@@ -392,18 +403,18 @@ namespace MES.Infra.Data.Repository.Helpers
                                 columnType = "long";
 
                                 if (values.Length == 1)
-                                    where += $"({MakeDecisionForWhereExtention(status, type, foreignKey, values[0], columnType)})";
+                                    where += $"({MakeDecisionForWhereExtention(status, type, foreignKey, values[0], columnType, enumList, _distributedCache)})";
                                 else
                                 {
                                     string queryExt = "";
                                     for (int i = 0; i < values.Length; i++)
                                     {
                                         if (i == values.Length - 1)
-                                            queryExt += $"{MakeDecisionForWhereExtention(status, type, foreignKey, values[i], columnType)})";
+                                            queryExt += $"{MakeDecisionForWhereExtention(status, type, foreignKey, values[i], columnType, enumList, _distributedCache)})";
                                         else if (i == 0)
-                                            queryExt += $"({MakeDecisionForWhereExtention(status, type, foreignKey, values[i], columnType)} or ";
+                                            queryExt += $"({MakeDecisionForWhereExtention(status, type, foreignKey, values[i], columnType, enumList, _distributedCache)} or ";
                                         else
-                                            queryExt += $"{MakeDecisionForWhereExtention(status, type, foreignKey, values[i], columnType)} or ";
+                                            queryExt += $"{MakeDecisionForWhereExtention(status, type, foreignKey, values[i], columnType, enumList, _distributedCache)} or ";
                                     }
 
                                     where += queryExt;
@@ -414,18 +425,18 @@ namespace MES.Infra.Data.Repository.Helpers
                                 var values = keyword.Split("||", StringSplitOptions.RemoveEmptyEntries);
 
                                 if (values.Length == 1)
-                                    where += MakeDecisionForWhereExtention(status, type, tableColumn, keyword, columnType);
+                                    where += MakeDecisionForWhereExtention(status, type, tableColumn, keyword, columnType, enumList, _distributedCache);
                                 else
                                 {
                                     string queryExt = "";
                                     for (int i = 0; i < values.Length; i++)
                                     {
                                         if (i == values.Length - 1)
-                                            queryExt += $"{MakeDecisionForWhereExtention(status, type, tableColumn, values[i], columnType)})";
+                                            queryExt += $"{MakeDecisionForWhereExtention(status, type, tableColumn, values[i], columnType, enumList, _distributedCache)})";
                                         else if (i == 0)
-                                            queryExt += $"({MakeDecisionForWhereExtention(status, type, tableColumn, values[i], columnType)} or ";
+                                            queryExt += $"({MakeDecisionForWhereExtention(status, type, tableColumn, values[i], columnType, enumList, _distributedCache)} or ";
                                         else
-                                            queryExt += $"{MakeDecisionForWhereExtention(status, type, tableColumn, values[i], columnType)} or ";
+                                            queryExt += $"{MakeDecisionForWhereExtention(status, type, tableColumn, values[i], columnType, enumList, _distributedCache)} or ";
                                     }
 
                                     where += queryExt;
@@ -439,7 +450,7 @@ namespace MES.Infra.Data.Repository.Helpers
             return where;
         }
 
-        private static string MakeDecisionForWhereExtention(int status, string type, string tableColumn, string keyword, string columnType)
+        private static string MakeDecisionForWhereExtention(int status, string type, string tableColumn, string keyword, string columnType, List<(string EnumName, int Index)> enumList, IDistributedCache distributedCache)
         {
             string condition = "";
 
@@ -476,6 +487,18 @@ namespace MES.Infra.Data.Repository.Helpers
                 //bool key = Convert.ToBoolean(Convert.ToInt32(keyword));
                 condition += tableColumn;
             }
+            else if (columnType.Contains("|enumList"))
+            {
+                string enumName = columnType.Split('|')[0];
+                int paramIndex = enumList.Where(a => a.EnumName.Equals(enumName)).Select(a => a.Index).FirstOrDefault();
+
+                var enumCache = distributedCache.GetString(DistributedCacheIds.SystemEnums.ToString());
+                var enums = JsonConvert.DeserializeObject<List<EnumWithValueCollectionViewModel>>(enumCache);
+                enumName = enums.Where(a => a.Name.Equals(enumName)).Select(a => a.EnumValues.Where(b => b.EnumValValue.Equals(Convert.ToInt32(keyword))).Select(c => c.EnumValName).Single()).Single();
+
+                condition += $"{tableColumn}.Contains(@{paramIndex}.{enumName})";
+
+            }
             else
             {
                 keyword = keyword.ToLower();
@@ -495,5 +518,22 @@ namespace MES.Infra.Data.Repository.Helpers
 
             return condition;
         }
+    }
+
+    class EnumWithValueCollectionViewModel
+    {
+        public long Id { get; set; }
+        public string Name { get; set; }
+        public string RowId { get; set; }
+        public List<SystemEnumValueViewModel> EnumValues { get; set; }
+    }
+
+    class SystemEnumValueViewModel
+    {
+        public long Id { get; set; }
+        public string EnumValName { get; set; }
+        public int EnumValValue { get; set; }
+        public long EnumId { get; set; }
+        public string RowId { get; set; }
     }
 }

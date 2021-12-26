@@ -26,13 +26,11 @@ namespace MES.Domain.CommandHandlers.System.SystemSecurityUserPermissionType.Cus
 
         public async Task<List<PresentationNotifierModel>> Handle(EditUserPermissionsCommand request, CancellationToken cancellationToken)
         {
-            var types = request.PermissionTypes.Split(',', StringSplitOptions.RemoveEmptyEntries);
-
-            foreach (var type in types)
+            foreach (var type in request.PermissionTypes)
                 _repository.Add(new Models.SystemSecurityUserPermissionType
                 {
                     UserPermissionId = request.Id,
-                    Type = type.GetEnumValue<SystemPermissionTypes>()
+                    Type = type
                 });
 
             return await Task.FromResult(_notifier.GetAll());

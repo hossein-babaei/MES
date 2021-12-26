@@ -43,10 +43,11 @@ namespace MES.Application.Services.System
                     Type = a.ModuleId.HasValue ? (byte)PermissionVMRelationType.Module : a.SubModuleId.HasValue ? (byte)PermissionVMRelationType.Submodule : a.FunctionId.HasValue ? (byte)PermissionVMRelationType.Function : byte.MaxValue,
                     ItemId = a.ModuleId.HasValue ? a.ModuleId.Value : a.SubModuleId.HasValue ? a.SubModuleId.Value : a.FunctionId.HasValue ? a.FunctionId.Value : 0,
                     ParentId = a.ParentId,
-                    PermissionTypes = string.Join(',', a.Types_UserPermissionId.Select(a => (int)a.Type)),
-                    IsExpanded = false,// !a.Types_UserPermissionId.Any(a => a.Type.Equals((byte)SystemPermissionTypes.Deny)),
-                    IsVisible = a.ModuleId.HasValue,  //!a.Types_UserPermissionId.Any(a => a.Type.Equals((byte)SystemPermissionTypes.Deny)),
-                    RolePermissionType = a.RolePermissionType,
+                    PermissionTypes = a.Types_UserPermissionId.Select(a => a.Type).ToList(),
+                    IsExpanded = false,
+                    IsVisible = a.ModuleId.HasValue,
+                    RolePermissionType = new List<SystemPermissionTypes>(),
+                    RolePermissionTypeString = a.RolePermissionType,
                     UserId = a.UserId,
                     Title = a.ModuleId.HasValue ? a.SystemModule.Name : a.SubModuleId.HasValue ? a.SystemSubModule.Name : a.FunctionId.HasValue ? a.SystemFunction.Name : "",
                     LevelNo = a.ModuleId.HasValue ? 0 : a.SubModuleId.HasValue ? 1 : 2,
@@ -54,16 +55,25 @@ namespace MES.Application.Services.System
                     TreeId = a.TreeId,
                     IsChanged = false
                 }).AsNoTracking().ToListAsync();
-            foreach (var item in data.Where(a => !a.PermissionTypes.Contains(((int)SystemPermissionTypes.NotSet).ToString())))
+
+            foreach (var item in data)
             {
-                item.IsVisible = true;
-                if (item.LevelNo != 0)
+                foreach (var rolePerm in item.RolePermissionTypeString.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToList())
+                    item.RolePermissionType.Add((SystemPermissionTypes)rolePerm);
+
+                item.RolePermissionTypeString = "";
+
+                if (!item.PermissionTypes.Contains(SystemPermissionTypes.NotSet))
                 {
-                    var parents = data.Where(a => item.TreeId.Split('/', StringSplitOptions.None).Contains(a.Id.ToString()) && a.Id != item.Id).ToList();
-                    foreach (var parent in parents)
+                    item.IsVisible = true;
+                    if (item.LevelNo != 0)
                     {
-                        parent.IsExpanded = true;
-                        parent.IsVisible = true;
+                        var parents = data.Where(a => item.TreeId.Split('/', StringSplitOptions.None).Contains(a.Id.ToString()) && a.Id != item.Id).ToList();
+                        foreach (var parent in parents)
+                        {
+                            parent.IsExpanded = true;
+                            parent.IsVisible = true;
+                        }
                     }
                 }
             }

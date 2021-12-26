@@ -29,6 +29,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Threading.Tasks;
 using X.PagedList;
 
@@ -741,7 +742,7 @@ namespace MES.Controllers
             }
         }
 
-        
+
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Search In User Permission Tree Cache")]
@@ -753,8 +754,13 @@ namespace MES.Controllers
             var searchData = (List<SystemSecurityUserPermissionTreeViewModel>)_memoryCache.Get(request.CacheId);
             List<SystemSecurityUserPermissionTreeViewModel> searchData1 = searchData.Select(o => o.ShallowCopy()).ToList();
 
-            var where = _advancedSearch.MakeWhereCondition(request.Input, "SystemSecurityUserPermissionTreeViewModel");
-            var searchIds = searchData1.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "SystemSecurityUserPermissionTreeViewModel")).Select(o => o.Id).ToList();
+            var param0 = Expression.Parameter(typeof(SystemPermissionTypes));
+            List<(string EnumName, int Index)> enumList = new()
+            {
+                new("SystemPermissionTypes", 0)
+            };
+
+            var searchIds = searchData1.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "SystemSecurityUserPermissionTreeViewModel", enumList), param0).Select(o => o.Id).ToList();
             searchData1 = searchData1.GetSearchTree(searchIds).ToList();
 
             _memoryCache.Set($"searchData-{request.CacheId}", request, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
@@ -790,7 +796,7 @@ namespace MES.Controllers
 
                 item.IsVisible = true;
                 item.IsChanged = true;
-                item.PermissionTypes = string.Join(',', values.Select(a => (int)a));
+                item.PermissionTypes = values;
             }
 
             return PartialView("_UserPermission", data.Where(a => a.IsVisible).OrderBy(a => a.TreeId));

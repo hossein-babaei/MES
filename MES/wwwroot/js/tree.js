@@ -43,7 +43,6 @@ function getTree(parentId = 0, level = -1) {
         },
         complete: function () {
             blockUserAction();
-            searchButtonHandler();
         }
     });
 }

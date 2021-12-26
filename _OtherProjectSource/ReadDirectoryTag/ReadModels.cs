@@ -81,8 +81,7 @@ namespace ReadDirectoryTag
                 bool classFinded = false,
                     isForeignKey = false,
                     isEnum = false,
-                    searchVisibility = true,
-                    isCommaSeparatedEnum = false;
+                    searchVisibility = true;
 
                 for (int i = 0; i < lines.Count(); i++)
                 {
@@ -153,12 +152,6 @@ namespace ReadDirectoryTag
                         continue;
                     }
 
-                    if (thisLine.Contains("[CommaSeparatedEnum]"))
-                    {
-                        isCommaSeparatedEnum = true;
-                        continue;
-                    }
-
                     if (thisLine.Contains("{"))
                         startingBrace++;
 
@@ -178,17 +171,18 @@ namespace ReadDirectoryTag
                         SystemModelPropertyRelationType relType;
                         string type = itemArr[0];
                         if (types.Contains(type))
-                        {
                             relType = SystemModelPropertyRelationType.None;
+                        else if (type.Contains("ICollection") || type.Contains("List"))
+                        {
                             if (isEnum)
                             {
-                                type = $"{enumName}|commaSeparatedEnum";
+                                relType = SystemModelPropertyRelationType.None;
+                                type = $"{enumName}|enumList";
                                 isEnum = false;
-                                enumName = "";
                             }
+                            else
+                                relType = SystemModelPropertyRelationType.Many;
                         }
-                        else if (type.Contains("ICollection") || type.Contains("List"))
-                            relType = SystemModelPropertyRelationType.Many;
                         else
                         {
                             if (isEnum)

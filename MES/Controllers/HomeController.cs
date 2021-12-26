@@ -75,6 +75,9 @@ namespace MES.Controllers
         [Display(Name = "Home Page")]
         public async Task<IActionResult> Index()
         {
+            //var commaSeparatedEnum = "0, 10";
+            //var arr = commaSeparatedEnum.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(a => (SystemPermissionTypes)Convert.ToInt32(a)).ToList();
+
             //var x = HttpContext.Request.Host.Value;
             //var xx = Dns.GetHostEntry("10.1.10.229").HostName;
             //await _workflowInfoService.CreateWorkflow(3, _userManager.GetUserId(User), "Step 1", 174, 58, "Test", "<h1>Test</h1>", "", new List<string> { "f3c896a7-b175-439d-b1bd-d219a62c5ecd" },

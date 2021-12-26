@@ -1,4 +1,5 @@
 ﻿using MES.Application.Library.Enums;
+using System.Collections.Generic;
 using X.PagedList;
 
 namespace MES.Application.Interfaces
@@ -9,5 +10,6 @@ namespace MES.Application.Interfaces
         PagedListRequestModel ProccessRequest(PagedListRequestModel request, string defaultSortColumn, string defaultSortType);
         string MakeQuery(string[] input, string tableName);
         string MakeWhereCondition(string[] input, string tableName);
+        string MakeWhereCondition(string[] input, string tableName, List<(string EnumName, int Index)> enumList);
     }
 }

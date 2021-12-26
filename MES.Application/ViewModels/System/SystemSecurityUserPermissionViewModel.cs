@@ -1,5 +1,6 @@
 ﻿using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace MES.Application.ViewModels.System
@@ -40,13 +41,14 @@ namespace MES.Application.ViewModels.System
 
         [Display(Name = "SystemSecurityUserPermissionTreeViewModel**PermissionTypes")]
         [EnumDataType(typeof(SystemPermissionTypes))]
-        [CommaSeparatedEnum]
-        public string PermissionTypes { get; set; }
+        public List<SystemPermissionTypes> PermissionTypes { get; set; }
 
         [Display(Name = "SystemSecurityUserPermissionTreeViewModel**RolePermissionType")]
         [EnumDataType(typeof(SystemPermissionTypes))]
-        [CommaSeparatedEnum]
-        public string RolePermissionType { get; set; }
+        public List<SystemPermissionTypes> RolePermissionType { get; set; }
+
+        [IgnoreProperty]
+        public string RolePermissionTypeString { get; set; }
 
         [IgnoreProperty]
         public long ItemId { get; set; }

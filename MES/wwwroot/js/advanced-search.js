@@ -227,9 +227,7 @@ function makeTypeSelectOptions(colType, colRelType) {
                 console.log(optTag);
                 input = '<select name="Keyword" class="form-control form-control-sm">' + optTag + '</select>';
 
-                if (colTypeArr[1] == 'commaSeparatedEnum')
-                    searchType = '<option value="%a%">' + translate('Contains') + '</option>';
-                else if (colTypeArr[1] == 'enum')
+                if (colTypeArr[1].includes('enum'))
                     searchType = '<option value="eq">' + translate('Equals to') + '</option>' +
                         '<option value="%a%">' + translate('Contains') + '</option>';
 
@@ -330,7 +328,7 @@ function getAdvancedSearchModal(modelName, type) {
                                 keyword = `${keywordOrYear}/${month}`;
                             else
                                 keyword = `${keywordOrYear}/${month}/${day}`;
-                        } else if (colType.includes('|enum') || colType.includes('|commaSeparatedEnum')) {
+                        } else if (colType.includes('|enum')) {
                             //getting enum name from server to generate condition title
                             let colTypeArr = colType.split('|');
                             $.ajax({
@@ -440,7 +438,7 @@ function getAdvancedSearchModal(modelName, type) {
                                 htmlObj.find('select[name=Day]').val(day);
                             } else {
                                 if (colRelType == 'None')
-                                    if (colType.includes('|enum') || colType.includes('|commaSeparatedEnum'))
+                                    if (colType.includes('|enum'))
                                         htmlObj.find('select[name=Keyword]').val(keywordOrYear);
                                     else
                                         htmlObj.find('input[name=Keyword]').val(keywordOrYear);
@@ -527,7 +525,7 @@ function newSearchCondition() {
                 keyword = `${year}/${month}`;
             else
                 keyword = `${year}/${month}/${day}`;
-        } else if (colType.includes('|enum') || colType.includes('|commaSeparatedEnum'))
+        } else if (colType.includes('|enum'))
             keyword = $(lastForm).find('select[name=Keyword] option:selected').text();
 
         let minimizedConditionTitle = generateMinimizedConditionTitle(glue, colName, status, queryType, keyword);
@@ -549,7 +547,7 @@ function newSearchCondition() {
             newForm.find('select[name=Year]').val(formToMinimizeObject[6].value);
             newForm.find('select[name=Month]').val(formToMinimizeObject[7].value);
             newForm.find('select[name=Day]').val(formToMinimizeObject[8].value);
-        } else if (colType.includes('|enum') || colType.includes('|commaSeparatedEnum'))
+        } else if (colType.includes('|enum'))
             newForm.find('select[name=Keyword]').val(formToMinimizeObject[7].value);
         else
             newForm.find('input[name=Keyword]').val(keyword);
@@ -647,7 +645,7 @@ function saveAdvancedSearchEditCondition() {
         else
             keyword = `${year}/${month}/${day}`;
     }
-    else if (colType.includes('|enum') || colType.includes('|commaSeparatedEnum'))
+    else if (colType.includes('|enum'))
         keyword = form.find('select[name=Keyword] option:selected').text();
     else
         keyword = form.find('input[name=Keyword]').val();
