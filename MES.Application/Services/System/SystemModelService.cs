@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.System;
+using MES.Application.Library.Models;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemModel;
 using MES.Domain.Core.Bus;
@@ -23,10 +24,10 @@ namespace MES.Application.Services.System
             _repository = repository;
         }
 
-        public async Task<List<SystemModelWithPropetiesForCacheViewModel>> GetModelWithPropertiesForCache()
+        public async Task<List<SystemModelWithPropetiesForCacheModel>> GetModelWithPropertiesForCache()
         {
             return await _repository.Get().Include(a => a.Properties_SystemModelId).AsNoTracking()
-                .ProjectTo<SystemModelWithPropetiesForCacheViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
+                .ProjectTo<SystemModelWithPropetiesForCacheModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
     }
 }

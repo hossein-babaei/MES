@@ -6,8 +6,8 @@ using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Extensions;
 using MES.Application.Library.Extenstions;
+using MES.Application.Library.Models;
 using MES.Application.Library.StaticContents;
-using MES.Application.ViewModels;
 using MES.Application.ViewModels.System;
 using MES.Domain.Base.Interfaces;
 using MES.Domain.Models;
@@ -712,7 +712,7 @@ namespace MES.Controllers
 
         public async Task<IActionResult> UserPermission_Tree(string userId, long? parentId, int? level, string cacheId)
         {
-            if (_memoryCache.TryGetValue($"searchData-{cacheId}", out TreeSearchData searchData))
+            if (_memoryCache.TryGetValue($"searchData-{cacheId}", out TreeSearchDataModel searchData))
             {
                 return UserPermission_Search(searchData);
             }
@@ -745,7 +745,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Search In User Permission Tree Cache")]
-        public IActionResult UserPermission_Search(TreeSearchData request)
+        public IActionResult UserPermission_Search(TreeSearchDataModel request)
         {
             if (string.IsNullOrEmpty(request.CacheId))
                 return BadRequest();

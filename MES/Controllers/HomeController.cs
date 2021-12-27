@@ -227,6 +227,12 @@ namespace MES.Controllers
             return Json(JsonConvert.DeserializeObject<List<ClientSideTranslatesVM>>(_distributedCache.GetString("ClientSideTranslates")).Where(a => a.LanguageName.Equals(culture)).ToList());
         }
 
+        [HttpPost]
+        public IActionResult BeforeUnload()
+        {
+            return Ok();
+        }
+
         public IActionResult AccessDenied()
         {
             return StatusCode(403);

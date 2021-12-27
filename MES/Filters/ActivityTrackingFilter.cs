@@ -1,8 +1,12 @@
 ﻿using Helpers;
 using MES.Application.Library.Enums;
+using MES.Application.Library.Models;
+using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Caching.Distributed;
+using Newtonsoft.Json;
 using System;
+using System.Collections.Generic;
 using System.Security.Claims;
 
 namespace MES.Mvc.Filters
@@ -26,28 +30,47 @@ namespace MES.Mvc.Filters
 
             if (!httpCtx.Request.IsAjaxRequest())
             {
-                string cacheString = _distributedCache.GetString(DistributedCacheIds.ActivityTracker.ToString());
+                var routeValues = (ControllerActionDescriptor)context.ActionDescriptor;
 
-                var routeValues = httpCtx.Request.RouteValues;
-                string action = routeValues["action"].ToString();
-                string controller = routeValues["controller"].ToString();
-                string query = "";
-                if (httpCtx.Request.QueryString.HasValue)
-                    query = httpCtx.Request.QueryString.Value;
-
-                string userId;
-                if (context.HttpContext.User.Identity.IsAuthenticated)
+                var model = new ActivityTrackingModel
                 {
-                    userId = httpCtx.User.FindFirstValue(ClaimTypes.NameIdentifier);
-                }
+                    Action = routeValues.ActionName,
+                    Controller = routeValues.ControllerName,
+                    IpAddress = httpCtx.Connection.RemoteIpAddress?.ToString()
+                };
+
+                if (context.HttpContext.User.Identity.IsAuthenticated)
+                    model.UserId = httpCtx.User.FindFirstValue(ClaimTypes.NameIdentifier);
                 else
                 {
                     if (httpCtx.Request.Cookies.ContainsKey("Activity"))
-                        userId = httpCtx.Request.Cookies["Activity"];
+                        model.UserId = httpCtx.Request.Cookies["Activity"];
                     else
                     {
-                        userId = Guid.NewGuid().ToString();
+                        model.UserId = Guid.NewGuid().ToString();
+                        httpCtx.Response.Cookies.Append("Activity", model.UserId, new Microsoft.AspNetCore.Http.CookieOptions
+                        {
+                            IsEssential = true,
+                            SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Strict,
+                            Expires = DateTime.Now.AddYears(1)
+                        });
                     }
+                }
+
+                string cacheString = _distributedCache.GetString(DistributedCacheIds.ActivityTracker.ToString());
+                if (cacheString is null)
+                    _distributedCache.SetString
+                        (DistributedCacheIds.ActivityTracker.ToString(),
+                        JsonConvert.SerializeObject(new List<ActivityTrackingModel> { model }),
+                        new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromHours(2) });
+                else
+                {
+                    var cachedData = JsonConvert.DeserializeObject<List<ActivityTrackingModel>>(cacheString);
+                    cachedData.Add(model);
+                    _distributedCache.SetString
+                        (DistributedCacheIds.ActivityTracker.ToString(),
+                        JsonConvert.SerializeObject(cachedData),
+                        new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromHours(2) });
                 }
             }
         }

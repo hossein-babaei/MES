@@ -1,5 +1,6 @@
 ﻿using MES.Application.Library.Enums;
 using MES.Application.Library.Extenstions;
+using MES.Application.Library.Models;
 using MES.Application.Library.StaticContents;
 using MES.Domain.Interfaces.Helpers;
 using MES.Infra.Data.Context;
@@ -401,7 +402,7 @@ namespace MES.Infra.Data.Repository.Helpers
                                 };
 
                                 string systemModelCache = _distributedCache.GetString(DistributedCacheIds.SystemModels.ToString());
-                                var systemModels = JsonConvert.DeserializeObject<List<SystemModelWithPropetiesForCacheViewModel>>(systemModelCache);
+                                var systemModels = JsonConvert.DeserializeObject<List<SystemModelWithPropetiesForCacheModel>>(systemModelCache);
 
                                 var relatedTables = systemModels.Where(a => tableNames.Contains(a.Name)).Select(a => new { a.Name, a.Namespace }).ToList();
                                 var foreignKey = EntityFrameworkExtensions.GetRelationKey(db,
@@ -503,7 +504,7 @@ namespace MES.Infra.Data.Repository.Helpers
                 int paramIndex = enumList.Where(a => a.EnumName.Equals(enumName)).Select(a => a.Index).FirstOrDefault();
 
                 string enumCache = distributedCache.GetString(DistributedCacheIds.SystemEnums.ToString());
-                var enums = JsonConvert.DeserializeObject<List<EnumWithValueCollectionViewModel>>(enumCache);
+                var enums = JsonConvert.DeserializeObject<List<EnumWithValueCollectionModel>>(enumCache);
                 string enumValName = enums.Where(a => a.Name.Equals(enumName)).Select(a => a.EnumValues.Where(b => b.EnumValValue.Equals(Convert.ToInt32(keyword))).Select(c => c.EnumValName).Single()).Single();
 
                 condition += $"{tableColumn}.Contains(@{paramIndex}.{enumValName})";
@@ -528,46 +529,4 @@ namespace MES.Infra.Data.Repository.Helpers
             return condition;
         }
     }
-
-    #region Models for deserializing
-    class EnumWithValueCollectionViewModel
-    {
-        public long Id { get; set; }
-        public string Name { get; set; }
-        public string RowId { get; set; }
-        public List<SystemEnumValueViewModel> EnumValues { get; set; }
-    }
-
-    class SystemEnumValueViewModel
-    {
-        public long Id { get; set; }
-        public string EnumValName { get; set; }
-        public int EnumValValue { get; set; }
-        public long EnumId { get; set; }
-        public string RowId { get; set; }
-    }
-
-    class SystemModelWithPropetiesForCacheViewModel
-    {
-        public long Id { get; set; }
-        public string Name { get; set; }
-        public string Path { get; set; }
-        public string Namespace { get; set; }
-        public bool IsSystemic { get; set; }
-        public string DefaultSelectedProperty { get; set; }
-        public string RowId { get; set; }
-        public List<SystemModelPropertyForCacheViewModel> Properties { get; set; }
-    }
-
-    class SystemModelPropertyForCacheViewModel
-    {
-        public long Id { get; set; }
-        public string Type { get; set; }
-        public string Name { get; set; }
-        public SystemModelPropertyRelationType RelationType { get; set; }
-        public bool SearchVisibility { get; set; }
-        public long SystemModelId { get; set; }
-        public string RowId { get; set; }
-    }
-    #endregion
 }

@@ -182,7 +182,7 @@
     }
     else
     {
-        string[] Input = ((TreeSearchData)ViewData["Request"]).Input;
+        string[] Input = ((MES.Application.Library.Models.TreeSearchDataModel)ViewData["Request"]).Input;
 
         <input type="hidden" value="@string.Join(";;;", Input)" />
     }

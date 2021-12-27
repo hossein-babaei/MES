@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.System;
+using MES.Application.Library.Models;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemEnum;
 using MES.Domain.Core.Bus;
@@ -22,9 +23,9 @@ namespace MES.Application.Services.System
             _repository = repository;
         }
 
-        public async Task<List<EnumWithValueCollectionViewModel>> EnumWithValueCollection()
+        public async Task<List<EnumWithValueCollectionModel>> EnumWithValueCollection()
         {
-            return await _repository.Get().Include(a => a.SystemEnumValues_EnumId).ProjectTo<EnumWithValueCollectionViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
+            return await _repository.Get().Include(a => a.SystemEnumValues_EnumId).ProjectTo<EnumWithValueCollectionModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
     }
 }

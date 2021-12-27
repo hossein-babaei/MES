@@ -797,3 +797,7 @@ $(document).ready(function () {
 //    e.preventDefault();
 //    setToLocalStorageWithExpiry('beforeunload', 'beforeunload', 1);
 //});
+
+window.onbeforeunload = function (evt) {
+    navigator.sendBeacon('/Home/BeforeUnload', new FormData());
+};

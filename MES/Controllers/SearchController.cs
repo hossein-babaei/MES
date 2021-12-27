@@ -5,22 +5,18 @@ using MES.Application.Library.Extenstions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using X.PagedList;
 using MES.Application.Library.Enums;
-using MES.Domain.Models;
 using MES.Application.Interfaces.System;
 using MES.Application.Interfaces;
-using MES.Domain.Base.Interfaces;
 using MES.Application.ViewModels.System;
-using MES.Application.Library.Extensions;
 using Microsoft.Extensions.Caching.Distributed;
 using Newtonsoft.Json;
 using AutoMapper;
-using AutoMapper.QueryableExtensions;
+using MES.Application.Library.Models;
 
 namespace MES.Mvc.Controllers
 {
@@ -48,7 +44,7 @@ namespace MES.Mvc.Controllers
         public async Task<IActionResult> EnumValues(string enumName)
         {
             var cachedDataString = await _distributedCache.GetStringAsync(DistributedCacheIds.SystemEnums.ToString());
-            var cachedData = JsonConvert.DeserializeObject<List<EnumWithValueCollectionViewModel>>(cachedDataString);
+            var cachedData = JsonConvert.DeserializeObject<List<EnumWithValueCollectionModel>>(cachedDataString);
             var data = cachedData.Where(a => a.Name.Equals(enumName)).Select(a => a.EnumValues).FirstOrDefault();
 
             if (data == null)
@@ -66,7 +62,7 @@ namespace MES.Mvc.Controllers
         public async Task<IActionResult> AdvancedSearchContent(string modelName, string type)
         {
             var cachedDataString = await _distributedCache.GetStringAsync(DistributedCacheIds.SystemModels.ToString());
-            var cachedData = JsonConvert.DeserializeObject<List<SystemModelWithPropetiesForCacheViewModel>>(cachedDataString);
+            var cachedData = JsonConvert.DeserializeObject<List<SystemModelWithPropetiesForCacheModel>>(cachedDataString);
             var data = cachedData.Where(a => a.Name.ToLower().Equals(modelName.ToLower())).FirstOrDefault();
 
             if (data == null) return NotFound();
@@ -76,10 +72,10 @@ namespace MES.Mvc.Controllers
             if (defaultColumn.RelationType.Equals(SystemModelPropertyRelationType.None) && defaultColumn.Type.Contains("|enum"))
             {
                 var cachedEnumDataString = await _distributedCache.GetStringAsync(DistributedCacheIds.SystemEnums.ToString());
-                var cachedEnumData = JsonConvert.DeserializeObject<List<EnumWithValueCollectionViewModel>>(cachedDataString);
+                var cachedEnumData = JsonConvert.DeserializeObject<List<EnumWithValueCollectionModel>>(cachedDataString);
                 var enumData = cachedEnumData.Where(a => a.Name.Equals(defaultColumn.Type.Replace("|enum", ""))).Select(a => a.EnumValues).FirstOrDefault();
 
-                var enumValues = _autoMapper.Map<List<SystemEnumValueViewModel>, List<EnumNameValuePairViewModel>>(enumData);
+                var enumValues = _autoMapper.Map<List<SystemEnumValueModel>, List<EnumNameValuePairViewModel>>(enumData);
 
                 ViewData["EnumValues"] = enumValues;
             }
