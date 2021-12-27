@@ -27,6 +27,7 @@ using System.Text.Unicode;
 using MediatR;
 using MES.Mvc.Middlewares;
 using Microsoft.AspNetCore.Server.IISIntegration;
+using MES.Mvc.Filters;
 
 namespace MES
 {
@@ -73,7 +74,10 @@ namespace MES
 
             services.AddLocalization(options => options.ResourcesPath = "Resources");
 
-            services.AddControllersWithViews()
+            services.AddControllersWithViews(o =>
+            {
+                o.Filters.Add<ActivityTrackingFilter>();
+            })
                 .AddRazorRuntimeCompilation()
                 .AddViewLocalization()
                 .AddDataAnnotationsLocalization(opt => { opt.DataAnnotationLocalizerProvider = (type, factory) => factory.Create(typeof(DataAnnotationResource)); });
@@ -244,7 +248,7 @@ namespace MES
 
                 endpoints.MapHub<ChatHub>("/chatHub");
                 endpoints.MapHub<TicketHub>("/ticket-hub");
-                endpoints.MapHub<NotificationHub>("/notification-hub");
+                endpoints.MapHub<SystemHub>("/system-hub");
             });
         }
 

@@ -277,6 +277,13 @@ namespace MES.Infra.Data.Repository.Helpers
             return MakeWhereCondition(input, tableName, new List<(string EnumName, int Index)>());
         }
 
+        /// <summary>
+        /// Making where condition as string
+        /// </summary>
+        /// <param name="input">search parameters as query string</param>
+        /// <param name="tableName">name of table or view model</param>
+        /// <param name="enumList">list of enums and index of them from paramArray. used for enumlist where condition</param>
+        /// <returns>String that conatins where</returns>
         public string MakeWhereCondition(string[] input, string tableName, List<(string EnumName, int Index)> enumList)
         {
             string where = "";
@@ -393,7 +400,10 @@ namespace MES.Infra.Data.Repository.Helpers
                                     columnType
                                 };
 
-                                var relatedTables = db.SystemModel.AsNoTracking().Where(a => tableNames.Contains(a.Name)).Select(a => new { a.Name, a.Namespace }).ToList();
+                                string systemModelCache = _distributedCache.GetString(DistributedCacheIds.SystemModels.ToString());
+                                var systemModels = JsonConvert.DeserializeObject<List<SystemModelWithPropetiesForCacheViewModel>>(systemModelCache);
+
+                                var relatedTables = systemModels.Where(a => tableNames.Contains(a.Name)).Select(a => new { a.Name, a.Namespace }).ToList();
                                 var foreignKey = EntityFrameworkExtensions.GetRelationKey(db,
                                     relatedTables.Where(a => a.Name.Equals(columnType)).Select(a => $"{a.Namespace}.{a.Name}").Single(),
                                     relatedTables.Where(a => a.Name.Equals(tableName)).Select(a => $"{a.Namespace}.{a.Name}").Single());
@@ -492,12 +502,11 @@ namespace MES.Infra.Data.Repository.Helpers
                 string enumName = columnType.Split('|')[0];
                 int paramIndex = enumList.Where(a => a.EnumName.Equals(enumName)).Select(a => a.Index).FirstOrDefault();
 
-                var enumCache = distributedCache.GetString(DistributedCacheIds.SystemEnums.ToString());
+                string enumCache = distributedCache.GetString(DistributedCacheIds.SystemEnums.ToString());
                 var enums = JsonConvert.DeserializeObject<List<EnumWithValueCollectionViewModel>>(enumCache);
-                enumName = enums.Where(a => a.Name.Equals(enumName)).Select(a => a.EnumValues.Where(b => b.EnumValValue.Equals(Convert.ToInt32(keyword))).Select(c => c.EnumValName).Single()).Single();
+                string enumValName = enums.Where(a => a.Name.Equals(enumName)).Select(a => a.EnumValues.Where(b => b.EnumValValue.Equals(Convert.ToInt32(keyword))).Select(c => c.EnumValName).Single()).Single();
 
-                condition += $"{tableColumn}.Contains(@{paramIndex}.{enumName})";
-
+                condition += $"{tableColumn}.Contains(@{paramIndex}.{enumValName})";
             }
             else
             {
@@ -520,6 +529,7 @@ namespace MES.Infra.Data.Repository.Helpers
         }
     }
 
+    #region Models for deserializing
     class EnumWithValueCollectionViewModel
     {
         public long Id { get; set; }
@@ -536,4 +546,28 @@ namespace MES.Infra.Data.Repository.Helpers
         public long EnumId { get; set; }
         public string RowId { get; set; }
     }
+
+    class SystemModelWithPropetiesForCacheViewModel
+    {
+        public long Id { get; set; }
+        public string Name { get; set; }
+        public string Path { get; set; }
+        public string Namespace { get; set; }
+        public bool IsSystemic { get; set; }
+        public string DefaultSelectedProperty { get; set; }
+        public string RowId { get; set; }
+        public List<SystemModelPropertyForCacheViewModel> Properties { get; set; }
+    }
+
+    class SystemModelPropertyForCacheViewModel
+    {
+        public long Id { get; set; }
+        public string Type { get; set; }
+        public string Name { get; set; }
+        public SystemModelPropertyRelationType RelationType { get; set; }
+        public bool SearchVisibility { get; set; }
+        public long SystemModelId { get; set; }
+        public string RowId { get; set; }
+    }
+    #endregion
 }

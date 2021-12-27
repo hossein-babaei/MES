@@ -36,10 +36,10 @@ namespace MES.Controllers
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IWebHostEnvironment _environment;
-        private readonly IHubContext<NotificationHub> _notificationHub;
+        private readonly IHubContext<SystemHub> _notificationHub;
         public static List<RoomStatusVM> RoomStatuses = new();
 
-        public ChatController(ApplicationDbContext context, ILogger<ChatController> logger, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IWebHostEnvironment environment, IHubContext<NotificationHub> notificationHub)
+        public ChatController(ApplicationDbContext context, ILogger<ChatController> logger, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IWebHostEnvironment environment, IHubContext<SystemHub> notificationHub)
         {
             db = context;
             _logger = logger;

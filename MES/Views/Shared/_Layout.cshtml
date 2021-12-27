@@ -201,7 +201,7 @@
     <script src="~/core-ui/vendors/bootstrap/js/bootstrap.min.js"></script>
     <script src="~/lib/bs-custom-file-input/dist/bs-custom-file-input.min.js"></script>
     <script>
-        window.paceOptions = { ajax: { ignoreURLs: ['/chatHub', '/notification-hub', '/ticket-hub', '__browserLink', 'browserLinkSignalR'], trackWebSockets: false } }
+        window.paceOptions = { ajax: { ignoreURLs: ['/chatHub', '/system-hub', '/ticket-hub', '__browserLink', 'browserLinkSignalR'], trackWebSockets: false } }
     </script>
     <script src="~/core-ui/vendors/pace-progress/js/pace.min.js"></script>
     <script src="~/core-ui/vendors/perfect-scrollbar/js/perfect-scrollbar.min.js"></script>
@@ -234,7 +234,7 @@
         </environment>
     }
     <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js"></script>
-    <script src="~/js/notification-hub.js" asp-append-version="true"></script>
+    <script src="~/js/system-hub.js" asp-append-version="true"></script>
     <script src="~/js/ticket-hub.js" asp-append-version="true"></script>
 
     @if (TempData["Notification"] is not null)

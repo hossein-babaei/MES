@@ -1,6 +1,7 @@
 ﻿using MES.Application.Interfaces;
 using MES.Application.Library.Enums;
 using MES.Domain.Interfaces.Helpers;
+using System.Collections.Generic;
 using X.PagedList;
 
 namespace MES.Application.Services
@@ -31,6 +32,11 @@ namespace MES.Application.Services
         public string MakeWhereCondition(string[] input, string tableName)
         {
             return _advancedSearch.MakeWhereCondition(input, tableName);
+        }
+
+        public string MakeWhereCondition(string[] input, string tableName, List<(string EnumName, int Index)> enumList)
+        {
+            return _advancedSearch.MakeWhereCondition(input, tableName, enumList);
         }
     }
 }

@@ -14,6 +14,7 @@ namespace MES.Application.ViewModels.System
         public string RowId { get; set; }
     }
 
+    //Another refrence in advanced search on repository
     public class SystemModelWithPropetiesForCacheViewModel
     {
         public long Id { get; set; }

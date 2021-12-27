@@ -8,11 +8,11 @@ using System.Threading.Tasks;
 namespace MES.Hubs
 {
     [Authorize]
-    public class NotificationHub : Hub
+    public class SystemHub : Hub
     {
         private readonly UserManager<ApplicationUser> _userManager;
 
-        public NotificationHub(UserManager<ApplicationUser> userManager)
+        public SystemHub(UserManager<ApplicationUser> userManager)
         {
             _userManager = userManager;
         }

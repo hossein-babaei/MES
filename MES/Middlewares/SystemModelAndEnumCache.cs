@@ -21,7 +21,7 @@ namespace MES.Mvc.Middlewares
 
         public async Task Invoke(HttpContext httpContext, IDistributedCache distributedCache, ISystemModelService systemModelService, ISystemEnumService systemEnumService)
         {
-            var modelsCache = distributedCache.Get(DistributedCacheIds.SystemModels.ToString());
+            var modelsCache = distributedCache.GetString(DistributedCacheIds.SystemModels.ToString());
             if (modelsCache is null)
             {
                 var data = JsonConvert.SerializeObject(await systemModelService.GetModelWithPropertiesForCache());
@@ -32,7 +32,7 @@ namespace MES.Mvc.Middlewares
                 });
             }
 
-            var enumsCache = distributedCache.Get(DistributedCacheIds.SystemEnums.ToString());
+            var enumsCache = distributedCache.GetString(DistributedCacheIds.SystemEnums.ToString());
             if (enumsCache is null)
             {
                 var data = JsonConvert.SerializeObject(await systemEnumService.EnumWithValueCollection());

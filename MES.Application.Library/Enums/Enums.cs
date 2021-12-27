@@ -239,6 +239,7 @@
     {
         ClientSideTranslates,
         SystemModels,
-        SystemEnums
+        SystemEnums,
+        ActivityTracker
     }
 }
