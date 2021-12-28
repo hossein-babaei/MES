@@ -31,46 +31,49 @@ namespace MES.Mvc.Filters
             if (!httpCtx.Request.IsAjaxRequest())
             {
                 var routeValues = (ControllerActionDescriptor)context.ActionDescriptor;
-
-                var model = new ActivityTrackingModel
+                if (!routeValues.ActionName.Equals("BeforeUnload"))
                 {
-                    Action = routeValues.ActionName,
-                    Controller = routeValues.ControllerName,
-                    IpAddress = httpCtx.Connection.RemoteIpAddress?.ToString()
-                };
+                    var model = new ActivityTrackingModel
+                    {
+                        Action = routeValues.ActionName,
+                        Controller = routeValues.ControllerName,
+                        IpAddress = httpCtx.Connection.RemoteIpAddress?.ToString(),
+                        DeviceName = System.Net.Dns.GetHostEntry(httpCtx.Connection.RemoteIpAddress).HostName
+                    };
 
-                if (context.HttpContext.User.Identity.IsAuthenticated)
-                    model.UserId = httpCtx.User.FindFirstValue(ClaimTypes.NameIdentifier);
-                else
-                {
-                    if (httpCtx.Request.Cookies.ContainsKey("Activity"))
-                        model.UserId = httpCtx.Request.Cookies["Activity"];
+                    if (context.HttpContext.User.Identity.IsAuthenticated)
+                        model.UserId = httpCtx.User.FindFirstValue(ClaimTypes.NameIdentifier);
                     else
                     {
-                        model.UserId = Guid.NewGuid().ToString();
-                        httpCtx.Response.Cookies.Append("Activity", model.UserId, new Microsoft.AspNetCore.Http.CookieOptions
+                        if (httpCtx.Request.Cookies.ContainsKey("Activity"))
+                            model.UserId = httpCtx.Request.Cookies["Activity"];
+                        else
                         {
-                            IsEssential = true,
-                            SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Strict,
-                            Expires = DateTime.Now.AddYears(1)
-                        });
+                            model.UserId = DateTime.Now.Ticks.ToString();
+                            httpCtx.Response.Cookies.Append("Activity", model.UserId, new Microsoft.AspNetCore.Http.CookieOptions
+                            {
+                                IsEssential = true,
+                                SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Strict,
+                                Expires = DateTime.Now.AddYears(1)
+                            });
+                        }
                     }
-                }
 
-                string cacheString = _distributedCache.GetString(DistributedCacheIds.ActivityTracker.ToString());
-                if (cacheString is null)
-                    _distributedCache.SetString
-                        (DistributedCacheIds.ActivityTracker.ToString(),
-                        JsonConvert.SerializeObject(new List<ActivityTrackingModel> { model }),
-                        new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromHours(2) });
-                else
-                {
-                    var cachedData = JsonConvert.DeserializeObject<List<ActivityTrackingModel>>(cacheString);
-                    cachedData.Add(model);
-                    _distributedCache.SetString
-                        (DistributedCacheIds.ActivityTracker.ToString(),
-                        JsonConvert.SerializeObject(cachedData),
-                        new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromHours(2) });
+                    string cacheString = _distributedCache.GetString(DistributedCacheIds.ActivityTracker.ToString());
+                    if (cacheString is null)
+                        _distributedCache.SetString
+                            (DistributedCacheIds.ActivityTracker.ToString(),
+                            JsonConvert.SerializeObject(new List<ActivityTrackingModel> { model }),
+                            new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromHours(2) });
+                    else
+                    {
+                        var cachedData = JsonConvert.DeserializeObject<List<ActivityTrackingModel>>(cacheString);
+                        cachedData.Add(model);
+                        _distributedCache.SetString
+                            (DistributedCacheIds.ActivityTracker.ToString(),
+                            JsonConvert.SerializeObject(cachedData),
+                            new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromHours(2) });
+                    }
                 }
             }
         }

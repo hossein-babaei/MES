@@ -123,48 +123,51 @@ namespace MES.Application.ViewModels.System
         [Required(ErrorMessage = "Filling {0} is required.")]
         public string Id { get; set; }
 
-        [Display(Name = "CreateUserViewModel**UserName")]
+        [Display(Name = "EditUserViewModel**UserName")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string UserName { get; set; }
 
-        [Display(Name = "CreateUserViewModel**Email")]
+        [Display(Name = "EditUserViewModel**Email")]
         [EmailAddress(ErrorMessage = "Please enter a valid email address")]
         [StringLength(128, MinimumLength = 5, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Email { get; set; }
 
-        [Display(Name = "CreateUserViewModel**PhoneNumber")]
+        [Display(Name = "EditUserViewModel**PhoneNumber")]
         [StringLength(20, MinimumLength = 11, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         [RegularExpression(@"09(0[0-9]|1[0-9]|3[1-9]|2[1-9]|9[0-9])-?[0-9]{3}-?[0-9]{4}", ErrorMessage = "The phone number is not valid.")]
         public string PhoneNumber { get; set; }
 
-        [Display(Name = "CreateUserViewModel**Firstname")]
+        [Display(Name = "EditUserViewModel**PhoneNumberConfirmed")]
+        public bool PhoneNumberConfirmed { get; set; }
+
+        [Display(Name = "EditUserViewModel**Firstname")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Firstname { get; set; }
 
-        [Display(Name = "CreateUserViewModel**Lastname")]
+        [Display(Name = "EditUserViewModel**Lastname")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Lastname { get; set; }
 
-        [Display(Name = "CreateUserViewModel**ValidFromDateString")]
+        [Display(Name = "EditUserViewModel**ValidFromDateString")]
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string ValidFromDateString { get; set; }
 
-        [Display(Name = "CreateUserViewModel**ValidToDateString")]
+        [Display(Name = "EditUserViewModel**ValidToDateString")]
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string ValidToDateString { get; set; }
 
-        [Display(Name = "CreateUserViewModel**AccessibleFromPcNames")]
+        [Display(Name = "EditUserViewModel**AccessibleFromPcNames")]
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string AccessibleFromPcNames { get; set; }
 
-        [Display(Name = "CreateUserViewModel**AccessibleFromIpAddesses")]
+        [Display(Name = "EditUserViewModel**AccessibleFromIpAddesses")]
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string AccessibleFromIpAddesses { get; set; }
 
-        [Display(Name = "CreateUserViewModel**Avatar")]
+        [Display(Name = "EditUserViewModel**Avatar")]
         public string Avatar { get; set; }
     }
 }

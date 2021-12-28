@@ -26,7 +26,7 @@ namespace MES.Domain.CommandHandlers.System.SystemModelProperty
         public async Task<List<PresentationNotifierModel>> Handle(EditSystemModelPropertyCommand request, CancellationToken cancellationToken)
         {
             var item = await _repository.Get().AsNoTracking().FirstOrDefaultAsync(a => a.Id.Equals(request.Id));
-            _repository.Update(item);
+            _repository.Update((Models.SystemModelProperty)_mapper.Map(request, item, typeof(EditSystemModelPropertyCommand), typeof(Models.SystemModelProperty)));
 
             return await Task.FromResult(_notifier.GetAll());
         }

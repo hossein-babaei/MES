@@ -38,6 +38,7 @@ using Newtonsoft.Json;
 using Microsoft.AspNetCore.HttpOverrides;
 using MES.Application.Library.Extensions;
 using MES.Application.Library.Extenstions;
+using MES.Application.Library.Models;
 
 namespace MES.Controllers
 {
@@ -48,26 +49,19 @@ namespace MES.Controllers
         private readonly IUnitOfWork _unitOfWork;
         private readonly ApplicationDbContext db;
         private readonly IDistributedCache _distributedCache;
+        private readonly IMemoryCache _memoryCache;
         private readonly ILogger<HomeController> _logger;
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly ISystemTranslateService _systemTranslate;
-        private readonly IWorkflowInfoService _workflowInfoService;
-        private readonly IWorkflowStepService _workflowStepService;
         private readonly string culture = CultureInfo.CurrentCulture.Name;
-        private readonly ISystemSecurityUserPermissionService _userPermissionService;
 
-
-        public HomeController(IUnitOfWork unitOfWork, ApplicationDbContext context, IDistributedCache distributedCache, ILogger<HomeController> logger, UserManager<ApplicationUser> userManager, ISystemTranslateService systemTranslate, IWorkflowInfoService workflowInfoService, IWorkflowStepService workflowStepService, ISystemSecurityUserPermissionService userPermissionService)
+        public HomeController(IUnitOfWork unitOfWork, ApplicationDbContext context, IDistributedCache distributedCache, IMemoryCache memoryCache, ILogger<HomeController> logger, UserManager<ApplicationUser> userManager)
         {
             _unitOfWork = unitOfWork;
             db = context;
             _distributedCache = distributedCache;
+            _memoryCache = memoryCache;
             _logger = logger;
             _userManager = userManager;
-            _systemTranslate = systemTranslate;
-            _workflowInfoService = workflowInfoService;
-            _workflowStepService = workflowStepService;
-            _userPermissionService = userPermissionService;
         }
 
         [Authorize]
@@ -230,6 +224,25 @@ namespace MES.Controllers
         [HttpPost]
         public IActionResult BeforeUnload()
         {
+            var userId = _userManager.GetUserId(User);
+            var referer = Request.Headers["Referer"].ToString().Replace($"{Request.Scheme}://{Request.Host}/", "").Split('/', StringSplitOptions.RemoveEmptyEntries);
+
+            var cachedData = JsonConvert.DeserializeObject<List<ActivityTrackingModel>>
+                (_distributedCache.GetString(DistributedCacheIds.ActivityTracker.ToString()));
+
+            var itemToRemove = cachedData.Where
+                (a => a.UserId.Equals(userId) && 
+                (referer.Length == 0 ? a.Controller.Equals("Home") && a.Action.Equals("Index") : a.Controller.Equals(referer[0]) && a.Action.Equals(referer[1]))
+                ).OrderBy(a => a.DateTime).FirstOrDefault();
+
+            if (itemToRemove != null)
+                cachedData.Remove(itemToRemove);
+
+            _distributedCache.SetString
+                           (DistributedCacheIds.ActivityTracker.ToString(),
+                           JsonConvert.SerializeObject(cachedData),
+                           new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromHours(2) });
+
             return Ok();
         }
 

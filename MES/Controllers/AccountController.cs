@@ -21,8 +21,10 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Localization;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -43,6 +45,7 @@ namespace MES.Controllers
         private readonly IMemoryCache _memoryCache;
         private readonly ISystemUserService _userService;
         private readonly IWebHostEnvironment _environment;
+        private readonly IDistributedCache _distributedCache;
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly RoleManager<ApplicationRole> _roleManager;
@@ -60,6 +63,7 @@ namespace MES.Controllers
             IMemoryCache memoryCache,
             ISystemUserService userService,
             IWebHostEnvironment environment,
+            IDistributedCache distributedCache,
             GenerateViewNotification notification,
             UserManager<ApplicationUser> userManager,
             RoleManager<ApplicationRole> roleManager,
@@ -74,6 +78,7 @@ namespace MES.Controllers
             _memoryCache = memoryCache;
             _userService = userService;
             _environment = environment;
+            _distributedCache = distributedCache;
             _notification = notification;
             _userManager = userManager;
             _signInManager = signInManager;
@@ -224,6 +229,17 @@ namespace MES.Controllers
                 {
                     var user = await _userManager.FindByNameAsync(Input.Username);
 
+                    //updating activity tracking distributed cache
+                    var cachedTrackingData = JsonConvert.DeserializeObject<List<ActivityTrackingModel>>(_distributedCache.GetString(DistributedCacheIds.ActivityTracker.ToString()));
+                    var activityCoockieValue = Request.Cookies["Activity"];
+                    foreach (var item in cachedTrackingData.Where(a => a.UserId.Equals(activityCoockieValue)).ToList())
+                        item.UserId = user.Id;
+                    _distributedCache.SetString
+                           (DistributedCacheIds.ActivityTracker.ToString(),
+                           JsonConvert.SerializeObject(cachedTrackingData),
+                           new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromHours(2) });
+                    //
+
                     var returnUrl = Request.Form["returnUrl"].ToString();
                     if (!string.IsNullOrWhiteSpace(returnUrl))
                     {
@@ -231,11 +247,11 @@ namespace MES.Controllers
                     }
                     return RedirectToAction("Index", "Home");
                 }
-                if (result.RequiresTwoFactor)
+                else if (result.RequiresTwoFactor)
                 {
                     return RedirectToAction("LoginWith2fa");
                 }
-                if (result.IsLockedOut)
+                else if (result.IsLockedOut)
                 {
                     var user = await _userManager.FindByNameAsync(Input.Username);
                     if (!string.IsNullOrWhiteSpace(user.LockoutReason))
@@ -243,6 +259,10 @@ namespace MES.Controllers
                         TempData["msg"] = user.LockoutReason + " |danger";
                     }
                     return RedirectToAction("Lockout");
+                }
+                else if (result.IsNotAllowed)
+                {
+                    //Todo: redirect user to confirm phone number
                 }
                 else
                 {
@@ -475,6 +495,7 @@ namespace MES.Controllers
                 user.Lastname = input.Lastname;
                 user.Email = input.Email;
                 user.PhoneNumber = input.PhoneNumber;
+                user.PhoneNumberConfirmed = input.PhoneNumberConfirmed;
                 user.UserName = input.UserName;
                 user.AccessibleFromIpAddesses = ipList.Any() ? string.Join(";;", ipList) : string.Empty;
                 user.AccessibleFromPcNames = pcNames.Any() ? string.Join(";;", pcNames) : System.Net.Dns.GetHostEntry(HttpContext.Connection.RemoteIpAddress).HostName;
