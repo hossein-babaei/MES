@@ -242,4 +242,9 @@
         SystemEnums,
         ActivityTracker
     }
+
+    public enum SmsTemplateType
+    {
+        Confirmation
+    }
 }

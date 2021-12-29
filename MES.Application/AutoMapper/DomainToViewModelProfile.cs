@@ -19,6 +19,7 @@ namespace MES.Application.AutoMapper
             CreateMap<SystemCompanyMailSetting, SystemCompanyMailSettingViewModel>();
 
             CreateMap<SystemCompanySmsSetting, SystemCompanySmsSettingViewModel>();
+            CreateMap<SystemCompanySmsSetting, SystemCompanySmsCredentialsViewModel>();
 
             CreateMap<SystemCompanySmsTemplate, SystemCompanySmsTemplateViewModel>();
 

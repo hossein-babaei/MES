@@ -135,7 +135,6 @@ namespace MES.Application.ViewModels.System
 
         [Display(Name = "EditUserViewModel**PhoneNumber")]
         [StringLength(20, MinimumLength = 11, ErrorMessage = "{0} must be between {2} and {1} characters.")]
-        [RegularExpression(@"09(0[0-9]|1[0-9]|3[1-9]|2[1-9]|9[0-9])-?[0-9]{3}-?[0-9]{4}", ErrorMessage = "The phone number is not valid.")]
         public string PhoneNumber { get; set; }
 
         [Display(Name = "EditUserViewModel**PhoneNumberConfirmed")]
@@ -169,5 +168,27 @@ namespace MES.Application.ViewModels.System
 
         [Display(Name = "EditUserViewModel**Avatar")]
         public string Avatar { get; set; }
+    }
+
+    public class ConfirmPhoneNumberViewModel
+    {
+        [Display(Name = "ConfirmPhoneNumberViewModel**Code")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [RegularExpression(@"^[0-9]{6}$", ErrorMessage = "The entered code is not correct")]
+        public string Code { get; set; }
+
+
+        [Display(Name = "ConfirmPhoneNumberViewModel**PhoneNumber")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [StringLength(20, MinimumLength = 11, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string PhoneNumber { get; set; }
+    }
+
+    public class SendNewCodeViewModel
+    {
+        [Display(Name = "SendNewCodeViewModel**PhoneNumber")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [StringLength(20, MinimumLength = 11, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string PhoneNumber { get; set; }
     }
 }

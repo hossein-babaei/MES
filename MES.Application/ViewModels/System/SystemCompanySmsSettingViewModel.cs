@@ -11,4 +11,11 @@
         public long SystemCompanyId { get; set; }
         public string RowId { get; set; }
     }
+
+    public class SystemCompanySmsCredentialsViewModel
+    {
+        public long Id { get; set; }
+        public string Username { get; set; }
+        public string Password { get; set; }
+    }
 }

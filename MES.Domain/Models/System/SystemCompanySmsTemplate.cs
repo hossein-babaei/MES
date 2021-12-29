@@ -1,4 +1,5 @@
 ﻿using MES.Application.Library.Attributes;
+using MES.Application.Library.Enums;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.ComponentModel.DataAnnotations;
@@ -19,6 +20,10 @@ namespace MES.Domain.Models.System
         [Display(Name = "SystemCompanySmsTemplate**IsActive")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public bool IsActive { get; set; }
+
+        [Display(Name = "SystemCompanySmsTemplate**TemplateType")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public SmsTemplateType TemplateType { get; set; }
 
         [Required(ErrorMessage = "Filling {0} is required.")]
         [ForeignKey(nameof(SystemCompanySmsSetting))]

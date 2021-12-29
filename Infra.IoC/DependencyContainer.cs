@@ -17,6 +17,7 @@ using MES.Domain.CommandHandlers.System.SystemEnum;
 using MES.Domain.CommandHandlers.System.SystemEnumValue;
 using MES.Domain.CommandHandlers.System.SystemHelp;
 using MES.Domain.CommandHandlers.System.SystemLanguage;
+using MES.Domain.CommandHandlers.System.SystemLoginSlider;
 using MES.Domain.CommandHandlers.System.SystemMail;
 using MES.Domain.CommandHandlers.System.SystemModel;
 using MES.Domain.CommandHandlers.System.SystemModelProperty;
@@ -48,6 +49,7 @@ using MES.Domain.Commands.System.SystemEnum;
 using MES.Domain.Commands.System.SystemEnumValue;
 using MES.Domain.Commands.System.SystemHelp;
 using MES.Domain.Commands.System.SystemLanguage;
+using MES.Domain.Commands.System.SystemLoginSlider;
 using MES.Domain.Commands.System.SystemMail;
 using MES.Domain.Commands.System.SystemModel;
 using MES.Domain.Commands.System.SystemModelProperty;
@@ -168,6 +170,10 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<EditSystemLanguageCommand, List<PresentationNotifierModel>>, EditSystemLanguageHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemLanguageCommand, List<PresentationNotifierModel>>, DeleteSystemLanguageHandler>();
 
+            services.AddScoped<IRequestHandler<CreateSystemLoginSliderCommand, List<PresentationNotifierModel>>, CreateSystemLoginSliderHandler>();
+            services.AddScoped<IRequestHandler<EditSystemLoginSliderCommand, List<PresentationNotifierModel>>, EditSystemLoginSliderHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemLoginSliderCommand, List<PresentationNotifierModel>>, DeleteSystemLoginSliderHandler>();
+
             services.AddScoped<IRequestHandler<CreateSystemHelpCommand, List<PresentationNotifierModel>>, CreateSystemHelpHandler>();
             services.AddScoped<IRequestHandler<EditSystemHelpCommand, List<PresentationNotifierModel>>, EditSystemHelpHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemHelpCommand, List<PresentationNotifierModel>>, DeleteSystemHelpHandler>();
@@ -230,6 +236,7 @@ namespace MES.IoC
             services.AddScoped<ISystemModelService, SystemModelService>();
             services.AddScoped<ISystemModelPropertyService, SystemModelPropertyService>();
             services.AddScoped<ISystemLanguageService, SystemLanguageService>();
+            services.AddScoped<ISystemLoginSliderService, SystemLoginSliderService>();
             services.AddScoped<ISystemHelpService, SystemHelpService>();
             services.AddScoped<ISystemRouteService, SystemRouteService>();
             services.AddScoped<ISystemSecurityUserPermissionService, SystemSecurityUserPermissionService>();
@@ -257,6 +264,7 @@ namespace MES.IoC
             services.AddScoped<ISystemModelRepository, SystemModelRepository>();
             services.AddScoped<ISystemModelPropertyRepository, SystemModelPropertyRepository>();
             services.AddScoped<ISystemLanguageRepository, SystemLanguageRepository>();
+            services.AddScoped<ISystemLoginSliderRepository, SystemLoginSliderRepository>();
             services.AddScoped<ISystemHelpRepository, SystemHelpRepository>();
             services.AddScoped<ISystemRouteRepository, SystemRouteRepository>();
             services.AddScoped<ISystemModuleRepository, SystemModuleRepository>();

@@ -28,6 +28,7 @@ using MediatR;
 using MES.Mvc.Middlewares;
 using Microsoft.AspNetCore.Server.IISIntegration;
 using MES.Mvc.Filters;
+using MES.Application.Library.Extensions;
 
 namespace MES
 {
@@ -49,12 +50,16 @@ namespace MES
                 options.Cookie.IsEssential = true;
             });
 
-            services.AddDbContext<ApplicationDbContext>(options =>
+            services.AddDbContext<ApplicationDbContext>((sp, options) =>
+            {
                 options.UseSqlServer(
-                    Configuration.GetConnectionString("DefaultConnection"), opt =>
-                    {
-                        opt.UseHierarchyId();
-                    }));
+                        Configuration.GetConnectionString("DefaultConnection"), opt =>
+                        {
+                            opt.UseHierarchyId();
+                        });
+                options.AddInterceptors(new WithNoLockMechanism());
+                //sp.GetService<WithNoLockMechanism>();
+            });
 
             services.AddDatabaseDeveloperPageExceptionFilter();
 

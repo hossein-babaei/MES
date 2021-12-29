@@ -10,6 +10,7 @@ using MES.Domain.Commands.System.SystemCompanySmsTemplate;
 using MES.Domain.Commands.System.SystemEnum;
 using MES.Domain.Commands.System.SystemEnumValue;
 using MES.Domain.Commands.System.SystemLanguage;
+using MES.Domain.Commands.System.SystemLoginSlider;
 using MES.Domain.Commands.System.SystemMail;
 using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
@@ -79,9 +80,9 @@ namespace MES.Application.AutoMapper
 
 
             CreateMap<SystemCompanySmsTemplateViewModel, CreateSystemCompanySmsTemplateCommand>()
-                .ConstructUsing(c => new CreateSystemCompanySmsTemplateCommand(c.SmsTemplate, c.IsActive, c.SystemCompanySmsSettingId));
+                .ConstructUsing(c => new CreateSystemCompanySmsTemplateCommand(c.SmsTemplate, c.IsActive, c.TemplateType, c.SystemCompanySmsSettingId));
             CreateMap<SystemCompanySmsTemplateViewModel, EditSystemCompanySmsTemplateCommand>()
-                .ConstructUsing(c => new EditSystemCompanySmsTemplateCommand(c.Id, c.SmsTemplate, c.IsActive, c.SystemCompanySmsSettingId));
+                .ConstructUsing(c => new EditSystemCompanySmsTemplateCommand(c.Id, c.SmsTemplate, c.IsActive, c.TemplateType, c.SystemCompanySmsSettingId));
             CreateMap<SystemCompanySmsTemplateViewModel, DeleteSystemCompanySmsTemplateCommand>()
                 .ConstructUsing(c => new DeleteSystemCompanySmsTemplateCommand(c.Id));
 
@@ -119,6 +120,13 @@ namespace MES.Application.AutoMapper
                 .ConstructUsing(c => new EditSystemLanguageCommand(c.Id, c.Name, c.DisplayName, c.NativeName, c.LanguageShortName, c.RegionShortName, c.IsActive, c.IsSystemic));
             CreateMap<SystemLanguageViewModel, DeleteSystemLanguageCommand>()
                 .ConstructUsing(c => new DeleteSystemLanguageCommand(c.Id, c.Name, c.DisplayName, c.NativeName, c.LanguageShortName, c.RegionShortName, c.IsActive, c.IsSystemic));
+
+            CreateMap<SystemLoginSliderViewModel, CreateSystemLoginSliderCommand>()
+                .ConstructUsing(c => new CreateSystemLoginSliderCommand(c.Title, c.Description, c.Url, c.Image, c.Sequence, c.LanguageId));
+            CreateMap<SystemLoginSliderViewModel, EditSystemLoginSliderCommand>()
+                .ConstructUsing(c => new EditSystemLoginSliderCommand(c.Id, c.Title, c.Description, c.Url, c.Image, c.Sequence, c.LanguageId));
+            CreateMap<SystemLoginSliderViewModel, DeleteSystemLoginSliderCommand>()
+                .ConstructUsing(c => new DeleteSystemLoginSliderCommand(c.Id));
 
             CreateMap<SystemRouteViewModel, CreateSystemRouteCommand>()
                 .ConstructUsing(c => new CreateSystemRouteCommand(c.ControllerName, c.ActionName, c.QueryString, c.DisplayName, c.Type, c.FunctionId));

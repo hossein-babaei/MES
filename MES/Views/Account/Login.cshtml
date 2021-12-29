@@ -7,164 +7,56 @@
     var slider = (List<SystemLoginSlider>)ViewData["Slider"];
 }
 
-<!DOCTYPE html>
+<h2 id="form-title">@Localizer["Login to continue"]</h2>
 
-<html lang="@CultureInfo.CurrentCulture.TwoLetterISOLanguageName" @if (isRtl) { <text> dir="rtl" </text> }>
+<form autocomplete="off" method="post" id="login-form">
 
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="robots" content="none" />
-    <environment include="Development">
-        @if (isRtl)
-        {
-            <link href="~/lib/uikit/css/uikit-rtl.css" rel="stylesheet" />
-            <link href="~/lib/select2/css/select2.css" rel="stylesheet" />
-            <link href="~/css/login-rtl.css" rel="stylesheet" asp-append-version="true" />
-        }
-        else
-        {
-            <link href="~/lib/uikit/css/uikit.css" rel="stylesheet" />
-            <link href="~/lib/select2/css/select2.css" rel="stylesheet" />
-            <link href="~/css/login.css" rel="stylesheet" asp-append-version="true" />
-        }
-        <script src="~/lib/uikit/js/uikit-core.min.js"></script>
-    </environment>
-    <environment exclude="Development">
-        @if (isRtl)
-        {
-            <link href="~/lib/uikit/css/uikit-rtl.min.css" rel="stylesheet" />
-            <link href="~/lib/select2/css/select2.min.css" rel="stylesheet" />
-            <link href="~/css/login-rtl.min.css" rel="stylesheet" asp-append-version="true" />
-        }
-        else
-        {
-            <link href="~/lib/uikit/css/uikit.min.css" rel="stylesheet" />
-            <link href="~/lib/select2/css/select2.min.css" rel="stylesheet" />
-            <link href="~/css/login.min.css" rel="stylesheet" asp-append-version="true" />
-        }
-        <script src="~/lib/uikit/js/uikit-core.min.js"></script>
-    </environment>
-    <link href="~/core-ui/vendors/simple-line-icons/css/simple-line-icons.css" rel="stylesheet">
-</head>
+    <div asp-validation-summary="All" class="uk-text-danger"></div>
 
-<body>
-
-    <div class="uk-grid-collapse" data-uk-grid>
-
-        <div class="uk-width-expand uk-position-relative uk-visible@m">
-            <div id="auth-slider">
-
-                <div class="uk-position-relative uk-visible-toggle uk-light" tabindex="-1"
-                     data-uk-slideshow="ratio: 5:4; animation: fade; autoplay: true; autoplay-interval: 6000">
-
-                    <ul class="uk-slideshow-items" data-uk-height-viewport>
-                        @foreach (var slide in slider)
-                        {
-                            <li>
-                                <img src="/img/slider/@slide.Image" alt="@slide.Title" data-uk-cover>
-
-                                <div class="slider-overlay uk-position-center uk-position-small uk-text-center uk-light">
-                                    <h2 class="uk-margin-remove">@slide.Title</h2>
-                                    <p class="uk-margin-remove">@slide.Description</p>
-                                </div>
-                            </li>
-                        }
-                    </ul>
-
-                </div>
-
+    <div class="uk-grid-small uk-child-width-1-1" data-uk-grid>
+        @*<div>
+                <select class="custom-select">
+                    <option value="1">Main company</option>
+                    <option value="2">Test company</option>
+                    <option value="3">Second Test company</option>
+                </select>
+            </div>*@
+        <div>
+            <div class="hb-input-wrap">
+                <input class="hb-input" asp-for="Username">
+                <span class="focus-hb-input"></span>
+                <span class="label-hb-input">@Html.DisplayNameFor(a => a.Username)</span>
             </div>
         </div>
-
-        <div class="side-container uk-width-1-1 @if (isRtl) { <text>uk-flex-first</text> } ">
-            <div class="uk-width-1-1">
-
-                <div class="logo-container uk-text-center">
-                    <img src="/img/logo.png" alt="Company logo" />
-                </div>
-
-                <h2 id="form-title">@Localizer["Login to continue"]</h2>
-
-                <form autocomplete="off" method="post" id="login-form">
-
-                    <div asp-validation-summary="All" class="uk-text-danger"></div>
-
-                    <div class="uk-grid-small uk-child-width-1-1" data-uk-grid>
-                        @*<div>
-                                <select class="custom-select">
-                                    <option value="1">Main company</option>
-                                    <option value="2">Test company</option>
-                                    <option value="3">Second Test company</option>
-                                </select>
-                            </div>*@
-                        <div>
-                            <div class="hb-input-wrap">
-                                <input class="hb-input" asp-for="Username">
-                                <span class="focus-hb-input"></span>
-                                <span class="label-hb-input">@Html.DisplayNameFor(a => a.Username)</span>
-                            </div>
-                        </div>
-                        <div>
-                            <div class="hb-input-wrap">
-                                <input class="hb-input" asp-for="Password">
-                                <span class="focus-hb-input"></span>
-                                <span class="label-hb-input">@Html.DisplayNameFor(a => a.Password)</span>
-                            </div>
-                        </div>
-                        @*<div>
-                                <label class="uk-form-label">
-                                    <input class="uk-checkbox uk-border-rounded" type="checkbox" asp-for="TrustDevice" />
-                                    &ensp;<span>@Html.DisplayNameFor(a => a.TrustDevice) <span class="uk-text-primary">Device name</span></span>
-                                </label>
-                            </div>*@
-                    </div>
-                </form>
-
-                <button class="uk-width-1-1 uk-button uk-button-primary uk-button-large mgt15 rad-ten submit-btn" onclick="submitForm()">@Localizer["Login"]</button>
-
-                @*<div class="uk-alert-danger rad-ten" uk-alert>
-                        <a class="uk-alert-close" uk-close></a>
-                        <p>Invalid username / password.</p>
-                    </div>
-
-                    <div class="uk-alert-warning rad-ten" uk-alert>
-                        <a class="uk-alert-close" uk-close></a>
-                        <p>To get more support click here.</p>
-                    </div>
-
-                    <div class="uk-alert-danger rad-ten" uk-alert>
-                        <a class="uk-alert-close" uk-close></a>
-                        <p>Your license will expire in 10 days.</p>
-                    </div>*@
-
-                <hr>
-
-                <div class="uk-text-center">
-                    <img src="/img/software-logo.png" alt="Software logo" />
-                    <div>
-                        <span class="xs uk-text-light">&copy; @Localizer["All rights reserved"] | @Localizer["Version"] 1.0.0</span>
-                    </div>
-                </div>
-
+        <div>
+            <div class="hb-input-wrap">
+                <input class="hb-input" asp-for="Password">
+                <span class="focus-hb-input"></span>
+                <span class="label-hb-input">@Html.DisplayNameFor(a => a.Password)</span>
             </div>
         </div>
+        @*<div>
+                <label class="uk-form-label">
+                    <input class="uk-checkbox uk-border-rounded" type="checkbox" asp-for="TrustDevice" />
+                    &ensp;<span>@Html.DisplayNameFor(a => a.TrustDevice) <span class="uk-text-primary">Device name</span></span>
+                </label>
+            </div>*@
+    </div>
+</form>
 
+<button class="uk-width-1-1 uk-button uk-button-primary uk-button-large mgt15 rad-ten submit-btn" onclick="submitForm()">@Localizer["Login"]</button>
+
+@*<div class="uk-alert-danger rad-ten" uk-alert>
+        <a class="uk-alert-close" uk-close></a>
+        <p>Invalid username / password.</p>
     </div>
 
-    <div id="support-button">
-        <i class="icon-earphones-alt icons font-2xl"></i>
+    <div class="uk-alert-warning rad-ten" uk-alert>
+        <a class="uk-alert-close" uk-close></a>
+        <p>To get more support click here.</p>
     </div>
 
-    <script src="~/lib/uikit/js/components/slideshow.min.js"></script>
-    <script src="~/lib/jquery/jquery.min.js"></script>
-    <script src="~/lib/select2/js/select2.min.js"></script>
-    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
-    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
-    <script src="~/js/login.min.js" asp-append-version="true"></script>
-    <script src="~/lib/uikit/js/uikit-icons.min.js"></script>
-
-    <partial name="_Preloader" />
-</body>
-
-</html>
+    <div class="uk-alert-danger rad-ten" uk-alert>
+        <a class="uk-alert-close" uk-close></a>
+        <p>Your license will expire in 10 days.</p>
+    </div>*@

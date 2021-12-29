@@ -1,0 +1,96 @@
+﻿@{
+    Layout = null;
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+
+    var slider = (List<SystemLoginSlider>)ViewData["Slider"];
+}
+
+<!DOCTYPE html>
+
+<html lang="@CultureInfo.CurrentCulture.TwoLetterISOLanguageName" @if (isRtl) { <text> dir="rtl" </text> }>
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="none" />
+    <environment include="Development">
+        @if (isRtl)
+        {
+            <link href="~/lib/uikit/css/uikit-rtl.css" rel="stylesheet" />
+            <link href="~/lib/select2/css/select2.css" rel="stylesheet" />
+            <link href="~/css/authentication-rtl.css" rel="stylesheet" asp-append-version="true" />
+        }
+        else
+        {
+            <link href="~/lib/uikit/css/uikit.css" rel="stylesheet" />
+            <link href="~/lib/select2/css/select2.css" rel="stylesheet" />
+            <link href="~/css/authentication.css" rel="stylesheet" asp-append-version="true" />
+        }
+        <script src="~/lib/uikit/js/uikit-core.min.js"></script>
+    </environment>
+    <environment exclude="Development">
+        @if (isRtl)
+        {
+            <link href="~/lib/uikit/css/uikit-rtl.min.css" rel="stylesheet" />
+            <link href="~/lib/select2/css/select2.min.css" rel="stylesheet" />
+            <link href="~/css/authentication-rtl.min.css" rel="stylesheet" asp-append-version="true" />
+        }
+        else
+        {
+            <link href="~/lib/uikit/css/uikit.min.css" rel="stylesheet" />
+            <link href="~/lib/select2/css/select2.min.css" rel="stylesheet" />
+            <link href="~/css/authentication.min.css" rel="stylesheet" asp-append-version="true" />
+        }
+        <script src="~/lib/uikit/js/uikit-core.min.js"></script>
+    </environment>
+    <link href="~/core-ui/vendors/simple-line-icons/css/simple-line-icons.css" rel="stylesheet">
+</head>
+
+<body>
+
+    <div class="uk-grid-collapse" data-uk-grid>
+
+        <div class="uk-width-expand uk-position-relative uk-visible@m">
+            @await Component.InvokeAsync("AuthenticationSlideshow")
+        </div>
+
+        <div class="side-container uk-width-1-1 @if (isRtl) { <text>uk-flex-first</text> } ">
+            <div class="uk-width-1-1">
+
+                <div class="logo-container uk-text-center">
+                    <img src="/img/logo.png" alt="Company logo" />
+                </div>
+
+                <div>
+                    @RenderBody()
+                </div>
+
+                <hr>
+
+                <div class="uk-text-center">
+                    <img src="/img/software-logo.png" alt="Software logo" />
+                    <div>
+                        <span class="xs uk-text-light">&copy; @Localizer["All rights reserved"] | @Localizer["Version"] 1.0.0</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <div id="support-button">
+        <i class="icon-earphones-alt icons font-2xl"></i>
+    </div>
+
+    <script src="~/lib/uikit/js/components/slideshow.min.js"></script>
+    <script src="~/lib/jquery/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/js/authentication.min.js" asp-append-version="true"></script>
+    <script src="~/lib/uikit/js/uikit-icons.min.js"></script>
+
+    <partial name="_Preloader" />
+</body>
+
+</html>

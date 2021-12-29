@@ -1,0 +1,24 @@
+﻿@model IEnumerable<MES.Application.ViewModels.System.SystemLoginSliderViewModel>
+
+<div id="auth-slider">
+
+    <div class="uk-position-relative uk-visible-toggle uk-light" tabindex="-1"
+         data-uk-slideshow="ratio: 5:4; animation: fade; autoplay: true; autoplay-interval: 6000">
+
+        <ul class="uk-slideshow-items" data-uk-height-viewport>
+            @foreach (var slide in Model)
+            {
+                <li>
+                    <img src="/img/slider/@slide.Image" alt="@slide.Title" data-uk-cover>
+
+                    <div class="slider-overlay uk-position-center uk-position-small uk-text-center uk-light">
+                        <h2 class="uk-margin-remove">@slide.Title</h2>
+                        <p class="uk-margin-remove">@slide.Description</p>
+                    </div>
+                </li>
+            }
+        </ul>
+
+    </div>
+
+</div>

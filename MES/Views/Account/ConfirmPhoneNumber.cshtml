@@ -1,0 +1,31 @@
+﻿@model MES.Application.ViewModels.System.ConfirmPhoneNumberViewModel
+
+@{
+    Layout = "~";
+}
+
+<h2 id="form-title">@Localizer["Confirm phone number"]</h2>
+
+<form autocomplete="off" method="post" id="confirm-form">
+
+    <div asp-validation-summary="All" class="uk-text-danger"></div>
+
+    <div class="uk-grid-small uk-child-width-1-1" data-uk-grid>
+        <div>
+            <div class="hb-input-wrap">
+                <input class="hb-input" asp-for="PhoneNumber">
+                <span class="focus-hb-input"></span>
+                <span class="label-hb-input">@Html.DisplayNameFor(a => a.PhoneNumber)</span>
+            </div>
+        </div>
+        <div>
+            <div class="hb-input-wrap">
+                <input class="hb-input" asp-for="Code">
+                <span class="focus-hb-input"></span>
+                <span class="label-hb-input">@Html.DisplayNameFor(a => a.Code)</span>
+            </div>
+        </div>
+    </div>
+</form>
+
+<button class="uk-width-1-1 uk-button uk-button-primary uk-button-large mgt15 rad-ten submit-btn" onclick="submitForm()">@Localizer["Submit"]</button>

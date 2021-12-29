@@ -69,6 +69,10 @@ namespace MES.Controllers
         [Display(Name = "Home Page")]
         public async Task<IActionResult> Index()
         {
+            var y = db.SystemLanguage.AsNoTracking().ToList();
+          
+
+            var c = "";
             //var commaSeparatedEnum = "0, 10";
             //var arr = commaSeparatedEnum.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(a => (SystemPermissionTypes)Convert.ToInt32(a)).ToList();
 
@@ -79,6 +83,7 @@ namespace MES.Controllers
 
             //await _unitOfWork.CommitAsync();
 
+            string token = await ApiHelper.GetAuthToken(_userManager, User);
 
             //var date = UnixTimestamp.ConvertFromUnixTimestamp(1633865704253);
 
@@ -170,8 +175,6 @@ namespace MES.Controllers
             //     var b = result[1];
             // }
 
-            string token = await ApiHelper.GetAuthToken(_userManager, User);
-
             //var navs = await db.NavigationMap.Select(a => a.TreeId).ToListAsync();
 
             //foreach (var item in navs)
@@ -226,23 +229,24 @@ namespace MES.Controllers
         {
             var userId = _userManager.GetUserId(User);
             var referer = Request.Headers["Referer"].ToString().Replace($"{Request.Scheme}://{Request.Host}/", "").Split('/', StringSplitOptions.RemoveEmptyEntries);
+            if (_distributedCache.GetString(DistributedCacheIds.ActivityTracker.ToString()) is not null)
+            {
+                var cachedData = JsonConvert.DeserializeObject<List<ActivityTrackingModel>>
+                    (_distributedCache.GetString(DistributedCacheIds.ActivityTracker.ToString()));
 
-            var cachedData = JsonConvert.DeserializeObject<List<ActivityTrackingModel>>
-                (_distributedCache.GetString(DistributedCacheIds.ActivityTracker.ToString()));
+                var itemToRemove = cachedData.Where
+                    (a => a.UserId.Equals(userId) &&
+                    (referer.Length == 0 ? a.Controller.Equals("Home") && a.Action.Equals("Index") : a.Controller.Equals(referer[0]) && a.Action.Equals(referer[1]))
+                    ).OrderBy(a => a.DateTime).FirstOrDefault();
 
-            var itemToRemove = cachedData.Where
-                (a => a.UserId.Equals(userId) && 
-                (referer.Length == 0 ? a.Controller.Equals("Home") && a.Action.Equals("Index") : a.Controller.Equals(referer[0]) && a.Action.Equals(referer[1]))
-                ).OrderBy(a => a.DateTime).FirstOrDefault();
+                if (itemToRemove != null)
+                    cachedData.Remove(itemToRemove);
 
-            if (itemToRemove != null)
-                cachedData.Remove(itemToRemove);
-
-            _distributedCache.SetString
-                           (DistributedCacheIds.ActivityTracker.ToString(),
-                           JsonConvert.SerializeObject(cachedData),
-                           new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromHours(2) });
-
+                _distributedCache.SetString
+                               (DistributedCacheIds.ActivityTracker.ToString(),
+                               JsonConvert.SerializeObject(cachedData),
+                               new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromHours(2) });
+            }
             return Ok();
         }
 

@@ -9,6 +9,7 @@ using MES.Domain.Commands.System.SystemEnum;
 using MES.Domain.Commands.System.SystemEnumValue;
 using MES.Domain.Commands.System.SystemHelp;
 using MES.Domain.Commands.System.SystemLanguage;
+using MES.Domain.Commands.System.SystemLoginSlider;
 using MES.Domain.Commands.System.SystemMail;
 using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
@@ -81,6 +82,10 @@ namespace MES.Application.AutoMapper
             CreateMap<CreateSystemLanguageCommand, SystemLanguage>();
             CreateMap<EditSystemLanguageCommand, SystemLanguage>();
             CreateMap<DeleteSystemLanguageCommand, SystemLanguage>();
+
+            CreateMap<CreateSystemLoginSliderCommand, SystemLoginSlider>();
+            CreateMap<EditSystemLoginSliderCommand, SystemLoginSlider>();
+            CreateMap<DeleteSystemLoginSliderCommand, SystemLoginSlider>();
 
             CreateMap<CreateSystemRouteCommand, SystemRoute>();
             CreateMap<EditSystemRouteCommand, SystemRoute>();
