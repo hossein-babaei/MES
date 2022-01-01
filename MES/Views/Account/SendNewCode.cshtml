@@ -1,0 +1,24 @@
+﻿@model MES.Application.ViewModels.System.SendNewCodeViewModel
+
+@{
+    Layout = "~/Views/Shared/_AuthenticationLayout.cshtml";
+}
+
+<h2 id="form-title">@Localizer["Send new code"]</h2>
+
+<form autocomplete="off" method="post" id="send-code-form">
+
+    <div asp-validation-summary="All" class="uk-text-danger"></div>
+
+    <div class="uk-grid-small uk-child-width-1-1" data-uk-grid>
+        <div>
+            <div class="hb-input-wrap">
+                <input class="hb-input" value="@(ViewData["PhoneNumber"] is null ? "" : ViewData["PhoneNumber"].ToString())" asp-for="PhoneNumber">
+                <span class="focus-hb-input"></span>
+                <span class="label-hb-input">@Html.DisplayNameFor(a => a.PhoneNumber)</span>
+            </div>
+        </div>
+    </div>
+</form>
+
+<button class="uk-width-1-1 uk-button uk-button-primary uk-button-large mgt15 rad-ten submit-btn" onclick="submitGeneral('#send-code-form')">@Localizer["Submit"]</button>

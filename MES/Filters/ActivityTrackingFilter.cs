@@ -1,27 +1,34 @@
 ﻿using Helpers;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Models;
+using MES.Hubs;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Caching.Distributed;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Security.Claims;
+using System.Threading.Tasks;
+using System.Timers;
 
 namespace MES.Mvc.Filters
 {
-    public class ActivityTrackingFilter : IActionFilter
+    public class ActivityTrackingFilter : IActionFilter, IAsyncActionFilter
     {
+        private readonly IHubContext<SystemHub> _systemHub;
         private readonly IDistributedCache _distributedCache;
 
-        public ActivityTrackingFilter(IDistributedCache distributedCache)
+        public ActivityTrackingFilter(IHubContext<SystemHub> systemHub, IDistributedCache distributedCache)
         {
+            _systemHub = systemHub;
             _distributedCache = distributedCache;
         }
 
         public void OnActionExecuted(ActionExecutedContext context)
         {
+
         }
 
         public void OnActionExecuting(ActionExecutingContext context)
@@ -76,6 +83,31 @@ namespace MES.Mvc.Filters
                     }
                 }
             }
+        }
+
+        //public delegate void Action();
+        public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
+        {
+            this.OnActionExecuting(context);
+            var resultContext = await next();
+            this.OnActionExecuted(resultContext);
+
+            var httpCtx = context.HttpContext;
+            if (!httpCtx.Request.IsAjaxRequest())
+            {
+                var routeValues = (ControllerActionDescriptor)context.ActionDescriptor;
+                _ = Task.Run(async () =>
+                {
+                    await CallSignalR($"/{routeValues.ControllerName}/{routeValues.ActionName}");
+                });
+            }
+
+        }
+
+        private async Task CallSignalR(string action)
+        {
+            await Task.Delay(1);
+            await _systemHub.Clients.All.SendAsync("Test", action);
         }
     }
 }

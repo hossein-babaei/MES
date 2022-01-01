@@ -14,6 +14,7 @@ using System.Threading.Tasks;
 using X.PagedList;
 using MES.Domain.Interfaces.Helpers;
 using System.Collections.Generic;
+using MES.Application.Library.Models;
 
 namespace MES.Application.Services.System
 {
@@ -33,6 +34,11 @@ namespace MES.Application.Services.System
         public async Task<EditUserViewModel> GetEdit(string id)
         {
             return await _repository.Get().Where(a => a.Id.Equals(id)).AsNoTracking().ProjectTo<EditUserViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();
+        }
+
+        public async Task<UserProfileModel> GetUserProfileByName(string name)
+        {
+            return await _repository.Get().AsNoTracking().Where(a => a.UserName.Equals(name)).ProjectTo<UserProfileModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();
         }
 
         public async Task<bool> PhoneNumberIsDuplicate(string phoneNumber, string userId)

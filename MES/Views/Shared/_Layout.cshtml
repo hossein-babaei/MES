@@ -235,6 +235,11 @@
     }
     <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js"></script>
     <script src="~/js/system-hub.js" asp-append-version="true"></script>
+    <script>
+        systemConnection.on("Test", function (Id) {
+            console.log(Id);
+        });
+    </script>
     <script src="~/js/ticket-hub.js" asp-append-version="true"></script>
 
     @if (TempData["Notification"] is not null)

@@ -69,10 +69,6 @@ namespace MES.Controllers
         [Display(Name = "Home Page")]
         public async Task<IActionResult> Index()
         {
-            var y = db.SystemLanguage.AsNoTracking().ToList();
-          
-
-            var c = "";
             //var commaSeparatedEnum = "0, 10";
             //var arr = commaSeparatedEnum.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(a => (SystemPermissionTypes)Convert.ToInt32(a)).ToList();
 
@@ -240,12 +236,14 @@ namespace MES.Controllers
                     ).OrderBy(a => a.DateTime).FirstOrDefault();
 
                 if (itemToRemove != null)
+                {
                     cachedData.Remove(itemToRemove);
 
-                _distributedCache.SetString
-                               (DistributedCacheIds.ActivityTracker.ToString(),
-                               JsonConvert.SerializeObject(cachedData),
-                               new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromHours(2) });
+                    _distributedCache.SetString
+                                   (DistributedCacheIds.ActivityTracker.ToString(),
+                                   JsonConvert.SerializeObject(cachedData),
+                                   new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromHours(2) });
+                }    
             }
             return Ok();
         }

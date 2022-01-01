@@ -3,15 +3,15 @@
 var msgSound = document.getElementById('msg-sound');
 msgSound.volume = 0.3;
 
-var systemConnection = new signalR.HubConnectionBuilder().withUrl("/system-hub").build();
+var systemHubConnection = new signalR.HubConnectionBuilder().withUrl(`/system-hub?path=${pathName}`).build();
 
-systemConnection.on("IncreaseUnreadMessageQuantity", function (quantity) {
+systemHubConnection.on("IncreaseUnreadMessageQuantity", function (quantity) {
     var currentQuantity = parseInt($('#message-drop-toggle .badge-info').text());
     $('#message-drop-toggle .badge-info').text(currentQuantity + quantity);
     msgSound.play();
 });
 
-systemConnection.on("DecreaseUnreadMessageQuantity", function (quantity) {
+systemHubConnection.on("DecreaseUnreadMessageQuantity", function (quantity) {
     var currentQuantity = parseInt($('#message-drop-toggle .badge-info').text());
     if (quantity <= currentQuantity) {
         var x = currentQuantity - quantity;
@@ -20,13 +20,13 @@ systemConnection.on("DecreaseUnreadMessageQuantity", function (quantity) {
 });
 
 
-systemConnection.on("IncreaseUnreadWorkflowMessageQuantity", function (quantity) {
+systemHubConnection.on("IncreaseUnreadWorkflowMessageQuantity", function (quantity) {
     var currentQuantity = parseInt($('#workflow-message-quantity .badge-success').text());
     $('#workflow-message-quantity .badge-success').text(currentQuantity + quantity);
     msgSound.play();
 });
 
-systemConnection.on("DecreaseUnreadWorkflowMessageQuantity", function (quantity) {
+systemHubConnection.on("DecreaseUnreadWorkflowMessageQuantity", function (quantity) {
     var currentQuantity = parseInt($('#workflow-message-quantity .badge-success').text());
     if (quantity <= currentQuantity) {
         var x = currentQuantity - quantity;
@@ -36,7 +36,7 @@ systemConnection.on("DecreaseUnreadWorkflowMessageQuantity", function (quantity)
 
 async function start() {
     try {
-        await systemConnection.start().catch(function (err) {
+        await systemHubConnection.start().catch(function (err) {
             return console.error(err.toString());
         });
         console.log('connected to /system-hub');
@@ -47,6 +47,6 @@ async function start() {
     }
 }
 
-systemConnection.onclose(async () => { await start(); });
+systemHubConnection.onclose(async () => { await start(); });
 
 start();

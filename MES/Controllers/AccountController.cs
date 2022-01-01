@@ -215,10 +215,8 @@ namespace MES.Controllers
         [HttpGet]
         [AllowAnonymous]
         [Display(Name = "Login Form")]
-        public async Task<IActionResult> Login()
+        public IActionResult Login()
         {
-            var languageId = await db.SystemLanguage.Where(a => a.Name.Equals(culture)).Select(a => a.Id).SingleAsync();
-            ViewData["Slider"] = await db.SystemLoginSlider.AsNoTracking().Where(a => a.LanguageId.Equals(languageId)).OrderBy(a => a.Sequence).ToListAsync();
             return View();
         }
 
@@ -408,7 +406,26 @@ namespace MES.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> Logout(string returnUrl = null)
         {
+            string userId = _userManager.GetUserId(User);
             await _signInManager.SignOutAsync();
+
+            _memoryCache.Dispose();
+            var cacheString = _distributedCache.GetString(DistributedCacheIds.UserProfile.ToString());
+            if (cacheString is not null)
+            {
+                var distCache = JsonConvert.DeserializeObject<List<UserProfileModel>>(cacheString);
+                var distItem = distCache.SingleOrDefault(a => a.Id.Equals(userId));
+                if (distItem is not null)
+                {
+                    distCache.Remove(distItem);
+
+                    await _distributedCache.SetStringAsync(DistributedCacheIds.UserProfile.ToString(), JsonConvert.SerializeObject(distCache),
+                        new DistributedCacheEntryOptions
+                        {
+                            SlidingExpiration = TimeSpan.FromHours(2)
+                        });
+                }
+            }
 
             TempData.Put("Notification", _notification.CustomSuccess(_localizer["You have successfully logged out."].ToString()));
 
@@ -993,5 +1010,16 @@ namespace MES.Controllers
             return Redirect(Request.Headers["Referer"].ToString());
         }
         #endregion
+
+        [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
+        public IActionResult UsersMonitor()
+        {
+            string cacheString = _distributedCache.GetString(DistributedCacheIds.ActivityTracker.ToString());
+            if (cacheString is not null)
+                return View(JsonConvert.DeserializeObject<List<ActivityTrackingModel>>(cacheString));
+
+            return View(new List<ActivityTrackingModel>());
+        }
     }
 }

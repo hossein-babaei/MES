@@ -85,10 +85,13 @@ $(".hb-input").on("focusout", function () {
 //    alert();
 //}
 
-function submitForm() {
-    var form = $('#login-form');
-    if (form.valid() == true) {
-        $('#preloader').fadeIn();
-        form.submit();
+function preloader() {
+    $('#preloader').fadeToggle();
+}
+
+function submitGeneral(formId) {
+    if ($(formId).valid() == true) {
+        preloader();
+        $(formId).submit();
     }
 }

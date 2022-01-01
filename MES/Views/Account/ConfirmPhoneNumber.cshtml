@@ -1,7 +1,7 @@
 ﻿@model MES.Application.ViewModels.System.ConfirmPhoneNumberViewModel
 
 @{
-    Layout = "~";
+    Layout = "~/Views/Shared/_AuthenticationLayout.cshtml";
 }
 
 <h2 id="form-title">@Localizer["Confirm phone number"]</h2>
@@ -13,7 +13,7 @@
     <div class="uk-grid-small uk-child-width-1-1" data-uk-grid>
         <div>
             <div class="hb-input-wrap">
-                <input class="hb-input" asp-for="PhoneNumber">
+                <input class="hb-input" value="@ViewData["PhoneNumber"].ToString()" asp-for="PhoneNumber">
                 <span class="focus-hb-input"></span>
                 <span class="label-hb-input">@Html.DisplayNameFor(a => a.PhoneNumber)</span>
             </div>
@@ -28,4 +28,4 @@
     </div>
 </form>
 
-<button class="uk-width-1-1 uk-button uk-button-primary uk-button-large mgt15 rad-ten submit-btn" onclick="submitForm()">@Localizer["Submit"]</button>
+<button class="uk-width-1-1 uk-button uk-button-primary uk-button-large mgt15 rad-ten submit-btn" onclick="submitGeneral('#confirm-form')">@Localizer["Submit"]</button>

@@ -1,7 +1,7 @@
 ﻿@model LoginVM
 
 @{
-    Layout = null;
+    Layout = "~/Views/Shared/_AuthenticationLayout.cshtml";
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
 
     var slider = (List<SystemLoginSlider>)ViewData["Slider"];
@@ -44,7 +44,7 @@
     </div>
 </form>
 
-<button class="uk-width-1-1 uk-button uk-button-primary uk-button-large mgt15 rad-ten submit-btn" onclick="submitForm()">@Localizer["Login"]</button>
+<button class="uk-width-1-1 uk-button uk-button-primary uk-button-large mgt15 rad-ten submit-btn" onclick="submitGeneral('#login-form')">@Localizer["Login"]</button>
 
 @*<div class="uk-alert-danger rad-ten" uk-alert>
         <a class="uk-alert-close" uk-close></a>

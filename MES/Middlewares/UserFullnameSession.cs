@@ -1,7 +1,18 @@
-﻿using MES.Infra.Data.Context;
+﻿using MES.Application.Interfaces.System;
+using MES.Application.Library.Enums;
+using MES.Application.Library.Models;
+using MES.Domain.Models;
+using MES.Infra.Data.Context;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Caching.Memory;
+using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Middlewares
@@ -16,28 +27,46 @@ namespace Middlewares
             _next = next;
         }
 
-        public async Task InvokeAsync(HttpContext httpContext, ApplicationDbContext _context)
+        public async Task InvokeAsync(HttpContext httpContext, ISystemUserService systemUserService, IMemoryCache memoryCache, IDistributedCache distributedCache)
         {
-            if (httpContext.Session != null)
+            if (!memoryCache.TryGetValue(MemoryCacheIds.UserProfile.ToString(), out UserProfileModel memCache) ||
+                distributedCache.GetString(DistributedCacheIds.UserProfile.ToString()) is null)
             {
                 var u = httpContext.User;
                 if (u.Identity.IsAuthenticated)
                 {
                     string userName = httpContext.User.Identity.Name;
-                    if (httpContext.Session.GetString("Name") == null || httpContext.Session.GetString("Avatar") == null)
+                    var userProfile = await systemUserService.GetUserProfileByName(userName);
+                    memoryCache.Set(MemoryCacheIds.UserProfile.ToString(), userProfile, new MemoryCacheEntryOptions
                     {
-                        var x = await _context.ApplicationUser.AsNoTracking().SingleOrDefaultAsync(a => a.UserName.Equals(userName));
-                        httpContext.Session.SetString("Name", $"{x.Firstname} {x.Lastname}");
-                        httpContext.Session.SetString("Avatar", string.IsNullOrEmpty(x.Avatar) ? "" : x.Avatar);
-                    }
-                }
-                else
-                {
-                    if (httpContext.Session.Get("Name") != null)
-                        httpContext.Session.Remove("Name");
+                        SlidingExpiration = TimeSpan.FromHours(2),
+                        Priority = CacheItemPriority.High
+                    });
 
-                    if (httpContext.Session.Get("Avatar") != null)
-                        httpContext.Session.Remove("Avatar");
+                    var cacheString = distributedCache.GetString(DistributedCacheIds.UserProfile.ToString());
+                    if (cacheString is null)
+                    {
+                        await distributedCache.SetStringAsync(DistributedCacheIds.UserProfile.ToString(),
+                            JsonConvert.SerializeObject(new List<UserProfileModel> { userProfile }),
+                            new DistributedCacheEntryOptions
+                            {
+                                SlidingExpiration = TimeSpan.FromHours(2)
+                            });
+                    }
+                    else
+                    {
+                        var distCache = JsonConvert.DeserializeObject<List<UserProfileModel>>(cacheString);
+                        var distItem = distCache.SingleOrDefault(a => a.Id.Equals(userProfile.Id));
+                        if (distItem is not null)
+                            distCache.Remove(distItem);
+
+                        distCache.Add(userProfile);
+                        await distributedCache.SetStringAsync(DistributedCacheIds.UserProfile.ToString(), JsonConvert.SerializeObject(distCache),
+                            new DistributedCacheEntryOptions
+                            {
+                                SlidingExpiration = TimeSpan.FromHours(2)
+                            });
+                    }
                 }
             }
 
