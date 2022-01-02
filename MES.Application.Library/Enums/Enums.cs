@@ -246,7 +246,8 @@
 
     public enum MemoryCacheIds
     {
-        UserProfile
+        UserProfile,
+        NavigationMap
     }
 
     public enum SmsTemplateType

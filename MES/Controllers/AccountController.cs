@@ -11,6 +11,7 @@ using MES.Application.Library.PresentationNotifier;
 using MES.Application.Library.SmsSender;
 using MES.Application.Library.SmsSender.Models;
 using MES.Application.Library.StaticContents;
+using MES.Application.ViewModels;
 using MES.Application.ViewModels.System;
 using MES.Domain.Base.Interfaces;
 using MES.Domain.Models;
@@ -418,7 +419,6 @@ namespace MES.Controllers
                 if (distItem is not null)
                 {
                     distCache.Remove(distItem);
-
                     await _distributedCache.SetStringAsync(DistributedCacheIds.UserProfile.ToString(), JsonConvert.SerializeObject(distCache),
                         new DistributedCacheEntryOptions
                         {
@@ -1015,11 +1015,55 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Read)]
         public IActionResult UsersMonitor()
         {
-            string cacheString = _distributedCache.GetString(DistributedCacheIds.ActivityTracker.ToString());
-            if (cacheString is not null)
-                return View(JsonConvert.DeserializeObject<List<ActivityTrackingModel>>(cacheString));
+            string trackingCacheString = _distributedCache.GetString(DistributedCacheIds.ActivityTracker.ToString());
+            if (trackingCacheString is not null)
+            {
+                var viewData = new List<UsersMonitorViewModel>();
+                var trackingData = JsonConvert.DeserializeObject<List<ActivityTrackingModel>>(trackingCacheString);
+                var profileData = JsonConvert.DeserializeObject<List<UserProfileModel>>(_distributedCache.GetString(DistributedCacheIds.UserProfile.ToString()));
 
-            return View(new List<ActivityTrackingModel>());
+                foreach (var userProfile in profileData.AsParallel())
+                {
+                    var relatedToItemTrackingData = trackingData.Where(a => a.UserId.Equals(userProfile.Id)).ToList();
+                    if (relatedToItemTrackingData.Any())
+                    {
+                        foreach (var item in relatedToItemTrackingData)
+                            viewData.Add(new UsersMonitorViewModel
+                            {
+                                Id = item.Id,
+                                UserId = item.UserId,
+                                Action = item.Action,
+                                Avatar = userProfile.Avatar,
+                                Controller = item.Controller,
+                                DateTime = item.DateTime,
+                                DeviceName = item.DeviceName,
+                                Fullname = userProfile.Firstname + " " + userProfile.Lastname,
+                                IpAddress = item.IpAddress
+                            });
+
+                        trackingData.RemoveAll(o => relatedToItemTrackingData.Select(o => o.Id).Contains(o.Id));
+                    }
+                }
+
+                if (trackingData.Any())
+                    foreach (var item in trackingData)
+                        viewData.Add(new UsersMonitorViewModel
+                        {
+                            Id = item.Id,
+                            UserId = item.UserId,
+                            Action = item.Action,
+                            Avatar = "",
+                            Controller = item.Controller,
+                            DateTime = item.DateTime,
+                            DeviceName = item.DeviceName,
+                            Fullname = "---",
+                            IpAddress = item.IpAddress
+                        });
+                        
+                return View(viewData);
+            }
+
+            return View(new List<UsersMonitorViewModel>());
         }
     }
 }

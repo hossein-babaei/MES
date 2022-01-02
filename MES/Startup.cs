@@ -149,8 +149,9 @@ namespace MES
             });
             #endregion
 
-            services.AddDistributedMemoryCache();
             services.AddSession();
+            services.AddDistributedMemoryCache();
+            services.AddMemoryCache();
 
             services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
             services.AddSingleton(HtmlEncoder.Create(allowedRanges: new[] { UnicodeRanges.BasicLatin, UnicodeRanges.Arabic }));
@@ -210,7 +211,7 @@ namespace MES
 
             app.UseRequestLocalization(new RequestLocalizationOptions()
             {
-                DefaultRequestCulture = new RequestCulture(MES.Mvc.Configurations.ConfigurationManager.AppSetting["Localization:DefaultRequestCulture"]),
+                DefaultRequestCulture = new RequestCulture(ConfigurationManager.AppSetting["Localization:DefaultRequestCulture"]),
                 SupportedCultures = supportedCultures,
                 SupportedUICultures = supportedCultures,
                 RequestCultureProviders = new List<IRequestCultureProvider>()
@@ -237,7 +238,7 @@ namespace MES
             app.UseSession();
 
             //Add user fullname and avatar to session memory
-            app.UseUserFullnameSession();
+            app.UseUserProfileCache();
 
             //Cache client side translate with "ClientSideTranslates" cache key
             app.UseClientSideTranslateCache();

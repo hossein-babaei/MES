@@ -9,9 +9,9 @@ using Microsoft.Extensions.Caching.Distributed;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
-using System.Timers;
 
 namespace MES.Mvc.Filters
 {
@@ -31,6 +31,7 @@ namespace MES.Mvc.Filters
 
         }
 
+        private ActivityTrackingModel model;
         public void OnActionExecuting(ActionExecutingContext context)
         {
             var httpCtx = context.HttpContext;
@@ -40,7 +41,7 @@ namespace MES.Mvc.Filters
                 var routeValues = (ControllerActionDescriptor)context.ActionDescriptor;
                 if (!routeValues.ActionName.Equals("BeforeUnload"))
                 {
-                    var model = new ActivityTrackingModel
+                    model = new ActivityTrackingModel
                     {
                         Action = routeValues.ActionName,
                         Controller = routeValues.ControllerName,
@@ -96,18 +97,41 @@ namespace MES.Mvc.Filters
             if (!httpCtx.Request.IsAjaxRequest())
             {
                 var routeValues = (ControllerActionDescriptor)context.ActionDescriptor;
-                _ = Task.Run(async () =>
+                if (!routeValues.ActionName.Equals("BeforeUnload") && !routeValues.ActionName.Equals("HttpStatusCodeHandler"))
                 {
-                    await CallSignalR($"/{routeValues.ControllerName}/{routeValues.ActionName}");
-                });
+                    _ = Task.Run(async () =>
+                    {
+                        await CallSignalRAdd(model.Id, model.UserId, model.DateTime, model.Controller, model.Action, model.IpAddress, model.DeviceName);
+                    });
+                }
             }
 
         }
 
-        private async Task CallSignalR(string action)
+        private async Task CallSignalRAdd(string id, string userId, DateTime dateTime, string controller, string action, string ipAddress, string deviceName)
         {
             await Task.Delay(1);
-            await _systemHub.Clients.All.SendAsync("Test", action);
+
+            string date = $"{dateTime.ToShortDateString()}<br />{dateTime.ToShortTimeString()}";
+            var userProfileString = _distributedCache.GetString(DistributedCacheIds.UserProfile.ToString());
+            if (userProfileString is not null)
+            {
+                var userProfileCache = JsonConvert.DeserializeObject<List<UserProfileModel>>(userProfileString);
+                var userProfile = userProfileCache.SingleOrDefault(a => a.Id.Equals(userId));
+
+                if (userProfile is null)
+                    await _systemHub.Clients.Group("UsersMonitor").SendAsync("AddMonitorItem", id, "", $"Browser-{userId}", date, controller, action, ipAddress, deviceName);
+                else
+                    await _systemHub.Clients.Group("UsersMonitor").SendAsync("AddMonitorItem", id, userProfile.Avatar, userProfile.Firstname + " " + userProfile.Lastname, date, controller, action, ipAddress, deviceName);
+            }
+            else
+                await _systemHub.Clients.Group("UsersMonitor").SendAsync("AddMonitorItem", id, "", $"Browser-{userId}", date, controller, action, ipAddress, deviceName);
+        }
+
+        private async Task CallSignalRRemove(string id)
+        {
+            await Task.Delay(1);
+            await _systemHub.Clients.Group("UsersMonitor").SendAsync("RemoveMonitorItem", id);
         }
     }
 }

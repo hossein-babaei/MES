@@ -1,13 +1,13 @@
 ﻿@model IEnumerable<ChatSidebarVM>
-@using Microsoft.AspNetCore.Http
-@inject IHttpContextAccessor HttpContextAccessor
+@using Microsoft.Extensions.Caching.Memory
+@inject IMemoryCache memoryCache
 
 @{
     ViewData["Title"] = PgLocalizer["Chat"];
     var lang = CultureInfo.CurrentCulture.Name;
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
 
-    string fullName = HttpContextAccessor.HttpContext.Session.GetString("Name");
+    var userProfile = memoryCache.Get<MES.Application.Library.Models.UserProfileModel>(MemoryCacheIds.UserProfile.ToString());
 }
 
 @section TelerikCss{
@@ -248,6 +248,6 @@
 </div>
 
 <input id="this-user-id" type="hidden" value="@ViewData["UserId"].ToString()" />
-<input id="user-fullname" type="hidden" value="@fullName" />
+<input id="user-fullname" type="hidden" value="@userProfile.Firstname @userProfile.Lastname" />
 <input id="is-rtl" type="hidden" value="@Convert.ToInt32(isRtl)" />
 <input id="ckeditor-lang" type="hidden" value="@CultureInfo.CurrentCulture.TwoLetterISOLanguageName" />

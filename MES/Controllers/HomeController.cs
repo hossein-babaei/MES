@@ -217,7 +217,8 @@ namespace MES.Controllers
         [ResponseCache(Duration = 600)]
         public JsonResult GetClientSideTranslates()
         {
-            return Json(JsonConvert.DeserializeObject<List<ClientSideTranslatesVM>>(_distributedCache.GetString("ClientSideTranslates")).Where(a => a.LanguageName.Equals(culture)).ToList());
+            return Json(true);
+            //return Json(JsonConvert.DeserializeObject<List<ClientSideTranslatesVM>>(_distributedCache.GetString("ClientSideTranslates")).Where(a => a.LanguageName.Equals(culture)).ToList());
         }
 
         [HttpPost]

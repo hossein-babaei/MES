@@ -1,4 +1,5 @@
 ﻿using Helpers;
+using MES.Application.Library.Enums;
 using MES.Domain.Models;
 using MES.Infra.Data.Context;
 using MES.Mvc.Models;
@@ -46,12 +47,12 @@ namespace MES.Components
             var navigationMapTypeId = await _context.NavigationMapType.AsNoTracking().Where(a => a.RowId.Equals(navigationMapTypeRowId)).Select(a => a.Id).SingleAsync();
 
 
-            var navigationMap = _memoryCache.Get<List<NavigationMapVM>>($"NavigationMap-{navigationMapTypeId}");
+            var navigationMap = _memoryCache.Get<List<NavigationMapVM>>($"{MemoryCacheIds.NavigationMap}-{User.Identity.Name}-{navigationMapTypeId}");
             if (navigationMap == null)
             {
                 await BuildSecurityTree.Build(_memoryCache, navigationMapTypeId, _context, _userManager.GetUserId(UserClaimsPrincipal));
 
-                navigationMap = _memoryCache.Get<List<NavigationMapVM>>($"NavigationMap-{navigationMapTypeId}");
+                navigationMap = _memoryCache.Get<List<NavigationMapVM>>($"{MemoryCacheIds.NavigationMap}-{User.Identity.Name}-{navigationMapTypeId}");
             }
 
             return View(navigationMap);

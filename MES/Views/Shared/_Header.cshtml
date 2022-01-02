@@ -1,5 +1,5 @@
-﻿@using Microsoft.AspNetCore.Http
-@inject IHttpContextAccessor HttpContextAccessor
+﻿@using Microsoft.Extensions.Caching.Memory
+@inject IMemoryCache memoryCache
 
 @{
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
@@ -9,7 +9,7 @@
         dropdownMenuAlign = "dropdown-menu-left";
     }
 
-    string avatar = HttpContextAccessor.HttpContext.Session.GetString("Avatar");
+    var userProfile = memoryCache.Get<MES.Application.Library.Models.UserProfileModel>(MemoryCacheIds.UserProfile.ToString());
 }
 <header class="app-header navbar">
 
@@ -203,13 +203,13 @@
         <li class="nav-item dropdown">
 
             <a class="nav-link nav-link" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">
-                @if (string.IsNullOrEmpty(avatar))
+                @if (string.IsNullOrEmpty(userProfile.Avatar))
                 {
                     <i class="icon-user icons font-2xl px-2"></i>
                 }
                 else
                 {
-                    <img class="img-avatar" src="/img/avatar/@avatar">
+                    <img class="img-avatar" src="/img/avatar/@userProfile.Avatar">
                 }
             </a>
 

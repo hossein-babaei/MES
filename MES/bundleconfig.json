@@ -394,5 +394,11 @@
     "inputFiles": [
       "wwwroot/css/authentication-rtl.css"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/account/users-monitor.min.js",
+    "inputFiles": [
+      "wwwroot/js/account/users-monitor.js"
+    ]
   }
 ]

@@ -798,6 +798,6 @@ $(document).ready(function () {
 //    setToLocalStorageWithExpiry('beforeunload', 'beforeunload', 1);
 //});
 
-window.onbeforeunload = function (evt) {
-    navigator.sendBeacon('/Home/BeforeUnload', new FormData());
-};
+//window.onbeforeunload = function (evt) {
+//    navigator.sendBeacon('/Home/BeforeUnload', new FormData());
+//};
