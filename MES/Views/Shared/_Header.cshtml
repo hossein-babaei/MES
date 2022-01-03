@@ -1,5 +1,6 @@
 ﻿@using Microsoft.Extensions.Caching.Memory
 @inject IMemoryCache memoryCache
+@inject Microsoft.AspNetCore.Identity.UserManager<ApplicationUser> _userManager
 
 @{
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
@@ -9,7 +10,7 @@
         dropdownMenuAlign = "dropdown-menu-left";
     }
 
-    var userProfile = memoryCache.Get<MES.Application.Library.Models.UserProfileModel>(MemoryCacheIds.UserProfile.ToString());
+    var userProfile = memoryCache.Get<MES.Application.Library.Models.UserProfileModel>($"{MemoryCacheIds.UserProfile}-{_userManager.GetUserId(User)}");
 }
 <header class="app-header navbar">
 
@@ -230,8 +231,8 @@
                     <span class="badge badge-info">42</span>
                 </a>
                 @*<div class="dropdown-header text-center">
-                    <strong>Settings</strong>
-                </div>*@
+                        <strong>Settings</strong>
+                    </div>*@
                 <a class="dropdown-item" asp-action="ChangePassword" asp-controller="Account">
                     <i class="fa fa-unlock"></i> @Localizer["Change password"]
                 </a>

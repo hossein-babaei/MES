@@ -50,7 +50,7 @@ namespace MES.Components
             var navigationMap = _memoryCache.Get<List<NavigationMapVM>>($"{MemoryCacheIds.NavigationMap}-{User.Identity.Name}-{navigationMapTypeId}");
             if (navigationMap == null)
             {
-                await BuildSecurityTree.Build(_memoryCache, navigationMapTypeId, _context, _userManager.GetUserId(UserClaimsPrincipal));
+                await BuildSecurityTree.Build(_memoryCache, navigationMapTypeId, _context, _userManager.GetUserId(UserClaimsPrincipal), User.Identity.Name);
 
                 navigationMap = _memoryCache.Get<List<NavigationMapVM>>($"{MemoryCacheIds.NavigationMap}-{User.Identity.Name}-{navigationMapTypeId}");
             }

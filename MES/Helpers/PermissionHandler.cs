@@ -42,7 +42,7 @@ namespace Helpers
                 if (isAuthenticated)
                 {
 
-                    var permissionData = _memoryCache.Get<List<UserSecurityTreeModel>>("UserPermissionTree");
+                    var permissionData = _memoryCache.Get<List<UserSecurityTreeModel>>($"{MemoryCacheIds.UserPermissionTree}-{context.User.Identity.Name}");
 
                     if (permissionData != null)
                     {
@@ -91,7 +91,7 @@ namespace Helpers
         /// <param name="memoryCache">ImemoryCache instance</param>
         /// <param name="navigationMapTypeId">Id of navigation map type</param>
         /// <returns>Void</returns>
-        public static async Task Build(IMemoryCache memoryCache, long navigationMapTypeId, ApplicationDbContext db, string userId)
+        public static async Task Build(IMemoryCache memoryCache, long navigationMapTypeId, ApplicationDbContext db, string userId, string userName)
         {
             var userPermissions = await db.SystemSecurityUserPermissions.Include(a => a.Types_UserPermissionId).AsNoTracking().Where(a => a.UserId.Equals(userId) && a.FunctionId.HasValue).ToListAsync();
 
@@ -178,13 +178,13 @@ namespace Helpers
             }).ToList();
 
             //set to cache
-            memoryCache.Set("UserPermissionTree", finalList, new MemoryCacheEntryOptions
+            memoryCache.Set($"{MemoryCacheIds.UserPermissionTree}-{userName}", finalList, new MemoryCacheEntryOptions
             {
                 SlidingExpiration = TimeSpan.FromMinutes(20),
                 Priority = CacheItemPriority.High,
             });
 
-            memoryCache.Set($"NavigationMap-{navigationMapTypeId}", finalNavigationMap, new MemoryCacheEntryOptions
+            memoryCache.Set($"{MemoryCacheIds.NavigationMap}-{userName}-{navigationMapTypeId}", finalNavigationMap, new MemoryCacheEntryOptions
             {
                 SlidingExpiration = TimeSpan.FromMinutes(20),
                 Priority = CacheItemPriority.High,

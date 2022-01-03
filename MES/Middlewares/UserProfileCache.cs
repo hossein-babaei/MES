@@ -5,10 +5,9 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Caching.Memory;
-using Newtonsoft.Json;
 using System;
-using System.Collections.Generic;
 using System.Linq;
+using System.Security.Claims;
 using System.Threading.Tasks;
 
 namespace Middlewares
@@ -17,62 +16,34 @@ namespace Middlewares
     public class UserProfileCache
     {
         private readonly RequestDelegate _next;
-        private readonly IMemoryCache _memoryCache;
-        private readonly IDistributedCache _distributedCache;
 
-        public UserProfileCache(RequestDelegate next, IMemoryCache memoryCache, IDistributedCache distributedCache)
+        public UserProfileCache(RequestDelegate next)
         {
             _next = next;
-            _memoryCache = memoryCache;
-            _distributedCache = distributedCache;
         }
 
-        public async Task InvokeAsync(HttpContext httpContext, ISystemUserService systemUserService)
+        public async Task InvokeAsync(HttpContext httpContext, ISystemUserService systemUserService, IMemoryCache memoryCache)
         {
             lock (this)
             {
+                if (!httpContext.Session.Keys.Any())
+                    httpContext.Session.SetString("SessionId", httpContext.Session.Id);
+
                 if (httpContext.Request.Path.HasValue)
                     if (!httpContext.Request.Path.Value.ToString().ToLower().Contains("hub") &&
                         !httpContext.Request.Path.Value.ToString().ToLower().Contains("beforeunload"))
-                        if (!_memoryCache.TryGetValue(MemoryCacheIds.UserProfile.ToString(), out UserProfileModel memCache) ||
-                            _distributedCache.GetString(DistributedCacheIds.UserProfile.ToString()) is null)
+                        if (!memoryCache.TryGetValue(MemoryCacheIds.UserProfile.ToString(), out UserProfileModel memCache))
                         {
-                            
                             var u = httpContext.User;
                             if (u.Identity.IsAuthenticated)
                             {
                                 string userName = httpContext.User.Identity.Name;
                                 var userProfile = systemUserService.GetUserProfileByName(userName).Result;
-                                _memoryCache.Set(MemoryCacheIds.UserProfile.ToString(), userProfile, new MemoryCacheEntryOptions
+                                memoryCache.Set($"{MemoryCacheIds.UserProfile}-{httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier)}", userProfile, new MemoryCacheEntryOptions
                                 {
                                     SlidingExpiration = TimeSpan.FromHours(2),
                                     Priority = CacheItemPriority.High
                                 });
-
-                                var cacheString = _distributedCache.GetString(DistributedCacheIds.UserProfile.ToString());
-                                if (cacheString is null)
-                                {
-                                    _distributedCache.SetString(DistributedCacheIds.UserProfile.ToString(),
-                                       JsonConvert.SerializeObject(new List<UserProfileModel> { userProfile }),
-                                       new DistributedCacheEntryOptions
-                                       {
-                                           SlidingExpiration = TimeSpan.FromHours(2)
-                                       });
-                                }
-                                else
-                                {
-                                    var distCache = JsonConvert.DeserializeObject<List<UserProfileModel>>(cacheString);
-                                    var distItem = distCache.SingleOrDefault(a => a.Id.Equals(userProfile.Id));
-                                    if (distItem is not null)
-                                        distCache.Remove(distItem);
-
-                                    distCache.Add(userProfile);
-                                    _distributedCache.SetString(DistributedCacheIds.UserProfile.ToString(), JsonConvert.SerializeObject(distCache),
-                                       new DistributedCacheEntryOptions
-                                       {
-                                           SlidingExpiration = TimeSpan.FromHours(2)
-                                       });
-                                }
                             }
                         }
             }

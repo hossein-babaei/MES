@@ -26,16 +26,16 @@
                         <th>@Html.DisplayNameFor(model => model.Avatar)</th>
                         <th>@Html.DisplayNameFor(model => model.Fullname)</th>
                         <th>@Html.DisplayNameFor(model => model.DateTime)</th>
-                        <th>@Html.DisplayNameFor(model => model.Controller)</th>
-                        <th>@Html.DisplayNameFor(model => model.Action)</th>
+                        <th>@Html.DisplayNameFor(model => model.LastActivityPath)</th>
                         <th>@Html.DisplayNameFor(model => model.IpAddress)</th>
                         <th>@Html.DisplayNameFor(model => model.DeviceName)</th>
+                        <th>@Localizer["Activity List"]</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var item in Model)
                     {
-                        <tr data-row-id="@item.Id">
+                        <tr data-row-id="@item.ActivityId" data-list="@string.Join(";;", item.TrackingIdList)">
                             <td>
                                 @if (string.IsNullOrEmpty(item.Avatar))
                                 {
@@ -46,12 +46,14 @@
                                     <img class="img-avatar" src="/img/avatar/@item.Avatar">
                                 }
                             </td>
-                            <td>@item.Fullname</td>
+                            <td>@item.Fullname (@item.TrackingIdList.Count)</td>
                             <td>@item.DateTime.ToShortDateString()<br />@item.DateTime.ToShortTimeString()</td>
-                            <td>@item.Controller</td>
-                            <td>@item.Action</td>
+                            <td>@item.LastActivityPath</td>
                             <td>@item.IpAddress</td>
                             <td>@item.DeviceName</td>
+                            <td>
+                                <button class="btn btn-info btn-sm" onclick="getActivityList('@item.SessionId', '@item.Fullname')"><span class="fa fa-list"></span></button>
+                            </td>
                         </tr>
                         i++;
                     }

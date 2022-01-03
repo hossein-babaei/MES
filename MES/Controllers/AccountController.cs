@@ -410,22 +410,7 @@ namespace MES.Controllers
             string userId = _userManager.GetUserId(User);
             await _signInManager.SignOutAsync();
 
-            _memoryCache.Dispose();
-            var cacheString = _distributedCache.GetString(DistributedCacheIds.UserProfile.ToString());
-            if (cacheString is not null)
-            {
-                var distCache = JsonConvert.DeserializeObject<List<UserProfileModel>>(cacheString);
-                var distItem = distCache.SingleOrDefault(a => a.Id.Equals(userId));
-                if (distItem is not null)
-                {
-                    distCache.Remove(distItem);
-                    await _distributedCache.SetStringAsync(DistributedCacheIds.UserProfile.ToString(), JsonConvert.SerializeObject(distCache),
-                        new DistributedCacheEntryOptions
-                        {
-                            SlidingExpiration = TimeSpan.FromHours(2)
-                        });
-                }
-            }
+            _memoryCache.Remove($"{MemoryCacheIds.UserProfile}-{userId}");
 
             TempData.Put("Notification", _notification.CustomSuccess(_localizer["You have successfully logged out."].ToString()));
 
@@ -1020,47 +1005,58 @@ namespace MES.Controllers
             {
                 var viewData = new List<UsersMonitorViewModel>();
                 var trackingData = JsonConvert.DeserializeObject<List<ActivityTrackingModel>>(trackingCacheString);
-                var profileData = JsonConvert.DeserializeObject<List<UserProfileModel>>(_distributedCache.GetString(DistributedCacheIds.UserProfile.ToString()));
+                var profileCacheKeys = _memoryCache.CacheKeys().Where(a => a.StartsWith(MemoryCacheIds.UserProfile.ToString())).Select(a => a.Remove(0, MemoryCacheIds.UserProfile.ToString().Count() + 1)).ToList();
 
-                foreach (var userProfile in profileData.AsParallel())
+                foreach (var cacheKey in profileCacheKeys.AsParallel())
                 {
-                    var relatedToItemTrackingData = trackingData.Where(a => a.UserId.Equals(userProfile.Id)).ToList();
+                    var relatedToItemTrackingData = trackingData.Where(a => a.UserId.Equals(cacheKey)).ToList();
+                    var sessions = relatedToItemTrackingData.Select(a => a.SessionId).Distinct().ToList();
                     if (relatedToItemTrackingData.Any())
                     {
-                        foreach (var item in relatedToItemTrackingData)
+                        var userProfile = _memoryCache.Get<UserProfileModel>($"{MemoryCacheIds.UserProfile}-{cacheKey}");
+
+                        foreach (var item in sessions)
+                        {
+                            var lastActivityItem = relatedToItemTrackingData.Where(a => a.SessionId.Equals(item)).OrderByDescending(a => a.DateTime).First();
                             viewData.Add(new UsersMonitorViewModel
                             {
-                                Id = item.Id,
-                                UserId = item.UserId,
-                                Action = item.Action,
+                                ActivityId = lastActivityItem.Id,
+                                SessionId = item,
+                                UserId = cacheKey,
                                 Avatar = userProfile.Avatar,
-                                Controller = item.Controller,
-                                DateTime = item.DateTime,
-                                DeviceName = item.DeviceName,
+                                DateTime = lastActivityItem.DateTime,
+                                DeviceName = lastActivityItem.DeviceName,
                                 Fullname = userProfile.Firstname + " " + userProfile.Lastname,
-                                IpAddress = item.IpAddress
+                                IpAddress = lastActivityItem.IpAddress,
+                                LastActivityPath = $"/{lastActivityItem.Controller}/{lastActivityItem.Action}",
+                                TrackingIdList = relatedToItemTrackingData.Where(a => a.SessionId.Equals(item)).Select(a => a.Id).ToList()
                             });
+                        }
 
                         trackingData.RemoveAll(o => relatedToItemTrackingData.Select(o => o.Id).Contains(o.Id));
                     }
                 }
 
                 if (trackingData.Any())
-                    foreach (var item in trackingData)
+                    foreach (var sessionId in trackingData.Select(o => o.SessionId).Distinct())
+                    {
+                        var item = trackingData.Where(o => o.SessionId.Equals(sessionId)).OrderByDescending(o => o.DateTime).First();
                         viewData.Add(new UsersMonitorViewModel
                         {
-                            Id = item.Id,
+                            ActivityId = item.Id,
+                            SessionId = item.SessionId,
                             UserId = item.UserId,
-                            Action = item.Action,
                             Avatar = "",
-                            Controller = item.Controller,
                             DateTime = item.DateTime,
                             DeviceName = item.DeviceName,
-                            Fullname = "---",
-                            IpAddress = item.IpAddress
+                            Fullname = _localizer["Anonymous"],
+                            IpAddress = item.IpAddress,
+                            LastActivityPath = $"/{item.Controller}/{item.Action}",
+                            TrackingIdList = new List<string> { item.Id }
                         });
-                        
-                return View(viewData);
+                    }
+
+                return View(viewData.OrderByDescending(a => a.DateTime));
             }
 
             return View(new List<UsersMonitorViewModel>());

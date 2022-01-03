@@ -240,14 +240,14 @@
         ClientSideTranslates,
         SystemModels,
         SystemEnums,
-        ActivityTracker,
-        UserProfile
+        ActivityTracker
     }
 
     public enum MemoryCacheIds
     {
         UserProfile,
-        NavigationMap
+        NavigationMap,
+        UserPermissionTree
     }
 
     public enum SmsTemplateType

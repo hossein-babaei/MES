@@ -222,6 +222,7 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [AllowAnonymous]
         public IActionResult BeforeUnload()
         {
             var userId = _userManager.GetUserId(User);

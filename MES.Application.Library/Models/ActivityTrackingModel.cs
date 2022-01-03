@@ -7,6 +7,7 @@ namespace MES.Application.Library.Models
     {
         public string Id { get; set; } = Guid.NewGuid().ToString();
         public string UserId { get; set; }
+        public string SessionId { get; set; }
 
         [Display(Name = "ActivityTrackingModel**IpAddress")]
         public string IpAddress { get; set; }

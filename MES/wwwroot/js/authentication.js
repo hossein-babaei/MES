@@ -95,3 +95,7 @@ function submitGeneral(formId) {
         $(formId).submit();
     }
 }
+
+window.onbeforeunload = function (evt) {
+    navigator.sendBeacon('/Home/BeforeUnload', new FormData());
+};

@@ -148,8 +148,11 @@ namespace MES
                 options.WaitForJobsToComplete = true;
             });
             #endregion
-
-            services.AddSession();
+            
+            services.AddSession(o=> {
+                o.Cookie.IsEssential = true;
+                o.Cookie.Name = "|";
+            });
             services.AddDistributedMemoryCache();
             services.AddMemoryCache();
 
@@ -221,7 +224,7 @@ namespace MES
                 }
             });
 
-            app.UseWhen(context => !context.Request.IsAjaxRequest(), appBuilder =>
+            app.UseWhen(context => !(context.Request.IsAjaxRequest() || context.Request.IsStaticContent()), appBuilder =>
             {
                 appBuilder.UseStatusCodePagesWithReExecute("/error/{0}");
             });
