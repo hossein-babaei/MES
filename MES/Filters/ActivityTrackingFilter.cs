@@ -20,6 +20,7 @@ namespace MES.Mvc.Filters
     public class ActivityTrackingFilter : IActionFilter, IAsyncActionFilter
     {
         private ActivityTrackingModel model;
+        private string itemToRemoveId = "";
         private readonly IHubContext<SystemHub> _systemHub;
         private readonly IMemoryCache _memoryCache;
         private readonly IDistributedCache _distributedCache;
@@ -33,7 +34,44 @@ namespace MES.Mvc.Filters
 
         public void OnActionExecuted(ActionExecutedContext context)
         {
+            var httpCtx = context.HttpContext;
+            if (!httpCtx.Request.IsAjaxRequest())
+            {
+                string cacheString = _distributedCache.GetString(DistributedCacheIds.ActivityTracker.ToString());
+                var routeValues = (ControllerActionDescriptor)context.ActionDescriptor;
+                if (routeValues.ActionName.Equals("BeforeUnload"))
+                {
+                    string userId = "";
+                    if (context.HttpContext.User.Identity.IsAuthenticated)
+                        userId = httpCtx.User.FindFirstValue(ClaimTypes.NameIdentifier);
+                    else
+                        userId = httpCtx.Request.Cookies["Activity"];
 
+                    var referer = httpCtx.Request.Headers["Referer"].ToString().Replace($"{httpCtx.Request.Scheme}://{httpCtx.Request.Host}/", "").Split('/', StringSplitOptions.RemoveEmptyEntries);
+                    
+                    if (cacheString is not null)
+                    {
+                        var cachedData = JsonConvert.DeserializeObject<List<ActivityTrackingModel>>(cacheString);
+
+                        var itemToRemove = cachedData.Where
+                            (a => a.UserId.Equals(userId) && a.SessionId.Equals(httpCtx.Session.Id) &&
+                            (referer.Length == 0 ? a.Controller.Equals("Home") && a.Action.Equals("Index") : a.Controller.Equals(referer[0]) && a.Action.Equals(referer[1]))
+                            ).OrderBy(a => a.DateTime).FirstOrDefault();
+
+                        if (itemToRemove != null)
+                        {
+                            cachedData.Remove(itemToRemove);
+
+                            _distributedCache.SetString
+                                           (DistributedCacheIds.ActivityTracker.ToString(),
+                                           JsonConvert.SerializeObject(cachedData),
+                                           new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromHours(2) });
+
+                            itemToRemoveId = itemToRemove.Id;
+                        }
+                    }
+                }
+            }
         }
 
         public void OnActionExecuting(ActionExecutingContext context)
@@ -42,9 +80,9 @@ namespace MES.Mvc.Filters
 
             if (!httpCtx.Request.IsAjaxRequest())
             {
-                
+                string cacheString = _distributedCache.GetString(DistributedCacheIds.ActivityTracker.ToString());
                 var routeValues = (ControllerActionDescriptor)context.ActionDescriptor;
-                if (!routeValues.ActionName.Equals("BeforeUnload"))
+                if (!routeValues.ActionName.Equals("BeforeUnload") && !routeValues.ActionName.Equals("HttpStatusCodeHandler"))
                 {
                     model = new ActivityTrackingModel
                     {
@@ -73,7 +111,6 @@ namespace MES.Mvc.Filters
                         }
                     }
 
-                    string cacheString = _distributedCache.GetString(DistributedCacheIds.ActivityTracker.ToString());
                     if (cacheString is null)
                         _distributedCache.SetString
                             (DistributedCacheIds.ActivityTracker.ToString(),
@@ -89,62 +126,55 @@ namespace MES.Mvc.Filters
                             new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromHours(2) });
                     }
                 }
-
-                
             }
         }
 
-        //public delegate void Action();
         public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
         {
-
             this.OnActionExecuting(context);
 
             var routeValues = (ControllerActionDescriptor)context.ActionDescriptor;
-            if (!routeValues.ActionName.Equals("BeforeUnload"))
-                await Task.Delay(600);
+            //if (!routeValues.ActionName.Equals("BeforeUnload"))
+            //    await Task.Delay(600);
 
             var resultContext = await next();
             this.OnActionExecuted(resultContext);
 
-            //var cacheEntries = _memoryCache.CacheEntries();
-
             var httpCtx = context.HttpContext;
             if (!httpCtx.Request.IsAjaxRequest())
             {
-               
                 if (!routeValues.ActionName.Equals("BeforeUnload") && !routeValues.ActionName.Equals("HttpStatusCodeHandler"))
-                {
                     _ = Task.Run(async () =>
                     {
                         await CallSignalRAdd();
                     });
-                }
+                else
+                    _ = Task.Run(async () =>
+                    {
+                        await CallSignalRRemove();
+                    });
             }
 
         }
 
         private async Task CallSignalRAdd()
         {
-            await Task.Delay(1);
-
-            string date = $"{model.DateTime.ToShortDateString()}<br />{model.DateTime.ToShortTimeString()}";
+            string date = $"{model.DateTime:yyyy/MM/dd}<br />{model.DateTime:hh:mm:ss}";
 
             if (_memoryCache.TryGetValue($"{MemoryCacheIds.UserProfile}-{model.UserId}", out UserProfileModel userProfile))
             {
                 if (userProfile is null)
-                    await _systemHub.Clients.Group("UsersMonitor").SendAsync("AddMonitorItem", model.Id, "", $"Browser-{model.UserId}", date, model.Controller, model.Action, model.IpAddress, model.DeviceName);
+                    await _systemHub.Clients.Group("UsersMonitor").SendAsync("AddMonitorItem", model.Id, model.UserId, model.SessionId, "", $"Browser-{model.UserId}", date, $"/{model.Controller}/{model.Action}", model.IpAddress, model.DeviceName);
                 else
-                    await _systemHub.Clients.Group("UsersMonitor").SendAsync("AddMonitorItem", model.Id, userProfile.Avatar, userProfile.Firstname + " " + userProfile.Lastname, date, model.Controller, model.Action, model.IpAddress, model.DeviceName);
+                    await _systemHub.Clients.Group("UsersMonitor").SendAsync("AddMonitorItem", model.Id, model.UserId, model.SessionId, userProfile.Avatar, userProfile.Firstname + " " + userProfile.Lastname, date, $"/{model.Controller}/{model.Action}", model.IpAddress, model.DeviceName);
             }
             else
-                await _systemHub.Clients.Group("UsersMonitor").SendAsync("AddMonitorItem", model.Id, "", $"Browser-{model.UserId}", date, model.Controller, model.Action, model.IpAddress, model.DeviceName);
+                await _systemHub.Clients.Group("UsersMonitor").SendAsync("AddMonitorItem", model.Id, model.UserId, model.SessionId, "", $"Browser-{model.UserId}", date, $"/{model.Controller}/{model.Action}", model.IpAddress, model.DeviceName);
         }
 
-        private async Task CallSignalRRemove(string id)
+        private async Task CallSignalRRemove()
         {
-            await Task.Delay(1);
-            await _systemHub.Clients.Group("UsersMonitor").SendAsync("RemoveMonitorItem", id);
+            await _systemHub.Clients.Group("UsersMonitor").SendAsync("RemoveMonitorItem", itemToRemoveId);
         }
     }
 }

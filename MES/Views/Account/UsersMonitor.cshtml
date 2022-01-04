@@ -23,6 +23,7 @@
             <table class="table table-sm table-responsive-sm table-bordered m-0">
                 <thead>
                     <tr>
+                        <th>@Html.DisplayNameFor(model => model.SessionId)</th>
                         <th>@Html.DisplayNameFor(model => model.Avatar)</th>
                         <th>@Html.DisplayNameFor(model => model.Fullname)</th>
                         <th>@Html.DisplayNameFor(model => model.DateTime)</th>
@@ -35,7 +36,8 @@
                 <tbody>
                     @foreach (var item in Model)
                     {
-                        <tr data-row-id="@item.ActivityId" data-list="@string.Join(";;", item.TrackingIdList)">
+                        <tr id="@item.SessionId-@item.UserId" data-activity-id="@item.ActivityId" data-list="@string.Join(";;", item.TrackingIdList)">
+                            <td>@item.SessionId</td>
                             <td>
                                 @if (string.IsNullOrEmpty(item.Avatar))
                                 {
@@ -46,11 +48,11 @@
                                     <img class="img-avatar" src="/img/avatar/@item.Avatar">
                                 }
                             </td>
-                            <td>@item.Fullname (@item.TrackingIdList.Count)</td>
-                            <td>@item.DateTime.ToShortDateString()<br />@item.DateTime.ToShortTimeString()</td>
-                            <td>@item.LastActivityPath</td>
-                            <td>@item.IpAddress</td>
-                            <td>@item.DeviceName</td>
+                            <td>@item.Fullname (<span class="quantity">@item.TrackingIdList.Count</span>)</td>
+                            <td class="date-time">@item.DateTime.ToString("yyyy/MM/dd")<br />@item.DateTime.ToString("hh:mm:ss")</td>
+                            <td class="path">@item.LastActivityPath</td>
+                            <td class="ip-address">@item.IpAddress</td>
+                            <td class="device-name">@item.DeviceName</td>
                             <td>
                                 <button class="btn btn-info btn-sm" onclick="getActivityList('@item.SessionId', '@item.Fullname')"><span class="fa fa-list"></span></button>
                             </td>

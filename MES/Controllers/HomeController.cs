@@ -39,6 +39,8 @@ using Microsoft.AspNetCore.HttpOverrides;
 using MES.Application.Library.Extensions;
 using MES.Application.Library.Extenstions;
 using MES.Application.Library.Models;
+using Microsoft.AspNetCore.SignalR;
+using MES.Hubs;
 
 namespace MES.Controllers
 {
@@ -51,16 +53,18 @@ namespace MES.Controllers
         private readonly IDistributedCache _distributedCache;
         private readonly IMemoryCache _memoryCache;
         private readonly ILogger<HomeController> _logger;
+        private readonly IHubContext<SystemHub> _systemHub;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly string culture = CultureInfo.CurrentCulture.Name;
 
-        public HomeController(IUnitOfWork unitOfWork, ApplicationDbContext context, IDistributedCache distributedCache, IMemoryCache memoryCache, ILogger<HomeController> logger, UserManager<ApplicationUser> userManager)
+        public HomeController(IUnitOfWork unitOfWork, ApplicationDbContext context, IDistributedCache distributedCache, IMemoryCache memoryCache, ILogger<HomeController> logger, IHubContext<SystemHub> systemHub, UserManager<ApplicationUser> userManager)
         {
             _unitOfWork = unitOfWork;
             db = context;
             _distributedCache = distributedCache;
             _memoryCache = memoryCache;
             _logger = logger;
+            _systemHub = systemHub;
             _userManager = userManager;
         }
 
@@ -217,36 +221,37 @@ namespace MES.Controllers
         [ResponseCache(Duration = 600)]
         public JsonResult GetClientSideTranslates()
         {
-            return Json(true);
-            //return Json(JsonConvert.DeserializeObject<List<ClientSideTranslatesVM>>(_distributedCache.GetString("ClientSideTranslates")).Where(a => a.LanguageName.Equals(culture)).ToList());
+            return Json(JsonConvert.DeserializeObject<List<ClientSideTranslatesVM>>(_distributedCache.GetString("ClientSideTranslates")).Where(a => a.LanguageName.Equals(culture)).ToList());
         }
 
         [HttpPost]
         [AllowAnonymous]
         public IActionResult BeforeUnload()
         {
-            var userId = _userManager.GetUserId(User);
-            var referer = Request.Headers["Referer"].ToString().Replace($"{Request.Scheme}://{Request.Host}/", "").Split('/', StringSplitOptions.RemoveEmptyEntries);
-            if (_distributedCache.GetString(DistributedCacheIds.ActivityTracker.ToString()) is not null)
-            {
-                var cachedData = JsonConvert.DeserializeObject<List<ActivityTrackingModel>>
-                    (_distributedCache.GetString(DistributedCacheIds.ActivityTracker.ToString()));
+            //var userId = _userManager.GetUserId(User);
+            //var referer = Request.Headers["Referer"].ToString().Replace($"{Request.Scheme}://{Request.Host}/", "").Split('/', StringSplitOptions.RemoveEmptyEntries);
+            //var cacheString = _distributedCache.GetString(DistributedCacheIds.ActivityTracker.ToString());
+            //if (cacheString is not null)
+            //{
+            //    var cachedData = JsonConvert.DeserializeObject<List<ActivityTrackingModel>>(cacheString);
 
-                var itemToRemove = cachedData.Where
-                    (a => a.UserId.Equals(userId) &&
-                    (referer.Length == 0 ? a.Controller.Equals("Home") && a.Action.Equals("Index") : a.Controller.Equals(referer[0]) && a.Action.Equals(referer[1]))
-                    ).OrderBy(a => a.DateTime).FirstOrDefault();
+            //    var itemToRemove = cachedData.Where
+            //        (a => a.UserId.Equals(userId) && a.SessionId.Equals(HttpContext.Session.Id) &&
+            //        (referer.Length == 0 ? a.Controller.Equals("Home") && a.Action.Equals("Index") : a.Controller.Equals(referer[0]) && a.Action.Equals(referer[1]))
+            //        ).OrderBy(a => a.DateTime).FirstOrDefault();
 
-                if (itemToRemove != null)
-                {
-                    cachedData.Remove(itemToRemove);
+            //    if (itemToRemove != null)
+            //    {
+            //        cachedData.Remove(itemToRemove);
 
-                    _distributedCache.SetString
-                                   (DistributedCacheIds.ActivityTracker.ToString(),
-                                   JsonConvert.SerializeObject(cachedData),
-                                   new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromHours(2) });
-                }    
-            }
+            //        _distributedCache.SetString
+            //                       (DistributedCacheIds.ActivityTracker.ToString(),
+            //                       JsonConvert.SerializeObject(cachedData),
+            //                       new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromHours(2) });
+
+            //        await _systemHub.Clients.Group("UsersMonitor").SendAsync("RemoveMonitorItem", itemToRemove.Id);
+            //    }    
+            //}
             return Ok();
         }
 

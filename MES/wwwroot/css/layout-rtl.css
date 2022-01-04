@@ -1,4 +1,62 @@
-﻿.xxs {
+﻿.color-change-green {
+    -webkit-animation: color-change-green 2s linear alternate both;
+    animation: color-change-green 2s linear alternate both;
+}
+
+@-webkit-keyframes color-change-green {
+    25% {
+        background: #0ca64d;
+        color: #fff;
+    }
+
+    75% {
+        background: #0ca64d;
+        color: #fff;
+    }
+}
+
+@keyframes color-change-green {
+    25% {
+        background: #0ca64d;
+        color: #fff;
+    }
+
+    75% {
+        background: #0ca64d;
+        color: #fff;
+    }
+}
+
+.color-change-red {
+    -webkit-animation: color-change-red 2s linear alternate both;
+    animation: color-change-red 2s linear alternate both;
+}
+
+@-webkit-keyframes color-change-red {
+    25% {
+        background: #e43836;
+        color: #fff;
+    }
+
+    75% {
+        background: #e43836;
+        color: #fff;
+    }
+}
+
+@keyframes color-change-red {
+    25% {
+        background: #e43836;
+        color: #fff;
+    }
+
+    75% {
+        background: #e43836;
+        color: #fff;
+    }
+}
+
+.xxs {
     font-size: 0.675rem
 }
 
