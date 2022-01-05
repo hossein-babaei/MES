@@ -228,16 +228,24 @@ namespace MES.Controllers
         [AllowAnonymous]
         public IActionResult BeforeUnload()
         {
-            //var userId = _userManager.GetUserId(User);
-            //var referer = Request.Headers["Referer"].ToString().Replace($"{Request.Scheme}://{Request.Host}/", "").Split('/', StringSplitOptions.RemoveEmptyEntries);
-            //var cacheString = _distributedCache.GetString(DistributedCacheIds.ActivityTracker.ToString());
+            //string userId = "";
+            //if (User.Identity.IsAuthenticated)
+            //    userId = _userManager.GetUserId(User);
+            //else
+            //    userId = HttpContext.Request.Cookies["Activity"];
+
+            //var referer = HttpContext.Request.Headers["Referer"].ToString().Replace($"{HttpContext.Request.Scheme}://{HttpContext.Request.Host}/", "").Split('/', StringSplitOptions.RemoveEmptyEntries);
+
+            //string cacheString = _distributedCache.GetString(DistributedCacheIds.ActivityTracker.ToString());
             //if (cacheString is not null)
             //{
             //    var cachedData = JsonConvert.DeserializeObject<List<ActivityTrackingModel>>(cacheString);
 
             //    var itemToRemove = cachedData.Where
             //        (a => a.UserId.Equals(userId) && a.SessionId.Equals(HttpContext.Session.Id) &&
-            //        (referer.Length == 0 ? a.Controller.Equals("Home") && a.Action.Equals("Index") : a.Controller.Equals(referer[0]) && a.Action.Equals(referer[1]))
+            //        (referer.Length == 0 ? a.Controller.Equals("Home") && a.Action.Equals("Index") :
+            //        referer.Length == 1 ? a.Controller.Equals(referer[0]) && a.Action.Equals("Index") :
+            //        a.Controller.Equals(referer[0]) && a.Action.Equals(referer[1]))
             //        ).OrderBy(a => a.DateTime).FirstOrDefault();
 
             //    if (itemToRemove != null)
@@ -249,8 +257,8 @@ namespace MES.Controllers
             //                       JsonConvert.SerializeObject(cachedData),
             //                       new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromHours(2) });
 
-            //        await _systemHub.Clients.Group("UsersMonitor").SendAsync("RemoveMonitorItem", itemToRemove.Id);
-            //    }    
+            //        _systemHub.Clients.Group("UsersMonitor").SendAsync("RemoveMonitorItem", itemToRemove.Id);
+            //    }
             //}
             return Ok();
         }

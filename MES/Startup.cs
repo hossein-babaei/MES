@@ -79,10 +79,12 @@ namespace MES
 
             services.AddLocalization(options => options.ResourcesPath = "Resources");
 
-            services.AddControllersWithViews(o =>
-            {
-                o.Filters.Add<ActivityTrackingFilter>();
-            })
+            services.AddControllersWithViews(
+            //    o =>
+            //{
+            //    o.Filters.Add<ActivityTrackingFilter>();
+            //}
+            )
                 .AddRazorRuntimeCompilation()
                 .AddViewLocalization()
                 .AddDataAnnotationsLocalization(opt => { opt.DataAnnotationLocalizerProvider = (type, factory) => factory.Create(typeof(DataAnnotationResource)); });
@@ -149,7 +151,7 @@ namespace MES
             });
             #endregion
             
-            services.AddSession(o=> {
+            services.AddSession(o => {
                 o.Cookie.IsEssential = true;
                 o.Cookie.Name = "|";
             });
@@ -234,11 +236,11 @@ namespace MES
             app.UseRouting();
 
             app.UseAuthentication();
-            app.UseAuthorization();
+            app.UseAuthorization(); 
+            
+            app.UseSession();
 
             app.SchedulerRunner();
-
-            app.UseSession();
 
             //Add user fullname and avatar to session memory
             app.UseUserProfileCache();
@@ -248,6 +250,8 @@ namespace MES
 
             //Cache all system models and system enums to distributed cache
             app.UseSystemModelAndEnumCache();
+
+            app.UseActivityTracking();
 
             app.UseEndpoints(endpoints =>
             {

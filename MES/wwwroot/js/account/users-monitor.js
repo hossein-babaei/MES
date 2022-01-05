@@ -10,7 +10,7 @@
         parentTag.find('.device-name').text(DeviceName);
 
         var childIdStr = parentTag.data('list');
-        if (childIdStr.length > 0) 
+        if (childIdStr.length > 0)
             parentTag.data('list', childIdStr + ';;' + Id);
         else
             parentTag.data('list', Id);
@@ -19,7 +19,8 @@
             parentTag.removeClass('color-change-red');
         parentTag.addClass('color-change-green');
 
-        $('#append table tbody').prepend(parentTag[0].outerHTML);
+        parentTag.clone(true).prependTo('#append table tbody');
+        //$('#append table tbody').prepend();
         parentTag.remove();
         setTimeout(() => { $(`#${SessionId}-${UserId}`).removeClass('color-change-green'); }, 2001);
 
@@ -38,7 +39,12 @@
 });
 
 systemHubConnection.on("RemoveMonitorItem", function (Id) {
+
     var parentTag = $(`[data-list*="${Id}"]`);
+    //var counter = 0;
+    //while (parentTag.length == 0 && counter <= 3) {
+    //    setTimeout(() => { parentTag = $(`[data-list*="${Id}"]`); counter++; }, 1000);
+    //}
     if (parentTag.length > 0) {
 
         if (parentTag.hasClass('color-change-green'))
@@ -52,14 +58,16 @@ systemHubConnection.on("RemoveMonitorItem", function (Id) {
             parentTag.find('.quantity').text(childrenCount - 1);
             let childIdArr = parentTag.data('list').split(';;');
             childIdArr = arrayRemove(childIdArr, Id);
-            if (childIdArr.length > 0)
-                parentTag.data('list', childIdArr.join(';;'));
-            else
+            if (childIdArr.length == 1)
                 parentTag.data('list', childIdArr[0]);
+            else
+                parentTag.data('list', childIdArr.join(';;'));
+
 
         } else {
             parentTag.addClass('removing');
             setTimeout(() => { parentTag.remove() }, 2002);
         }
     }
+
 });

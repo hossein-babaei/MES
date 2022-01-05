@@ -7,6 +7,7 @@ using MES.Application.ViewModels.System;
 using MES.Domain.Base.Interfaces;
 using MES.Domain.Models;
 using MES.Mvc.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -19,6 +20,7 @@ using System.Threading.Tasks;
 
 namespace MES.Mvc.Controllers
 {
+    [Authorize]
     public class WorkflowController : Controller
     {
         private readonly IWebHostEnvironment _environment;

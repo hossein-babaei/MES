@@ -1,4 +1,5 @@
-﻿using MES.Application.Interfaces.System;
+﻿using Helpers;
+using MES.Application.Interfaces.System;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Models;
 using Microsoft.AspNetCore.Builder;
@@ -26,12 +27,14 @@ namespace Middlewares
         {
             lock (this)
             {
-                if (!httpContext.Session.Keys.Any())
-                    httpContext.Session.SetString("SessionId", httpContext.Session.Id);
-
                 if (httpContext.Request.Path.HasValue)
-                    if (!httpContext.Request.Path.Value.ToString().ToLower().Contains("hub") &&
+                    if (!httpContext.Request.IsAjaxRequest() &&
+                        !httpContext.Request.Path.Value.ToString().ToLower().Contains("hub") &&
                         !httpContext.Request.Path.Value.ToString().ToLower().Contains("beforeunload"))
+                    {
+                        if (!httpContext.Session.Keys.Any())
+                            httpContext.Session.SetString("SessionId", httpContext.Session.Id);
+
                         if (!memoryCache.TryGetValue(MemoryCacheIds.UserProfile.ToString(), out UserProfileModel memCache))
                         {
                             var u = httpContext.User;
@@ -46,6 +49,7 @@ namespace Middlewares
                                 });
                             }
                         }
+                    }
             }
             await _next(httpContext);
         }
