@@ -8,6 +8,7 @@ namespace MES.Application.Library.Models
         public string Id { get; set; } = Guid.NewGuid().ToString();
         public string UserId { get; set; }
         public string SessionId { get; set; }
+        public string ClientPageId { get; set; }
 
         [Display(Name = "ActivityTrackingModel**IpAddress")]
         public string IpAddress { get; set; }
@@ -23,5 +24,8 @@ namespace MES.Application.Library.Models
 
         [Display(Name = "ActivityTrackingModel**Time")]
         public DateTime DateTime { get; set; } = DateTime.Now;
+
+        [Display(Name = "ActivityTrackingModel**IsActive")]
+        public bool IsActive { get; set; }
     }
 }

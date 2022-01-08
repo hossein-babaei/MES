@@ -152,6 +152,7 @@ namespace MES
             #endregion
             
             services.AddSession(o => {
+                o.IdleTimeout = System.TimeSpan.FromDays(1);
                 o.Cookie.IsEssential = true;
                 o.Cookie.Name = "|";
             });
@@ -251,7 +252,7 @@ namespace MES
             //Cache all system models and system enums to distributed cache
             app.UseSystemModelAndEnumCache();
 
-            app.UseActivityTracking();
+            //app.UseActivityTracking();
 
             app.UseEndpoints(endpoints =>
             {

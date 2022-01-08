@@ -224,42 +224,134 @@ namespace MES.Controllers
             return Json(JsonConvert.DeserializeObject<List<ClientSideTranslatesVM>>(_distributedCache.GetString("ClientSideTranslates")).Where(a => a.LanguageName.Equals(culture)).ToList());
         }
 
+        [AllowAnonymous]
+        public async Task<IActionResult> AddUserActivity(string pageId)
+        {
+            string cacheString = await _distributedCache.GetStringAsync(DistributedCacheIds.ActivityTracker.ToString());
+            var referer = HttpContext.Request.Headers["Referer"].ToString();
+
+            var controllerAction = referer.Replace($"{HttpContext.Request.Scheme}://{HttpContext.Request.Host}/", "").Split('/', StringSplitOptions.RemoveEmptyEntries).ToList();
+            if (controllerAction.Count == 0)
+            {
+                controllerAction.Add("Home");
+                controllerAction.Add("Index");
+            }
+            else if (controllerAction.Count == 1)
+                controllerAction.Add("Index");
+
+            var model = new ActivityTrackingModel
+            {
+                IsActive = true,
+                ClientPageId = pageId,
+                SessionId = HttpContext.Session.Id,
+                Controller = controllerAction[0],
+                Action = controllerAction[1],
+                IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString(),
+                DeviceName = Dns.GetHostEntry(HttpContext.Connection.RemoteIpAddress).HostName
+            };
+
+            if (HttpContext.User.Identity.IsAuthenticated)
+                model.UserId = _userManager.GetUserId(User);
+            else
+            {
+                if (HttpContext.Request.Cookies.ContainsKey("Activity"))
+                    model.UserId = HttpContext.Request.Cookies["Activity"];
+                else
+                {
+                    model.UserId = DateTime.Now.Ticks.ToString();
+                    HttpContext.Response.Cookies.Append("Activity", model.UserId, new CookieOptions
+                    {
+                        IsEssential = true,
+                        SameSite = SameSiteMode.Strict,
+                        Expires = DateTime.Now.AddYears(1)
+                    });
+                }
+            }
+
+            int count;
+            if (cacheString is null)
+            {
+                count = 1;
+                await _distributedCache.SetStringAsync
+                    (DistributedCacheIds.ActivityTracker.ToString(),
+                    JsonConvert.SerializeObject(new List<ActivityTrackingModel> { model }),
+                    new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromHours(2) });
+            }
+            else
+            {
+                var cachedData = JsonConvert.DeserializeObject<List<ActivityTrackingModel>>(cacheString);
+
+                foreach (var dataItem in cachedData.Where(a => a.UserId.Equals(model.UserId) && a.SessionId.Equals(model.SessionId)).ToList())
+                    dataItem.IsActive = false;
+
+                var item = cachedData.SingleOrDefault(a => a.UserId.Equals(model.UserId) && a.SessionId.Equals(model.SessionId) && a.Action.Equals(model.Action) && a.Controller.Equals(model.Controller) && a.ClientPageId.Equals(pageId));
+                if (item == null)
+                    cachedData.Add(model);
+                else
+                {
+                    model.Id = item.Id;
+                    item.DateTime = DateTime.Now;
+                    item.IsActive = true;
+                }
+
+                count = cachedData.Count(a => a.UserId.Equals(model.UserId) && a.SessionId.Equals(model.SessionId));
+                await _distributedCache.SetStringAsync
+                    (DistributedCacheIds.ActivityTracker.ToString(),
+                    JsonConvert.SerializeObject(cachedData),
+                    new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromHours(2) });
+            }
+
+            //calling signalR add method
+            string date = $"{model.DateTime:yyyy/MM/dd}<br />{model.DateTime:hh:mm:ss}";
+
+            if (_memoryCache.TryGetValue($"{MemoryCacheIds.UserProfile}-{model.UserId}", out UserProfileModel userProfile))
+            {
+                if (userProfile is null)
+                    await _systemHub.Clients.Group("UsersMonitor").SendAsync("AddMonitorItem", model.Id, model.UserId, model.SessionId, "", $"Browser-{model.UserId}", date, $"/{model.Controller}/{model.Action}", model.IpAddress, model.DeviceName, count);
+                else
+                    await _systemHub.Clients.Group("UsersMonitor").SendAsync("AddMonitorItem", model.Id, model.UserId, model.SessionId, userProfile.Avatar, userProfile.Firstname + " " + userProfile.Lastname, date, $"/{model.Controller}/{model.Action}", model.IpAddress, model.DeviceName, count);
+            }
+            else
+                await _systemHub.Clients.Group("UsersMonitor").SendAsync("AddMonitorItem", model.Id, model.UserId, model.SessionId, "", $"Browser-{model.UserId}", date, $"/{model.Controller}/{model.Action}", model.IpAddress, model.DeviceName, count);
+            return Ok();
+        }
+
         [HttpPost]
         [AllowAnonymous]
-        public IActionResult BeforeUnload()
+        public async Task<IActionResult> BeforeUnload(string pageId)
         {
-            //string userId = "";
-            //if (User.Identity.IsAuthenticated)
-            //    userId = _userManager.GetUserId(User);
-            //else
-            //    userId = HttpContext.Request.Cookies["Activity"];
+            string userId = "";
+            if (User.Identity.IsAuthenticated)
+                userId = _userManager.GetUserId(User);
+            else
+                userId = HttpContext.Request.Cookies["Activity"];
 
-            //var referer = HttpContext.Request.Headers["Referer"].ToString().Replace($"{HttpContext.Request.Scheme}://{HttpContext.Request.Host}/", "").Split('/', StringSplitOptions.RemoveEmptyEntries);
+            var referer = HttpContext.Request.Headers["Referer"].ToString().Replace($"{HttpContext.Request.Scheme}://{HttpContext.Request.Host}/", "").Split('/', StringSplitOptions.RemoveEmptyEntries);
 
-            //string cacheString = _distributedCache.GetString(DistributedCacheIds.ActivityTracker.ToString());
-            //if (cacheString is not null)
-            //{
-            //    var cachedData = JsonConvert.DeserializeObject<List<ActivityTrackingModel>>(cacheString);
+            string cacheString = await _distributedCache.GetStringAsync(DistributedCacheIds.ActivityTracker.ToString());
+            if (cacheString is not null)
+            {
+                var cachedData = JsonConvert.DeserializeObject<List<ActivityTrackingModel>>(cacheString);
 
-            //    var itemToRemove = cachedData.Where
-            //        (a => a.UserId.Equals(userId) && a.SessionId.Equals(HttpContext.Session.Id) &&
-            //        (referer.Length == 0 ? a.Controller.Equals("Home") && a.Action.Equals("Index") :
-            //        referer.Length == 1 ? a.Controller.Equals(referer[0]) && a.Action.Equals("Index") :
-            //        a.Controller.Equals(referer[0]) && a.Action.Equals(referer[1]))
-            //        ).OrderBy(a => a.DateTime).FirstOrDefault();
+                var itemToRemove = cachedData.Where
+                    (a => a.UserId.Equals(userId) && a.SessionId.Equals(HttpContext.Session.Id) && a.ClientPageId.Equals(pageId) &&
+                    (referer.Length == 0 ? a.Controller.Equals("Home") && a.Action.Equals("Index") :
+                    referer.Length == 1 ? a.Controller.Equals(referer[0]) && a.Action.Equals("Index") :
+                    a.Controller.Equals(referer[0]) && a.Action.Equals(referer[1]))
+                    ).OrderBy(a => a.DateTime).FirstOrDefault();
 
-            //    if (itemToRemove != null)
-            //    {
-            //        cachedData.Remove(itemToRemove);
+                if (itemToRemove != null)
+                {
+                    cachedData.Remove(itemToRemove);
 
-            //        _distributedCache.SetString
-            //                       (DistributedCacheIds.ActivityTracker.ToString(),
-            //                       JsonConvert.SerializeObject(cachedData),
-            //                       new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromHours(2) });
+                    await _distributedCache.SetStringAsync
+                                   (DistributedCacheIds.ActivityTracker.ToString(),
+                                   JsonConvert.SerializeObject(cachedData),
+                                   new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromHours(2) });
 
-            //        _systemHub.Clients.Group("UsersMonitor").SendAsync("RemoveMonitorItem", itemToRemove.Id);
-            //    }
-            //}
+                    await _systemHub.Clients.Group("UsersMonitor").SendAsync("RemoveMonitorItem", itemToRemove.Id, cachedData.Count(a => a.UserId.Equals(itemToRemove.UserId) && a.SessionId.Equals(itemToRemove.SessionId)));
+                }
+            }
             return Ok();
         }
 

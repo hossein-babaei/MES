@@ -679,19 +679,31 @@ function translate(key) {
 //sort type is SortType in enum.js
 function sortAndReplace(elementsObject, tagToReplaceSelector, sortType) {
     if (sortType == SortType.asc)
-        elementsObject.sort(function (a, b) {
-            if (a.text.toUpperCase() > b.text.toUpperCase()) return 1;
-            else if (a.text.toUpperCase() < b.text.toUpperCase()) return -1;
-            else return 0;
-        });
+        elementsObject = sortObjectArray(elementsObject);
     else
-        elementsObject.sort(function (a, b) {
-            if (a.text.toUpperCase() > b.text.toUpperCase()) return -1;
-            else if (a.text.toUpperCase() < b.text.toUpperCase()) return 1;
-            else return 0;
-        });
+        elementsObject = sortObjectArrayDesc(elementsObject);
 
     $(tagToReplaceSelector).html(elementsObject);
+}
+
+// function to sort array of objects
+function sortObjectArray(objectArray) {
+    objectArray.sort(function (a, b) {
+        if (a.text.toUpperCase() > b.text.toUpperCase()) return 1;
+        else if (a.text.toUpperCase() < b.text.toUpperCase()) return -1;
+        else return 0;
+    });
+    return objectArray;
+}
+
+// function to sort array of objects
+function sortObjectArrayDesc(objectArray) {
+    objectArray.sort(function (a, b) {
+        if (a.text.toUpperCase() > b.text.toUpperCase()) return 1;
+        else if (a.text.toUpperCase() < b.text.toUpperCase()) return -1;
+        else return 0;
+    });
+    return objectArray;
 }
 
 function logThis(input, delay = 100) {
@@ -764,6 +776,15 @@ $(document).ready(function () {
         }, 500);
     });
 
+    //F5 key shortcut
+    let f5Enabled = true;
+    shortcut.add('f5', function () {
+        if (f5Enabled) 
+            location.reload(true);
+
+        f5Enabled = false;
+    });
+
     //ctrl+s key shortcut
     shortcut.add('ctrl+s', function () {
         var btn = $('.submit-btn');
@@ -797,44 +818,21 @@ $(document).ready(function () {
 //    e.preventDefault();
 //    setToLocalStorageWithExpiry('beforeunload', 'beforeunload', 1);
 //});
-//let f5KeyUp = true;
-//$(window).keydown(function (event) {
 
-//    if (event.keyCode == 116 && f5KeyUp) {
-//        event.preventDefault();
-//        f5KeyUp = false;
-//        location.reload(true);
-//        return false;
-//    } else if (event.keyCode == 116 && !f5KeyUp) {
-//        event.preventDefault();
-//        return false;
-//    }
+document.addEventListener('visibilitychange', function logData() {
+    if (document.visibilityState === 'visible')
+        navigator.sendBeacon('/Home/AddUserActivity?pageId=' + sessionStorage.getItem('PageId'), new FormData());
+});
 
-//});
-//$(window).keyup(function (event) {
-
-//    event.preventDefault();
-//    f5KeyUp = true;
-//    return false;
-
-//});
-//$(window).keydown(function (event) {
-
-//    if (event.keyCode == 116) {
-//        event.preventDefault();
-//        return false;
-//    }
-
-//});
-
-//let userExited = false;
-//document.addEventListener('visibilitychange', function logData() {
-//    if (document.visibilityState === 'hidden' && !userExited) {
-//        userExited = true;
-//        navigator.sendBeacon('/Home/BeforeUnload', new FormData());
-//    }
-//});
+$(document).ready(function () {
+    var pageId = sessionStorage.getItem('PageId');
+    if (pageId === null) {
+        pageId = new Date().getTime();
+        sessionStorage.setItem('PageId', pageId);
+    }
+    navigator.sendBeacon('/Home/AddUserActivity?pageId=' + pageId, new FormData());
+});
 
 window.onbeforeunload = function (evt) {
-    navigator.sendBeacon('/Home/BeforeUnload', new FormData());
+    navigator.sendBeacon('/Home/BeforeUnload?pageId=' + sessionStorage.getItem('PageId'), new FormData());
 };
