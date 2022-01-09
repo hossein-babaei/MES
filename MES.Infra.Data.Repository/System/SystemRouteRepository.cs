@@ -1,13 +1,29 @@
-﻿using MES.Application.Library.Enums;
+﻿using AutoMapper;
+using AutoMapper.QueryableExtensions;
+using MES.Application.Library.Enums;
+using MES.Domain.DirectCommands.System.SystemRoute;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
 using MES.Infra.Data.Base;
+using System.Linq;
 
 namespace MES.Infra.Data.Repository.System
 {
     public class SystemRouteRepository : Repository<SystemRoute>, ISystemRouteRepository
     {
-        public SystemRouteRepository(DbFactory dbFactory) : base(dbFactory) { _validation = Validation; }
+        private readonly IMapper _autoMapper;
+
+        public SystemRouteRepository(DbFactory dbFactory, IMapper autoMapper) : base(dbFactory) 
+        { 
+            _validation = Validation;
+            _autoMapper = autoMapper;
+        }
+
+        public IQueryable<SystemRouteWithFunctionCommand> RouteWithFunction()
+        {
+            var db = _dbFactory.DbContext;
+            return db.SystemUserListView.ProjectTo<SystemRouteWithFunctionCommand>(_autoMapper.ConfigurationProvider);
+        }
 
         private bool Validation(CommandType commandType, SystemRoute systemRoute)
         {

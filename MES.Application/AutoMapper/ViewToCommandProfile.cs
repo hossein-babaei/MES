@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using MES.Domain.DirectCommands.System.SystemRoute;
 using MES.Domain.DirectCommands.System.SystemUser;
 using MES.Domain.Views;
 
@@ -9,6 +10,7 @@ namespace MES.Application.AutoMapper
         public ViewToCommandProfile()
         {
             CreateMap<SystemUserListView, SystemUserListSearchCommand>();
+            CreateMap<SystemSecurityRoutesView, SystemRouteWithFunctionCommand>();
         }
     }
 }

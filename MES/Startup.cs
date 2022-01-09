@@ -153,6 +153,8 @@ namespace MES
             
             services.AddSession(o => {
                 o.IdleTimeout = System.TimeSpan.FromDays(1);
+                o.IOTimeout = System.TimeSpan.FromDays(1);
+                o.Cookie.MaxAge = System.TimeSpan.FromDays(1);
                 o.Cookie.IsEssential = true;
                 o.Cookie.Name = "|";
             });

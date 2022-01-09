@@ -247,7 +247,8 @@
     {
         UserProfile,
         NavigationMap,
-        UserPermissionTree
+        UserPermissionTree,
+        SecurityRoutes
     }
 
     public enum SmsTemplateType

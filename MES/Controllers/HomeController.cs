@@ -313,6 +313,10 @@ namespace MES.Controllers
             }
             else
                 await _systemHub.Clients.Group("UsersMonitor").SendAsync("AddMonitorItem", model.Id, model.UserId, model.SessionId, "", $"Browser-{model.UserId}", date, $"/{model.Controller}/{model.Action}", model.IpAddress, model.DeviceName, count);
+
+
+            await _systemHub.Clients.Group("UsersMonitor").SendAsync("AddMonitorDetailItem", model.Id, model.SessionId, $"/{model.Controller}/{model.Action}", date, model.IpAddress, model.DeviceName);
+
             return Ok();
         }
 
@@ -344,12 +348,25 @@ namespace MES.Controllers
                 {
                     cachedData.Remove(itemToRemove);
 
+                    var lastActiveItem = cachedData.Where(a => a.UserId.Equals(userId) && a.SessionId.Equals(HttpContext.Session.Id)).OrderByDescending(a => a.DateTime).FirstOrDefault();
+                    if (lastActiveItem is not null)
+                        lastActiveItem.IsActive = true;
+
                     await _distributedCache.SetStringAsync
                                    (DistributedCacheIds.ActivityTracker.ToString(),
                                    JsonConvert.SerializeObject(cachedData),
                                    new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromHours(2) });
 
-                    await _systemHub.Clients.Group("UsersMonitor").SendAsync("RemoveMonitorItem", itemToRemove.Id, cachedData.Count(a => a.UserId.Equals(itemToRemove.UserId) && a.SessionId.Equals(itemToRemove.SessionId)));
+                    if (lastActiveItem is null)
+                        await _systemHub.Clients.Group("UsersMonitor").SendAsync("RemoveMonitorItem", itemToRemove.Id, "", "", "", "", 0);
+                    else
+                    {
+                        string date = $"{lastActiveItem.DateTime:yyyy/MM/dd}<br />{lastActiveItem.DateTime:hh:mm:ss}";
+                        await _systemHub.Clients.Group("UsersMonitor").SendAsync("RemoveMonitorItem", itemToRemove.Id, date, $"/{lastActiveItem.Controller}/{lastActiveItem.Action}", lastActiveItem.IpAddress, lastActiveItem.DeviceName,
+                            cachedData.Count(a => a.UserId.Equals(itemToRemove.UserId) && a.SessionId.Equals(itemToRemove.SessionId)));
+                    }
+
+                    await _systemHub.Clients.Group("UsersMonitor").SendAsync("RemoveMonitorDetailItem", itemToRemove.Id);
                 }
             }
             return Ok();

@@ -36,8 +36,18 @@
                 <tbody>
                     @foreach (var item in Model)
                     {
-                        <tr id="@item.SessionId-@item.UserId" data-activity-id="@item.ActivityId" data-list="@string.Join(";;", item.TrackingIdList)">
-                            <td>@item.SessionId</td>
+                        <tr id="@item.SessionId-@item.UserId" data-activity-id="@item.ActivityId">
+                            <td>
+                                <span class="session-id">
+                                    @item.SessionId
+                                </span>
+                                <div>
+                                    @foreach (var trackingId in item.TrackingIdList)
+                                    {
+                                        <input type="hidden" value="@trackingId" />
+                                    }
+                                </div>
+                            </td>
                             <td>
                                 @if (string.IsNullOrEmpty(item.Avatar))
                                 {
@@ -61,6 +71,20 @@
                     }
                 </tbody>
             </table>
+        </div>
+    </div>
+</div>
+<div id="detail-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true" data-session-id="">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title"></h4>
+                <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+
+            <div class="modal-body"></div>
         </div>
     </div>
 </div>

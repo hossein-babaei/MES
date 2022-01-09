@@ -4,6 +4,7 @@ using MES.Domain.Models.Scheduler;
 using MES.Domain.Models.System;
 using MES.Domain.Models.Workflow;
 using MES.Domain.Models.WorkflowProcess;
+using MES.Domain.Views;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;

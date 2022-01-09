@@ -1061,5 +1061,12 @@ namespace MES.Controllers
 
             return View(new List<UsersMonitorViewModel>());
         }
+
+        [HttpPost]
+        public async Task<IActionResult> UsersMonitorDetail(string sessionId)
+        {
+            var trackingData = JsonConvert.DeserializeObject<List<ActivityTrackingModel>>(await _distributedCache.GetStringAsync(DistributedCacheIds.ActivityTracker.ToString()));
+            return PartialView("_UsersMonitorDetail", trackingData.Where(a => a.SessionId.Equals(sessionId)).OrderByDescending(a => a.DateTime).ToList());
+        }
     }
 }
