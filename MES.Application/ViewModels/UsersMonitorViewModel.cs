@@ -27,6 +27,9 @@ namespace MES.Application.ViewModels
         [Display(Name = "UsersMonitorViewModel**Path")]
         public string LastActivityPath { get; set; }
 
+        [Display(Name = "UsersMonitorViewModel**FunctionName")]
+        public string FunctionName { get; set; }
+
         [Display(Name = "UsersMonitorViewModel**Time")]
         public DateTime DateTime { get; set; }
 

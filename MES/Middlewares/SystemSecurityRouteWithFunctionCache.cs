@@ -1,9 +1,10 @@
-﻿using Microsoft.AspNetCore.Builder;
+﻿using MES.Application.Interfaces.System;
+using MES.Application.Library.Enums;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Caching.Memory;
 using System;
-using System.Collections.Generic;
-using System.Linq;
+using System.Globalization;
 using System.Threading.Tasks;
 
 namespace MES.Mvc.Middlewares
@@ -18,10 +19,16 @@ namespace MES.Mvc.Middlewares
             _next = next;
         }
 
-        public Task Invoke(HttpContext httpContext, IMemoryCache memoryCache)
+        public async Task InvokeAsync(HttpContext httpContext, IMemoryCache memoryCache, ISystemRouteService systemRoute)
         {
+            string languageName = CultureInfo.CurrentCulture.Name;
+            _ = await memoryCache.GetOrCreateAsync(MemoryCacheIds.SecurityRoutes.ToString() + languageName, async cacheEntry =>
+            {
+                cacheEntry.SlidingExpiration = TimeSpan.FromHours(2);
+                return await systemRoute.SystemRouteWithFunction(languageName);
+            });
 
-            return _next(httpContext);
+            await _next(httpContext);
         }
     }
 

@@ -28,6 +28,7 @@
                         <th>@Html.DisplayNameFor(model => model.Fullname)</th>
                         <th>@Html.DisplayNameFor(model => model.DateTime)</th>
                         <th>@Html.DisplayNameFor(model => model.LastActivityPath)</th>
+                        <th>@Html.DisplayNameFor(model => model.FunctionName)</th>
                         <th>@Html.DisplayNameFor(model => model.IpAddress)</th>
                         <th>@Html.DisplayNameFor(model => model.DeviceName)</th>
                         <th>@Localizer["Activity List"]</th>
@@ -61,6 +62,7 @@
                             <td>@item.Fullname (<span class="quantity">@item.TrackingIdList.Count</span>)</td>
                             <td class="date-time">@item.DateTime.ToString("yyyy/MM/dd")<br />@item.DateTime.ToString("hh:mm:ss")</td>
                             <td class="path">@item.LastActivityPath</td>
+                            <td class="function-name">@item.FunctionName</td>
                             <td class="ip-address">@item.IpAddress</td>
                             <td class="device-name">@item.DeviceName</td>
                             <td>

@@ -22,20 +22,25 @@
     });
 }
 
-systemHubConnection.on("AddMonitorItem", function (Id, UserId, SessionId, Avatar, Fullname, DateTime, Path, IpAddress, DeviceName, Count) {
-    var parentTag = $(`#${SessionId}-${UserId}`);
+systemHubConnection.on("AddMonitorItem", function (Model) {
+
+    var parentTag = $(`#${Model.sessionId}-${Model.userId}`);
     if (parentTag.length > 0 && !parentTag.hasClass('removing')) {
 
         while (!parentTag.hasClass('remove-item')) {
-            parentTag.find('.quantity').text(Count);
-            parentTag.find('.session-id').text(SessionId);
-            parentTag.find('.date-time').html(DateTime);
-            parentTag.find('.path').text(Path);
-            parentTag.find('.ip-address').text(IpAddress);
-            parentTag.find('.device-name').text(DeviceName);
+            parentTag.find('.quantity').text(Model.itemCount);
+            parentTag.find('.session-id').text(Model.sessionId);
+            parentTag.find('.date-time').html(Model.date);
+            parentTag.find('.path').text(Model.path);
+            parentTag.find('.ip-address').text(Model.ipAddress);
+            parentTag.find('.device-name').text(Model.deviceName);
+            if (Model.FunctionName == null || Model.functionName == '')
+                parentTag.find('.function-name').text('---');
+            else
+                parentTag.find('.function-name').text(Model.functionName);
 
-            if (parentTag.find(`input[value="${Id}"]`).length == 0)
-                parentTag.find('div').append(`<input type="hidden" value="${Id}" />`);
+            if (parentTag.find(`input[value="${Model.id}"]`).length == 0)
+                parentTag.find('div').append(`<input type="hidden" value="${Model.id}" />`);
 
             if (parentTag.hasClass('color-change-red'))
                 parentTag.removeClass('color-change-red');
@@ -44,25 +49,25 @@ systemHubConnection.on("AddMonitorItem", function (Id, UserId, SessionId, Avatar
             parentTag.clone(true).prependTo('#append table tbody');
             parentTag.remove();
 
-            setTimeout(() => { $(`#${SessionId}-${UserId}`).removeClass('color-change-green'); }, 2001);
+            setTimeout(() => { $(`#${Model.sessionId}-${Model.userId}`).removeClass('color-change-green'); }, 2001);
             break;
         }
 
     } else {
 
-        let tr = `<tr id="${SessionId}-${UserId}" data-activity-id="${Id}" class="color-change-green"><td><span class="session-id">${SessionId}</span> <div><input type="hidden" value="${Id}" /></div></td><td>[avatar]</td><td>${Fullname} (<span class="quantity">1</span>)</td><td class="date-time">${DateTime}</td><td class="path">${Path}</td><td class="ip-address">${IpAddress}</td><td class="device-name">${DeviceName}</td><td><button class="btn btn-info btn-sm" onclick="getActivityList('${SessionId}', '${Fullname}')"><span class="fa fa-list"></span></button></td></tr>`;
-        if (Avatar == null || Avatar == '')
+        let tr = `<tr id="${Model.sessionId}-${Model.userId}" data-activity-id="${Model.id}" class="color-change-green"><td><span class="session-id">${Model.sessionId}</span> <div><input type="hidden" value="${Model.id}" /></div></td><td>[avatar]</td><td>${Model.fullname} (<span class="quantity">1</span>)</td><td class="date-time">${Model.date}</td><td class="path">${Model.path}</td><td class="function-name">${Model.functionName}</td><td class="ip-address">${Model.ipAddress}</td><td class="device-name">${Model.deviceName}</td><td><button class="btn btn-info btn-sm" onclick="getActivityList('${Model.sessionId}', '${Model.fullname}')"><span class="fa fa-list"></span></button></td></tr>`;
+        if (Model.avatar == null || Model.avatar == '')
             tr = tr.replace('[avatar]', '<i class="icon-user icons font-2xl px-2"></i>');
         else
-            tr = tr.replace('[avatar]', `<img class="img-avatar" src="/img/avatar/${Avatar}">`);
+            tr = tr.replace('[avatar]', `<img class="img-avatar" src="/img/avatar/${Model.avatar}">`);
 
         $('#append table tbody').prepend(tr);
 
-        setTimeout(() => { $(`#${SessionId}-${UserId}`).removeClass('color-change-green'); }, 2001);
+        setTimeout(() => { $(`#${Model.sessionId}-${Model.userId}`).removeClass('color-change-green'); }, 2001);
     }
 });
 
-systemHubConnection.on("RemoveMonitorItem", function (Id, DateTime, Path, IpAddress, DeviceName, Count) {
+systemHubConnection.on("RemoveMonitorItem", function (Id, DateTime, Path, FunctionName, IpAddress, DeviceName, Count) {
 
     var parentTag = $(`input[value="${Id}"]`).parents('tr');
 
@@ -81,6 +86,7 @@ systemHubConnection.on("RemoveMonitorItem", function (Id, DateTime, Path, IpAddr
             parentTag.find('.quantity').text(Count);
             parentTag.find('.date-time').html(DateTime);
             parentTag.find('.path').text(Path);
+            parentTag.find('.function-name').text(FunctionName);
             parentTag.find('.ip-address').text(IpAddress);
             parentTag.find('.device-name').text(DeviceName);
             parentTag.addClass('remove-item');

@@ -246,9 +246,16 @@ namespace MES.Controllers
                 SessionId = HttpContext.Session.Id,
                 Controller = controllerAction[0],
                 Action = controllerAction[1],
+                FunctionName = "---",
                 IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString(),
                 DeviceName = Dns.GetHostEntry(HttpContext.Connection.RemoteIpAddress).HostName
             };
+
+            var cachedRouteData = _memoryCache.Get<List<SystemRouteWithFunctionViewModel>>(MemoryCacheIds.SecurityRoutes.ToString() + culture);
+            var routeItem = cachedRouteData.Where(a => a.ActionName.Equals(model.Action) && a.ControllerName.Equals(model.Controller)).SingleOrDefault();
+            if (routeItem is not null)
+                model.FunctionName = routeItem.TranslateValue;
+
 
             if (HttpContext.User.Identity.IsAuthenticated)
                 model.UserId = _userManager.GetUserId(User);
@@ -304,18 +311,25 @@ namespace MES.Controllers
             //calling signalR add method
             string date = $"{model.DateTime:yyyy/MM/dd}<br />{model.DateTime:hh:mm:ss}";
 
-            if (_memoryCache.TryGetValue($"{MemoryCacheIds.UserProfile}-{model.UserId}", out UserProfileModel userProfile))
+            _memoryCache.TryGetValue($"{MemoryCacheIds.UserProfile}-{model.UserId}", out UserProfileModel userProfile);
+            var parameterModel = new AddMonitorItemModel
             {
-                if (userProfile is null)
-                    await _systemHub.Clients.Group("UsersMonitor").SendAsync("AddMonitorItem", model.Id, model.UserId, model.SessionId, "", $"Browser-{model.UserId}", date, $"/{model.Controller}/{model.Action}", model.IpAddress, model.DeviceName, count);
-                else
-                    await _systemHub.Clients.Group("UsersMonitor").SendAsync("AddMonitorItem", model.Id, model.UserId, model.SessionId, userProfile.Avatar, userProfile.Firstname + " " + userProfile.Lastname, date, $"/{model.Controller}/{model.Action}", model.IpAddress, model.DeviceName, count);
-            }
-            else
-                await _systemHub.Clients.Group("UsersMonitor").SendAsync("AddMonitorItem", model.Id, model.UserId, model.SessionId, "", $"Browser-{model.UserId}", date, $"/{model.Controller}/{model.Action}", model.IpAddress, model.DeviceName, count);
+                Id = model.Id,
+                UserId = model.UserId,
+                SessionId = model.SessionId,
+                Date = date,
+                FunctionName = model.FunctionName,
+                IpAddress = model.IpAddress,
+                DeviceName = model.DeviceName,
+                ItemCount = count,
+                Path = $"/{model.Controller}/{model.Action}",
+                Avatar = userProfile is null ? "" : userProfile.Avatar,
+                Fullname = userProfile is null ? $"Browser-{model.UserId}" : userProfile.Firstname + " " + userProfile.Lastname
+            };
 
+            await _systemHub.Clients.Group("UsersMonitor").SendAsync("AddMonitorItem", parameterModel);
 
-            await _systemHub.Clients.Group("UsersMonitor").SendAsync("AddMonitorDetailItem", model.Id, model.SessionId, $"/{model.Controller}/{model.Action}", date, model.IpAddress, model.DeviceName);
+            await _systemHub.Clients.Group("UsersMonitor").SendAsync("AddMonitorDetailItem", model.Id, model.SessionId, $"/{model.Controller}/{model.Action}", model.FunctionName, date, model.IpAddress, model.DeviceName);
 
             return Ok();
         }
@@ -362,7 +376,7 @@ namespace MES.Controllers
                     else
                     {
                         string date = $"{lastActiveItem.DateTime:yyyy/MM/dd}<br />{lastActiveItem.DateTime:hh:mm:ss}";
-                        await _systemHub.Clients.Group("UsersMonitor").SendAsync("RemoveMonitorItem", itemToRemove.Id, date, $"/{lastActiveItem.Controller}/{lastActiveItem.Action}", lastActiveItem.IpAddress, lastActiveItem.DeviceName,
+                        await _systemHub.Clients.Group("UsersMonitor").SendAsync("RemoveMonitorItem", itemToRemove.Id, date, $"/{lastActiveItem.Controller}/{lastActiveItem.Action}", lastActiveItem.FunctionName, lastActiveItem.IpAddress, lastActiveItem.DeviceName,
                             cachedData.Count(a => a.UserId.Equals(itemToRemove.UserId) && a.SessionId.Equals(itemToRemove.SessionId)));
                     }
 

@@ -998,6 +998,7 @@ namespace MES.Controllers
 
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
+        [Display(Name = "Users Monitoring Page")]
         public IActionResult UsersMonitor()
         {
             string trackingCacheString = _distributedCache.GetString(DistributedCacheIds.ActivityTracker.ToString());
@@ -1026,6 +1027,7 @@ namespace MES.Controllers
                                 Avatar = userProfile.Avatar,
                                 DateTime = lastActivityItem.DateTime,
                                 DeviceName = lastActivityItem.DeviceName,
+                                FunctionName = lastActivityItem.FunctionName,
                                 Fullname = userProfile.Firstname + " " + userProfile.Lastname,
                                 IpAddress = lastActivityItem.IpAddress,
                                 LastActivityPath = $"/{lastActivityItem.Controller}/{lastActivityItem.Action}",
@@ -1049,6 +1051,7 @@ namespace MES.Controllers
                             Avatar = "",
                             DateTime = item.DateTime,
                             DeviceName = item.DeviceName,
+                            FunctionName = item.FunctionName,
                             Fullname = _localizer["Anonymous"],
                             IpAddress = item.IpAddress,
                             LastActivityPath = $"/{item.Controller}/{item.Action}",
@@ -1063,6 +1066,8 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Users Monitor Item Detail")]
         public async Task<IActionResult> UsersMonitorDetail(string sessionId)
         {
             var trackingData = JsonConvert.DeserializeObject<List<ActivityTrackingModel>>(await _distributedCache.GetStringAsync(DistributedCacheIds.ActivityTracker.ToString()));

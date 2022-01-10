@@ -22,6 +22,9 @@ namespace MES.Application.Library.Models
         [Display(Name = "ActivityTrackingModel**Action")]
         public string Action { get; set; }
 
+        [Display(Name = "ActivityTrackingModel**FunctionName")]
+        public string FunctionName { get; set; }
+
         [Display(Name = "ActivityTrackingModel**Time")]
         public DateTime DateTime { get; set; } = DateTime.Now;
 

@@ -17,11 +17,13 @@ namespace MES.Application.Services.System
     {
         private readonly IMapper _autoMapper;
         private readonly ISystemRouteRepository _repository;
+        private readonly ISystemLanguageRepository _systemLanguageRepository;
 
-        public SystemRouteService(ISystemRouteRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSystemRouteCommand(), new EditSystemRouteCommand(), new DeleteSystemRouteCommand())
+        public SystemRouteService(ISystemRouteRepository repository, IMediatorHandler bus, IMapper autoMapper, ISystemLanguageRepository systemLanguageRepository) : base(repository, bus, autoMapper, new CreateSystemRouteCommand(), new EditSystemRouteCommand(), new DeleteSystemRouteCommand())
         {
             _repository = repository;
             _autoMapper = autoMapper;
+            _systemLanguageRepository = systemLanguageRepository;
         }
 
         public async Task<SystemRouteFunctionRoutePairViewModel> FindFunctionIdAndRouteIdByRouteName(string displayName)
@@ -33,8 +35,9 @@ namespace MES.Application.Services.System
             }).FirstOrDefaultAsync();
         }
 
-        public async Task<List<SystemRouteWithFunctionViewModel>> SystemRouteWithFunction(long languageId)
+        public async Task<List<SystemRouteWithFunctionViewModel>> SystemRouteWithFunction(string languageName)
         {
+            long languageId = await _systemLanguageRepository.Get().AsNoTracking().Where(a => a.Name.Equals(languageName)).Select(a => a.Id).FirstOrDefaultAsync();
             return await _repository.RouteWithFunction().AsNoTracking().Where(a => a.LanguageId.Equals(languageId)).ProjectTo<SystemRouteWithFunctionViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
     }

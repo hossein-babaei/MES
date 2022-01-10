@@ -29,6 +29,7 @@ using MES.Mvc.Middlewares;
 using Microsoft.AspNetCore.Server.IISIntegration;
 using MES.Mvc.Filters;
 using MES.Application.Library.Extensions;
+using Serilog;
 
 namespace MES
 {
@@ -198,6 +199,8 @@ namespace MES
                 // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
+            //app.UseSerilogRequestLogging();
+
             app.UseStatusCodePages();
             app.UseHttpsRedirection();
 
@@ -253,6 +256,8 @@ namespace MES
 
             //Cache all system models and system enums to distributed cache
             app.UseSystemModelAndEnumCache();
+
+            app.UseSystemSecurityRouteWithFunctionCache();
 
             //app.UseActivityTracking();
 

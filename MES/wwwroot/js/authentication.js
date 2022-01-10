@@ -96,6 +96,20 @@ function submitGeneral(formId) {
     }
 }
 
+document.addEventListener('visibilitychange', function logData() {
+    if (document.visibilityState === 'visible')
+        navigator.sendBeacon('/Home/AddUserActivity?pageId=' + sessionStorage.getItem('PageId'), new FormData());
+});
+
+$(document).ready(function () {
+    var pageId = sessionStorage.getItem('PageId');
+    if (pageId === null) {
+        pageId = new Date().getTime();
+        sessionStorage.setItem('PageId', pageId);
+    }
+    navigator.sendBeacon('/Home/AddUserActivity?pageId=' + pageId, new FormData());
+});
+
 window.onbeforeunload = function (evt) {
-    navigator.sendBeacon('/Home/BeforeUnload', new FormData());
+    navigator.sendBeacon('/Home/BeforeUnload?pageId=' + sessionStorage.getItem('PageId'), new FormData());
 };

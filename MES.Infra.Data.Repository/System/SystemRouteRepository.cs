@@ -22,7 +22,7 @@ namespace MES.Infra.Data.Repository.System
         public IQueryable<SystemRouteWithFunctionCommand> RouteWithFunction()
         {
             var db = _dbFactory.DbContext;
-            return db.SystemUserListView.ProjectTo<SystemRouteWithFunctionCommand>(_autoMapper.ConfigurationProvider);
+            return db.SystemSecurityRoutesView.ProjectTo<SystemRouteWithFunctionCommand>(_autoMapper.ConfigurationProvider);
         }
 
         private bool Validation(CommandType commandType, SystemRoute systemRoute)
