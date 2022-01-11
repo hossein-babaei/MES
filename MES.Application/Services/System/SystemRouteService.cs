@@ -38,7 +38,7 @@ namespace MES.Application.Services.System
         public async Task<List<SystemRouteWithFunctionViewModel>> SystemRouteWithFunction(string languageName)
         {
             long languageId = await _systemLanguageRepository.Get().AsNoTracking().Where(a => a.Name.Equals(languageName)).Select(a => a.Id).FirstOrDefaultAsync();
-            return await _repository.RouteWithFunction().AsNoTracking().Where(a => a.LanguageId.Equals(languageId)).ProjectTo<SystemRouteWithFunctionViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
+            return await _repository.RouteWithFunction().AsNoTracking().Where(a => a.LanguageId.Equals(languageId) || !a.LanguageId.HasValue).ProjectTo<SystemRouteWithFunctionViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
     }
 }

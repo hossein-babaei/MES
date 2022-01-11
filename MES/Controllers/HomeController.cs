@@ -251,7 +251,7 @@ namespace MES.Controllers
                 DeviceName = Dns.GetHostEntry(HttpContext.Connection.RemoteIpAddress).HostName
             };
 
-            var cachedRouteData = _memoryCache.Get<List<SystemRouteWithFunctionViewModel>>(MemoryCacheIds.SecurityRoutes.ToString() + culture);
+            var cachedRouteData = _memoryCache.Get<List<SystemRouteWithFunctionViewModel>>(MemoryCacheIds.SecurityRouteWithFunction.ToString() + culture);
             var routeItem = cachedRouteData.Where(a => a.ActionName.Equals(model.Action) && a.ControllerName.Equals(model.Controller)).SingleOrDefault();
             if (routeItem is not null)
                 model.FunctionName = routeItem.TranslateValue;

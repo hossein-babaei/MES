@@ -22,7 +22,7 @@ namespace MES.Mvc.Middlewares
         public async Task InvokeAsync(HttpContext httpContext, IMemoryCache memoryCache, ISystemRouteService systemRoute)
         {
             string languageName = CultureInfo.CurrentCulture.Name;
-            _ = await memoryCache.GetOrCreateAsync(MemoryCacheIds.SecurityRoutes.ToString() + languageName, async cacheEntry =>
+            _ = await memoryCache.GetOrCreateAsync(MemoryCacheIds.SecurityRouteWithFunction.ToString() + languageName, async cacheEntry =>
             {
                 cacheEntry.SlidingExpiration = TimeSpan.FromHours(2);
                 return await systemRoute.SystemRouteWithFunction(languageName);

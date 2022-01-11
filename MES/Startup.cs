@@ -81,10 +81,10 @@ namespace MES
             services.AddLocalization(options => options.ResourcesPath = "Resources");
 
             services.AddControllersWithViews(
-            //    o =>
-            //{
-            //    o.Filters.Add<ActivityTrackingFilter>();
-            //}
+                o =>
+            {
+                o.Filters.Add<ActionLogFilter>();
+            }
             )
                 .AddRazorRuntimeCompilation()
                 .AddViewLocalization()

@@ -9,6 +9,6 @@
         public string DisplayName { get; set; }
         public string FunctionName { get; set; }
         public string TranslateValue { get; set; }
-        public long LanguageId { get; set; }
+        public long? LanguageId { get; set; }
     }
 }
