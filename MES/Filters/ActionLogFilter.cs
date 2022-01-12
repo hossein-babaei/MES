@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Caching.Memory;
 using Serilog;
+using Serilog.Context;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -67,26 +68,26 @@ namespace MES.Mvc.Filters
 
             if (!actionName.ToLower().Equals("beforeunload") && !actionName.ToLower().Equals("adduseractivity") && !actionName.ToLower().Equals("getclientsidetranslates"))
             {
-                var route = routes.FirstOrDefault(a => a.ActionName.Equals(actionName) && a.ControllerName.Equals(controllerName));
+                using (LogContext.PushProperty("ActionName", null))
+                {
+                    if (httpContext.Request.HasFormContentType)
+                        if (httpContext.Request.Form.Count > 0)
+                        {
+                            var form = httpContext.Request.Form;
+                            foreach (var item in form.Keys.Where(a => !a.Equals("__RequestVerificationToken")))
+                                Log.Information("Request [{0}] Has Form Data => [{1}]={2}", routeValues.Id, item, form[item]);
 
-                Log.Information(new string('=', 100));
-                Log.Information("Request [{0}] Called By Client With UserId=[{1}].", routeValues.Id, userId);
-                if (route is null)
-                    Log.Information("Request [{0}] From [{1}][{2}] Has Been Started.", routeValues.Id, httpContext.Request.Method, httpContext.Request.Path);
-                else
-                    Log.Information("Request [{0}] From [{1}][{2}] ({3}) Has Been Started.", routeValues.Id, httpContext.Request.Method, httpContext.Request.Path, route.DisplayName);
+                            if (form.Files.Any())
+                                foreach (var file in form.Files)
+                                    Log.Information("Request [{0}] Has Form File => [Name = {1}] [Content Type = {2}] [Size = {3}]", routeValues.Id, file.FileName, file.ContentType, file.Length);
+                        }
 
-                if (httpContext.Request.HasFormContentType)
-                    if (httpContext.Request.Form.Count > 0)
-                    {
-                        var form = httpContext.Request.Form;
-                        foreach (var item in form.Keys.Where(a => !a.Equals("__RequestVerificationToken")))
-                            Log.Information("Request [{0}] Has Form Data => [{1}]={2}", routeValues.Id, item, form[item]);
-
-                        if (form.Files.Any())
-                            foreach (var file in form.Files)
-                                Log.Information("Request [{0}] Has Form File => [Name = {1}] [Content Type = {2}] [Size = {3}]", routeValues.Id, file.FileName, file.ContentType, file.Length);
-                    }
+                    var route = routes.FirstOrDefault(a => a.ActionName.Equals(actionName) && a.ControllerName.Equals(controllerName));
+                    if (route is null)
+                        Log.Information("Request [{0}] From [{1}][{2}] Has Been Started.", routeValues.Id, httpContext.Request.Method, httpContext.Request.Path);
+                    else
+                        Log.Information("Request [{0}] From [{1}][{2}] ({3}) Has Been Started.", routeValues.Id, httpContext.Request.Method, httpContext.Request.Path, route.DisplayName);
+                }
             }
         }
     }
