@@ -476,3 +476,50 @@ System.InvalidOperationException: StatusCode cannot be set because the response 
 2022-01-12 16:01:13.173 +03:30 [INF] Application started. Press Ctrl+C to shut down.
 2022-01-12 16:01:13.173 +03:30 [INF] Hosting environment: Development
 2022-01-12 16:01:13.174 +03:30 [INF] Content root path: C:\Users\h.babaei\source\repos\MES\MES
+2022-01-12 18:10:06.988 +03:30 [INF] Initialized Scheduler Signaller of type: Quartz.Core.SchedulerSignalerImpl
+2022-01-12 18:10:07.022 +03:30 [INF] Quartz Scheduler created
+2022-01-12 18:10:07.023 +03:30 [INF] JobFactory set to: Quartz.Simpl.MicrosoftDependencyInjectionJobFactory
+2022-01-12 18:10:07.023 +03:30 [INF] RAMJobStore initialized.
+2022-01-12 18:10:07.024 +03:30 [INF] Scheduler meta-data: Quartz Scheduler (v3.3.3.0) 'MES Quartz' with instanceId 'Scheduler-Core'
+  Scheduler class: 'Quartz.Core.QuartzScheduler' - running locally.
+  NOT STARTED.
+  Currently in standby mode.
+  Number of jobs executed: 0
+  Using thread pool 'Quartz.Simpl.DefaultThreadPool' - with 10 threads.
+  Using job-store 'Quartz.Simpl.RAMJobStore' - which does not support persistence. and is not clustered.
+
+2022-01-12 18:10:07.025 +03:30 [INF] Quartz scheduler 'MES Quartz' initialized
+2022-01-12 18:10:07.025 +03:30 [INF] Quartz scheduler version: 3.3.3.0
+2022-01-12 18:10:07.049 +03:30 [INF] Adding 0 jobs, 0 triggers.
+2022-01-12 18:10:07.054 +03:30 [INF] Scheduler MES Quartz_$_Scheduler-Core started.
+2022-01-12 18:10:07.673 +03:30 [INF] Application started. Press Ctrl+C to shut down.
+2022-01-12 18:10:07.673 +03:30 [INF] Hosting environment: Development
+2022-01-12 18:10:07.674 +03:30 [INF] Content root path: C:\Users\h.babaei\source\repos\MES\MES
+2022-01-12 18:10:10.509 +03:30 [INF] xxxxxxxxxxxx
+2022-01-12 18:10:11.489 +03:30 [INF] Request [7dd2ec9b-0a21-4f8b-b496-590abde67c58] From [GET][/] Has Been Started.
+2022-01-12 18:10:15.815 +03:30 [INF] Request [7dd2ec9b-0a21-4f8b-b496-590abde67c58] From [GET][/] Has Been Completed.
+2022-01-12 18:10:31.502 +03:30 [INF] xxxxxxxxxxxx
+2022-01-12 18:10:32.328 +03:30 [INF] xxxxxxxxxxxx
+2022-01-12 18:14:04.783 +03:30 [INF] Initialized Scheduler Signaller of type: Quartz.Core.SchedulerSignalerImpl
+2022-01-12 18:14:04.817 +03:30 [INF] Quartz Scheduler created
+2022-01-12 18:14:04.818 +03:30 [INF] JobFactory set to: Quartz.Simpl.MicrosoftDependencyInjectionJobFactory
+2022-01-12 18:14:04.818 +03:30 [INF] RAMJobStore initialized.
+2022-01-12 18:14:04.819 +03:30 [INF] Scheduler meta-data: Quartz Scheduler (v3.3.3.0) 'MES Quartz' with instanceId 'Scheduler-Core'
+  Scheduler class: 'Quartz.Core.QuartzScheduler' - running locally.
+  NOT STARTED.
+  Currently in standby mode.
+  Number of jobs executed: 0
+  Using thread pool 'Quartz.Simpl.DefaultThreadPool' - with 10 threads.
+  Using job-store 'Quartz.Simpl.RAMJobStore' - which does not support persistence. and is not clustered.
+
+2022-01-12 18:14:04.820 +03:30 [INF] Quartz scheduler 'MES Quartz' initialized
+2022-01-12 18:14:04.820 +03:30 [INF] Quartz scheduler version: 3.3.3.0
+2022-01-12 18:14:04.843 +03:30 [INF] Adding 0 jobs, 0 triggers.
+2022-01-12 18:14:04.848 +03:30 [INF] Scheduler MES Quartz_$_Scheduler-Core started.
+2022-01-12 18:14:05.533 +03:30 [INF] Application started. Press Ctrl+C to shut down.
+2022-01-12 18:14:05.534 +03:30 [INF] Hosting environment: Development
+2022-01-12 18:14:05.534 +03:30 [INF] Content root path: C:\Users\h.babaei\source\repos\MES\MES
+2022-01-12 18:14:07.877 +03:30 [INF] xxxxxxxxxxxx
+2022-01-12 18:14:08.946 +03:30 [INF] Request [353990ac-2535-4761-91bc-f20099f1bdd1] From [GET][/] Has Been Started.
+2022-01-12 18:14:13.163 +03:30 [INF] Request [353990ac-2535-4761-91bc-f20099f1bdd1] From [GET][/] Has Been Completed.
+2022-01-12 18:14:16.504 +03:30 [INF] xxxxxxxxxxxx

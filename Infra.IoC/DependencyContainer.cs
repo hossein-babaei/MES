@@ -79,6 +79,7 @@ using MES.Domain.Interfaces.Workflow;
 using MES.Infra.Bus;
 using MES.Infra.Data.Base;
 using MES.Infra.Data.Context;
+using MES.Infra.Data.MongoClient.Services;
 using MES.Infra.Data.Repository.Helpers;
 using MES.Infra.Data.Repository.System;
 using MES.Infra.Data.Repository.Workflow;
@@ -93,6 +94,14 @@ namespace MES.IoC
     {
         public static void RegisterServices(IServiceCollection services)
         {
+            //MongoDb Services
+            services.AddSingleton<LogDetailService>();
+            services.AddSingleton<EntityAddedLogDataService>();
+            services.AddSingleton<EntityDeletedLogDataService>();
+            services.AddSingleton<EntityModifiedLogDataService>();
+
+
+
             services.AddScoped<Func<ApplicationDbContext>>((provider) => () => provider.GetService<ApplicationDbContext>());
             services.AddScoped<DbFactory>();
             services.AddScoped<IUnitOfWork, UnitOfWork>();

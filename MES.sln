@@ -55,7 +55,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MES.Infra.Data.Base", "MES.
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MES.Infra.Data.Repository", "MES.Infra.Data.Repository\MES.Infra.Data.Repository.csproj", "{CBA76E48-5291-485E-97CF-4F6CEE974DDF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MES.GrpcService", "MES.GrpcService\MES.GrpcService.csproj", "{904C68AF-EADC-4830-9958-9B696C96F476}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MES.GrpcService", "MES.GrpcService\MES.GrpcService.csproj", "{904C68AF-EADC-4830-9958-9B696C96F476}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MES.Infra.Data.MongoClient", "MES.Infra.Data.MongoClient\MES.Infra.Data.MongoClient.csproj", "{866EBEE1-F804-4B5B-BF81-447849B99D1E}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -135,6 +137,10 @@ Global
 		{904C68AF-EADC-4830-9958-9B696C96F476}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{904C68AF-EADC-4830-9958-9B696C96F476}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{904C68AF-EADC-4830-9958-9B696C96F476}.Release|Any CPU.Build.0 = Release|Any CPU
+		{866EBEE1-F804-4B5B-BF81-447849B99D1E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{866EBEE1-F804-4B5B-BF81-447849B99D1E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{866EBEE1-F804-4B5B-BF81-447849B99D1E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{866EBEE1-F804-4B5B-BF81-447849B99D1E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -159,6 +165,7 @@ Global
 		{886D9B62-14C3-413F-B775-EB6E22C551CD} = {002F54A3-F3B6-4526-8EE1-8B34EB1E4A74}
 		{CBA76E48-5291-485E-97CF-4F6CEE974DDF} = {002F54A3-F3B6-4526-8EE1-8B34EB1E4A74}
 		{904C68AF-EADC-4830-9958-9B696C96F476} = {DE1D1C83-2AF8-4FF8-9226-DC85E5AB97A9}
+		{866EBEE1-F804-4B5B-BF81-447849B99D1E} = {002F54A3-F3B6-4526-8EE1-8B34EB1E4A74}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {7D9B890E-F4E5-4BA0-9006-3AF126231BB2}

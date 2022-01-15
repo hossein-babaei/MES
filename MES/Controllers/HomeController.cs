@@ -41,6 +41,7 @@ using MES.Application.Library.Extenstions;
 using MES.Application.Library.Models;
 using Microsoft.AspNetCore.SignalR;
 using MES.Hubs;
+using MES.Infra.Data.MongoClient.Services;
 
 namespace MES.Controllers
 {
@@ -54,10 +55,11 @@ namespace MES.Controllers
         private readonly IMemoryCache _memoryCache;
         private readonly ILogger<HomeController> _logger;
         private readonly IHubContext<SystemHub> _systemHub;
+        private readonly LogDetailService _logDetailService;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly string culture = CultureInfo.CurrentCulture.Name;
 
-        public HomeController(IUnitOfWork unitOfWork, ApplicationDbContext context, IDistributedCache distributedCache, IMemoryCache memoryCache, ILogger<HomeController> logger, IHubContext<SystemHub> systemHub, UserManager<ApplicationUser> userManager)
+        public HomeController(IUnitOfWork unitOfWork, ApplicationDbContext context, IDistributedCache distributedCache, IMemoryCache memoryCache, ILogger<HomeController> logger, IHubContext<SystemHub> systemHub, LogDetailService logDetailService, UserManager<ApplicationUser> userManager)
         {
             _unitOfWork = unitOfWork;
             db = context;
@@ -65,6 +67,7 @@ namespace MES.Controllers
             _memoryCache = memoryCache;
             _logger = logger;
             _systemHub = systemHub;
+            _logDetailService = logDetailService;
             _userManager = userManager;
         }
 
@@ -73,6 +76,11 @@ namespace MES.Controllers
         [Display(Name = "Home Page")]
         public async Task<IActionResult> Index()
         {
+            var item = await db.SystemTranslate.Where(a => a.LanguageId == 2).FirstOrDefaultAsync();
+            item.LastModifiedDateTime = DateTime.Now;
+            db.Update(item);
+            await _unitOfWork.CommitAsync();
+            var data = await _logDetailService.GetAsync(new List<int> { 1100, 1101 });
             //var commaSeparatedEnum = "0, 10";
             //var arr = commaSeparatedEnum.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(a => (SystemPermissionTypes)Convert.ToInt32(a)).ToList();
 

@@ -1,9 +1,12 @@
-﻿using MES.Application.Library.Enums;
+﻿using MES.Application.Library.Constants;
+using MES.Application.Library.Enums;
 using MES.Application.ViewModels.System;
+using MES.Infra.Data.MongoClient.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Caching.Memory;
+using MongoDB.Bson;
 using Serilog;
 using Serilog.Context;
 using System;
@@ -34,19 +37,42 @@ namespace MES.Mvc.Filters
             string controllerName = routeValues.ControllerName;
             string actionName = routeValues.ActionName;
 
+            string userId;
+            if (httpContext.User.Identity.IsAuthenticated)
+                userId = httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+            else
+            {
+                if (httpContext.Request.Cookies.ContainsKey("Activity"))
+                    userId = httpContext.Request.Cookies["Activity"];
+                else
+                {
+                    userId = DateTime.Now.Ticks.ToString();
+                    httpContext.Response.Cookies.Append("Activity", userId, new CookieOptions
+                    {
+                        IsEssential = true,
+                        SameSite = SameSiteMode.Strict,
+                        Expires = DateTime.Now.AddYears(1)
+                    });
+                }
+            }
+
             if (!actionName.ToLower().Equals("beforeunload") && !actionName.ToLower().Equals("adduseractivity") && !actionName.ToLower().Equals("getclientsidetranslates"))
             {
                 var route = routes.FirstOrDefault(a => a.ActionName.Equals(actionName) && a.ControllerName.Equals(controllerName));
 
                 if (route is null)
-                    Log.Information("Request [{0}] From [{1}][{2}] Has Been Completed.", routeValues.Id, httpContext.Request.Method, httpContext.Request.Path);
+                    Log.ForContext("EventType", SystemLogEvents.ActionExecuted)
+                        .ForContext("UserId", userId)
+                        .Information("Request From [{@Method}][{@Path}] Has Been Completed.", httpContext.Request.Method, httpContext.Request.Path.Value);
                 else
-                    Log.Information("Request [{0}] From [{1}][{2}] ({3}) Has Been Completed.", routeValues.Id, httpContext.Request.Method, httpContext.Request.Path, route.DisplayName);
+                    Log.ForContext("EventType", SystemLogEvents.ActionExecuted)
+                        .ForContext("UserId", userId)
+                        .Information("Request From [{@Method}][{@Path}] ({@ActionDisplayName}) Has Been Completed.", httpContext.Request.Method, httpContext.Request.Path.Value, route.DisplayName);
             }
         }
 
         public void OnActionExecuting(ActionExecutingContext context)
-         {
+        {
             var httpContext = context.HttpContext;
             var routeValues = (ControllerActionDescriptor)context.ActionDescriptor;
             string controllerName = routeValues.ControllerName;
@@ -57,37 +83,50 @@ namespace MES.Mvc.Filters
                 userId = httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
             else
             {
-                userId = DateTime.Now.Ticks.ToString();
-                httpContext.Response.Cookies.Append("Activity", userId, new CookieOptions
+                if (httpContext.Request.Cookies.ContainsKey("Activity"))
+                    userId = httpContext.Request.Cookies["Activity"];
+                else
                 {
-                    IsEssential = true,
-                    SameSite = SameSiteMode.Strict,
-                    Expires = DateTime.Now.AddYears(1)
-                });
+                    userId = DateTime.Now.Ticks.ToString();
+                    httpContext.Response.Cookies.Append("Activity", userId, new CookieOptions
+                    {
+                        IsEssential = true,
+                        SameSite = SameSiteMode.Strict,
+                        Expires = DateTime.Now.AddYears(1)
+                    });
+                }
             }
 
             if (!actionName.ToLower().Equals("beforeunload") && !actionName.ToLower().Equals("adduseractivity") && !actionName.ToLower().Equals("getclientsidetranslates"))
             {
-                using (LogContext.PushProperty("ActionName", null))
-                {
-                    if (httpContext.Request.HasFormContentType)
-                        if (httpContext.Request.Form.Count > 0)
-                        {
-                            var form = httpContext.Request.Form;
-                            foreach (var item in form.Keys.Where(a => !a.Equals("__RequestVerificationToken")))
-                                Log.Information("Request [{0}] Has Form Data => [{1}]={2}", routeValues.Id, item, form[item]);
+                var formData = new List<LogDetailFormData>();
 
-                            if (form.Files.Any())
-                                foreach (var file in form.Files)
-                                    Log.Information("Request [{0}] Has Form File => [Name = {1}] [Content Type = {2}] [Size = {3}]", routeValues.Id, file.FileName, file.ContentType, file.Length);
-                        }
+                var formFiles = new List<LogDetailFormFile>();
+                if (httpContext.Request.HasFormContentType)
+                    if (httpContext.Request.Form.Count > 0)
+                    {
+                        var form = httpContext.Request.Form;
+                        //foreach (var item in form.Keys.Where(a => !a.Equals("__RequestVerificationToken")))
+                        //    formData.Add(new LogDetailFormData(item, form[item].ToString().Replace("[", "").Replace("]", "")));
 
-                    var route = routes.FirstOrDefault(a => a.ActionName.Equals(actionName) && a.ControllerName.Equals(controllerName));
-                    if (route is null)
-                        Log.Information("Request [{0}] From [{1}][{2}] Has Been Started.", routeValues.Id, httpContext.Request.Method, httpContext.Request.Path);
-                    else
-                        Log.Information("Request [{0}] From [{1}][{2}] ({3}) Has Been Started.", routeValues.Id, httpContext.Request.Method, httpContext.Request.Path, route.DisplayName);
-                }
+                        if (form.Files.Any())
+                            foreach (var file in form.Files)
+                                formFiles.Add(new LogDetailFormFile(file.FileName, file.Length, file.ContentType));
+                    }
+
+                var route = routes.FirstOrDefault(a => a.ActionName.Equals(actionName) && a.ControllerName.Equals(controllerName));
+                if (route is null)
+                    Log.ForContext("EventType", SystemLogEvents.ActionExecuting)
+                        .ForContext("UserId", userId)
+                        .ForContext("FormData", formData, true)
+                        .ForContext("FormFiles", formFiles, true)
+                        .Information("Request From [{@Method}][{@Path}] Has Been Started.", httpContext.Request.Method, httpContext.Request.Path.Value);
+                else
+                    Log.ForContext("EventType", SystemLogEvents.ActionExecuting)
+                        .ForContext("UserId", userId)
+                        .ForContext("FormData", formData, true)
+                        .ForContext("FormFiles", formFiles, true)
+                        .Information("Request From [{@Method}][{@Path}] ({@ActionDisplayName}) Has Been Started.", httpContext.Request.Method, httpContext.Request.Path.Value, route.DisplayName);
             }
         }
     }

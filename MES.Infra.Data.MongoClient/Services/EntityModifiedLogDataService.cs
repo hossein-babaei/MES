@@ -1,0 +1,45 @@
+﻿using MES.Application.Library.Constants;
+using MES.Infra.Data.MongoClient.Models;
+using MongoDB.Bson.Serialization;
+using MongoDB.Driver;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace MES.Infra.Data.MongoClient.Services
+{
+    public class EntityModifiedLogDataService
+    {
+        private readonly IMongoCollection<EntityModifiedLogModel> _logDetail;
+
+        public EntityModifiedLogDataService()
+        {
+            BsonClassMap.RegisterClassMap<EntityModifiedLogModel>(map =>
+            {
+                map.AutoMap();
+                map.MapExtraElementsMember(c => c.Extra);
+                BsonClassMap.RegisterClassMap<EntityModifiedLogModelProperties>(map =>
+                {
+                    map.AutoMap();
+                    map.MapExtraElementsMember(c => c.Extra);
+
+                });
+            });
+
+            _logDetail = new MongoDriver().database.GetCollection<EntityModifiedLogModel>("MesLog");
+        }
+        public async Task<List<EntityModifiedLogModel>> GetAsync() =>
+        await _logDetail.Find(a => a.Properties.EventType.Equals(SystemLogEvents.UpdateItem)).ToListAsync();
+
+        public async Task<EntityModifiedLogModel> GetAsync(string id) =>
+            await _logDetail.Find(a => a.Id == id).FirstOrDefaultAsync();
+
+        public async Task CreateAsync(EntityModifiedLogModel newLog) =>
+            await _logDetail.InsertOneAsync(newLog);
+
+        public async Task UpdateAsync(string id, EntityModifiedLogModel updatedLog) =>
+            await _logDetail.ReplaceOneAsync(a => a.Id == id, updatedLog);
+
+        public async Task RemoveAsync(string id) =>
+            await _logDetail.DeleteOneAsync(a => a.Id == id);
+    }
+}
