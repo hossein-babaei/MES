@@ -24,7 +24,7 @@ namespace MES.Infra.Data.MongoClient.Services
                 });
             });
 
-            _logDetail = new MongoDriver().database.GetCollection<LogDetail>("MesLog");
+            _logDetail = new MongoDriver().database.GetCollection<LogDetail>(MongoDriverConfig.CollectionName);
         }
 
         public async Task<List<LogDetail>> GetAsync() =>

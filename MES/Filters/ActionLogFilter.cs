@@ -99,8 +99,6 @@ namespace MES.Mvc.Filters
 
             if (!actionName.ToLower().Equals("beforeunload") && !actionName.ToLower().Equals("adduseractivity") && !actionName.ToLower().Equals("getclientsidetranslates"))
             {
-                var formData = new List<LogDetailFormData>();
-
                 var formFiles = new List<LogDetailFormFile>();
                 if (httpContext.Request.HasFormContentType)
                     if (httpContext.Request.Form.Count > 0)
@@ -118,13 +116,11 @@ namespace MES.Mvc.Filters
                 if (route is null)
                     Log.ForContext("EventType", SystemLogEvents.ActionExecuting)
                         .ForContext("UserId", userId)
-                        .ForContext("FormData", formData, true)
                         .ForContext("FormFiles", formFiles, true)
                         .Information("Request From [{@Method}][{@Path}] Has Been Started.", httpContext.Request.Method, httpContext.Request.Path.Value);
                 else
                     Log.ForContext("EventType", SystemLogEvents.ActionExecuting)
                         .ForContext("UserId", userId)
-                        .ForContext("FormData", formData, true)
                         .ForContext("FormFiles", formFiles, true)
                         .Information("Request From [{@Method}][{@Path}] ({@ActionDisplayName}) Has Been Started.", httpContext.Request.Method, httpContext.Request.Path.Value, route.DisplayName);
             }

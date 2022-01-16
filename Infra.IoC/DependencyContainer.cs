@@ -96,6 +96,7 @@ namespace MES.IoC
         {
             //MongoDb Services
             services.AddSingleton<LogDetailService>();
+            services.AddSingleton<LogMonitorService>();
             services.AddSingleton<EntityAddedLogDataService>();
             services.AddSingleton<EntityDeletedLogDataService>();
             services.AddSingleton<EntityModifiedLogDataService>();

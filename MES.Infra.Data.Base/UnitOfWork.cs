@@ -1,9 +1,11 @@
 ﻿using MES.Application.Library.Constants;
 using MES.Domain.Base.Interfaces;
 using MES.Infra.Data.MongoClient.Models;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 using System.Collections.Generic;
+using System.Security.Claims;
 using System.Threading.Tasks;
 
 namespace MES.Infra.Data.Base
@@ -11,15 +13,18 @@ namespace MES.Infra.Data.Base
     public class UnitOfWork : IUnitOfWork
     {
         private DbFactory _dbFactory;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public UnitOfWork(DbFactory dbFactory)
+        public UnitOfWork(DbFactory dbFactory, IHttpContextAccessor httpContextAccessor)
         {
             _dbFactory = dbFactory;
+            _httpContextAccessor = httpContextAccessor;
         }
 
         public Task<int> CommitAsync()
         {
-            _dbFactory.DbContext.ChangeTracker.DetectChanges();
+            string userId = _httpContextAccessor.HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+           // _dbFactory.DbContext.ChangeTracker.DetectChanges();
             foreach (var change in _dbFactory.DbContext.ChangeTracker.Entries())
             {
                 var entityName= change.Entity.GetType().Name;
@@ -36,7 +41,8 @@ namespace MES.Infra.Data.Base
                     }
 
                     Log.ForContext("EventType", SystemLogEvents.UpdateItem)
-                        .ForContext("FormData", values)
+                        .ForContext("FormData", values, true)
+                        .ForContext("UserId", userId)
                         .Information("{@EntityName} Has Been Updated.", entityName);
                 }
                 else if (change.State == EntityState.Added)
@@ -46,7 +52,8 @@ namespace MES.Infra.Data.Base
                         values.Add(new LogCreateFormData(prop.PropertyInfo.Name, change.CurrentValues[prop]?.ToString()));
 
                     Log.ForContext("EventType", SystemLogEvents.AddItem)
-                        .ForContext("FormData", values)
+                        .ForContext("FormData", values, true)
+                        .ForContext("UserId", userId)
                         .Information("{@EntityName} Has Been Created.", entityName);
                 }
                 else if (change.State == EntityState.Deleted)
@@ -56,7 +63,8 @@ namespace MES.Infra.Data.Base
                         values.Add(new LogDeleteFormData(prop.PropertyInfo.Name, change.CurrentValues[prop]?.ToString()));
 
                     Log.ForContext("EventType", SystemLogEvents.DeleteItem)
-                        .ForContext("FormData", values)
+                        .ForContext("FormData", values, true)
+                        .ForContext("UserId", userId)
                         .Information("{@EntityName} Has Been Deleted.", entityName);
                 }
             }

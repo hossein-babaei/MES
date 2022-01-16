@@ -3,6 +3,7 @@ using MES.Infra.Data.MongoClient.Models;
 using MongoDB.Bson.Serialization;
 using MongoDB.Driver;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace MES.Infra.Data.MongoClient.Services
@@ -25,10 +26,14 @@ namespace MES.Infra.Data.MongoClient.Services
                 });
             });
 
-            _logDetail = new MongoDriver().database.GetCollection<EntityModifiedLogModel>("MesLog");
+            _logDetail = new MongoDriver().database.GetCollection<EntityModifiedLogModel>(MongoDriverConfig.CollectionName);
         }
-        public async Task<List<EntityModifiedLogModel>> GetAsync() =>
-        await _logDetail.Find(a => a.Properties.EventType.Equals(SystemLogEvents.UpdateItem)).ToListAsync();
+        public async Task<List<EntityModifiedLogModel>> GetAsync()
+        {
+            var filter = Builders<EntityModifiedLogModel>.Filter.Where(a => a.Properties.FormData.Where(b => b.CurrentValue.Contains("8:45") || b.OriginalValue.Contains("8:45")).Any());
+            //var a = _logDetail.Find(filter).ToList();
+            return await _logDetail.Find(a => a.Properties.EventType.Equals(SystemLogEvents.UpdateItem)).ToListAsync();
+        }
 
         public async Task<EntityModifiedLogModel> GetAsync(string id) =>
             await _logDetail.Find(a => a.Id == id).FirstOrDefaultAsync();

@@ -8,8 +8,8 @@ namespace MES.Infra.Data.MongoClient
 
         public MongoDriver()
         {
-            IMongoClient client = new MongoDB.Driver.MongoClient("mongodb://localhost:27017/");
-            database = client.GetDatabase("local");
+            IMongoClient client = new MongoDB.Driver.MongoClient(MongoDriverConfig.ConnctionString);
+            database = client.GetDatabase(MongoDriverConfig.DatabaseName);
         }
     }
 
