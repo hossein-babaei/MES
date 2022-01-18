@@ -9,12 +9,15 @@ using MES.Domain.Commands.System.SystemCompanySmsSetting;
 using MES.Domain.Commands.System.SystemCompanySmsTemplate;
 using MES.Domain.Commands.System.SystemEnum;
 using MES.Domain.Commands.System.SystemEnumValue;
+using MES.Domain.Commands.System.SystemFunction;
 using MES.Domain.Commands.System.SystemLanguage;
 using MES.Domain.Commands.System.SystemLoginSlider;
 using MES.Domain.Commands.System.SystemMail;
+using MES.Domain.Commands.System.SystemModule;
 using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
 using MES.Domain.Commands.System.SystemSecurityUserPermission;
+using MES.Domain.Commands.System.SystemSubModule;
 using MES.Domain.Commands.System.SystemTranslate;
 using MES.Domain.Commands.System.SystemUser;
 using MES.Domain.Commands.Workflow.WorkflowInfo;
@@ -113,6 +116,27 @@ namespace MES.Application.AutoMapper
                 .ConstructUsing(c => new EditSystemMailCommand(c.Id, c.Attachment, c.Route, c.Subject, c.MailContent, c.SenderUserId));
             CreateMap<SystemMailViewModel, DeleteSystemMailCommand>()
                 .ConstructUsing(c => new DeleteSystemMailCommand(c.Id));
+
+            CreateMap<SystemSubModuleViewModel, CreateSystemSubModuleCommand>()
+                .ConstructUsing(c => new CreateSystemSubModuleCommand(c.Name, c.ShortName, c.Code, c.Note, c.ModuleId));
+            CreateMap<SystemSubModuleViewModel, EditSystemSubModuleCommand>()
+                .ConstructUsing(c => new EditSystemSubModuleCommand(c.Id, c.Name, c.ShortName, c.Code, c.Note, c.ModuleId));
+            CreateMap<SystemSubModuleViewModel, DeleteSystemSubModuleCommand>()
+                .ConstructUsing(c => new DeleteSystemSubModuleCommand(c.Id));
+
+            CreateMap<SystemModuleViewModel, CreateSystemModuleCommand>()
+                .ConstructUsing(c => new CreateSystemModuleCommand(c.Name, c.ShortName, c.Code));
+            CreateMap<SystemModuleViewModel, EditSystemModuleCommand>()
+                .ConstructUsing(c => new EditSystemModuleCommand(c.Id, c.Name, c.ShortName, c.Code));
+            CreateMap<SystemModuleViewModel, DeleteSystemModuleCommand>()
+                .ConstructUsing(c => new DeleteSystemModuleCommand(c.Id));
+
+            CreateMap<SystemFunctionViewModel, CreateSystemFunctionCommand>()
+                .ConstructUsing(c => new CreateSystemFunctionCommand(c.Name, c.TableName, c.TableId, c.Code, c.Predecessor, c.CreateDate, c.LastModifiedDate, c.CreatorId, c.SubModuleId, c.SystemModelId));
+            CreateMap<SystemFunctionViewModel, EditSystemFunctionCommand>()
+                .ConstructUsing(c => new EditSystemFunctionCommand(c.Id, c.Name, c.TableName, c.TableId, c.Code, c.Predecessor, c.CreateDate, c.LastModifiedDate, c.CreatorId, c.SubModuleId, c.SystemModelId));
+            CreateMap<SystemFunctionViewModel, DeleteSystemFunctionCommand>()
+                .ConstructUsing(c => new DeleteSystemFunctionCommand(c.Id));
 
             CreateMap<SystemLanguageViewModel, CreateSystemLanguageCommand>()
                 .ConstructUsing(c => new CreateSystemLanguageCommand(c.Name, c.DisplayName, c.NativeName, c.LanguageShortName, c.RegionShortName, c.IsActive, c.IsSystemic));

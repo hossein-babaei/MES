@@ -7,13 +7,16 @@ using MES.Domain.Commands.System.SystemCompanySmsSetting;
 using MES.Domain.Commands.System.SystemCompanySmsTemplate;
 using MES.Domain.Commands.System.SystemEnum;
 using MES.Domain.Commands.System.SystemEnumValue;
+using MES.Domain.Commands.System.SystemFunction;
 using MES.Domain.Commands.System.SystemHelp;
 using MES.Domain.Commands.System.SystemLanguage;
 using MES.Domain.Commands.System.SystemLoginSlider;
 using MES.Domain.Commands.System.SystemMail;
+using MES.Domain.Commands.System.SystemModule;
 using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
 using MES.Domain.Commands.System.SystemSecurityUserPermission;
+using MES.Domain.Commands.System.SystemSubModule;
 using MES.Domain.Commands.System.SystemTranslate;
 using MES.Domain.Commands.System.SystemUser;
 using MES.Domain.Commands.Workflow.WorkflowInfo;
@@ -70,6 +73,18 @@ namespace MES.Application.AutoMapper
             CreateMap<CreateSystemEnumValueCommand, SystemEnumValue>();
             CreateMap<EditSystemEnumValueCommand, SystemEnumValue>();
             CreateMap<DeleteSystemEnumValueCommand, SystemEnumValue>();
+
+            CreateMap<CreateSystemSubModuleCommand, SystemSubModule>();
+            CreateMap<EditSystemSubModuleCommand, SystemSubModule>();
+            CreateMap<DeleteSystemSubModuleCommand, SystemSubModule>();
+
+            CreateMap<CreateSystemModuleCommand, SystemModule>();
+            CreateMap<EditSystemModuleCommand, SystemModule>();
+            CreateMap<DeleteSystemModuleCommand, SystemModule>();
+
+            CreateMap<CreateSystemFunctionCommand, SystemFunction>();
+            CreateMap<EditSystemFunctionCommand, SystemFunction>();
+            CreateMap<DeleteSystemFunctionCommand, SystemFunction>();
 
             CreateMap<CreateSystemMailCommand, SystemMail>();
             CreateMap<EditSystemMailCommand, SystemMail>();

@@ -1,0 +1,158 @@
+﻿using Helpers;
+using MES.Application.Interfaces.System;
+using MES.Application.Library.Enums;
+using MES.Application.Library.Extensions;
+using MES.Application.Library.Models;
+using MES.Application.Library.StaticContents;
+using MES.Application.ViewModels;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Caching.Memory;
+using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Security.Claims;
+using System.Threading.Tasks;
+
+namespace MES.Mvc.Middlewares
+{
+    // You may need to install the Microsoft.AspNetCore.Http.Abstractions package into your project
+    public class SetCacheMiddleware
+    {
+        private readonly RequestDelegate _next;
+
+        public SetCacheMiddleware(RequestDelegate next)
+        {
+            _next = next;
+        }
+
+        public async Task InvokeAsync(
+            HttpContext httpContext,
+            IMemoryCache memoryCache,
+            ISystemRouteService systemRoute,
+            IDistributedCache distributedCache,
+            ISystemTranslateService translateService,
+            ISystemModelService systemModelService,
+            ISystemEnumService systemEnumService,
+            ISystemUserService systemUserService,
+            ISystemModuleService systemModuleService,
+            ISystemSubModuleService systemSubModuleService,
+            ISystemFunctionService systemFunctionService)
+        {
+            //getting all cache keys
+            var cacheKeys = memoryCache.CacheKeys();
+
+            //clientside cache
+            var clientSideTranslateCache = distributedCache.Get(DistributedCacheIds.ClientSideTranslates.ToString());
+            if (clientSideTranslateCache is null)
+            {
+                var keyList = ClientSideTranslateKeyList.Get();
+                var data = JsonConvert.SerializeObject(await translateService.GetClientSideTranslates(keyList));
+
+                distributedCache.SetString(DistributedCacheIds.ClientSideTranslates.ToString(), data, new DistributedCacheEntryOptions
+                {
+                    SlidingExpiration = TimeSpan.FromMinutes(600)
+                });
+            }
+
+            //models cache
+            var modelsCache = distributedCache.GetString(DistributedCacheIds.SystemModels.ToString());
+            if (modelsCache is null)
+            {
+                var data = JsonConvert.SerializeObject(await systemModelService.GetModelWithPropertiesForCache());
+
+                distributedCache.SetString(DistributedCacheIds.SystemModels.ToString(), data, new DistributedCacheEntryOptions
+                {
+                    SlidingExpiration = TimeSpan.FromMinutes(600)
+                });
+            }
+
+            //enums cache
+            var enumsCache = distributedCache.GetString(DistributedCacheIds.SystemEnums.ToString());
+            if (enumsCache is null)
+            {
+                var data = JsonConvert.SerializeObject(await systemEnumService.EnumWithValueCollection());
+
+                distributedCache.SetString(DistributedCacheIds.SystemEnums.ToString(), data, new DistributedCacheEntryOptions
+                {
+                    SlidingExpiration = TimeSpan.FromMinutes(600)
+                });
+            }
+
+            //security route with function cache
+            string languageName = CultureInfo.CurrentCulture.Name;
+            if (!cacheKeys.Contains(MemoryCacheIds.SecurityRouteWithFunction.ToString() + languageName))
+            {
+                memoryCache.Set(MemoryCacheIds.SecurityRouteWithFunction.ToString() + languageName, await systemRoute.SystemRouteWithFunction(languageName), new MemoryCacheEntryOptions
+                {
+                    SlidingExpiration = TimeSpan.FromHours(2),
+                    Priority = CacheItemPriority.High
+                });
+            }
+
+            //user profile cache
+            if (httpContext.Request.Path.HasValue)
+                if (!httpContext.Request.IsAjaxRequest() &&
+                    !httpContext.Request.Path.Value.ToString().ToLower().Contains("hub") &&
+                    !httpContext.Request.Path.Value.ToString().ToLower().Contains("beforeunload"))
+                {
+                    if (!httpContext.Session.Keys.Any())
+                        httpContext.Session.SetString("SessionId", httpContext.Session.Id);
+
+                    if (!cacheKeys.Contains($"{MemoryCacheIds.UserProfile}-{httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier)}"))
+                    {
+                        var u = httpContext.User;
+                        if (u.Identity.IsAuthenticated)
+                        {
+                            string userName = httpContext.User.Identity.Name;
+                            var userProfile = await systemUserService.GetUserProfileByName(userName);
+                            memoryCache.Set($"{MemoryCacheIds.UserProfile}-{httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier)}", userProfile, new MemoryCacheEntryOptions
+                            {
+                                SlidingExpiration = TimeSpan.FromHours(2),
+                                Priority = CacheItemPriority.High
+                            });
+                        }
+                    }
+                }
+
+            //user profile list cache
+            if (!cacheKeys.Contains(MemoryCacheIds.UserProfileList.ToString()))
+            {
+                memoryCache.Set(MemoryCacheIds.UserProfileList.ToString(), await systemUserService.GetUserProfileList(), new MemoryCacheEntryOptions
+                {
+                    SlidingExpiration = TimeSpan.FromHours(2),
+                    Priority = CacheItemPriority.High
+                });
+            }
+
+            //system module with submodule and function cache
+            if (!cacheKeys.Contains(MemoryCacheIds.SystemModulesWithSubmoduleAndFunctions.ToString()))
+            {
+                memoryCache.Set(MemoryCacheIds.SystemModulesWithSubmoduleAndFunctions.ToString(), new SystemModulesWithSubmoduleAndFunctionsViewModel
+                {
+                    Functions = await systemFunctionService.Get(),
+                    Modules = await systemModuleService.Get(),
+                    SubModules = await systemSubModuleService.Get()
+                }, new MemoryCacheEntryOptions
+                {
+                    SlidingExpiration = TimeSpan.FromHours(2),
+                    Priority = CacheItemPriority.High
+                });
+            }
+
+            await _next(httpContext);
+        }
+    }
+
+    // Extension method used to add the middleware to the HTTP request pipeline.
+    public static class SetCacheMiddlewareExtensions
+    {
+        public static IApplicationBuilder UseSetCacheMiddleware(this IApplicationBuilder builder)
+        {
+            return builder.UseMiddleware<SetCacheMiddleware>();
+        }
+    }
+}

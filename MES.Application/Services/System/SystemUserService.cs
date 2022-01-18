@@ -41,6 +41,11 @@ namespace MES.Application.Services.System
             return await _repository.Get().AsNoTracking().Where(a => a.UserName.Equals(name)).ProjectTo<UserProfileModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();
         }
 
+        public async Task<List<UserProfileModel>> GetUserProfileList()
+        {
+            return await _repository.Get().AsNoTracking().ProjectTo<UserProfileModel>(_autoMapper.ConfigurationProvider).ToListAsync();
+        }
+
         public async Task<bool> PhoneNumberIsDuplicate(string phoneNumber, string userId)
         {
             return await _repository.Get().AnyAsync(a => a.PhoneNumber.Equals(phoneNumber) && !a.Id.Equals(userId));
