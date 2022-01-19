@@ -2,7 +2,6 @@
 using MES.Application.Interfaces.System;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Extensions;
-using MES.Application.Library.Models;
 using MES.Application.Library.StaticContents;
 using MES.Application.ViewModels;
 using Microsoft.AspNetCore.Builder;
@@ -11,7 +10,6 @@ using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Caching.Memory;
 using Newtonsoft.Json;
 using System;
-using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Security.Claims;
@@ -37,10 +35,7 @@ namespace MES.Mvc.Middlewares
             ISystemTranslateService translateService,
             ISystemModelService systemModelService,
             ISystemEnumService systemEnumService,
-            ISystemUserService systemUserService,
-            ISystemModuleService systemModuleService,
-            ISystemSubModuleService systemSubModuleService,
-            ISystemFunctionService systemFunctionService)
+            ISystemUserService systemUserService)
         {
             //getting all cache keys
             var cacheKeys = memoryCache.CacheKeys();
@@ -82,7 +77,7 @@ namespace MES.Mvc.Middlewares
                 });
             }
 
-            //security route with function cache
+            //security routes with functions, submodules and modules cache
             string languageName = CultureInfo.CurrentCulture.Name;
             if (!cacheKeys.Contains(MemoryCacheIds.SecurityRouteWithFunction.ToString() + languageName))
             {
@@ -122,21 +117,6 @@ namespace MES.Mvc.Middlewares
             if (!cacheKeys.Contains(MemoryCacheIds.UserProfileList.ToString()))
             {
                 memoryCache.Set(MemoryCacheIds.UserProfileList.ToString(), await systemUserService.GetUserProfileList(), new MemoryCacheEntryOptions
-                {
-                    SlidingExpiration = TimeSpan.FromHours(2),
-                    Priority = CacheItemPriority.High
-                });
-            }
-
-            //system module with submodule and function cache
-            if (!cacheKeys.Contains(MemoryCacheIds.SystemModulesWithSubmoduleAndFunctions.ToString()))
-            {
-                memoryCache.Set(MemoryCacheIds.SystemModulesWithSubmoduleAndFunctions.ToString(), new SystemModulesWithSubmoduleAndFunctionsViewModel
-                {
-                    Functions = await systemFunctionService.Get(),
-                    Modules = await systemModuleService.Get(),
-                    SubModules = await systemSubModuleService.Get()
-                }, new MemoryCacheEntryOptions
                 {
                     SlidingExpiration = TimeSpan.FromHours(2),
                     Priority = CacheItemPriority.High

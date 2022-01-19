@@ -259,7 +259,7 @@ namespace MES.Controllers
             };
 
             var cachedRouteData = _memoryCache.Get<List<SystemRouteWithFunctionViewModel>>(MemoryCacheIds.SecurityRouteWithFunction.ToString() + culture);
-            var routeItem = cachedRouteData.Where(a => a.ActionName.Equals(model.Action) && a.ControllerName.Equals(model.Controller)).SingleOrDefault();
+            var routeItem = cachedRouteData.Where(a => a.ActionName is not null && a.ControllerName is not null && a.ActionName.Equals(model.Action) && a.ControllerName.Equals(model.Controller)).SingleOrDefault();
             if (routeItem is not null)
                 model.FunctionName = routeItem.TranslateValue;
 

@@ -26,6 +26,7 @@ namespace MES.Infra.Data.MongoClient.Models
         public int EventType { get; set; }
         public string UserId { get; set; }
         public string ActionId { get; set; }
+        public string Path { get; set; }
         public BsonDocument Extra { get; set; }
     }
 

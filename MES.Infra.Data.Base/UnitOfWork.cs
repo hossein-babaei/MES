@@ -1,4 +1,4 @@
-﻿using MES.Application.Library.Constants;
+﻿using MES.Application.Library.Enums;
 using MES.Domain.Base.Interfaces;
 using MES.Infra.Data.MongoClient.Models;
 using Microsoft.AspNetCore.Http;
@@ -40,7 +40,7 @@ namespace MES.Infra.Data.Base
                         values.Add(new LogUpdateFormData(prop.PropertyInfo.Name, originalValue, currentValue, originalValue != currentValue));
                     }
 
-                    Log.ForContext("EventType", SystemLogEvents.UpdateItem)
+                    Log.ForContext("EventType", (int)SystemLogEventType.UpdateItem)
                         .ForContext("FormData", values, true)
                         .ForContext("UserId", userId)
                         .Information("{@EntityName} Has Been Updated.", entityName);
@@ -51,7 +51,7 @@ namespace MES.Infra.Data.Base
                     foreach (var prop in change.CurrentValues.Properties)
                         values.Add(new LogCreateFormData(prop.PropertyInfo.Name, change.CurrentValues[prop]?.ToString()));
 
-                    Log.ForContext("EventType", SystemLogEvents.AddItem)
+                    Log.ForContext("EventType", (int)SystemLogEventType.AddItem)
                         .ForContext("FormData", values, true)
                         .ForContext("UserId", userId)
                         .Information("{@EntityName} Has Been Created.", entityName);
@@ -62,7 +62,7 @@ namespace MES.Infra.Data.Base
                     foreach (var prop in change.CurrentValues.Properties)
                         values.Add(new LogDeleteFormData(prop.PropertyInfo.Name, change.CurrentValues[prop]?.ToString()));
 
-                    Log.ForContext("EventType", SystemLogEvents.DeleteItem)
+                    Log.ForContext("EventType", (int)SystemLogEventType.DeleteItem)
                         .ForContext("FormData", values, true)
                         .ForContext("UserId", userId)
                         .Information("{@EntityName} Has Been Deleted.", entityName);

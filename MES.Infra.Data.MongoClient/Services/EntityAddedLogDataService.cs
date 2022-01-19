@@ -1,4 +1,4 @@
-﻿using MES.Application.Library.Constants;
+﻿using MES.Application.Library.Enums;
 using MES.Infra.Data.MongoClient.Models;
 using MongoDB.Bson.Serialization;
 using MongoDB.Driver;
@@ -28,7 +28,7 @@ namespace MES.Infra.Data.MongoClient.Services
             _logDetail = new MongoDriver().database.GetCollection<EntityAddedLogModel>(MongoDriverConfig.CollectionName);
         }
         public async Task<List<EntityAddedLogModel>> GetAsync() =>
-        await _logDetail.Find(a => a.Properties.EventType.Equals(SystemLogEvents.AddItem)).ToListAsync();
+        await _logDetail.Find(a => a.Properties.EventType.Equals((int)SystemLogEventType.AddItem)).ToListAsync();
 
         public async Task<EntityAddedLogModel> GetAsync(string id) =>
             await _logDetail.Find(a => a.Id == id).FirstOrDefaultAsync();

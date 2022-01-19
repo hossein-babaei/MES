@@ -1,26 +1,22 @@
-﻿using MES.Application.Library.Constants;
-using MES.Application.Library.Enums;
+﻿using MES.Application.Library.Enums;
 using MES.Application.ViewModels.System;
 using MES.Infra.Data.MongoClient.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Caching.Memory;
-using MongoDB.Bson;
 using Serilog;
-using Serilog.Context;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Security.Claims;
-using System.Threading.Tasks;
 
 namespace MES.Mvc.Filters
 {
     public class ActionLogFilter : IActionFilter
     {
-        private List<SystemRouteWithFunctionViewModel> routes = new();
+        private readonly List<SystemRouteWithFunctionViewModel> routes;
 
         private readonly IMemoryCache _memoryCache;
 
@@ -58,14 +54,14 @@ namespace MES.Mvc.Filters
 
             if (!actionName.ToLower().Equals("beforeunload") && !actionName.ToLower().Equals("adduseractivity") && !actionName.ToLower().Equals("getclientsidetranslates"))
             {
-                var route = routes.FirstOrDefault(a => a.ActionName.Equals(actionName) && a.ControllerName.Equals(controllerName));
+                var route = routes.FirstOrDefault(a => a.ActionName is not null && a.ControllerName is not null && a.ActionName.Equals(actionName) && a.ControllerName.Equals(controllerName));
 
                 if (route is null)
-                    Log.ForContext("EventType", SystemLogEvents.ActionExecuted)
+                    Log.ForContext("EventType", (int)SystemLogEventType.ActionExecuted)
                         .ForContext("UserId", userId)
                         .Information("Request From [{@Method}][{@Path}] Has Been Completed.", httpContext.Request.Method, httpContext.Request.Path.Value);
                 else
-                    Log.ForContext("EventType", SystemLogEvents.ActionExecuted)
+                    Log.ForContext("EventType", (int)SystemLogEventType.ActionExecuted)
                         .ForContext("UserId", userId)
                         .Information("Request From [{@Method}][{@Path}] ({@ActionDisplayName}) Has Been Completed.", httpContext.Request.Method, httpContext.Request.Path.Value, route.DisplayName);
             }
@@ -112,14 +108,14 @@ namespace MES.Mvc.Filters
                                 formFiles.Add(new LogDetailFormFile(file.FileName, file.Length, file.ContentType));
                     }
 
-                var route = routes.FirstOrDefault(a => a.ActionName.Equals(actionName) && a.ControllerName.Equals(controllerName));
+                var route = routes.FirstOrDefault(a => a.ActionName is not null && a.ControllerName is not null && a.ActionName.Equals(actionName) && a.ControllerName.Equals(controllerName));
                 if (route is null)
-                    Log.ForContext("EventType", SystemLogEvents.ActionExecuting)
+                    Log.ForContext("EventType", (int)SystemLogEventType.ActionExecuting)
                         .ForContext("UserId", userId)
                         .ForContext("FormFiles", formFiles, true)
                         .Information("Request From [{@Method}][{@Path}] Has Been Started.", httpContext.Request.Method, httpContext.Request.Path.Value);
                 else
-                    Log.ForContext("EventType", SystemLogEvents.ActionExecuting)
+                    Log.ForContext("EventType", (int)SystemLogEventType.ActionExecuting)
                         .ForContext("UserId", userId)
                         .ForContext("FormFiles", formFiles, true)
                         .Information("Request From [{@Method}][{@Path}] ({@ActionDisplayName}) Has Been Started.", httpContext.Request.Method, httpContext.Request.Path.Value, route.DisplayName);

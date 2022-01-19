@@ -183,6 +183,18 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<EditSystemRouteCommand, List<PresentationNotifierModel>>, EditSystemRouteHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemRouteCommand, List<PresentationNotifierModel>>, DeleteSystemRouteHandler>();
 
+            services.AddScoped<IRequestHandler<CreateSystemModuleCommand, List<PresentationNotifierModel>>, CreateSystemModuleHandler>();
+            services.AddScoped<IRequestHandler<EditSystemModuleCommand, List<PresentationNotifierModel>>, EditSystemModuleHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemModuleCommand, List<PresentationNotifierModel>>, DeleteSystemModuleHandler>();
+
+            services.AddScoped<IRequestHandler<CreateSystemSubModuleCommand, List<PresentationNotifierModel>>, CreateSystemSubModuleHandler>();
+            services.AddScoped<IRequestHandler<EditSystemSubModuleCommand, List<PresentationNotifierModel>>, EditSystemSubModuleHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemSubModuleCommand, List<PresentationNotifierModel>>, DeleteSystemSubModuleHandler>();
+
+            services.AddScoped<IRequestHandler<CreateSystemFunctionCommand, List<PresentationNotifierModel>>, CreateSystemFunctionHandler>();
+            services.AddScoped<IRequestHandler<EditSystemFunctionCommand, List<PresentationNotifierModel>>, EditSystemFunctionHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemFunctionCommand, List<PresentationNotifierModel>>, DeleteSystemFunctionHandler>();
+
             services.AddScoped<IRequestHandler<CreateSystemSecurityUserPermissionCommand, List<PresentationNotifierModel>>, CreateSystemSecurityUserPermissionHandler>();
             services.AddScoped<IRequestHandler<EditSystemSecurityUserPermissionCommand, List<PresentationNotifierModel>>, EditSystemSecurityUserPermissionHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemSecurityUserPermissionCommand, List<PresentationNotifierModel>>, DeleteSystemSecurityUserPermissionHandler>();
@@ -267,6 +279,9 @@ namespace MES.IoC
             services.AddScoped<ISystemLoginSliderService, SystemLoginSliderService>();
             services.AddScoped<ISystemHelpService, SystemHelpService>();
             services.AddScoped<ISystemRouteService, SystemRouteService>();
+            services.AddScoped<ISystemModuleService, SystemModuleService>();
+            services.AddScoped<ISystemSubModuleService, SystemSubModuleService>();
+            services.AddScoped<ISystemFunctionService, SystemFunctionService>();
             services.AddScoped<ISystemSecurityUserPermissionService, SystemSecurityUserPermissionService>();
             services.AddScoped<ISystemSecurityUserPermissionTypeService, SystemSecurityUserPermissionTypeService>();
             services.AddScoped<ISystemTranslateService, SystemTranslateService>();
@@ -288,6 +303,7 @@ namespace MES.IoC
             services.AddScoped<ISystemCompanySmsTemplateRepository, SystemCompanySmsTemplateRepository>();
             services.AddScoped<ISystemEnumRepository, SystemEnumRepository>();
             services.AddScoped<ISystemEnumValueRepository, SystemEnumValueRepository>();
+            services.AddScoped<ISystemFunctionRepository, SystemFunctionRepository>();
             services.AddScoped<ISystemMailRepository, SystemMailRepository>();
             services.AddScoped<ISystemModelRepository, SystemModelRepository>();
             services.AddScoped<ISystemModelPropertyRepository, SystemModelPropertyRepository>();
@@ -296,6 +312,7 @@ namespace MES.IoC
             services.AddScoped<ISystemHelpRepository, SystemHelpRepository>();
             services.AddScoped<ISystemRouteRepository, SystemRouteRepository>();
             services.AddScoped<ISystemModuleRepository, SystemModuleRepository>();
+            services.AddScoped<ISystemSubModuleRepository, SystemSubModuleRepository>();
             services.AddScoped<ISystemSecurityUserPermissionRepository, SystemSecurityUserPermissionRepository>();
             services.AddScoped<ISystemSecurityUserPermissionTypeRepository, SystemSecurityUserPermissionTypeRepository>();
             services.AddScoped<ISystemTranslateRepository, SystemTranslateRepository>();

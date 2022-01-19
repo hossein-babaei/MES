@@ -1,4 +1,4 @@
-﻿using MES.Application.Library.Constants;
+﻿using MES.Application.Library.Enums;
 using MES.Infra.Data.MongoClient.Models;
 using MongoDB.Bson.Serialization;
 using MongoDB.Driver;
@@ -32,7 +32,7 @@ namespace MES.Infra.Data.MongoClient.Services
         {
             var filter = Builders<EntityModifiedLogModel>.Filter.Where(a => a.Properties.FormData.Where(b => b.CurrentValue.Contains("8:45") || b.OriginalValue.Contains("8:45")).Any());
             //var a = _logDetail.Find(filter).ToList();
-            return await _logDetail.Find(a => a.Properties.EventType.Equals(SystemLogEvents.UpdateItem)).ToListAsync();
+            return await _logDetail.Find(a => a.Properties.EventType.Equals((int)SystemLogEventType.UpdateItem)).ToListAsync();
         }
 
         public async Task<EntityModifiedLogModel> GetAsync(string id) =>

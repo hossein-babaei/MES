@@ -505,7 +505,7 @@ namespace MES.Controllers
                 user.ValidTo = new DateTime(Convert.ToInt32(date[0]), Convert.ToInt32(date[1]), Convert.ToInt32(date[2]), CultureInfo.CurrentCulture.Calendar);
             }
 
-            var notifications = new List<Application.Library.PresentationNotifier.PresentationNotifierModel>();
+            var notifications = new List<PresentationNotifierModel>();
             var result = await _userManager.CreateAsync(user, input.Password);
             if (result.Succeeded)
             {
@@ -520,7 +520,7 @@ namespace MES.Controllers
                     if (!result.Succeeded)
                     {
                         foreach (var err in result.Errors)
-                            notifications.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
+                            notifications.Add(new PresentationNotifierModel
                             {
                                 Description = _localizer[err.Description],
                                 Title = _localizer["Exception"],
@@ -564,7 +564,16 @@ namespace MES.Controllers
                 else
                     TempData.Put("Notification", _notification.CustomError(_localizer["The user was successfully registered but an error occurred while assigning the role to the user."].ToString()));
 
-                notifications.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
+                var userProfileListCache = _memoryCache.Get<List<UserProfileModel>>(MemoryCacheIds.UserProfileList.ToString());
+                userProfileListCache.Add(new UserProfileModel
+                {
+                    Avatar = user.Avatar,
+                    Firstname = user.Firstname,
+                    Lastname = user.Lastname,
+                    Id = user.Id
+                });
+
+                notifications.Add(new PresentationNotifierModel
                 {
                     Description = _localizer[Application.Library.Messages.SuccessMessage.OperationSuccess],
                     Title = _localizer["Success"],
@@ -573,7 +582,7 @@ namespace MES.Controllers
             }
             else
                 foreach (var err in result.Errors)
-                    notifications.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
+                    notifications.Add(new PresentationNotifierModel
                     {
                         Description = _localizer[err.Description],
                         Title = _localizer["Exception"],
@@ -622,7 +631,7 @@ namespace MES.Controllers
                     return Redirect(Request.Headers["Referer"].ToString());
                 }
 
-                var notifications = new List<Application.Library.PresentationNotifier.PresentationNotifierModel>();
+                var notifications = new List<PresentationNotifierModel>();
 
                 var user = await _userManager.FindByIdAsync(input.Id);
 
@@ -669,7 +678,7 @@ namespace MES.Controllers
                 var update = await _userManager.UpdateAsync(user);
                 if (update.Succeeded)
                 {
-                    notifications.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
+                    notifications.Add(new PresentationNotifierModel
                     {
                         Description = _localizer[Application.Library.Messages.SuccessMessage.OperationSuccess],
                         Title = _localizer["Success"],
@@ -694,6 +703,12 @@ namespace MES.Controllers
                         else
                             notifications.AddRange(createPermissionDefaultsResult);
                     }
+
+                    var userProfileListCache = _memoryCache.Get<List<UserProfileModel>>(MemoryCacheIds.UserProfileList.ToString());
+                    var userProfile = userProfileListCache.SingleOrDefault(a => a.Id.Equals(user.Id));
+                    userProfile.Firstname = user.Firstname;
+                    userProfile.Lastname = user.Lastname;
+                    userProfile.Avatar = user.Avatar;
 
                     TempData.Put("NotificationList", notifications);
                     return RedirectToAction(nameof(EditUser));

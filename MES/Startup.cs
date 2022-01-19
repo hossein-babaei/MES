@@ -248,18 +248,7 @@ namespace MES
 
             app.SchedulerRunner();
 
-            //Add user fullname and avatar to session memory
-            app.UseUserProfileCache();
-
-            //Cache client side translate with "ClientSideTranslates" cache key
-            app.UseClientSideTranslateCache();
-
-            //Cache all system models and system enums to distributed cache
-            app.UseSystemModelAndEnumCache();
-
-            app.UseSystemSecurityRouteWithFunctionCache();
-
-            //app.UseActivityTracking();
+            app.UseSetCacheMiddleware();
 
             app.UseEndpoints(endpoints =>
             {

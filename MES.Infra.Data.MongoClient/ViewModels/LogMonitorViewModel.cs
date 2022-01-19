@@ -1,4 +1,5 @@
-﻿using System;
+﻿using MES.Application.Library.Enums;
+using System;
 using System.Collections.Generic;
 
 namespace MES.Infra.Data.MongoClient.ViewModels
@@ -19,7 +20,7 @@ namespace MES.Infra.Data.MongoClient.ViewModels
         public string Level { get; set; }
         public DateTime UtcTimeStamp { get; set; }
         public string RenderedMessage { get; set; }
-        public int EventType { get; set; }
+        public SystemLogEventType EventType { get; set; }
         public string UserId { get; set; }
         public string UserFullname { get; set; }
         public string ActionId { get; set; }
