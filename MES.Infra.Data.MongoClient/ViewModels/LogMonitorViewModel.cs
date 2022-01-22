@@ -1,4 +1,5 @@
 ﻿using MES.Application.Library.Enums;
+using MES.Infra.Data.MongoClient.Models;
 using System;
 using System.Collections.Generic;
 
@@ -30,5 +31,28 @@ namespace MES.Infra.Data.MongoClient.ViewModels
         public string SubModuleName { get; set; }
         public long ModuleId { get; set; }
         public string ModuleName { get; set; }
+    }
+
+    public class LogMonitorDetailViewModel
+    {
+        public string Level { get; set; }
+        public DateTime UtcTimeStamp { get; set; }
+        public string RenderedMessage { get; set; }
+        public SystemLogEventType EventType { get; set; }
+        public string UserId { get; set; }
+        public string UserFullname { get; set; }
+        public string Method { get; set; }
+        public string MachineName { get; set; }
+        public string EnvironmentUserName { get; set; }
+        public string ActionId { get; set; }
+        public string ActionName { get; set; }
+        public string RequestId { get; set; }
+        public string RequestPath { get; set; }
+        public string ClientIp { get; set; }
+        public string ActionDisplayName { get; set; }
+        public List<LogDetailFormFile> FormFiles { get; set; }
+        public List<LogCreateFormData> CreateFormData { get; set; }
+        public List<LogDeleteFormData> DeleteFormData { get; set; }
+        public List<LogUpdateFormData> UpdateFormData { get; set; }
     }
 }

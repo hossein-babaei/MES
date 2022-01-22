@@ -41,7 +41,7 @@ namespace MES.Infra.Data.Base
                     }
 
                     Log.ForContext("EventType", (int)SystemLogEventType.UpdateItem)
-                        .ForContext("FormData", values, true)
+                        .ForContext("UpdateFormData", values, true)
                         .ForContext("UserId", userId)
                         .Information("{@EntityName} Has Been Updated.", entityName);
                 }
@@ -52,7 +52,7 @@ namespace MES.Infra.Data.Base
                         values.Add(new LogCreateFormData(prop.PropertyInfo.Name, change.CurrentValues[prop]?.ToString()));
 
                     Log.ForContext("EventType", (int)SystemLogEventType.AddItem)
-                        .ForContext("FormData", values, true)
+                        .ForContext("CreateFormData", values, true)
                         .ForContext("UserId", userId)
                         .Information("{@EntityName} Has Been Created.", entityName);
                 }
@@ -63,7 +63,7 @@ namespace MES.Infra.Data.Base
                         values.Add(new LogDeleteFormData(prop.PropertyInfo.Name, change.CurrentValues[prop]?.ToString()));
 
                     Log.ForContext("EventType", (int)SystemLogEventType.DeleteItem)
-                        .ForContext("FormData", values, true)
+                        .ForContext("DeleteFormData", values, true)
                         .ForContext("UserId", userId)
                         .Information("{@EntityName} Has Been Deleted.", entityName);
                 }

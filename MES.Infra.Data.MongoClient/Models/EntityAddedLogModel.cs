@@ -34,7 +34,7 @@ namespace MES.Infra.Data.MongoClient.Models
         public string RequestId { get; set; }
         public string RequestPath { get; set; }
         public string ClientIp { get; set; }
-        public List<LogCreateFormData> FormData { get; set; }
+        public List<LogCreateFormData> CreateFormData { get; set; }
         public BsonDocument Extra { get; set; }
     }
 }

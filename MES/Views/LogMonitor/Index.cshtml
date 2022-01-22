@@ -1,0 +1,190 @@
+﻿@model MES.Infra.Data.MongoClient.ViewModels.LogMonitorMasterViewModel
+
+@{
+    ViewData["Title"] = PgLocalizer["Log Monitor"];
+
+    var data = (MES.Infra.Data.MongoClient.ViewModels.LogMonitorViewModel)ViewData["Data"];
+
+    int i = 1;
+    int p = data.PageNumber;
+    if (p > 1)
+    {
+        i = (data.PageSize * p) - (data.PageSize - 1);
+    }
+
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    string mAuto = "ml-auto";
+    if (isRtl)
+    {
+        mAuto = "mr-auto";
+    }
+}
+
+@section Scripts{
+    <script src="~/js/log-monitor/index.js" asp-append-version="true"></script>
+}
+
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+</ol>
+
+<div class="container-fluid">
+    <div class="card" id="append">
+        <div class="card-header">
+            <div class="row">
+                <div class="col">
+                    <h5>@ViewData["Title"]</h5>
+                </div>
+                <div class="col-auto">
+                    <button onclick="logSearch()" class="btn btn-primary btn-sm">@Localizer["Search"]</button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body overflow-auto">
+            <table class="table table-sm table-responsive-sm table-bordered m-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>@Html.DisplayNameFor(model => model.EventType)</th>
+                        <th>@Html.DisplayNameFor(model => model.RenderedMessage)</th>
+                        <th>@Html.DisplayNameFor(model => model.UserFullname)</th>
+                        <th>@Html.DisplayNameFor(model => model.UtcTimeStamp)</th>
+                        <th>@Html.DisplayNameFor(model => model.FunctionName)</th>
+                        <th>@Html.DisplayNameFor(model => model.SubModuleName)</th>
+                        <th>@Html.DisplayNameFor(model => model.ModuleName)</th>
+                        <th>@Localizer["Detail"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in data.Data)
+                    {
+                        string type = (object)item.EventType switch
+                        {
+                            SystemLogEventType.GenerateItems => Localizer["Generate Items"],
+                            SystemLogEventType.ListItems => Localizer["List Items"],
+                            SystemLogEventType.GetItem => Localizer["Get Item"],
+                            SystemLogEventType.AddItem => Localizer["Add Item"],
+                            SystemLogEventType.UpdateItem => Localizer["Update Item"],
+                            SystemLogEventType.DeleteItem => Localizer["Delete Item"],
+                            SystemLogEventType.ActionExecuting => Localizer["Action Executing"],
+                            SystemLogEventType.ActionExecuted => Localizer["Action Executed"],
+                            SystemLogEventType.TestItem => Localizer["Test Item"],
+                            SystemLogEventType.GetItemNotFound => Localizer["Get Item Not Found"],
+                            SystemLogEventType.UpdateItemNotFound => Localizer["Update Item Not Found"],
+                            SystemLogEventType.DeleteItemNotFound => Localizer["Delete Item Not Found"],
+                            SystemLogEventType.DatabaseException => Localizer["Database Exception"],
+                            _ => "---",
+                        };
+
+                        <tr>
+                            <td>@i</td>
+                            <td>@type</td>
+                            <td>@item.RenderedMessage</td>
+                            <td>@item.UserFullname</td>
+                            <td>@item.UtcTimeStamp.ToString("yyyy/MM/dd") <br /> @item.UtcTimeStamp.ToString("HH:mm:ss")</td>
+                            <td>@(item.FunctionName ?? "---")</td>
+                            <td>@(item.SubModuleName ?? "---")</td>
+                            <td>@(item.ModuleName ?? "---")</td>
+                            <td>
+                                <button class="btn btn-info btn-sm" onclick="showDetail('@item.PropertyId')"><span class="fa fa-list"></span></button>
+                            </td>
+                        </tr>
+                        i++;
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer">
+            <div class="container">
+                <div class="row overflow-auto">
+                    <div class="col-auto text-md-center mb-2 mb-sm-0">
+                        <div class="pagination-container">
+                            <ul class="pagination">
+                                @{
+                                    string pageUrl = "/LogMonitor/Index";
+                                    int firstButtonNumber = data.PageNumber - 5;
+                                    int lastButtonNumber = data.PageNumber + 4;
+
+                                    if (lastButtonNumber > data.LastPage)
+                                    {
+                                        firstButtonNumber = data.LastPage - 9;
+                                        lastButtonNumber = data.LastPage;
+                                    }
+
+                                    if (firstButtonNumber < 1)
+                                        firstButtonNumber = 1;
+
+                                    if (data.PageNumber < 5)
+                                        for (int x = 1; x <= 5 - data.PageNumber; x++)
+                                            while (lastButtonNumber < data.LastPage)
+                                                lastButtonNumber++;
+                                }
+
+                                @if (data.LastPage == 1 || data.PageNumber == 1)
+                                {
+                                    <li class="page-item disabled PagedList-skipToFirst"><a class="page-link">&lt;&lt;</a></li>
+                                    <li class="page-item disabled PagedList-skipToPrevious"><a class="page-link">&lt;</a></li>
+                                }
+                                else
+                                {
+                                    <li class="page-item PagedList-skipToFirst"><a class="page-link" href="@pageUrl?pageNumber=1&pageSize=@data.PageSize">&lt;&lt;</a></li>
+                                    <li class="page-item PagedList-skipToPrevious"><a class="page-link" href="@pageUrl?pageNumber=@(data.PageNumber - 1)&pageSize=@data.PageSize" rel="prev">&lt;</a></li>
+                                }
+
+                                @for (int x = firstButtonNumber; x < data.PageNumber; x++)
+                                {
+                                    <li class="page-item"><a class="page-link" href="@pageUrl?pageNumber=@x&pageSize=@data.PageSize">@x</a></li>
+                                }
+
+                                <li class="page-item active"><span class="page-link">@data.PageNumber</span></li>
+
+                                @for (int y = data.PageNumber + 1; y <= lastButtonNumber; y++)
+                                {
+                                    <li class="page-item"><a class="page-link" href="@pageUrl?pageNumber=@y&pageSize=@data.PageSize">@y</a></li>
+                                }
+
+                                @if (data.LastPage == 1 || data.PageNumber == data.LastPage)
+                                {
+                                    <li class="page-item disabled PagedList-skipToNext"><a class="page-link">&gt;</a></li>
+                                    <li class="page-item disabled PagedList-skipToLast"><a class="page-link">&gt;&gt;</a></li>
+                                }
+                                else
+                                {
+                                    <li class="page-item PagedList-skipToNext"><a class="page-link" href="@pageUrl?pageNumber=@(data.PageNumber + 1)&pageSize=@data.PageSize" rel="next">&gt;</a></li>
+                                    <li class="page-item PagedList-skipToLast"><a class="page-link" href="@pageUrl?pageNumber=@data.LastPage&pageSize=@data.PageSize">&gt;&gt;</a></li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-auto @mAuto text-center">
+                        <label>@Localizer["Page size"]: </label>
+                        <select class="form-control w-50 d-inline-block" onchange="changeLogPageSize(this)">
+                            @for (int s = 30; s <= 120; s += 30)
+                            {
+                                <!option value="@s" @if (data.PageSize.Equals(s)) { <text> selected="selected" </text> }>@s</!option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<div id="detail-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true" data-session-id="">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">@Localizer["Log Detail"]</h4>
+                <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+
+            <div class="modal-body"></div>
+        </div>
+    </div>
+</div>

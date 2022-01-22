@@ -400,5 +400,11 @@
     "inputFiles": [
       "wwwroot/js/account/users-monitor.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/log-monitor/index.min.js",
+    "inputFiles": [
+      "wwwroot/js/log-monitor/index.js"
+    ]
   }
 ]

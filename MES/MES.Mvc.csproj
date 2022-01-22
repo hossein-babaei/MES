@@ -16,6 +16,7 @@
     <Content Remove="bundleconfig.json" />
     <Content Remove="wwwroot\js\account\user-permission.min.js" />
     <Content Remove="wwwroot\js\layout.min.js" />
+    <Content Remove="wwwroot\js\log-monitor\index.min.js" />
     <Content Remove="wwwroot\js\support-ticketing\supporters.min.js" />
     <Content Remove="wwwroot\js\support-ticketing\type.min.js" />
     <Content Remove="wwwroot\js\tree-search.min.js" />
@@ -25,6 +26,7 @@
     <_ContentIncludedByDefault Remove="wwwroot\css\login.min.css" />
     <_ContentIncludedByDefault Remove="wwwroot\js\account\user-permission.min.js" />
     <_ContentIncludedByDefault Remove="wwwroot\js\layout.min.js" />
+    <_ContentIncludedByDefault Remove="wwwroot\js\log-monitor\index.min.js" />
     <_ContentIncludedByDefault Remove="wwwroot\js\support-ticketing\supporters.min.js" />
     <_ContentIncludedByDefault Remove="wwwroot\js\support-ticketing\type.min.js" />
     <_ContentIncludedByDefault Remove="wwwroot\js\tree-search.min.js" />
@@ -83,6 +85,7 @@
     <None Include="bundleconfig.json" />
     <None Include="wwwroot\js\account\user-permission.min.js" />
     <None Include="wwwroot\js\layout.min.js" />
+    <None Include="wwwroot\js\log-monitor\index.min.js" />
     <None Include="wwwroot\js\support-ticketing\supporters.min.js" />
     <None Include="wwwroot\js\support-ticketing\type.min.js" />
     <None Include="wwwroot\js\tree-search.min.js" />

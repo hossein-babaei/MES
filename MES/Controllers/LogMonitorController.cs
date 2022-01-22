@@ -14,16 +14,18 @@ using System.Threading.Tasks;
 
 namespace MES.Mvc.Controllers
 {
-    public class LogController : Controller
+    public class LogMonitorController : Controller
     {
         private readonly IMemoryCache _memoryCache;
         private readonly LogMonitorService _logMonitorService;
+        private readonly LogMonitorItemDetailService _logMonitorItemDetailService;
         private readonly string culture = CultureInfo.CurrentCulture.Name;
 
-        public LogController(IMemoryCache memoryCache, LogMonitorService logMonitorService)
+        public LogMonitorController(IMemoryCache memoryCache, LogMonitorService logMonitorService, LogMonitorItemDetailService logMonitorItemDetailService)
         {
             _memoryCache = memoryCache;
             _logMonitorService = logMonitorService;
+            _logMonitorItemDetailService = logMonitorItemDetailService;
         }
 
         public async Task<IActionResult> Index(int? pageNumber, int? pageSize)
@@ -51,7 +53,7 @@ namespace MES.Mvc.Controllers
                     ActionId = prop.ActionId,
                     EventType = prop.EventType.GetEnumValue<SystemLogEventType>(),
                     Id = item.Id,
-                    UtcTimeStamp = item.UtcTimeStamp,
+                    UtcTimeStamp = item.UtcTimeStamp.ToLocalTime(),
                     UserId = prop.UserId,
                     Level = item.Level,
                     PropertyId = prop.Id,
@@ -59,7 +61,7 @@ namespace MES.Mvc.Controllers
                     UserFullname = userProfile is null ? "Annonymous" : userProfile.Firstname + " " + userProfile.Lastname
                 };
 
-                var routeItem = cachedRoute.SingleOrDefault(a => a.Path is not null && a.Path.Equals(item.Properties.Path));
+                var routeItem = cachedRoute.Where(a => a.Path is not null && a.Path.Equals(prop.Path)).FirstOrDefault();
                 if (routeItem != null)
                 {
                     logMonitorModel.FunctionId = routeItem.FunctionId ?? 0;
@@ -76,5 +78,12 @@ namespace MES.Mvc.Controllers
             ViewData["Data"] = model;
             return View();
         }
+
+        //public async Task<IActionResult> LogDetail(string propertyId)
+        //{
+        //    var item = await _logMonitorItemDetailService.GetByPropertyIdAsync(propertyId);
+        //    if (item is null) return NotFound();
+
+        //}
     }
 }

@@ -41,7 +41,7 @@ namespace MES.Infra.Data.MongoClient.Services
                 PageNumber = pageNumber,
                 PageSize = pageSize,
                 TotalItemCount = totalItemCount,
-                LastPage = ((int)Math.Ceiling(Convert.ToDecimal(totalItemCount / pageSize)))
+                LastPage = (int)Math.Ceiling(Convert.ToDouble(totalItemCount) / Convert.ToDouble(pageSize))
             };
         }
     }
