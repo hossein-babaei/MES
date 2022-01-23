@@ -17,7 +17,6 @@ namespace MES.Infra.Data.MongoClient.ViewModels
     public class LogMonitorMasterViewModel
     {
         public string Id { get; set; }
-        public string PropertyId { get; set; }
         public string Level { get; set; }
         public DateTime UtcTimeStamp { get; set; }
         public string RenderedMessage { get; set; }
@@ -50,6 +49,7 @@ namespace MES.Infra.Data.MongoClient.ViewModels
         public string RequestPath { get; set; }
         public string ClientIp { get; set; }
         public string ActionDisplayName { get; set; }
+        public string ClientAgent { get; set; }
         public List<LogDetailFormFile> FormFiles { get; set; }
         public List<LogCreateFormData> CreateFormData { get; set; }
         public List<LogDeleteFormData> DeleteFormData { get; set; }

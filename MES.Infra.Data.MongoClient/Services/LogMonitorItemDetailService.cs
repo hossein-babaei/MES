@@ -15,7 +15,7 @@ namespace MES.Infra.Data.MongoClient.Services
             {
                 map.AutoMap();
                 map.MapExtraElementsMember(c => c.Extra);
-                BsonClassMap.RegisterClassMap<LogMonitorModelProperty>(map =>
+                BsonClassMap.RegisterClassMap<LogMonitorItemDetailPropertiesModel>(map =>
                 {
                     map.AutoMap();
                     map.MapExtraElementsMember(c => c.Extra);
@@ -26,7 +26,7 @@ namespace MES.Infra.Data.MongoClient.Services
             _logMonitorCollection = new MongoDriver().database.GetCollection<LogMonitorItemDetailModel>(MongoDriverConfig.CollectionName);
         }
 
-        public async Task<LogMonitorItemDetailModel> GetByPropertyIdAsync(string id) =>
-            await _logMonitorCollection.Find(a => a.Properties.Id == id).FirstOrDefaultAsync();
+        public async Task<LogMonitorItemDetailModel> GetAsync(string id) =>
+            await _logMonitorCollection.Find(a => a.Id == id).FirstOrDefaultAsync();
     }
 }

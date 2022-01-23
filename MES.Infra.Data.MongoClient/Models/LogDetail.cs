@@ -21,9 +21,6 @@ namespace MES.Infra.Data.MongoClient.Models
 
     public class LogDetailProperty
     {
-        [BsonId]
-        [BsonRepresentation(BsonType.ObjectId)]
-        public string Id { get; set; }
         public int EventType { get; set; }
         public string Method { get; set; }
         public string UserId { get; set; }

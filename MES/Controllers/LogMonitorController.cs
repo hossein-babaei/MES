@@ -3,6 +3,7 @@ using MES.Application.Library.Extenstions;
 using MES.Application.Library.Models;
 using MES.Application.ViewModels;
 using MES.Application.ViewModels.System;
+using MES.Infra.Data.MongoClient.Models;
 using MES.Infra.Data.MongoClient.Services;
 using MES.Infra.Data.MongoClient.ViewModels;
 using Microsoft.AspNetCore.Mvc;
@@ -56,7 +57,6 @@ namespace MES.Mvc.Controllers
                     UtcTimeStamp = item.UtcTimeStamp.ToLocalTime(),
                     UserId = prop.UserId,
                     Level = item.Level,
-                    PropertyId = prop.Id,
                     RenderedMessage = item.RenderedMessage,
                     UserFullname = userProfile is null ? "Annonymous" : userProfile.Firstname + " " + userProfile.Lastname
                 };
@@ -79,11 +79,39 @@ namespace MES.Mvc.Controllers
             return View();
         }
 
-        //public async Task<IActionResult> LogDetail(string propertyId)
-        //{
-        //    var item = await _logMonitorItemDetailService.GetByPropertyIdAsync(propertyId);
-        //    if (item is null) return NotFound();
+        [HttpPost]
+        public async Task<IActionResult> LogDetail(string id)
+        {
+            var item = await _logMonitorItemDetailService.GetAsync(id);
+            if (item is null) return NotFound();
 
-        //}
+            var prop = item.Properties;
+
+            var cachedUserProfileList = _memoryCache.Get<List<UserProfileModel>>(MemoryCacheIds.UserProfileList.ToString());
+            var userProfile = cachedUserProfileList.SingleOrDefault(a => a.Id.Equals(prop.UserId));
+
+            return PartialView("_LogDetail", new LogMonitorDetailViewModel 
+            {
+                ActionDisplayName = prop.ActionDisplayName,
+                ActionId = prop.ActionId,
+                ActionName = prop.ActionName,
+                ClientIp = prop.ClientIp,
+                EnvironmentUserName = prop.EnvironmentUserName,
+                EventType = prop.EventType.GetEnumValue<SystemLogEventType>(),
+                MachineName = prop.MachineName,
+                Method = prop.Method,
+                RenderedMessage = item.RenderedMessage,
+                RequestId = prop.RequestId,
+                RequestPath = prop.RequestPath,
+                UserId = prop.UserId,
+                UserFullname = userProfile.Firstname + " " + userProfile.Lastname,
+                UtcTimeStamp = item.UtcTimeStamp.ToLocalTime(),
+                ClientAgent = prop.ClientAgent[0],
+                FormFiles = prop.FormFiles.Any() ? prop.FormFiles : new List<LogDetailFormFile>(),
+                CreateFormData = prop.CreateFormData.Any() ? prop.CreateFormData : new List<LogCreateFormData>(),
+                DeleteFormData = prop.DeleteFormData.Any() ? prop.DeleteFormData : new List<LogDeleteFormData>(),
+                UpdateFormData = prop.UpdateFormData.Any() ? prop.UpdateFormData : new List<LogUpdateFormData>()
+            });
+        }
     }
 }

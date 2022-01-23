@@ -20,9 +20,6 @@ namespace MES.Infra.Data.MongoClient.Models
 
     public class LogMonitorModelProperty
     {
-        [BsonId]
-        [BsonRepresentation(BsonType.ObjectId)]
-        public string Id { get; set; }
         public int EventType { get; set; }
         public string UserId { get; set; }
         public string ActionId { get; set; }

@@ -30,7 +30,7 @@ namespace MES.Infra.Data.MongoClient.Services
         }
         public async Task<List<EntityModifiedLogModel>> GetAsync()
         {
-            var filter = Builders<EntityModifiedLogModel>.Filter.Where(a => a.Properties.FormData.Where(b => b.CurrentValue.Contains("8:45") || b.OriginalValue.Contains("8:45")).Any());
+            //var filter = Builders<EntityModifiedLogModel>.Filter.Where(a => a.Properties.FormData.Where(b => b.CurrentValue.Contains("8:45") || b.OriginalValue.Contains("8:45")).Any());
             //var a = _logDetail.Find(filter).ToList();
             return await _logDetail.Find(a => a.Properties.EventType.Equals((int)SystemLogEventType.UpdateItem)).ToListAsync();
         }

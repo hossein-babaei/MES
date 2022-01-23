@@ -21,9 +21,6 @@ namespace MES.Infra.Data.MongoClient.Models
 
     public class EntityAddedLogModelProperties
     {
-        [BsonId]
-        [BsonRepresentation(BsonType.ObjectId)]
-        public string Id { get; set; }
         public int EventType { get; set; }
         public string MachineName { get; set; }
         public string EnvironmentUserName { get; set; }

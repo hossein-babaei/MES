@@ -1,0 +1,187 @@
+﻿@model MES.Infra.Data.MongoClient.ViewModels.LogMonitorDetailViewModel
+
+@{
+    var formDataType = "none";
+    if (Model.FormFiles.Any())
+        formDataType = "formFile";
+    else if (Model.CreateFormData.Any())
+        formDataType = "create";
+    else if (Model.DeleteFormData.Any())
+        formDataType = "delete";
+    else if (Model.UpdateFormData.Any())
+        formDataType = "update";
+}
+
+<div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 class="modal-title">@Localizer["Log Detail"]</h4>
+            <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+            </button>
+        </div>
+
+        <div class="modal-body">
+
+            <table class="table table-sm table-responsive-sm table-bordered m-0">
+                <tr>
+                    <th>@Html.DisplayNameFor(a => a.UtcTimeStamp)</th>
+                    <td>@Model.UtcTimeStamp.ToString("yyyy/MM/dd") <br /> @Model.UtcTimeStamp.ToString("HH:mm:ss")</td>
+                </tr>
+                <tr>
+                    <th>@Html.DisplayNameFor(a => a.ClientIp)</th>
+                    <td>@Model.ClientIp</td>
+                </tr>
+                <tr>
+                    <th>@Html.DisplayNameFor(a => a.UserFullname)</th>
+                    <td>@Model.UserFullname</td>
+                </tr>
+                <tr>
+                    <th>@Html.DisplayNameFor(a => a.EventType)</th>
+                    <td>@Model.EventType.ToString()</td>
+                </tr>
+                <tr>
+                    <th>@Html.DisplayNameFor(a => a.MachineName)</th>
+                    <td>@Model.MachineName</td>
+                </tr>
+                @if (Model.Method is not null)
+                {
+                    <tr>
+                        <th>@Html.DisplayNameFor(a => a.Method)</th>
+                        <td>@Model.Method</td>
+                    </tr>
+                }
+                <tr>
+                    <th>@Html.DisplayNameFor(a => a.RequestPath)</th>
+                    <td>@Model.RequestPath</td>
+                </tr>
+                <tr>
+                    <th>@Html.DisplayNameFor(a => a.RenderedMessage)</th>
+                    <td>@Model.RenderedMessage</td>
+                </tr>
+                @if (Model.ActionDisplayName is not null)
+                {
+                    <tr>
+                        <th>@Html.DisplayNameFor(a => a.ActionDisplayName)</th>
+                        <td>@Model.ActionDisplayName</td>
+                    </tr>
+                }
+                <tr>
+                    <th>@Html.DisplayNameFor(a => a.ActionName)</th>
+                    <td>@Model.ActionName</td>
+                </tr>
+                <tr>
+                    <th>@Html.DisplayNameFor(a => a.ClientAgent)</th>
+                    <td>@Model.ClientAgent</td>
+                </tr>
+            </table>
+
+            @if (!formDataType.Equals("none"))
+            {
+                <hr />
+                <div class="row mt-3 mb-3">
+                    <div class="col">
+                        <h4>@Localizer["Form Data"]</h4>
+                    </div>
+                    @if (formDataType.Equals("update"))
+                    {
+                        <div class="col-auto">
+                            <div class="form-group form-check">
+                                <input type="checkbox" class="form-check-input" autocomplete="off" onchange="filterChanged(this)">
+                                <label class="form-check-label">@Localizer["Show Only Changed"]</label>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <table class="table table-sm table-responsive-sm table-bordered m-0">
+                    @if (formDataType.Equals("formFile"))
+                    {
+                        <thead>
+                            <tr>
+                                <th>@Localizer["File Name"]</th>
+                                <th>@Localizer["File Size"]</th>
+                                <th>@Localizer["Content Type"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var file in Model.FormFiles)
+                            {
+                                <tr>
+                                    <td>@file.FileName</td>
+                                    <td>@file.FileSize</td>
+                                    <td>@file.ContentType</td>
+                                </tr>
+                            }
+                        </tbody>
+                    }
+                    else if (formDataType.Equals("update"))
+                    {
+                        <thead>
+                            <tr>
+                                <th>@Localizer["Key"]</th>
+                                <th>@Localizer["Original Value"]</th>
+                                <th>@Localizer["Current Value"]</th>
+                                <th>@Localizer["Has Changed"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var update in Model.UpdateFormData.Where(a => !a.Key.Equals("RowVersion") && !a.Key.Equals("RowId")))
+                            {
+                                <tr>
+                                    <td>@update.Key</td>
+                                    <td>@(string.IsNullOrWhiteSpace(update.OriginalValue) ? "---" : update.OriginalValue)</td>
+                                    <td>@(string.IsNullOrWhiteSpace(update.CurrentValue) ? "---" : update.CurrentValue)</td>
+                                    @if (update.HasChanged)
+                                    {
+                                        <td><span class="fa fa-check text-primary"></span></td>
+                                    }
+                                    else
+                                    {
+                                        <td><span class="fa fa-times text-primary"></span></td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    }
+                    else if (formDataType.Equals("create"))
+                    {
+                        <thead>
+                            <tr>
+                                <th>@Localizer["Key"]</th>
+                                <th>@Localizer["Value"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var create in Model.CreateFormData.Where(a => !a.Key.Equals("RowVersion") && !a.Key.Equals("RowId")))
+                            {
+                                <tr>
+                                    <td>@create.Key</td>
+                                    <td>@create.Value</td>
+                                </tr>
+                            }
+                        </tbody>
+                    }
+                    else
+                    {
+                        <thead>
+                            <tr>
+                                <th>@Localizer["Key"]</th>
+                                <th>@Localizer["Value"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var delete in Model.DeleteFormData.Where(a => !a.Key.Equals("RowVersion") && !a.Key.Equals("RowId")))
+                            {
+                                <tr>
+                                    <td>@delete.Key</td>
+                                    <td>@delete.Value</td>
+                                </tr>
+                            }
+                        </tbody>
+                    }
+                </table>
+            }
+
+        </div>
+    </div>
+</div>

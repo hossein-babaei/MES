@@ -1,6 +1,7 @@
 ﻿@model MES.Infra.Data.MongoClient.ViewModels.LogMonitorMasterViewModel
 
 @{
+    ViewData["ExcludeAdvancedSearch"] = true;
     ViewData["Title"] = PgLocalizer["Log Monitor"];
 
     var data = (MES.Infra.Data.MongoClient.ViewModels.LogMonitorViewModel)ViewData["Data"];
@@ -89,7 +90,7 @@
                             <td>@(item.SubModuleName ?? "---")</td>
                             <td>@(item.ModuleName ?? "---")</td>
                             <td>
-                                <button class="btn btn-info btn-sm" onclick="showDetail('@item.PropertyId')"><span class="fa fa-list"></span></button>
+                                <button class="btn btn-info btn-sm" onclick="showDetail('@item.Id')"><span class="fa fa-list"></span></button>
                             </td>
                         </tr>
                         i++;
@@ -119,8 +120,11 @@
 
                                     if (data.PageNumber < 5)
                                         for (int x = 1; x <= 5 - data.PageNumber; x++)
-                                            while (lastButtonNumber < data.LastPage)
-                                                lastButtonNumber++;
+                                        {
+                                            if (lastButtonNumber >= data.LastPage)
+                                                break;
+                                            lastButtonNumber++;
+                                        }
                                 }
 
                                 @if (data.LastPage == 1 || data.PageNumber == 1)
@@ -174,17 +178,41 @@
         </div>
     </div>
 </div>
-<div id="detail-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true" data-session-id="">
-    <div class="modal-dialog modal-xl" role="document">
+
+<div id="detail-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true"></div>
+<div id="search-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title">@Localizer["Log Detail"]</h4>
-                <button class="close" type="button" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">×</span>
+                <h5 class="modal-title">@Localizer["Search"]</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
                 </button>
             </div>
+            <div class="modal-body">
+                <div class="row head-row">
+                    <div class="col-auto">
+                        <button class="btn btn-primary" onclick="newSearchCondition()">@Localizer["Add condition"]</button>
+                    </div>
+                    <div class="col">
+                        <div class="row"></div>
+                    </div>
+                </div>
 
-            <div class="modal-body"></div>
+            </div>
+            <div class="modal-footer">
+                <div class="w-100">
+                    <div class="row">
+                        <div class="col">
+                            <button class="btn btn-dark" onclick="resetAdvancedSearch()">@Localizer["Reset search"]</button>
+                        </div>
+                        <div class="col-auto">
+                            <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+                            <button class="btn btn-primary" type="button" onclick="submitSearch()">@Localizer["Submit"]</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>

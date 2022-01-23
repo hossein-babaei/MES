@@ -75,10 +75,10 @@ namespace MES.Controllers
         [Display(Name = "Home Page")]
         public async Task<IActionResult> Index()
         {
-            //var item = await db.SystemTranslate.Where(a => a.LanguageId == 2).FirstOrDefaultAsync();
-            //item.LastModifiedDateTime = DateTime.Now;
-            //db.Update(item);
-            //await _unitOfWork.CommitAsync();
+            var item = await db.SystemTranslate.Where(a => a.LanguageId == 2).FirstOrDefaultAsync();
+            item.LastModifiedDateTime = DateTime.Now;
+            db.Update(item);
+            await _unitOfWork.CommitAsync();
 
             //var commaSeparatedEnum = "0, 10";
             //var arr = commaSeparatedEnum.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(a => (SystemPermissionTypes)Convert.ToInt32(a)).ToList();
