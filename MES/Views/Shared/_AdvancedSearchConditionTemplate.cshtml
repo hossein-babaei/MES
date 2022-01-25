@@ -178,7 +178,7 @@
                 {
                     if (selectedColumnType.Contains("|enum") || selectedColumnType.Contains("|commaSeparatedEnum"))
                     {
-                        var enumValues = (List<EnumNameValuePairVM>)ViewData["EnumValues"];
+                        var enumValues = (List<MES.Application.ViewModels.System.EnumNameValuePairViewModel>)ViewData["EnumValues"];
                         <select name="Keyword" class="form-control form-control-sm">
                             @foreach (var val in enumValues)
                             {

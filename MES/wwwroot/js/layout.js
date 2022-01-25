@@ -1,6 +1,7 @@
 ﻿const deleteForm = $('#delete-form'),
     culture = $('#current-language').val(),
     isRtl = $('#is-rtl').val(),
+    currentYear = $('#current-year').val(),
     sendButton = $('#ticket-send-btn'),
     roomId = $('#room-id').val(),
     url = window.location.href,

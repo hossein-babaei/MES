@@ -41,7 +41,14 @@ namespace MES.Application.Library.StaticContents
                 "Query glue",
                 "Edit",
                 "Discard Changes",
-                "You must select at least one role for the new user."
+                "You must select at least one role for the new user.",
+                "Advanced Search",
+                "Add condition",
+                "Reset search",
+                "Submit",
+                "Normal",
+                "Antonym (!)",
+                "Status"
             };
         }
     }

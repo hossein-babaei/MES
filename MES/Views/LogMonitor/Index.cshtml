@@ -23,6 +23,7 @@
 
 @section Scripts{
     <script src="~/js/log-monitor/index.js" asp-append-version="true"></script>
+    <script src="~/js/mongo-search.js" asp-append-version="true"></script>
 }
 
 <ol class="breadcrumb">
@@ -40,7 +41,7 @@
                     <h5>@ViewData["Title"]</h5>
                 </div>
                 <div class="col-auto">
-                    <button onclick="logSearch()" class="btn btn-primary btn-sm">@Localizer["Search"]</button>
+                    <button onclick="getSearchModal('LogMonitorSearchViewModel')" class="btn btn-primary btn-sm">@Localizer["Search"]</button>
                 </div>
             </div>
         </div>

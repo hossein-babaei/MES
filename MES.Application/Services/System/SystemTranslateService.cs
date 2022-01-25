@@ -10,6 +10,7 @@ using MES.Domain.Core.Commands;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
 using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -39,12 +40,18 @@ namespace MES.Application.Services.System
 
         public async Task<List<SystemTranslateViewModel>> GetSystemTranslates(List<long> systemTranslateIdList)
         {
-            return await _repository.Get().AsNoTracking().ProjectTo<SystemTranslateViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
+            return await _repository.Get().AsNoTracking().Where(a => systemTranslateIdList.Contains(a.Id)).ProjectTo<SystemTranslateViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
 
         public async Task<List<TemplateSystemTranslateVM>> GetSystemTranslatesVM()
         {
             return await _repository.Get().Include(a => a.SystemLanguage).AsNoTracking().ProjectTo<TemplateSystemTranslateVM>(_autoMapper.ConfigurationProvider).ToListAsync();
+        }
+
+        public async Task<List<(string Key, string Translate)>> GetTranslatesByKeys(List<string> translateKeys, SystemTranslateTypes type, long languageId, string keySalt = "")
+        {
+            return await _repository.Get().AsNoTracking().Where(a => translateKeys.Contains(a.Key) && a.Type.Equals(type) && a.LanguageId.Equals(languageId))
+                .Select<SystemTranslate, (string Key, string Translate)>(a => new(keySalt + a.Key, a.Value)).ToListAsync();
         }
 
         public async Task<List<PresentationNotifierModel>> UpdateRange(IEnumerable<SystemTranslateViewModel> list)

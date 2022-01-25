@@ -61,8 +61,9 @@ namespace ReadDirectoryTag
             else
                 endsWith = "ViewModels.cs";
 
-            if (path.EndsWith(endsWith) || (path.Contains("\\MES.Domain\\Commands") || path.Contains("\\MES.Domain\\DirectCommands")) &&
-                filePathSplited.Last().Replace(".cs", "").StartsWith(filePathSplited[filePathSplited.Length - 2]))
+            if ((path.EndsWith(endsWith) || (path.Contains("\\MES.Domain\\Commands") || path.Contains("\\MES.Domain\\DirectCommands")) &&
+                filePathSplited.Last().Replace(".cs", "").StartsWith(filePathSplited[filePathSplited.Length - 2])) ||
+                path.Contains("\\MES.Infra.Data.MongoClient\\ViewModels"))
             {
                 string relativePath = path.Replace("\\", "/");
 

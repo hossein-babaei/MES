@@ -69,10 +69,10 @@ namespace MES.Mvc.Controllers
 
             data.Properties = data.Properties.Where(a => a.SearchVisibility).ToList();
             var defaultColumn = data.Properties.Single(a => a.Name.Equals(data.DefaultSelectedProperty));
-            if (defaultColumn.RelationType.Equals(SystemModelPropertyRelationType.None) && defaultColumn.Type.Contains("|enum"))
+            if (defaultColumn.RelationType.Equals(SystemModelPropertyRelationType.None) && (defaultColumn.Type.ToLower().Contains("|enum") || defaultColumn.Type.ToLower().Contains("|commaseparatedenum")))
             {
                 var cachedEnumDataString = await _distributedCache.GetStringAsync(DistributedCacheIds.SystemEnums.ToString());
-                var cachedEnumData = JsonConvert.DeserializeObject<List<EnumWithValueCollectionModel>>(cachedDataString);
+                var cachedEnumData = JsonConvert.DeserializeObject<List<EnumWithValueCollectionModel>>(cachedEnumDataString);
                 var enumData = cachedEnumData.Where(a => a.Name.Equals(defaultColumn.Type.Replace("|enum", ""))).Select(a => a.EnumValues).FirstOrDefault();
 
                 var enumValues = _autoMapper.Map<List<SystemEnumValueModel>, List<EnumNameValuePairViewModel>>(enumData);

@@ -1,4 +1,5 @@
-﻿using MES.Application.Library.PresentationNotifier;
+﻿using MES.Application.Library.Enums;
+using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemTranslate;
 using MES.Domain.Models;
@@ -9,6 +10,7 @@ namespace MES.Application.Interfaces.System
 {
     public interface ISystemTranslateService : IService<SystemTranslate, SystemTranslateViewModel, CreateSystemTranslateCommand, EditSystemTranslateCommand, DeleteSystemTranslateCommand>
     {
+        Task<List<(string Key, string Translate)>> GetTranslatesByKeys(List<string> translateKeys, SystemTranslateTypes type, long languageId, string keySalt = "");
         Task<List<ClientSideTranslatesVM>> GetClientSideTranslates(List<string> translateKeys);
         Task<List<SystemTranslateViewModel>> GetSystemTranslates(List<long> systemTranslateIdList);
         Task<List<TemplateSystemTranslateVM>> GetSystemTranslatesVM();

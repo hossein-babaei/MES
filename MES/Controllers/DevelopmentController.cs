@@ -322,6 +322,7 @@ namespace MES.Controllers
             ReadModels.GetAll(_environment.ContentRootPath.Remove(_environment.ContentRootPath.Length - 4) + "\\MES.Domain\\Models");
             ReadModels.GetAll(_environment.ContentRootPath.Remove(_environment.ContentRootPath.Length - 4) + "\\MES.Domain\\Views");
             ReadModels.GetAll(_environment.ContentRootPath.Remove(_environment.ContentRootPath.Length - 4) + "\\MES.Application\\ViewModels");
+            ReadModels.GetAll(_environment.ContentRootPath.Remove(_environment.ContentRootPath.Length - 4) + "\\MES.Infra.Data.MongoClient\\ViewModels");
 
             
             freshData.AddRange(ReadModels.Outputs);

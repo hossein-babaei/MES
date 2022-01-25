@@ -22,3 +22,16 @@ const SortType = {
     'desc': 1
 }
 Object.freeze(SortType);
+
+const SystemModelPropertyRelationType = {
+    'none': 0,
+    'one': 1,
+    'many': 2
+}
+Object.freeze(SystemModelPropertyRelationType);
+
+const MongoSearchTemplateType = {
+    'full': 0,
+    'partial': 1
+}
+Object.freeze(MongoSearchTemplateType);

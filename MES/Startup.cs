@@ -26,10 +26,8 @@ using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using MediatR;
 using MES.Mvc.Middlewares;
-using Microsoft.AspNetCore.Server.IISIntegration;
 using MES.Mvc.Filters;
 using MES.Application.Library.Extensions;
-using Serilog;
 
 namespace MES
 {

@@ -193,6 +193,7 @@
     </div>
 
     <input id="is-rtl" type="hidden" value="@Convert.ToInt32(isRtl)" />
+    <input id="current-year" type="hidden" value="@CultureInfo.CurrentCulture.Calendar.GetYear(DateTime.Now)" />
     <input id="current-language" type="hidden" value="@CultureInfo.CurrentCulture.TwoLetterISOLanguageName" />
 
     <audio src="~/msg.mp3" id="msg-sound"></audio>
