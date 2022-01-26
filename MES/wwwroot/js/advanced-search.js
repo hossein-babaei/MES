@@ -645,7 +645,7 @@ function saveAdvancedSearchEditCondition() {
         else
             keyword = `${year}/${month}/${day}`;
     }
-    else if (colType.includes('|enum'))
+    else if (colType.includes('|enum') || colType.includes('|commaSeparatedEnum'))
         keyword = form.find('select[name=Keyword] option:selected').text();
     else
         keyword = form.find('input[name=Keyword]').val();

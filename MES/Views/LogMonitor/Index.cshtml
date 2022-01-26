@@ -46,7 +46,8 @@
             </div>
         </div>
         <div class="card-body overflow-auto">
-            <table class="table table-sm table-responsive-sm table-bordered m-0">
+            <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="LogMonitorTable"
+                   data-search-url="@Url.Action("LogMonitorSearch")" data-model="LogMonitorSearchViewModel" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="Log">
                 <thead>
                     <tr>
                         <th>#</th>
@@ -98,6 +99,7 @@
                     }
                 </tbody>
             </table>
+            <input type="hidden" value="" />
         </div>
         <div class="card-footer">
             <div class="container">

@@ -48,7 +48,8 @@ namespace MES.Application.Library.StaticContents
                 "Submit",
                 "Normal",
                 "Antonym (!)",
-                "Status"
+                "Status",
+                "Edit Condition"
             };
         }
     }

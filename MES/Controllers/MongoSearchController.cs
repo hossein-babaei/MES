@@ -39,13 +39,6 @@ namespace MES.Mvc.Controllers
             foreach (var prop in model.Properties)
                 translateKeys.Add(model.Name + "**" + prop.Name);
 
-            var currentLanguageId = await _systemLanguageService.GetLanguageIdByCultureName(CultureInfo.CurrentCulture.Name);
-            var translates = await _systemTranslateService.GetTranslatesByKeys(translateKeys, SystemTranslateTypes.DataAnnotations, currentLanguageId.Value, $"{model.Name}**");
-            var translateList = new List<(string Key, string Translate)>();
-            if (translates.Count == 0)
-                foreach (var key in translateKeys)
-                    translateList.Add(new(key, key.Split("**")[1]));
-
             var defaultColumn = model.Properties.Single(a => a.Name.Equals(model.DefaultSelectedProperty));
             var enumValues = new List<EnumNameValuePairViewModel>();
             if (defaultColumn.Type.ToLower().Contains("|enum") || defaultColumn.Type.ToLower().Contains("|commaseparatedenum"))
@@ -57,7 +50,19 @@ namespace MES.Mvc.Controllers
                 enumValues = _autoMapper.Map<List<SystemEnumValueModel>, List<EnumNameValuePairViewModel>>(enumData);
             }
 
-            return Json(new { Model = model, Translates = translateList, EnumValues = enumValues });
+            var currentLanguageId = await _systemLanguageService.GetLanguageIdByCultureName(CultureInfo.CurrentCulture.Name);
+            var translates = await _systemTranslateService.GetTranslatesByKeys(translateKeys, SystemTranslateTypes.DataAnnotations, currentLanguageId.Value, $"{model.Name}**");
+            if (translates.Count == 0)
+            {
+                var translateList = new List<(string Key, string Translate)>();
+                foreach (var key in translateKeys)
+                    translateList.Add(new(key, key.Split("**")[1]));
+
+                return Json(new { Model = model, Translates = translateList, EnumValues = enumValues });
+            }
+            else
+                return Json(new { Model = model, Translates = translates, EnumValues = enumValues });
+
         }
     }
 }

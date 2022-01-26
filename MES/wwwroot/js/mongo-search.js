@@ -1,29 +1,61 @@
-﻿let searchModal, activeModalCount = 0, zIndex = 1050, lastSortColumn = '', currentTableId = '', tableCacheName = '', tableColumns = [];
+﻿let activeModal, activeModalCount = 0, zIndex = 1050, lastSortColumn = '', currentTableId = '', tableCacheName = '', tableColumns = [];
+
+class DataModel {
+    constructor(glue, conditionType, columnType, columnRelationType, column, status, type, keyword, year = '0', month = '0', day = '0') {
+        this.Glue = glue;
+        this.ConditionType = conditionType;
+        this.ColumnType = columnType;
+        this.ColumnRelationType = columnRelationType;
+        this.Column = column;
+        this.Status = status;
+        this.Type = type;
+        this.Keyword = keyword;
+        this.Year = year;
+        this.Month = month;
+        this.Day = day;
+    }
+
+    setKeyword(keyword) {
+        this.Keyword = keyword;
+    }
+
+    setYear(year) {
+        this.Year = year;
+    }
+
+    setMonth(month) {
+        this.Month = month;
+    }
+
+    setDay(day) {
+        this.Day = day;
+    }
+}
 
 function showSearchModal() {
-    searchModal.on('hidden.bs.modal', function (event) {
+    activeModal.on('hidden.bs.modal', function (event) {
         activeModalCount--;
         zIndex--;
-        searchModal.remove();
+        activeModal.remove();
 
         if (activeModalCount > 0)
-            searchModal = $(`#advanced-search-modal${activeModalCount}`);
+            activeModal = $(`#advanced-search-modal${activeModalCount}`);
     });
 
-    searchModal.on('show.bs.modal', function (event) {
+    activeModal.on('show.bs.modal', function (event) {
 
-        searchModal.css('z-index', zIndex);
+        activeModal.css('z-index', zIndex);
         zIndex++;
 
         // set top and (right or left based on the current language) of modal
-        let currentTop = parseInt(searchModal.css('top'));
-        searchModal.css('top', (currentTop + 30) * (activeModalCount - 1));
+        let currentTop = parseInt(activeModal.css('top'));
+        activeModal.css('top', (currentTop + 30) * (activeModalCount - 1));
         if (isRtl == 0) {
-            let currentLeft = parseInt(searchModal.css('left'));
-            searchModal.css('left', (currentLeft + 30) * (activeModalCount - 1));
+            let currentLeft = parseInt(activeModal.css('left'));
+            activeModal.css('left', (currentLeft + 30) * (activeModalCount - 1));
         } else {
-            let currentRight = parseInt(searchModal.css('right'));
-            searchModal.css('right', (currentRight + 30) * (activeModalCount - 1));
+            let currentRight = parseInt(activeModal.css('right'));
+            activeModal.css('right', (currentRight + 30) * (activeModalCount - 1));
         }
 
     });
@@ -32,7 +64,8 @@ function showSearchModal() {
 }
 
 //type of template is MongoSearchTemplateType in enums.js
-async function makeModalTemplate(modelName, type) {
+//search type is MongoSearchType in enums.js
+async function makeModalTemplate(modelName, templateType, searchType) {
     let data,
         outputData = { 'Template': '', 'ModalName': '' },
         tableColumnDataIndex = -1;
@@ -75,13 +108,13 @@ async function makeModalTemplate(modelName, type) {
         let modalName = '';
 
         let template = '';
-        if (type == MongoSearchTemplateType.full) {
+        if (templateType == MongoSearchTemplateType.full) {
 
             activeModalCount++;
             modalName = `advanced-search-modal${activeModalCount}`;
 
             template = `
-<div class="modal" id="${modalName}" data-model="${modelName}" tabindex="-1" role="dialog" data-backdrop="static" aria-hidden="true">
+<div class="modal fade" id="${modalName}" data-model="${modelName}" tabindex="-1" role="dialog" data-backdrop="static" aria-hidden="true">
 <div class="modal-dialog modal-lg">
     <div class="modal-content">
         <div class="modal-header">
@@ -111,24 +144,37 @@ async function makeModalTemplate(modelName, type) {
                         [FormContent2]
                     </div>
                 </form>
+                <div id="append-result"></div>
             </div>
         </div>
         <div class="modal-footer">
             <div class="w-100">
                 <div class="row">
-                    <div class="col">
-                        <button class="btn btn-dark" onclick="resetAdvancedSearch()">${translate('Reset search')}</button>
-                    </div>
-                    <div class="col-auto">
-                        <button class="btn btn-secondary" type="button" data-dismiss="modal">${translate('Cancel')}</button>
-                        <button class="btn btn-primary" type="button" onclick="submitSearch('${data.Model.Name}')">${translate('Submit')}</button>
-                    </div>
+                    [Footer]
+                    
                 </div>
             </div>
         </div>
     </div>
 </div>
 </div>`;
+
+            if (searchType == MongoSearchType.notInitial) {
+                template = template.replace('[Footer]', `
+                    <div class="col-auto">
+                        <button class="btn btn-secondary" type="button" data-dismiss="modal" onclick="moveResult(this)">${translate('Done')}</button>
+                        <button class="btn btn-primary" type="button" onclick="submitSearch('${data.Model.Name}')">${translate('Submit')}</button>
+                    </div>`);
+            } else {
+                template = template.replace('[Footer]', `
+                    <div class="col">
+                        <button class="btn btn-dark" onclick="resetAdvancedSearch()">${translate('Reset search')}</button>
+                    </div>
+                    <div class="col-auto">
+                        <button class="btn btn-secondary" type="button" data-dismiss="modal">${translate('Cancel')}</button>
+                        <button class="btn btn-primary" type="button" onclick="submitSearch('${data.Model.Name}')">${translate('Submit')}</button>
+                    </div>`);
+            }
         } else {
             template = `
             <div class="new-row">
@@ -146,6 +192,7 @@ async function makeModalTemplate(modelName, type) {
             </div>`;
         }
 
+
         let defaultColumn = data.Model.Properties[data.Model.Properties.findIndex(a => a.Name == data.Model.DefaultSelectedProperty)];
 
         let selectedColumnType = defaultColumn.Type,
@@ -153,7 +200,7 @@ async function makeModalTemplate(modelName, type) {
 
         //making [FormContent1] html
         let formContentTemplate = '';
-        if (type == MongoSearchTemplateType.full) {
+        if (templateType == MongoSearchTemplateType.full) {
             formContentTemplate = `
                     <div class="col-4">
                         <div class="form-group">
@@ -201,13 +248,16 @@ async function makeModalTemplate(modelName, type) {
             const columnNameKey = data.Model.Name + "**" + v.Name;
             let columnTranslate = data.Translates[data.Translates.findIndex(a => a.Item1 == columnNameKey)];
 
-            options += `<option value="${v.Name}" data-type="${v.Type}" data-rel-type="${v.RelationType}" ${selected}>${columnTranslate.Item2}</option>`;
+            if (columnTranslate === undefined)
+                options += `<option value="${v.Name}" data-type="${v.Type}" data-rel-type="${v.RelationType}" ${selected}>${v.Name}</option>`;
+            else
+                options += `<option value="${v.Name}" data-type="${v.Type}" data-rel-type="${v.RelationType}" ${selected}>${columnTranslate.Item2}</option>`;
         });
 
         formContentTemplate = formContentTemplate.replace('[SelectOptions]', options);
 
         let divClass = 'col-3';
-        if (type == MongoSearchTemplateType.full)
+        if (templateType == MongoSearchTemplateType.full)
             divClass = 'col-4';
         formContentTemplate += ` 
                 <div class="${divClass}">
@@ -350,17 +400,17 @@ async function makeModalTemplate(modelName, type) {
 }
 
 async function getSearchModal(model) {
-    const data = await makeModalTemplate(model, MongoSearchTemplateType.full);
+    const data = await makeModalTemplate(model, MongoSearchTemplateType.full, MongoSearchType.initial);
 
     $('body').append(data.Template);
     modalName = '#' + data.ModalName;
-    searchModal = $(modalName);
+    activeModal = $(modalName);
 
     showSearchModal();
 }
 
-function closeSearchModal() {
-    searchModal.modal('hide');
+function closeActiveModal() {
+    activeModal.modal('hide');
 }
 
 function searchColumnChange(t) {
@@ -425,7 +475,7 @@ function makeTypeSelectOptions(colType, colRelType) {
             '<option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>';
     }
     else {
-        if (colRelType == 'None') {
+        if (colRelType == SystemModelPropertyRelationType.none) {
             let colTypeArr = colType.split('|');
             if (colTypeArr.length > 1) {
 
@@ -482,71 +532,8 @@ function makeTypeSelectOptions(colType, colRelType) {
     return { searchType, input };
 }
 
-function generateMinimizedConditionTitle(glue, colName, status, queryType, keyword) {
-    if (queryType == '%a%')
-        queryType = 'Contains';
-    else if (queryType == 'a%')
-        queryType = 'Start with';
-    else if (queryType == '%a')
-        queryType = 'Ends with';
-    else if (queryType == 'eq')
-        queryType = '=';
-    else if (queryType == '>eq')
-        queryType = '>=';
-    else if (queryType == '<eq')
-        queryType = '<=';
-
-    let minimizedConditionTitle;
-    if (glue == 'initial') {
-        if (status == 0)
-            minimizedConditionTitle = `!(${colName} ${queryType} ${keyword})`;
-        else
-            minimizedConditionTitle = `${colName} ${queryType} ${keyword}`;
-    } else {
-        if (status == 0)
-            minimizedConditionTitle = `${capitalizeFirstLetter(glue)} !(${colName} ${queryType} ${keyword})`;
-        else
-            minimizedConditionTitle = `${capitalizeFirstLetter(glue)} ${colName} ${queryType} ${keyword}`;
-    }
-
-    return minimizedConditionTitle;
-}
-
-function removeMinimizedSearchCondition(t) {
-    //get minimized search condition list from modal
-    let minimizedConditions = searchModal.find('.min-con-container');
-    let firstItemId = minimizedConditions[0].attributes.id.nodeValue;
-
-    let conditionToRemove = $(t).parents('.min-con-container');
-    let thisItemId = conditionToRemove.attr('id');
-
-    if (firstItemId == thisItemId) {
-        if (minimizedConditions.length > 1) {
-            //make next condition looks like first condition :)
-            let nextConditionId = minimizedConditions[1].attributes.id.nodeValue;
-            let nextCondition = searchModal.find(`#${nextConditionId}`);
-            let nextConditionTitle = nextCondition.find('.condition-title').text();
-            nextConditionTitle = nextConditionTitle.replace('And ', '').replace('Or ', '');
-            nextCondition.find('.condition-title').text(nextConditionTitle);
-            let nextConHiddenForm = nextCondition.find('.d-none form');
-            nextConHiddenForm.find('.col-3').addClass('col-4').removeClass('col-3');
-            let colType = nextConHiddenForm.find('input[name=ColumnType]').val();
-            let colRelType = nextConHiddenForm.find('input[name=ColumnRelationType]').val();
-            nextConHiddenForm.find('.col-2').remove();
-            nextConHiddenForm.prepend('<input name="Glue" value="initial" type="hidden" /><input name="ConditionType" value="normal" type="hidden" /><input name="ColumnType" value="' + colType + '" type="hidden" /><input name="ColumnRelationType" value="' + colRelType + '" type="hidden" />');
-        } else {
-            let selectedColumn = conditionToRemove.find('select[name=Column]').find('option:selected').val();
-            let hiddenForm = conditionToRemove.find('.d-none > div').html();
-            searchModal.find('.modal-body .new-row').html(hiddenForm);
-            searchModal.find('.modal-body .new-row select[name=Column] option[value="' + selectedColumn + '"]').attr('selected', 'selected');
-        }
-    }
-
-    conditionToRemove.remove();
-}
-
 async function newSearchCondition() {
-    const forms = searchModal.find('.modal-body form');
+    const forms = activeModal.find('.modal-body form');
     let lastForm = forms[forms.length - 1];
 
     const formIsValid = validateAdvancedSearchForm(lastForm);
@@ -580,7 +567,7 @@ async function newSearchCondition() {
         let minimizedConditionTitle = generateMinimizedConditionTitle(glue, colName, status, queryType, keyword);
         let newId = `condition-${Date.now()}`;
         let minimizedConditionTemplate = '<div class="col-auto min-con-container" id="' + newId + '"><div class="minimized-condition"><div class="d-none">' + $(lastForm).parent().get(0).outerHTML + '</div><span class="condition-title">' + minimizedConditionTitle + '</span><span class="fa fa-times" title="Remove" onclick="removeMinimizedSearchCondition(this)"></span><span class="fa fa-pencil" title="Edit" onclick="editMinimizedSearchCondition(this)"></span></div></div>';
-        searchModal.find('.head-row .row').append(minimizedConditionTemplate);
+        activeModal.find('.head-row .row').append(minimizedConditionTemplate);
         //setting form values
         let newForm = $(`#${newId} form`);
         if (glue == 'initial')
@@ -603,8 +590,8 @@ async function newSearchCondition() {
         //remove old form
         $(lastForm).parent().remove();
         //get new condition template
-        let template = await (await makeModalTemplate(searchModal.data('model'), MongoSearchTemplateType.partial)).Template;
-        searchModal.find('.modal-body').append(template);
+        let template = await (await makeModalTemplate(activeModal.data('model'), MongoSearchTemplateType.partial, MongoSearchType.notInitial)).Template;
+        activeModal.find('.modal-body').append(template);
     } else {
         $(lastForm).find('input[name=Keyword]').focus();
         notify(translate('Form validation was failed. Please review your information.'), 'error');
@@ -664,6 +651,434 @@ function validateAdvancedSearchForm(form) {
     return true;
 }
 
-$(document).ready(function () {
+async function searchInRelation(t) {
+    const columnType = $(t).parents('form').find('input[name=ColumnType]').val(),
+        columnName = columnType.replace('ICollection<', '').replace('>', '').replace('List<', '');
 
+    const data = await makeModalTemplate(columnName, MongoSearchTemplateType.full, MongoSearchType.notInitial);
+
+    $('body').append(data.Template);
+    modalName = '#' + data.ModalName;
+    activeModal = $(modalName);
+
+    showSearchModal();
+}
+
+function submitSearch(modelName) {
+    let forms = activeModal.find('.modal-body form'),
+        lastForm = forms[forms.length - 1],
+        formIsValid = true;
+
+    //Validation of the form if other conditions have not already been applied. Otherwise the last form (the form that is displayed) will be deleted and will not be posted
+    if (forms.length > 1) {
+        if (!validateAdvancedSearchForm(lastForm)) {
+            let newFormArr = [];
+            $.each(forms, function (i, v) {
+                if (i != forms.length - 1)
+                    newFormArr.push(v);
+            });
+            forms = newFormArr;
+            lastForm = forms[forms.length - 1];
+        }
+    } else
+        formIsValid = validateAdvancedSearchForm(forms[0]);
+
+
+    if (formIsValid) {
+        var dataList = [];
+        $.each(forms, function (i, v) {
+            var formData = $(v).serializeArray();
+            var data = new DataModel(formData[0].value, formData[1].value, formData[2].value, formData[3].value, formData[4].value, formData[5].value, formData[6].value, formData[7].value);
+            if (data.columnType == 'DateTime') {
+                data.setKeyword('');
+                data.setYear(formData[7].value);
+                data.setMonth(formData[8].value);
+                data.setDay(formData[9].value);
+            }
+            dataList.push(data);
+        }
+        );
+
+        $.ajax({
+            type: 'POST',
+            url: $(`#${currentTableId}`).data('search-url'),
+            data: {
+                'Input': dataList,
+                'cacheId': cacheId,
+                'TargetControllerForEditUrl': $(`#${currentTableId}`).data('edit-controller')
+            },
+            dataType: 'html',
+            beforeSend: function () {
+                blockUserAction();
+            },
+            success: function (r) {
+
+                let htmlObject = $($.parseHTML(r)),
+                    appendArea = $(`#${currentTableId}`).parents('.card'),
+                    cardHeader = htmlObject.find('.card-header'),
+                    cardBody = htmlObject.find('.card-body'),
+                    cardFooter = htmlObject.find('.card-footer');
+
+                if (activeModalCount <= 1) {
+
+                    if (cardHeader.length > 0)
+                        appendArea.find('.card-header').html(cardHeader.html());
+
+                    if (cardBody.length > 0)
+                        appendArea.find('.card-body').html(cardBody.html());
+
+                    if (cardFooter.length > 0)
+                        appendArea.find('.card-footer').html(cardFooter.html());
+
+                    activeModal.modal('hide');
+
+                    //updating local storage cache after successful response
+                    let cache = getLocalStorageValueWithExpiry(tableCacheName);
+                    setToLocalStorageWithExpiry(tableCacheName,
+                        {
+                            Input: $(`#${currentTableId}`).next().val(),
+                            ModelName: cache.ModelName,
+                            PageSize: cache.PageSize,
+                            SortColumn: cache.SortColumn,
+                            SortType: cache.SortType,
+                            EditController: cache.EditController
+                        },
+                        20);
+
+                } else {
+
+                    cardBody.find('table').addClass(['table-hover', 'mt-3', 'mb-0']).removeClass('m-0');
+                    cardBody.find('table .d-none').removeClass('d-none');
+                    let htmlStr = '<div class="body">' + cardBody.html() + '</div>';
+
+                    if (cardFooter.length > 0)
+                        htmlStr += '<div class="footer">' + cardFooter.html() + '</div>';
+
+                    activeModal.find('#append-result').html('<div id="append">' + htmlStr + '</div>');
+                }
+            },
+            error: function (e) {
+                notify(e.responseText, 'error');
+            },
+            complete: function () {
+                blockUserAction();
+                searchButtonHandler();
+            }
+        });
+    } else {
+        $(lastForm).find('input[name=Keyword]').get(0).focus();
+        notify(translate('Form validation was failed. Please review your information.'), 'error');
+    }
+}
+
+function generateMinimizedConditionTitle(glue, colName, status, queryType, keyword) {
+    if (queryType == '%a%')
+        queryType = 'Contains';
+    else if (queryType == 'a%')
+        queryType = 'Start with';
+    else if (queryType == '%a')
+        queryType = 'Ends with';
+    else if (queryType == 'eq')
+        queryType = '=';
+    else if (queryType == '>eq')
+        queryType = '>=';
+    else if (queryType == '<eq')
+        queryType = '<=';
+
+    let minimizedConditionTitle;
+    if (glue == 'initial') {
+        if (status == 0)
+            minimizedConditionTitle = `!(${colName} ${queryType} ${keyword})`;
+        else
+            minimizedConditionTitle = `${colName} ${queryType} ${keyword}`;
+    } else {
+        if (status == 0)
+            minimizedConditionTitle = `${capitalizeFirstLetter(glue)} !(${colName} ${queryType} ${keyword})`;
+        else
+            minimizedConditionTitle = `${capitalizeFirstLetter(glue)} ${colName} ${queryType} ${keyword}`;
+    }
+
+    return minimizedConditionTitle;
+}
+
+function removeMinimizedSearchCondition(t) {
+    //get minimized search condition list from modal
+    let minimizedConditions = activeModal.find('.min-con-container');
+    let firstItemId = minimizedConditions[0].attributes.id.nodeValue;
+
+    let conditionToRemove = $(t).parents('.min-con-container');
+    let thisItemId = conditionToRemove.attr('id');
+
+    if (firstItemId == thisItemId) {
+        if (minimizedConditions.length > 1) {
+            //make next condition looks like first condition :)
+            let nextConditionId = minimizedConditions[1].attributes.id.nodeValue;
+            let nextCondition = activeModal.find(`#${nextConditionId}`);
+            let nextConditionTitle = nextCondition.find('.condition-title').text();
+            nextConditionTitle = nextConditionTitle.replace('And ', '').replace('Or ', '');
+            nextCondition.find('.condition-title').text(nextConditionTitle);
+            let nextConHiddenForm = nextCondition.find('.d-none form');
+            nextConHiddenForm.find('.col-3').addClass('col-4').removeClass('col-3');
+            let colType = nextConHiddenForm.find('input[name=ColumnType]').val();
+            let colRelType = nextConHiddenForm.find('input[name=ColumnRelationType]').val();
+            nextConHiddenForm.find('.col-2').remove();
+            nextConHiddenForm.prepend('<input name="Glue" value="initial" type="hidden" /><input name="ConditionType" value="normal" type="hidden" /><input name="ColumnType" value="' + colType + '" type="hidden" /><input name="ColumnRelationType" value="' + colRelType + '" type="hidden" />');
+        } else {
+            let selectedColumn = conditionToRemove.find('select[name=Column]').find('option:selected').val();
+            let hiddenForm = conditionToRemove.find('.d-none > div').html();
+            activeModal.find('.modal-body .new-row').html(hiddenForm);
+            activeModal.find('.modal-body .new-row select[name=Column] option[value="' + selectedColumn + '"]').attr('selected', 'selected');
+        }
+    }
+
+    conditionToRemove.remove();
+}
+
+function editMinimizedSearchCondition(t) {
+    //getting form from minimized condition
+    const itemId = $(t).parents('.min-con-container').attr('id');
+    const form = $(t).parents('.minimized-condition').find('form');
+    //clone form into memory
+    let copy = form.clone();
+    //reset user selected values in select tags
+    copy.find('select').each(function (i, v) {
+        $(v).find('option:selected').removeAttr('selected');
+    });
+    //set user selected values
+    form.find('select').each(function (i, v) {
+        let selectedValue = $(v).find('option:selected').val();
+        $(copy.find('select')[i]).find('option[value="' + selectedValue + '"]').attr('selected', 'selected');
+    });
+    //append
+    activeModalCount++;
+    modalName = `advanced-search-modal${activeModalCount}`;
+
+    const template = `
+    <div class="modal fade" id="${modalName}" tabindex="-1" role="dialog" data-backdrop="static" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">${translate('Edit Condition')}</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <input name="id" value="${itemId}" type="hidden" />
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">${translate("Cancel")}</button>
+                    <button class="btn btn-primary" type="button" onclick="saveAdvancedSearchEditCondition()">${translate("Save")}</button>
+                </div>
+            </div>
+        </div>
+    </div>`;
+
+    $('body').append(template);
+    modalName = '#' + modalName;
+    activeModal = $(modalName);
+
+    copy.appendTo(`${modalName} .modal-body`);
+
+    showSearchModal();
+}
+
+function saveAdvancedSearchEditCondition() {
+    const body = activeModal.find('.modal-body');
+    const form = body.find('form')
+    const minimizedConditionId = body.find('input[name=id]').val();
+
+    let glue = form.find('input[name=Glue]').val();
+    if (glue == '' && glue == undefined)
+        glue = form.find('select[name=Glue]').val();
+
+    let colType = form.find('input[name=ColumnType]').val();
+    let colName = form.find('select[name=Column]').val();
+    let status = form.find('select[name=Status]').val();
+    let queryType = form.find('select[name=Type]').val();
+    let keyword = '';
+    if (colType == 'DateTime') {
+        let year = form.find('select[name=Year]').val();
+        let month = form.find('select[name=Month]').val();
+        let day = form.find('select[name=Day]').val();
+        if (month == 0)
+            keyword = year;
+        else if (month > 0 && day == 0)
+            keyword = `${year}/${month}`;
+        else
+            keyword = `${year}/${month}/${day}`;
+    }
+    else if (colType.includes('|enum') || colType.includes('|commaSeparatedEnum'))
+        keyword = form.find('select[name=Keyword] option:selected').text();
+    else
+        keyword = form.find('input[name=Keyword]').val();
+
+    let minimizedConditionTitle = generateMinimizedConditionTitle(glue, colName, status, queryType, keyword);
+
+    //clone form into memory
+    let copy = form.clone(true);
+    //reset user selected values in select tags
+    copy.find('select').each(function (i, v) {
+        $(v).find('option:selected').removeAttr('selected');
+    });
+    //set user selected values
+    form.find('select').each(function (i, v) {
+        let selectedValue = $(v).find('option:selected').val();
+        $(copy.find('select')[i]).find('option[value="' + selectedValue + '"]').attr('selected', 'selected');
+    });
+
+    $(`#${minimizedConditionId} .d-none > div`).html('');
+    copy.appendTo(`#${minimizedConditionId} .d-none > div`);
+    $(`#${minimizedConditionId} .condition-title`).text(minimizedConditionTitle);
+
+    closeActiveModal();
+}
+
+function moveResult(t) {
+    let checkboxes = $(t).parents('.modal-content').find('#append-result input[type=checkbox]');
+    let values = [];
+    if (checkboxes.length > 0) {
+        $.each(checkboxes, function (i, v) {
+            if ($(v).prop('checked'))
+                values.push($(v).val());
+        });
+    }
+
+    //find previous modal and move selected ids to form
+    const prevModal = $(`#advanced-search-modal${activeModalCount - 1}`);
+    let forms = prevModal.find('.modal-body form');
+    let lastForm = forms[forms.length - 1];
+
+    let toRequiredString = '';
+
+    $.each(values, function (i, v) {
+        if (i == values.length - 1)
+            toRequiredString += v;
+        else
+            toRequiredString += `${v}||`;
+    });
+
+    $(lastForm).find('input[name=Keyword]').val(toRequiredString);
+    closeActiveModal();
+}
+
+//This function changes the appearance of the search button based on existing conditions
+function searchButtonHandler() {
+    let btn = $(`#${currentTableId}`).parents('.card').find('button.search-btn'),
+        cache = getLocalStorageValueWithExpiry(tableCacheName);
+
+    if (cache.Input != '' && !btn.hasClass('active'))
+        btn.addClass('active');
+
+    if (cache.Input == '')
+        btn.removeClass('active');
+}
+
+function tableCacheHandler() {
+
+    const controllerName = pathName.split('/')[1],
+        urlParam = pathName.split('/')[3];
+
+    if ($.trim(urlParam) == '')
+        tableCacheName = `${currentTableId}-${controllerName}-cache`;
+    else
+        tableCacheName = `${currentTableId}-${controllerName}-${urlParam.toLowerCase()}-cache`;
+
+    let cache = getLocalStorageValueWithExpiry(tableCacheName),
+        table = $(`#${currentTableId}`),
+        currentInputData = table.next().val(),
+        currentSortData = {
+            modelName: table.data('model'),
+            sortColumn: table.data('sort-column'),
+            sortType: table.data('sort-type'),
+            pageSize: table.data('page-size')
+        };
+
+    if (currentInputData != '') {
+
+        let refreshData = false;
+        //let currentInputDataArr = currentInputData.split(';;;');
+
+        if (cache != null) {
+
+            //checking input
+            if (cache.Input != currentInputData)
+                refreshData = true;
+
+            //checking other stuffs
+            if (cache.SortColumn != currentSortData.sortColumn ||
+                cache.SortType != currentSortData.sortType ||
+                cache.PageSize != currentSortData.pageSize) {
+                refreshData = true;
+            }
+
+            if (refreshData)
+                getTableData(cache.ModelName, cache.Input.split(';;;'), 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
+
+            setToLocalStorageWithExpiry(tableCacheName,
+                {
+                    Input: cache.Input,
+                    ModelName: cache.ModelName,
+                    PageSize: cache.PageSize,
+                    SortColumn: cache.SortColumn,
+                    SortType: cache.SortType,
+                    EditController: cache.EditController
+                },
+                20);
+        } else {
+            setToLocalStorageWithExpiry(tableCacheName,
+                {
+                    Input: currentInputData,
+                    ModelName: table.data('model'),
+                    PageSize: table.data('page-size'),
+                    SortColumn: table.data('sort-column'),
+                    SortType: table.data('sort-type'),
+                    EditController: table.data('edit-controller')
+                },
+                20);
+        }
+
+    } else {
+
+        let refreshData = false;
+
+        if (cache != null) {
+            if (cache.SortColumn != currentSortData.sortColumn ||
+                cache.SortType != currentSortData.sortType ||
+                cache.PageSize != currentSortData.pageSize)
+                refreshData = true;
+
+            if (cache.Input != '')
+                refreshData = true;
+
+            if (refreshData)
+                if (cache.Input != '' && cache.Input != null)
+                    getTableData(cache.ModelName, cache.Input.split(';;;'), 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
+                else
+                    getTableData(cache.ModelName, [], 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
+        } else
+            setToLocalStorageWithExpiry(tableCacheName,
+                {
+                    Input: [],
+                    ModelName: table.data('model'),
+                    PageSize: table.data('page-size'),
+                    SortColumn: table.data('sort-column'),
+                    SortType: table.data('sort-type'),
+                    EditController: table.data('edit-controller')
+                },
+                20);
+
+    }
+
+    searchButtonHandler();
+}
+
+$(document).ready(function () {
+    //chaking sortable table exist in page to proccess local storage cache
+    if ($('table.sortable').length > 0) {
+
+        currentTableId = $('table.sortable').attr('id');
+        tableCacheHandler();
+
+    }
 });

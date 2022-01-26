@@ -30,6 +30,12 @@ const SystemModelPropertyRelationType = {
 }
 Object.freeze(SystemModelPropertyRelationType);
 
+const MongoSearchType = {
+    'initial': 0,
+    'notInitial': 1
+};
+Object.freeze(MongoSearchType);
+
 const MongoSearchTemplateType = {
     'full': 0,
     'partial': 1

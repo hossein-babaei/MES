@@ -306,6 +306,8 @@ namespace MES.Controllers
                             var property = itemToAdd.Properties_SystemModelId.Where(o => o.Name == prop.Name).FirstOrDefault();
                             if (property.Type != prop.Type)
                                 property.Type = prop.Type;
+                            if (property.RelationType != prop.RelationType)
+                                property.RelationType = prop.RelationType;
                         }
             }
         }
