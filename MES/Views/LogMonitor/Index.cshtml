@@ -47,18 +47,19 @@
         </div>
         <div class="card-body overflow-auto">
             <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="LogMonitorTable"
-                   data-search-url="@Url.Action("LogMonitorSearch")" data-model="LogMonitorSearchViewModel" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="Log">
+                   data-search-url="@Url.Action("LogMonitor", "MongoSearch")" data-model="LogMonitorSearchViewModel" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="Log">
                 <thead>
                     <tr>
-                        <th>#</th>
+                        <th class="d-none">@Localizer["Select"]</th>
+                        <th data-col="reset" title="@Localizer["Reset Sort"]">#</th>
                         <th>@Html.DisplayNameFor(model => model.EventType)</th>
-                        <th>@Html.DisplayNameFor(model => model.RenderedMessage)</th>
-                        <th>@Html.DisplayNameFor(model => model.UserFullname)</th>
-                        <th>@Html.DisplayNameFor(model => model.UtcTimeStamp)</th>
-                        <th>@Html.DisplayNameFor(model => model.FunctionName)</th>
-                        <th>@Html.DisplayNameFor(model => model.SubModuleName)</th>
-                        <th>@Html.DisplayNameFor(model => model.ModuleName)</th>
-                        <th>@Localizer["Detail"]</th>
+                        <th data-col="RenderedMessage">@Html.DisplayNameFor(model => model.RenderedMessage)</th>
+                        <th data-col="UserFullname">@Html.DisplayNameFor(model => model.UserFullname)</th>
+                        <th data-col="UtcTimeStamp">@Html.DisplayNameFor(model => model.UtcTimeStamp)</th>
+                        <th data-col="FunctionName">@Html.DisplayNameFor(model => model.FunctionName)</th>
+                        <th data-col="SubModuleName">@Html.DisplayNameFor(model => model.SubModuleName)</th>
+                        <th data-col="ModuleName">@Html.DisplayNameFor(model => model.ModuleName)</th>
+                        <th class="s-d-none">@Localizer["Extra"]</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -83,6 +84,11 @@
                         };
 
                         <tr>
+                            <td class="d-none">
+                                <div class="form-group form-check">
+                                    <input type="checkbox" value="@item.Id" class="form-check-input" />
+                                </div>
+                            </td>
                             <td>@i</td>
                             <td>@type</td>
                             <td>@item.RenderedMessage</td>
@@ -91,8 +97,17 @@
                             <td>@(item.FunctionName ?? "---")</td>
                             <td>@(item.SubModuleName ?? "---")</td>
                             <td>@(item.ModuleName ?? "---")</td>
-                            <td>
-                                <button class="btn btn-info btn-sm" onclick="showDetail('@item.Id')"><span class="fa fa-list"></span></button>
+                            <td class="s-d-none">
+                                <div class="dropdown">
+                                    <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        @Localizer["Extra"]
+                                    </button>
+                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                        <a class="dropdown-item" onclick="showDetail('@item.Id')">@Localizer["Detail"]</a>
+                                        <a class="dropdown-item" href="#">Print</a>
+                                        <a class="dropdown-item" href="#">Report</a>
+                                    </div>
+                                </div>
                             </td>
                         </tr>
                         i++;
@@ -105,66 +120,7 @@
             <div class="container">
                 <div class="row overflow-auto">
                     <div class="col-auto text-md-center mb-2 mb-sm-0">
-                        <div class="pagination-container">
-                            <ul class="pagination">
-                                @{
-                                    string pageUrl = "/LogMonitor/Index";
-                                    int firstButtonNumber = data.PageNumber - 5;
-                                    int lastButtonNumber = data.PageNumber + 4;
-
-                                    if (lastButtonNumber > data.LastPage)
-                                    {
-                                        firstButtonNumber = data.LastPage - 9;
-                                        lastButtonNumber = data.LastPage;
-                                    }
-
-                                    if (firstButtonNumber < 1)
-                                        firstButtonNumber = 1;
-
-                                    if (data.PageNumber < 5)
-                                        for (int x = 1; x <= 5 - data.PageNumber; x++)
-                                        {
-                                            if (lastButtonNumber >= data.LastPage)
-                                                break;
-                                            lastButtonNumber++;
-                                        }
-                                }
-
-                                @if (data.LastPage == 1 || data.PageNumber == 1)
-                                {
-                                    <li class="page-item disabled PagedList-skipToFirst"><a class="page-link">&lt;&lt;</a></li>
-                                    <li class="page-item disabled PagedList-skipToPrevious"><a class="page-link">&lt;</a></li>
-                                }
-                                else
-                                {
-                                    <li class="page-item PagedList-skipToFirst"><a class="page-link" href="@pageUrl?pageNumber=1&pageSize=@data.PageSize">&lt;&lt;</a></li>
-                                    <li class="page-item PagedList-skipToPrevious"><a class="page-link" href="@pageUrl?pageNumber=@(data.PageNumber - 1)&pageSize=@data.PageSize" rel="prev">&lt;</a></li>
-                                }
-
-                                @for (int x = firstButtonNumber; x < data.PageNumber; x++)
-                                {
-                                    <li class="page-item"><a class="page-link" href="@pageUrl?pageNumber=@x&pageSize=@data.PageSize">@x</a></li>
-                                }
-
-                                <li class="page-item active"><span class="page-link">@data.PageNumber</span></li>
-
-                                @for (int y = data.PageNumber + 1; y <= lastButtonNumber; y++)
-                                {
-                                    <li class="page-item"><a class="page-link" href="@pageUrl?pageNumber=@y&pageSize=@data.PageSize">@y</a></li>
-                                }
-
-                                @if (data.LastPage == 1 || data.PageNumber == data.LastPage)
-                                {
-                                    <li class="page-item disabled PagedList-skipToNext"><a class="page-link">&gt;</a></li>
-                                    <li class="page-item disabled PagedList-skipToLast"><a class="page-link">&gt;&gt;</a></li>
-                                }
-                                else
-                                {
-                                    <li class="page-item PagedList-skipToNext"><a class="page-link" href="@pageUrl?pageNumber=@(data.PageNumber + 1)&pageSize=@data.PageSize" rel="next">&gt;</a></li>
-                                    <li class="page-item PagedList-skipToLast"><a class="page-link" href="@pageUrl?pageNumber=@data.LastPage&pageSize=@data.PageSize">&gt;&gt;</a></li>
-                                }
-                            </ul>
-                        </div>
+                        <mongo-pagination current-page="data.PageNumber" last-page="data.LastPage" page-size="data.PageSize" page-url="/LogMonitor/Index"></mongo-pagination>
                     </div>
                     <div class="col-auto @mAuto text-center">
                         <label>@Localizer["Page size"]: </label>

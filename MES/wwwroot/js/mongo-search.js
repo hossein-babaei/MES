@@ -1,4 +1,7 @@
-﻿let activeModal, activeModalCount = 0, zIndex = 1050, lastSortColumn = '', currentTableId = '', tableCacheName = '', tableColumns = [];
+﻿const ascIcon = '<i class="text-primary fa fa-long-arrow-up sort-icon"></i>',
+    descIcon = '<i class="text-primary fa fa-long-arrow-down sort-icon"></i>';
+
+let activeModal, activeModalCount = 0, zIndex = 1050, lastSortColumn = '', currentTableId = '', tableCacheName = '', tableColumns = [];
 
 class DataModel {
     constructor(glue, conditionType, columnType, columnRelationType, column, status, type, keyword, year = '0', month = '0', day = '0') {
@@ -163,7 +166,7 @@ async function makeModalTemplate(modelName, templateType, searchType) {
                 template = template.replace('[Footer]', `
                     <div class="col-auto">
                         <button class="btn btn-secondary" type="button" data-dismiss="modal" onclick="moveResult(this)">${translate('Done')}</button>
-                        <button class="btn btn-primary" type="button" onclick="submitSearch('${data.Model.Name}')">${translate('Submit')}</button>
+                        <button class="btn btn-primary" type="button" onclick="submitSearch()">${translate('Submit')}</button>
                     </div>`);
             } else {
                 template = template.replace('[Footer]', `
@@ -172,7 +175,7 @@ async function makeModalTemplate(modelName, templateType, searchType) {
                     </div>
                     <div class="col-auto">
                         <button class="btn btn-secondary" type="button" data-dismiss="modal">${translate('Cancel')}</button>
-                        <button class="btn btn-primary" type="button" onclick="submitSearch('${data.Model.Name}')">${translate('Submit')}</button>
+                        <button class="btn btn-primary" type="button" onclick="submitSearch()">${translate('Submit')}</button>
                     </div>`);
             }
         } else {
@@ -664,7 +667,7 @@ async function searchInRelation(t) {
     showSearchModal();
 }
 
-function submitSearch(modelName) {
+function submitSearch() {
     let forms = activeModal.find('.modal-body form'),
         lastForm = forms[forms.length - 1],
         formIsValid = true;
@@ -699,72 +702,8 @@ function submitSearch(modelName) {
         }
         );
 
-        $.ajax({
-            type: 'POST',
-            url: $(`#${currentTableId}`).data('search-url'),
-            data: {
-                'Input': dataList,
-                'cacheId': cacheId,
-                'TargetControllerForEditUrl': $(`#${currentTableId}`).data('edit-controller')
-            },
-            dataType: 'html',
-            beforeSend: function () {
-                blockUserAction();
-            },
-            success: function (r) {
-
-                let htmlObject = $($.parseHTML(r)),
-                    appendArea = $(`#${currentTableId}`).parents('.card'),
-                    cardHeader = htmlObject.find('.card-header'),
-                    cardBody = htmlObject.find('.card-body'),
-                    cardFooter = htmlObject.find('.card-footer');
-
-                if (activeModalCount <= 1) {
-
-                    if (cardHeader.length > 0)
-                        appendArea.find('.card-header').html(cardHeader.html());
-
-                    if (cardBody.length > 0)
-                        appendArea.find('.card-body').html(cardBody.html());
-
-                    if (cardFooter.length > 0)
-                        appendArea.find('.card-footer').html(cardFooter.html());
-
-                    activeModal.modal('hide');
-
-                    //updating local storage cache after successful response
-                    let cache = getLocalStorageValueWithExpiry(tableCacheName);
-                    setToLocalStorageWithExpiry(tableCacheName,
-                        {
-                            Input: $(`#${currentTableId}`).next().val(),
-                            ModelName: cache.ModelName,
-                            PageSize: cache.PageSize,
-                            SortColumn: cache.SortColumn,
-                            SortType: cache.SortType,
-                            EditController: cache.EditController
-                        },
-                        20);
-
-                } else {
-
-                    cardBody.find('table').addClass(['table-hover', 'mt-3', 'mb-0']).removeClass('m-0');
-                    cardBody.find('table .d-none').removeClass('d-none');
-                    let htmlStr = '<div class="body">' + cardBody.html() + '</div>';
-
-                    if (cardFooter.length > 0)
-                        htmlStr += '<div class="footer">' + cardFooter.html() + '</div>';
-
-                    activeModal.find('#append-result').html('<div id="append">' + htmlStr + '</div>');
-                }
-            },
-            error: function (e) {
-                notify(e.responseText, 'error');
-            },
-            complete: function () {
-                blockUserAction();
-                searchButtonHandler();
-            }
-        });
+        let currentTable = $(`#${currentTableId}`);
+        getTableData(JSON.stringify(dataList), 1, currentTable.data('page-size'), currentTable.data('sort-column'), currentTable.data('sort-type'), currentTable.data('edit-controller'));
     } else {
         $(lastForm).find('input[name=Keyword]').get(0).focus();
         notify(translate('Form validation was failed. Please review your information.'), 'error');
@@ -988,7 +927,6 @@ function tableCacheHandler() {
         table = $(`#${currentTableId}`),
         currentInputData = table.next().val(),
         currentSortData = {
-            modelName: table.data('model'),
             sortColumn: table.data('sort-column'),
             sortType: table.data('sort-type'),
             pageSize: table.data('page-size')
@@ -1013,12 +951,11 @@ function tableCacheHandler() {
             }
 
             if (refreshData)
-                getTableData(cache.ModelName, cache.Input.split(';;;'), 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
+                getTableData(cache.Input, 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
 
             setToLocalStorageWithExpiry(tableCacheName,
                 {
                     Input: cache.Input,
-                    ModelName: cache.ModelName,
                     PageSize: cache.PageSize,
                     SortColumn: cache.SortColumn,
                     SortType: cache.SortType,
@@ -1029,7 +966,6 @@ function tableCacheHandler() {
             setToLocalStorageWithExpiry(tableCacheName,
                 {
                     Input: currentInputData,
-                    ModelName: table.data('model'),
                     PageSize: table.data('page-size'),
                     SortColumn: table.data('sort-column'),
                     SortType: table.data('sort-type'),
@@ -1053,14 +989,13 @@ function tableCacheHandler() {
 
             if (refreshData)
                 if (cache.Input != '' && cache.Input != null)
-                    getTableData(cache.ModelName, cache.Input.split(';;;'), 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
+                    getTableData(cache.Input, 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
                 else
-                    getTableData(cache.ModelName, [], 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
+                    getTableData([], 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
         } else
             setToLocalStorageWithExpiry(tableCacheName,
                 {
                     Input: [],
-                    ModelName: table.data('model'),
                     PageSize: table.data('page-size'),
                     SortColumn: table.data('sort-column'),
                     SortType: table.data('sort-type'),
@@ -1071,6 +1006,88 @@ function tableCacheHandler() {
     }
 
     searchButtonHandler();
+}
+
+function getTableData(input, pageNumber, pageSize, colName, sortType, editController) {
+    let cacheId = $('input[name=cacheId]').val();
+
+    $.ajax({
+        type: 'POST',
+        url: $(`#${currentTableId}`).data('search-url'),
+        data: {
+            'Input': input,
+            'PageNumber': pageNumber,
+            'PageSize': pageSize,
+            'SortBy': colName,
+            'SortType': sortType,
+            'cacheId': cacheId,
+            'TargetControllerForEditUrl': editController
+        },
+        dataType: 'html',
+        beforeSend: function () {
+            blockUserAction();
+        },
+        success: function (r) {
+
+            let htmlObject = $($.parseHTML(r)),
+                appendArea = $(`#${currentTableId}`).parents('.card'),
+                cardHeader = htmlObject.find('.card-header'),
+                cardBody = htmlObject.find('.card-body'),
+                cardFooter = htmlObject.find('.card-footer');
+
+            if (activeModalCount <= 1) {
+
+                if (cardHeader.length > 0)
+                    appendArea.find('.card-header').html(cardHeader.html());
+
+                if (cardBody.length > 0)
+                    appendArea.find('.card-body').html(cardBody.html());
+
+                if (cardFooter.length > 0)
+                    appendArea.find('.card-footer').html(cardFooter.html());
+
+                activeModal.modal('hide');
+
+                //updating local storage cache after successful response
+                let cache = getLocalStorageValueWithExpiry(tableCacheName);
+                setToLocalStorageWithExpiry(tableCacheName,
+                    {
+                        Input: $(`#${currentTableId}`).next().val(),
+                        PageSize: cache.PageSize,
+                        SortColumn: cache.SortColumn,
+                        SortType: cache.SortType,
+                        EditController: cache.EditController
+                    },
+                    20);
+
+            } else {
+
+                cardBody.find('table').addClass(['table-hover', 'mt-3', 'mb-0']).removeClass('m-0');
+                cardBody.find('table .d-none').removeClass('d-none');
+                let htmlStr = '<div class="body">' + cardBody.html() + '</div>';
+
+                if (cardFooter.length > 0)
+                    htmlStr += '<div class="footer">' + cardFooter.html() + '</div>';
+
+                activeModal.find('#append-result').html('<div id="append">' + htmlStr + '</div>');
+            }
+
+            //appending arrow template
+            if (colName != 'reset')
+                if (sortType == 'asc')
+                    $('table.sortable th[data-col=' + colName + ']').append(ascIcon);
+                else
+                    $('table.sortable th[data-col=' + colName + ']').append(descIcon);
+
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            blockUserAction();
+            searchButtonHandler();
+        }
+    });
 }
 
 $(document).ready(function () {

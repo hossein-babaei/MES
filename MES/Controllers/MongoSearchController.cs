@@ -3,9 +3,13 @@ using MES.Application.Interfaces.System;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Models;
 using MES.Application.ViewModels.System;
+using MES.Infra.Data.MongoClient.Models;
+using MES.Infra.Data.MongoClient.SearchModels;
+using MES.Infra.Data.MongoClient.Services;
 using MES.Mvc.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Distributed;
+using MongoDB.Driver;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.Globalization;
@@ -18,13 +22,15 @@ namespace MES.Mvc.Controllers
     {
         private readonly IMapper _autoMapper;
         private readonly IDistributedCache _distributedCache;
+        private readonly LogMonitorService _logMonitorService;
         private readonly ISystemLanguageService _systemLanguageService;
         private readonly ISystemTranslateService _systemTranslateService;
 
-        public MongoSearchController(IMapper autoMapper, IDistributedCache distributedCache, ISystemLanguageService systemLanguageService, ISystemTranslateService systemTranslateService)
+        public MongoSearchController(IMapper autoMapper, IDistributedCache distributedCache, LogMonitorService logMonitorService, ISystemLanguageService systemLanguageService, ISystemTranslateService systemTranslateService)
         {
             _autoMapper = autoMapper;
             _distributedCache = distributedCache;
+            _logMonitorService = logMonitorService;
             _systemLanguageService = systemLanguageService;
             _systemTranslateService = systemTranslateService;
         }
@@ -64,5 +70,16 @@ namespace MES.Mvc.Controllers
                 return Json(new { Model = model, Translates = translates, EnumValues = enumValues });
 
         }
+
+
+        //[HttpPost]
+        //public async Task<IActionResult> LogMonitor(ActionInputModel param)
+        //{
+        //    var data = JsonConvert.DeserializeObject<List<SearchDataModel>>(param.Input);
+
+        //    var filter = Builders<LogMonitorModel>.Filter.AnyEq()
+
+        //    return Content("");
+        //}
     }
 }
