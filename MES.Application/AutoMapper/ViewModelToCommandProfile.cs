@@ -13,6 +13,8 @@ using MES.Domain.Commands.System.SystemFunction;
 using MES.Domain.Commands.System.SystemLanguage;
 using MES.Domain.Commands.System.SystemLoginSlider;
 using MES.Domain.Commands.System.SystemMail;
+using MES.Domain.Commands.System.SystemModel;
+using MES.Domain.Commands.System.SystemModelProperty;
 using MES.Domain.Commands.System.SystemModule;
 using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
@@ -116,6 +118,20 @@ namespace MES.Application.AutoMapper
                 .ConstructUsing(c => new EditSystemMailCommand(c.Id, c.Attachment, c.Route, c.Subject, c.MailContent, c.SenderUserId));
             CreateMap<SystemMailViewModel, DeleteSystemMailCommand>()
                 .ConstructUsing(c => new DeleteSystemMailCommand(c.Id));
+
+            CreateMap<SystemModelViewModel, CreateSystemModelCommand>()
+                .ConstructUsing(c => new CreateSystemModelCommand(c.Name, c.Path, c.Namespace, c.IsSystemic, c.DefaultSelectedProperty));
+            CreateMap<SystemModelViewModel, EditSystemModelCommand>()
+                .ConstructUsing(c => new EditSystemModelCommand(c.Id, c.Name, c.Path, c.Namespace, c.IsSystemic, c.DefaultSelectedProperty));
+            CreateMap<SystemModelViewModel, DeleteSystemModelCommand>()
+                .ConstructUsing(c => new DeleteSystemModelCommand(c.Id));
+
+            CreateMap<SystemModelPropertyViewModel, CreateSystemModelPropertyCommand>()
+                .ConstructUsing(c => new CreateSystemModelPropertyCommand(c.Type, c.Name, c.RelationType, c.SearchVisibility, c.SystemModelId, c.SearchQuery));
+            CreateMap<SystemModelPropertyViewModel, EditSystemModelPropertyCommand>()
+                .ConstructUsing(c => new EditSystemModelPropertyCommand(c.Id, c.Type, c.Name, c.RelationType, c.SearchVisibility, c.SystemModelId, c.SearchQuery));
+            CreateMap<SystemModelPropertyViewModel, DeleteSystemModelPropertyCommand>()
+                .ConstructUsing(c => new DeleteSystemModelPropertyCommand(c.Id));
 
             CreateMap<SystemSubModuleViewModel, CreateSystemSubModuleCommand>()
                 .ConstructUsing(c => new CreateSystemSubModuleCommand(c.Name, c.ShortName, c.Code, c.Note, c.ModuleId));

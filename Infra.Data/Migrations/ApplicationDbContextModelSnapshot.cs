@@ -1499,7 +1499,7 @@ namespace MES.Infra.Data.Migrations
                             NativeName = "English (United States)",
                             RegionShortName = "US",
                             RowId = "409f398b-5efd-4ab2-bd0c-36106b069fa6",
-                            RowVersion = new byte[] { 136 }
+                            RowVersion = new byte[] { 111 }
                         },
                         new
                         {
@@ -1512,7 +1512,7 @@ namespace MES.Infra.Data.Migrations
                             NativeName = "فارسی (ایران)",
                             RegionShortName = "IR",
                             RowId = "3f41223e-8e23-4d04-b2f4-cd109acf7ae8",
-                            RowVersion = new byte[] { 170 }
+                            RowVersion = new byte[] { 199 }
                         });
                 });
 
@@ -1639,6 +1639,10 @@ namespace MES.Infra.Data.Migrations
                         .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
+
+                    b.Property<string>("SearchQuery")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("SearchVisibility")
                         .HasColumnType("bit");
@@ -1878,7 +1882,7 @@ namespace MES.Infra.Data.Migrations
                             Id = 1L,
                             IsSystemic = true,
                             RowId = "072256ca-ff84-4b8f-814e-c5c6f994f19a",
-                            RowVersion = new byte[] { 11 },
+                            RowVersion = new byte[] { 69 },
                             Title = "Default"
                         });
                 });
@@ -2639,6 +2643,60 @@ namespace MES.Infra.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("WorkflowProcessTemplate");
+                });
+
+            modelBuilder.Entity("MES.Domain.Views.SystemSecurityRoutesView", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("ActionName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ControllerName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DisplayName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("FunctionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("FunctionName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("LanguageId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("ModuleId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ModuleName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModuleShortName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Path")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("SubModuleId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("SubModuleName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SubModuleShortName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TranslateValue")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SystemSecurityRoutesView");
                 });
 
             modelBuilder.Entity("MES.Domain.Views.SystemUserListView", b =>

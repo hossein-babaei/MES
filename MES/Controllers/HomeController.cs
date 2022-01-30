@@ -58,7 +58,8 @@ namespace MES.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly string culture = CultureInfo.CurrentCulture.Name;
         private readonly LogMonitorService _logMonitorService;
-        public HomeController(IUnitOfWork unitOfWork, ApplicationDbContext context, IDistributedCache distributedCache, IMemoryCache memoryCache, ILogger<HomeController> logger, IHubContext<SystemHub> systemHub, UserManager<ApplicationUser> userManager, LogMonitorService logMonitorService)
+        private readonly SystemSubModuleMongoService _systemSubModuleMongoService ;
+        public HomeController(IUnitOfWork unitOfWork, ApplicationDbContext context, IDistributedCache distributedCache, IMemoryCache memoryCache, ILogger<HomeController> logger, IHubContext<SystemHub> systemHub, UserManager<ApplicationUser> userManager, LogMonitorService logMonitorService, SystemSubModuleMongoService systemSubModuleMongoService)
         {
             _unitOfWork = unitOfWork;
             db = context;
@@ -68,6 +69,7 @@ namespace MES.Controllers
             _systemHub = systemHub;
             _userManager = userManager;
             _logMonitorService = logMonitorService;
+            _systemSubModuleMongoService = systemSubModuleMongoService;
         }
 
         [Authorize]
@@ -79,7 +81,7 @@ namespace MES.Controllers
             item.LastModifiedDateTime = DateTime.Now;
             db.Update(item);
             await _unitOfWork.CommitAsync();
-
+            await _systemSubModuleMongoService.ExistsAsync();
             //var commaSeparatedEnum = "0, 10";
             //var arr = commaSeparatedEnum.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(a => (SystemPermissionTypes)Convert.ToInt32(a)).ToList();
 

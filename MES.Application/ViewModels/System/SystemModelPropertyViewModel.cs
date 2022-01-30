@@ -10,6 +10,7 @@ namespace MES.Application.ViewModels.System
         public SystemModelPropertyRelationType RelationType { get; set; } = SystemModelPropertyRelationType.None;
         public bool SearchVisibility { get; set; } = false;
         public long SystemModelId { get; set; }
+        public string SearchQuery { get; set; }
         public string RowId { get; set; }
     }
 }

@@ -10,6 +10,7 @@ namespace MES.Application.Library.Models
         public SystemModelPropertyRelationType RelationType { get; set; }
         public bool SearchVisibility { get; set; }
         public long SystemModelId { get; set; }
+        public string SearchQuery { get; set; }
         public string RowId { get; set; }
     }
 }

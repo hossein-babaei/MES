@@ -11,5 +11,6 @@ namespace MES.Domain.Commands.System.SystemModelProperty
         public SystemModelPropertyRelationType RelationType { get; set; }
         public bool SearchVisibility { get; set; } = false;
         public long SystemModelId { get; set; }
+        public string SearchQuery { get; set; }
     }
 }
