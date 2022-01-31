@@ -11,6 +11,17 @@ namespace ReadDirectoryTag.Models
         public List<ModelProperties> Properties { get; set; }
     }
 
+    public class ModelRelations
+    {
+        public string ReferenceTable { get; set; }
+        public string ReferenceColumn { get; set; }
+        public string ParentTable { get; set; }
+        public string ParentColumn { get; set; }
+        public SystemModelPropertyRelationType ReferenceTableId { get; set; }
+
+        public List<ModelProperties> Properties { get; set; }
+    }
+
     public class ModelProperties
     {
         public string Type { get; set; }

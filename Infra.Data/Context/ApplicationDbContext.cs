@@ -52,6 +52,7 @@ namespace MES.Infra.Data.Context
         public DbSet<SystemMailReceivers> SystemMailReceiver { get; set; }
         public DbSet<SystemModel> SystemModel { get; set; }
         public DbSet<SystemModelProperty> SystemModelProperties { get; set; }
+        public DbSet<SystemModelRelation> SystemModelRelation { get; set; }
         public DbSet<SystemModelSearchDefault> SystemModelSearchDefaults { get; set; }
         public DbSet<SystemModule> SystemModule { get; set; }
         public DbSet<SystemSubModule> SystemSubModule { get; set; }

@@ -1201,6 +1201,59 @@ namespace MES.Infra.Data.Migrations
                     b.ToTable("SystemMailReceiver");
                 });
 
+            modelBuilder.Entity("MES.Domain.Models.System.SystemModelRelation", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("ParentColumn")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("ParentTable")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("ReferenceColumn")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("ReferenceTable")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<long>("ReferenceTableId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("RowId")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("SystemModelPropertyName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReferenceTableId");
+
+                    b.ToTable("SystemModelRelation");
+                });
+
             modelBuilder.Entity("MES.Domain.Models.SystemColumn", b =>
                 {
                     b.Property<long>("Id")
@@ -1499,7 +1552,7 @@ namespace MES.Infra.Data.Migrations
                             NativeName = "English (United States)",
                             RegionShortName = "US",
                             RowId = "409f398b-5efd-4ab2-bd0c-36106b069fa6",
-                            RowVersion = new byte[] { 111 }
+                            RowVersion = new byte[] { 246 }
                         },
                         new
                         {
@@ -1512,7 +1565,7 @@ namespace MES.Infra.Data.Migrations
                             NativeName = "فارسی (ایران)",
                             RegionShortName = "IR",
                             RowId = "3f41223e-8e23-4d04-b2f4-cd109acf7ae8",
-                            RowVersion = new byte[] { 199 }
+                            RowVersion = new byte[] { 183 }
                         });
                 });
 
@@ -1639,10 +1692,6 @@ namespace MES.Infra.Data.Migrations
                         .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
-
-                    b.Property<string>("SearchQuery")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("SearchVisibility")
                         .HasColumnType("bit");
@@ -1882,7 +1931,7 @@ namespace MES.Infra.Data.Migrations
                             Id = 1L,
                             IsSystemic = true,
                             RowId = "072256ca-ff84-4b8f-814e-c5c6f994f19a",
-                            RowVersion = new byte[] { 69 },
+                            RowVersion = new byte[] { 199 },
                             Title = "Default"
                         });
                 });
@@ -3130,6 +3179,17 @@ namespace MES.Infra.Data.Migrations
                     b.Navigation("SystemMail");
                 });
 
+            modelBuilder.Entity("MES.Domain.Models.System.SystemModelRelation", b =>
+                {
+                    b.HasOne("MES.Domain.Models.SystemModel", "SystemModel")
+                        .WithMany("SystemModelRelations_ReferenceTableId")
+                        .HasForeignKey("ReferenceTableId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SystemModel");
+                });
+
             modelBuilder.Entity("MES.Domain.Models.SystemColumn", b =>
                 {
                     b.HasOne("MES.Domain.Models.SystemFunction", "SystemFunction")
@@ -3758,6 +3818,8 @@ namespace MES.Infra.Data.Migrations
                     b.Navigation("Properties_SystemModelId");
 
                     b.Navigation("SearchDefaults_SystemModelId");
+
+                    b.Navigation("SystemModelRelations_ReferenceTableId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.SystemModule", b =>

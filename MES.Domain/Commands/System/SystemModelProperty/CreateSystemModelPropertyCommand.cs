@@ -9,14 +9,13 @@ namespace MES.Domain.Commands.System.SystemModelProperty
 
         }
 
-        public CreateSystemModelPropertyCommand(string type, string name, SystemModelPropertyRelationType relationType, bool searchVisibility, long systemModelId, string searchQuery)
+        public CreateSystemModelPropertyCommand(string type, string name, SystemModelPropertyRelationType relationType, bool searchVisibility, long systemModelId)
         {
             Type = type;
             Name = name;
             RelationType = relationType;
             SearchVisibility = searchVisibility;
             SystemModelId = systemModelId;
-            SearchQuery = searchQuery;
         }
     }
 }

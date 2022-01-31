@@ -31,10 +31,6 @@ namespace MES.Domain.Models
         [Required(ErrorMessage = "Filling {0} is required.")]
         public bool SearchVisibility { get; set; } = false;
 
-        [Display(Name = "SystemModelProperty**SearchQuery")]
-        [Required(ErrorMessage = "Filling {0} is required.")]
-        public string SearchQuery { get; set; }
-
         [Required]
         [ForeignKey(nameof(SystemModel))]
         public long SystemModelId { get; set; }

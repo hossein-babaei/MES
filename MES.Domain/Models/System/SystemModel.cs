@@ -1,4 +1,5 @@
 ﻿using MES.Application.Library.Attributes;
+using MES.Domain.Models.System;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -32,6 +33,7 @@ namespace MES.Domain.Models
 
         public ICollection<SystemModelProperty> Properties_SystemModelId { get; set; }
         public ICollection<SystemModelSearchDefault> SearchDefaults_SystemModelId { get; set; }
+        public ICollection<SystemModelRelation> SystemModelRelations_ReferenceTableId { get; set; }
 
         [Required]
         [IgnoreProperty]

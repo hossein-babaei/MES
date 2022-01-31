@@ -65,7 +65,7 @@
                 <tbody>
                     @foreach (var item in data.Data)
                     {
-                        string type = (object)item.EventType switch
+                        string type = item.EventType switch
                         {
                             SystemLogEventType.GenerateItems => Localizer["Generate Items"],
                             SystemLogEventType.ListItems => Localizer["List Items"],

@@ -234,6 +234,9 @@ namespace MES.Controllers
                 UpdateChangesAndAddNewModelData(freshData, currentData);
                 DeleteModelDataNotExistsAnyMore(freshData, currentData);
 
+
+
+
                 _ = await db.SaveChangesAsync();
 
                 if (!Request.Headers["Referer"].Any())

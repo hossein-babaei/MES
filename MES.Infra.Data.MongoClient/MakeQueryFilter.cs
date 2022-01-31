@@ -39,10 +39,19 @@ namespace MES.Infra.Data.MongoClient
 
         public static FilterDefinition<T> GetFilters<T>(string inputData)
         {
-            var result = Builders<T>.Filter.Where(a => true);
+            var result = FilterDefinition<T>.Empty;
 
             var data = JsonConvert.DeserializeObject<List<SearchDataModel>>(inputData);
 
+            var dataWithManyRelation = data.Where(a => a.ColumnRelationType == Application.Library.Enums.SystemModelPropertyRelationType.Many).ToList();
+            var dataWithoutManyRelation = data.Where(a => a.ColumnRelationType != Application.Library.Enums.SystemModelPropertyRelationType.Many).ToList();
+            var x = FilterWithoutManyRelation<T>(dataWithoutManyRelation);
+            return result;
+        }
+
+        private static string FilterWithoutManyRelation<T>(List<SearchDataModel> data)
+        {
+            var result = FilterDefinition<T>.Empty;
             foreach (var item in data)
             {
                 bool ignoreFollowing = false;
@@ -70,7 +79,7 @@ namespace MES.Infra.Data.MongoClient
                         {
                             if (item.Glue == "or")
                                 result |= Builders<T>.Filter.Lt(column, startDate) | Builders<T>.Filter.Gt(column, endDate);
-                            else if (item.Glue== "and")
+                            else if (item.Glue == "and")
                                 result &= Builders<T>.Filter.Lt(column, startDate) | Builders<T>.Filter.Gt(column, endDate);
                         }
                         else
@@ -118,7 +127,7 @@ namespace MES.Infra.Data.MongoClient
                 }
                 if (!ignoreFollowing)
                 {
-                    FilterDefinition<T> filter = Builders<T>.Filter.Where(a => true);
+                    FilterDefinition<T> filter = FilterDefinition<T>.Empty;
                     if (item.ColumnType == "DateTime")
                     {
                         var column = new StringFieldDefinition<T, BsonDateTime>(item.Column);
@@ -136,121 +145,96 @@ namespace MES.Infra.Data.MongoClient
                                 item.Day--;
                             }
 
-                        switch (item.Type)
+                        filter = item.Type switch
                         {
-                            case "eq":
-                                filter = Builders<T>.Filter.Eq(column, date);
-                                break;
-                            case ">":
-                                filter = Builders<T>.Filter.Gt(column, date);
-                                break;
-                            case "<":
-                                filter = Builders<T>.Filter.Lt(column, date);
-                                break;
-                            case ">eq":
-                                filter = Builders<T>.Filter.Gte(column, date);
-                                break;
-                            case "<eq":
-                                filter = Builders<T>.Filter.Lte(column, date);
-                                break;
-                            default:
-                                break;
-                        }
+                            "eq" => Builders<T>.Filter.Eq(column, date),
+                            ">" => Builders<T>.Filter.Gt(column, date),
+                            "<" => Builders<T>.Filter.Lt(column, date),
+                            ">eq" => Builders<T>.Filter.Gte(column, date),
+                            "<eq" => Builders<T>.Filter.Lte(column, date),
+                            _ => Builders<T>.Filter.Eq(column, date)
+                        };
                     }
                     else if (item.ColumnType == "bool")
                     {
                         bool value = Convert.ToBoolean(Convert.ToInt32(item.Keyword));
-                        
+
                         var column = new StringFieldDefinition<T, BsonBoolean>(item.Column);
                         filter = Builders<T>.Filter.Eq(column, value);
                     }
-                    else if (item.ColumnType == "long")
+                    else if (item.ColumnType == "long" || item.ColumnRelationType == Application.Library.Enums.SystemModelPropertyRelationType.One)
                     {
-                        long value = Convert.ToInt64(item.Keyword);
-
-                        var column = new StringFieldDefinition<T, BsonInt64>(item.Column);
-                        switch (item.Type)
+                        var values = item.Keyword.Split("||", StringSplitOptions.RemoveEmptyEntries);
+                        for (int i = 0; i < values.Length; i++)
                         {
-                            case "eq":
-                                filter = Builders<T>.Filter.Eq(column, value);
-                                break;
-                            case ">":
-                                filter = Builders<T>.Filter.Gt(column, value);
-                                break;
-                            case "<":
-                                filter = Builders<T>.Filter.Lt(column, value);
-                                break;
-                            case ">eq":
-                                filter = Builders<T>.Filter.Gte(column, value);
-                                break;
-                            case "<eq":
-                                filter = Builders<T>.Filter.Lte(column, value);
-                                break;
-                            default:
-                                break;
+                            long value = Convert.ToInt64(values[i]);
+
+                            var column = new StringFieldDefinition<T, BsonInt64>(item.Column);
+                            var longFilter = item.Type switch
+                            {
+                                "eq" => Builders<T>.Filter.Eq(column, value),
+                                ">" => Builders<T>.Filter.Gt(column, value),
+                                "<" => Builders<T>.Filter.Lt(column, value),
+                                ">eq" => Builders<T>.Filter.Gte(column, value),
+                                "<eq" => Builders<T>.Filter.Lte(column, value),
+                                _ => Builders<T>.Filter.Eq(column, value)
+                            };
+
+                            if (i == 0)
+                                filter = longFilter;
+                            else
+                                filter |= longFilter;
                         }
                     }
                     else if (item.ColumnType == "int")
                     {
-                        int value = Convert.ToInt32(item.Keyword);
-
-                        var column = new StringFieldDefinition<T, BsonInt32>(item.Column);
-                        switch (item.Type)
+                        var values = item.Keyword.Split("||", StringSplitOptions.RemoveEmptyEntries);
+                        for (int i = 0; i < values.Length; i++)
                         {
-                            case "eq":
-                                filter = Builders<T>.Filter.Eq(column, value);
-                                break;
-                            case ">":
-                                filter = Builders<T>.Filter.Gt(column, value);
-                                break;
-                            case "<":
-                                filter = Builders<T>.Filter.Lt(column, value);
-                                break;
-                            case ">eq":
-                                filter = Builders<T>.Filter.Gte(column, value);
-                                break;
-                            case "<eq":
-                                filter = Builders<T>.Filter.Lte(column, value);
-                                break;
-                            default:
-                                break;
+                            int value = Convert.ToInt32(values[i]);
+
+                            var column = new StringFieldDefinition<T, BsonInt32>(item.Column);
+                            var intFilters = item.Type switch
+                            {
+                                "eq" => Builders<T>.Filter.Eq(column, value),
+                                ">" => Builders<T>.Filter.Gt(column, value),
+                                "<" => Builders<T>.Filter.Lt(column, value),
+                                ">eq" => Builders<T>.Filter.Gte(column, value),
+                                "<eq" => Builders<T>.Filter.Lte(column, value),
+                                _ => Builders<T>.Filter.Eq(column, value)
+                            };
+
+                            if (i == 0)
+                                filter = intFilters;
+                            else
+                                filter |= intFilters;
                         }
                     }
                     else
                     {
-                        var column = new StringFieldDefinition<T, BsonString>(item.Column);
-                        switch (item.Type)
+                        var values = item.Keyword.Split("||", StringSplitOptions.RemoveEmptyEntries);
+                        for (int i = 0; i < values.Length; i++)
                         {
-                            case "eq":
-                                filter = Builders<T>.Filter.Eq(column, item.Keyword);
-                                break;
-                            case "%a%":
-                                filter = Builders<T>.Filter.Regex(column, new BsonRegularExpression(new Regex(item.Keyword, RegexOptions.IgnoreCase)));
-                                break;
-                            case "a%":
-                                filter = Builders<T>.Filter.Regex(column, new BsonRegularExpression(new Regex($"^{item.Keyword}", RegexOptions.IgnoreCase)));
-                                break;
-                            case "%a":
-                                filter = Builders<T>.Filter.Regex(column, new BsonRegularExpression(new Regex($"{item.Keyword}$", RegexOptions.IgnoreCase)));
-                                break;
-                            case ">":
-                                filter = Builders<T>.Filter.Gt(column, item.Keyword);
-                                break;
-                            case "<":
-                                filter = Builders<T>.Filter.Lt(column, item.Keyword);
-                                break;
-                            case ">eq":
-                                filter = Builders<T>.Filter.Gte(column, item.Keyword);
-                                break;
-                            case "<eq":
-                                filter = Builders<T>.Filter.Lte(column, item.Keyword);
-                                break;
-                            default:
-                                break;
+                            var column = new StringFieldDefinition<T, BsonString>(item.Column);
+                            var longFilter = item.Type switch
+                            {
+                                "eq" => Builders<T>.Filter.Eq(column, item.Keyword),
+                                "%a%" => Builders<T>.Filter.Regex(column, new BsonRegularExpression(new Regex(item.Keyword, RegexOptions.IgnoreCase))),
+                                "a%" => Builders<T>.Filter.Regex(column, new BsonRegularExpression(new Regex($"^{item.Keyword}", RegexOptions.IgnoreCase))),
+                                "%a" => Builders<T>.Filter.Regex(column, new BsonRegularExpression(new Regex($"{item.Keyword}$", RegexOptions.IgnoreCase))),
+                                ">" => Builders<T>.Filter.Gt(column, item.Keyword),
+                                "<" => Builders<T>.Filter.Lt(column, item.Keyword),
+                                ">eq" => Builders<T>.Filter.Gte(column, item.Keyword),
+                                "<eq" => Builders<T>.Filter.Lte(column, item.Keyword),
+                                _ => Builders<T>.Filter.Eq(column, item.Keyword)
+                            };
+
+                            if (i == 0)
+                                filter = longFilter;
+                            else
+                                filter |= longFilter;
                         }
                     }
-
-                    var c = new StringFieldDefinition<T>(item.Column);
 
                     if (item.Glue != "initial")
                         if (item.Glue == "and")
@@ -259,7 +243,7 @@ namespace MES.Infra.Data.MongoClient
                             result |= filter;
                 }
             }
-            return result;
+            return result.ToJson();
         }
     }
 }
