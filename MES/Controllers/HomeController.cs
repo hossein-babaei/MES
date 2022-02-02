@@ -75,6 +75,7 @@ namespace MES.Controllers
 
         [Authorize]
         [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Home Page")]
         public async Task<IActionResult> Index()
         {

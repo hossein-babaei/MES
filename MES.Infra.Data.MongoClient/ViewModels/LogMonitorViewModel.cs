@@ -1,5 +1,7 @@
 ﻿using MES.Application.Library.Enums;
 using MES.Infra.Data.MongoClient.Models;
+using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
 using System;
 using System.Collections.Generic;
 
@@ -16,11 +18,14 @@ namespace MES.Infra.Data.MongoClient.ViewModels
 
     public class LogMonitorMasterViewModel
     {
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
         public string Id { get; set; }
         public string Level { get; set; }
         public DateTime UtcTimeStamp { get; set; }
         public string RenderedMessage { get; set; }
         public SystemLogEventType EventType { get; set; }
+        public string Path { get; set; }
         public string UserId { get; set; }
         public string UserFullname { get; set; }
         public string ActionId { get; set; }

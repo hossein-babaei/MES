@@ -31,15 +31,13 @@ namespace MES.Infra.Data.MongoClient.Services
 
         public async Task<LogMonitorWithPageModel> GetAsync(int pageNumber, int pageSize)
         {
-
-            
-            var filter = MakeQueryFilter.GetFilters3<LogMonitorModel>("Properties.EventType"); //Builders<LogMonitorModel>.Filter.Exists(a => a.Properties.EventType, true);
-           var sort = Builders<LogMonitorModel>.Sort.Descending(a => a.UtcTimeStamp);
+            var filter = Builders<LogMonitorModel>.Filter.Exists(a => a.Properties.EventType, true);
+            var sort = Builders<LogMonitorModel>.Sort.Descending(a => a.UtcTimeStamp);
             var data = await _logMonitorCollection.Find(filter).Sort(sort).Skip((pageNumber - 1) * pageSize).Limit(pageSize).ToListAsync();
             var totalItemCount = await _logMonitorCollection.CountDocumentsAsync(filter);
 
-            return new LogMonitorWithPageModel 
-            { 
+            return new LogMonitorWithPageModel
+            {
                 Data = data,
                 PageNumber = pageNumber,
                 PageSize = pageSize,
