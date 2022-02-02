@@ -42,6 +42,7 @@ using MES.Application.Library.Models;
 using Microsoft.AspNetCore.SignalR;
 using MES.Hubs;
 using MES.Infra.Data.MongoClient.Services;
+using MES.Application.Library.Attributes;
 
 namespace MES.Controllers
 {
@@ -74,14 +75,15 @@ namespace MES.Controllers
 
         [Authorize]
         [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Home Page")]
         public async Task<IActionResult> Index()
         {
-            var item = await db.SystemTranslate.Where(a => a.LanguageId == 2).FirstOrDefaultAsync();
-            item.LastModifiedDateTime = DateTime.Now;
-            db.Update(item);
-            await _unitOfWork.CommitAsync();
-            await _systemSubModuleMongoService.ExistsAsync();
+            //var item = await db.SystemTranslate.Where(a => a.LanguageId == 2).FirstOrDefaultAsync();
+            //item.LastModifiedDateTime = DateTime.Now;
+            //db.Update(item);
+            //await _unitOfWork.CommitAsync();
+            _systemSubModuleMongoService.GetLogView(_userManager.GetUserId(User));
             //var commaSeparatedEnum = "0, 10";
             //var arr = commaSeparatedEnum.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(a => (SystemPermissionTypes)Convert.ToInt32(a)).ToList();
 

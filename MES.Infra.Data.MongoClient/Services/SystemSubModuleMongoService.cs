@@ -16,6 +16,16 @@ namespace MES.Infra.Data.MongoClient.Services
             _systemSubModule = new MongoDriver().database.GetCollection<SystemSubModule>(nameof(SystemSubModule));
         }
 
+        public void GetLogView(string userId)
+        {
+            var db =  new MongoDriver().database.GetCollection<ViewModels.LogMonitorMasterViewModel>("LogMonitor_view");
+
+           var x =  db.Find(a => a.Path.Equals("/") && 
+           (a.EventType == Application.Library.Enums.SystemLogEventType.ActionExecuting || a.EventType == Application.Library.Enums.SystemLogEventType.ActionExecuted)
+           && a.UserId.Equals(userId)
+           ).ToList();
+        }
+
         public async Task<List<SystemSubModule>> ExistsAsync()
         {
             var localField = new StringFieldDefinition<SystemSubModule, BsonInt64>("SubModuleId");
@@ -54,8 +64,8 @@ namespace MES.Infra.Data.MongoClient.Services
                 new BsonDocument("$match",matchBsonDocument),
                 new BsonDocument("$project",projectBsonDocument )
             }.ToJson();
-
-            PipelineDefinition<SystemSubModule, SystemSubModule> pipeline = MongoDB.Bson.Serialization.BsonSerializer.Deserialize<BsonDocument[]>(z);
+            var g = MongoDB.Bson.Serialization.BsonSerializer.Deserialize<BsonDocument[]>(z);
+            PipelineDefinition<SystemSubModule, SystemSubModule> pipeline = MongoDB.Bson.Serialization.BsonSerializer.Deserialize<List<BsonDocument>>(z);
             var y = _systemSubModule.AggregateAsync(pipeline).Result.ToList();
 
 

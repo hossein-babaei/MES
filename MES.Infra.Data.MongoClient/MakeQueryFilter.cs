@@ -1,5 +1,6 @@
 ﻿using MES.Infra.Data.MongoClient.SearchModels;
 using MongoDB.Bson;
+using MongoDB.Bson.Serialization;
 using MongoDB.Driver;
 using Newtonsoft.Json;
 using System;
@@ -11,48 +12,89 @@ using System.Threading.Tasks;
 
 namespace MES.Infra.Data.MongoClient
 {
-    public static class MakeQueryFilter
+    public class MakeQueryFilter
     {
-        public static FilterDefinition<T> GetFilters2<T>(string column)
-        {
-            var c = new StringFieldDefinition<T, BsonString>(column);
-            return Builders<T>.Filter.Eq<BsonString>(c, "1004");
+        //public FilterDefinition<T> GetFilters2<T>(string column)
+        //{
+        //    var c = new StringFieldDefinition<T, BsonString>(column);
+        //    return Builders<T>.Filter.Eq<BsonString>(c, "1004");
 
+        //}
+
+        //public FilterDefinition<T> GetFilters3<T>(string column)
+        //{
+        //    var c = new StringFieldDefinition<T, BsonDateTime>("UtcTimeStamp");
+        //    BsonDocument filter = new();
+
+        //    filter.Add("$expr", new BsonDocument()
+        //            .Add("$regexMatch", new BsonDocument()
+        //                    .Add("input", new BsonDocument()
+        //                            .Add("$toString", "$UtcTimeStamp")
+        //                    )
+        //                    .Add("regex", new BsonRegularExpression("679Z$"))
+        //            )
+        //    );
+
+        //    return filter;
+        //}
+
+        public List<BsonDocument> GetManyRelationFilter(string inputData, string modelName)
+        {
+            var result = new List<BsonDocument>();
+
+            var data = JsonConvert.DeserializeObject<List<SearchDataModel>>(inputData);
+
+            foreach (var item in data.Where(a => a.ColumnRelationType == Application.Library.Enums.SystemModelPropertyRelationType.Many))
+            {
+                string referenceTable = "SystemSubModule";
+                string referenceColumn = "SubModuleId";
+                string parentTable = "SystemFunction";
+                string parentColumn = "SubModuleId";
+                string systemModelPropertyName = "SystemFunctions";
+                List<string> modelProperties = new()
+                {
+                    "Code",
+                    "ModuleId",
+                    "Name",
+                    "Note",
+                    "RowId",
+                    "ShortName",
+                    "SubModuleId",
+                    "RowVersion"
+                };
+
+                //Information in the above must be taken from SystemModelRelation with modelName and dbType
+
+                result.Add(new BsonDocument()
+                        .Add("from", parentTable)
+                        .Add("localField", referenceColumn)
+                        .Add("foreignField", parentColumn)
+                        .Add("as", systemModelPropertyName));
+
+                var existsBsonDocument = new BsonDocument()
+                    .Add("$exists", true);
+
+                var inBsonDocument = new BsonDocument()
+                    .Add("$in", $"[{string.Join(',', item.Keyword.Split("||", StringSplitOptions.RemoveEmptyEntries))}]");
+
+                result.Add(new BsonDocument()
+                    .Add($"{systemModelPropertyName}.{parentColumn}", existsBsonDocument)
+                    .Add($"{systemModelPropertyName}.{referenceColumn}", inBsonDocument));
+
+                var projectBsonDocument = new BsonDocument().Add("_id", true);
+                foreach (var prop in modelProperties)
+                    projectBsonDocument.Add(prop, true);
+            }
+            return result;
         }
 
-        public static FilterDefinition<T> GetFilters3<T>(string column)
-        {
-            var c = new StringFieldDefinition<T, BsonDateTime>("UtcTimeStamp");
-            BsonDocument filter = new();
-
-            filter.Add("$expr", new BsonDocument()
-                    .Add("$regexMatch", new BsonDocument()
-                            .Add("input", new BsonDocument()
-                                    .Add("$toString", "$UtcTimeStamp")
-                            )
-                            .Add("regex", new BsonRegularExpression("679Z$"))
-                    )
-            );
-
-            return filter;
-        }
-
-        public static FilterDefinition<T> GetFilters<T>(string inputData)
+        public BsonDocument GetFiltersWithoutManyRelation<T>(string inputData)
         {
             var result = FilterDefinition<T>.Empty;
 
             var data = JsonConvert.DeserializeObject<List<SearchDataModel>>(inputData);
 
-            var dataWithManyRelation = data.Where(a => a.ColumnRelationType == Application.Library.Enums.SystemModelPropertyRelationType.Many).ToList();
-            var dataWithoutManyRelation = data.Where(a => a.ColumnRelationType != Application.Library.Enums.SystemModelPropertyRelationType.Many).ToList();
-            var x = FilterWithoutManyRelation<T>(dataWithoutManyRelation);
-            return result;
-        }
-
-        private static string FilterWithoutManyRelation<T>(List<SearchDataModel> data)
-        {
-            var result = FilterDefinition<T>.Empty;
-            foreach (var item in data)
+            foreach (var item in data.Where(a => a.ColumnRelationType != Application.Library.Enums.SystemModelPropertyRelationType.Many))
             {
                 bool ignoreFollowing = false;
                 if (item.ColumnType == "DateTime")
@@ -243,7 +285,8 @@ namespace MES.Infra.Data.MongoClient
                             result |= filter;
                 }
             }
-            return result.ToJson();
+            return result.ToBsonDocument();
         }
+
     }
 }

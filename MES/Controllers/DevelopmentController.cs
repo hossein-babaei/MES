@@ -234,8 +234,7 @@ namespace MES.Controllers
                 UpdateChangesAndAddNewModelData(freshData, currentData);
                 DeleteModelDataNotExistsAnyMore(freshData, currentData);
 
-
-
+                await db.Database.ExecuteSqlRawAsync("EXEC CreateModelRelationInfo");
 
                 _ = await db.SaveChangesAsync();
 
