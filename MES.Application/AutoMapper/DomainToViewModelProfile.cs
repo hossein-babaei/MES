@@ -25,6 +25,8 @@ namespace MES.Application.AutoMapper
 
             CreateMap<SystemColumn, SystemColumnViewModel>();
 
+            CreateMap<SystemDatabaseView, SystemDatabaseViewViewModel>();
+
             CreateMap<SystemEnum, SystemEnumViewModel>();
             CreateMap<SystemEnum, EnumWithValueCollectionModel>()
                 .ForMember(dto => dto.EnumValues, conf => conf.MapFrom(item => item.SystemEnumValues_EnumId));

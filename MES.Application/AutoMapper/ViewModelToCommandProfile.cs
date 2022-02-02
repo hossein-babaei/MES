@@ -7,6 +7,7 @@ using MES.Domain.Commands.System.SystemCompany;
 using MES.Domain.Commands.System.SystemCompanyMailSetting;
 using MES.Domain.Commands.System.SystemCompanySmsSetting;
 using MES.Domain.Commands.System.SystemCompanySmsTemplate;
+using MES.Domain.Commands.System.SystemDatabaseView;
 using MES.Domain.Commands.System.SystemEnum;
 using MES.Domain.Commands.System.SystemEnumValue;
 using MES.Domain.Commands.System.SystemFunction;
@@ -97,6 +98,13 @@ namespace MES.Application.AutoMapper
                 .ConstructUsing(c => new EditSystemColumnCommand(c.Id, c.Name, c.Type, c.IsDbRequired, c.Length, c.SystemFunctionId));
             CreateMap<SystemColumnViewModel, DeleteSystemColumnCommand>()
                 .ConstructUsing(c => new DeleteSystemColumnCommand(c.Id, c.Name, c.Type, c.IsDbRequired, c.Length, c.SystemFunctionId));
+
+            CreateMap<SystemDatabaseViewViewModel, CreateSystemDatabaseViewCommand>()
+                .ConstructUsing(c => new CreateSystemDatabaseViewCommand(c.ViewName, c.ViewCommand, c.ViewType));
+            CreateMap<SystemDatabaseViewViewModel, EditSystemDatabaseViewCommand>()
+                .ConstructUsing(c => new EditSystemDatabaseViewCommand(c.Id, c.ViewName, c.ViewCommand, c.ViewType));
+            CreateMap<SystemDatabaseViewViewModel, DeleteSystemDatabaseViewCommand>()
+                .ConstructUsing(c => new DeleteSystemDatabaseViewCommand(c.Id));
 
             CreateMap<SystemEnumViewModel, CreateSystemEnumCommand>()
                 .ConstructUsing(c => new CreateSystemEnumCommand(c.Name));

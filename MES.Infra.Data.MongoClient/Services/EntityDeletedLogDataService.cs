@@ -25,7 +25,7 @@ namespace MES.Infra.Data.MongoClient.Services
                 });
             });
 
-            _logDetail = new MongoDriver().database.GetCollection<EntityDeletedLogModel>(MongoDriverConfig.CollectionName);
+            _logDetail = new MongoDriver().Database.GetCollection<EntityDeletedLogModel>(MongoDriverConfig.CollectionName);
         }
         public async Task<List<EntityDeletedLogModel>> GetAsync() =>
         await _logDetail.Find(a => a.Properties.EventType.Equals((int)SystemLogEventType.DeleteItem)).ToListAsync();

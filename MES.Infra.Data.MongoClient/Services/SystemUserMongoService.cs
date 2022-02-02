@@ -11,7 +11,7 @@ namespace MES.Infra.Data.MongoClient.Services
 
         public SystemUserMongoService()
         {
-            _systemUser = new MongoDriver().database.GetCollection<SystemUser>(MongoDriverConfig.CollectionName);
+            _systemUser = new MongoDriver().Database.GetCollection<SystemUser>(MongoDriverConfig.CollectionName);
         }
 
         public async Task<List<SystemUser>> GetAsync() =>

@@ -26,7 +26,7 @@ namespace MES.Infra.Data.MongoClient.Services
                 });
             });
 
-            _logMonitorCollection = new MongoDriver().database.GetCollection<LogMonitorModel>(MongoDriverConfig.CollectionName);
+            _logMonitorCollection = new MongoDriver().Database.GetCollection<LogMonitorModel>(MongoDriverConfig.CollectionName);
         }
 
         public async Task<LogMonitorWithPageModel> GetAsync(int pageNumber, int pageSize)

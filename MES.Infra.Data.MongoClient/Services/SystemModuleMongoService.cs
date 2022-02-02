@@ -11,7 +11,7 @@ namespace MES.Infra.Data.MongoClient.Services
 
         public SystemModuleMongoService()
         {
-            _systemModule = new MongoDriver().database.GetCollection<SystemModule>(MongoDriverConfig.CollectionName);
+            _systemModule = new MongoDriver().Database.GetCollection<SystemModule>(MongoDriverConfig.CollectionName);
         }
 
         public async Task<List<SystemModule>> GetAsync() =>

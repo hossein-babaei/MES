@@ -1,7 +1,9 @@
 ﻿using Helpers;
+using MES.Application.Interfaces.System;
 using MES.Application.Library.StaticContents;
 using MES.Domain.Models;
 using MES.Infra.Data.Context;
+using MES.Infra.Data.MongoClient;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
@@ -25,13 +27,48 @@ namespace MES.Controllers
     {
         private readonly ApplicationDbContext db;
         private readonly IWebHostEnvironment _environment;
+        private readonly ISystemDatabaseViewService _databaseViewService;
         private readonly UserManager<ApplicationUser> _userManager;
 
-        public DevelopmentController(ApplicationDbContext context, IWebHostEnvironment environment, UserManager<ApplicationUser> userManager)
+        public DevelopmentController(ApplicationDbContext context, IWebHostEnvironment environment, ISystemDatabaseViewService databaseViewService, UserManager<ApplicationUser> userManager)
         {
             db = context;
             _environment = environment;
+            _databaseViewService = databaseViewService;
             _userManager = userManager;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> UpdateDatabaseViewTable()
+        {
+            var result = await _databaseViewService.UpdateMongoDbViews();
+            if (result.Any(a => a.Type == Application.Library.Enums.ViewNotificationTypes.error))
+                return Ok(@$"{result.First(a => a.Type == Application.Library.Enums.ViewNotificationTypes.error).Description}");
+
+            if (!Request.Headers["Referer"].Any())
+                return Ok("Done");
+            else
+                return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> UpdateMongoDbViews()
+        {
+            var mongoDriver = new MongoDriver();
+            var mongoViews = MongoViews.LogMonitor_View();
+            try
+            {
+                await mongoDriver.CreateMongoViewAsync(mongoViews);
+
+                if (!Request.Headers["Referer"].Any())
+                    return Ok("Done");
+                else
+                    return Redirect(Request.Headers["Referer"].ToString());
+            }
+            catch (Exception ex)
+            {
+                return Ok(@$"{ex.InnerException}\c\n{ex.Message}");
+            }
         }
 
         [HttpGet]

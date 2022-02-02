@@ -285,4 +285,10 @@
         //error
         DatabaseException = 5000
     }
+
+    public enum SystemDatabaseViewType
+    {
+        SqlServer,
+        MongoDB
+    }
 }

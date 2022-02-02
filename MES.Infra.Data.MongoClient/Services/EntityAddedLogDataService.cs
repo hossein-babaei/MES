@@ -25,7 +25,7 @@ namespace MES.Infra.Data.MongoClient.Services
                 });
             });
 
-            _logDetail = new MongoDriver().database.GetCollection<EntityAddedLogModel>(MongoDriverConfig.CollectionName);
+            _logDetail = new MongoDriver().Database.GetCollection<EntityAddedLogModel>(MongoDriverConfig.CollectionName);
         }
         public async Task<List<EntityAddedLogModel>> GetAsync() =>
         await _logDetail.Find(a => a.Properties.EventType.Equals((int)SystemLogEventType.AddItem)).ToListAsync();

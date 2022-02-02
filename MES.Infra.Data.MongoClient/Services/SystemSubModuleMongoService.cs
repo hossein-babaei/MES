@@ -13,7 +13,7 @@ namespace MES.Infra.Data.MongoClient.Services
 
         public SystemSubModuleMongoService()
         {
-            _systemSubModule = new MongoDriver().database.GetCollection<SystemSubModule>(nameof(SystemSubModule));
+            _systemSubModule = new MongoDriver().Database.GetCollection<SystemSubModule>(nameof(SystemSubModule));
         }
 
         public async Task<List<SystemSubModule>> ExistsAsync()

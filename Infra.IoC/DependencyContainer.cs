@@ -13,6 +13,7 @@ using MES.Domain.CommandHandlers.System.SystemCompany;
 using MES.Domain.CommandHandlers.System.SystemCompanyMailSetting;
 using MES.Domain.CommandHandlers.System.SystemCompanySmsSetting;
 using MES.Domain.CommandHandlers.System.SystemCompanySmsTemplate;
+using MES.Domain.CommandHandlers.System.SystemDatabaseView;
 using MES.Domain.CommandHandlers.System.SystemEnum;
 using MES.Domain.CommandHandlers.System.SystemEnumValue;
 using MES.Domain.CommandHandlers.System.SystemFunction;
@@ -48,6 +49,7 @@ using MES.Domain.Commands.System.SystemCompany;
 using MES.Domain.Commands.System.SystemCompanyMailSetting;
 using MES.Domain.Commands.System.SystemCompanySmsSetting;
 using MES.Domain.Commands.System.SystemCompanySmsTemplate;
+using MES.Domain.Commands.System.SystemDatabaseView;
 using MES.Domain.Commands.System.SystemEnum;
 using MES.Domain.Commands.System.SystemEnumValue;
 using MES.Domain.Commands.System.SystemFunction;
@@ -144,6 +146,10 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<CreateSystemCompanySmsTemplateCommand, List<PresentationNotifierModel>>, CreateSystemCompanySmsTemplateHandler>();
             services.AddScoped<IRequestHandler<EditSystemCompanySmsTemplateCommand, List<PresentationNotifierModel>>, EditSystemCompanySmsTemplateHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemCompanySmsTemplateCommand, List<PresentationNotifierModel>>, DeleteSystemCompanySmsTemplateHandler>();
+
+            services.AddScoped<IRequestHandler<CreateSystemDatabaseViewCommand, List<PresentationNotifierModel>>, CreateSystemDatabaseViewHandler>();
+            services.AddScoped<IRequestHandler<EditSystemDatabaseViewCommand, List<PresentationNotifierModel>>, EditSystemDatabaseViewHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemDatabaseViewCommand, List<PresentationNotifierModel>>, DeleteSystemDatabaseViewHandler>();
 
             services.AddScoped<IRequestHandler<CreateSystemFunctionCommand, List<PresentationNotifierModel>>, CreateSystemFunctionHandler>();
             services.AddScoped<IRequestHandler<EditSystemFunctionCommand, List<PresentationNotifierModel>>, EditSystemFunctionHandler>();
@@ -272,6 +278,7 @@ namespace MES.IoC
             services.AddScoped<ISystemCompanyMailSettingService, SystemCompanyMailSettingService>();
             services.AddScoped<ISystemCompanySmsSettingService, SystemCompanySmsSettingService>();
             services.AddScoped<ISystemCompanySmsTemplateService, SystemCompanySmsTemplateService>();
+            services.AddScoped<ISystemDatabaseViewService, SystemDatabaseViewService>();
             services.AddScoped<ISystemEnumService, SystemEnumService>();
             services.AddScoped<ISystemEnumValueService, SystemEnumValueService>();
             services.AddScoped<ISystemMailService, SystemMailService>();
@@ -303,6 +310,7 @@ namespace MES.IoC
             services.AddScoped<ISystemCompanyMailSettingRepository, SystemCompanyMailSettingRepository>();
             services.AddScoped<ISystemCompanySmsSettingRepository, SystemCompanySmsSettingRepository>();
             services.AddScoped<ISystemCompanySmsTemplateRepository, SystemCompanySmsTemplateRepository>();
+            services.AddScoped<ISystemDatabaseViewRepository, SystemDatabaseViewRepository>();
             services.AddScoped<ISystemEnumRepository, SystemEnumRepository>();
             services.AddScoped<ISystemEnumValueRepository, SystemEnumValueRepository>();
             services.AddScoped<ISystemFunctionRepository, SystemFunctionRepository>();

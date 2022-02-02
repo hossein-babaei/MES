@@ -5,6 +5,7 @@ using MES.Domain.Commands.System.SystemCompany;
 using MES.Domain.Commands.System.SystemCompanyMailSetting;
 using MES.Domain.Commands.System.SystemCompanySmsSetting;
 using MES.Domain.Commands.System.SystemCompanySmsTemplate;
+using MES.Domain.Commands.System.SystemDatabaseView;
 using MES.Domain.Commands.System.SystemEnum;
 using MES.Domain.Commands.System.SystemEnumValue;
 using MES.Domain.Commands.System.SystemFunction;
@@ -69,6 +70,10 @@ namespace MES.Application.AutoMapper
             CreateMap<CreateSystemEnumCommand, SystemEnum>();
             CreateMap<EditSystemEnumCommand, SystemEnum>();
             CreateMap<DeleteSystemEnumCommand, SystemEnum>();
+
+            CreateMap<CreateSystemDatabaseViewCommand, SystemDatabaseView>();
+            CreateMap<EditSystemDatabaseViewCommand, SystemDatabaseView>();
+            CreateMap<DeleteSystemDatabaseViewCommand, SystemDatabaseView>();
 
             CreateMap<CreateSystemEnumValueCommand, SystemEnumValue>();
             CreateMap<EditSystemEnumValueCommand, SystemEnumValue>();

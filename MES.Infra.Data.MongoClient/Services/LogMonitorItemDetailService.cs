@@ -23,7 +23,7 @@ namespace MES.Infra.Data.MongoClient.Services
                 });
             });
 
-            _logMonitorCollection = new MongoDriver().database.GetCollection<LogMonitorItemDetailModel>(MongoDriverConfig.CollectionName);
+            _logMonitorCollection = new MongoDriver().Database.GetCollection<LogMonitorItemDetailModel>(MongoDriverConfig.CollectionName);
         }
 
         public async Task<LogMonitorItemDetailModel> GetAsync(string id) =>

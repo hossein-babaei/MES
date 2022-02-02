@@ -46,6 +46,7 @@ namespace MES.Infra.Data.Context
         public DbSet<SystemCompanyMailSetting> SystemCompanyMailSetting { get; set; }
         public DbSet<SystemCompanySmsSetting> SystemCompanySmsSetting { get; set; }
         public DbSet<SystemCompanySmsTemplate> SystemCompanySmsTemplate { get; set; }
+        public DbSet<SystemDatabaseView> SystemDatabaseView { get; set; }
         public DbSet<SystemHelp> SystemHelp { get; set; }
         public DbSet<SystemLanguage> SystemLanguage { get; set; }
         public DbSet<SystemMail> SystemMail { get; set; }
