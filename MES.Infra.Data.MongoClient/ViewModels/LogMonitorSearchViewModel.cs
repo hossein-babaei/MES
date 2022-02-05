@@ -7,13 +7,13 @@ namespace MES.Infra.Data.MongoClient.ViewModels
 {
     public class LogMonitorSearchViewModel
     {
-        public SystemUser UserId { get; set; }
+        public string UserFullname { get; set; }
         public DateTime UtcTimeStamp { get; set; }
 
         [EnumDataType(typeof(SystemLogEventType))]
         public SystemLogEventType EventType { get; set; }
-        public SystemFunction FunctionId { get; set; }
-        public SystemSubModule SubModuleId { get; set; }
-        public SystemModule ModuleId { get; set; }
+        public string FunctionName { get; set; }
+        public string SubModuleName { get; set; }
+        public string ModuleName { get; set; }
     }
 }

@@ -66,6 +66,7 @@
                 <tbody>
                     @foreach (var item in data.Data)
                     {
+                        item.UtcTimeStamp = item.UtcTimeStamp.ToLocalTime();
                         string type = item.EventType switch
                         {
                             SystemLogEventType.GenerateItems => Localizer["Generate Items"],

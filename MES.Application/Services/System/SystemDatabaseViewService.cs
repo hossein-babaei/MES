@@ -34,7 +34,8 @@ namespace MES.Application.Services.System
 
             var currentViews = await _repository.Get().AsNoTracking().Where(a => a.ViewType == Library.Enums.SystemDatabaseViewType.MongoDB).ToListAsync();
             var viewsToCreate = mongoViews.Where(a => !currentViews.Select(a => a.ViewName).Contains(a.Name)).ToList();
-            var viewsToDelete = currentViews.Where(a => mongoViews.Select(a => a.Name).Contains(a.ViewName)).ToList();
+            var viewsToDelete = currentViews.Where(a => !mongoViews.Select(a => a.Name).Contains(a.ViewName)).ToList();
+            var viewsToUpdate = currentViews.Where(a => mongoViews.Select(a => a.Name).Contains(a.ViewName)).ToList();
 
             if (viewsToCreate.Any())
                 foreach (var item in viewsToCreate)
@@ -43,6 +44,10 @@ namespace MES.Application.Services.System
             if (viewsToDelete.Any())
                 foreach (var item in viewsToDelete)
                     result.AddRange(await _bus.SendCommand(new DeleteSystemDatabaseViewCommand(item.Id)));
+
+            if (viewsToUpdate.Any())
+                foreach (var item in viewsToUpdate)
+                    result.AddRange(await _bus.SendCommand(new EditSystemDatabaseViewCommand(item.Id, item.ViewName, mongoViews.Single(a => a.Name.Equals(item.ViewName)).Command.ToJson(), Library.Enums.SystemDatabaseViewType.MongoDB)));
 
             return result;
         }

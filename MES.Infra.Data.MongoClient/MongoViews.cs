@@ -15,6 +15,8 @@ namespace MES.Infra.Data.MongoClient
                                      new BsonDocument()
                                      .Add("$match", new BsonDocument().Add("Properties.EventType", new BsonDocument().Add("$exists", true))),
                                      new BsonDocument()
+                                     .Add("$sort", new BsonDocument().Add("UtcTimeStamp", -1)),
+                                     new BsonDocument()
                                      .Add("$project", new BsonDocument()
                                                           .Add("_id", true)
                                                           .Add("Level", true)

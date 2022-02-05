@@ -60,7 +60,7 @@ namespace MES.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly string culture = CultureInfo.CurrentCulture.Name;
         private readonly LogDetailService _logMonitorService;
-        private readonly SystemSubModuleMongoService _systemSubModuleMongoService ;
+        private readonly SystemSubModuleMongoService _systemSubModuleMongoService;
         public HomeController(IUnitOfWork unitOfWork, ApplicationDbContext context, IDistributedCache distributedCache, IMemoryCache memoryCache, ILogger<HomeController> logger, IHubContext<SystemHub> systemHub, UserManager<ApplicationUser> userManager, LogDetailService logMonitorService, SystemSubModuleMongoService systemSubModuleMongoService)
         {
             _unitOfWork = unitOfWork;
