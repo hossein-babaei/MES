@@ -34,49 +34,49 @@ namespace MES.Mvc.Controllers
         {
             var data = await _logMonitorService.GetAsync(pageNumber ?? 1, pageSize ?? 30);
 
-            var cachedUserProfileList = _memoryCache.Get<List<UserProfileModel>>(MemoryCacheIds.UserProfileList.ToString());
-            var cachedRoute = _memoryCache.Get<List<SystemRouteWithFunctionViewModel>>(MemoryCacheIds.SecurityRouteWithFunction.ToString() + culture);
+            //var cachedUserProfileList = _memoryCache.Get<List<UserProfileModel>>(MemoryCacheIds.UserProfileList.ToString());
+            //var cachedRoute = _memoryCache.Get<List<SystemRouteWithFunctionViewModel>>(MemoryCacheIds.SecurityRouteWithFunction.ToString() + culture);
 
-            var model = new LogMonitorViewModel
-            {
-                Data = new List<LogMonitorMasterViewModel>(),
-                LastPage = data.LastPage,
-                PageNumber = data.PageNumber,
-                PageSize = data.PageSize,
-                TotalItemCount = data.TotalItemCount
-            };
+            //var model = new LogMonitorViewModel
+            //{
+            //    Data = new List<LogMonitorMasterViewModel>(),
+            //    LastPage = data.LastPage,
+            //    PageNumber = data.PageNumber,
+            //    PageSize = data.PageSize,
+            //    TotalItemCount = data.TotalItemCount
+            //};
             
-            foreach (var item in data.Data)
-            {
-                var prop = item.Properties;
-                var userProfile = cachedUserProfileList.SingleOrDefault(a => a.Id.Equals(prop.UserId));
-                var logMonitorModel = new LogMonitorMasterViewModel
-                {
-                    ActionId = prop.ActionId,
-                    EventType = prop.EventType.GetEnumValue<SystemLogEventType>(),
-                    Id = item.Id,
-                    UtcTimeStamp = item.UtcTimeStamp.ToLocalTime(),
-                    UserId = prop.UserId,
-                    Level = item.Level,
-                    RenderedMessage = item.RenderedMessage,
-                    UserFullname = userProfile is null ? "Annonymous" : userProfile.Firstname + " " + userProfile.Lastname
-                };
+            //foreach (var item in data.Data)
+            //{
+            //    var prop = item.Properties;
+            //    var userProfile = cachedUserProfileList.SingleOrDefault(a => a.Id.Equals(prop.UserId));
+            //    var logMonitorModel = new LogMonitorMasterViewModel
+            //    {
+            //        ActionId = prop.ActionId,
+            //        EventType = prop.EventType.GetEnumValue<SystemLogEventType>(),
+            //        Id = item.Id,
+            //        UtcTimeStamp = item.UtcTimeStamp.ToLocalTime(),
+            //        UserId = prop.UserId,
+            //        Level = item.Level,
+            //        RenderedMessage = item.RenderedMessage,
+            //        UserFullname = userProfile is null ? "Annonymous" : userProfile.Firstname + " " + userProfile.Lastname
+            //    };
 
-                var routeItem = cachedRoute.Where(a => a.Path is not null && a.Path.Equals(prop.Path)).FirstOrDefault();
-                if (routeItem != null)
-                {
-                    logMonitorModel.FunctionId = routeItem.FunctionId ?? 0;
-                    logMonitorModel.FunctionName = routeItem.FunctionName;
-                    logMonitorModel.ModuleId = routeItem.ModuleId ?? 0;
-                    logMonitorModel.ModuleName = routeItem.ModuleName;
-                    logMonitorModel.SubModuleId = routeItem.SubModuleId ?? 0;
-                    logMonitorModel.SubModuleName = routeItem.SubModuleName;
-                }
+            //    var routeItem = cachedRoute.Where(a => a.Path is not null && a.Path.Equals(prop.Path)).FirstOrDefault();
+            //    if (routeItem != null)
+            //    {
+            //        logMonitorModel.FunctionId = routeItem.FunctionId ?? 0;
+            //        logMonitorModel.FunctionName = routeItem.FunctionName;
+            //        logMonitorModel.ModuleId = routeItem.ModuleId ?? 0;
+            //        logMonitorModel.ModuleName = routeItem.ModuleName;
+            //        logMonitorModel.SubModuleId = routeItem.SubModuleId ?? 0;
+            //        logMonitorModel.SubModuleName = routeItem.SubModuleName;
+            //    }
 
-                model.Data.Add(logMonitorModel);
-            }
+            //    model.Data.Add(logMonitorModel);
+            //}
 
-            ViewData["Data"] = model;
+            ViewData["Data"] = data;
             return View();
         }
 

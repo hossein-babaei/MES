@@ -1,6 +1,7 @@
 ﻿using Helpers;
 using MES.Application.Interfaces.System;
 using MES.Application.Library.StaticContents;
+using MES.Domain.Base.Interfaces;
 using MES.Domain.Models;
 using MES.Infra.Data.Context;
 using MES.Infra.Data.MongoClient;
@@ -26,13 +27,15 @@ namespace MES.Controllers
     public class DevelopmentController : Controller
     {
         private readonly ApplicationDbContext db;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IWebHostEnvironment _environment;
         private readonly ISystemDatabaseViewService _databaseViewService;
         private readonly UserManager<ApplicationUser> _userManager;
 
-        public DevelopmentController(ApplicationDbContext context, IWebHostEnvironment environment, ISystemDatabaseViewService databaseViewService, UserManager<ApplicationUser> userManager)
+        public DevelopmentController(ApplicationDbContext context, IUnitOfWork unitOfWork, IWebHostEnvironment environment, ISystemDatabaseViewService databaseViewService, UserManager<ApplicationUser> userManager)
         {
             db = context;
+            _unitOfWork = unitOfWork;
             _environment = environment;
             _databaseViewService = databaseViewService;
             _userManager = userManager;
@@ -44,6 +47,15 @@ namespace MES.Controllers
             var result = await _databaseViewService.UpdateMongoDbViews();
             if (result.Any(a => a.Type == Application.Library.Enums.ViewNotificationTypes.error))
                 return Ok(@$"{result.First(a => a.Type == Application.Library.Enums.ViewNotificationTypes.error).Description}");
+
+            try
+            {
+                await _unitOfWork.CommitAsync();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
 
             if (!Request.Headers["Referer"].Any())
                 return Ok("Done");

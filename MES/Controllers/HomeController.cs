@@ -43,6 +43,7 @@ using Microsoft.AspNetCore.SignalR;
 using MES.Hubs;
 using MES.Infra.Data.MongoClient.Services;
 using MES.Infra.Data.MongoClient;
+using MES.Application.Library.Attributes;
 
 namespace MES.Controllers
 {
@@ -58,9 +59,9 @@ namespace MES.Controllers
         private readonly IHubContext<SystemHub> _systemHub;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly string culture = CultureInfo.CurrentCulture.Name;
-        private readonly LogMonitorService _logMonitorService;
+        private readonly LogDetailService _logMonitorService;
         private readonly SystemSubModuleMongoService _systemSubModuleMongoService ;
-        public HomeController(IUnitOfWork unitOfWork, ApplicationDbContext context, IDistributedCache distributedCache, IMemoryCache memoryCache, ILogger<HomeController> logger, IHubContext<SystemHub> systemHub, UserManager<ApplicationUser> userManager, LogMonitorService logMonitorService, SystemSubModuleMongoService systemSubModuleMongoService)
+        public HomeController(IUnitOfWork unitOfWork, ApplicationDbContext context, IDistributedCache distributedCache, IMemoryCache memoryCache, ILogger<HomeController> logger, IHubContext<SystemHub> systemHub, UserManager<ApplicationUser> userManager, LogDetailService logMonitorService, SystemSubModuleMongoService systemSubModuleMongoService)
         {
             _unitOfWork = unitOfWork;
             db = context;
@@ -83,6 +84,8 @@ namespace MES.Controllers
             //var mongoDriver = new MongoDriver();
 
             //await mongoDriver.CreateMongoViewAsync(mongoViews);
+
+            //var x = await _logMonitorService.GetWithPagingAsync();
 
             var item = await db.SystemTranslate.Where(a => a.LanguageId == 2).FirstOrDefaultAsync();
             item.LastModifiedDateTime = DateTime.Now;

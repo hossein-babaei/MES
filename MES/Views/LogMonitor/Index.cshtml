@@ -1,10 +1,11 @@
-﻿@model MES.Infra.Data.MongoClient.ViewModels.LogMonitorMasterViewModel
+﻿@using MES.Infra.Data.MongoClient.Models
+@model LogMonitorModel
 
 @{
     ViewData["ExcludeAdvancedSearch"] = true;
     ViewData["Title"] = PgLocalizer["Log Monitor"];
 
-    var data = (MES.Infra.Data.MongoClient.ViewModels.LogMonitorViewModel)ViewData["Data"];
+    var data = (LogMonitorPageModel)ViewData["Data"];
 
     int i = 1;
     int p = data.PageNumber;

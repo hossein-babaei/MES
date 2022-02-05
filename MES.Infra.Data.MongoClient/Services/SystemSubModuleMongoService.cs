@@ -18,7 +18,7 @@ namespace MES.Infra.Data.MongoClient.Services
 
         public void GetLogView(string userId)
         {
-            var db =  new MongoDriver().database.GetCollection<ViewModels.LogMonitorMasterViewModel>("LogMonitor_view");
+            var db =  new MongoDriver().Database.GetCollection<ViewModels.LogMonitorMasterViewModel>("LogMonitor_view");
 
            var x =  db.Find(a => a.Path.Equals("/") && 
            (a.EventType == Application.Library.Enums.SystemLogEventType.ActionExecuting || a.EventType == Application.Library.Enums.SystemLogEventType.ActionExecuted)

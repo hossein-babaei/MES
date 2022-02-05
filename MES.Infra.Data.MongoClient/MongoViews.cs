@@ -77,7 +77,7 @@ namespace MES.Infra.Data.MongoClient
 
             var systemSecurityRoutesView = new BsonDocument
             {
-                { "create", "SystemSecurityRoutesTest_view" },
+                { "create", "SystemSecurityRoutes_view" },
                 { "viewOn", "SystemSecurityRoutes" },
                 { "pipeline",
                     new BsonArray
@@ -360,7 +360,7 @@ namespace MES.Infra.Data.MongoClient
             return new List<(string Name, BsonDocument Command)>
             {
                new ("LogMonitor_view", logMonitorView),
-               new ("SystemSecurityRoutesTest_view", systemSecurityRoutesView)
+               new ("SystemSecurityRoutes_view", systemSecurityRoutesView)
             };
         }
     }
