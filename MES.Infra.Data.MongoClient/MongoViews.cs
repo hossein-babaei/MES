@@ -15,17 +15,15 @@ namespace MES.Infra.Data.MongoClient
                                      new BsonDocument()
                                      .Add("$match", new BsonDocument().Add("Properties.EventType", new BsonDocument().Add("$exists", true))),
                                      new BsonDocument()
-                                     .Add("$sort", new BsonDocument().Add("UtcTimeStamp", -1)),
-                                     new BsonDocument()
                                      .Add("$project", new BsonDocument()
+                                                          .Add("Path", "$Properties.Path")
                                                           .Add("_id", true)
                                                           .Add("Level", true)
                                                           .Add("UtcTimeStamp", true)
                                                           .Add("RenderedMessage", true)
                                                           .Add("EventType", "$Properties.EventType")
                                                           .Add("UserId", "$Properties.UserId")
-                                                          .Add("ActionId", "$Properties.UserId")
-                                                          .Add("Path", "$Properties.Path")),
+                                                          .Add("ActionId", "$Properties.UserId")),
                                      new BsonDocument()
                                      .Add("$lookup", new BsonDocument()
                                                          .Add("from", "SystemUser")
@@ -33,11 +31,37 @@ namespace MES.Infra.Data.MongoClient
                                                          .Add("foreignField", "UserId")
                                                          .Add("as", "Users")),
                                      new BsonDocument()
-                                     .Add("$lookup", new BsonDocument()
-                                                         .Add("from", "SystemSecurityRoutes_view")
-                                                         .Add("localField", "Path")
-                                                         .Add("foreignField", "Path")
-                                                         .Add("as", "Result")),
+                                     {
+                                         {
+                                             "$lookup", new BsonDocument
+                                             {
+                                                 { "from", "SystemSecurityRoutes_view" },
+                                                 { "let", new BsonDocument { { "path", "$Path" } } },
+                                                 { "pipeline",
+                                                     new BsonArray
+                                                     {
+                                                         new BsonDocument
+                                                         {
+                                                             {
+                                                                 "$match",
+                                                                 new BsonDocument
+                                                                 {
+                                                                     {
+                                                                         "$expr",
+                                                                         new BsonDocument
+                                                                         {
+                                                                             { "$eq", new BsonArray{ { "$Path" }, { "$$path" } } }
+                                                                         }
+                                                                     }
+                                                                 }
+                                                             }
+                                                         }
+                                                     }
+                                                 },
+                                                 { "as", "Result" }
+                                             }
+                                         }
+                                     },
                                      new BsonDocument()
                                      .Add("$project", new BsonDocument()
                                                           .Add("_id", true)

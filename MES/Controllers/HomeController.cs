@@ -44,6 +44,7 @@ using MES.Hubs;
 using MES.Infra.Data.MongoClient.Services;
 using MES.Infra.Data.MongoClient;
 using MES.Application.Library.Attributes;
+using MongoDB.Bson;
 
 namespace MES.Controllers
 {
@@ -86,6 +87,9 @@ namespace MES.Controllers
             //await mongoDriver.CreateMongoViewAsync(mongoViews);
 
             //var x = await _logMonitorService.GetWithPagingAsync();
+
+            //var _logMonitorCollection = new MongoDriver().Database.GetCollection<Infra.Data.MongoClient.Models.LogMonitorModel>("LogMonitor_view");
+            //var x = _logMonitorCollection.FindAsync();
 
             var item = await db.SystemTranslate.Where(a => a.LanguageId == 2).FirstOrDefaultAsync();
             item.LastModifiedDateTime = DateTime.Now;

@@ -79,7 +79,7 @@ namespace MES.Mvc.Controllers
         {
             var data = JsonConvert.DeserializeObject<List<SearchDataModel>>(param.Input);
 
-            var filters = MakeQueryFilter.GetFiltersWithoutManyRelation<LogMonitorModel>(param.Input);
+            var filters = MakeQueryFilter.GetFiltersWithoutManyRelation(param.Input);
             var pageData = await _logMonitorService.GetAsync(filters, param.PageNumber ?? 1, param.PageSize ?? 30);
 
             return Content("");

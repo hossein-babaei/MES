@@ -88,14 +88,430 @@ namespace MES.Infra.Data.MongoClient
             return result;
         }
 
-        //public static string GetFiltersWithoutManyRelationString(string inputData)
+        public static BsonDocument GetFiltersWithoutManyRelation(string inputData)
+        {
+            List<(string Glue, BsonArray BsonArray)> result = new();
+            var data = JsonConvert.DeserializeObject<List<SearchDataModel>>(inputData);
+            foreach (var item in data.Where(a => a.ColumnRelationType != Application.Library.Enums.SystemModelPropertyRelationType.Many))
+            {
+                bool ignoreFollowing = false;
+                if (item.ColumnType == "DateTime")
+                {
+                    if (item.Month == 0)
+                    {
+                        var startDate = DateTime.Parse($"{item.Year}/1/1");
+                        var endDate = new DateTime();
+                        var endDay = "30";
+                        bool isValid = false;
+                        while (!isValid)
+                            try
+                            {
+                                endDate = DateTime.Parse($"{item.Year}/12/{endDay}");
+                                isValid = true;
+                            }
+                            catch (FormatException)
+                            {
+                                endDay = (Convert.ToInt32(endDay) - 1).ToString();
+                            }
+
+                        if (item.Status == 0)
+                            result.Add((item.Glue, new BsonArray()
+                        {
+                            new BsonDocument
+                            {
+                                {"$or", new BsonArray()
+                                    {
+                                        { new BsonDocument{ { item.Column, new BsonDocument().Add(item.Column, new BsonDocument().Add("$lt", new BsonDateTime(startDate))) } } },
+                                        { new BsonDocument{ { item.Column, new BsonDocument().Add(item.Column, new BsonDocument().Add("$gt", new BsonDateTime(endDate))) } } }
+                                    }
+                                }
+                            }
+                        }));
+                        else
+                            result.Add((item.Glue, new BsonArray()
+                        {
+                            new BsonDocument
+                            {
+                                {"$and", new BsonArray()
+                                    {
+                                        { new BsonDocument{ { item.Column, new BsonDocument().Add(item.Column, new BsonDocument().Add("$gte", new BsonDateTime(startDate))) } } },
+                                        { new BsonDocument{ { item.Column, new BsonDocument().Add(item.Column, new BsonDocument().Add("$lte", new BsonDateTime(endDate))) } } }
+                                    }
+                                }
+                            }
+                        }));
+
+                        ignoreFollowing = true;
+                    }
+                    else if (item.Month > 0 && item.Day == 0)
+                    {
+                        var startDate = DateTime.Parse($"{item.Year}/{item.Month}/1");
+                        var endDate = new DateTime();
+                        var endDay = "31";
+                        bool isValid = false;
+                        while (!isValid)
+                            try
+                            {
+                                endDate = DateTime.Parse($"{item.Year}/{item.Month}/{endDay}");
+                                isValid = true;
+                            }
+                            catch (FormatException)
+                            {
+                                endDay = (Convert.ToInt32(endDay) - 1).ToString();
+                            }
+
+                        if (item.Status == 0)
+                            result.Add((item.Glue, new BsonArray()
+                        {
+                            new BsonDocument
+                            {
+                                {"$or", new BsonArray()
+                                    {
+                                        { new BsonDocument{ { item.Column, new BsonDocument().Add(item.Column, new BsonDocument().Add("$lt", new BsonDateTime(startDate))) } } },
+                                        { new BsonDocument{ { item.Column, new BsonDocument().Add(item.Column, new BsonDocument().Add("$gt", new BsonDateTime(endDate))) } } }
+                                    }
+                                }
+                            }
+                        }));
+                        else
+                            result.Add((item.Glue, new BsonArray()
+                        {
+                            new BsonDocument
+                            {
+                                {"$and", new BsonArray()
+                                    {
+                                        { new BsonDocument{ { item.Column, new BsonDocument().Add(item.Column, new BsonDocument().Add("$gte", new BsonDateTime(startDate))) } } },
+                                        { new BsonDocument{ { item.Column, new BsonDocument().Add(item.Column, new BsonDocument().Add("$lte", new BsonDateTime(endDate))) } } }
+                                    }
+                                }
+                            }
+                        }));
+                        ignoreFollowing = true;
+                    }
+                }
+                if (!ignoreFollowing)
+                {
+                    List<BsonDocument> filters = new();
+                    if (item.ColumnType == "DateTime")
+                    {
+                        var date = new DateTime();
+                        bool isValid = false;
+                        while (!isValid)
+                            try
+                            {
+                                date = DateTime.Parse($"{item.Year}/{item.Month}/{item.Day}");
+                                isValid = true;
+                            }
+                            catch (FormatException)
+                            {
+                                item.Day--;
+                            }
+
+                        var dateFilter = new BsonDocument();
+                        if (item.Status == 0)
+                        {
+                            dateFilter = item.Type switch
+                            {
+                                "eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$ne", new BsonDateTime(date))),
+                                ">" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$gt", new BsonDateTime(date))),
+                                "<" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$lt", new BsonDateTime(date))),
+                                ">eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$gte", new BsonDateTime(date))),
+                                "<eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$lte", new BsonDateTime(date))),
+                                _ => new BsonDocument().Add(item.Column, new BsonDocument().Add("$ne", new BsonDateTime(date)))
+                            };
+                        }
+                        else
+                        {
+                            dateFilter = item.Type switch
+                            {
+                                "eq" => new BsonDocument().Add(item.Column, new BsonDateTime(date)),
+                                ">" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$gt", new BsonDateTime(date))),
+                                "<" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$lt", new BsonDateTime(date))),
+                                ">eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$gte", new BsonDateTime(date))),
+                                "<eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$lte", new BsonDateTime(date))),
+                                _ => new BsonDocument().Add(item.Column, new BsonDateTime(date)),
+                            };
+                        }
+
+                        filters.Add(dateFilter);
+                    }
+                    else if (item.ColumnType == "bool")
+                    {
+                        bool value = Convert.ToBoolean(Convert.ToInt32(item.Keyword));
+
+                        if (item.Status == 0)
+                            filters.Add(new BsonDocument().Add(item.Column, new BsonDocument().Add("$ne", value)));
+                        else
+                            filters.Add(new BsonDocument().Add(item.Column, value));
+                    }
+                    else if (item.ColumnType == "long" || item.ColumnRelationType == Application.Library.Enums.SystemModelPropertyRelationType.One)
+                    {
+                        var values = item.Keyword.Split("||", StringSplitOptions.RemoveEmptyEntries);
+
+                        foreach (var val in values)
+                        {
+                            long value = Convert.ToInt64(val);
+
+                            var longFilter = new BsonDocument();
+                            if (item.Status == 0)
+                            {
+                                longFilter = item.Type switch
+                                {
+                                    "eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$ne", value)),
+                                    ">" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$gt", value)),
+                                    "<" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$lt", value)),
+                                    ">eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$gte", value)),
+                                    "<eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$lte", value)),
+                                    _ => new BsonDocument().Add(item.Column, new BsonDocument().Add("$ne", value))
+                                };
+                            }
+                            else
+                            {
+                                longFilter = item.Type switch
+                                {
+                                    "eq" => new BsonDocument().Add(item.Column, value),
+                                    ">" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$gt", value)),
+                                    "<" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$lt", value)),
+                                    ">eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$gte", value)),
+                                    "<eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$lte", value)),
+                                    _ => new BsonDocument().Add(item.Column, value),
+                                };
+                            }
+
+                            filters.Add(longFilter);
+                        }
+                    }
+                    else if (item.ColumnType == "int")
+                    {
+                        var values = item.Keyword.Split("||", StringSplitOptions.RemoveEmptyEntries);
+
+                        foreach (var val in values)
+                        {
+                            int value = Convert.ToInt32(val);
+
+                            var integerFilter = new BsonDocument();
+                            if (item.Status == 0)
+                            {
+                                integerFilter = item.Type switch
+                                {
+                                    "eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$ne", value)),
+                                    ">" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$gt", value)),
+                                    "<" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$lt", value)),
+                                    ">eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$gte", value)),
+                                    "<eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$lte", value)),
+                                    _ => new BsonDocument().Add(item.Column, new BsonDocument().Add("$ne", value))
+                                };
+                            }
+                            else
+                            {
+                                integerFilter = item.Type switch
+                                {
+                                    "eq" => new BsonDocument().Add(item.Column, value),
+                                    ">" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$gt", value)),
+                                    "<" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$lt", value)),
+                                    ">eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$gte", value)),
+                                    "<eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$lte", value)),
+                                    _ => new BsonDocument().Add(item.Column, value),
+                                };
+                            }
+
+                            filters.Add(integerFilter);
+                        }
+                    }
+                    else if (item.ColumnType.ToLower().Contains("enum"))
+                    {
+                        var enumValue = Convert.ToInt32(item.Keyword);
+                        var enumFilter = new BsonDocument();
+                        if (item.Status == 0)
+                        {
+                            enumFilter = item.Type switch
+                            {
+                                "eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$ne", enumValue)),
+                                ">" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$gt", enumValue)),
+                                "<" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$lt", enumValue)),
+                                ">eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$gte", enumValue)),
+                                "<eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$lte", enumValue)),
+                                _ => new BsonDocument().Add(item.Column, new BsonDocument().Add("$ne", enumValue))
+                            };
+                        }
+                        else
+                        {
+                            enumFilter = item.Type switch
+                            {
+                                "eq" => new BsonDocument().Add(item.Column, enumValue),
+                                ">" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$gt", enumValue)),
+                                "<" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$lt", enumValue)),
+                                ">eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$gte", enumValue)),
+                                "<eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$lte", enumValue)),
+                                _ => new BsonDocument().Add(item.Column, enumValue),
+                            };
+                        }
+
+                        filters.Add(enumFilter);
+                    }
+                    else
+                    {
+                        var values = item.Keyword.Split("||", StringSplitOptions.RemoveEmptyEntries);
+                        foreach (var value in values)
+                        {
+                            var stringFilter = new BsonDocument();
+                            if (item.Status == 0)
+                            {
+                                stringFilter = item.Type switch
+                                {
+                                    "eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$ne", value)),
+                                    "%a%" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$not", new BsonRegularExpression(new Regex(value, RegexOptions.IgnoreCase)))),
+                                    "a%" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$not", new BsonRegularExpression(new Regex($"^{value}", RegexOptions.IgnoreCase)))),
+                                    "%a" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$not", new BsonRegularExpression(new Regex($"{value}$", RegexOptions.IgnoreCase)))),
+                                    ">" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$gt", value)),
+                                    "<" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$lt", value)),
+                                    ">eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$gte", value)),
+                                    "<eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$lte", value)),
+                                    _ => new BsonDocument().Add(item.Column, new BsonDocument().Add("$ne", value))
+                                };
+                            }
+                            else
+                            {
+                                stringFilter = item.Type switch
+                                {
+                                    "eq" => new BsonDocument().Add(item.Column, value),
+                                    "%a%" => new BsonDocument().Add(item.Column, new BsonRegularExpression(new Regex(value, RegexOptions.IgnoreCase))),
+                                    "a%" => new BsonDocument().Add(item.Column, new BsonRegularExpression(new Regex($"^{value}", RegexOptions.IgnoreCase))),
+                                    "%a" => new BsonDocument().Add(item.Column, new BsonRegularExpression(new Regex($"{value}$", RegexOptions.IgnoreCase))),
+                                    ">" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$gt", value)),
+                                    "<" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$lt", value)),
+                                    ">eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$gte", value)),
+                                    "<eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$lte", value)),
+                                    _ => new BsonDocument().Add(item.Column, value),
+                                };
+                            }
+
+                            filters.Add(stringFilter);
+                        }
+                    }
+
+                    if (filters.Count > 1)
+                    {
+                        var bsonArray = new BsonArray();
+                        foreach (var filter in filters)
+                            bsonArray.Add(filter);
+
+                        result.Add((item.Glue, bsonArray));
+                    }
+                    else
+                        result.Add((item.Glue, new BsonArray().Add(filters.Single())));
+                }
+            }
+
+            if (result.Count == 1)
+            {
+                var bsonArray = result.Single().BsonArray;
+                if (bsonArray.Count > 1)
+                    return new BsonDocument().Add("$in", bsonArray);
+                else
+                    return bsonArray[0].AsBsonDocument;
+            }
+            else
+            {
+                if (result.Any(a => a.Glue.Equals("or")))
+                {
+                    var orArray = new BsonArray();
+                    var andArray = new BsonArray();
+
+                    for (int i = 0; i < result.Count; i++)
+                    {
+                        string nextGlue = "last";
+                        if (i < result.Count - 1)
+                            nextGlue = result[i + 1].Glue;
+
+                        var bsonArray = result[i].BsonArray;
+
+                        if (nextGlue == "or")
+                        {
+                            if (andArray.Count > 0)
+                            {
+                                orArray.Add(new BsonDocument()
+                                {
+                                    { "$and", andArray }
+                                });
+                                andArray = new BsonArray();
+                            }
+
+                            if (bsonArray.Count > 1)
+                                orArray.Add(new BsonDocument().Add("$in", bsonArray));
+                            else
+                                orArray.Add(bsonArray[0].AsBsonDocument);
+                        }
+                        else if (nextGlue == "and")
+                        {
+                            if (bsonArray.Count > 1)
+                                andArray.Add(new BsonDocument().Add("$in", bsonArray));
+                            else
+                                andArray.Add(bsonArray[0].AsBsonDocument);
+                        }
+                        else
+                        {
+                            if (result[i].Glue == "and")
+                            {
+                                if (bsonArray.Count > 1)
+                                    andArray.Add(new BsonDocument().Add("$in", bsonArray));
+                                else
+                                    andArray.Add(bsonArray[0].AsBsonDocument);
+                            }
+                            else
+                            {
+                                if (bsonArray.Count > 1)
+                                    orArray.Add(new BsonDocument().Add("$in", bsonArray));
+                                else
+                                    orArray.Add(bsonArray[0].AsBsonDocument);
+                            }
+
+                            if (andArray.Count > 0)
+                                orArray.Add(new BsonDocument()
+                                    {
+                                        { "$and", andArray }
+                                    });
+                        }
+                    }
+
+                    return new BsonDocument()
+                    {
+                        { "$or", orArray }
+                    };
+                }
+                else
+                {
+                    var andArray = new BsonArray();
+                    for (int i = 0; i < result.Count; i++)
+                    {
+                        var bsonArray = result[i].BsonArray;
+
+                        if (bsonArray.Count > 1)
+                            andArray.Add(new BsonDocument().Add("$in", bsonArray));
+                        else
+                            andArray.Add(bsonArray[0].AsBsonDocument);
+                    }
+
+                    return new BsonDocument()
+                    {
+                        { "$and", andArray }
+                    };
+                }
+            }
+        }
+
+        //public static FilterDefinition<T> GetFiltersWithoutManyRelation<T>(string inputData)
         //{
+        //    var result = Builders<T>.Filter.Empty;
+
         //    var data = JsonConvert.DeserializeObject<List<SearchDataModel>>(inputData);
+
         //    foreach (var item in data.Where(a => a.ColumnRelationType != Application.Library.Enums.SystemModelPropertyRelationType.Many))
         //    {
         //        bool ignoreFollowing = false;
         //        if (item.ColumnType == "DateTime")
         //        {
+        //            var column = new StringFieldDefinition<T, BsonDateTime>(item.Column);
         //            if (item.Month == 0)
         //            {
         //                var startDate = DateTime.Parse($"{item.Year}/1/1");
@@ -116,7 +532,7 @@ namespace MES.Infra.Data.MongoClient
         //                if (item.Status == 0)
         //                {
         //                    if (item.Glue == "or")
-        //                        result |= Builders<T>.Filter.Lt(column, startDate) | Builders<T>.Filter.Gt(column, endDate);
+        //                        result = result | Builders<T>.Filter.Lt(column, startDate) | Builders<T>.Filter.Gt(column, endDate);
         //                    else if (item.Glue == "and")
         //                        result &= Builders<T>.Filter.Lt(column, startDate) | Builders<T>.Filter.Gt(column, endDate);
         //                }
@@ -165,7 +581,7 @@ namespace MES.Infra.Data.MongoClient
         //        }
         //        if (!ignoreFollowing)
         //        {
-        //            FilterDefinition<T> filter = FilterDefinition<T>.Empty;
+        //            var filter = Builders<T>.Filter.Empty;
         //            if (item.ColumnType == "DateTime")
         //            {
         //                var column = new StringFieldDefinition<T, BsonDateTime>(item.Column);
@@ -283,209 +699,8 @@ namespace MES.Infra.Data.MongoClient
         //                result = filter;
         //        }
         //    }
+        //    return result;
         //}
-
-        public static BsonDocument GetFiltersWithoutManyRelation<T>(string inputData)
-        {
-            var result = Builders<T>.Filter.Empty;
-
-            var data = JsonConvert.DeserializeObject<List<SearchDataModel>>(inputData);
-
-            foreach (var item in data.Where(a => a.ColumnRelationType != Application.Library.Enums.SystemModelPropertyRelationType.Many))
-            {
-                bool ignoreFollowing = false;
-                if (item.ColumnType == "DateTime")
-                {
-                    var column = new StringFieldDefinition<T, BsonDateTime>(item.Column);
-                    if (item.Month == 0)
-                    {
-                        var startDate = DateTime.Parse($"{item.Year}/1/1");
-                        var endDate = new DateTime();
-                        var endDay = "30";
-                        bool isValid = false;
-                        while (!isValid)
-                            try
-                            {
-                                endDate = DateTime.Parse($"{item.Year}/12/{endDay}");
-                                isValid = true;
-                            }
-                            catch (FormatException)
-                            {
-                                endDay = (Convert.ToInt32(endDay) - 1).ToString();
-                            }
-
-                        if (item.Status == 0)
-                        {
-                            if (item.Glue == "or")
-                                result = result |  Builders<T>.Filter.Lt(column, startDate) | Builders<T>.Filter.Gt(column, endDate);
-                            else if (item.Glue == "and")
-                                result &= Builders<T>.Filter.Lt(column, startDate) | Builders<T>.Filter.Gt(column, endDate);
-                        }
-                        else
-                        {
-                            if (item.Glue == "or")
-                                result |= Builders<T>.Filter.Gte(column, startDate) & Builders<T>.Filter.Lte(column, endDate);
-                            else if (item.Glue == "and")
-                                result &= Builders<T>.Filter.Gte(column, startDate) & Builders<T>.Filter.Lte(column, endDate);
-                        }
-                        ignoreFollowing = true;
-                    }
-                    else if (item.Month > 0 && item.Day == 0)
-                    {
-                        var startDate = DateTime.Parse($"{item.Year}/{item.Month}/1");
-                        var endDate = new DateTime();
-                        var endDay = "31";
-                        bool isValid = false;
-                        while (!isValid)
-                            try
-                            {
-                                endDate = DateTime.Parse($"{item.Year}/{item.Month}/{endDay}");
-                                isValid = true;
-                            }
-                            catch (FormatException)
-                            {
-                                endDay = (Convert.ToInt32(endDay) - 1).ToString();
-                            }
-
-                        if (item.Status == 0)
-                        {
-                            if (item.Glue == "or")
-                                result |= Builders<T>.Filter.Lt(column, startDate) | Builders<T>.Filter.Gt(column, endDate);
-                            else if (item.Glue == "and")
-                                result &= Builders<T>.Filter.Lt(column, startDate) | Builders<T>.Filter.Gt(column, endDate);
-                        }
-                        else
-                        {
-                            if (item.Glue == "or")
-                                result |= Builders<T>.Filter.Gte(column, startDate) & Builders<T>.Filter.Lte(column, endDate);
-                            else if (item.Glue == "and")
-                                result &= Builders<T>.Filter.Gte(column, startDate) & Builders<T>.Filter.Lte(column, endDate);
-                        }
-                        ignoreFollowing = true;
-                    }
-                }
-                if (!ignoreFollowing)
-                {
-                    var filter = Builders<T>.Filter.Empty;
-                    if (item.ColumnType == "DateTime")
-                    {
-                        var column = new StringFieldDefinition<T, BsonDateTime>(item.Column);
-
-                        var date = new DateTime();
-                        bool isValid = false;
-                        while (!isValid)
-                            try
-                            {
-                                date = DateTime.Parse($"{item.Year}/{item.Month}/{item.Day}");
-                                isValid = true;
-                            }
-                            catch (FormatException)
-                            {
-                                item.Day--;
-                            }
-
-                        filter = item.Type switch
-                        {
-                            "eq" => Builders<T>.Filter.Eq(column, date),
-                            ">" => Builders<T>.Filter.Gt(column, date),
-                            "<" => Builders<T>.Filter.Lt(column, date),
-                            ">eq" => Builders<T>.Filter.Gte(column, date),
-                            "<eq" => Builders<T>.Filter.Lte(column, date),
-                            _ => Builders<T>.Filter.Eq(column, date)
-                        };
-                    }
-                    else if (item.ColumnType == "bool")
-                    {
-                        bool value = Convert.ToBoolean(Convert.ToInt32(item.Keyword));
-
-                        var column = new StringFieldDefinition<T, BsonBoolean>(item.Column);
-                        filter = Builders<T>.Filter.Eq(column, value);
-                    }
-                    else if (item.ColumnType == "long" || item.ColumnRelationType == Application.Library.Enums.SystemModelPropertyRelationType.One)
-                    {
-                        var values = item.Keyword.Split("||", StringSplitOptions.RemoveEmptyEntries);
-                        for (int i = 0; i < values.Length; i++)
-                        {
-                            long value = Convert.ToInt64(values[i]);
-
-                            var column = new StringFieldDefinition<T, BsonInt64>(item.Column);
-                            var longFilter = item.Type switch
-                            {
-                                "eq" => Builders<T>.Filter.Eq(column, value),
-                                ">" => Builders<T>.Filter.Gt(column, value),
-                                "<" => Builders<T>.Filter.Lt(column, value),
-                                ">eq" => Builders<T>.Filter.Gte(column, value),
-                                "<eq" => Builders<T>.Filter.Lte(column, value),
-                                _ => Builders<T>.Filter.Eq(column, value)
-                            };
-
-                            if (i == 0)
-                                filter = longFilter;
-                            else
-                                filter |= longFilter;
-                        }
-                    }
-                    else if (item.ColumnType == "int")
-                    {
-                        var values = item.Keyword.Split("||", StringSplitOptions.RemoveEmptyEntries);
-                        for (int i = 0; i < values.Length; i++)
-                        {
-                            int value = Convert.ToInt32(values[i]);
-
-                            var column = new StringFieldDefinition<T, BsonInt32>(item.Column);
-                            var intFilters = item.Type switch
-                            {
-                                "eq" => Builders<T>.Filter.Eq(column, value),
-                                ">" => Builders<T>.Filter.Gt(column, value),
-                                "<" => Builders<T>.Filter.Lt(column, value),
-                                ">eq" => Builders<T>.Filter.Gte(column, value),
-                                "<eq" => Builders<T>.Filter.Lte(column, value),
-                                _ => Builders<T>.Filter.Eq(column, value)
-                            };
-
-                            if (i == 0)
-                                filter = intFilters;
-                            else
-                                filter |= intFilters;
-                        }
-                    }
-                    else
-                    {
-                        var values = item.Keyword.Split("||", StringSplitOptions.RemoveEmptyEntries);
-                        for (int i = 0; i < values.Length; i++)
-                        {
-                            var column = new StringFieldDefinition<T, BsonString>(item.Column);
-                            var longFilter = item.Type switch
-                            {
-                                "eq" => Builders<T>.Filter.Eq(column, item.Keyword),
-                                "%a%" => Builders<T>.Filter.Regex(column, new BsonRegularExpression(new Regex(item.Keyword, RegexOptions.IgnoreCase))),
-                                "a%" => Builders<T>.Filter.Regex(column, new BsonRegularExpression(new Regex($"^{item.Keyword}", RegexOptions.IgnoreCase))),
-                                "%a" => Builders<T>.Filter.Regex(column, new BsonRegularExpression(new Regex($"{item.Keyword}$", RegexOptions.IgnoreCase))),
-                                ">" => Builders<T>.Filter.Gt(column, item.Keyword),
-                                "<" => Builders<T>.Filter.Lt(column, item.Keyword),
-                                ">eq" => Builders<T>.Filter.Gte(column, item.Keyword),
-                                "<eq" => Builders<T>.Filter.Lte(column, item.Keyword),
-                                _ => Builders<T>.Filter.Eq(column, item.Keyword)
-                            };
-
-                            if (i == 0)
-                                filter = longFilter;
-                            else
-                                filter |= longFilter;
-                        }
-                    }
-
-                    if (item.Glue != "initial")
-                        if (item.Glue == "and")
-                            result &= filter;
-                        else
-                            result |= filter;
-                    else
-                        result = filter;
-                }
-            }
-            return result.ToBsonDocument();
-        }
 
     }
 }
