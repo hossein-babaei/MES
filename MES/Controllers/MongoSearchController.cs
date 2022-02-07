@@ -82,7 +82,16 @@ namespace MES.Mvc.Controllers
             var filters = MakeQueryFilter.GetFiltersWithoutManyRelation(param.Input);
             var pageData = await _logMonitorService.GetAsync(filters, param.PageNumber ?? 1, param.PageSize ?? 30);
 
-            return Content("");
+            ViewData["Data"] = pageData;
+            ViewData["ActionData"] = new ActionOutputModel
+            {
+                Input = param.Input,
+                SortBy = param.SortBy,
+                SortType = param.SortType,
+                TargetControllerForEditUrl = param.TargetControllerForEditUrl
+            };
+
+            return PartialView("_LogMonitorSearch");
         }
     }
 }

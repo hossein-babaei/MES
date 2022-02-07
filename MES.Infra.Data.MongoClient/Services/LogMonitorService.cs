@@ -25,9 +25,7 @@ namespace MES.Infra.Data.MongoClient.Services
                 .Sort(Builders<LogMonitorModel>.Sort.Descending(a => a.UtcTimeStamp))
                 .Skip((pageNumber - 1) * pageSize).Limit(pageSize).ToListAsync();
 
-            var str = _logMonitorCollection.Find(Builders<LogMonitorModel>.Filter.Empty).Sort(Builders<LogMonitorModel>.Sort.Descending(a => a.UtcTimeStamp)).Skip((pageNumber - 1) * pageSize).Limit(pageSize).ToString();
-
-            var totalItemCount = await _logMonitorCollection.CountDocumentsAsync(Builders<LogMonitorModel>.Filter.Exists(a => a.EventType, true));
+            var totalItemCount = await _logMonitorCollection.CountDocumentsAsync(Builders<LogMonitorModel>.Filter.Empty);
 
             return new LogMonitorPageModel
             {
@@ -41,7 +39,10 @@ namespace MES.Infra.Data.MongoClient.Services
 
         public async Task<LogMonitorPageModel> GetAsync(BsonDocument filters, int pageNumber, int pageSize)
         {
-            var data = await _logMonitorCollection.Find(filters).Skip((pageNumber - 1) * pageSize).Limit(pageSize).ToListAsync();
+            var data = await _logMonitorCollection.Find(filters)
+                .Sort(Builders<LogMonitorModel>.Sort.Descending(a => a.UtcTimeStamp))
+                .Skip((pageNumber - 1) * pageSize).Limit(pageSize).ToListAsync();
+
             var totalItemCount = await _logMonitorCollection.CountDocumentsAsync(filters);
 
             return new LogMonitorPageModel

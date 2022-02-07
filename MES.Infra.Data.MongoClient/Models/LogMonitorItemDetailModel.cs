@@ -23,6 +23,7 @@ namespace MES.Infra.Data.MongoClient.Models
         public int EventType { get; set; }
         public string Method { get; set; }
         public string UserId { get; set; }
+        public string UserFullname { get; set; }
         public string MachineName { get; set; }
         public string EnvironmentUserName { get; set; }
         [BsonElement("contentRoot")]

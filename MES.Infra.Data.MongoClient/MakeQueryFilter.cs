@@ -403,6 +403,11 @@ namespace MES.Infra.Data.MongoClient
                 }
             }
 
+            return MakeBsonDocumentFilter(result);
+        }
+
+        private static BsonDocument MakeBsonDocumentFilter(List<(string Glue, BsonArray BsonArray)> result)
+        {
             if (result.Count == 1)
             {
                 var bsonArray = result.Single().BsonArray;
@@ -430,22 +435,30 @@ namespace MES.Infra.Data.MongoClient
                         {
                             if (andArray.Count > 0)
                             {
+                                if (bsonArray.Count > 1)
+                                    andArray.Add(CreateInOperator(bsonArray));
+                                else
+                                    andArray.Add(bsonArray[0].AsBsonDocument);
+
                                 orArray.Add(new BsonDocument()
                                 {
                                     { "$and", andArray }
                                 });
                                 andArray = new BsonArray();
                             }
-
-                            if (bsonArray.Count > 1)
-                                orArray.Add(new BsonDocument().Add("$in", bsonArray));
                             else
-                                orArray.Add(bsonArray[0].AsBsonDocument);
+                            {
+                                if (bsonArray.Count > 1)
+                                    orArray.Add(CreateInOperator(bsonArray));
+                                else
+                                    orArray.Add(bsonArray[0].AsBsonDocument);
+                            }
+
                         }
                         else if (nextGlue == "and")
                         {
                             if (bsonArray.Count > 1)
-                                andArray.Add(new BsonDocument().Add("$in", bsonArray));
+                                andArray.Add(CreateInOperator(bsonArray));
                             else
                                 andArray.Add(bsonArray[0].AsBsonDocument);
                         }
@@ -454,14 +467,14 @@ namespace MES.Infra.Data.MongoClient
                             if (result[i].Glue == "and")
                             {
                                 if (bsonArray.Count > 1)
-                                    andArray.Add(new BsonDocument().Add("$in", bsonArray));
+                                    andArray.Add(CreateInOperator(bsonArray));
                                 else
                                     andArray.Add(bsonArray[0].AsBsonDocument);
                             }
                             else
                             {
                                 if (bsonArray.Count > 1)
-                                    orArray.Add(new BsonDocument().Add("$in", bsonArray));
+                                    orArray.Add(CreateInOperator(bsonArray));
                                 else
                                     orArray.Add(bsonArray[0].AsBsonDocument);
                             }
@@ -487,7 +500,7 @@ namespace MES.Infra.Data.MongoClient
                         var bsonArray = result[i].BsonArray;
 
                         if (bsonArray.Count > 1)
-                            andArray.Add(new BsonDocument().Add("$in", bsonArray));
+                            andArray.Add(CreateInOperator(bsonArray));
                         else
                             andArray.Add(bsonArray[0].AsBsonDocument);
                     }
@@ -498,6 +511,25 @@ namespace MES.Infra.Data.MongoClient
                     };
                 }
             }
+        }
+
+        private static BsonDocument CreateInOperator(BsonArray bsonArray)
+        {
+            var colName = bsonArray.Values.First().AsBsonDocument.Elements.First().Name;
+            var values = new BsonArray();
+            foreach (var item in bsonArray)
+                values.Add(item.AsBsonDocument.Elements.First().Value);
+
+            return new BsonDocument
+            {
+                {
+                    colName,
+                    new BsonDocument
+                    {
+                        { "$in", values }
+                    }
+                }
+            };
         }
 
         //public static FilterDefinition<T> GetFiltersWithoutManyRelation<T>(string inputData)

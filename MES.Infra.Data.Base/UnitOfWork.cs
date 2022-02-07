@@ -1,10 +1,14 @@
 ﻿using MES.Application.Library.Enums;
+using MES.Application.Library.Models;
 using MES.Domain.Base.Interfaces;
 using MES.Infra.Data.MongoClient.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Serilog;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
 
@@ -13,18 +17,38 @@ namespace MES.Infra.Data.Base
     public class UnitOfWork : IUnitOfWork
     {
         private DbFactory _dbFactory;
+        private readonly IMemoryCache _memoryCache;
         private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public UnitOfWork(DbFactory dbFactory, IHttpContextAccessor httpContextAccessor)
+        public UnitOfWork(DbFactory dbFactory, IMemoryCache memoryCache, IHttpContextAccessor httpContextAccessor)
         {
             _dbFactory = dbFactory;
+            _memoryCache = memoryCache;
             _httpContextAccessor = httpContextAccessor;
         }
 
         public Task<int> CommitAsync()
         {
+            var profiles = _memoryCache.Get<List<UserProfileModel>>(MemoryCacheIds.UserProfileList.ToString());
+            //var routes = _memoryCache.Get<List<SystemRouteWithFunctionViewModel>>(MemoryCacheIds.SecurityRouteWithFunction.ToString() + CultureInfo.CurrentCulture.Name);
+
             string userId = _httpContextAccessor.HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
-           // _dbFactory.DbContext.ChangeTracker.DetectChanges();
+
+            string userFullname = "Anonymous";
+            var userProfile = profiles.SingleOrDefault(a => a.Id.Equals(userId));
+            if (userProfile is not null)
+                userFullname = userProfile.Firstname + " " + userProfile.Lastname;
+
+            var pathArr = _httpContextAccessor.HttpContext.Request.Path.Value.Split("/", System.StringSplitOptions.RemoveEmptyEntries);
+            string path = "";
+            if (pathArr.Length == 0)
+                path = "/Home/Index";
+            else if (pathArr.Length == 1)
+                path = $"/{pathArr[0]}/Index";
+            else
+                path = $"/{pathArr[0]}/{pathArr[1]}";
+
+            // _dbFactory.DbContext.ChangeTracker.DetectChanges();
             foreach (var change in _dbFactory.DbContext.ChangeTracker.Entries())
             {
                 var entityName= change.Entity.GetType().Name;
@@ -43,6 +67,8 @@ namespace MES.Infra.Data.Base
                     Log.ForContext("EventType", (int)SystemLogEventType.UpdateItem)
                         .ForContext("UpdateFormData", values, true)
                         .ForContext("UserId", userId)
+                        .ForContext("UserFullname", userFullname)
+                        .ForContext("Path", path)
                         .Information("{@EntityName} Has Been Updated.", entityName);
                 }
                 else if (change.State == EntityState.Added)
@@ -54,6 +80,8 @@ namespace MES.Infra.Data.Base
                     Log.ForContext("EventType", (int)SystemLogEventType.AddItem)
                         .ForContext("CreateFormData", values, true)
                         .ForContext("UserId", userId)
+                        .ForContext("UserFullname", userFullname)
+                        .ForContext("Path", path)
                         .Information("{@EntityName} Has Been Created.", entityName);
                 }
                 else if (change.State == EntityState.Deleted)
@@ -65,6 +93,8 @@ namespace MES.Infra.Data.Base
                     Log.ForContext("EventType", (int)SystemLogEventType.DeleteItem)
                         .ForContext("DeleteFormData", values, true)
                         .ForContext("UserId", userId)
+                        .ForContext("UserFullname", userFullname)
+                        .ForContext("Path", path)
                         .Information("{@EntityName} Has Been Deleted.", entityName);
                 }
             }

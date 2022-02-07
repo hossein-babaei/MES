@@ -23,13 +23,8 @@ namespace MES.Infra.Data.MongoClient
                                                           .Add("RenderedMessage", true)
                                                           .Add("EventType", "$Properties.EventType")
                                                           .Add("UserId", "$Properties.UserId")
-                                                          .Add("ActionId", "$Properties.UserId")),
-                                     new BsonDocument()
-                                     .Add("$lookup", new BsonDocument()
-                                                         .Add("from", "SystemUser")
-                                                         .Add("localField", "UserId")
-                                                         .Add("foreignField", "UserId")
-                                                         .Add("as", "Users")),
+                                                          .Add("ActionId", "$Properties.UserId"))
+                                                          .Add("UserFullname", "$Properties.UserFullname"),
                                      new BsonDocument()
                                      {
                                          {
@@ -70,6 +65,7 @@ namespace MES.Infra.Data.MongoClient
                                                           .Add("RenderedMessage", true)
                                                           .Add("EventType", true)
                                                           .Add("UserId", true)
+                                                          .Add("UserFullname", true)
                                                           .Add("ActionId", true)
                                                           .Add("Path", true)
                                                           .Add("FunctionId", new BsonDocument().Add("$first", "$Result.FunctionId"))
@@ -78,26 +74,27 @@ namespace MES.Infra.Data.MongoClient
                                                           .Add("SubModuleName", new BsonDocument().Add("$first", "$Result.SubModuleName"))
                                                           .Add("ModuleId", new BsonDocument().Add("$first", "$Result.ModuleId"))
                                                           .Add("ModuleName", new BsonDocument().Add("$first", "$Result.ModuleName"))
-                                                          .Add("UserFullname", new BsonDocument()
-                                                                                   .Add("$cond", new BsonDocument()
-                                                                                                     .Add("if", new BsonDocument()
-                                                                                                                    .Add("$eq", new BsonArray()
-                                                                                                                                    {
-                                                                                                                                        new BsonDocument().Add("$first", "$Users.Firstname"),
-                                                                                                                                        "undefined"
-                                                                                                                                    })
-                                                                                                                    )
-                                                                                                     .Add("then", "Anonymous")
-                                                                                                     .Add("else", new BsonDocument()
-                                                                                                                      .Add("$concat", new BsonArray()
-                                                                                                                                          {
-                                                                                                                                                new BsonDocument().Add("$first", "$Users.Firstname"),
-                                                                                                                                                " ",
-                                                                                                                                                new BsonDocument().Add("$first", "$Users.Lastname")
-                                                                                                                                          }
-                                                                                                                      ))
-                                                                                                     ))
-                                                                                   )
+                                                          )
+                                                          //.Add("UserFullname", new BsonDocument()
+                                                          //                         .Add("$cond", new BsonDocument()
+                                                          //                                           .Add("if", new BsonDocument()
+                                                          //                                                          .Add("$eq", new BsonArray()
+                                                          //                                                                          {
+                                                          //                                                                              new BsonDocument().Add("$first", "$Users.Firstname"),
+                                                          //                                                                              "undefined"
+                                                          //                                                                          })
+                                                          //                                                          )
+                                                          //                                           .Add("then", "Anonymous")
+                                                          //                                           .Add("else", new BsonDocument()
+                                                          //                                                            .Add("$concat", new BsonArray()
+                                                          //                                                                                {
+                                                          //                                                                                      new BsonDocument().Add("$first", "$Users.Firstname"),
+                                                          //                                                                                      " ",
+                                                          //                                                                                      new BsonDocument().Add("$first", "$Users.Lastname")
+                                                          //                                                                                }
+                                                          //                                                            ))
+                                                          //                                           ))
+                                                          //                         )
 
                  });
 
