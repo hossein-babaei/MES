@@ -35,7 +35,7 @@ namespace MES.Mvc.Controllers
             var data = await _logMonitorService.GetAsync(pageNumber ?? 1, pageSize ?? 30);
 
             //var cachedUserProfileList = _memoryCache.Get<List<UserProfileModel>>(MemoryCacheIds.UserProfileList.ToString());
-            //var cachedRoute = _memoryCache.Get<List<SystemRouteWithFunctionViewModel>>(MemoryCacheIds.SecurityRouteWithFunction.ToString() + culture);
+            //var cachedRoute = _memoryCache.Get<List<SystemRouteWithFunctionModel>>(MemoryCacheIds.SecurityRouteWithFunction.ToString() + culture);
 
             //var model = new LogMonitorViewModel
             //{

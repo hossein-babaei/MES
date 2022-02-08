@@ -59,11 +59,11 @@ namespace MES.Infra.Data.MongoClient.Models
         public string UserId { get; set; }
         public string UserFullname { get; set; }
         public string ActionId { get; set; }
-        public long FunctionId { get; set; }
+        public long? FunctionId { get; set; }
         public string FunctionName { get; set; }
-        public long SubModuleId { get; set; }
+        public long? SubModuleId { get; set; }
         public string SubModuleName { get; set; }
-        public long ModuleId { get; set; }
+        public long? ModuleId { get; set; }
         public string ModuleName { get; set; }
     }
 }

@@ -1,6 +1,5 @@
 ﻿using MES.Application.Library.Enums;
 using MES.Application.Library.Models;
-using MES.Application.ViewModels.System;
 using MES.Infra.Data.MongoClient.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Controllers;
@@ -19,13 +18,13 @@ namespace MES.Mvc.Filters
     {
         private readonly IMemoryCache _memoryCache;
         private readonly List<UserProfileModel> profiles;
-        private readonly List<SystemRouteWithFunctionViewModel> routes;
+        private readonly List<SystemRouteWithFunctionModel> routes;
 
         public ActionLogFilter(IMemoryCache memoryCache)
         {
             _memoryCache = memoryCache;
             profiles = _memoryCache.Get<List<UserProfileModel>>(MemoryCacheIds.UserProfileList.ToString());
-            routes = _memoryCache.Get<List<SystemRouteWithFunctionViewModel>>(MemoryCacheIds.SecurityRouteWithFunction.ToString() + CultureInfo.CurrentCulture.Name);
+            routes = _memoryCache.Get<List<SystemRouteWithFunctionModel>>(MemoryCacheIds.SecurityRouteWithFunction.ToString() + CultureInfo.CurrentCulture.Name);
         }
 
         public void OnActionExecuted(ActionExecutedContext context)

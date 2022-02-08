@@ -77,10 +77,11 @@ namespace MES.Mvc.Controllers
         [HttpPost]
         public async Task<IActionResult> LogMonitor(ActionInputModel param)
         {
-            var data = JsonConvert.DeserializeObject<List<SearchDataModel>>(param.Input);
+            BsonDocument filter = new();
+            if (param.Input is not null)
+                filter = MakeQueryFilter.GetFiltersWithoutManyRelation(param.Input);
 
-            var filters = MakeQueryFilter.GetFiltersWithoutManyRelation(param.Input);
-            var pageData = await _logMonitorService.GetAsync(filters, param.PageNumber ?? 1, param.PageSize ?? 30);
+            var pageData = await _logMonitorService.GetAsync(filter, param.PageNumber ?? 1, param.PageSize ?? 30);
 
             ViewData["Data"] = pageData;
             ViewData["ActionData"] = new ActionOutputModel

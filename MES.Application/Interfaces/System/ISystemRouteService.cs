@@ -1,4 +1,5 @@
-﻿using MES.Application.ViewModels.System;
+﻿using MES.Application.Library.Models;
+using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemRoute;
 using MES.Domain.Models;
 using System;
@@ -10,6 +11,6 @@ namespace MES.Application.Interfaces.System
     public interface ISystemRouteService : IService<SystemRoute, SystemRouteViewModel, CreateSystemRouteCommand, EditSystemRouteCommand, DeleteSystemRouteCommand>
     {
         public Task<SystemRouteFunctionRoutePairViewModel> FindFunctionIdAndRouteIdByRouteName(string displayName);
-        public Task<List<SystemRouteWithFunctionViewModel>> SystemRouteWithFunction(string languageName);
+        public Task<List<SystemRouteWithFunctionModel>> SystemRouteWithFunction(string languageName);
     }
 }

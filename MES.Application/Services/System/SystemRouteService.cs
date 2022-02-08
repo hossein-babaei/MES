@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.System;
+using MES.Application.Library.Models;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemRoute;
 using MES.Domain.Core.Bus;
@@ -35,10 +36,10 @@ namespace MES.Application.Services.System
             }).FirstOrDefaultAsync();
         }
 
-        public async Task<List<SystemRouteWithFunctionViewModel>> SystemRouteWithFunction(string languageName)
+        public async Task<List<SystemRouteWithFunctionModel>> SystemRouteWithFunction(string languageName)
         {
             long languageId = await _systemLanguageRepository.Get().AsNoTracking().Where(a => a.Name.Equals(languageName)).Select(a => a.Id).FirstOrDefaultAsync();
-            return await _repository.RouteWithFunction().AsNoTracking().Where(a => a.LanguageId.Equals(languageId) || !a.LanguageId.HasValue).ProjectTo<SystemRouteWithFunctionViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
+            return await _repository.RouteWithFunction().AsNoTracking().Where(a => a.LanguageId.Equals(languageId) || !a.LanguageId.HasValue).ProjectTo<SystemRouteWithFunctionModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
     }
 }

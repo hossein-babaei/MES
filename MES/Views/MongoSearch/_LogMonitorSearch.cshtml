@@ -101,13 +101,11 @@
         <div class="container">
             <div class="row overflow-auto">
                 <div class="col-auto text-md-center mb-2 mb-sm-0">
-
-                    <!--TO Do mongo pagination for ajax-->
-                    <mongo-pagination current-page="data.PageNumber" last-page="data.LastPage" page-size="data.PageSize" page-url="/LogMonitor/Index"></mongo-pagination>
+                    <mongo-ajax-pagination current-page="data.PageNumber" last-page="data.LastPage" page-size="data.PageSize" pager-function-name="paginationHandler"></mongo-ajax-pagination>
                 </div>
                 <div class="col-auto @mAuto text-center">
                     <label>@Localizer["Page size"]: </label>
-                    <select class="form-control w-50 d-inline-block" onchange="changeLogPageSize(this)">
+                    <select class="form-control w-50 d-inline-block" onchange="changePageSize(this)">
                         @for (int s = 30; s <= 120; s += 30)
                         {
                             <!option value="@s" @if (data.PageSize.Equals(s)) { <text> selected="selected" </text> }>@s</!option>

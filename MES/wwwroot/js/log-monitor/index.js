@@ -1,6 +1,6 @@
-﻿function changeLogPageSize(tag) {
-    window.location.replace(`${pathName}?pageNumber=1&pageSize=${$(tag).val()}`);
-}
+﻿//function changeLogPageSize(tag) {
+//    window.location.replace(`${pathName}?pageNumber=1&pageSize=${$(tag).val()}`);
+//}
 
 function showDetail(id) {
     $.ajax({
@@ -31,8 +31,4 @@ function filterChanged(tag) {
         tags.fadeOut();
     else
         tags.fadeIn();
-}
-
-function logSearch() {
-
 }

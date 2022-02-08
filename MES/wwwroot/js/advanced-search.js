@@ -966,7 +966,7 @@ function changePageSize(tag) {
         tbl = $(tag).parents('.card').find('table.sortable'),
         sortType = 'desc',
         modelName = tbl.data('model'),
-        pageNumber = tbl.data('page'),
+        pageNumber = 1,
         pageSize = $(tag).val(),
         editController = tbl.data('edit-controller');
 

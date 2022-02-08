@@ -23,58 +23,14 @@ namespace MES.Infra.Data.MongoClient
                                                           .Add("RenderedMessage", true)
                                                           .Add("EventType", "$Properties.EventType")
                                                           .Add("UserId", "$Properties.UserId")
-                                                          .Add("ActionId", "$Properties.UserId"))
-                                                          .Add("UserFullname", "$Properties.UserFullname"),
-                                     new BsonDocument()
-                                     {
-                                         {
-                                             "$lookup", new BsonDocument
-                                             {
-                                                 { "from", "SystemSecurityRoutes_view" },
-                                                 { "let", new BsonDocument { { "path", "$Path" } } },
-                                                 { "pipeline",
-                                                     new BsonArray
-                                                     {
-                                                         new BsonDocument
-                                                         {
-                                                             {
-                                                                 "$match",
-                                                                 new BsonDocument
-                                                                 {
-                                                                     {
-                                                                         "$expr",
-                                                                         new BsonDocument
-                                                                         {
-                                                                             { "$eq", new BsonArray{ { "$Path" }, { "$$path" } } }
-                                                                         }
-                                                                     }
-                                                                 }
-                                                             }
-                                                         }
-                                                     }
-                                                 },
-                                                 { "as", "Result" }
-                                             }
-                                         }
-                                     },
-                                     new BsonDocument()
-                                     .Add("$project", new BsonDocument()
-                                                          .Add("_id", true)
-                                                          .Add("Level", true)
-                                                          .Add("UtcTimeStamp", true)
-                                                          .Add("RenderedMessage", true)
-                                                          .Add("EventType", true)
-                                                          .Add("UserId", true)
-                                                          .Add("UserFullname", true)
-                                                          .Add("ActionId", true)
-                                                          .Add("Path", true)
-                                                          .Add("FunctionId", new BsonDocument().Add("$first", "$Result.FunctionId"))
-                                                          .Add("FunctionName", new BsonDocument().Add("$first", "$Result.FunctionName"))
-                                                          .Add("SubModuleId", new BsonDocument().Add("$first", "$Result.SubModuleId"))
-                                                          .Add("SubModuleName", new BsonDocument().Add("$first", "$Result.SubModuleName"))
-                                                          .Add("ModuleId", new BsonDocument().Add("$first", "$Result.ModuleId"))
-                                                          .Add("ModuleName", new BsonDocument().Add("$first", "$Result.ModuleName"))
-                                                          )
+                                                          .Add("ActionId", "$Properties.ActionId"))
+                                                          .Add("UserFullname", "$Properties.UserFullname")
+                                                          .Add("FunctionId", "$Properties.FunctionId")
+                                                          .Add("FunctionName", "$Properties.FunctionName")
+                                                          .Add("SubModuleId", "$Properties.SubModuleId")
+                                                          .Add("SubModuleName", "$Properties.SubModuleName")
+                                                          .Add("ModuleId", "$Properties.ModuleId")
+                                                          .Add("ModuleName", "$Properties.ModuleName"),
                                                           //.Add("UserFullname", new BsonDocument()
                                                           //                         .Add("$cond", new BsonDocument()
                                                           //                                           .Add("if", new BsonDocument()

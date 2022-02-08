@@ -30,7 +30,7 @@ namespace MES.Infra.Data.Base
         public Task<int> CommitAsync()
         {
             var profiles = _memoryCache.Get<List<UserProfileModel>>(MemoryCacheIds.UserProfileList.ToString());
-            //var routes = _memoryCache.Get<List<SystemRouteWithFunctionViewModel>>(MemoryCacheIds.SecurityRouteWithFunction.ToString() + CultureInfo.CurrentCulture.Name);
+            var routes = _memoryCache.Get<List<SystemRouteWithFunctionModel>>(MemoryCacheIds.SecurityRouteWithFunction.ToString() + CultureInfo.CurrentCulture.Name);
 
             string userId = _httpContextAccessor.HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -40,18 +40,35 @@ namespace MES.Infra.Data.Base
                 userFullname = userProfile.Firstname + " " + userProfile.Lastname;
 
             var pathArr = _httpContextAccessor.HttpContext.Request.Path.Value.Split("/", System.StringSplitOptions.RemoveEmptyEntries);
+
             string path = "";
+            string action = "";
+            string controller = "";
             if (pathArr.Length == 0)
+            {
                 path = "/Home/Index";
+                action = "Index";
+                controller = "Home";
+            }
             else if (pathArr.Length == 1)
+            {
                 path = $"/{pathArr[0]}/Index";
+                action = "Index";
+                controller = pathArr[0];
+            }
             else
+            {
                 path = $"/{pathArr[0]}/{pathArr[1]}";
+                action = pathArr[1];
+                controller = pathArr[0];
+            }
+
+            var route = routes.FirstOrDefault(a => a.ActionName is not null && a.ControllerName is not null && a.ActionName.Equals(action) && a.ControllerName.Equals(controller));
 
             // _dbFactory.DbContext.ChangeTracker.DetectChanges();
             foreach (var change in _dbFactory.DbContext.ChangeTracker.Entries())
             {
-                var entityName= change.Entity.GetType().Name;
+                var entityName = change.Entity.GetType().Name;
 
                 if (change.State == EntityState.Modified)
                 {
@@ -64,12 +81,23 @@ namespace MES.Infra.Data.Base
                         values.Add(new LogUpdateFormData(prop.PropertyInfo.Name, originalValue, currentValue, originalValue != currentValue));
                     }
 
-                    Log.ForContext("EventType", (int)SystemLogEventType.UpdateItem)
-                        .ForContext("UpdateFormData", values, true)
-                        .ForContext("UserId", userId)
-                        .ForContext("UserFullname", userFullname)
-                        .ForContext("Path", path)
-                        .Information("{@EntityName} Has Been Updated.", entityName);
+                    if (route is null)
+                        Log.ForContext("EventType", (int)SystemLogEventType.UpdateItem)
+                            .ForContext("UpdateFormData", values, true)
+                            .ForContext("UserId", userId)
+                            .ForContext("UserFullname", userFullname)
+                            .ForContext("Path", path)
+                            .Information("{@EntityName} Has Been Updated.", entityName);
+                    else
+                        Log.ForContext("EventType", (int)SystemLogEventType.UpdateItem)
+                            .ForContext("UpdateFormData", values, true)
+                            .ForContext("UserId", userId)
+                            .ForContext("UserFullname", userFullname)
+                            .ForContext("Path", path)
+                            .ForContext("FunctionId", route.FunctionId).ForContext("FunctionName", route.FunctionName)
+                            .ForContext("SubModuleId", route.SubModuleId).ForContext("SubModuleName", route.SubModuleName)
+                            .ForContext("ModuleId", route.ModuleId).ForContext("ModuleName", route.ModuleName)
+                            .Information("{@EntityName} Has Been Updated.", entityName);
                 }
                 else if (change.State == EntityState.Added)
                 {
@@ -77,12 +105,23 @@ namespace MES.Infra.Data.Base
                     foreach (var prop in change.CurrentValues.Properties)
                         values.Add(new LogCreateFormData(prop.PropertyInfo.Name, change.CurrentValues[prop]?.ToString()));
 
-                    Log.ForContext("EventType", (int)SystemLogEventType.AddItem)
-                        .ForContext("CreateFormData", values, true)
-                        .ForContext("UserId", userId)
-                        .ForContext("UserFullname", userFullname)
-                        .ForContext("Path", path)
-                        .Information("{@EntityName} Has Been Created.", entityName);
+                    if (route is null)
+                        Log.ForContext("EventType", (int)SystemLogEventType.AddItem)
+                            .ForContext("CreateFormData", values, true)
+                            .ForContext("UserId", userId)
+                            .ForContext("UserFullname", userFullname)
+                            .ForContext("Path", path)
+                            .Information("{@EntityName} Has Been Created.", entityName);
+                    else
+                        Log.ForContext("EventType", (int)SystemLogEventType.AddItem)
+                            .ForContext("CreateFormData", values, true)
+                            .ForContext("UserId", userId)
+                            .ForContext("UserFullname", userFullname)
+                            .ForContext("Path", path)
+                            .ForContext("FunctionId", route.FunctionId).ForContext("FunctionName", route.FunctionName)
+                            .ForContext("SubModuleId", route.SubModuleId).ForContext("SubModuleName", route.SubModuleName)
+                            .ForContext("ModuleId", route.ModuleId).ForContext("ModuleName", route.ModuleName)
+                            .Information("{@EntityName} Has Been Created.", entityName);
                 }
                 else if (change.State == EntityState.Deleted)
                 {
@@ -90,12 +129,23 @@ namespace MES.Infra.Data.Base
                     foreach (var prop in change.CurrentValues.Properties)
                         values.Add(new LogDeleteFormData(prop.PropertyInfo.Name, change.CurrentValues[prop]?.ToString()));
 
-                    Log.ForContext("EventType", (int)SystemLogEventType.DeleteItem)
-                        .ForContext("DeleteFormData", values, true)
-                        .ForContext("UserId", userId)
-                        .ForContext("UserFullname", userFullname)
-                        .ForContext("Path", path)
-                        .Information("{@EntityName} Has Been Deleted.", entityName);
+                    if (route is null)
+                        Log.ForContext("EventType", (int)SystemLogEventType.DeleteItem)
+                            .ForContext("DeleteFormData", values, true)
+                            .ForContext("UserId", userId)
+                            .ForContext("UserFullname", userFullname)
+                            .ForContext("Path", path)
+                            .Information("{@EntityName} Has Been Deleted.", entityName);
+                    else
+                        Log.ForContext("EventType", (int)SystemLogEventType.DeleteItem)
+                            .ForContext("DeleteFormData", values, true)
+                            .ForContext("UserId", userId)
+                            .ForContext("UserFullname", userFullname)
+                            .ForContext("Path", path)
+                            .ForContext("FunctionId", route.FunctionId).ForContext("FunctionName", route.FunctionName)
+                            .ForContext("SubModuleId", route.SubModuleId).ForContext("SubModuleName", route.SubModuleName)
+                            .ForContext("ModuleId", route.ModuleId).ForContext("ModuleName", route.ModuleName)
+                            .Information("{@EntityName} Has Been Deleted.", entityName);
                 }
             }
 

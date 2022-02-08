@@ -337,10 +337,7 @@ async function makeModalTemplate(modelName, templateType, searchType) {
                         <select name="Year" class="form-control form-control-sm">`;
 
             for (var i = 0; i < years.length; i++)
-                if (years[i] == currentYear)
-                    formContentTemplate += `<option value="${years[i]}" selected="selected">${years[i]}</option>`;
-                else
-                    formContentTemplate += `<option value="${years[i]}">${years[i]}</option>`;
+                formContentTemplate += `<option value="${years[i]}" ${years[i] == currentYear ? 'selected="selected"' : ''}>${years[i]}</option>`;
 
             formContentTemplate += `
                         </select>
@@ -406,10 +403,289 @@ async function getSearchModal(model) {
     const data = await makeModalTemplate(model, MongoSearchTemplateType.full, MongoSearchType.initial);
 
     $('body').append(data.Template);
+
     modalName = '#' + data.ModalName;
     activeModal = $(modalName);
 
+    if ($(`#${currentTableId}`).next().val() != null)
+        makeSearchConditions();
+
     showSearchModal();
+}
+
+function makeSearchConditions() {
+    const data = JSON.parse($(`#${currentTableId}`).next().val());
+    $.each(data, (i, v) => {
+        let glue = v.Glue,
+            conditionType = v.ConditionType,
+            colType = v.ColumnType,
+            colRelType = v.ColumnRelationType,
+            colName = v.Column,
+            status = v.Status, //0 for Antonym and 1 for normal
+            queryType = v.Type,
+            keyword = v.Keyword,
+            year = v.Year,
+            month = v.Month,
+            day = v.Day;
+
+        if (colType == 'DateTime') {
+            if (month == 0)
+                keyword = year;
+            else if (month > 0 && day == 0)
+                keyword = `${year}/${month}`;
+            else
+                keyword = `${year}/${month}/${day}`;
+        }
+
+        let minimizedConditionTitle = generateMinimizedConditionTitle(glue, colName, status, queryType, keyword);
+        let newId = `condition-${Date.now()}`;
+        let minimizedConditionTemplate = '';
+        if (conditionType == 'readonly') {
+            let readOnlyForm = '<form>' +
+                '<input type="hidden" name="Glue" value="' + glue + '" />' +
+                '<input type="hidden" name="ConditionType" value="' + conditionType + '" />' +
+                '<input type="hidden" name="ColumnType" value="' + colType + '" />' +
+                '<input type="hidden" name="ColumnRelationType" value="' + colRelType + '" />' +
+                '<input type="hidden" name="Column" value="' + colName + '" />' +
+                '<input type="hidden" name="Status" value="' + status + '" />' +
+                '<input type="hidden" name="Type" value="' + queryType + '" />' +
+                '<input type="hidden" name="Keyword" value="' + keywordOrYear + '" />' +
+                '</form>';
+            //appending minimized condition
+            $(modalName).find('.head-row .row').append('<div class="col-auto min-con-container" id="' + newId + '"><div class="minimized-condition"><div class="d-none">' + readOnlyForm + '</div><span class="condition-title">' + minimizedConditionTitle + '</span></div></div>');
+        } else
+            minimizedConditionTemplate = '<div class="col-auto min-con-container" id="' + newId + '"><div class="minimized-condition"><div class="d-none">' + makeFormContent(glue, conditionType, colType, colRelType, colName, status, queryType, v.Keyword, year, month, day) + '</div><span class="condition-title">' + minimizedConditionTitle + '</span><span class="fa fa-times" title="Remove" onclick="removeMinimizedSearchCondition(this)"></span><span class="fa fa-pencil" title="Edit" onclick="editMinimizedSearchCondition(this)"></span></div></div>';
+
+        activeModal.find('.head-row .row').append(minimizedConditionTemplate);
+    })
+}
+
+function makeFormContent(glue, conditionType, columnType, relationType, column, status, type, keyword, year, month, day) {
+    template = `
+            <div class="new-row">
+                <form class="form-row position-relative">
+                    <div class="col-12">
+                        <div class="form-row">
+                            [FormContent1]
+                        </div>
+                    </div>
+                    <div class="col-12 keyword">
+                        [FormContent2]
+                    </div>
+                </form>
+                <div id="append-result"></div>
+            </div>`;
+
+    //making [FormContent1] html
+    let formContentTemplate = '';
+    if (glue == 'initial') {
+        formContentTemplate = `
+                    <div class="col-4">
+                        <div class="form-group">
+                            <input name="Glue" value="initial" type="hidden" />
+                            <input name="ConditionType" value="${conditionType}" type="hidden" />
+                            <input name="ColumnType" value="${columnType}" type="hidden" />
+                            <input name="ColumnRelationType" value="${relationType}" type="hidden" />
+                            <label class="label-sm">${translate('Table column')}</label>
+                            <select name="Column" class="form-control form-control-sm" onchange="searchColumnChange(this)">
+                                [SelectOptions]
+                            </select>
+                        </div>
+                    </div>`;
+    } else {
+        formContentTemplate = `
+                    <div class="col-2">
+                        <div class="form-group">
+                            <label class="label-sm">${translate('Query glue')}</label>
+                            <select name="Glue" class="form-control form-control-sm">
+                                <option value="and" ${glue == 'and' ? 'selected="selected"' : ''}>${translate('And')}</option>
+                                <option value="or" ${glue == 'or' ? 'selected="selected"' : ''}>${translate('Or')}</option>
+                            </select>
+                        </div>
+                        <input name="ConditionType" value="${conditionType}" type="hidden" />
+                        <input name="ColumnType" value="${columnType}" type="hidden" />
+                        <input name="ColumnRelationType" value="${relationType}" type="hidden" />
+                    </div>
+                    <div class="col-3">
+                        <div class="form-group">
+                            <label class="label-sm">${translate('Table column')}</label>
+                            <select name="Column" class="form-control form-control-sm" onchange="searchColumnChange(this)">
+                                [SelectOptions]
+                            </select>
+                        </div>
+                    </div>`;
+    }
+
+    let data = tableColumns.find(a => a.Model.Name == $(`#${currentTableId}`).data('model'));
+    let options = '';
+    $.each(data.Model.Properties, (i, v) => {
+        let selected = '';
+        if (v.Name == column)
+            selected = 'selected="selected"';
+
+        //finding translate
+        const columnNameKey = data.Model.Name + "**" + v.Name;
+        let columnTranslate = data.Translates[data.Translates.findIndex(a => a.Item1 == columnNameKey)];
+
+        if (columnTranslate === undefined)
+            options += `<option value="${v.Name}" data-type="${v.Type}" data-rel-type="${v.RelationType}" ${selected}>${v.Name}</option>`;
+        else
+            options += `<option value="${v.Name}" data-type="${v.Type}" data-rel-type="${v.RelationType}" ${selected}>${columnTranslate.Item2}</option>`;
+    });
+
+    formContentTemplate = formContentTemplate.replace('[SelectOptions]', options);
+
+    let divClass = 'col-3';
+    if (glue == 'initial')
+        divClass = 'col-4';
+    formContentTemplate += ` 
+                <div class="${divClass}">
+                    <div class="form-group">
+                        <label class="label-sm">${translate('Status')}</label>
+                        <select name="Status" class="form-control form-control-sm">
+                            <option value="1" ${status == 1 ? 'selected="selected"' : ''}>${translate('Normal')}</option>
+                            <option value="0" ${status == 0 ? 'selected="selected"' : ''} >${translate('Antonym (!)')}</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="form-group">
+                        <label class="label-sm">${translate('Type')}</label>
+                        <select name="Type" class="form-control form-control-sm">
+                            [SelectOptions]
+                        </select>
+                    </div>
+                </div>`;
+
+
+    if (columnType == 'string') {
+        options = `<option value="eq" ${type == 'eq' ? 'selected="selected"' : ''}>${translate('Equals to')}</option>
+                                <option value="%a%" ${type == '%a%' ? 'selected="selected"' : ''}>${translate('Contains')}</option>
+                                <option value="a%" ${type == 'a%' ? 'selected="selected"' : ''}>${translate('Start with')}</option>
+                                <option value="%a" ${type == '%a' ? 'selected="selected"' : ''}>${translate('End with')}</option>
+                                <option value=">" ${type == '>' ? 'selected="selected"' : ''}>></option>
+                                <option value="<" ${type == '<' ? 'selected="selected"' : ''}>&lt;</option>
+                                <option value=">eq" ${type == '>eq' ? 'selected="selected"' : ''}>>=</option>
+                                <option value="<eq" ${type == '<eq' ? 'selected="selected"' : ''}>&lt;=</option>`;
+    } else if (columnType == "int" || columnType == "long" || columnType == "DateTime") {
+        options = `<option value="eq" ${type == 'eq' ? 'selected="selected"' : ''}>${translate('Equals to')}</option>
+                                <option value=">" ${type == '>' ? 'selected="selected"' : ''}>></option>
+                                <option value="<" ${type == '<' ? 'selected="selected"' : ''}>&lt;</option>
+                                <option value=">eq" ${type == '>eq' ? 'selected="selected"' : ''}>>=</option>
+                                <option value="<eq" ${type == '<eq' ? 'selected="selected"' : ''}>&lt;=</option>`;
+    } else if (columnType == "bool") {
+        options = `<option value="%a%" ${type == '%a%' ? 'selected="selected"' : ''}>${translate('Contains')}</option>`;
+    } else {
+        options = `<option value="eq" ${type == 'eq' ? 'selected="selected"' : ''}>${translate('Equals to')}</option>`;
+
+        if (relationType == SystemModelPropertyRelationType.none)
+            options += `<option value="%a%" ${type == '%a%' ? 'selected="selected"' : ''}>${translate('Contains')}</option>`;
+
+        options += `<option value="a%" ${type == 'a%' ? 'selected="selected"' : ''}>${translate('Start with')}</option>
+                                <option value="%a" ${type == '%a' ? 'selected="selected"' : ''}>${translate('End with')}</option>
+                                <option value=">" ${type == '>' ? 'selected="selected"' : ''}>></option>
+                                <option value="<" ${type == '<' ? 'selected="selected"' : ''}>&lt;</option>
+                                <option value=">eq" ${type == '>eq' ? 'selected="selected"' : ''}>>=</option>
+                                <option value="<eq" ${type == '<eq' ? 'selected="selected"' : ''}>&lt;=</option>`;
+    }
+
+    formContentTemplate = formContentTemplate.replace('[SelectOptions]', options);
+
+    template = template.replace('[FormContent1]', formContentTemplate);
+    //[FormContent1] Completed
+
+    //making [FormContent2] html
+    if (columnType == 'bool') {
+        formContentTemplate = `
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="Keyword" value="1" ${keyword == 1 ? 'checked' : ''}><label class="form-check-label">True</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="Keyword" value="0" ${keyword == 0 ? 'checked' : ''}><label class="form-check-label">False</label>
+                </div>`;
+    } else if (columnType == "DateTime") {
+        let years = [];
+        for (var i = currentYear - 30; i <= currentYear; i++)
+            years.push(i);
+
+        formContentTemplate = `
+                <div class="form-row">
+                    <div class="col">
+                        <select name="Year" class="form-control form-control-sm">`;
+
+        for (var i = 0; i < years.length; i++)
+            formContentTemplate += `<option value="${years[i]}" ${years[i] == year ? 'selected="selected"' : ''}>${years[i]}</option>`;
+
+        formContentTemplate += `
+                        </select>
+                    </div>
+                    <div class="col">
+                        <select name="Month" class="form-control form-control-sm" onchange="checkAdvancedSearchMonth(this)">
+                            <option value="0" selected="selected">---</option>`;
+        for (var i = 1; i <= 12; i++)
+            formContentTemplate += `<option value="${i}" ${i == month ? 'selected="selected"' : ''}>${i}</option>`;
+
+        formContentTemplate += `
+                        </select>
+                    </div>
+                    <div class="col">
+                        <select name="Day" class="form-control form-control-sm" onchange="checkAdvancedSearchDay(this)">
+                            <option value="0" selected="selected">---</option>`;
+        for (var i = 1; i <= 31; i++)
+            formContentTemplate += `<option value="${i}" ${i == day ? 'selected="selected"' : ''}>${i}</option>`;
+
+        formContentTemplate += `
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <a class="btn btn-primary btn-sm" onclick="setTodayForAdvancedSearchDate(this)">${translate('Today')}</a>
+                    </div>
+                </div>`;
+    } else {
+        if (relationType == SystemModelPropertyRelationType.none) {
+            if (columnType.includes('|enum')) {
+                //getting enum name from server to generate condition title
+                let colTypeArr = columnType.split('|');
+                $.ajax({
+                    async: false,
+                    type: 'POST',
+                    url: `/get-enum-values`,
+                    data: {
+                        'enumName': colTypeArr[0]
+                    },
+                    dataType: 'json',
+                    success: function (r) {
+                        options = '';
+                        $.each(r, (i, v) => {
+                            options += `<option value="${v.Value}" ${keyword == v.Value ? 'selected="selected"' : ''}>${v.Name}</option>`;
+                        });
+                    },
+                    error: function (e) {
+                        notify(e.responseText, 'error');
+                    }
+                });
+
+                formContentTemplate = `<select name="Keyword" class="form-control form-control-sm">${options}</select>`;
+            }
+            else {
+                formContentTemplate = `<input name="Keyword" class="form-control form-control-sm" type="text" placeholder="${translate('Type here...')}" value="${keyword}">`;
+            }
+        } else {
+            formContentTemplate = `
+                    <div class="form-row">
+                        <div class="col-auto">
+                            <a class="btn btn-outline-primary btn-sm" onclick="searchInRelation(this)">${translate('See More')}</a>
+                        </div>
+                        <div class="col">
+                            <input name="Keyword" class="form-control form-control-sm" type="text" placeholder="${translate('Type here...')}" value="${keyword}">
+                        </div>
+                    </div>`;
+        }
+    }
+    template = template.replace('[FormContent2]', formContentTemplate);
+    //[FormContent2] Completed
+
+    return template;
 }
 
 function closeActiveModal() {
@@ -667,7 +943,7 @@ async function searchInRelation(t) {
     showSearchModal();
 }
 
-function submitSearch() {
+async function submitSearch() {
     let forms = activeModal.find('.modal-body form'),
         lastForm = forms[forms.length - 1],
         formIsValid = true;
@@ -703,7 +979,7 @@ function submitSearch() {
         );
 
         let currentTable = $(`#${currentTableId}`);
-        getTableData(JSON.stringify(dataList), 1, currentTable.data('page-size'), currentTable.data('sort-column'), currentTable.data('sort-type'), currentTable.data('edit-controller'));
+        await getTableData(JSON.stringify(dataList), 1, currentTable.data('page-size'), currentTable.data('sort-column'), currentTable.data('sort-type'), currentTable.data('edit-controller'));
     } else {
         $(lastForm).find('input[name=Keyword]').get(0).focus();
         notify(translate('Form validation was failed. Please review your information.'), 'error');
@@ -913,7 +1189,7 @@ function searchButtonHandler() {
         btn.removeClass('active');
 }
 
-function tableCacheHandler() {
+async function tableCacheHandler() {
 
     const controllerName = pathName.split('/')[1],
         urlParam = pathName.split('/')[3];
@@ -935,7 +1211,6 @@ function tableCacheHandler() {
     if (currentInputData != '') {
 
         let refreshData = false;
-        //let currentInputDataArr = currentInputData.split(';;;');
 
         if (cache != null) {
 
@@ -951,7 +1226,7 @@ function tableCacheHandler() {
             }
 
             if (refreshData)
-                getTableData(cache.Input, 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
+                await getTableData(cache.Input, 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
 
             setToLocalStorageWithExpiry(tableCacheName,
                 {
@@ -989,13 +1264,13 @@ function tableCacheHandler() {
 
             if (refreshData)
                 if (cache.Input != '' && cache.Input != null)
-                    getTableData(cache.Input, 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
+                    await getTableData(cache.Input, 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
                 else
-                    getTableData([], 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
+                    await getTableData(null, 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
         } else
             setToLocalStorageWithExpiry(tableCacheName,
                 {
-                    Input: [],
+                    Input: null,
                     PageSize: table.data('page-size'),
                     SortColumn: table.data('sort-column'),
                     SortType: table.data('sort-type'),
@@ -1008,10 +1283,10 @@ function tableCacheHandler() {
     searchButtonHandler();
 }
 
-function getTableData(input, pageNumber, pageSize, colName, sortType, editController) {
+async function getTableData(input, pageNumber, pageSize, colName, sortType, editController) {
     let cacheId = $('input[name=cacheId]').val();
 
-    $.ajax({
+    await $.ajax({
         type: 'POST',
         url: $(`#${currentTableId}`).data('search-url'),
         data: {
@@ -1046,7 +1321,8 @@ function getTableData(input, pageNumber, pageSize, colName, sortType, editContro
                 if (cardFooter.length > 0)
                     appendArea.find('.card-footer').html(cardFooter.html());
 
-                activeModal.modal('hide');
+                if (activeModalCount > 0)
+                    activeModal.modal('hide');
 
                 //updating local storage cache after successful response
                 let cache = getLocalStorageValueWithExpiry(tableCacheName);
@@ -1085,9 +1361,84 @@ function getTableData(input, pageNumber, pageSize, colName, sortType, editContro
         },
         complete: function () {
             blockUserAction();
+            goUp();
             searchButtonHandler();
         }
     });
+}
+
+async function changePageSize(tag) {
+    const
+        tbl = $(`#${currentTableId}`),
+        sortType = 'desc',
+        pageNumber = 1,
+        pageSize = $(tag).val(),
+        editController = tbl.data('edit-controller');
+
+    let colName = 'reset';
+    if (lastSortColumn != '')
+        colName = lastSortColumn;
+
+    let input = tbl.next().val();
+
+    await getTableData(input, pageNumber, pageSize, colName, sortType, editController);
+}
+
+async function paginationHandler(pageNumber) {
+    const
+        tbl = $(`#${currentTableId}`),
+        sortType = tbl.data('sort-type'),
+        pageSize = tbl.data('page-size'),
+        editController = tbl.data('edit-controller');
+
+    let colName = 'reset';
+    if (lastSortColumn != '')
+        colName = lastSortColumn;
+
+    let input = tbl.next().val();
+
+    await getTableData(input, pageNumber, pageSize, colName, sortType, editController);
+}
+
+function resetAdvancedSearch() {
+    $(activeModal).modal('hide');
+
+    let inputData = $(`#${currentTableId}`).next().val(),
+        localStorageCacheInput = '';
+
+    //extracting readonly conditions (They should not be removed)
+    if (inputData != '') {
+        let inputArr = JSON.parse(inputData),
+            readOnlyInputs = [];
+
+        $.each(inputArr, function (i, v) {
+            let conditionType = v.ConditionType;
+            if (conditionType == 'readonly')
+                readOnlyInputs.push(v);
+        });
+
+        if (readOnlyInputs.length > 0) {
+            localStorageCacheInput = JSON.stringify(readOnlyInputs);
+            $(`#${currentTableId}`).next().val(localStorageCacheInput);
+        }
+    }
+
+    //updating local storage cache with new input
+    let cache = getLocalStorageValueWithExpiry(tableCacheName);
+    setToLocalStorageWithExpiry(tableCacheName,
+        {
+            Input: localStorageCacheInput,
+            PageSize: cache.PageSize,
+            SortColumn: cache.SortColumn,
+            SortType: cache.SortType,
+            EditController: cache.EditController
+        },
+        20);
+
+    //refresh table data
+    let input = localStorageCacheInput;
+
+    getTableData(input, 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
 }
 
 $(document).ready(function () {
