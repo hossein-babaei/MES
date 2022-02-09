@@ -1117,7 +1117,7 @@ namespace MES.Infra.Data.Migrations
                     b.ToTable("SystemCompanySmsTemplate");
                 });
 
-            modelBuilder.Entity("MES.Domain.Models.System.SystemDatabaseViews", b =>
+            modelBuilder.Entity("MES.Domain.Models.System.SystemDatabaseView", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -1287,6 +1287,102 @@ namespace MES.Infra.Data.Migrations
                     b.HasIndex("ReferenceTableId");
 
                     b.ToTable("SystemModelRelation");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.System.SystemSearchModel", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("AutoCompletePath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DefaultSelectedProperty")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("Namespace")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("Path")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("RowId")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("SearchPath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RowId")
+                        .IsUnique();
+
+                    b.ToTable("SystemSearchModel");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.System.SystemSearchModelProperty", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<bool>("AutoCompleteStatus")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<int>("RelationType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RowId")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<long>("SystemSearchModelId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RowId")
+                        .IsUnique();
+
+                    b.HasIndex("SystemSearchModelId");
+
+                    b.ToTable("SystemSearchModelProperties");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.SystemColumn", b =>
@@ -1587,7 +1683,7 @@ namespace MES.Infra.Data.Migrations
                             NativeName = "English (United States)",
                             RegionShortName = "US",
                             RowId = "409f398b-5efd-4ab2-bd0c-36106b069fa6",
-                            RowVersion = new byte[] { 105 }
+                            RowVersion = new byte[] { 151 }
                         },
                         new
                         {
@@ -1600,7 +1696,7 @@ namespace MES.Infra.Data.Migrations
                             NativeName = "فارسی (ایران)",
                             RegionShortName = "IR",
                             RowId = "3f41223e-8e23-4d04-b2f4-cd109acf7ae8",
-                            RowVersion = new byte[] { 16 }
+                            RowVersion = new byte[] { 126 }
                         });
                 });
 
@@ -1966,7 +2062,7 @@ namespace MES.Infra.Data.Migrations
                             Id = 1L,
                             IsSystemic = true,
                             RowId = "072256ca-ff84-4b8f-814e-c5c6f994f19a",
-                            RowVersion = new byte[] { 109 },
+                            RowVersion = new byte[] { 87 },
                             Title = "Default"
                         });
                 });
@@ -3225,6 +3321,17 @@ namespace MES.Infra.Data.Migrations
                     b.Navigation("SystemModel");
                 });
 
+            modelBuilder.Entity("MES.Domain.Models.System.SystemSearchModelProperty", b =>
+                {
+                    b.HasOne("MES.Domain.Models.System.SystemSearchModel", "SystemSearchModel")
+                        .WithMany("Properties_SystemSearchModelId")
+                        .HasForeignKey("SystemSearchModelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SystemSearchModel");
+                });
+
             modelBuilder.Entity("MES.Domain.Models.SystemColumn", b =>
                 {
                     b.HasOne("MES.Domain.Models.SystemFunction", "SystemFunction")
@@ -3813,6 +3920,11 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.System.SystemMail", b =>
                 {
                     b.Navigation("SystemMailReceivers_SystemMailId");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.System.SystemSearchModel", b =>
+                {
+                    b.Navigation("Properties_SystemSearchModelId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.SystemEnum", b =>

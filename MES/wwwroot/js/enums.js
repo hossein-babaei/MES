@@ -38,6 +38,7 @@ Object.freeze(MongoSearchType);
 
 const MongoSearchTemplateType = {
     'full': 0,
-    'partial': 1
+    'partial': 1,
+    'fullWithGlue': 2
 }
 Object.freeze(MongoSearchTemplateType);

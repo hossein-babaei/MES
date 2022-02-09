@@ -63,6 +63,8 @@ namespace MES.Infra.Data.Context
         public DbSet<SystemFunction> SystemFunction { get; set; }
         public DbSet<SystemTranslate> SystemTranslate { get; set; }
         public DbSet<SystemRoute> SystemSecurityRoutes { get; set; }
+        public DbSet<SystemSearchModel> SystemSearchModel { get; set; }
+        public DbSet<SystemSearchModelProperty> SystemSearchModelProperties { get; set; }
         public DbSet<SystemSecurityRolePermission> SystemSecurityRolePermissions { get; set; }
         public DbSet<SystemSecurityRolePermissionType> SystemSecurityRolePermissionType { get; set; }
         public DbSet<SystemSecurityUserPermission> SystemSecurityUserPermissions { get; set; }

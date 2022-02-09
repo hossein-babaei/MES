@@ -111,7 +111,7 @@ async function makeModalTemplate(modelName, templateType, searchType) {
         let modalName = '';
 
         let template = '';
-        if (templateType == MongoSearchTemplateType.full) {
+        if (templateType == MongoSearchTemplateType.full || templateType == MongoSearchTemplateType.fullWithGlue) {
 
             activeModalCount++;
             modalName = `advanced-search-modal${activeModalCount}`;
@@ -400,14 +400,20 @@ async function makeModalTemplate(modelName, templateType, searchType) {
 }
 
 async function getSearchModal(model) {
-    const data = await makeModalTemplate(model, MongoSearchTemplateType.full, MongoSearchType.initial);
+    let data,
+        inputData = $(`#${currentTableId}`).next().val();
+    if (inputData == '')
+        data = await makeModalTemplate(model, MongoSearchTemplateType.full, MongoSearchType.initial);
+    else
+        data = await makeModalTemplate(model, MongoSearchTemplateType.fullWithGlue, MongoSearchType.initial);
+
 
     $('body').append(data.Template);
 
     modalName = '#' + data.ModalName;
     activeModal = $(modalName);
 
-    if ($(`#${currentTableId}`).next().val() != null)
+    if (inputData != '')
         makeSearchConditions();
 
     showSearchModal();
@@ -437,6 +443,28 @@ function makeSearchConditions() {
                 keyword = `${year}/${month}/${day}`;
         }
 
+        if (colType.includes('|enum') || colType.includes('|commaSeparatedEnum')) {
+            var enumList;
+            //getting enum name from server to generate condition title
+            let colTypeArr = colType.split('|');
+            $.ajax({
+                async: false,
+                type: 'POST',
+                url: `/get-enum-values`,
+                data: {
+                    'enumName': colTypeArr[0]
+                },
+                dataType: 'json',
+                success: function (r) {
+                    enumList = r;
+                    keyword = r[r.findIndex(a => a.Value == keyword)].Name;
+                },
+                error: function (e) {
+                    notify(e.responseText, 'error');
+                }
+            });
+        }
+
         let minimizedConditionTitle = generateMinimizedConditionTitle(glue, colName, status, queryType, keyword);
         let newId = `condition-${Date.now()}`;
         let minimizedConditionTemplate = '';
@@ -449,18 +477,18 @@ function makeSearchConditions() {
                 '<input type="hidden" name="Column" value="' + colName + '" />' +
                 '<input type="hidden" name="Status" value="' + status + '" />' +
                 '<input type="hidden" name="Type" value="' + queryType + '" />' +
-                '<input type="hidden" name="Keyword" value="' + keywordOrYear + '" />' +
+                '<input type="hidden" name="Keyword" value="' + keyword + '" />' +
                 '</form>';
             //appending minimized condition
             $(modalName).find('.head-row .row').append('<div class="col-auto min-con-container" id="' + newId + '"><div class="minimized-condition"><div class="d-none">' + readOnlyForm + '</div><span class="condition-title">' + minimizedConditionTitle + '</span></div></div>');
         } else
-            minimizedConditionTemplate = '<div class="col-auto min-con-container" id="' + newId + '"><div class="minimized-condition"><div class="d-none">' + makeFormContent(glue, conditionType, colType, colRelType, colName, status, queryType, v.Keyword, year, month, day) + '</div><span class="condition-title">' + minimizedConditionTitle + '</span><span class="fa fa-times" title="Remove" onclick="removeMinimizedSearchCondition(this)"></span><span class="fa fa-pencil" title="Edit" onclick="editMinimizedSearchCondition(this)"></span></div></div>';
+            minimizedConditionTemplate = '<div class="col-auto min-con-container" id="' + newId + '"><div class="minimized-condition"><div class="d-none">' + makeFormContent(glue, conditionType, colType, colRelType, colName, status, queryType, v.Keyword, year, month, day, enumList) + '</div><span class="condition-title">' + minimizedConditionTitle + '</span><span class="fa fa-times" title="Remove" onclick="removeMinimizedSearchCondition(this)"></span><span class="fa fa-pencil" title="Edit" onclick="editMinimizedSearchCondition(this)"></span></div></div>';
 
         activeModal.find('.head-row .row').append(minimizedConditionTemplate);
     })
 }
 
-function makeFormContent(glue, conditionType, columnType, relationType, column, status, type, keyword, year, month, day) {
+function makeFormContent(glue, conditionType, columnType, relationType, column, status, type, keyword, year, month, day, enumList) {
     template = `
             <div class="new-row">
                 <form class="form-row position-relative">
@@ -643,26 +671,10 @@ function makeFormContent(glue, conditionType, columnType, relationType, column, 
                 </div>`;
     } else {
         if (relationType == SystemModelPropertyRelationType.none) {
-            if (columnType.includes('|enum')) {
-                //getting enum name from server to generate condition title
-                let colTypeArr = columnType.split('|');
-                $.ajax({
-                    async: false,
-                    type: 'POST',
-                    url: `/get-enum-values`,
-                    data: {
-                        'enumName': colTypeArr[0]
-                    },
-                    dataType: 'json',
-                    success: function (r) {
-                        options = '';
-                        $.each(r, (i, v) => {
-                            options += `<option value="${v.Value}" ${keyword == v.Value ? 'selected="selected"' : ''}>${v.Name}</option>`;
-                        });
-                    },
-                    error: function (e) {
-                        notify(e.responseText, 'error');
-                    }
+            if (enumList.length > 0) {
+                options = '';
+                $.each(enumList, (i, v) => {
+                    options += `<option value="${v.Value}" ${keyword == v.Value ? 'selected="selected"' : ''}>${v.Name}</option>`;
                 });
 
                 formContentTemplate = `<select name="Keyword" class="form-control form-control-sm">${options}</select>`;
@@ -784,7 +796,6 @@ function makeTypeSelectOptions(colType, colRelType) {
                         blockUserAction();
                     }
                 });
-                console.log(optTag);
                 input = '<select name="Keyword" class="form-control form-control-sm">' + optTag + '</select>';
 
                 if (colTypeArr[1].includes('enum'))
@@ -1182,10 +1193,10 @@ function searchButtonHandler() {
     let btn = $(`#${currentTableId}`).parents('.card').find('button.search-btn'),
         cache = getLocalStorageValueWithExpiry(tableCacheName);
 
-    if (cache.Input != '' && !btn.hasClass('active'))
+    if (cache.Input != null && cache.Input != '' && !btn.hasClass('active'))
         btn.addClass('active');
 
-    if (cache.Input == '')
+    if (cache.Input == null && cache.Input == '')
         btn.removeClass('active');
 }
 
@@ -1440,6 +1451,39 @@ function resetAdvancedSearch() {
 
     getTableData(input, 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
 }
+
+//click event for table head (th) to sort the result
+$(document).on('click', 'table.sortable th', function () {
+    const
+        th = $(this),
+        colName = th.data('col'),
+        table = th.parents('table'),
+        pageNumber = table.data('page'),
+        pageSize = table.data('page-size'),
+        editController = table.data('edit-controller');
+
+    if (colName === undefined)
+        return false;
+
+    //prevent to submit reset frequently
+    if (lastSortColumn == 'reset' && colName == 'reset')
+        return false;
+
+    let sortType = table.data('sort-type');
+    if (lastSortColumn != colName) {
+        sortType = 'desc';
+        lastSortColumn = colName;
+    } else {
+        if (sortType == 'desc')
+            sortType = 'asc';
+        else
+            sortType = 'desc';
+    }
+
+    let input = table.next().val();
+
+    getTableData(input, pageNumber, pageSize, colName, sortType, editController);
+});
 
 $(document).ready(function () {
     //chaking sortable table exist in page to proccess local storage cache

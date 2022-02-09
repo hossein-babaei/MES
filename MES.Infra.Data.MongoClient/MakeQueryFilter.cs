@@ -38,6 +38,18 @@ namespace MES.Infra.Data.MongoClient
         //    return filter;
         //}
 
+        public static BsonDocument GetSort(string sortColumn, string sortOrder, string defaultSortColumn)
+        {
+            int order = 1;
+            if (sortOrder == "desc")
+                order = -1;
+
+            if (sortColumn == "reset")
+                return new BsonDocument { { defaultSortColumn, order } };
+            else
+                return new BsonDocument { { sortColumn, order } };
+        }
+
         public static List<BsonDocument> GetManyRelationFilter(string inputData, string modelName)
         {
             var result = new List<BsonDocument>();
@@ -357,12 +369,13 @@ namespace MES.Infra.Data.MongoClient
                             var stringFilter = new BsonDocument();
                             if (item.Status == 0)
                             {
+                                var x = Regex.Escape(value);
                                 stringFilter = item.Type switch
                                 {
                                     "eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$ne", value)),
-                                    "%a%" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$not", new BsonRegularExpression(new Regex(value, RegexOptions.IgnoreCase)))),
-                                    "a%" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$not", new BsonRegularExpression(new Regex($"^{value}", RegexOptions.IgnoreCase)))),
-                                    "%a" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$not", new BsonRegularExpression(new Regex($"{value}$", RegexOptions.IgnoreCase)))),
+                                    "%a%" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$not", new BsonRegularExpression(new Regex(Regex.Escape(value), RegexOptions.IgnoreCase)))),
+                                    "a%" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$not", new BsonRegularExpression(new Regex($"^{Regex.Escape(value)}", RegexOptions.IgnoreCase)))),
+                                    "%a" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$not", new BsonRegularExpression(new Regex($"{Regex.Escape(value)}$", RegexOptions.IgnoreCase)))),
                                     ">" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$gt", value)),
                                     "<" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$lt", value)),
                                     ">eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$gte", value)),
@@ -375,9 +388,9 @@ namespace MES.Infra.Data.MongoClient
                                 stringFilter = item.Type switch
                                 {
                                     "eq" => new BsonDocument().Add(item.Column, value),
-                                    "%a%" => new BsonDocument().Add(item.Column, new BsonRegularExpression(new Regex(value, RegexOptions.IgnoreCase))),
-                                    "a%" => new BsonDocument().Add(item.Column, new BsonRegularExpression(new Regex($"^{value}", RegexOptions.IgnoreCase))),
-                                    "%a" => new BsonDocument().Add(item.Column, new BsonRegularExpression(new Regex($"{value}$", RegexOptions.IgnoreCase))),
+                                    "%a%" => new BsonDocument().Add(item.Column, new BsonRegularExpression(new Regex(Regex.Escape(value), RegexOptions.IgnoreCase))),
+                                    "a%" => new BsonDocument().Add(item.Column, new BsonRegularExpression(new Regex($"^{Regex.Escape(value)}", RegexOptions.IgnoreCase))),
+                                    "%a" => new BsonDocument().Add(item.Column, new BsonRegularExpression(new Regex($"{Regex.Escape(value)}$", RegexOptions.IgnoreCase))),
                                     ">" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$gt", value)),
                                     "<" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$lt", value)),
                                     ">eq" => new BsonDocument().Add(item.Column, new BsonDocument().Add("$gte", value)),

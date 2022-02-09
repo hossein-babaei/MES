@@ -37,10 +37,9 @@ namespace MES.Infra.Data.MongoClient.Services
             };
         }
 
-        public async Task<LogMonitorPageModel> GetAsync(BsonDocument filters, int pageNumber, int pageSize)
+        public async Task<LogMonitorPageModel> GetAsync(BsonDocument filters, BsonDocument sort, int pageNumber, int pageSize)
         {
-            var data = await _logMonitorCollection.Find(filters)
-                .Sort(Builders<LogMonitorModel>.Sort.Descending(a => a.UtcTimeStamp))
+            var data = await _logMonitorCollection.Find(filters).Sort(sort)
                 .Skip((pageNumber - 1) * pageSize).Limit(pageSize).ToListAsync();
 
             var totalItemCount = await _logMonitorCollection.CountDocumentsAsync(filters);

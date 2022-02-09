@@ -185,9 +185,14 @@ namespace MES.Infra.Data.Repository.Helpers
                                 var values = keyword.Split("||", StringSplitOptions.RemoveEmptyEntries);
 
                                 if (values.Length == 1)
+                                    //it can be like this
+                                    //query += $"{foreignKey}={values[0]}";
                                     query += $"({MakeDecision(status, type, foreignKey, values[0])})";
                                 else
                                 {
+                                    //it can be like this
+                                    //query += $"{foreignKey} IN ({string.Join(',', values)})";
+
                                     string queryExt = "";
                                     for (int i = 0; i < values.Length; i++)
                                     {
