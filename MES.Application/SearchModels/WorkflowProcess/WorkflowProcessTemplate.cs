@@ -17,7 +17,7 @@ namespace MES.Application.SearchModels.WorkflowProcess
         public string ModifierUserId { get; set; }
         public ApplicationUserSearchModel Modifier { get; set; }
 
-        public WorkflowTempInfo WorkflowTempInfo_WorkflowProcessTemplateId { get; set; }
-        public ICollection<WorkflowInfo> Workflow_WorkFlowProcessTemplateId { get; set; }
+        public WorkflowTempInfoSearchModel WorkflowTempInfo_WorkflowProcessTemplateId { get; set; }
+        public ICollection<WorkflowInfoSearchModel> Workflow_WorkFlowProcessTemplateId { get; set; }
     }
 }

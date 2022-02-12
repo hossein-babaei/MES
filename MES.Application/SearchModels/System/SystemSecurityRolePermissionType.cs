@@ -1,35 +1,18 @@
-﻿using MES.Application.Library.Attributes;
-using MES.Application.Library.Enums;
-using Microsoft.EntityFrameworkCore;
-using System;
+﻿using MES.Application.Library.Enums;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MES.Application.SearchModels
 {
-    [Index(nameof(RowId), IsUnique = true)]
-    public class SystemSecurityRolePermissionType
+    public class SystemSecurityRolePermissionTypeSearchModel
     {
-        [Key]
         public long Id { get; set; }
 
-        [Required]
         [EnumDataType(typeof(SystemPermissionTypes))]
         public SystemPermissionTypes Type { get; set; }
 
-        [Required]
         [ForeignKey(nameof(SystemSecurityRolePermission))]
         public long RolePermissionId { get; set; }
-        public SystemSecurityRolePermission SystemSecurityRolePermission { get; set; }
-
-        [Required]
-        [IgnoreProperty]
-        [StringLength(36)]
-        public string RowId { get; set; } = Guid.NewGuid().ToString();
-
-        [Required]
-        [IgnoreProperty]
-        [Timestamp]
-        public byte[] RowVersion { get; set; } = new byte[] { (byte)DateTime.Now.Ticks };
+        public SystemSecurityRolePermissionSearchModel SystemSecurityRolePermission { get; set; }
     }
 }

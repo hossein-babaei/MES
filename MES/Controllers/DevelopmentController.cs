@@ -3,6 +3,7 @@ using MES.Application.Interfaces.System;
 using MES.Application.Library.StaticContents;
 using MES.Domain.Base.Interfaces;
 using MES.Domain.Models;
+using MES.Domain.Models.System;
 using MES.Infra.Data.Context;
 using MES.Infra.Data.MongoClient;
 using Microsoft.AspNetCore.Authorization;
@@ -265,6 +266,109 @@ namespace MES.Controllers
         }
 
         #region Update Models
+        [HttpGet]
+        [Display(Name = "Update Search Models")]
+        public async Task<IActionResult> UpdateSearchModels()
+        {
+            try
+            {
+                var freshData = ReadSearchModels.GetAll(_environment.ContentRootPath.Remove(_environment.ContentRootPath.Length - 4) + "\\MES.Application\\SearchModels");
+
+                var currentData = await db.SystemSearchModel.Include(o => o.Properties_SystemSearchModelId).ToListAsync();
+
+                #region Create Or Update Section
+
+                foreach (var item in freshData)
+                {
+                    SystemSearchModel itemToAdd;
+
+                    if (currentData.Any(a => a.Name.Equals(item.Name) && a.Path.Equals(item.Path)))
+                    {
+                        itemToAdd = currentData.First(a => a.Name.Equals(item.Name) && a.Path.Equals(item.Path));
+                        if (itemToAdd.Namespace != item.Namespace)
+                            itemToAdd.Namespace = item.Namespace;
+
+                        if (itemToAdd.AutoCompletePath != item.AutoCompletePath)
+                            itemToAdd.AutoCompletePath = item.AutoCompletePath;
+
+                        if (!string.IsNullOrWhiteSpace(item.DefaultSelectedProperty) && itemToAdd.DefaultSelectedProperty != item.DefaultSelectedProperty)
+                            itemToAdd.DefaultSelectedProperty = item.DefaultSelectedProperty;
+
+                        if (itemToAdd.SearchPath != item.SearchPath)
+                            itemToAdd.SearchPath = item.SearchPath;
+                    }
+                    else
+                    {
+                        itemToAdd = new SystemSearchModel
+                        {
+                            AutoCompletePath = item.AutoCompletePath,
+                            SearchPath = item.SearchPath,
+                            Name = item.Name,
+                            Path = item.Path,
+                            Namespace = item.Namespace,
+                            Properties_SystemSearchModelId = new List<SystemSearchModelProperty>(),
+                            DefaultSelectedProperty = item.Properties.Any() ? !string.IsNullOrWhiteSpace(item.DefaultSelectedProperty) ? item.DefaultSelectedProperty : item.Properties.First().Name : ""
+                        };
+                        db.Add(itemToAdd);
+                    }
+
+                    foreach (var prop in item.Properties)
+                        if (!prop.Name.Equals("RowVersion") && !prop.Name.Equals("RowId"))
+                            if (!itemToAdd.Properties_SystemSearchModelId.Any(o => o.Name == prop.Name))
+                            {
+                                if (!prop.Type.Equals("IFormFile") && !prop.Type.Contains("[]"))
+                                    itemToAdd.Properties_SystemSearchModelId.Add(new SystemSearchModelProperty
+                                    {
+                                        Name = prop.Name,
+                                        Type = prop.Type.Replace("?", ""),
+                                        RelationType = prop.RelationType,
+                                        SystemSearchModelId = itemToAdd.Id
+                                    });
+                            }
+                            else
+                            {
+                                var property = itemToAdd.Properties_SystemSearchModelId.Where(o => o.Name == prop.Name).FirstOrDefault();
+
+                                if (property.Type != prop.Type)
+                                    property.Type = prop.Type;
+
+                                if (property.RelationType != prop.RelationType)
+                                    property.RelationType = prop.RelationType;
+
+                                if (property.AutoCompleteStatus != prop.AutoCompleteStatus)
+                                    property.AutoCompleteStatus = prop.AutoCompleteStatus;
+                            }
+                }
+                #endregion
+
+                #region Delete Section
+
+                foreach (var currentD in currentData)
+                {
+                    var freshD = freshData.Where(o => o.Name.Equals(currentD.Name));
+                    if (!freshD.Any())
+                        db.Remove(currentD);
+                    else
+                        foreach (var prop in currentD.Properties_SystemSearchModelId)
+                            if (!freshD.Any(o => o.Properties.Any(p => p.Name == prop.Name)))
+                                db.Remove(prop);
+                }
+                #endregion
+
+                await db.SaveChangesAsync();
+
+                if (!Request.Headers["Referer"].Any())
+                    return Ok("Done");
+                else
+                    return Redirect(Request.Headers["Referer"].ToString());
+            }
+            catch (Exception ex)
+            {
+                return Ok(@$"{ex.InnerException}\c\n{ex.Message}");
+            }
+        }
+
+
         /// <summary>
         ///   This use to read models file from folder asign (using in advanced search) and save data to database.
         /// </summary>
@@ -348,8 +452,7 @@ namespace MES.Controllers
                                     Name = prop.Name,
                                     Type = prop.Type.Replace("?", ""),
                                     RelationType = prop.RelationType,
-                                    SystemModelId = itemToAdd.Id,
-                                    SearchVisibility = prop.SearchVisibility
+                                    SystemModelId = itemToAdd.Id
                                 });
                         }
                         else

@@ -3,6 +3,7 @@ using MES.Application.Library.Enums;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MES.Domain.Models.System
 {
@@ -12,8 +13,10 @@ namespace MES.Domain.Models.System
         [Key]
         public long Id { get; set; }
 
+        [EnumDataType(typeof(EmailReceiverType))]
         public EmailReceiverType Type { get; set; }
 
+        [ForeignKey(nameof(SystemMail))]
         public long SystemMailId { get; set; }
         public SystemMail SystemMail { get; set; }
 

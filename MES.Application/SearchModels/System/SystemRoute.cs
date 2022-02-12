@@ -1,56 +1,25 @@
-﻿using MES.Application.Library.Attributes;
-using MES.Application.Library.Enums;
-using Microsoft.EntityFrameworkCore;
-using System;
+﻿using MES.Application.Library.Enums;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MES.Application.SearchModels
 {
-    [Index(nameof(RowId), IsUnique = true)]
-    public class SystemRoute
+    public class SystemRouteSearchModel
     {
-        [Key]
         public long Id { get; set; }
-
-        [StringLength(128)]
-        [Display(Name = "SystemRoute**ControllerName")]
-        [Required(ErrorMessage = "Filling {0} is required.")]
         public string ControllerName { get; set; }
-
-        [StringLength(128)]
-        [Display(Name = "SystemRoute**ActionName")]
-        [Required(ErrorMessage = "Filling {0} is required.")]
         public string ActionName { get; set; }
-
-        [Display(Name = "SystemRoute**QueryString")]
         public string QueryString { get; set; }
-
-        [StringLength(128)]
-        [Display(Name = "SystemRoute**DisplayName")]
-        [Required(ErrorMessage = "Filling {0} is required.")]
         public string DisplayName { get; set; }
 
-        [Display(Name = "SystemRoute**Type")]
-        [Required(ErrorMessage = "Filling {0} is required.")]
         [EnumDataType(typeof(SystemRouteTypes))]
-        public SystemRouteTypes Type { get; set; } = SystemRouteTypes.Other;
+        public SystemRouteTypes Type { get; set; }
 
         [ForeignKey(nameof(SystemFunction))]
         public long? FunctionId { get; set; }
-        public SystemFunction SystemFunction { get; set; }
+        public SystemFunctionSearchModel SystemFunction { get; set; }
 
-        public ICollection<SystemNavigationMap> SystemNavigationMaps_RouteId { get; set; }
-
-        [Required]
-        [IgnoreProperty]
-        [StringLength(36)]
-        public string RowId { get; set; } = Guid.NewGuid().ToString();
-
-        [Required]
-        [IgnoreProperty]
-        [Timestamp]
-        public byte[] RowVersion { get; set; } = new byte[] { (byte)DateTime.Now.Ticks };
+        public ICollection<SystemNavigationMapSearchModel> SystemNavigationMaps_RouteId { get; set; }
     }
 }

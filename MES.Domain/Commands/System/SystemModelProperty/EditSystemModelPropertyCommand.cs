@@ -9,13 +9,12 @@ namespace MES.Domain.Commands.System.SystemModelProperty
 
         }
 
-        public EditSystemModelPropertyCommand(long id, string type, string name, SystemModelPropertyRelationType relationType, bool searchVisibility, long systemModelId)
+        public EditSystemModelPropertyCommand(long id, string type, string name, SystemModelPropertyRelationType relationType, long systemModelId)
         {
             Id = id;
             Type = type;
             Name = name;
             RelationType = relationType;
-            SearchVisibility = searchVisibility;
             SystemModelId = systemModelId;
         }
     }

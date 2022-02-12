@@ -2,7 +2,7 @@
 
 namespace MES.Application.SearchModels.Workflow
 {
-    public class WorkflowMessageCategory
+    public class WorkflowMessageCategorySearchModel
     {
         public long Id { get; set; }
         public string Title { get; set; }

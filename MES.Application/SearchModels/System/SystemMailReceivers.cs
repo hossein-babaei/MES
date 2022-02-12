@@ -1,30 +1,18 @@
-﻿using MES.Application.Library.Attributes;
-using MES.Application.Library.Enums;
-using Microsoft.EntityFrameworkCore;
-using System;
+﻿using MES.Application.Library.Enums;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MES.Application.SearchModels.System
 {
-    [Index(nameof(RowId), IsUnique = true)]
-    public class SystemMailReceivers
+    public class SystemMailReceiversSearchModel
     {
-        [Key]
         public long Id { get; set; }
 
+        [EnumDataType(typeof(EmailReceiverType))]
         public EmailReceiverType Type { get; set; }
 
+        [ForeignKey(nameof(SystemMail))]
         public long SystemMailId { get; set; }
-        public SystemMail SystemMail { get; set; }
-
-        [Required]
-        [IgnoreProperty]
-        [StringLength(36)]
-        public string RowId { get; set; } = Guid.NewGuid().ToString();
-
-        [Required]
-        [IgnoreProperty]
-        [Timestamp]
-        public byte[] RowVersion { get; set; } = new byte[] { (byte)DateTime.Now.Ticks };
+        public SystemMailSearchModel SystemMail { get; set; }
     }
 }

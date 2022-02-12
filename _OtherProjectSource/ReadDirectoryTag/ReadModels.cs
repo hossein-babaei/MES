@@ -1,5 +1,6 @@
 ﻿using MES.Application.Library.Enums;
 using ReadDirectoryTag.Models;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -65,7 +66,17 @@ namespace ReadDirectoryTag
                 filePathSplited.Last().Replace(".cs", "").StartsWith(filePathSplited[filePathSplited.Length - 2])) ||
                 path.Contains("\\MES.Infra.Data.MongoClient\\ViewModels"))
             {
-                string relativePath = path.Replace("\\", "/");
+                #region Building file path without developer system path dependency
+                string relativePath = "";
+                var relativePathArray = path.Split("\\", StringSplitOptions.RemoveEmptyEntries);
+                int indexOfMES = Array.IndexOf(relativePathArray, "MES");
+
+                if (indexOfMES > -1)
+                    for (int i = Array.IndexOf(relativePathArray, "MES"); i < relativePathArray.Length; i++)
+                        relativePath += $"/{relativePathArray[i]}";
+                else
+                    relativePath = path.Replace("\\", "/");
+                #endregion
 
                 var lines = File.ReadAllLines(path).AsParallel();
 
@@ -199,8 +210,7 @@ namespace ReadDirectoryTag
                         {
                             Name = itemArr[1],
                             Type = type,
-                            RelationType = relType,
-                            SearchVisibility = searchVisibility
+                            RelationType = relType
                         });
 
                         if (!searchVisibility)

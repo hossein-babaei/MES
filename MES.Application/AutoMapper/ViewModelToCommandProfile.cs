@@ -135,9 +135,9 @@ namespace MES.Application.AutoMapper
                 .ConstructUsing(c => new DeleteSystemModelCommand(c.Id));
 
             CreateMap<SystemModelPropertyViewModel, CreateSystemModelPropertyCommand>()
-                .ConstructUsing(c => new CreateSystemModelPropertyCommand(c.Type, c.Name, c.RelationType, c.SearchVisibility, c.SystemModelId));
+                .ConstructUsing(c => new CreateSystemModelPropertyCommand(c.Type, c.Name, c.RelationType, c.SystemModelId));
             CreateMap<SystemModelPropertyViewModel, EditSystemModelPropertyCommand>()
-                .ConstructUsing(c => new EditSystemModelPropertyCommand(c.Id, c.Type, c.Name, c.RelationType, c.SearchVisibility, c.SystemModelId));
+                .ConstructUsing(c => new EditSystemModelPropertyCommand(c.Id, c.Type, c.Name, c.RelationType, c.SystemModelId));
             CreateMap<SystemModelPropertyViewModel, DeleteSystemModelPropertyCommand>()
                 .ConstructUsing(c => new DeleteSystemModelPropertyCommand(c.Id));
 

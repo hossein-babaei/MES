@@ -7,6 +7,11 @@ namespace MES.Infra.Data.Migrations
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropColumn(
+                name: "SearchVisibility",
+                schema: "dbo",
+                table: "SystemModelProperties");
+
             migrationBuilder.CreateTable(
                 name: "SystemSearchModel",
                 schema: "dbo",
@@ -85,6 +90,14 @@ namespace MES.Infra.Data.Migrations
             migrationBuilder.DropTable(
                 name: "SystemSearchModel",
                 schema: "dbo");
+
+            migrationBuilder.AddColumn<bool>(
+                name: "SearchVisibility",
+                schema: "dbo",
+                table: "SystemModelProperties",
+                type: "bit",
+                nullable: false,
+                defaultValue: false);
         }
     }
 }

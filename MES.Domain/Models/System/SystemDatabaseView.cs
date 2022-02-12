@@ -21,6 +21,7 @@ namespace MES.Domain.Models.System
 
         [Display(Name = "SystemDatabaseViews**ViewType")]
         [Required(ErrorMessage = "Filling {0} is required.")]
+        [EnumDataType(typeof(SystemDatabaseViewType))]
         public SystemDatabaseViewType ViewType { get; set; }
 
         [Required]

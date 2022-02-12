@@ -23,6 +23,7 @@ namespace MES.Domain.Models.System
 
         [Display(Name = "SystemCompanySmsTemplate**TemplateType")]
         [Required(ErrorMessage = "Filling {0} is required.")]
+        [EnumDataType(typeof(SmsTemplateType))]
         public SmsTemplateType TemplateType { get; set; }
 
         [Required(ErrorMessage = "Filling {0} is required.")]

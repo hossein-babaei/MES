@@ -27,10 +27,6 @@ namespace MES.Domain.Models
         [EnumDataType(typeof(SystemModelPropertyRelationType))]
         public SystemModelPropertyRelationType RelationType { get; set; } = SystemModelPropertyRelationType.None;
 
-        [Display(Name = "SystemModelProperty**SearchVisibility")]
-        [Required(ErrorMessage = "Filling {0} is required.")]
-        public bool SearchVisibility { get; set; } = false;
-
         [Required]
         [ForeignKey(nameof(SystemModel))]
         public long SystemModelId { get; set; }

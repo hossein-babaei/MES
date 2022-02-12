@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 
 namespace MES.Application.SearchModels
 {
-    public class SystemSecurityRoleDataPermission
+    public class SystemSecurityRoleDataPermissionSearchModel
     {
     }
 }

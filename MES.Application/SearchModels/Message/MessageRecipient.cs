@@ -2,7 +2,7 @@
 
 namespace MES.Application.SearchModels.Message
 {
-    public class MessageRecipient
+    public class MessageRecipientSearchModel
     {
         public long Id { get; set; }
         public bool IsRead { get; set; }

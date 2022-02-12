@@ -17,6 +17,9 @@ using Microsoft.Extensions.Caching.Distributed;
 using Newtonsoft.Json;
 using AutoMapper;
 using MES.Application.Library.Models;
+using MES.Application.Library.Extensions;
+using Microsoft.Extensions.Localization;
+using System.Globalization;
 
 namespace MES.Mvc.Controllers
 {
@@ -28,8 +31,11 @@ namespace MES.Mvc.Controllers
         private readonly ISystemUserService _userService;
         private readonly IAdvancedSearchService _advancedSearch;
         private readonly IMapper _autoMapper;
+        private readonly IStringLocalizer<MessageResource> _localizer;
 
-        public SearchController(ApplicationDbContext context, IMemoryCache memoryCache, IDistributedCache distributedCache, ISystemUserService userService, IAdvancedSearchService advancedSearch, IMapper autoMapper)
+        private readonly string culture = CultureInfo.CurrentCulture.Name;
+
+        public SearchController(ApplicationDbContext context, IMemoryCache memoryCache, IDistributedCache distributedCache, ISystemUserService userService, IAdvancedSearchService advancedSearch, IMapper autoMapper, IStringLocalizer<MessageResource> localizer)
         {
             db = context;
             _memoryCache = memoryCache;
@@ -37,6 +43,7 @@ namespace MES.Mvc.Controllers
             _userService = userService;
             _advancedSearch = advancedSearch;
             _autoMapper = autoMapper;
+            _localizer = localizer;
         }
 
         [HttpPost("/get-enum-values")]
@@ -134,6 +141,33 @@ namespace MES.Mvc.Controllers
         #endregion
 
         #region SystemTranslate
+        [HttpPost]
+        public async Task<IActionResult> SystemTranslateAutoComplete(string keyword)
+        {
+            var properties = await
+                (from a in db.SystemSearchModel
+                 join b in db.SystemSearchModelProperties on a.Id equals b.SystemSearchModelId
+                 where b.AutoCompleteStatus
+                 select b.Name)
+                .AsNoTracking().ToListAsync();
+
+            var query = AutoCompleteQueryBuilder.Build("SystemTranslate", keyword, "Id", properties);
+
+            var data = await db.SystemTranslate.FromSqlRaw(query).Include(a => a.SystemLanguage).Select(a => new { a.Key, a.Value, a.SystemLanguage.Name }).Take(30).ToListAsync();
+
+            return Json(
+                new
+                {
+                    Columns = new
+                    {
+                        Col1 = _localizer["Key"],
+                        Col2 = _localizer["Value"],
+                        Col3 = _localizer["Language"]
+                    },
+                    Data = data
+                });
+        }
+
         [HttpPost]
         public async Task<IActionResult> SystemTranslate(PagedListRequestModel request)
         {

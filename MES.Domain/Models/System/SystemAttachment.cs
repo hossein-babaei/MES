@@ -15,6 +15,7 @@ namespace MES.Domain.Models.System
 
         [Display(Name = "SystemAttachment**Type")]
         [Required(ErrorMessage = "Filling {0} is required.")]
+        [EnumDataType(typeof(SystemAttachmentType))]
         public SystemAttachmentType Type { get; set; }
 
         [Display(Name = "SystemAttachment**Name")]

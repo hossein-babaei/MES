@@ -13,6 +13,7 @@ namespace MES.Domain.Models.System
         [Key]
         public long Id { get; set; }
 
+        [EnumDataType(typeof(SystemCompanyMailType))]
         public SystemCompanyMailType MailType { get; set; }
 
         [StringLength(256)]
