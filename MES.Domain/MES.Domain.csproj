@@ -14,4 +14,10 @@
     <ProjectReference Include="..\MES.Domain.Core\MES.Domain.Core.csproj" />
     <ProjectReference Include="..\_OtherProjectSource\X.PagedList\X.PagedList.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Folder Include="CommandHandlers\System\SystemSearchModelProperty\" />
+    <Folder Include="CommandHandlers\System\SystemSearchModel\" />
+    <Folder Include="Commands\System\SystemSearchModelProperty\" />
+    <Folder Include="Commands\System\SystemSearchModel\" />
+  </ItemGroup>
 </Project>

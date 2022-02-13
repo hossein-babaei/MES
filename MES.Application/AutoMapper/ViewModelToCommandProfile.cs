@@ -19,6 +19,8 @@ using MES.Domain.Commands.System.SystemModelProperty;
 using MES.Domain.Commands.System.SystemModule;
 using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
+using MES.Domain.Commands.System.SystemSearchModel;
+using MES.Domain.Commands.System.SystemSearchModelProperty;
 using MES.Domain.Commands.System.SystemSecurityUserPermission;
 using MES.Domain.Commands.System.SystemSubModule;
 using MES.Domain.Commands.System.SystemTranslate;
@@ -182,6 +184,20 @@ namespace MES.Application.AutoMapper
                 .ConstructUsing(c => new EditSystemRouteCommand(c.Id, c.ControllerName, c.ActionName, c.QueryString, c.DisplayName, c.Type, c.FunctionId));
             CreateMap<SystemRouteViewModel, DeleteSystemRouteCommand>()
                 .ConstructUsing(c => new DeleteSystemRouteCommand(c.Id));
+
+            CreateMap<SystemSearchModelViewModel, CreateSystemSearchModelCommand>()
+               .ConstructUsing(c => new CreateSystemSearchModelCommand(c.Name, c.Path, c.Namespace, c.SearchPath, c.AutoCompletePath, c.DefaultSelectedProperty));
+            CreateMap<SystemSearchModelViewModel, EditSystemSearchModelCommand>()
+                .ConstructUsing(c => new EditSystemSearchModelCommand(c.Id, c.Name, c.Path, c.Namespace, c.SearchPath, c.AutoCompletePath, c.DefaultSelectedProperty));
+            CreateMap<SystemSearchModelViewModel, DeleteSystemSearchModelCommand>()
+                .ConstructUsing(c => new DeleteSystemSearchModelCommand(c.Id));
+
+            CreateMap<SystemSearchModelPropertyViewModel, CreateSystemSearchModelPropertyCommand>()
+                .ConstructUsing(c => new CreateSystemSearchModelPropertyCommand(c.Type, c.Name, c.RelationType, c.AutoCompleteStatus, c.SystemSearchModelId));
+            CreateMap<SystemSearchModelPropertyViewModel, EditSystemSearchModelPropertyCommand>()
+                .ConstructUsing(c => new EditSystemSearchModelPropertyCommand(c.Id, c.Type, c.Name, c.RelationType, c.AutoCompleteStatus, c.SystemSearchModelId));
+            CreateMap<SystemSearchModelPropertyViewModel, DeleteSystemSearchModelPropertyCommand>()
+                .ConstructUsing(c => new DeleteSystemSearchModelPropertyCommand(c.Id));
 
             CreateMap<SystemSecurityUserPermissionViewModel, CreateSystemSecurityUserPermissionCommand>()
                 .ConstructUsing(c => new CreateSystemSecurityUserPermissionCommand(c.UserId, c.ModuleId, c.SubModuleId, c.FunctionId, c.RolePermissionType));

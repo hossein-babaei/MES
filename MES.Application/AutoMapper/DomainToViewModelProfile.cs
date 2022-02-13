@@ -80,6 +80,13 @@ namespace MES.Application.AutoMapper
 
             CreateMap<SystemRoute, SystemRouteViewModel>();
 
+            CreateMap<SystemSearchModel, SystemSearchModelViewModel>();
+            CreateMap<SystemSearchModel, SystemSearchModelsCacheModel>()
+                .ForMember(dto => dto.Properties, conf => conf.MapFrom(item => item.Properties_SystemSearchModelId));
+
+            CreateMap<SystemSearchModelProperty, SystemSearchModelPropertyViewModel>();
+            CreateMap<SystemSearchModelProperty, SystemSearchModelPropertyCacheModel>();
+
             CreateMap<SystemSecurityUserPermission, SystemSecurityUserPermissionViewModel>();
 
             CreateMap<SystemSecurityUserPermissionType, SystemSecurityUserPermissionTypeViewModel>();

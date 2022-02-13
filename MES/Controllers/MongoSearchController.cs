@@ -10,6 +10,7 @@ using MES.Infra.Data.MongoClient.Services;
 using MES.Mvc.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Caching.Memory;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using Newtonsoft.Json;
@@ -24,14 +25,16 @@ namespace MES.Mvc.Controllers
     {
         private readonly IMapper _autoMapper;
         private readonly IDistributedCache _distributedCache;
+        private readonly IMemoryCache _memoryCache;
         private readonly LogMonitorService _logMonitorService;
         private readonly ISystemLanguageService _systemLanguageService;
         private readonly ISystemTranslateService _systemTranslateService;
 
-        public MongoSearchController(IMapper autoMapper, IDistributedCache distributedCache, LogMonitorService logMonitorService, ISystemLanguageService systemLanguageService, ISystemTranslateService systemTranslateService)
+        public MongoSearchController(IMapper autoMapper, IDistributedCache distributedCache, IMemoryCache memoryCache, LogMonitorService logMonitorService, ISystemLanguageService systemLanguageService, ISystemTranslateService systemTranslateService)
         {
             _autoMapper = autoMapper;
             _distributedCache = distributedCache;
+            _memoryCache = memoryCache;
             _logMonitorService = logMonitorService;
             _systemLanguageService = systemLanguageService;
             _systemTranslateService = systemTranslateService;
@@ -40,7 +43,8 @@ namespace MES.Mvc.Controllers
         [HttpPost("/mongo-search")]
         public async Task<JsonResult> Index(string modelName)
         {
-            var models = JsonConvert.DeserializeObject<List<SystemModelWithPropetiesForCacheModel>>(_distributedCache.GetString(DistributedCacheIds.SystemModels.ToString()));
+            var models = _memoryCache.Get<List<SystemSearchModelsCacheModel>>(MemoryCacheIds.SystemSearchModel.ToString());
+            //var models = JsonConvert.DeserializeObject<List<SystemModelWithPropetiesForCacheModel>>(_distributedCache.GetString(DistributedCacheIds.SystemModels.ToString()));
             var model = models.FirstOrDefault(a => a.Name.Equals(modelName));
 
             List<string> translateKeys = new();

@@ -35,7 +35,8 @@ namespace MES.Mvc.Middlewares
             ISystemTranslateService translateService,
             ISystemModelService systemModelService,
             ISystemEnumService systemEnumService,
-            ISystemUserService systemUserService)
+            ISystemUserService systemUserService,
+            ISystemSearchModelService systemSearchModelService)
         {
             //getting all cache keys
             var cacheKeys = memoryCache.CacheKeys();
@@ -62,6 +63,16 @@ namespace MES.Mvc.Middlewares
                 distributedCache.SetString(DistributedCacheIds.SystemModels.ToString(), data, new DistributedCacheEntryOptions
                 {
                     SlidingExpiration = TimeSpan.FromMinutes(600)
+                });
+            }
+
+            //search models cache
+            if (!cacheKeys.Contains(MemoryCacheIds.SystemSearchModel.ToString()))
+            {
+                memoryCache.Set(MemoryCacheIds.SystemSearchModel.ToString(), await systemSearchModelService.GetModelWithPropertiesForCache(), new MemoryCacheEntryOptions
+                {
+                    SlidingExpiration = TimeSpan.FromHours(2),
+                    Priority = CacheItemPriority.High
                 });
             }
 

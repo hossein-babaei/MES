@@ -1,5 +1,6 @@
 ﻿@model IEnumerable<ChatSidebarVM>
 @using Microsoft.Extensions.Caching.Memory
+@using System.Security.Claims
 @inject IMemoryCache memoryCache
 
 @{
@@ -7,7 +8,7 @@
     var lang = CultureInfo.CurrentCulture.Name;
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
 
-    var userProfile = memoryCache.Get<MES.Application.Library.Models.UserProfileModel>(MemoryCacheIds.UserProfile.ToString());
+    var userProfile = memoryCache.Get<MES.Application.Library.Models.UserProfileModel>($"{MemoryCacheIds.UserProfile.ToString()}-{User.FindFirstValue(ClaimTypes.NameIdentifier)}");
 }
 
 @section TelerikCss{

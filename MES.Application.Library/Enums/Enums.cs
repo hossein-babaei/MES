@@ -250,6 +250,7 @@
         UserPermissionTree,
         SecurityRouteWithFunction,
         UserProfileList,
+        SystemSearchModel,
         SystemModulesWithSubmoduleAndFunctions
     }
 

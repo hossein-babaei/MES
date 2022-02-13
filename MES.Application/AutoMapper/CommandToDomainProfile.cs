@@ -13,9 +13,13 @@ using MES.Domain.Commands.System.SystemHelp;
 using MES.Domain.Commands.System.SystemLanguage;
 using MES.Domain.Commands.System.SystemLoginSlider;
 using MES.Domain.Commands.System.SystemMail;
+using MES.Domain.Commands.System.SystemModel;
+using MES.Domain.Commands.System.SystemModelProperty;
 using MES.Domain.Commands.System.SystemModule;
 using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
+using MES.Domain.Commands.System.SystemSearchModel;
+using MES.Domain.Commands.System.SystemSearchModelProperty;
 using MES.Domain.Commands.System.SystemSecurityUserPermission;
 using MES.Domain.Commands.System.SystemSubModule;
 using MES.Domain.Commands.System.SystemTranslate;
@@ -94,6 +98,22 @@ namespace MES.Application.AutoMapper
             CreateMap<CreateSystemMailCommand, SystemMail>();
             CreateMap<EditSystemMailCommand, SystemMail>();
             CreateMap<DeleteSystemMailCommand, SystemMail>();
+
+            CreateMap<CreateSystemModelCommand, SystemModel>();
+            CreateMap<EditSystemModelCommand, SystemModel>();
+            CreateMap<DeleteSystemModelCommand, SystemModel>();
+
+            CreateMap<CreateSystemModelPropertyCommand, SystemModelProperty>();
+            CreateMap<EditSystemModelPropertyCommand, SystemModelProperty>();
+            CreateMap<DeleteSystemModelPropertyCommand, SystemModelProperty>();
+
+            CreateMap<CreateSystemSearchModelPropertyCommand, SystemSearchModelProperty>();
+            CreateMap<EditSystemSearchModelPropertyCommand, SystemSearchModelProperty>();
+            CreateMap<DeleteSystemSearchModelPropertyCommand, SystemSearchModelProperty>();
+
+            CreateMap<CreateSystemSearchModelCommand, SystemSearchModel>();
+            CreateMap<EditSystemSearchModelCommand, SystemSearchModel>();
+            CreateMap<DeleteSystemSearchModelCommand, SystemSearchModel>();
 
             CreateMap<CreateSystemHelpCommand, SystemHelp>();
             CreateMap<EditSystemHelpCommand, SystemHelp>();

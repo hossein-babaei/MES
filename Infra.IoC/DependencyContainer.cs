@@ -26,6 +26,8 @@ using MES.Domain.CommandHandlers.System.SystemModelProperty;
 using MES.Domain.CommandHandlers.System.SystemModule;
 using MES.Domain.CommandHandlers.System.SystemRole;
 using MES.Domain.CommandHandlers.System.SystemRoute;
+using MES.Domain.CommandHandlers.System.SystemSearchModel;
+using MES.Domain.CommandHandlers.System.SystemSearchModelProperty;
 using MES.Domain.CommandHandlers.System.SystemSecurityUserPermission;
 using MES.Domain.CommandHandlers.System.SystemSecurityUserPermission.Custom;
 using MES.Domain.CommandHandlers.System.SystemSecurityUserPermissionType;
@@ -62,6 +64,8 @@ using MES.Domain.Commands.System.SystemModelProperty;
 using MES.Domain.Commands.System.SystemModule;
 using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
+using MES.Domain.Commands.System.SystemSearchModel;
+using MES.Domain.Commands.System.SystemSearchModelProperty;
 using MES.Domain.Commands.System.SystemSecurityUserPermission;
 using MES.Domain.Commands.System.SystemSecurityUserPermission.Custom;
 using MES.Domain.Commands.System.SystemSecurityUserPermissionType;
@@ -214,6 +218,14 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<DeleteUserPermissionTypeByPermissionIdListCommand, List<PresentationNotifierModel>>, DeleteUserPermissionTypeByPermissionIdListHandler>();
             services.AddScoped<IRequestHandler<EditUserPermissionsCommand, List<PresentationNotifierModel>>, EditUserPermissionsHandler>();
 
+            services.AddScoped<IRequestHandler<CreateSystemSearchModelCommand, List<PresentationNotifierModel>>, CreateSystemSearchModelHandler>();
+            services.AddScoped<IRequestHandler<EditSystemSearchModelCommand, List<PresentationNotifierModel>>, EditSystemSearchModelHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemSearchModelCommand, List<PresentationNotifierModel>>, DeleteSystemSearchModelHandler>();
+
+            services.AddScoped<IRequestHandler<CreateSystemSearchModelPropertyCommand, List<PresentationNotifierModel>>, CreateSystemSearchModelPropertyHandler>();
+            services.AddScoped<IRequestHandler<EditSystemSearchModelPropertyCommand, List<PresentationNotifierModel>>, EditSystemSearchModelPropertyHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemSearchModelPropertyCommand, List<PresentationNotifierModel>>, DeleteSystemSearchModelPropertyHandler>();
+
             services.AddScoped<IRequestHandler<CreateSystemLanguageCommand, List<PresentationNotifierModel>>, CreateSystemLanguageHandler>();
             services.AddScoped<IRequestHandler<EditSystemLanguageCommand, List<PresentationNotifierModel>>, EditSystemLanguageHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemLanguageCommand, List<PresentationNotifierModel>>, DeleteSystemLanguageHandler>();
@@ -290,6 +302,8 @@ namespace MES.IoC
             services.AddScoped<ISystemRouteService, SystemRouteService>();
             services.AddScoped<ISystemModuleService, SystemModuleService>();
             services.AddScoped<ISystemSubModuleService, SystemSubModuleService>();
+            services.AddScoped<ISystemSearchModelService, SystemSearchModelService>();
+            services.AddScoped<ISystemSearchModelPropertyService, SystemSearchModelPropertyService>();
             services.AddScoped<ISystemFunctionService, SystemFunctionService>();
             services.AddScoped<ISystemSecurityUserPermissionService, SystemSecurityUserPermissionService>();
             services.AddScoped<ISystemSecurityUserPermissionTypeService, SystemSecurityUserPermissionTypeService>();
@@ -325,6 +339,8 @@ namespace MES.IoC
             services.AddScoped<ISystemSubModuleRepository, SystemSubModuleRepository>();
             services.AddScoped<ISystemSecurityUserPermissionRepository, SystemSecurityUserPermissionRepository>();
             services.AddScoped<ISystemSecurityUserPermissionTypeRepository, SystemSecurityUserPermissionTypeRepository>();
+            services.AddScoped<ISystemSearchModelRepository, SystemSearchModelRepository>();
+            services.AddScoped<ISystemSearchModelPropertyRepository, SystemSearchModelPropertyRepository>();
             services.AddScoped<ISystemTranslateRepository, SystemTranslateRepository>();
             services.AddScoped<ISystemRoleRepository, SystemRoleRepository>();
             services.AddScoped<ISystemUserRepository, SystemUserRepository>();

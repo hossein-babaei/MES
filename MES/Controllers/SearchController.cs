@@ -68,13 +68,12 @@ namespace MES.Mvc.Controllers
         [HttpPost("/advanced-search")]
         public async Task<IActionResult> AdvancedSearchContent(string modelName, string type)
         {
-            var cachedDataString = await _distributedCache.GetStringAsync(DistributedCacheIds.SystemModels.ToString());
-            var cachedData = JsonConvert.DeserializeObject<List<SystemModelWithPropetiesForCacheModel>>(cachedDataString);
-            var data = cachedData.Where(a => a.Name.ToLower().Equals(modelName.ToLower())).FirstOrDefault();
+            var models = _memoryCache.Get<List<SystemSearchModelsCacheModel>>(MemoryCacheIds.SystemSearchModel.ToString());
+            var data = models.Where(a => a.Name.ToLower().Equals(modelName.ToLower())).FirstOrDefault();
 
             if (data == null) return NotFound();
 
-            data.Properties = data.Properties.Where(a => a.SearchVisibility).ToList();
+            data.Properties = data.Properties.ToList();
             var defaultColumn = data.Properties.Single(a => a.Name.Equals(data.DefaultSelectedProperty));
             if (defaultColumn.RelationType.Equals(SystemModelPropertyRelationType.None) && (defaultColumn.Type.ToLower().Contains("|enum") || defaultColumn.Type.ToLower().Contains("|commaseparatedenum")))
             {
