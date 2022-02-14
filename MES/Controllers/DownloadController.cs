@@ -29,6 +29,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Download System Attachment")]
+        [ActionFunction("System Attachment")]
         public async Task<IActionResult> SystemAttachment(string id)
         {
             if (string.IsNullOrWhiteSpace(id))
@@ -49,6 +50,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Download Message Attachment")]
+        [ActionFunction("System Messaging")]
         public async Task<IActionResult> MessageAttachment(string id)
         {
             if (string.IsNullOrWhiteSpace(id))
@@ -69,6 +71,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Download Ticket Attachment")]
+        [ActionFunction("System Support Ticket")]
         public async Task<IActionResult> TicketAttachment(string id)
         {
             if (string.IsNullOrWhiteSpace(id))

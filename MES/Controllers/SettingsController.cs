@@ -147,6 +147,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "System Language List")]
+        [ActionFunction("System Language")]
         public async Task<IActionResult> SystemLanguage()
         {
             return View(await db.SystemLanguage.OrderBy(a => a.Id).ToListAsync());
@@ -180,6 +181,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Language")]
+        [ActionFunction("System Language")]
         public async Task<IActionResult> CreateSystemLanguage(SystemLanguage s)
         {
             if (ModelState.IsValid)
@@ -226,6 +228,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit System Language")]
+        [ActionFunction("System Language")]
         public async Task<IActionResult> EditSystemLanguage(string id)
         {
             var currentLanguages = await db.SystemLanguage.AsNoTracking().Where(a => !a.RowId.Equals(id)).Select(a => a.Name).ToListAsync();
@@ -239,6 +242,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit System Language")]
+        [ActionFunction("System Language")]
         public async Task<IActionResult> EditSystemLanguage(SystemLanguage s)
         {
             if (ModelState.IsValid)
@@ -273,6 +277,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "System Translate List")]
+        [ActionFunction("System Translate")]
         public async Task<IActionResult> SystemTranslate(int? p, int? size, bool clearSearch = false)
         {
            
@@ -303,6 +308,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Translate")]
+        [ActionFunction("System Translate")]
         public async Task<IActionResult> CreateSystemTranslate(SystemTranslate t)
         {
             if (ModelState.IsValid)
@@ -335,6 +341,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit System Translate")]
+        [ActionFunction("System Translate")]
         public async Task<IActionResult> EditSystemTranslate(string id)
         {
             ViewData["Languages"] = await db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).ToListAsync();
@@ -344,6 +351,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit System Translate")]
+        [ActionFunction("System Translate")]
         public async Task<IActionResult> EditSystemTranslate(SystemTranslate t)
         {
             if (ModelState.IsValid)
@@ -383,6 +391,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Update System Translate Keys ")]
+        [ActionFunction("System Translate")]
         public async Task<IActionResult> UpdateSystemTranslateKeys()
         {
             await _rt.ReadAsync();
@@ -397,6 +406,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Update Language Resource Files")]
+        [ActionFunction("System Translate")]
         public async Task<IActionResult> UpdateResources(int languageId)
         {
             //getting system translate as list
@@ -505,6 +515,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Get Group Annotation Translate (Ajax)")]
+        [ActionFunction("System Translate")]
         public async Task<IActionResult> GetGroupAnnotationTranslate(string keyword, int languageId)
         {
             if (string.IsNullOrWhiteSpace(keyword))
@@ -537,6 +548,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Group Annotation Translate")]
+        [ActionFunction("System Translate")]
         public async Task<IActionResult> SaveGroupAnnotationTranslate(string idList, string newTranslate)
         {
             var arr = idList.Split(',');
@@ -666,6 +678,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "System Help List")]
+        [ActionFunction("System Help")]
         public IActionResult SystemHelp()
         {
             return View();
@@ -691,6 +704,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Get Help History (Ajax)")]
+        [ActionFunction("System Help")]
         public async Task<IActionResult> GetHelpHistory(long id)
         {
             return PartialView("_SystemHelpHistory", await db.SystemHelp.Include(a => a.ApplicationUser).Where(a => a.SystemTranslateId.Equals(id)).OrderBy(a => a.ValidFrom).ToListAsync());
@@ -715,6 +729,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Help")]
+        [ActionFunction("System Help")]
         public async Task<IActionResult> CreateSystemHelp(SystemHelp h, string SystemTranslateRowId)
         {
             if (ModelState.IsValid)
@@ -792,6 +807,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit System Help")]
+        [ActionFunction("System Help")]
         public async Task<IActionResult> EditSystemHelp(long? id)
         {
             if (!id.HasValue) return BadRequest();
@@ -805,6 +821,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit System Help")]
+        [ActionFunction("System Help")]
         public async Task<IActionResult> EditSystemHelp(SystemHelp h)
         {
             if (ModelState.IsValid)
@@ -832,6 +849,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Delete)]
         [Display(Name = "Delete System Help")]
+        [ActionFunction("System Help")]
         public async Task<IActionResult> DeleteSystemHelp(long? id)
         {
             if (!id.HasValue) return BadRequest();
@@ -858,6 +876,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Login Page Slider")]
+        [ActionFunction("Login Page Slider Management")]
         public async Task<IActionResult> LoginSlider()
         {
             var languages = await db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).ToListAsync();
@@ -875,6 +894,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Login Page Slide")]
+        [ActionFunction("Login Page Slider Management")]
         public async Task<IActionResult> CreateLoginSlider(SystemLoginSlider s, IFormFile picture)
         {
             if (!ModelState.IsValid)
@@ -932,6 +952,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit Login Page Slide")]
+        [ActionFunction("Login Page Slider Management")]
         public async Task<IActionResult> EditLoginSlider(long id)
         {
             return PartialView("~/Views/Settings/Edit/LoginSlider.cshtml", await db.SystemLoginSlider.FindAsync(id));
@@ -940,6 +961,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Login Page Slide")]
+        [ActionFunction("Login Page Slider Management")]
         public async Task<IActionResult> EditLoginSlider(SystemLoginSlider s, IFormFile picture)
         {
             if (!ModelState.IsValid)
@@ -1012,6 +1034,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Delete)]
         [Display(Name = "Delete Login Slide")]
+        [ActionFunction("Login Page Slider Management")]
         public async Task<IActionResult> DeleteLoginSlide(long? id)
         {
             if (!id.HasValue) return BadRequest();
@@ -1043,6 +1066,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "System Models")]
+        [ActionFunction("System Models")]
         public IActionResult SystemModel()
         {
             return View();
@@ -1056,6 +1080,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Model")]
+        [ActionFunction("System Models")]
         public async Task<IActionResult> CreateSystemModel(SystemModel s)
         {
             if (ModelState.IsValid)
@@ -1081,6 +1106,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit System Model")]
+        [ActionFunction("System Models")]
         public async Task<IActionResult> EditSystemModel(string id)
         {
             var item = await db.SystemModel.SingleAsync(a => a.RowId.Equals(id));
@@ -1093,6 +1119,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit System Model")]
+        [ActionFunction("System Models")]
         public async Task<IActionResult> EditSystemModel(SystemModel s)
         {
             if (ModelState.IsValid)
@@ -1121,6 +1148,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Delete)]
         [Display(Name = "Delete System Model")]
+        [ActionFunction("System Models")]
         public async Task<IActionResult> DeleteSystemModel(string id)
         {
             if (string.IsNullOrWhiteSpace(id)) return NotFound();
@@ -1148,6 +1176,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "System Model Properties")]
+        [ActionFunction("System Model Properties")]
         public async Task<IActionResult> SystemModelProperties(string id)
         {
             if (string.IsNullOrWhiteSpace(id)) return NotFound();
@@ -1167,6 +1196,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Model Property")]
+        [ActionFunction("System Model Properties")]
         public async Task<IActionResult> CreateSystemModelProperty(SystemModelProperty s)
         {
             if (ModelState.IsValid)
@@ -1190,6 +1220,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit System Model Property")]
+        [ActionFunction("System Model Properties")]
         public async Task<IActionResult> EditSystemModelProperty(string id)
         {
             return PartialView("~/Views/Settings/Edit/SystemModelProperty.cshtml", await db.SystemModelProperties.SingleAsync(a => a.RowId.Equals(id)));
@@ -1198,6 +1229,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit System Model Property")]
+        [ActionFunction("System Model Properties")]
         public async Task<IActionResult> EditSystemModelProperty(SystemModelProperty s)
         {
             if (ModelState.IsValid)
@@ -1226,6 +1258,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Delete)]
         [Display(Name = "Delete System Model Property")]
+        [ActionFunction("System Model Properties")]
         public async Task<IActionResult> DeleteSystemModelProperty(string id)
         {
             if (string.IsNullOrWhiteSpace(id)) return NotFound();

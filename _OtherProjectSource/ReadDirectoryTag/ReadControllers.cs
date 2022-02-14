@@ -19,7 +19,7 @@ namespace ReadDirectoryTag
         {
             // Process the list of files found in the directory.
             string[] fileEntries = Directory.GetFiles(targetDirectory);
-            foreach (string fileName in fileEntries.AsParallel())
+            foreach (string fileName in fileEntries.Where(o => !o.Contains("SecurityController")).AsParallel())
                 ProcessFile(fileName);
 
             // Recurse into subdirectories of this directory.
@@ -40,8 +40,10 @@ namespace ReadDirectoryTag
                 for (int i = 0; i < lines.Count(); i++)
                 {
                     string type = "";
-
                     var ll = lines.ElementAt(i).Trim();
+                    if (ll.StartsWith("//"))
+                        continue;
+
                     if (!ll.Contains("[ActionType"))
                         continue;
                     else
@@ -49,19 +51,27 @@ namespace ReadDirectoryTag
 
                     i++;
 
-                    var displayName = "";
-                    var actionNameLine = lines.ElementAt(i).Trim();
+                    string displayName = "";
+                    string functionName = "";
+                    string actionNameLine = lines.ElementAt(i).Trim();
 
                     while (!actionNameLine.Contains("public"))
                     {
                         if (actionNameLine.Contains("[Display(Name ="))
                             displayName = actionNameLine.Replace("[Display(Name = \"", "").Replace("\")]", "");
 
+                        if (actionNameLine.Contains("[ActionFunction("))
+                            functionName = actionNameLine.Replace("[ActionFunction(\"", "").Replace("\")]", "");
+
                         i++;
                         actionNameLine = lines.ElementAt(i).Trim();
                     }
 
-                    var item = new ControllerOutput { ControllerName = controllerName };
+                    var item = new ControllerOutput 
+                    { 
+                        ControllerName = controllerName,
+                        FunctionName = functionName
+                    };
 
                     var actionLineSplitted = actionNameLine.Split('(')[0].Split(" ");
                     item.ActionName = actionLineSplitted[actionLineSplitted.Length - 1];

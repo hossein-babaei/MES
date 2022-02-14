@@ -103,6 +103,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit User Info")]
+        [ActionFunction("User Profile")]
         public async Task<IActionResult> Index()
         {
             var userId = _userManager.GetUserId(User);
@@ -121,6 +122,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Upload Avatar")]
+        [ActionFunction("User Profile")]
         public async Task<IActionResult> UploadAvatar(string id, IFormFile inputImage)
         {
             string referer = Request.Headers["Referer"].ToString();
@@ -175,6 +177,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit User Info")]
+        [ActionFunction("User Profile")]
         public async Task<IActionResult> EditUserInfo(ProfileVM input)
         {
             string referer = Request.Headers["Referer"].ToString();
@@ -215,7 +218,9 @@ namespace MES.Controllers
 
         [HttpGet]
         [AllowAnonymous]
+        [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Login Form")]
+        [ActionFunction("User Profile")]
         public IActionResult Login()
         {
             return View();
@@ -223,7 +228,9 @@ namespace MES.Controllers
 
         [HttpPost]
         [AllowAnonymous]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Login Operation")]
+        [ActionFunction("User Profile")]
         public async Task<IActionResult> Login(LoginVM Input)
         {
             if (ModelState.IsValid)
@@ -295,6 +302,9 @@ namespace MES.Controllers
 
         [HttpGet]
         [AllowAnonymous]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Confirm Phone Number")]
+        [ActionFunction("User Profile")]
         public IActionResult ConfirmPhoneNumber()
         {
             var mobile = _memoryCache.Get("PhoneNumber");
@@ -309,6 +319,8 @@ namespace MES.Controllers
 
         [HttpPost]
         [AllowAnonymous]
+        [ActionType(SystemRouteTypes.Execute)]
+        [ActionFunction("User Profile")]
         public async Task<IActionResult> ConfirmPhoneNumber(ConfirmPhoneNumberViewModel Input)
         {
             if (ModelState.IsValid)
@@ -354,6 +366,9 @@ namespace MES.Controllers
 
         [HttpGet]
         [AllowAnonymous]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Send New Code")]
+        [ActionFunction("User Profile")]
         public IActionResult SendNewCode(string phoneNumber)
         {
             if (!string.IsNullOrWhiteSpace(phoneNumber))
@@ -364,6 +379,9 @@ namespace MES.Controllers
 
         [HttpPost]
         [AllowAnonymous]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Send New Code")]
+        [ActionFunction("User Profile")]
         public async Task<IActionResult> SendNewCode(SendNewCodeViewModel Input)
         {
             if (ModelState.IsValid)
@@ -405,6 +423,9 @@ namespace MES.Controllers
         }
 
         [AllowAnonymous]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Log Out")]
+        [ActionFunction("User Profile")]
         public async Task<IActionResult> Logout(string returnUrl = null)
         {
             string userId = _userManager.GetUserId(User);
@@ -425,15 +446,18 @@ namespace MES.Controllers
         }
 
         [HttpGet]
-        [ActionType(SystemRouteTypes.Execute)]
+        [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Change Password Form")]
+        [ActionFunction("User Profile")]
         public IActionResult ChangePassword()
         {
             return View();
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Change Password Operation")]
+        [ActionFunction("User Profile")]
         public async Task<IActionResult> ChangePassword(ChangePasswordVM m)
         {
             if (!ModelState.IsValid)
@@ -464,8 +488,8 @@ namespace MES.Controllers
         }
 
         [HttpGet]
-        [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Register User")]
+        [ActionFunction("System User Management")]
         public async Task<IActionResult> Register()
         {
             ViewData["Roles"] = await _roleManager.Roles.OrderBy(a => a.Name).ToListAsync();
@@ -473,6 +497,9 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Create)]
+        [Display(Name = "Register User")]
+        [ActionFunction("System User Management")]
         public async Task<IActionResult> Register(CreateUserViewModel input)
         {
             if (input.AccessibleFromIpAddesses == null) input.AccessibleFromIpAddesses = new List<string>();
@@ -596,6 +623,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "System User Management List")]
+        [ActionFunction("System User Management")]
         public async Task<IActionResult> SystemUser(int? p, int? size)
         {
             ViewData["DefaultPassword"] = ConfigurationManager.AppSetting["Config:DefaultPassword"];
@@ -607,6 +635,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Get Edit User")]
+        [ActionFunction("System User Management")]
         public async Task<IActionResult> EditUser(string id)
         {
             return View("~/Views/Account/Edit/User.cshtml", await _userService.GetEdit(id));
@@ -615,6 +644,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit User")]
+        [ActionFunction("System User Management")]
         public async Task<IActionResult> EditUser(EditUserViewModel input, string[] ipList, string[] pcNames, IFormFile pic)
         {
             if (ModelState.IsValid)
@@ -732,6 +762,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "User Lock (Ajax)")]
+        [ActionFunction("System User Management")]
         public async Task<IActionResult> UserLock(string id, string note)
         {
             if (!string.IsNullOrEmpty(id))
@@ -768,6 +799,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "User Unlock (Ajax)")]
+        [ActionFunction("System User Management")]
         public async Task<IActionResult> UserUnlock(string id)
         {
             if (!string.IsNullOrEmpty(id))
@@ -800,6 +832,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Reset Password (Ajax)")]
+        [ActionFunction("System User Management")]
         public async Task<IActionResult> ResetPassword(string id)
         {
             var userInfo = await _userManager.FindByIdAsync(id);
@@ -817,6 +850,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "User Roles Management")]
+        [ActionFunction("System User Management")]
         public async Task<IActionResult> UserRoles(string id, int? p, int? size)
         {
             ViewData["UserId"] = id;
@@ -829,6 +863,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Set Role To User")]
+        [ActionFunction("System User Management")]
         public async Task<IActionResult> SetRoleToUser(string roleId, string userId)
         {
             var role = await _roleManager.FindByIdAsync(roleId);
@@ -850,6 +885,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "RemoveRoleFromUser")]
+        [ActionFunction("System User Management")]
         public async Task<IActionResult> RemoveRoleFromUser(string roleId, string userId)
         {
             var user = await _userManager.FindByIdAsync(userId);
@@ -873,14 +909,16 @@ namespace MES.Controllers
 
         #region UserPermission
         [HttpGet("/{controller}/{action}/{userId}")]
-        [ActionType(SystemRouteTypes.GetUpdate)]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "User Permission")]
+        [ActionFunction("System User Permission")]
         public IActionResult UserPermission(string userId)
         {
             ViewData["UserId"] = userId;
             return View();
         }
 
+        [ActionFunction("System User Permission")]
         public async Task<IActionResult> UserPermission_Tree(string userId, long? parentId, int? level, string cacheId)
         {
             if (_memoryCache.TryGetValue($"searchData-{cacheId}", out TreeSearchDataModel searchData))
@@ -916,6 +954,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Search In User Permission Tree Cache")]
+        [ActionFunction("System User Permission")]
         public IActionResult UserPermission_Search(TreeSearchDataModel request)
         {
             if (string.IsNullOrEmpty(request.CacheId))
@@ -940,8 +979,6 @@ namespace MES.Controllers
         }
 
         [HttpDelete]
-        [ActionType(SystemRouteTypes.Execute)]
-        [Display(Name = "Delete User Permission In Tree Search Cache")]
         public IActionResult UserPermission_Search(string cacheId)
         {
             _memoryCache.Remove($"searchData-{cacheId}");
@@ -952,6 +989,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Change User Permission In Tree Cache")]
+        [ActionFunction("System User Permission")]
         public IActionResult ChangeUserPermission(long id, List<SystemPermissionTypes> values, string cacheId)
         {
             //if cache is empty, user must be refresh the page
@@ -975,6 +1013,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Save User Permission From Tree Cache")]
+        [ActionFunction("System User Permission")]
         public async Task<IActionResult> SaveUserPermissionChanges(string cacheId)
         {
             if (!_memoryCache.TryGetValue(cacheId, out List<SystemSecurityUserPermissionTreeViewModel> data))
@@ -1014,6 +1053,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Users Monitoring Page")]
+        [ActionFunction("System Users Monitor")]
         public IActionResult UsersMonitor()
         {
             string trackingCacheString = _distributedCache.GetString(DistributedCacheIds.ActivityTracker.ToString());
@@ -1083,6 +1123,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Users Monitor Item Detail")]
+        [ActionFunction("System Users Monitor")]
         public async Task<IActionResult> UsersMonitorDetail(string sessionId)
         {
             var trackingData = JsonConvert.DeserializeObject<List<ActivityTrackingModel>>(await _distributedCache.GetStringAsync(DistributedCacheIds.ActivityTracker.ToString()));

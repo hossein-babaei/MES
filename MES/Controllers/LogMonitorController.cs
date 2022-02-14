@@ -1,4 +1,5 @@
-﻿using MES.Application.Library.Enums;
+﻿using MES.Application.Library.Attributes;
+using MES.Application.Library.Enums;
 using MES.Application.Library.Extenstions;
 using MES.Application.Library.Models;
 using MES.Application.ViewModels;
@@ -10,6 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 using Newtonsoft.Json;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
@@ -30,6 +32,10 @@ namespace MES.Mvc.Controllers
             _logMonitorItemDetailService = logMonitorItemDetailService;
         }
 
+        [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
+        [Display(Name = "Log Monitor")]
+        [ActionFunction("System Log")]
         public async Task<IActionResult> Index(int? pageNumber, int? pageSize)
         {
             var data = await _logMonitorService.GetAsync(pageNumber ?? 1, pageSize ?? 30);
@@ -81,6 +87,9 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Log Monitor Item Detail")]
+        [ActionFunction("System Log")]
         public async Task<IActionResult> LogDetail(string id)
         {
             var item = await _logMonitorItemDetailService.GetAsync(id);

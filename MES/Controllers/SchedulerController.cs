@@ -43,6 +43,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Scheduler Report")]
+        [ActionFunction("Scheduler Report")]
         public async Task<IActionResult> SchedulerReport(int? p, int? size)
         {
             int pageNumber = p ?? 1;
@@ -60,6 +61,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Scheduler Action List")]
+        [ActionFunction("Scheduler Actions")]
         public IActionResult SchedulerAction()
         {
             return View();
@@ -87,6 +89,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Scheduler Action")]
+        [ActionFunction("Scheduler Actions")]
         public async Task<IActionResult> CreateScheduler(CreateSchedulerActionVM s)
         {
 
@@ -170,6 +173,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit Scheduler")]
+        [ActionFunction("Scheduler Actions")]
         public async Task<IActionResult> EditScheduler(string id)
         {
             var item = await db.SchedulerAction.AsNoTracking().FirstOrDefaultAsync(a => a.RowId.Equals(id));
@@ -205,6 +209,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Scheduler")]
+        [ActionFunction("Scheduler Actions")]
         public async Task<IActionResult> EditScheduler(EditSchedulerActionVM s)
         {
             if (!ModelState.IsValid)
@@ -316,6 +321,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Scheduler Plan List")]
+        [ActionFunction("Scheduler Plans")]
         public IActionResult SchedulerPlan()
         {
             return View();
@@ -336,6 +342,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Scheduler Plan")]
+        [ActionFunction("Scheduler Plans")]
         public async Task<IActionResult> CreateSchedulerPlan(CreateSchedulerPlanVM s)
         {
             if (string.IsNullOrWhiteSpace(s.Title))
@@ -462,6 +469,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit Scheduler Plan")]
+        [ActionFunction("Scheduler Plans")]
         public async Task<IActionResult> EditSchedulerPlan(string id)
         {
             var item = await db.SchedulerPlan.FirstOrDefaultAsync(a => a.RowId.Equals(id));
@@ -533,6 +541,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Scheduler Plan")]
+        [ActionFunction("Scheduler Plans")]
         public async Task<IActionResult> EditSchedulerPlan(EditSchedulerPlanVM s)
         {
             var item = await db.SchedulerPlan.Include(a => a.SchedulerActionPlans_SchedulerPlanId).ThenInclude(a => a.SchedulerAction).FirstOrDefaultAsync(a => a.RowId.Equals(s.RowId));
@@ -727,6 +736,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Get Actions Related To Plan (Ajax)")]
+        [ActionFunction("Scheduler Plans")]
         public async Task<IActionResult> GetActionsRelatedToPlan(string rowId)
         {
             var data = await (from a in db.SchedulerActionPlan
@@ -748,6 +758,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Scheduler Action Plan List")]
+        [ActionFunction("Scheduler Action Plans")]
         public IActionResult SchedulerActionPlan()
         {
             return View();

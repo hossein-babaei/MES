@@ -91,6 +91,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Chat")]
+        [ActionFunction("System Online Chat")]
         public async Task<IActionResult> Index()
         {
             //var user = await _userManager.FindByNameAsync("test@12345");
@@ -164,8 +165,9 @@ namespace MES.Controllers
             return View("Chat", thisUserRooms.OrderByDescending(a => a.UpdatedAt));
         }
 
-
+        [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Search User Or Group From Chat Sidebar (Ajax)")]
+        [ActionFunction("System Online Chat")]
         public async Task<JsonResult> ChatSidebarFilter(string text, string type)
         {
             if (type == "User")
@@ -191,7 +193,9 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Is User Exist In Chat (Ajax)")]
+        [ActionFunction("System Online Chat")]
         public async Task<IActionResult> IsUserInHistory(string id)
         {
             var count = await (from a in db.MessageRoomUser
@@ -208,14 +212,18 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Is Group Exist In Chat (Ajax)")]
+        [ActionFunction("System Online Chat")]
         public async Task<IActionResult> IsGroupInChat(string id)
         {
             return Json(await db.MessageGroup.AnyAsync(a => a.RowId.Equals(id)));
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Chat History (Ajax)")]
+        [ActionFunction("System Online Chat")]
         public async Task<IActionResult> ChatHistory(string messageRoomRowId, string itemId, string type, string lastMessageInPageRowId)
         {
             ViewData["MessageRoomId"] = messageRoomRowId;
@@ -330,7 +338,9 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Find Message In Chat History (Ajax)")]
+        [ActionFunction("System Online Chat")]
         public async Task<IActionResult> FindMessageInHistory(string messageRoomRowId, string itemId, string type, string messageRowId, string lastMessageInPageRowId)
         {
             var thisUserId = _userManager.GetUserId(User);
@@ -365,7 +375,9 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Get User Info For New Room (Ajax)")]
+        [ActionFunction("System Online Chat")]
         public async Task<IActionResult> GetUserInfoForNewRoom(string userId)
         {
             return Json(await _userManager.Users.Select(a => new { a.Id, Name = a.Firstname + " " + a.Lastname, a.Avatar }).SingleAsync(a => a.Id.Equals(userId)));
@@ -374,6 +386,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Save Text Only Message (Ajax)")]
+        [ActionFunction("System Online Chat")]
         public async Task<IActionResult> SaveMessage(string roomId, string message, string itemId, string type, string replyMessageRowId, List<string> messageReceivers)
         {
             string messageRowId;
@@ -582,6 +595,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Save Message With Attachment (Ajax)")]
+        [ActionFunction("System Online Chat")]
         public async Task<IActionResult> SaveMessageAttachment(IFormFile file, string roomId, string itemId, string type, string replyMessageRowId, List<string> messageReceivers)
         {
             string messageRowId;
@@ -805,7 +819,9 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Get User Names For Chat (Ajax)")]
+        [ActionFunction("System Online Chat")]
         public async Task<IActionResult> GetUsernames(string input)
         {
             var data = JsonConvert.DeserializeObject<List<MessageReceiversJsonVM>>(input);
@@ -828,7 +844,9 @@ namespace MES.Controllers
         /// </summary>
         /// <param name="roomRowId">Room Id</param>
         [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Get User Room Status (Ajax)")]
+        [ActionFunction("System Online Chat")]
         public JsonResult SetUserRoomStatus(string roomRowId)
         {
             string userId = _userManager.GetUserId(User);
@@ -853,6 +871,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "User Group Chat List")]
+        [ActionFunction("User Online Chat Group Management")]
         public IActionResult UserGroups()
         {
             return View();
@@ -865,15 +884,17 @@ namespace MES.Controllers
         }
 
         [HttpGet]
-        
         [Display(Name = "Create New Chat Group")]
+        [ActionFunction("User Online Chat Group Management")]
         public IActionResult CreateGroup()
         {
             return View("~/Views/Chat/Create/Group.cshtml");
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Filter Users From Create Chat Group Form (Ajax)")]
+        [ActionFunction("User Online Chat Group Management")]
         public async Task<JsonResult> FilterUsers(string text, string selected)
         {
             string userId = _userManager.GetUserId(User);
@@ -894,6 +915,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create New Chat Group")]
+        [ActionFunction("User Online Chat Group Management")]
         public async Task<IActionResult> CreateGroup(CreateGroupChatVM m)
         {
             if (!ModelState.IsValid)
@@ -973,6 +995,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit Chat Group")]
+        [ActionFunction("User Online Chat Group Management")]
         public async Task<IActionResult> EditGroup(string id)
         {
             var group = await db.MessageGroup.Include(a => a.MessageRoom).ThenInclude(a => a.MessageRoomUsers_MessageRoomId.Where(b => !b.ValidTo.HasValue)).ThenInclude(a => a.ApplicationUser).FirstOrDefaultAsync(a => a.RowId.Equals(id));
@@ -986,6 +1009,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Delete)]
         [Display(Name = "Delete Member From Chat Group")]
+        [ActionFunction("User Online Chat Group Management")]
         public async Task<IActionResult> RemoveGroupMember(string id)
         {
             var item = await db.MessageRoomUser.FirstOrDefaultAsync(a => a.RowId.Equals(id));
@@ -1008,6 +1032,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Chat Group Member")]
+        [ActionFunction("User Online Chat Group Management")]
         public async Task<IActionResult> CreateGroupMember(string groupRowId, string userId)
         {
             var messageGroup = await db.MessageGroup.AsNoTracking().FirstAsync(a => a.RowId.Equals(groupRowId));
@@ -1034,6 +1059,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Chat Group")]
+        [ActionFunction("User Online Chat Group Management")]
         public async Task<IActionResult> EditGroup(EditGroupChatVM m)
         {
             if (!ModelState.IsValid)
@@ -1084,6 +1110,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Delete)]
         [Display(Name = "Delete Chat Group")]
+        [ActionFunction("User Online Chat Group Management")]
         public async Task<IActionResult> RemoveGroup(string id)
         {
             var group = await db.MessageGroup.FirstOrDefaultAsync(a => a.RowId.Equals(id));
@@ -1110,6 +1137,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Chat Group Manager")]
+        [ActionFunction("System Online Chat Group Management")]
         public IActionResult GroupManager()
         {
             return View();
@@ -1137,6 +1165,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Public Chat Group")]
+        [ActionFunction("System Online Chat Group Management")]
         public async Task<IActionResult> CreatePublicGroup(CreateGroupChatVM m)
         {
             if (!ModelState.IsValid)
@@ -1217,6 +1246,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit Public Chat Group Page")]
+        [ActionFunction("System Online Chat Group Management")]
         public async Task<IActionResult> EditPublicGroup(string id)
         {
             var group = await db.MessageGroup.Include(a => a.MessageRoom).ThenInclude(a => a.MessageRoomUsers_MessageRoomId.Where(b => !b.ValidTo.HasValue)).ThenInclude(a => a.ApplicationUser).FirstOrDefaultAsync(a => a.RowId.Equals(id));
@@ -1230,6 +1260,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Public Chat Group")]
+        [ActionFunction("System Online Chat Group Management")]
         public async Task<IActionResult> EditPublicGroup(EditGroupChatVM m)
         {
             if (!ModelState.IsValid)

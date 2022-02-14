@@ -79,6 +79,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Home Page")]
+        [ActionFunction("System Dashboard")]
         public async Task<IActionResult> Index()
         {
             //var mongoViews = MongoViews.LogMonitor_View();
@@ -248,6 +249,9 @@ namespace MES.Controllers
         }
 
         [AllowAnonymous]
+        [ActionType(SystemRouteTypes.Create)]
+        [Display(Name = "Create User Activity")]
+        [ActionFunction("System Users Monitor")]
         public async Task<IActionResult> AddUserActivity(string pageId)
         {
             string cacheString = await _distributedCache.GetStringAsync(DistributedCacheIds.ActivityTracker.ToString());
@@ -359,6 +363,9 @@ namespace MES.Controllers
 
         [HttpPost]
         [AllowAnonymous]
+        [ActionType(SystemRouteTypes.Delete)]
+        [Display(Name = "Delete User Activity")]
+        [ActionFunction("System Users Monitor")]
         public async Task<IActionResult> BeforeUnload(string pageId)
         {
             string userId = "";

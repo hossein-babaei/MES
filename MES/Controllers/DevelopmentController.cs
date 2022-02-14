@@ -98,7 +98,7 @@ namespace MES.Controllers
             bool isChanged = false;
             foreach (var key in keys)
             {
-               var item = data.SingleOrDefault(a => a.Key.Equals(key));
+                var item = data.SingleOrDefault(a => a.Key.Equals(key));
                 if (item == null)
                 {
                     foreach (var lang in languages)
@@ -156,31 +156,87 @@ namespace MES.Controllers
             bool isChanged = false;
             var freshData = ReadControllers.GetAll(_environment.ContentRootPath);
             ReadControllers.Outputs = new List<ControllerOutput>();
+
             var currentData = await db.SystemSecurityRoutes.ToListAsync();
+            List<SystemRoute> routesToBeUpdate = new();
+
+            var currentFunctions = await db.SystemFunction.ToListAsync();
+            long systemSubModuleId = await db.SystemSubModule.AsNoTracking().Where(a => a.Name.Equals("System")).Select(a => a.Id).FirstOrDefaultAsync();
+
+            string userId = _userManager.GetUserId(User);
 
             foreach (var item in freshData)
             {
+                long functionId = 0;
+                if (currentFunctions.Any(a => a.Name == item.FunctionName))
+                    functionId = currentFunctions.Single(a => a.Name == item.FunctionName).Id;
+                else
+                {
+                    var func = new SystemFunction
+                    {
+                        Name = item.FunctionName,
+                        Predecessor = 0,
+                        CreateDate = DateTime.Now,
+                        CreatorId = userId,
+                        SubModuleId = systemSubModuleId
+                    };
+
+                    db.Add(func);
+                    try
+                    {
+                        await db.SaveChangesAsync();
+                    }
+                    catch (Exception)
+                    {
+                        throw;
+                    }
+                    functionId = func.Id;
+                    currentFunctions.Add(func);
+                }
+
                 if (currentData.Any(a => a.ActionName.Equals(item.ActionName) && a.ControllerName.Equals(item.ControllerName) && a.Type.Equals(item.Type)))
                 {
-                    currentData.Remove(currentData.Single(a => a.ActionName.Equals(item.ActionName) && a.ControllerName.Equals(item.ControllerName) && a.Type.Equals(item.Type)));
+                    var currentItem = currentData.Single(a => a.ActionName.Equals(item.ActionName) && a.ControllerName.Equals(item.ControllerName) && a.Type.Equals(item.Type));
+
+                    if (!currentItem.FunctionId.HasValue)
+                        currentItem.FunctionId = functionId;
+                    else if (!currentItem.FunctionId.Value.Equals(functionId))
+                        currentItem.FunctionId = functionId;
+
+                    routesToBeUpdate.Add(currentItem);
+
+                    currentData.Remove(currentItem);
                 }
                 else
                 {
-                    var itemToAdd = freshData.Single(a => a.ActionName.Equals(item.ActionName) && a.ControllerName.Equals(item.ControllerName) && a.Type.Equals(item.Type));
-                    db.Add(new SystemRoute
+                    var itemToAdd = new SystemRoute
                     {
-                        ActionName = itemToAdd.ActionName,
-                        ControllerName = itemToAdd.ControllerName,
-                        DisplayName = itemToAdd.DisplayName,
-                        Type = itemToAdd.Type
-                    });
+                        ActionName = item.ActionName,
+                        ControllerName = item.ControllerName,
+                        DisplayName = item.DisplayName,
+                        Type = item.Type,
+                        FunctionId = functionId
+                    };
+
+                    db.Add(itemToAdd);
                     isChanged = true;
                 }
+
             }
 
             if (currentData.Any())
             {
+                //delete from navigation map
+                db.RemoveRange(db.NavigationMap.Where(a => a.RouteId.HasValue && currentData.Select(a => a.Id).ToList().Contains(a.RouteId.Value)));
+                //
+
                 db.RemoveRange(currentData.AsEnumerable());
+                isChanged = true;
+            }
+
+            if (routesToBeUpdate.Any())
+            {
+                db.UpdateRange(routesToBeUpdate.AsEnumerable());
                 isChanged = true;
             }
 
@@ -189,12 +245,14 @@ namespace MES.Controllers
                 try
                 {
                     await db.SaveChangesAsync();
+                    db.Database.ExecuteSqlRaw("Delete SystemFunction where Id not in (Select SystemSecurityRoutes.FunctionId From SystemSecurityRoutes)");
                 }
-                catch (Exception)
+                catch (Exception e)
                 {
                     throw;
                 }
             }
+
 
             if (Request.Headers["Referer"] == "")
                 return Ok("Done");
@@ -480,7 +538,7 @@ namespace MES.Controllers
             ReadModels.GetAll(_environment.ContentRootPath.Remove(_environment.ContentRootPath.Length - 4) + "\\MES.Application\\ViewModels");
             ReadModels.GetAll(_environment.ContentRootPath.Remove(_environment.ContentRootPath.Length - 4) + "\\MES.Infra.Data.MongoClient\\ViewModels");
 
-            
+
             freshData.AddRange(ReadModels.Outputs);
 
 

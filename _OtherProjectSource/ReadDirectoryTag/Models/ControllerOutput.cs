@@ -5,6 +5,7 @@
         public string ControllerName { get; set; }
         public string ActionName { get; set; }
         public string DisplayName { get; set; }
+        public string FunctionName { get; set; }
 
         public MES.Application.Library.Enums.SystemRouteTypes Type { get; set; }
     }

@@ -37,9 +37,11 @@ namespace MES.Controllers
             _userManager = userManager;
             _localizer = localizer;
         }
+
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "System Functions")]
+        [ActionFunction("System Function")]
         public IActionResult Index(/*int? p, int? size*/)
         {
             //int pageNum = p ?? 1;
@@ -117,6 +119,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Function")]
+        [ActionFunction("System Function")]
         public async Task<IActionResult> CreateSystemFunction(CreateSystemFunctionVM f)
         {
             if (ModelState.IsValid)
@@ -232,6 +235,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit System Function")]
+        [ActionFunction("System Function")]
         public async Task<IActionResult> EditSystemFunction(long id)
         {
             var item = await db.SystemFunction.Include(a => a.SystemSecurityRoutes_FunctionId).FirstAsync(a => a.Id.Equals(id));
@@ -259,6 +263,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit System Function")]
+        [ActionFunction("System Function")]
         public async Task<IActionResult> EditSystemFunction(EditSystemFunctionVM f)
         {
             if (ModelState.IsValid)
@@ -380,6 +385,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Redirect To Function Route By Code (Ajax)")]
+        [ActionFunction("System Function")]
         public async Task<IActionResult> RedirectByCode(string code)
         {
             var function = await db.SystemFunction.Include(a => a.SystemSecurityRoutes_FunctionId).AsNoTracking().FirstOrDefaultAsync(a =>

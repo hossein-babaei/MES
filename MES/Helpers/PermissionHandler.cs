@@ -46,11 +46,12 @@ namespace Helpers
 
                     if (permissionData != null)
                     {
-                        var routeItem = permissionData.Where(a => a.Action.Equals(action) && a.Controller.Equals(controller)).ToList();
-                        if (routeItem.Any())
+                        if (permissionData.Any(a => a.Action.Equals(action) && a.Controller.Equals(controller)))
                             context.Succeed(requirement);
                         else
                         {
+                            //ToDo: The route must be checked to see if it is not successful in the route table
+
                             //temporary
                             if (action.Contains("_Read"))
                                 context.Succeed(requirement);

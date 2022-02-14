@@ -1,5 +1,6 @@
 ﻿using MES.Application.Interfaces.System;
 using MES.Application.Interfaces.Workflow;
+using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Extensions;
 using MES.Application.Library.Extenstions;
@@ -15,6 +16,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -47,6 +49,9 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
+        [Display(Name = "Workflow List")]
+        [ActionFunction("Workflow Messages")]
         public async Task<IActionResult> Index(string status)
         {
             string userId = _userManager.GetUserId(User);
@@ -66,6 +71,9 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Workflow Sidebar Search")]
+        [ActionFunction("Workflow Messages")]
         public async Task<IActionResult> SidebarSearch(int pageNumber, string requestType, string categoryRowId, string status, string searchCategory, string keyword, bool isDone)
         {
             ViewData["CategoryRowId"] = categoryRowId;
@@ -73,6 +81,9 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Workflow Message Content")]
+        [ActionFunction("Workflow Messages")]
         public async Task<IActionResult> GetMessageContent(string rowId, bool isUnread, string type)
         {
             if (string.IsNullOrEmpty(rowId))
@@ -97,6 +108,9 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpDelete]
+        [ActionType(SystemRouteTypes.Delete)]
+        [Display(Name = "Delete Workflow Message")]
+        [ActionFunction("Workflow Messages")]
         public async Task<IActionResult> DeleteWorkflowMessage(string rowId)
         {
             if (string.IsNullOrWhiteSpace(rowId))
@@ -124,6 +138,9 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Workflow Message Reply")]
+        [ActionFunction("Workflow Messages")]
         public async Task<IActionResult> Reply(string rowId, string subject, string receiverId, string messageContent)
         {
             if (string.IsNullOrWhiteSpace(rowId) || string.IsNullOrWhiteSpace(subject) || string.IsNullOrWhiteSpace(receiverId) || string.IsNullOrWhiteSpace(messageContent))
@@ -235,6 +252,9 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Workflow Message Forward")]
+        [ActionFunction("Workflow Messages")]
         public async Task<IActionResult> Forward(string rowId, string subject, string receivers, string note, string preloadedAttachments)
         {
             if (string.IsNullOrWhiteSpace(rowId) || string.IsNullOrWhiteSpace(subject) || string.IsNullOrWhiteSpace(receivers) || string.IsNullOrWhiteSpace(note))
@@ -342,6 +362,9 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Workflow Step Diagram")]
+        [ActionFunction("Workflow Messages")]
         public async Task<IActionResult> WorkflowStepDiagram(string messageRowId)
         {
             if (string.IsNullOrWhiteSpace(messageRowId))
@@ -351,6 +374,9 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Change Message IsRead Status")]
+        [ActionFunction("Workflow Messages")]
         public async Task<IActionResult> ChangeMessageIsRead(string messageRowId)
         {
             if (string.IsNullOrWhiteSpace(messageRowId))
@@ -379,6 +405,9 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Workflow Message Move To Folder (Category)")]
+        [ActionFunction("Workflow Messages")]
         public async Task<IActionResult> MoveToFolder(string messageRowId, string destinationType, string categoryRowId)
         {
             if (string.IsNullOrWhiteSpace(messageRowId) || string.IsNullOrWhiteSpace(destinationType) || string.IsNullOrWhiteSpace(categoryRowId))

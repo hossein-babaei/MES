@@ -43,10 +43,11 @@ namespace MES.Controllers
             _localizer = localizer;
         }
 
-        #region Management
+        #region Management (For Supporter)
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "User Ticket List")]
+        [ActionFunction("Support Ticketing Management")]
         public async Task<IActionResult> Index()
         {
             string userId = _userManager.GetUserId(User);
@@ -87,8 +88,9 @@ namespace MES.Controllers
         }
 
         [HttpGet]
-        [ActionType(SystemRouteTypes.Read)]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Ticket Detail")]
+        [ActionFunction("Support Ticketing Management")]
         public async Task<IActionResult> TicketDetail(string id)
         {
             var data = await (from a in db.SupportTicketingRoom
@@ -135,6 +137,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Get Ticket Detail With Page (Ajax)")]
+        [ActionFunction("Support Ticketing Management")]
         public async Task<IActionResult> GetTicketDetialWithPage(string rowId, int? p)
         {
             int pageNum = p ?? 1;
@@ -163,6 +166,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Save Ticket Text (Ajax)")]
+        [ActionFunction("Support Ticketing Management")]
         public async Task<IActionResult> SaveMessage(string message, string roomId)
         {
             var room = await db.SupportTicketingRoom.FirstOrDefaultAsync(a => a.RowId.Equals(roomId));
@@ -194,6 +198,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Save Ticket With Attachment (Ajax)")]
+        [ActionFunction("Support Ticketing Management")]
         public async Task<IActionResult> SaveTicketAttachment(IFormFile file, string roomId)
         {
             var userId = _userManager.GetUserId(User);
@@ -241,6 +246,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Get Ticket Dialog (Ajax)")]
+        [ActionFunction("Support Ticketing Dialog")]
         public async Task<IActionResult> GetTicketDialog()
         {
             var userId = _userManager.GetUserId(User);
@@ -261,6 +267,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Get New Ticket Form For Dialog (Ajax)")]
+        [ActionFunction("Support Ticketing Dialog")]
         public async Task<IActionResult> GetNewTicketFormDialog()
         {
             return await CreateTicketDialog();
@@ -269,6 +276,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Save New Ticket From Dialog (Ajax)")]
+        [ActionFunction("Support Ticketing Dialog")]
         public async Task<IActionResult> SaveNewTicketFromDialog(NewTicketVM input)
         {
             if (!ModelState.IsValid)
@@ -347,6 +355,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Close Ticket (Ajax)")]
+        [ActionFunction("Support Ticketing Dialog")]
         public async Task<IActionResult> CloseTicketAjax(string rowId)
         {
             var roomInfo = await db.SupportTicketingRoom.FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
@@ -374,6 +383,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "My Tickets")]
+        [ActionFunction("My Tickets")]
         public IActionResult MyTickets(byte? status)
         {
             ViewData["Status"] = status;
@@ -438,6 +448,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create New Ticket")]
+        [ActionFunction("My Tickets")]
         public async Task<IActionResult> CreateNewTicket(NewTicketVM input)
         {
             if (!ModelState.IsValid)
@@ -516,6 +527,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Close Ticket")]
+        [ActionFunction("My Tickets")]
         public async Task<IActionResult> CloseTicket(string id)
         {
             var roomInfo = await db.SupportTicketingRoom.FirstOrDefaultAsync(a => a.RowId.Equals(id));
@@ -544,6 +556,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Ticket Supporters")]
+        [ActionFunction("Ticket Supporters")]
         public IActionResult Supporters()
         {
             return View();
@@ -570,6 +583,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Supporter History")]
+        [ActionFunction("Ticket Supporters")]
         public async Task<IActionResult> SupporterHistory(string rowId)
         {
             var item = await db.SupportTicketingSupporter.AsNoTracking().FirstAsync(a => a.RowId.Equals(rowId));
@@ -648,6 +662,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Supporter")]
+        [ActionFunction("Ticket Supporters")]
         public async Task<IActionResult> CreateSupporter(CreateSupporterVM s)
         {
             if (!ModelState.IsValid)
@@ -703,6 +718,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit Supporter")]
+        [ActionFunction("Ticket Supporters")]
         public async Task<IActionResult> EditSupporter(string id)
         {
             return View("~/Views/SupportTicketing/Edit/Supporter.cshtml", await db.SupportTicketingSupporter.Include(a => a.ApplicationUser).AsNoTracking().Select(a => new EditSupporterVM
@@ -779,6 +795,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Supporter")]
+        [ActionFunction("Ticket Supporters")]
         public async Task<IActionResult> EditSupporter(EditSupporterVM s)
         {
             if (!ModelState.IsValid)
@@ -894,6 +911,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Delete)]
         [Display(Name = "Delete Supporter")]
+        [ActionFunction("Ticket Supporters")]
         public async Task<IActionResult> DropSupporter(string rowId)
         {
             var item = await db.SupportTicketingSupporter.Include(a => a.SupportTicketingSupporterAccesses_SupporterId).FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
@@ -926,6 +944,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Ticket Types")]
+        [ActionFunction("Support Ticketing Types")]
         public IActionResult TypeManagement()
         {
             return View();
@@ -939,6 +958,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Ticket Type")]
+        [ActionFunction("Support Ticketing Types")]
         public async Task<IActionResult> CreateType(SupportTicketingType s)
         {
             if (!ModelState.IsValid)
@@ -964,6 +984,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit Ticket Type")]
+        [ActionFunction("Support Ticketing Types")]
         public async Task<IActionResult> EditType(string rowId)
         {
             return PartialView("~/Views/SupportTicketing/Edit/Type.cshtml", await db.SupportTicketingType.AsNoTracking().FirstOrDefaultAsync(a => a.RowId.Equals(rowId)));
@@ -972,6 +993,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Ticket Type")]
+        [ActionFunction("Support Ticketing Types")]
         public async Task<IActionResult> EditType(SupportTicketingType s)
         {
             if (!ModelState.IsValid)
@@ -1002,6 +1024,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Delete)]
         [Display(Name = "Delete Ticket Type")]
+        [ActionFunction("Support Ticketing Types")]
         public async Task<IActionResult> DropType(string rowid)
         {
             var item = await db.SupportTicketingType.FirstAsync(a => a.RowId.Equals(rowid));
