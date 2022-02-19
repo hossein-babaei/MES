@@ -25,6 +25,8 @@ using MES.Application.Library.Enums;
 namespace MES.Controllers
 {
     [Authorize]
+    [Module("Administration")]
+    [SubModule("System", "SYS")]
     public class NavigationMapController : Controller
     {
         private readonly ApplicationDbContext db;

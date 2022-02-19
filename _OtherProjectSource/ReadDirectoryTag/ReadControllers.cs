@@ -34,15 +34,29 @@ namespace ReadDirectoryTag
             {
                 var arr = path.Split("\\");
                 var lastSection = arr[^1];
-                var controllerName = lastSection.Replace("Controller.cs", "");
+                string controllerName = lastSection.Replace("Controller.cs", "");
 
                 var lines = File.ReadAllLines(path).AsParallel();
+                string moduleName = "";
+                string subModuleName = "";
+                string subModuleShortName = "";
                 for (int i = 0; i < lines.Count(); i++)
                 {
                     string type = "";
+
                     var ll = lines.ElementAt(i).Trim();
                     if (ll.StartsWith("//"))
                         continue;
+
+                    if (ll.Contains("[Module"))
+                        moduleName = ll.Replace("[Module(\"", "").Replace("\")]", "");
+
+                    if (ll.Contains("[SubModule"))
+                    {
+                        var subArr = ll.Replace("[SubModule(\"", "").Replace(")]", "").Replace("\"", "").Split(',');
+                        subModuleName = subArr[0].Trim();
+                        subModuleShortName = subArr[1].Trim();
+                    }
 
                     if (!ll.Contains("[ActionType"))
                         continue;
@@ -53,6 +67,9 @@ namespace ReadDirectoryTag
 
                     string displayName = "";
                     string functionName = "";
+                    string actionModuleName = "";
+                    string actionSubModuleName = "";
+                    string actionSubModuleShortName = "";
                     string actionNameLine = lines.ElementAt(i).Trim();
 
                     while (!actionNameLine.Contains("public"))
@@ -63,6 +80,16 @@ namespace ReadDirectoryTag
                         if (actionNameLine.Contains("[ActionFunction("))
                             functionName = actionNameLine.Replace("[ActionFunction(\"", "").Replace("\")]", "");
 
+                        if (actionNameLine.Contains("[Module"))
+                            actionModuleName = actionNameLine.Replace("[Module(\"", "").Replace("\")]", "");
+
+                        if (actionNameLine.Contains("[SubModule"))
+                        {
+                            var subArr = actionNameLine.Replace("[SubModule(\"", "").Replace("\")]", "").Replace("\"", "").Split(',');
+                            actionSubModuleName = subArr[0].Trim();
+                            actionSubModuleShortName = subArr[1].Trim();
+                        }
+
                         i++;
                         actionNameLine = lines.ElementAt(i).Trim();
                     }
@@ -70,6 +97,9 @@ namespace ReadDirectoryTag
                     var item = new ControllerOutput 
                     { 
                         ControllerName = controllerName,
+                        ModuleName = string.IsNullOrWhiteSpace(actionModuleName) ? moduleName : actionModuleName,
+                        SubModuleName = string.IsNullOrWhiteSpace(actionSubModuleName) ? subModuleName : actionSubModuleName,
+                        SubModuleShortName = string.IsNullOrWhiteSpace(actionSubModuleShortName) ? subModuleShortName : actionSubModuleShortName,
                         FunctionName = functionName
                     };
 

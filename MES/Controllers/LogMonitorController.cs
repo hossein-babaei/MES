@@ -18,6 +18,8 @@ using System.Threading.Tasks;
 
 namespace MES.Mvc.Controllers
 {
+    [Module("Administration")]
+    [SubModule("System", "SYS")]
     public class LogMonitorController : Controller
     {
         private readonly IMemoryCache _memoryCache;

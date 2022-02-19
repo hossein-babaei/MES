@@ -49,6 +49,8 @@ using MongoDB.Bson;
 namespace MES.Controllers
 {
     [Authorize]
+    [Module("Administration")]
+    [SubModule("System", "SYS")]
     public class HomeController : Controller
     {
 

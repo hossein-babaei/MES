@@ -22,6 +22,8 @@ using MES.Application.Library.Enums;
 namespace MES.Controllers
 {
     [Authorize("Authorization")]
+    [Module("Administration")]
+    [SubModule("System", "SYS")]
     public class FunctionController : Controller
     {
         private readonly ApplicationDbContext db;

@@ -29,6 +29,8 @@ namespace MES.Controllers
 {
 
     [Authorize("Authorization")]
+    [Module("Administration")]
+    [SubModule("System", "SYS")]
     public class ChatController : Controller
     {
         private readonly ApplicationDbContext db;

@@ -23,6 +23,8 @@ using MES.Application.Library.Enums;
 
 namespace MES.Controllers
 {
+    [Module("Administration")]
+    [SubModule("System", "SYS")]
     public class SchedulerController : Controller
     {
         private readonly ApplicationDbContext db;

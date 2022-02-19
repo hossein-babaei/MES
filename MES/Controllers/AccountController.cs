@@ -43,6 +43,8 @@ using X.PagedList;
 namespace MES.Controllers
 {
     [Authorize]
+    [Module("Administration")]
+    [SubModule("System", "SYS")]
     public class AccountController : Controller
     {
         private readonly IUnitOfWork _unitOfWork;

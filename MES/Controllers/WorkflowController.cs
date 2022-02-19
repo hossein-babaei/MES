@@ -23,6 +23,8 @@ using System.Threading.Tasks;
 namespace MES.Mvc.Controllers
 {
     [Authorize]
+    [Module("Administration")]
+    [SubModule("System", "SYS")]
     public class WorkflowController : Controller
     {
         private readonly IWebHostEnvironment _environment;

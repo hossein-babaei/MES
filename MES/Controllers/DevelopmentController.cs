@@ -1,5 +1,7 @@
 ﻿using Helpers;
 using MES.Application.Interfaces.System;
+using MES.Application.Library.Enums;
+using MES.Application.Library.Extensions;
 using MES.Application.Library.StaticContents;
 using MES.Domain.Base.Interfaces;
 using MES.Domain.Models;
@@ -160,39 +162,111 @@ namespace MES.Controllers
             var currentData = await db.SystemSecurityRoutes.ToListAsync();
             List<SystemRoute> routesToBeUpdate = new();
 
-            var currentFunctions = await db.SystemFunction.ToListAsync();
-            long systemSubModuleId = await db.SystemSubModule.AsNoTracking().Where(a => a.Name.Equals("System")).Select(a => a.Id).FirstOrDefaultAsync();
+            #region Modules
+
+            var currentModules = await db.SystemModule.AsNoTracking().ToListAsync();
+            var freshModules = freshData.Select(a => a.ModuleName).Distinct().Where(a => !string.IsNullOrWhiteSpace(a));
+
+            var modulesToRemove = currentModules.Select(o => o.ShallowCopy()).Where(a => !freshModules.Contains(a.Name));
+            if (modulesToRemove.Any())
+            {
+                foreach (var item in modulesToRemove)
+                    currentModules.Remove(item);
+
+                db.RemoveRange(modulesToRemove);
+
+                await db.SaveChangesAsync();
+            }
+
+            var modulesToCreate = freshModules.Where(a => !currentModules.Select(a => a.Name).Contains(a));
+            if (modulesToCreate.Any())
+                foreach (var module in modulesToCreate)
+                {
+                    var newModule = new SystemModule
+                    {
+                        Code = "0",
+                        Name = module,
+                        ShortName = ""
+                    };
+                    db.Add(newModule);
+                    await db.SaveChangesAsync();
+                    currentModules.Add(newModule);
+                }
+            #endregion
+
+            #region SubModules
+
+            var currentSubModules = await db.SystemSubModule.AsNoTracking().ToListAsync();
+            var freshSubModules = freshData.Select(a => new { a.ModuleName, a.SubModuleName, a.SubModuleShortName }).Distinct();
+
+            var subModulesToRemove = currentSubModules.Select(o => o.ShallowCopy()).Where(a => !freshSubModules.Select(a => a.SubModuleName).Contains(a.Name));
+            if (subModulesToRemove.Any())
+            {
+                foreach (var item in subModulesToRemove)
+                    currentSubModules.Remove(item);
+
+                db.RemoveRange(subModulesToRemove);
+
+                await db.SaveChangesAsync();
+            }
+
+            var subModulesToCreate = freshSubModules.Where(a => !currentSubModules.Select(a => a.Name).Contains(a.SubModuleName));
+            if (subModulesToCreate.Any())
+                foreach (var subModule in subModulesToCreate)
+                {
+                    var newSubModule = new SystemSubModule
+                    {
+                        Code = "0",
+                        Name = subModule.SubModuleName,
+                        ShortName = subModule.SubModuleShortName,
+                        Note = "",
+                        ModuleId = currentModules.Where(a => a.Name.Equals(subModule.ModuleName)).Select(a => a.Id).Single()
+                    };
+                    db.Add(newSubModule);
+                    await db.SaveChangesAsync();
+                    currentSubModules.Add(newSubModule);
+                }
+            #endregion
+
+            #region Functions
 
             string userId = _userManager.GetUserId(User);
+            var currentFunctions = await db.SystemFunction.AsNoTracking().ToListAsync();
+            var freshFunctions = freshData.Select(a => new { a.SubModuleName, a.SubModuleShortName, a.FunctionName }).Distinct();
 
-            foreach (var item in freshData)
+            var functionsToRemove = currentFunctions.Select(o => o.ShallowCopy()).Where(a => !freshFunctions.Select(a => a.FunctionName).Contains(a.Name));
+            if (functionsToRemove.Any())
             {
-                long functionId = 0;
-                if (currentFunctions.Any(a => a.Name == item.FunctionName))
-                    functionId = currentFunctions.Single(a => a.Name == item.FunctionName).Id;
-                else
+                foreach (var item in functionsToRemove)
+                    currentFunctions.Remove(item);
+
+                db.RemoveRange(functionsToRemove);
+
+                await db.SaveChangesAsync();
+            }
+
+            var functionsToCreate = freshFunctions.Where(a => !currentFunctions.Select(a => a.Name).Contains(a.SubModuleName));
+            if (functionsToCreate.Any())
+                foreach (var function in functionsToCreate)
                 {
-                    var func = new SystemFunction
+                    var newFunction = new SystemFunction
                     {
-                        Name = item.FunctionName,
+                        Code = "0",
+                        Name = function.FunctionName,
                         Predecessor = 0,
                         CreateDate = DateTime.Now,
                         CreatorId = userId,
-                        SubModuleId = systemSubModuleId
+                        SubModuleId = currentSubModules.Where(a => a.Name.Equals(function.SubModuleName)).Select(a => a.Id).Single()
                     };
-
-                    db.Add(func);
-                    try
-                    {
-                        await db.SaveChangesAsync();
-                    }
-                    catch (Exception)
-                    {
-                        throw;
-                    }
-                    functionId = func.Id;
-                    currentFunctions.Add(func);
+                    db.Add(newFunction);
+                    await db.SaveChangesAsync();
+                    currentFunctions.Add(newFunction);
                 }
+            #endregion
+
+            foreach (var item in freshData)
+            {
+                long functionId = currentFunctions.Single(a => a.Name == item.FunctionName).Id;
 
                 if (currentData.Any(a => a.ActionName.Equals(item.ActionName) && a.ControllerName.Equals(item.ControllerName) && a.Type.Equals(item.Type)))
                 {
@@ -246,6 +320,7 @@ namespace MES.Controllers
                 {
                     await db.SaveChangesAsync();
                     db.Database.ExecuteSqlRaw("Delete SystemFunction where Id not in (Select SystemSecurityRoutes.FunctionId From SystemSecurityRoutes)");
+                    await ReviewUserPermissions(currentModules, currentSubModules, currentFunctions);
                 }
                 catch (Exception e)
                 {
@@ -258,6 +333,108 @@ namespace MES.Controllers
                 return Ok("Done");
             else
                 return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        private async Task ReviewUserPermissions(List<SystemModule> modules, List<SystemSubModule> subModules, List<SystemFunction> functions)
+        {
+            var permissions = await db.SystemSecurityUserPermissions.Include(a => a.Types_UserPermissionId).AsNoTracking().ToListAsync();
+
+            var permissionsToRemove = permissions.Where(a => 
+            (a.FunctionId.HasValue && !functions.Select(b => b.Id).Contains(a.FunctionId.Value)) ||
+            (a.SubModuleId.HasValue && !subModules.Select(b => b.Id).Contains(a.SubModuleId.Value)) ||
+            (a.ModuleId.HasValue && !modules.Select(b => b.Id).Contains(a.ModuleId.Value)));
+
+            db.RemoveRange(permissionsToRemove.Select(a => a.Types_UserPermissionId));
+            db.RemoveRange(permissionsToRemove);
+
+
+            var userIdList = await db.ApplicationUser.AsNoTracking().Select(a => a.Id).ToListAsync();
+
+            foreach (var userId in userIdList)
+            {
+                foreach (var module in modules)
+                {
+                    if(!permissions.Any(a => a.UserId.Equals(userId) && a.ModuleId.HasValue && a.ModuleId.Equals(module.Id)))
+                    {
+                        var userPermission = new SystemSecurityUserPermission
+                        {
+                            ParentId = null,
+                            ModuleId = module.Id,
+                            UserId = userId,
+                            RolePermissionType = ((byte)SystemPermissionTypes.Deny).ToString(),
+                            TreeId = "/"
+                        };
+                        userPermission.Types_UserPermissionId = new List<SystemSecurityUserPermissionType>
+                            {
+                                new SystemSecurityUserPermissionType
+                                {
+                                    SystemSecurityUserPermission = userPermission,
+                                    Type = SystemPermissionTypes.NotSet
+                                }
+                            };
+
+                        db.Add(userPermission);
+                        permissions.Add(userPermission);
+                    }
+                }
+
+                foreach (var subModule in subModules)
+                {
+                    if (!permissions.Any(a => a.UserId.Equals(userId) && a.SubModuleId.HasValue && a.SubModuleId.Value.Equals(subModule.Id)))
+                    {
+                        var module = permissions.Single(a => a.UserId.Equals(userId) && a.ModuleId.HasValue && a.ModuleId.Value.Equals(subModule.ModuleId));
+                        var userPermission = new SystemSecurityUserPermission
+                        {
+                            Parent = module,
+                            SubModuleId = subModule.Id,
+                            UserId = userId,
+                            RolePermissionType = ((byte)SystemPermissionTypes.Deny).ToString(),
+                            TreeId = "/"
+                        };
+                        userPermission.Types_UserPermissionId = new List<SystemSecurityUserPermissionType>
+                            {
+                                new SystemSecurityUserPermissionType
+                                {
+                                    SystemSecurityUserPermission = userPermission,
+                                    Type = SystemPermissionTypes.NotSet
+                                }
+                            };
+
+                        db.Add(userPermission);
+                        permissions.Add(userPermission);
+                    }
+                }
+
+                foreach (var function in functions)
+                {
+                    if (!permissions.Any(a => a.UserId.Equals(userId) && a.FunctionId.HasValue && a.FunctionId.Value.Equals(function.Id)))
+                    {
+                        var subModule = permissions.Single(a => a.UserId.Equals(userId) && a.SubModuleId.HasValue && a.SubModuleId.Value.Equals(function.SubModuleId));
+                        var userPermission = new SystemSecurityUserPermission
+                        {
+                            Parent = subModule,
+                            FunctionId = function.Id,
+                            UserId = userId,
+                            RolePermissionType = ((byte)SystemPermissionTypes.Deny).ToString(),
+                            TreeId = "/"
+                        };
+                        userPermission.Types_UserPermissionId = new List<SystemSecurityUserPermissionType>
+                            {
+                                new SystemSecurityUserPermissionType
+                                {
+                                    SystemSecurityUserPermission = userPermission,
+                                    Type = SystemPermissionTypes.NotSet
+                                }
+                            };
+
+                        db.Add(userPermission);
+                        permissions.Add(userPermission);
+                    }
+                }
+            }
+
+            await db.SaveChangesAsync();
+            await db.Database.ExecuteSqlRawAsync($"Update SystemSecurityUserPermissions Set TreeId = dbo.CreateSecurityUserPermissionTreeId(Id) where TreeId='/'");
         }
 
         [HttpGet]

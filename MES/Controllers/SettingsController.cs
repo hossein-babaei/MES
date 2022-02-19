@@ -35,6 +35,8 @@ using MES.Application.Library.StaticContents;
 namespace MES.Controllers
 {
     [Authorize(Roles = "Admin")]
+    [Module("Administration")]
+    [SubModule("System", "SYS")]
     public class SettingsController : Controller
     {
         private readonly ReadTranslates _rt;

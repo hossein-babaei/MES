@@ -13,6 +13,8 @@ using System.Threading.Tasks;
 namespace MES.Controllers
 {
     [Authorize]
+    [Module("Administration")]
+    [SubModule("System", "SYS")]
     public class DownloadController : Controller
     {
         private readonly ApplicationDbContext db;
