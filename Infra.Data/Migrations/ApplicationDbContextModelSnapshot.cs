@@ -1553,6 +1553,12 @@ namespace MES.Infra.Data.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
 
+                    b.Property<DateTime>("ValidFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ValidTo")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CreatorId");
@@ -1683,7 +1689,7 @@ namespace MES.Infra.Data.Migrations
                             NativeName = "English (United States)",
                             RegionShortName = "US",
                             RowId = "409f398b-5efd-4ab2-bd0c-36106b069fa6",
-                            RowVersion = new byte[] { 144 }
+                            RowVersion = new byte[] { 83 }
                         },
                         new
                         {
@@ -1696,7 +1702,7 @@ namespace MES.Infra.Data.Migrations
                             NativeName = "فارسی (ایران)",
                             RegionShortName = "IR",
                             RowId = "3f41223e-8e23-4d04-b2f4-cd109acf7ae8",
-                            RowVersion = new byte[] { 94 }
+                            RowVersion = new byte[] { 216 }
                         });
                 });
 
@@ -1915,6 +1921,12 @@ namespace MES.Infra.Data.Migrations
                         .HasMaxLength(8)
                         .HasColumnType("nvarchar(8)");
 
+                    b.Property<DateTime>("ValidFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ValidTo")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("Id");
 
                     b.HasIndex("RowId")
@@ -2059,7 +2071,7 @@ namespace MES.Infra.Data.Migrations
                             Id = 1L,
                             IsSystemic = true,
                             RowId = "072256ca-ff84-4b8f-814e-c5c6f994f19a",
-                            RowVersion = new byte[] { 246 },
+                            RowVersion = new byte[] { 153 },
                             Title = "Default"
                         });
                 });
@@ -2336,6 +2348,12 @@ namespace MES.Infra.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(8)
                         .HasColumnType("nvarchar(8)");
+
+                    b.Property<DateTime>("ValidFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ValidTo")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
@@ -3692,8 +3710,9 @@ namespace MES.Infra.Data.Migrations
                         .HasForeignKey("PreviousStepId");
 
                     b.HasOne("MES.Domain.Models.SystemRoute", "SystemRoute")
-                        .WithMany()
-                        .HasForeignKey("RouteId");
+                        .WithMany("WorkflowSteps_RouteId")
+                        .HasForeignKey("RouteId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("MES.Domain.Models.Workflow.WorkflowInfo", "WorkflowInfo")
                         .WithMany("WorkflowSteps_WorkflowInfoId")
@@ -3983,6 +4002,8 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.SystemRoute", b =>
                 {
                     b.Navigation("SystemNavigationMaps_RouteId");
+
+                    b.Navigation("WorkflowSteps_RouteId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.SystemSecurityRolePermission", b =>

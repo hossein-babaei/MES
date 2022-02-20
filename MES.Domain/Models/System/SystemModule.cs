@@ -26,7 +26,13 @@ namespace MES.Domain.Models
         [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(8, MinimumLength = 4, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Code { get; set; }
-            
+
+        [Display(Name = "SystemModule**ValidFrom")]
+        public DateTime ValidFrom { get; set; } = DateTime.Now;
+
+        [Display(Name = "SystemModule**ValidTo")]
+        public DateTime? ValidTo { get; set; }
+
         public ICollection<SystemSubModule> SubModules { get; set; }
 
         public ICollection<SystemSecurityUserPermission> SystemSecurityUserPermissions_ModuleId { get; set; }

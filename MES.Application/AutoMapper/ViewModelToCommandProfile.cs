@@ -146,21 +146,21 @@ namespace MES.Application.AutoMapper
             CreateMap<SystemSubModuleViewModel, CreateSystemSubModuleCommand>()
                 .ConstructUsing(c => new CreateSystemSubModuleCommand(c.Name, c.ShortName, c.Code, c.Note, c.ModuleId));
             CreateMap<SystemSubModuleViewModel, EditSystemSubModuleCommand>()
-                .ConstructUsing(c => new EditSystemSubModuleCommand(c.Id, c.Name, c.ShortName, c.Code, c.Note, c.ModuleId));
+                .ConstructUsing(c => new EditSystemSubModuleCommand(c.Id, c.Name, c.ShortName, c.Code, c.Note, c.ValidFrom, c.ValidTo, c.ModuleId));
             CreateMap<SystemSubModuleViewModel, DeleteSystemSubModuleCommand>()
                 .ConstructUsing(c => new DeleteSystemSubModuleCommand(c.Id));
 
             CreateMap<SystemModuleViewModel, CreateSystemModuleCommand>()
                 .ConstructUsing(c => new CreateSystemModuleCommand(c.Name, c.ShortName, c.Code));
             CreateMap<SystemModuleViewModel, EditSystemModuleCommand>()
-                .ConstructUsing(c => new EditSystemModuleCommand(c.Id, c.Name, c.ShortName, c.Code));
+                .ConstructUsing(c => new EditSystemModuleCommand(c.Id, c.Name, c.ShortName, c.Code, c.ValidFrom, c.ValidTo));
             CreateMap<SystemModuleViewModel, DeleteSystemModuleCommand>()
                 .ConstructUsing(c => new DeleteSystemModuleCommand(c.Id));
 
             CreateMap<SystemFunctionViewModel, CreateSystemFunctionCommand>()
                 .ConstructUsing(c => new CreateSystemFunctionCommand(c.Name, c.TableName, c.TableId, c.Code, c.Predecessor, c.CreateDate, c.LastModifiedDate, c.CreatorId, c.SubModuleId, c.SystemModelId));
             CreateMap<SystemFunctionViewModel, EditSystemFunctionCommand>()
-                .ConstructUsing(c => new EditSystemFunctionCommand(c.Id, c.Name, c.TableName, c.TableId, c.Code, c.Predecessor, c.CreateDate, c.LastModifiedDate, c.CreatorId, c.SubModuleId, c.SystemModelId));
+                .ConstructUsing(c => new EditSystemFunctionCommand(c.Id, c.Name, c.TableName, c.TableId, c.Code, c.Predecessor, c.CreateDate, c.LastModifiedDate, c.ValidFrom, c.ValidTo, c.CreatorId, c.SubModuleId, c.SystemModelId));
             CreateMap<SystemFunctionViewModel, DeleteSystemFunctionCommand>()
                 .ConstructUsing(c => new DeleteSystemFunctionCommand(c.Id));
 

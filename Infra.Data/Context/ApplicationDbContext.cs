@@ -160,6 +160,7 @@ namespace MES.Infra.Data.Context
             modelBuilder.Entity<SchedulerPlan>().HasMany(i => i.SchedulerActionPlans_SchedulerPlanId).WithOne(a => a.SchedulerPlan).OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<SystemRoute>().HasOne(i => i.SystemFunction).WithMany(a => a.SystemSecurityRoutes_FunctionId).OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<SystemRoute>().HasMany(i => i.WorkflowSteps_RouteId).WithOne(a => a.SystemRoute).OnDelete(DeleteBehavior.SetNull);
 
             modelBuilder.Entity<SystemFunction>().HasMany(i => i.SystemSecurityRolePermissions_FunctionId).WithOne(a => a.SystemFunction).OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<SystemFunction>().HasMany(i => i.SystemSecurityUserPermissions_FunctionId).WithOne(a => a.SystemFunction).OnDelete(DeleteBehavior.NoAction);

@@ -1,5 +1,6 @@
 ﻿using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
+using MES.Domain.Models.Workflow;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -41,6 +42,7 @@ namespace MES.Domain.Models
         public long? FunctionId { get; set; }
         public SystemFunction SystemFunction { get; set; }
 
+        public ICollection<WorkflowStep> WorkflowSteps_RouteId { get; set; }
         public ICollection<SystemNavigationMap> SystemNavigationMaps_RouteId { get; set; }
 
         [Required]

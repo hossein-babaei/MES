@@ -42,6 +42,12 @@ namespace MES.Domain.Models
 
         public DateTime? LastModifiedDate { get; set; }
 
+        [Display(Name = "SystemFunction**ValidFrom")]
+        public DateTime ValidFrom { get; set; } = DateTime.Now;
+
+        [Display(Name = "SystemFunction**ValidTo")]
+        public DateTime? ValidTo { get; set; }
+
         [StringLength(450)]
         [ForeignKey(nameof(ApplicationUser))]
         public string CreatorId { get; set; }

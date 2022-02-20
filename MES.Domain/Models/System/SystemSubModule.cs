@@ -32,6 +32,12 @@ namespace MES.Domain.Models
         [Required(ErrorMessage = "Filling {0} is required.")]
         public string Note { get; set; }
 
+        [Display(Name = "SystemSubModule**ValidFrom")]
+        public DateTime ValidFrom { get; set; } = DateTime.Now;
+
+        [Display(Name = "SystemSubModule**ValidTo")]
+        public DateTime? ValidTo { get; set; }
+
         [ForeignKey(nameof(SystemModule))]
         public long ModuleId { get; set; }
         public SystemModule SystemModule { get; set; }

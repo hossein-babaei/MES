@@ -13,6 +13,8 @@ namespace MES.Domain.Commands.System.SystemFunction
         public int Predecessor { get; set; }
         public DateTime CreateDate { get; set; }
         public DateTime? LastModifiedDate { get; set; }
+        public DateTime ValidFrom { get; set; }
+        public DateTime? ValidTo { get; set; }
         public string CreatorId { get; set; }
         public long SubModuleId { get; set; }
         public long? SystemModelId { get; set; }

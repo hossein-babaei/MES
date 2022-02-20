@@ -12,6 +12,8 @@ namespace MES.Application.ViewModels.System
         public int Predecessor { get; set; } = 0;
         public DateTime CreateDate { get; set; } = DateTime.Now;
         public DateTime? LastModifiedDate { get; set; }
+        public DateTime ValidFrom { get; set; }
+        public DateTime? ValidTo { get; set; }
         public string CreatorId { get; set; }
         public long SubModuleId { get; set; }
         public long? SystemModelId { get; set; }
