@@ -240,13 +240,13 @@ namespace MES
             app.UseRouting();
 
             app.UseAuthentication();
-            app.UseAuthorization(); 
-            
+
             app.UseSession();
+            app.UseSetCacheMiddleware();
+
+            app.UseAuthorization(); 
 
             app.SchedulerRunner();
-
-            app.UseSetCacheMiddleware();
 
             app.UseEndpoints(endpoints =>
             {

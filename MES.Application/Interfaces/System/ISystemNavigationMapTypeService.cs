@@ -1,0 +1,13 @@
+﻿using MES.Application.ViewModels.System;
+using MES.Domain.Commands.System.SystemNavigationMapType;
+using MES.Domain.Models;
+using System.Threading.Tasks;
+
+namespace MES.Application.Interfaces.System
+{
+    public interface ISystemNavigationMapTypeService : IService<SystemNavigationMapType, SystemNavigationMapTypeViewModel, CreateSystemNavigationMapTypeCommand, EditSystemNavigationMapTypeCommand, DeleteSystemNavigationMapTypeCommand>
+    {
+        Task<long> GetIdByRowId(string rowId);
+        Task<string> GetSystemicNavigationMapTypeRowId();
+    }
+}

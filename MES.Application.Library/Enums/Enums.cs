@@ -247,6 +247,7 @@
     {
         UserProfile,
         NavigationMap,
+        NavigationMapTypes,
         UserPermissionTree,
         SecurityRouteWithFunction,
         UserProfileList,

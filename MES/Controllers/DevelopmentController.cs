@@ -26,7 +26,7 @@ using System.Threading.Tasks;
 
 namespace MES.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     public class DevelopmentController : Controller
     {
         private readonly ApplicationDbContext db;

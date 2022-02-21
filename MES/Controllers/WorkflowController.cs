@@ -22,7 +22,7 @@ using System.Threading.Tasks;
 
 namespace MES.Mvc.Controllers
 {
-    [Authorize]
+    [Authorize("Authorization")]
     [Module("Administration")]
     [SubModule("System", "SYS")]
     public class WorkflowController : Controller

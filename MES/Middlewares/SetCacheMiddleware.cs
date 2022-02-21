@@ -4,12 +4,14 @@ using MES.Application.Library.Enums;
 using MES.Application.Library.Extensions;
 using MES.Application.Library.StaticContents;
 using MES.Application.ViewModels;
+using MES.Application.ViewModels.System;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Caching.Memory;
 using Newtonsoft.Json;
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Security.Claims;
@@ -34,9 +36,13 @@ namespace MES.Mvc.Middlewares
             IDistributedCache distributedCache,
             ISystemTranslateService translateService,
             ISystemModelService systemModelService,
+            ISystemNavigationMapService systemNavigationMapService,
+            ISystemNavigationMapTypeService systemNavigationMapTypeService,
             ISystemEnumService systemEnumService,
             ISystemUserService systemUserService,
-            ISystemSearchModelService systemSearchModelService)
+            ISystemSearchModelService systemSearchModelService,
+            ISystemRouteService systemRouteService,
+            ISystemSecurityUserPermissionService systemSecurityUserPermissionService)
         {
             //getting all cache keys
             var cacheKeys = memoryCache.CacheKeys();
@@ -100,6 +106,8 @@ namespace MES.Mvc.Middlewares
             }
 
             //user profile cache
+            bool userIsAuthenticated = httpContext.User.Identity.IsAuthenticated;
+
             if (httpContext.Request.Path.HasValue)
                 if (!httpContext.Request.IsAjaxRequest() &&
                     !httpContext.Request.Path.Value.ToString().ToLower().Contains("hub") &&
@@ -110,8 +118,7 @@ namespace MES.Mvc.Middlewares
 
                     if (!cacheKeys.Contains($"{MemoryCacheIds.UserProfile}-{httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier)}"))
                     {
-                        var u = httpContext.User;
-                        if (u.Identity.IsAuthenticated)
+                        if (userIsAuthenticated)
                         {
                             string userName = httpContext.User.Identity.Name;
                             var userProfile = await systemUserService.GetUserProfileByName(userName);
@@ -132,6 +139,43 @@ namespace MES.Mvc.Middlewares
                     SlidingExpiration = TimeSpan.FromHours(2),
                     Priority = CacheItemPriority.High
                 });
+            }
+
+            //NavigationMap Type cache
+            if (!cacheKeys.Contains(MemoryCacheIds.NavigationMapTypes.ToString()))
+            {
+                memoryCache.Set(MemoryCacheIds.NavigationMapTypes.ToString(), await systemNavigationMapTypeService.Get(), new MemoryCacheEntryOptions
+                {
+                    SlidingExpiration = TimeSpan.FromHours(2),
+                    Priority = CacheItemPriority.High
+                });
+            }
+
+            if (userIsAuthenticated)
+            {
+                string userName = httpContext.User.Identity.Name;
+                //User Security Tree
+                if (!memoryCache.TryGetValue($"{MemoryCacheIds.UserPermissionTree}-{userName}", out List<UserSecurityTreeModel> securityTree))
+                {
+                    await BuildSecurityTree.Build(memoryCache, systemRouteService, systemSecurityUserPermissionService,
+                        httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier), userName);
+                }
+
+                //User Navigation Map
+                string navigationMapTypeRowId;
+
+                httpContext.Request.Cookies.TryGetValue("NavigationMapType", out string cookieVal);
+
+                var navigationMapTypes = memoryCache.Get<List<SystemNavigationMapTypeViewModel>>(MemoryCacheIds.NavigationMapTypes.ToString());
+                if (string.IsNullOrEmpty(cookieVal))
+                    navigationMapTypeRowId = navigationMapTypes.FirstOrDefault(a => a.IsSystemic).RowId;
+                else
+                    navigationMapTypeRowId = cookieVal;
+
+                var navigationMapTypeId = navigationMapTypes.Single(a => a.RowId.Equals(navigationMapTypeRowId)).Id;
+
+                if (!cacheKeys.Contains($"{MemoryCacheIds.NavigationMap}-{userName}-{navigationMapTypeId}"))
+                    await BuildSecurityTree.HandleUserNavigationMap(memoryCache, systemNavigationMapService, navigationMapTypeId, userName);
             }
 
             await _next(httpContext);

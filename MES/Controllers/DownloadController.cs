@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace MES.Controllers
 {
-    [Authorize]
+    [Authorize("Authorization")]
     [Module("Administration")]
     [SubModule("System", "SYS")]
     public class DownloadController : Controller

@@ -53,6 +53,9 @@ namespace MES.Controllers
 
         #region Chat
         [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Get Message Dropdown Content (Ajax)")]
+        [ActionFunction("System Online Chat")]
         public async Task<IActionResult> GetMessageDropdownContent()
         {
             string userId = _userManager.GetUserId(User);
@@ -879,6 +882,9 @@ namespace MES.Controllers
             return View();
         }
 
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "User Group Chat Kendo Grid")]
+        [ActionFunction("User Online Chat Group Management")]
         public async Task<IActionResult> UserGroups_Read([DataSourceRequest] DataSourceRequest request)
         {
             string userId = _userManager.GetUserId(User);
@@ -1145,6 +1151,9 @@ namespace MES.Controllers
             return View();
         }
 
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Chat Group Manager Kendo Grid")]
+        [ActionFunction("System Online Chat Group Management")]
         public async Task<IActionResult> GroupManager_Read([DataSourceRequest] DataSourceRequest request)
         {
             return Json(await db.MessageGroup.AsNoTracking().Include(a => a.ApplicationUser).Where(a => a.Type.Equals((byte)MessageGroupTypes.Public)).Select(a => new GroupManagerVM

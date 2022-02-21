@@ -5,6 +5,7 @@ using MES.Application.ViewModels.Workflow;
 using MES.Domain.Models;
 using MES.Domain.Models.System;
 using MES.Domain.Models.Workflow;
+using System.Linq;
 
 namespace MES.Application.AutoMapper
 {
@@ -46,7 +47,9 @@ namespace MES.Application.AutoMapper
             CreateMap<SystemMail, SystemMailViewModel>();
 
             CreateMap<SystemFunction, SystemFunctionViewModel>();
+
             CreateMap<SystemModule, SystemModuleViewModel>();
+
             CreateMap<SystemSubModule, SystemSubModuleViewModel>();
 
             CreateMap<ApplicationRole, SystemRoleViewModel>();
@@ -88,6 +91,8 @@ namespace MES.Application.AutoMapper
             CreateMap<SystemSearchModelProperty, SystemSearchModelPropertyCacheModel>();
 
             CreateMap<SystemSecurityUserPermission, SystemSecurityUserPermissionViewModel>();
+            CreateMap<SystemSecurityUserPermission, SystemSecurityUserPermissionForBuildSecurityTreeViewModel>()
+                .ForMember(dto => dto.Types, conf => conf.MapFrom(item => item.Types_UserPermissionId.Select(a => a.Type)));
 
             CreateMap<SystemSecurityUserPermissionType, SystemSecurityUserPermissionTypeViewModel>();
 

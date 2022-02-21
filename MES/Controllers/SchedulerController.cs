@@ -20,9 +20,12 @@ using System.Linq;
 using System.Threading.Tasks;
 using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
+using Microsoft.AspNetCore.Authorization;
 
 namespace MES.Controllers
 {
+
+    [Authorize("Authorization")]
     [Module("Administration")]
     [SubModule("System", "SYS")]
     public class SchedulerController : Controller
@@ -54,6 +57,7 @@ namespace MES.Controllers
             return View(await Execute.GetAllJobs(await _scheduler.GetScheduler(), pageNumber, pageSize));
         }
 
+        [AllowAnonymous]
         public IActionResult Index()
         {
             return RedirectToActionPermanent(nameof(SchedulerAction));
@@ -69,6 +73,9 @@ namespace MES.Controllers
             return View();
         }
 
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Scheduler Action Kendo Grid")]
+        [ActionFunction("Scheduler Actions")]
         public async Task<IActionResult> SchedulerAction_Read([DataSourceRequest] DataSourceRequest request)
         {
             return Json(await db.SchedulerAction.AsNoTracking().OrderByDescending(a => a.Id).ToDataSourceResultAsync(request));
@@ -329,6 +336,9 @@ namespace MES.Controllers
             return View();
         }
 
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Scheduler Plan Kendo Grid")]
+        [ActionFunction("Scheduler Plans")]
         public async Task<IActionResult> SchedulerPlan_Read([DataSourceRequest] DataSourceRequest request)
         {
             return Json(await db.SchedulerPlan.AsNoTracking().OrderByDescending(a => a.Id).ToDataSourceResultAsync(request));
@@ -766,6 +776,9 @@ namespace MES.Controllers
             return View();
         }
 
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Scheduler Action Plan Kendo Grid")]
+        [ActionFunction("Scheduler Action Plans")]
         public async Task<IActionResult> SchedulerActionPlan_Read([DataSourceRequest] DataSourceRequest request)
         {
             var query = from a in db.SchedulerActionPlan

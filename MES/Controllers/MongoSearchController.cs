@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using MES.Application.Interfaces.System;
+using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Models;
 using MES.Application.ViewModels.System;
@@ -8,6 +9,7 @@ using MES.Infra.Data.MongoClient.Models;
 using MES.Infra.Data.MongoClient.SearchModels;
 using MES.Infra.Data.MongoClient.Services;
 using MES.Mvc.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Caching.Memory;
@@ -15,12 +17,16 @@ using MongoDB.Bson;
 using MongoDB.Driver;
 using Newtonsoft.Json;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 
 namespace MES.Mvc.Controllers
 {
+    [Authorize("Authorization")]
+    [Module("Administration")]
+    [SubModule("System", "SYS")]
     public class MongoSearchController : Controller
     {
         private readonly IMapper _autoMapper;
@@ -41,6 +47,9 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpPost("/mongo-search")]
+        [ActionType(SystemRouteTypes.Read)]
+        [Display(Name = "Get MongoDb Based Search Modal")]
+        [ActionFunction("MongoDb Advanced Search")]
         public async Task<JsonResult> Index(string modelName)
         {
             var models = _memoryCache.Get<List<SystemSearchModelsCacheModel>>(MemoryCacheIds.SystemSearchModel.ToString());
@@ -79,6 +88,9 @@ namespace MES.Mvc.Controllers
 
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Log Monitor Search")]
+        [ActionFunction("System Log")]
         public async Task<IActionResult> LogMonitor(ActionInputModel param)
         {
             BsonDocument filter = new();

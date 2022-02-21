@@ -18,6 +18,7 @@ using System.Threading.Tasks;
 using X.PagedList;
 using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
+using System.Collections.Generic;
 
 namespace MES.Controllers
 {
@@ -83,6 +84,9 @@ namespace MES.Controllers
         //    return View();
         //}
 
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "System Functions Kendo Grid")]
+        [ActionFunction("System Function")]
         public async Task<IActionResult> Function_Read([DataSourceRequest] DataSourceRequest request)
         {
             var languageId = await db.SystemLanguage.AsNoTracking().Where(a => a.Name.Equals(culture)).Select(a => a.Id).SingleAsync();
@@ -399,6 +403,169 @@ namespace MES.Controllers
 
             TempData.Put("Notification", _notification.CustomError(_localizer["The code entered did not contain any results."].ToString()));
             return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Get System Functions As Json For Navigation Map (Ajax)")]
+        [ActionFunction("System Function")]
+        public async Task<JsonResult> GetFunctionsJsonForNavigationMap()
+        {
+            return Json(await db.SystemFunction.AsNoTracking().Select(a => new
+            {
+                a.Name,
+                a.Id,
+                a.Code,
+                Url = db.SystemSecurityRoutes.Where(route => route.FunctionId.HasValue && route.FunctionId.Value.Equals(a.Id) && (route.Type.Equals(SystemRouteTypes.Read) || route.Type.Equals(SystemRouteTypes.Execute)))
+                           .OrderBy(route => route.Type).Select(route => $"/{route.ControllerName}/{route.ActionName}{route.QueryString}|{route.Type}|{route.RowId}").FirstOrDefault()
+            }).OrderBy(a => a.Name).ToListAsync());
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Get System Function Route By Type For Navigation Map (Ajax)")]
+        [ActionFunction("System Function")]
+        public async Task<JsonResult> GetFunctionRouteByType(byte type, long id)
+        {
+            var item = await db.SystemSecurityRoutes.AsNoTracking().Where(a => a.FunctionId.Equals(id) && a.Type.Equals(type)).Select(a => new
+            { Url = $"/{a.ControllerName}/{a.ActionName}{a.QueryString}", RowId = a.RowId }).FirstOrDefaultAsync();
+
+            if (item == null)
+                return Json(new { msg = _localizer["Your selected system function has no url with this type."].ToString(), status = "error" });
+            else
+                return Json(new { url = item.Url, rowId = item.RowId, status = "success" });
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Get System Functions As Json For New Ticket (Ajax)")]
+        [ActionFunction("System Function")]
+        public async Task<JsonResult> GetFunctionBySubModuleIdJson(long subModuleId)
+        {
+            var functions = await db.SystemFunction.AsNoTracking().Where(a => a.SubModuleId.Equals(subModuleId)).Select(a => new
+            {
+                title = a.Name + " | " + a.Code,
+                id = a.Id
+            }).ToListAsync();
+
+            return Json(functions);
+        }
+
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "System Function Kendo Tree For Create Supporter")]
+        [ActionFunction("System Function")]
+        public async Task<IActionResult> FunctionTree_Read([DataSourceRequest] DataSourceRequest request)
+        {
+            var languageId = await db.SystemLanguage.AsNoTracking().Where(a => a.Name.Equals(culture)).Select(a => a.Id).SingleAsync();
+
+            var subModules = await (from a in db.SystemSubModule
+                                    join b in db.SystemTranslate on a.Name equals b.Key into c
+                                    from d in c.DefaultIfEmpty()
+                                    where d == null ? true : d.LanguageId.Value.Equals(languageId) && d.Type.Equals((byte)SystemTranslateTypes.ViewsAndContents)
+                                    select new CreateSupporterFunctionTreeVM
+                                    {
+                                        Code = a.Code,
+                                        Id = a.Id,
+                                        ParentId = 0,
+                                        Title = a.Name,
+                                        TranslatedTitle = string.IsNullOrEmpty(d.Value) ? "---" : d.Value
+                                    }).AsNoTracking().ToListAsync();
+
+            int counter = -1;
+            foreach (var item in subModules)
+            {
+                item.Row = item.Id;
+                item.Id = counter;
+                counter--;
+            }
+
+            var functions = await (from a in db.SystemFunction
+                                   join b in db.SystemTranslate on a.Name equals b.Key
+                                   where b.LanguageId.Value.Equals(languageId) && b.Type.Equals((byte)SystemTranslateTypes.Function)
+                                   select new CreateSupporterFunctionTreeVM
+                                   {
+                                       Code = a.Code,
+                                       Id = a.Id,
+                                       ParentId = a.SubModuleId,
+                                       Title = a.Name,
+                                       TranslatedTitle = string.IsNullOrEmpty(b.Value) ? "---" : b.Value
+                                   }).AsNoTracking().ToListAsync();
+
+            foreach (var item in functions)
+            {
+                var subId = subModules.Single(a => a.Row.Equals(item.ParentId)).Id;
+                item.ParentId = subId;
+            }
+
+            List<CreateSupporterFunctionTreeVM> data = new();
+            data.AddRange(subModules);
+            data.AddRange(functions);
+
+            return Json(await data.OrderBy(a => a.ParentId).ThenBy(a => a.Title).ToDataSourceResultAsync(request));
+        }
+
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "System Function Kendo Tree For Edit Supporter")]
+        [ActionFunction("System Function")]
+        public async Task<IActionResult> FunctionTreeEdit_Read([DataSourceRequest] DataSourceRequest request, string rowId)
+        {
+            var supporterId = await db.SupportTicketingSupporter.AsNoTracking().Where(a => a.RowId.Equals(rowId)).Select(a => a.Id).FirstAsync();
+            var supporterAccessList = await db.SupportTicketingSupporterAccess.AsNoTracking().Where(a => a.SupporterId.Equals(supporterId) && !a.ValidTo.HasValue).Select(a => new { a.SubModuleId, a.FunctionId }).ToListAsync();
+
+            var languageId = await db.SystemLanguage.AsNoTracking().Where(a => a.Name.Equals(culture)).Select(a => a.Id).SingleAsync();
+
+            var subModules = await (from a in db.SystemSubModule
+                                    join b in db.SystemTranslate on a.Name equals b.Key into c
+                                    from d in c.DefaultIfEmpty()
+                                    where d == null ? true : d.LanguageId.Value.Equals(languageId) && d.Type.Equals((byte)SystemTranslateTypes.ViewsAndContents)
+                                    select new EditSupporterFunctionTreeVM
+                                    {
+                                        Code = a.Code,
+                                        Id = a.Id,
+                                        ParentId = 0,
+                                        Title = a.Name,
+                                        IsSelected = false,
+                                        TranslatedTitle = string.IsNullOrEmpty(d.Value) ? "---" : d.Value
+                                    }).AsNoTracking().ToListAsync();
+
+            int counter = -1;
+            foreach (var item in subModules.AsParallel())
+            {
+                item.Row = item.Id;
+                item.Id = counter;
+                counter--;
+            }
+
+            var functions = await (from a in db.SystemFunction
+                                   join b in db.SystemTranslate on a.Name equals b.Key
+                                   where b.LanguageId.Value.Equals(languageId) && b.Type.Equals((byte)SystemTranslateTypes.Function)
+                                   select new EditSupporterFunctionTreeVM
+                                   {
+                                       Code = a.Code,
+                                       Id = a.Id,
+                                       ParentId = a.SubModuleId,
+                                       Title = a.Name,
+                                       Row = a.SubModuleId,
+                                       IsSelected = supporterAccessList.Select(a => a.FunctionId).Contains(a.Id),
+                                       TranslatedTitle = string.IsNullOrEmpty(b.Value) ? "---" : b.Value
+                                   }).AsNoTracking().ToListAsync();
+
+            foreach (var item in functions.AsParallel())
+            {
+                var subId = subModules.Single(a => a.Row.Equals(item.ParentId)).Id;
+                item.ParentId = subId;
+            }
+
+            foreach (var item in subModules.AsParallel())
+            {
+                item.IsSelected = functions.Where(a => a.Row.Equals(item.Row)).Count() == supporterAccessList.Where(a => a.SubModuleId.Equals(item.Row)).Count();
+                item.IsSelected = functions.Where(a => a.Row.Equals(item.Row)).Any() && item.IsSelected;
+            }
+
+            List<EditSupporterFunctionTreeVM> data = new();
+            data.AddRange(subModules);
+            data.AddRange(functions);
+
+            return Json(await data.OrderBy(a => a.ParentId).ThenBy(a => a.Title).ToDataSourceResultAsync(request));
         }
     }
 }

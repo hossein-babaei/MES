@@ -48,7 +48,6 @@ using MongoDB.Bson;
 
 namespace MES.Controllers
 {
-    [Authorize]
     [Module("Administration")]
     [SubModule("System", "SYS")]
     public class HomeController : Controller
@@ -77,7 +76,7 @@ namespace MES.Controllers
             _systemSubModuleMongoService = systemSubModuleMongoService;
         }
 
-        [Authorize]
+        [Authorize("Authorization")]
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Home Page")]
@@ -93,12 +92,6 @@ namespace MES.Controllers
 
             //var _logMonitorCollection = new MongoDriver().Database.GetCollection<Infra.Data.MongoClient.Models.LogMonitorModel>("LogMonitor_view");
             //var x = _logMonitorCollection.FindAsync();
-
-            var item = await db.SystemTranslate.Where(a => a.LanguageId == 2).FirstOrDefaultAsync();
-            item.LastModifiedDateTime = DateTime.Now;
-            db.Update(item);
-            await _unitOfWork.CommitAsync();
-
             //var commaSeparatedEnum = "0, 10";
             //var arr = commaSeparatedEnum.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(a => (SystemPermissionTypes)Convert.ToInt32(a)).ToList();
 

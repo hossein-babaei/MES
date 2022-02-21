@@ -34,7 +34,7 @@ using MES.Application.Library.StaticContents;
 
 namespace MES.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    [Authorize("Authorization")]
     [Module("Administration")]
     [SubModule("System", "SYS")]
     public class SettingsController : Controller
@@ -114,11 +114,6 @@ namespace MES.Controllers
                     break;
             }
             return PartialView("_StandardSearch", model);
-        }
-
-        public IActionResult Index()
-        {
-            return Content("");
         }
 
         /// <summary>
@@ -686,6 +681,9 @@ namespace MES.Controllers
             return View();
         }
 
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "System Help Kendo Grid")]
+        [ActionFunction("System Help")]
         public async Task<IActionResult> SystemHelp_Read([DataSourceRequest] DataSourceRequest request)
         {
 
@@ -1074,6 +1072,9 @@ namespace MES.Controllers
             return View();
         }
 
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "System Models Kendo Grid")]
+        [ActionFunction("System Models")]
         public async Task<IActionResult> SystemModel_Read([DataSourceRequest] DataSourceRequest request)
         {
             return Json(await db.SystemModel.AsNoTracking().OrderBy(a => a.Name).ToDataSourceResultAsync(request));
@@ -1189,6 +1190,9 @@ namespace MES.Controllers
             return View();
         }
 
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "System Model Properties Kendo Grid")]
+        [ActionFunction("System Model Properties")]
         public async Task<IActionResult> SystemModelProperties_Read([DataSourceRequest] DataSourceRequest request, string id)
         {
             var systemModel = await db.SystemModel.AsNoTracking().FirstAsync(a => a.RowId.Equals(id));

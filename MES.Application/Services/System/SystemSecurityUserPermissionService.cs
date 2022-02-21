@@ -14,16 +14,19 @@ using MES.Application.Library.Enums;
 using MES.Application.Library.Extenstions;
 using MES.Domain.Commands.System.SystemSecurityUserPermission.Custom;
 using MES.Application.Library.PresentationNotifier;
+using AutoMapper.QueryableExtensions;
 
 namespace MES.Application.Services.System
 {
     public class SystemSecurityUserPermissionService : Service<SystemSecurityUserPermission, SystemSecurityUserPermissionViewModel, CreateSystemSecurityUserPermissionCommand, EditSystemSecurityUserPermissionCommand, DeleteSystemSecurityUserPermissionCommand>, ISystemSecurityUserPermissionService
     {
+        private readonly IMapper _autoMapper;
         private readonly IMediatorHandler _bus;
         private readonly ISystemSecurityUserPermissionRepository _repository;
 
         public SystemSecurityUserPermissionService(ISystemSecurityUserPermissionRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSystemSecurityUserPermissionCommand(), new EditSystemSecurityUserPermissionCommand(), new DeleteSystemSecurityUserPermissionCommand())
         {
+            _autoMapper = autoMapper;
             _bus = bus;
             _repository = repository;
         }
@@ -78,6 +81,12 @@ namespace MES.Application.Services.System
                 }
             }
             return data;
+        }
+
+        public async Task<List<SystemSecurityUserPermissionForBuildSecurityTreeViewModel>> GetUserPermissionsForBuildSecurityTree(string userId)
+        {
+            return await _repository.Get().Include(a => a.Types_UserPermissionId).AsNoTracking().Where(a => a.UserId.Equals(userId) && a.FunctionId.HasValue)
+                 .ProjectTo<SystemSecurityUserPermissionForBuildSecurityTreeViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
 
         public async Task<bool> IsUserHasPermission(string userId)

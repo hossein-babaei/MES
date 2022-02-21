@@ -1,20 +1,26 @@
 ﻿using MES.Application.Interfaces;
 using MES.Application.Interfaces.System;
+using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Extenstions;
 using MES.Domain.Base.Interfaces;
 using MES.Infra.Data.Context;
 using MES.Mvc.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 
 namespace MES.Mvc.Controllers
 {
+    [Authorize("Authorization")]
+    [Module("Administration")]
+    [SubModule("System", "SYS")]
     public class InlineEditController : Controller
     {
         private readonly IUnitOfWork _unitOfWork;
@@ -31,6 +37,9 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Save Inline Edit User")]
+        [ActionFunction("System User Management")]
         public async Task<IActionResult> EditSystemUserListViewModel(InlineEditVM input)
         {
             if (string.IsNullOrEmpty(input.CacheId))
@@ -81,9 +90,10 @@ namespace MES.Mvc.Controllers
             return Json(true);
         }
 
-
-
         [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Save Inline Edit System Translate")]
+        [ActionFunction("System Translate")]
         public async Task<IActionResult> EditSystemTranslate(InlineEditVM input)
         {
             if (string.IsNullOrEmpty(input.CacheId))

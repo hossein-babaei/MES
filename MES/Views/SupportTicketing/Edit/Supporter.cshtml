@@ -104,7 +104,7 @@
 .Editable(false)
 .DataSource(dataSource => dataSource
 .Batch(true)
-.Read(read => read.Action("FunctionTreeEdit_Read", "SupportTicketing", new { rowId = Model.RowId }))
+.Read(read => read.Action("FunctionTreeEdit_Read", "Function", new { rowId = Model.RowId }))
 .ServerOperation(true)
 .Model(m =>
 {

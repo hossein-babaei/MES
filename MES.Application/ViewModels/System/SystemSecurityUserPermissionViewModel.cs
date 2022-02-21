@@ -17,6 +17,15 @@ namespace MES.Application.ViewModels.System
         public string RowId { get; set; }
     }
 
+
+    public class SystemSecurityUserPermissionForBuildSecurityTreeViewModel
+    {
+        public long Id { get; set; }
+        public long? FunctionId { get; set; }
+        public string RolePermissionType { get; set; }
+        public List<SystemPermissionTypes> Types { get; set; }
+    }
+
     public class SystemSecurityUserPermissionTreeViewModel
     {
         //public SystemSecurityUserPermissionTreeViewModel ShallowCopy()

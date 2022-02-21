@@ -12,5 +12,6 @@ namespace MES.Application.Interfaces.System
         public Task<bool> IsUserHasPermission(string userId);
         public Task<List<PresentationNotifierModel>> CreateSecurityUserPermissionDefaultsForUser(string userId);
         public Task<List<SystemSecurityUserPermissionTreeViewModel>> GetTreeByUserId(string userId);
+        public Task<List<SystemSecurityUserPermissionForBuildSecurityTreeViewModel>> GetUserPermissionsForBuildSecurityTree(string userId);
     }
 }

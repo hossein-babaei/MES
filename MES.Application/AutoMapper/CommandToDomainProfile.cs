@@ -16,6 +16,8 @@ using MES.Domain.Commands.System.SystemMail;
 using MES.Domain.Commands.System.SystemModel;
 using MES.Domain.Commands.System.SystemModelProperty;
 using MES.Domain.Commands.System.SystemModule;
+using MES.Domain.Commands.System.SystemNavigationMap;
+using MES.Domain.Commands.System.SystemNavigationMapType;
 using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
 using MES.Domain.Commands.System.SystemSearchModel;
@@ -90,6 +92,14 @@ namespace MES.Application.AutoMapper
             CreateMap<CreateSystemModuleCommand, SystemModule>();
             CreateMap<EditSystemModuleCommand, SystemModule>();
             CreateMap<DeleteSystemModuleCommand, SystemModule>();
+
+            CreateMap<CreateSystemNavigationMapCommand, SystemNavigationMap>();
+            CreateMap<EditSystemNavigationMapCommand, SystemNavigationMap>();
+            CreateMap<DeleteSystemNavigationMapCommand, SystemNavigationMap>();
+
+            CreateMap<CreateSystemNavigationMapTypeCommand, SystemNavigationMapType>();
+            CreateMap<EditSystemNavigationMapTypeCommand, SystemNavigationMapType>();
+            CreateMap<DeleteSystemNavigationMapTypeCommand, SystemNavigationMapType>();
 
             CreateMap<CreateSystemFunctionCommand, SystemFunction>();
             CreateMap<EditSystemFunctionCommand, SystemFunction>();

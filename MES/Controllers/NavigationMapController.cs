@@ -24,7 +24,7 @@ using MES.Application.Library.Enums;
 
 namespace MES.Controllers
 {
-    [Authorize]
+    [Authorize("Authorization")]
     [Module("Administration")]
     [SubModule("System", "SYS")]
     public class NavigationMapController : Controller
@@ -50,11 +50,15 @@ namespace MES.Controllers
             _localizer = localizer;
         }
 
+        [AllowAnonymous]
         public IActionResult Index()
         {
             return RedirectToActionPermanent(nameof(NavigationMapType));
         }
 
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Change Navigation Map Sidebar Type")]
+        [ActionFunction("System Navigation Type")]
         public async Task<IActionResult> ChangeSidebarType(string rowId)
         {
             if (await db.NavigationMapType.AnyAsync(a => a.RowId.Equals(rowId)))
@@ -82,6 +86,9 @@ namespace MES.Controllers
             return View();
         }
 
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Navigation Map Kendo Tree")]
+        [ActionFunction("System Navigation Map")]
         public async Task<IActionResult> NavigationMap_Read([DataSourceRequest] DataSourceRequest request, string typeRowId)
         {
             var type = await db.NavigationMapType.AsNoTracking().SingleOrDefaultAsync(a => a.RowId.Equals(typeRowId));
@@ -236,32 +243,6 @@ namespace MES.Controllers
         }
 
         [HttpGet]
-        [Display(Name = "Get System Functions As Json (Ajax)")]
-        public async Task<JsonResult> GetFunctionsJson()
-        {
-            return Json(await db.SystemFunction.AsNoTracking().Select(a => new
-            {
-                a.Name,
-                a.Id,
-                a.Code,
-                Url = db.SystemSecurityRoutes.Where(route => route.FunctionId.HasValue && route.FunctionId.Value.Equals(a.Id) && (route.Type.Equals(SystemRouteTypes.Read) || route.Type.Equals(SystemRouteTypes.Execute)))
-                           .OrderBy(route => route.Type).Select(route => $"/{route.ControllerName}/{route.ActionName}{route.QueryString}|{route.Type}|{route.RowId}").FirstOrDefault()
-            }).OrderBy(a => a.Name).ToListAsync());
-        }
-
-        [HttpPost]
-        public async Task<JsonResult> GetFunctionRouteByType(byte type, long id)
-        {
-            var item = await db.SystemSecurityRoutes.AsNoTracking().Where(a => a.FunctionId.Equals(id) && a.Type.Equals(type)).Select(a => new
-            { Url = $"/{a.ControllerName}/{a.ActionName}{a.QueryString}", RowId = a.RowId }).FirstOrDefaultAsync();
-
-            if (item == null)
-                return Json(new { msg = _localizer["Your selected system function has no url with this type."].ToString(), status = "error" });
-            else
-                return Json(new { url = item.Url, rowId = item.RowId, status = "success" });
-        }
-
-        [HttpGet]
         [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Edit Navigation Map")]
         [ActionFunction("System Navigation Map")]
@@ -399,6 +380,9 @@ namespace MES.Controllers
             return Redirect(Request.Headers["Referer"].ToString());
         }
 
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Edit Navigation Map Kendo")]
+        [ActionFunction("System Navigation Map")]
         public async Task<JsonResult> NavigationMap_Edit([DataSourceRequest] DataSourceRequest request, [Bind(Prefix = "models")] IEnumerable<SystemNavigationMap> navigationMaps)
         {
             if (ModelState.IsValid)
@@ -523,7 +507,9 @@ namespace MES.Controllers
         //}
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Navigation Map List Children (Ajax)")]
+        [ActionFunction("System Navigation Map")]
         public async Task<IActionResult> GetNavChildrenPartial(long id)
         {
             return PartialView("_NavigationMapChildren", await db.NavigationMap.AsNoTracking().Where(a => a.ParentId.Equals(id)).Select(a => new NavigationMapPartialVM
@@ -535,7 +521,9 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Search Navigation Map (Ajax)")]
+        [ActionFunction("System Navigation Map")]
         public async Task<IActionResult> SearchNavigationMap(string keyword)
         {
             string navigationMapTypeRowId = "";
@@ -616,6 +604,9 @@ namespace MES.Controllers
             return View();
         }
 
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Navigation Map Type Kendo Grid")]
+        [ActionFunction("System Navigation Type")]
         public async Task<IActionResult> NavigationMapType_Read([DataSourceRequest] DataSourceRequest request)
         {
             return Json(await db.NavigationMapType.ToDataSourceResultAsync(request));
@@ -694,6 +685,9 @@ namespace MES.Controllers
             return View();
         }
 
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Navigation Map Icon Gallery Kendo Grid")]
+        [ActionFunction("System Navigation Map Icon Gallery")]
         public async Task<IActionResult> NavigationMapIconGallery_Read([DataSourceRequest] DataSourceRequest request)
         {
             return Json(await db.NavigationMapIconGallery.ToDataSourceResultAsync(request));

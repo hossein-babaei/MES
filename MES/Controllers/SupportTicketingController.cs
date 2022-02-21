@@ -24,7 +24,7 @@ using MES.Application.Library.Enums;
 
 namespace MES.Controllers
 {
-    [Authorize]
+    [Authorize("Authorization")]
     [Module("Administration")]
     [SubModule("System", "SYS")]
     public class SupportTicketingController : Controller
@@ -61,6 +61,9 @@ namespace MES.Controllers
             return View();
         }
 
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "User Ticket Kendo Grid")]
+        [ActionFunction("Support Ticketing Management")]
         public async Task<IActionResult> Index_Read([DataSourceRequest] DataSourceRequest request)
         {
             string userId = _userManager.GetUserId(User);
@@ -329,7 +332,9 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Ticket Conversation (Ajax)")]
+        [ActionFunction("Support Ticketing Dialog")]
         public async Task<IActionResult> GetTicketConversation(string rowId)
         {
             var roomInfo = await db.SupportTicketingRoom.Include(a => a.SupportTicketingType).Include(a => a.Supporter).FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
@@ -341,7 +346,9 @@ namespace MES.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Ticket Conversation With Page (Ajax)")]
+        [ActionFunction("Support Ticketing Dialog")]
         public async Task<IActionResult> GetTicketConversationWithPage(string rowId, int? p)
         {
             int pageNum = p ?? 1;
@@ -392,6 +399,9 @@ namespace MES.Controllers
             return View();
         }
 
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "My Tickets Kendo Grid")]
+        [ActionFunction("My Tickets")]
         public async Task<IActionResult> MyTickets_Read([DataSourceRequest] DataSourceRequest request, byte? status)
         {
             string userId = _userManager.GetUserId(User);
@@ -424,27 +434,14 @@ namespace MES.Controllers
 
         [HttpGet]
         [Display(Name = "Create New Ticket")]
-        public async Task<IActionResult> NewTicket()
+        public async Task<IActionResult> CreateNewTicket()
         {
             ViewData["Types"] = await db.SupportTicketingType.AsNoTracking().Where(a => !a.ValidTo.HasValue).ToListAsync();
             var subModules = await db.SystemSubModule.AsNoTracking().OrderBy(a => a.Name).ToListAsync();
             ViewData["SubModules"] = subModules;
             ViewData["Functions"] = await db.SystemFunction.AsNoTracking().Where(a => a.SubModuleId.Equals(subModules.First().Id)).OrderBy(a => a.Name).ToListAsync();
 
-            return View();
-        }
-
-        [HttpPost]
-        [Display(Name = "Get Function List As Json (Ajax)")]
-        public async Task<JsonResult> GetFunctionListJson(long subModuleId)
-        {
-            var functions = await db.SystemFunction.AsNoTracking().Where(a => a.SubModuleId.Equals(subModuleId)).Select(a => new
-            {
-                title = a.Name + " | " + a.Code,
-                id = a.Id
-            }).ToListAsync();
-
-            return Json(functions);
+            return View("NewTicket");
         }
 
         [HttpPost]
@@ -564,6 +561,9 @@ namespace MES.Controllers
             return View();
         }
 
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Ticket Supporters Kendo Grid")]
+        [ActionFunction("Ticket Supporters")]
         public async Task<IActionResult> Supporters_Read([DataSourceRequest] DataSourceRequest request)
         {
             var data = from a in db.SupportTicketingSupporter
@@ -593,7 +593,9 @@ namespace MES.Controllers
         }
 
         [HttpGet]
+        [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Filter Users By AutoComplete")]
+        [ActionFunction("System User Management")]
         public async Task<JsonResult> FilterUsers(string text)
         {
             var data = await _userManager.Users.Where(a => (a.Firstname + " " + a.Lastname).Contains(text)).Select(a => new
@@ -609,56 +611,6 @@ namespace MES.Controllers
         public IActionResult CreateSupporter()
         {
             return View("~/Views/SupportTicketing/Create/Supporter.cshtml");
-        }
-
-        public async Task<IActionResult> FunctionTree_Read([DataSourceRequest] DataSourceRequest request)
-        {
-            var languageId = await db.SystemLanguage.AsNoTracking().Where(a => a.Name.Equals(culture)).Select(a => a.Id).SingleAsync();
-
-            var subModules = await (from a in db.SystemSubModule
-                                    join b in db.SystemTranslate on a.Name equals b.Key into c
-                                    from d in c.DefaultIfEmpty()
-                                    where d == null ? true : d.LanguageId.Value.Equals(languageId) && d.Type.Equals((byte)SystemTranslateTypes.ViewsAndContents)
-                                    select new CreateSupporterFunctionTreeVM
-                                    {
-                                        Code = a.Code,
-                                        Id = a.Id,
-                                        ParentId = 0,
-                                        Title = a.Name,
-                                        TranslatedTitle = string.IsNullOrEmpty(d.Value) ? "---" : d.Value
-                                    }).AsNoTracking().ToListAsync();
-
-            int counter = -1;
-            foreach (var item in subModules)
-            {
-                item.Row = item.Id;
-                item.Id = counter;
-                counter--;
-            }
-
-            var functions = await (from a in db.SystemFunction
-                                   join b in db.SystemTranslate on a.Name equals b.Key
-                                   where b.LanguageId.Value.Equals(languageId) && b.Type.Equals((byte)SystemTranslateTypes.Function)
-                                   select new CreateSupporterFunctionTreeVM
-                                   {
-                                       Code = a.Code,
-                                       Id = a.Id,
-                                       ParentId = a.SubModuleId,
-                                       Title = a.Name,
-                                       TranslatedTitle = string.IsNullOrEmpty(b.Value) ? "---" : b.Value
-                                   }).AsNoTracking().ToListAsync();
-
-            foreach (var item in functions)
-            {
-                var subId = subModules.Single(a => a.Row.Equals(item.ParentId)).Id;
-                item.ParentId = subId;
-            }
-
-            List<CreateSupporterFunctionTreeVM> data = new();
-            data.AddRange(subModules);
-            data.AddRange(functions);
-
-            return Json(await data.OrderBy(a => a.ParentId).ThenBy(a => a.Title).ToDataSourceResultAsync(request));
         }
 
         [HttpPost]
@@ -730,68 +682,6 @@ namespace MES.Controllers
                 UserId = a.UserId,
                 FullName = a.ApplicationUser.Firstname + " " + a.ApplicationUser.Lastname
             }).FirstAsync(a => a.RowId.Equals(id)));
-        }
-
-        public async Task<IActionResult> FunctionTreeEdit_Read([DataSourceRequest] DataSourceRequest request, string rowId)
-        {
-            var supporterId = await db.SupportTicketingSupporter.AsNoTracking().Where(a => a.RowId.Equals(rowId)).Select(a => a.Id).FirstAsync();
-            var supporterAccessList = await db.SupportTicketingSupporterAccess.AsNoTracking().Where(a => a.SupporterId.Equals(supporterId) && !a.ValidTo.HasValue).Select(a => new { a.SubModuleId, a.FunctionId }).ToListAsync();
-
-            var languageId = await db.SystemLanguage.AsNoTracking().Where(a => a.Name.Equals(culture)).Select(a => a.Id).SingleAsync();
-
-            var subModules = await (from a in db.SystemSubModule
-                                    join b in db.SystemTranslate on a.Name equals b.Key into c
-                                    from d in c.DefaultIfEmpty()
-                                    where d == null ? true : d.LanguageId.Value.Equals(languageId) && d.Type.Equals((byte)SystemTranslateTypes.ViewsAndContents)
-                                    select new EditSupporterFunctionTreeVM
-                                    {
-                                        Code = a.Code,
-                                        Id = a.Id,
-                                        ParentId = 0,
-                                        Title = a.Name,
-                                        IsSelected = false,
-                                        TranslatedTitle = string.IsNullOrEmpty(d.Value) ? "---" : d.Value
-                                    }).AsNoTracking().ToListAsync();
-
-            int counter = -1;
-            foreach (var item in subModules.AsParallel())
-            {
-                item.Row = item.Id;
-                item.Id = counter;
-                counter--;
-            }
-
-            var functions = await (from a in db.SystemFunction
-                                   join b in db.SystemTranslate on a.Name equals b.Key
-                                   where b.LanguageId.Value.Equals(languageId) && b.Type.Equals((byte)SystemTranslateTypes.Function)
-                                   select new EditSupporterFunctionTreeVM
-                                   {
-                                       Code = a.Code,
-                                       Id = a.Id,
-                                       ParentId = a.SubModuleId,
-                                       Title = a.Name,
-                                       Row = a.SubModuleId,
-                                       IsSelected = supporterAccessList.Select(a => a.FunctionId).Contains(a.Id),
-                                       TranslatedTitle = string.IsNullOrEmpty(b.Value) ? "---" : b.Value
-                                   }).AsNoTracking().ToListAsync();
-
-            foreach (var item in functions.AsParallel())
-            {
-                var subId = subModules.Single(a => a.Row.Equals(item.ParentId)).Id;
-                item.ParentId = subId;
-            }
-
-            foreach (var item in subModules.AsParallel())
-            {
-                item.IsSelected = functions.Where(a => a.Row.Equals(item.Row)).Count() == supporterAccessList.Where(a => a.SubModuleId.Equals(item.Row)).Count();
-                item.IsSelected = functions.Where(a => a.Row.Equals(item.Row)).Any() && item.IsSelected;
-            }
-
-            List<EditSupporterFunctionTreeVM> data = new();
-            data.AddRange(subModules);
-            data.AddRange(functions);
-
-            return Json(await data.OrderBy(a => a.ParentId).ThenBy(a => a.Title).ToDataSourceResultAsync(request));
         }
 
         [HttpPost]
@@ -952,6 +842,9 @@ namespace MES.Controllers
             return View();
         }
 
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Ticket Types Kendo Grid")]
+        [ActionFunction("Support Ticketing Types")]
         public async Task<IActionResult> TypeManagement_Read([DataSourceRequest] DataSourceRequest request)
         {
             return Json(await db.SupportTicketingType.AsNoTracking().Where(a => !a.ValidTo.HasValue).OrderBy(a => a.Title).ToDataSourceResultAsync(request));

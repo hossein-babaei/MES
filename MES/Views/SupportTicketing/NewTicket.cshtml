@@ -50,7 +50,7 @@
 
                 <fieldset class="form-group col-12">
                     <label asp-for="SubModuleId"></label>
-                    <select asp-for="SubModuleId" class="form-control select2-single" data-url="@Url.Action("GetFunctionListJson")" onchange="getFunctions(this)">
+                    <select asp-for="SubModuleId" class="form-control select2-single" data-url="@Url.Action("GetFunctionBySubModuleIdJson", "Function")" onchange="getFunctions(this)">
                         @foreach (var item in subModules)
                         {
                             <option value="@item.Id">@item.Name | @item.Code</option>

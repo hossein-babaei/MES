@@ -7,6 +7,7 @@ using MES.Application.ViewModels.System;
 using MES.Infra.Data.MongoClient.Models;
 using MES.Infra.Data.MongoClient.Services;
 using MES.Infra.Data.MongoClient.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 using Newtonsoft.Json;
@@ -18,6 +19,7 @@ using System.Threading.Tasks;
 
 namespace MES.Mvc.Controllers
 {
+    [Authorize("Authorization")]
     [Module("Administration")]
     [SubModule("System", "SYS")]
     public class LogMonitorController : Controller

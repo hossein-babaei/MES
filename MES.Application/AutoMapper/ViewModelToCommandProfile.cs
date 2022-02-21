@@ -17,6 +17,8 @@ using MES.Domain.Commands.System.SystemMail;
 using MES.Domain.Commands.System.SystemModel;
 using MES.Domain.Commands.System.SystemModelProperty;
 using MES.Domain.Commands.System.SystemModule;
+using MES.Domain.Commands.System.SystemNavigationMap;
+using MES.Domain.Commands.System.SystemNavigationMapType;
 using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
 using MES.Domain.Commands.System.SystemSearchModel;
@@ -156,6 +158,20 @@ namespace MES.Application.AutoMapper
                 .ConstructUsing(c => new EditSystemModuleCommand(c.Id, c.Name, c.ShortName, c.Code, c.ValidFrom, c.ValidTo));
             CreateMap<SystemModuleViewModel, DeleteSystemModuleCommand>()
                 .ConstructUsing(c => new DeleteSystemModuleCommand(c.Id));
+
+            CreateMap<SystemNavigationMapViewModel, CreateSystemNavigationMapCommand>()
+                .ConstructUsing(c => new CreateSystemNavigationMapCommand(c.Title, c.Type, c.Url, c.Sequence, c.Icon, c.ParentId, c.IsChild, c.TreeId, c.TypeId, c.FunctionId, c.RouteId));
+            CreateMap<SystemNavigationMapViewModel, EditSystemNavigationMapCommand>()
+                .ConstructUsing(c => new EditSystemNavigationMapCommand(c.Id, c.Title, c.Type, c.Url, c.Sequence, c.Icon, c.ParentId, c.IsChild, c.TreeId, c.TypeId, c.FunctionId, c.RouteId));
+            CreateMap<SystemNavigationMapViewModel, DeleteSystemNavigationMapCommand>()
+                .ConstructUsing(c => new DeleteSystemNavigationMapCommand(c.Id));
+
+            CreateMap<SystemNavigationMapTypeViewModel, CreateSystemNavigationMapTypeCommand>()
+                .ConstructUsing(c => new CreateSystemNavigationMapTypeCommand(c.Title, c.IsSystemic));
+            CreateMap<SystemNavigationMapTypeViewModel, EditSystemNavigationMapTypeCommand>()
+                .ConstructUsing(c => new EditSystemNavigationMapTypeCommand(c.Id, c.Title, c.IsSystemic));
+            CreateMap<SystemNavigationMapTypeViewModel, DeleteSystemNavigationMapTypeCommand>()
+                .ConstructUsing(c => new DeleteSystemNavigationMapTypeCommand(c.Id));
 
             CreateMap<SystemFunctionViewModel, CreateSystemFunctionCommand>()
                 .ConstructUsing(c => new CreateSystemFunctionCommand(c.Name, c.TableName, c.TableId, c.Code, c.Predecessor, c.CreateDate, c.LastModifiedDate, c.CreatorId, c.SubModuleId, c.SystemModelId));

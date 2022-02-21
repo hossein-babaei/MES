@@ -42,7 +42,7 @@ using X.PagedList;
 
 namespace MES.Controllers
 {
-    [Authorize]
+    [Authorize("Authorization")]
     [Module("Administration")]
     [SubModule("System", "SYS")]
     public class AccountController : Controller
@@ -920,6 +920,8 @@ namespace MES.Controllers
             return View();
         }
 
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "User Permission Tree Data")]
         [ActionFunction("System User Permission")]
         public async Task<IActionResult> UserPermission_Tree(string userId, long? parentId, int? level, string cacheId)
         {
