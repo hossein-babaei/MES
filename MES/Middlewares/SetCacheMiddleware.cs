@@ -2,8 +2,10 @@
 using MES.Application.Interfaces.System;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Extensions;
+using MES.Application.Library.Models;
 using MES.Application.Library.StaticContents;
-using MES.Application.ViewModels;
+using MES.Application.Web.Security;
+using MES.Application.Web.Security.Models;
 using MES.Application.ViewModels.System;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -162,20 +164,19 @@ namespace MES.Mvc.Middlewares
                 }
 
                 //User Navigation Map
-                string navigationMapTypeRowId;
-
-                httpContext.Request.Cookies.TryGetValue("NavigationMapType", out string cookieVal);
-
+                string navigationMapTypeRowId = "";
                 var navigationMapTypes = memoryCache.Get<List<SystemNavigationMapTypeViewModel>>(MemoryCacheIds.NavigationMapTypes.ToString());
-                if (string.IsNullOrEmpty(cookieVal))
+                var userProfile = memoryCache.Get<UserProfileModel>($"{MemoryCacheIds.UserProfile}-{httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier)}");
+
+                if (string.IsNullOrWhiteSpace(userProfile.NavigationMapTypeRowId))
                     navigationMapTypeRowId = navigationMapTypes.FirstOrDefault(a => a.IsSystemic).RowId;
                 else
-                    navigationMapTypeRowId = cookieVal;
+                    navigationMapTypeRowId = userProfile.NavigationMapTypeRowId;
 
                 var navigationMapTypeId = navigationMapTypes.Single(a => a.RowId.Equals(navigationMapTypeRowId)).Id;
 
                 if (!cacheKeys.Contains($"{MemoryCacheIds.NavigationMap}-{userName}-{navigationMapTypeId}"))
-                    await BuildSecurityTree.HandleUserNavigationMap(memoryCache, systemNavigationMapService, navigationMapTypeId, userName);
+                    await BuildUserNavigationMap.Build(memoryCache, systemNavigationMapService, navigationMapTypeId, userName);
             }
 
             await _next(httpContext);

@@ -7,4 +7,12 @@
         public bool IsSystemic { get; set; } = false;
         public string RowId { get; set; }
     }
+
+    public class ChangeNavigationMapDropDownViewModel
+    {
+        public string RowId { get; set; }
+        public string Title { get; set; }
+        public bool IsSystemic { get; set; }
+        public bool Selected { get; set; } = false;
+    }
 }

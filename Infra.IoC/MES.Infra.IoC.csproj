@@ -11,6 +11,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Infra.Bus\MES.Infra.Bus.csproj" />
     <ProjectReference Include="..\Infra.Data\MES.Infra.Data.csproj" />
+    <ProjectReference Include="..\MES.Application.Web\MES.Application.Web.csproj" />
     <ProjectReference Include="..\MES.Application\MES.Application.csproj" />
     <ProjectReference Include="..\MES.Infra.Data.Base\MES.Infra.Data.Base.csproj" />
     <ProjectReference Include="..\MES.Infra.Data.MongoClient\MES.Infra.Data.MongoClient.csproj" />

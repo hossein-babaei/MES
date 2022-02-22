@@ -1,33 +1,54 @@
-﻿using MES.Infra.Data.Context;
-using MES.Mvc.Models;
+﻿using AutoMapper;
+using AutoMapper.QueryableExtensions;
+using MES.Application.Library.Enums;
+using MES.Application.Library.Models;
+using MES.Application.ViewModels.System;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
+using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
+using System.Security.Claims;
 
 namespace MES.Components
 {
     public class ChangeNavigationMapType : ViewComponent
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IMapper _autoMapper;
+        private readonly IMemoryCache _memoryCache;
 
-        public ChangeNavigationMapType(ApplicationDbContext context)
+        public ChangeNavigationMapType(IMapper autoMapper, IMemoryCache memoryCache)
         {
-            _context = context;
+            _autoMapper = autoMapper;
+            _memoryCache = memoryCache;
         }
 
         /// <summary>
         /// Change navigation map type dropdown
         /// </summary>
         [ResponseCache(Duration = 1200)]
-        public async Task<IViewComponentResult> InvokeAsync()
+        public IViewComponentResult Invoke()
         {
-            return View(await _context.NavigationMapType.AsNoTracking().Select(a => new ChangeNavigationMapDropDownVM 
+            var types = _memoryCache.Get<List<SystemNavigationMapTypeViewModel>>(MemoryCacheIds.NavigationMapTypes.ToString());
+            var data = types.AsQueryable().ProjectTo<ChangeNavigationMapDropDownViewModel>(_autoMapper.ConfigurationProvider).ToList();
+
+            if (User.Identity.IsAuthenticated)
             {
-                RowId = a.RowId,
-                Title = a.Title,
-                IsSystemic = a.IsSystemic
-            }).OrderBy(a => a.Title).ToListAsync());
+                var userProfile = _memoryCache.Get<UserProfileModel>($"{MemoryCacheIds.UserProfile}-{HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier)}");
+                if (string.IsNullOrWhiteSpace(userProfile.NavigationMapTypeRowId))
+                    data.Single(a => a.IsSystemic).Selected = true;
+                else
+                {
+                    var item = data.SingleOrDefault(a => a.RowId.Equals(userProfile.NavigationMapTypeRowId));
+                    if (item == null)
+                        data.Single(a => a.IsSystemic).Selected = true;
+                    else
+                        item.Selected = true;
+                }
+            }
+            else
+                data.Single(a => a.IsSystemic).Selected = true;
+
+            return View(data);
         }
     }
 }

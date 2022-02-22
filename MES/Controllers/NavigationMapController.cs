@@ -21,6 +21,10 @@ using System.Linq;
 using System.Threading.Tasks;
 using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
+using Microsoft.Extensions.Caching.Memory;
+using MES.Application.ViewModels.System;
+using MES.Application.Library.Models;
+using MES.Application.Web.Interfaces;
 
 namespace MES.Controllers
 {
@@ -30,24 +34,30 @@ namespace MES.Controllers
     public class NavigationMapController : Controller
     {
         private readonly ApplicationDbContext db;
+        private readonly IMemoryCache _memoryCache;
         private readonly IWebHostEnvironment _environment;
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IStringLocalizer<MessageResource> _localizer;
+        private readonly IMemoryCacheEntryUpdater _memoryCacheEntryUpdater;
         private readonly string culture = CultureInfo.CurrentCulture.Name;
 
         public NavigationMapController(
             ApplicationDbContext context,
+            IMemoryCache memoryCache,
             IWebHostEnvironment environment,
             GenerateViewNotification notification,
             UserManager<ApplicationUser> userManager,
-            IStringLocalizer<MessageResource> localizer)
+            IStringLocalizer<MessageResource> localizer, 
+            IMemoryCacheEntryUpdater memoryCacheEntryUpdater)
         {
             db = context;
+            _memoryCache = memoryCache;
             _environment = environment;
             _notification = notification;
             _userManager = userManager;
             _localizer = localizer;
+            _memoryCacheEntryUpdater = memoryCacheEntryUpdater;
         }
 
         [AllowAnonymous]
@@ -61,13 +71,21 @@ namespace MES.Controllers
         [ActionFunction("System Navigation Type")]
         public async Task<IActionResult> ChangeSidebarType(string rowId)
         {
-            if (await db.NavigationMapType.AnyAsync(a => a.RowId.Equals(rowId)))
+            var types = _memoryCache.Get<List<SystemNavigationMapTypeViewModel>>(MemoryCacheIds.NavigationMapTypes.ToString());
+            if (types.Any(a => a.RowId.Equals(rowId)))
             {
-                HttpContext.Response.Cookies.Append("NavigationMapType", rowId, new CookieOptions
+                string userId = _userManager.GetUserId(User);
+                var user = await _userManager.FindByIdAsync(userId);
+                user.NavigationMapTypeRowId = rowId;
+                await _userManager.UpdateAsync(user);
+
+                string profileCacheId = $"{MemoryCacheIds.UserProfile}-{userId}";
+                var userProfile = _memoryCache.Get<UserProfileModel>(profileCacheId);
+                userProfile.NavigationMapTypeRowId = rowId;
+                _memoryCache.Set(profileCacheId, userProfile, new MemoryCacheEntryOptions
                 {
-                    Expires = DateTimeOffset.Now.AddYears(1),
-                    IsEssential = true,
-                    SameSite = SameSiteMode.Strict
+                    SlidingExpiration = TimeSpan.FromHours(2),
+                    Priority = CacheItemPriority.High
                 });
             }
 
@@ -624,6 +642,10 @@ namespace MES.Controllers
                 try
                 {
                     await db.SaveChangesAsync();
+
+                    //updating cache
+                    await _memoryCacheEntryUpdater.UpdateNavigationMapTypeCache();
+
                     TempData.Put("Notification", _notification.GlobalSuccess());
                 }
                 catch (Exception e)
@@ -661,6 +683,10 @@ namespace MES.Controllers
                 try
                 {
                     await db.SaveChangesAsync();
+
+                    //updating cache
+                    await _memoryCacheEntryUpdater.UpdateNavigationMapTypeCache();
+
                     TempData.Put("Notification", _notification.GlobalSuccess());
                 }
                 catch (Exception e)

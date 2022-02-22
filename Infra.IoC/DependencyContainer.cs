@@ -7,6 +7,8 @@ using MES.Application.Library.PresentationNotifier;
 using MES.Application.Services;
 using MES.Application.Services.System;
 using MES.Application.Services.Workflow;
+using MES.Application.Web.Interfaces;
+using MES.Application.Web.Services;
 using MES.Domain.Base.Interfaces;
 using MES.Domain.CommandHandlers.System.SystemAttachment;
 using MES.Domain.CommandHandlers.System.SystemCompany;
@@ -367,6 +369,9 @@ namespace MES.IoC
             services.AddScoped<IWorkflowRecipientRepository, WorkflowRecipientRepository>();
             services.AddScoped<IWorkflowStepDataRepository, WorkflowStepDataRepository>();
             services.AddScoped<IWorkflowStepRepository, WorkflowStepRepository>();
+
+            //Other Helpers
+            services.AddScoped<IMemoryCacheEntryUpdater, MemoryCacheEntryUpdater>();
         }
     }
 

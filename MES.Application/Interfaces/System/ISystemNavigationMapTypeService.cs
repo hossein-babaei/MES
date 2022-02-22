@@ -1,6 +1,7 @@
 ﻿using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemNavigationMapType;
 using MES.Domain.Models;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace MES.Application.Interfaces.System
@@ -9,5 +10,6 @@ namespace MES.Application.Interfaces.System
     {
         Task<long> GetIdByRowId(string rowId);
         Task<string> GetSystemicNavigationMapTypeRowId();
+        Task<List<ChangeNavigationMapDropDownViewModel>> GetNavigationMapTypeDropDownData();
     }
 }

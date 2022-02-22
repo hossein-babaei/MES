@@ -10,6 +10,8 @@ namespace MES.Application.AutoMapper
             CreateMap<SystemEnumValueViewModel, EnumNameValuePairViewModel>()
                 .ForMember(dto => dto.Name, conf => conf.MapFrom(item => item.EnumValName))
                 .ForMember(dto => dto.Value, conf => conf.MapFrom(item => item.EnumValValue));
+
+            CreateMap<SystemNavigationMapTypeViewModel, ChangeNavigationMapDropDownViewModel>();
         }
     }
 }

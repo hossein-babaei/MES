@@ -36,6 +36,11 @@ namespace MES.Application.Services.System
             return await _repository.Get().Where(a => a.Id.Equals(id)).AsNoTracking().ProjectTo<EditUserViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();
         }
 
+        public async Task<string> GetUserNameById(string id)
+        {
+            return await _repository.Get().AsNoTracking().Where(a => a.Id.Equals(id)).Select(a => a.UserName).FirstOrDefaultAsync();
+        }
+
         public async Task<UserProfileModel> GetUserProfileByName(string name)
         {
             return await _repository.Get().AsNoTracking().Where(a => a.UserName.Equals(name)).ProjectTo<UserProfileModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();

@@ -48,6 +48,10 @@ namespace MES.Domain.Models
         [Display(Name = "ApplicationUser**WindowsUser")]
         public string WindowsUser { get; set; }
 
+        [Display(Name = "ApplicationUser**NavigationMapTypeRowId")]
+        [StringLength(50)]
+        public string NavigationMapTypeRowId { get; set; }
+
 
         public ICollection<SystemAttachment> SystemAttachment_UploadedByUserId { get; set; }
         public ICollection<SystemHelp> SystemHelps_UserId { get; set; }

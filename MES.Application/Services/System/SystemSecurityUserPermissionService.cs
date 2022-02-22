@@ -15,6 +15,7 @@ using MES.Application.Library.Extenstions;
 using MES.Domain.Commands.System.SystemSecurityUserPermission.Custom;
 using MES.Application.Library.PresentationNotifier;
 using AutoMapper.QueryableExtensions;
+using MES.Application.Library.Extensions;
 
 namespace MES.Application.Services.System
 {
@@ -55,12 +56,16 @@ namespace MES.Application.Services.System
                     Title = a.ModuleId.HasValue ? a.SystemModule.Name : a.SubModuleId.HasValue ? a.SystemSubModule.Name : a.FunctionId.HasValue ? a.SystemFunction.Name : "",
                     LevelNo = a.ModuleId.HasValue ? 0 : a.SubModuleId.HasValue ? 1 : 2,
                     HasChild = _repository.Get().AsNoTracking().Any(o => o.ParentId == a.Id) ? true : false,
+                    ChildCount = 0,
                     TreeId = a.TreeId,
                     IsChanged = false
                 }).AsNoTracking().ToListAsync();
 
             foreach (var item in data)
             {
+                if (item.HasChild)
+                    item.ChildCount = TreeIdExtension.GetNodeNextLevelChildCount(data, item.Id, item.LevelNo);
+
                 foreach (var rolePerm in item.RolePermissionTypeString.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToList())
                     item.RolePermissionType.Add((SystemPermissionTypes)rolePerm);
 

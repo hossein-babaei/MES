@@ -1,0 +1,94 @@
+﻿using MES.Application.Interfaces.System;
+using MES.Application.Library.Enums;
+using MES.Application.Library.Models;
+using MES.Application.Web.Interfaces;
+using MES.Application.Web.Security;
+using MES.Application.ViewModels.System;
+using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Caching.Memory;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace MES.Application.Web.Services
+{
+    public class MemoryCacheEntryUpdater : IMemoryCacheEntryUpdater
+    {
+        private readonly IMemoryCache _memoryCache;
+        private readonly ISystemRouteService _systemRoute;
+        private readonly ISystemUserService _systemUserService;
+        private readonly ISystemRouteService _systemRouteService;
+        private readonly ISystemNavigationMapService _systemNavigationMapService;
+        private readonly ISystemNavigationMapTypeService _systemNavigationMapTypeService;
+        private readonly ISystemSecurityUserPermissionService _systemSecurityUserPermissionService;
+
+        public MemoryCacheEntryUpdater(IMemoryCache memoryCache, ISystemRouteService systemRoute, ISystemUserService systemUserService, ISystemRouteService systemRouteService, ISystemNavigationMapService systemNavigationMapService, ISystemNavigationMapTypeService systemNavigationMapTypeService, ISystemSecurityUserPermissionService systemSecurityUserPermissionService)
+        {
+            _memoryCache = memoryCache;
+            _systemRoute = systemRoute;
+            _systemUserService = systemUserService;
+            _systemRouteService = systemRouteService;
+            _systemNavigationMapService = systemNavigationMapService;
+            _systemNavigationMapTypeService = systemNavigationMapTypeService;
+            _systemSecurityUserPermissionService = systemSecurityUserPermissionService;
+        }
+
+        public async Task UpdateNavigationMapTypeCache()
+        {
+            _memoryCache.Set(MemoryCacheIds.NavigationMapTypes.ToString(), await _systemNavigationMapTypeService.Get(), new MemoryCacheEntryOptions
+            {
+                SlidingExpiration = TimeSpan.FromHours(2),
+                Priority = CacheItemPriority.High
+            });
+        }
+
+        public async Task UpdateSecurityRouteWithFunctionCache(string languageName)
+        {
+            _memoryCache.Set(MemoryCacheIds.SecurityRouteWithFunction.ToString() + languageName, await _systemRoute.SystemRouteWithFunction(languageName), new MemoryCacheEntryOptions
+            {
+                SlidingExpiration = TimeSpan.FromHours(2),
+                Priority = CacheItemPriority.High
+            });
+        }
+
+        public async Task UpdateUserProfileCache(string userId, string userName)
+        {
+            string cacheId = $"{MemoryCacheIds.UserProfile}-{userId}";
+
+            if (_memoryCache.TryGetValue(cacheId, out UserProfileModel _))
+                _memoryCache.Set(cacheId, await _systemUserService.GetUserProfileByName(userName), new MemoryCacheEntryOptions
+                {
+                    SlidingExpiration = TimeSpan.FromHours(2),
+                    Priority = CacheItemPriority.High
+                });
+        }
+
+        public async Task UpdateUserProfileListCache()
+        {
+            _memoryCache.Set(MemoryCacheIds.UserProfileList.ToString(), await _systemUserService.GetUserProfileList(), new MemoryCacheEntryOptions
+            {
+                SlidingExpiration = TimeSpan.FromHours(2),
+                Priority = CacheItemPriority.High
+            });
+        }
+
+        public async Task UpdateUserSecurityTree(string userId, string userName)
+        {
+            await BuildSecurityTree.Build(_memoryCache, _systemRouteService, _systemSecurityUserPermissionService, userId, userName);
+
+            string navigationMapTypeRowId = "";
+            var navigationMapTypes = _memoryCache.Get<List<SystemNavigationMapTypeViewModel>>(MemoryCacheIds.NavigationMapTypes.ToString());
+            var userProfile = _memoryCache.Get<UserProfileModel>($"{MemoryCacheIds.UserProfile}-{userId}");
+
+            if (string.IsNullOrWhiteSpace(userProfile.NavigationMapTypeRowId))
+                navigationMapTypeRowId = navigationMapTypes.FirstOrDefault(a => a.IsSystemic).RowId;
+            else
+                navigationMapTypeRowId = userProfile.NavigationMapTypeRowId;
+
+            var navigationMapTypeId = navigationMapTypes.Single(a => a.RowId.Equals(navigationMapTypeRowId)).Id;
+
+            await BuildUserNavigationMap.Build(_memoryCache, _systemNavigationMapService, navigationMapTypeId, userName);
+        }
+    }
+}

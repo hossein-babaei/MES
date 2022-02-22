@@ -130,7 +130,7 @@ namespace MES.Controllers
                 }
             }
 
-            if (Request.Headers["Referer"] == "")
+            if (!Request.Headers["Referer"].Any())
                 return Ok("Done");
             else
                 return Redirect(Request.Headers["Referer"].ToString());
@@ -575,7 +575,7 @@ namespace MES.Controllers
             }
 
 
-            if (Request.Headers["Referer"] == "")
+            if (!Request.Headers["Referer"].Any())
                 return Ok("Done");
             else
                 return Redirect(Request.Headers["Referer"].ToString());

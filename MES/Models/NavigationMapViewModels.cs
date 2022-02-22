@@ -153,11 +153,4 @@ namespace MES.Mvc.Models
 
         public string FunctionRouteRowId { get; set; }
     }
-
-    public class ChangeNavigationMapDropDownVM
-    {
-        public string RowId { get; set; }
-        public string Title { get; set; }
-        public bool IsSystemic { get; set; }
-    }
 }

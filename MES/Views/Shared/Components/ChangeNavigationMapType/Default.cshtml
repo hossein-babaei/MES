@@ -1,29 +1,8 @@
-﻿@model List<ChangeNavigationMapDropDownVM>
-@using Microsoft.AspNetCore.Http
-@inject IHttpContextAccessor ctx
-
-@{ 
-    string preferredNav = Model.Single(a => a.IsSystemic).RowId;
-
-    ctx.HttpContext.Request.Cookies.TryGetValue("NavigationMapType", out string cookieVal);
-    if (!string.IsNullOrEmpty(cookieVal))
-    {
-        preferredNav = cookieVal;
-    }
-    else
-    {
-        ctx.HttpContext.Response.Cookies.Append("NavigationMapType", preferredNav, new CookieOptions
-        {
-            Expires = DateTimeOffset.Now.AddYears(1),
-            IsEssential = true,
-            SameSite = SameSiteMode.Strict
-        });
-    }
-}
+﻿@model List<MES.Application.ViewModels.System.ChangeNavigationMapDropDownViewModel>
 
 @foreach (var item in Model)
 {
-    <a class="dropdown-item @(preferredNav.Equals(item.RowId) ? "active" : "")" asp-action="ChangeSidebarType" asp-controller="NavigationMap" asp-route-rowId="@item.RowId">
+    <a class="dropdown-item @(item.Selected ? "active" : "")" asp-action="ChangeSidebarType" asp-controller="NavigationMap" asp-route-rowId="@item.RowId">
         <span>@Localizer[item.Title]</span>
     </a>
 }

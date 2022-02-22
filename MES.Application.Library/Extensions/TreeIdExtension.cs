@@ -7,6 +7,20 @@ namespace MES.Application.Library.Extensions
 {
     public static class TreeIdExtension
     {
+        public static int GetNodeChildCount<T>(IEnumerable<T> treeData, long nodeId)
+        {
+            IEnumerable<dynamic> dynamicTreeData = (IEnumerable<dynamic>)treeData;
+
+            return dynamicTreeData.Count(a => a.TreeId.Contains($@"/{nodeId}/") && !a.Id.Equals(nodeId));
+        }
+
+        public static int GetNodeNextLevelChildCount<T>(IEnumerable<T> treeData, long nodeId, int nodeLevelNo)
+        {
+            IEnumerable<dynamic> dynamicTreeData = (IEnumerable<dynamic>)treeData;
+
+            return dynamicTreeData.Count(a => a.TreeId.Contains($@"/{nodeId}/") && a.LevelNo.Equals(nodeLevelNo + 1) && !a.Id.Equals(nodeId));
+        }
+
         public static int GetLevel<T>(this IEnumerable<T> treeData, long id)
         {
             IEnumerable<dynamic> dynamicTreeData = (IEnumerable<dynamic>)treeData;

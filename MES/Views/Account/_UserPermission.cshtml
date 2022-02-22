@@ -55,7 +55,7 @@
                             {
                                 <span>&emsp;</span>
                             }
-                            <span>@item.Id</span>
+                            <span>@item.Id @if (item.HasChild) { <span class="font-xs">(@item.ChildCount)</span> }</span>
                         </div>
                     </td>
                     <td>@item.Title</td>

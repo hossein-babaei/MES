@@ -13,6 +13,7 @@ using MES.Application.Library.SmsSender.Models;
 using MES.Application.Library.StaticContents;
 using MES.Application.ViewModels;
 using MES.Application.ViewModels.System;
+using MES.Application.Web.Interfaces;
 using MES.Domain.Base.Interfaces;
 using MES.Domain.Models;
 using MES.Extenstions;
@@ -63,6 +64,7 @@ namespace MES.Controllers
         private readonly ISystemSecurityUserPermissionService _userPermissionService;
         private readonly ISystemSecurityUserPermissionTypeService _userPermissionTypeService;
         private readonly IAdvancedSearchService _advancedSearch;
+        private readonly IMemoryCacheEntryUpdater _memoryCacheEntryUpdater;
         private readonly string culture = CultureInfo.CurrentCulture.Name;
         private readonly int _memoryCacheTimeout = 120;
 
@@ -82,7 +84,8 @@ namespace MES.Controllers
             ISystemSecurityUserPermissionService userPermissionService,
             ISystemSecurityUserPermissionTypeService userPermissionTypeService,
             IStringLocalizer<MessageResource> localizer,
-            IAdvancedSearchService advancedSearch)
+            IAdvancedSearchService advancedSearch, 
+            IMemoryCacheEntryUpdater memoryCacheEntryUpdater)
         {
             _unitOfWork = unitOfWork;
             db = context;
@@ -100,6 +103,7 @@ namespace MES.Controllers
             _userPermissionTypeService = userPermissionTypeService;
             _localizer = localizer;
             _advancedSearch = advancedSearch;
+            _memoryCacheEntryUpdater = memoryCacheEntryUpdater;
         }
 
         [HttpGet]
@@ -168,7 +172,10 @@ namespace MES.Controllers
             var res = await _userManager.UpdateAsync(user);
             if (res.Succeeded)
             {
-                Response.HttpContext.Session.SetString("Avatar", fileName);
+                //updating cache
+                await _memoryCacheEntryUpdater.UpdateUserProfileCache(user.Id, user.UserName);
+                await _memoryCacheEntryUpdater.UpdateUserProfileListCache();
+
                 TempData.Put("Notification", _notification.GlobalSuccess());
             }
             else
@@ -211,7 +218,13 @@ namespace MES.Controllers
 
             var res = await _userManager.UpdateAsync(user);
             if (res.Succeeded)
+            {
+                //updating cache
+                await _memoryCacheEntryUpdater.UpdateUserProfileCache(user.Id, user.UserName);
+                await _memoryCacheEntryUpdater.UpdateUserProfileListCache();
+
                 TempData.Put("Notification", _notification.GlobalSuccess());
+            }
             else
                 TempData.Put("Notification", _notification.CustomError(_localizer["The opration was not successful."].ToString()));
 
@@ -602,6 +615,9 @@ namespace MES.Controllers
                     Id = user.Id
                 });
 
+                //updating cache
+                await _memoryCacheEntryUpdater.UpdateUserProfileListCache();
+
                 notifications.Add(new PresentationNotifierModel
                 {
                     Description = _localizer[Application.Library.Messages.SuccessMessage.OperationSuccess],
@@ -743,12 +759,17 @@ namespace MES.Controllers
                     userProfile.Avatar = user.Avatar;
 
                     TempData.Put("NotificationList", notifications);
+
+                    //updating cache
+                    await _memoryCacheEntryUpdater.UpdateUserProfileCache(user.Id, user.UserName);
+                    await _memoryCacheEntryUpdater.UpdateUserProfileListCache();
+
                     return RedirectToAction(nameof(EditUser));
                 }
                 else
                 {
                     foreach (var err in update.Errors)
-                        notifications.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
+                        notifications.Add(new PresentationNotifierModel
                         {
                             Description = _localizer[err.Description],
                             Title = _localizer["Exception"],
@@ -1031,7 +1052,13 @@ namespace MES.Controllers
                 try
                 {
                     await _unitOfWork.CommitAsync();
-                    result.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
+
+                    //updating cache
+                    var userIdList = data.Select(a => a.UserId).Distinct().ToList();
+                    foreach (var userId in userIdList)
+                        await _memoryCacheEntryUpdater.UpdateUserSecurityTree(userId, await _userService.GetUserNameById(userId));
+
+                    result.Add(new PresentationNotifierModel
                     {
                         Description = _localizer[Application.Library.Messages.SuccessMessage.OperationSuccess],
                         Title = _localizer["Success"],
@@ -1040,7 +1067,7 @@ namespace MES.Controllers
                 }
                 catch (Exception ex)
                 {
-                    result.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
+                    result.Add(new PresentationNotifierModel
                     {
                         Description = _localizer[ex.Message],
                         Title = _localizer["Exception"],

@@ -11,6 +11,7 @@ namespace MES.Application.Interfaces.System
     public interface ISystemUserService : IService<ApplicationUser, SystemUserViewModel, CreateSystemUserCommand, EditSystemUserCommand, DeleteSystemUserCommand>
     {
         public Task<List<UserProfileModel>> GetUserProfileList();
+        public Task<string> GetUserNameById(string id);
         public Task<UserProfileModel> GetUserProfileByName(string name);
         public Task<EditUserViewModel> GetEdit(string id);
         public Task<bool> PhoneNumberIsDuplicate(string phoneNumber, string userId);

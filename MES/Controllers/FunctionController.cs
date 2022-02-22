@@ -19,6 +19,7 @@ using X.PagedList;
 using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
 using System.Collections.Generic;
+using MES.Application.Web.Interfaces;
 
 namespace MES.Controllers
 {
@@ -31,14 +32,16 @@ namespace MES.Controllers
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IStringLocalizer<MessageResource> _localizer;
+        private readonly IMemoryCacheEntryUpdater _memoryCacheEntryUpdater;
         private readonly string culture = CultureInfo.CurrentCulture.Name;
 
-        public FunctionController(ApplicationDbContext context, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer)
+        public FunctionController(ApplicationDbContext context, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IMemoryCacheEntryUpdater memoryCacheEntryUpdater)
         {
             db = context;
             _notification = notification;
             _userManager = userManager;
             _localizer = localizer;
+            _memoryCacheEntryUpdater = memoryCacheEntryUpdater;
         }
 
         [HttpGet]
@@ -225,6 +228,9 @@ namespace MES.Controllers
 
                     await db.SaveChangesAsync();
 
+                    //updating cache
+                    await _memoryCacheEntryUpdater.UpdateSecurityRouteWithFunctionCache(culture);
+
                     TempData.Put("Notification", _notification.GlobalSuccess());
                 }
                 catch (Exception e)
@@ -375,6 +381,10 @@ namespace MES.Controllers
                 try
                 {
                     await db.SaveChangesAsync();
+
+                    //updating cache
+                    await _memoryCacheEntryUpdater.UpdateSecurityRouteWithFunctionCache(culture);
+
                     TempData.Put("Notification", _notification.GlobalSuccess());
                 }
                 catch (Exception e)

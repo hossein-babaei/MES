@@ -78,6 +78,9 @@ namespace MES.Application.ViewModels.System
         public bool HasChild { get; set; }
 
         [IgnoreProperty]
+        public int ChildCount { get; set; }
+
+        [IgnoreProperty]
         public string TreeId { get; set; }
 
         [IgnoreProperty]
