@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Identity;
 using System;
 
-namespace Helpers
+namespace MES.Application.Web.Security
 {
     public static class AdminUserAndRoleInit
     {
@@ -49,7 +49,7 @@ namespace Helpers
         {
             if (!roleManager.RoleExistsAsync("Admin").Result)
             {
-                ApplicationRole role = new ApplicationRole
+                ApplicationRole role = new()
                 {
                     Name = "Admin"
                 };
@@ -59,7 +59,7 @@ namespace Helpers
 
             if (!roleManager.RoleExistsAsync("User").Result)
             {
-                ApplicationRole role = new ApplicationRole
+                ApplicationRole role = new()
                 {
                     Name = "User"
                 };

@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Helpers
+namespace MES.Application.Web.Helpers
 {
     public static class FormatFileSize
     {

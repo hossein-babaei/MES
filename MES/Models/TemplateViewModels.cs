@@ -1,9 +1,6 @@
-﻿using Helpers;
-using MES.Application.Library.Attributes;
-using MES.Application.Library.Enums;
-using MES.Application.ViewModels.System;
+﻿using MES.Application.ViewModels.System;
+using MES.Application.Web.Helpers.Models;
 using MES.Domain.Models;
-using System;
 using System.Collections.Generic;
 using X.PagedList;
 

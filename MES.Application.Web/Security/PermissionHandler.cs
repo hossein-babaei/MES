@@ -9,7 +9,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace Helpers
+namespace MES.Application.Web.Security
 {
     public class AuthorizationRequirement : IAuthorizationRequirement { }
 

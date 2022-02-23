@@ -1,4 +1,4 @@
-﻿namespace MES.Mvc.Models
+﻿namespace MES.Application.Library.Models
 {
     public class AddMonitorItemModel
     {

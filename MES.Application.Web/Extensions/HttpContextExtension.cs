@@ -4,9 +4,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using System.Threading.Tasks;
 
-namespace MES.Extenstions
+namespace MES.Application.Web.Extensions
 {
-    public static class HttpContextExtensions
+    public static class HttpContextExtension
     {
         public static async Task RefreshLoginAsync(this HttpContext context)
         {

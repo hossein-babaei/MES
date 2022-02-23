@@ -1,4 +1,4 @@
-﻿@model EditNavigationMapVM
+﻿@model MES.Application.ViewModels.System.EditNavigationMapViewModel
 
 @{
     var icons = (List<string>)ViewData["Icons"];
@@ -51,15 +51,15 @@
                             <label asp-for="Type"></label>
                             <select asp-for="Type" class="form-control select2-single" onchange="formChangeHandler(this, 'edit-modal')">
                                 <!option value="@((byte)NavigationMapTypes.Folder)"
-                                         @if (Model.Type.Equals((byte)NavigationMapTypes.Folder)) { <text> selected="selected" </text> }>
+                                         @if (Model.Type.Equals(NavigationMapTypes.Folder)) { <text> selected="selected" </text> }>
                                     @Localizer["Folder"]
                                 </!option>
                                 <!option value="@((byte)NavigationMapTypes.Url)"
-                                         @if (Model.Type.Equals((byte)NavigationMapTypes.Url)) { <text> selected="selected" </text> }>
+                                         @if (Model.Type.Equals(NavigationMapTypes.Url)) { <text> selected="selected" </text> }>
                                     @Localizer["Url"]
                                 </!option>
                                 <!option value="@((byte)NavigationMapTypes.Function)"
-                                         @if (Model.Type.Equals((byte)NavigationMapTypes.Function)) { <text> selected="selected" </text> }>
+                                         @if (Model.Type.Equals(NavigationMapTypes.Function)) { <text> selected="selected" </text> }>
                                     @Localizer["Function"]
                                 </!option>
                             </select>
@@ -81,7 +81,7 @@
 <input id="function-id" type="hidden" value="@(Model.FunctionId.HasValue ? Model.FunctionId.Value : 0)" />
 <input id="function-route-query-string" type="hidden" value="@Model.FunctionRouteQueryString" />
 <input id="function-route-row-id" type="hidden" value="@Model.FunctionRouteRowId" />
-<input id="edit-route-type" type="hidden" value="@Model.FunctionRouteType" />
+<input id="edit-route-type" type="hidden" value="@((int)Model.FunctionRouteType)" />
 <input id="edit-route-url" type="hidden" value="@(string.IsNullOrEmpty(Model.Url) ? "" : string.IsNullOrWhiteSpace(Model.FunctionRouteQueryString) ? Model.Url : Model.Url.Replace(Model.FunctionRouteQueryString, ""))" />
 
 <div class="d-none">
@@ -92,20 +92,20 @@
     </div>
     <div id="route-type-tag">
         <input asp-for="FunctionRouteRowId" type="hidden" />
-        @if (!Model.FunctionRouteType.Equals(byte.MaxValue))
+        @if (Model.FunctionRouteType != SystemRouteTypes.Other)
         {
             <label asp-for="FunctionRouteType"></label>
             <select asp-for="FunctionRouteType" class="form-control" data-func-id="@Model.FunctionId" onchange="changeFunctionRouteType(this)">
                 <!option value="@((byte)SystemRouteTypes.Read)"
-                         @if (Model.FunctionRouteType.Equals((byte)SystemRouteTypes.Read)) { <text> selected="selected" </text> }>
+                         @if (Model.FunctionRouteType.Equals(SystemRouteTypes.Read)) { <text> selected="selected" </text> }>
                     @Localizer["Read"]
                 </!option>
                 <!option value="@((byte)SystemRouteTypes.Execute)"
-                         @if (Model.FunctionRouteType.Equals((byte)SystemRouteTypes.Execute)) { <text> selected="selected" </text> }>
+                         @if (Model.FunctionRouteType.Equals(SystemRouteTypes.Execute)) { <text> selected="selected" </text> }>
                     @Localizer["Execute"]
                 </!option>
                 <!option value="@((byte)SystemRouteTypes.Create)"
-                         @if (Model.FunctionRouteType.Equals((byte)SystemRouteTypes.Create)) { <text> selected="selected" </text> }>
+                         @if (Model.FunctionRouteType.Equals(SystemRouteTypes.Create)) { <text> selected="selected" </text> }>
                     @Localizer["Create"]
                 </!option>
             </select>

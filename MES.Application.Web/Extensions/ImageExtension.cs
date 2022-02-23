@@ -3,9 +3,9 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
 
-namespace ResizeImageASPNETCore
+namespace MES.Application.Web.Extensions
 {
-    public static class ResizeImage
+    public static class ImageExtension
     {
         public static Image Resize(this Image current, int maxWidth, int maxHeight, bool force)
         {

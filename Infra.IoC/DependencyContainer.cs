@@ -371,6 +371,7 @@ namespace MES.IoC
             services.AddScoped<IWorkflowStepRepository, WorkflowStepRepository>();
 
             //Other Helpers
+            services.AddScoped<IReadTranslates, ReadTranslates>();
             services.AddScoped<IMemoryCacheEntryUpdater, MemoryCacheEntryUpdater>();
         }
     }

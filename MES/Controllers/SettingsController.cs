@@ -1,6 +1,4 @@
 ﻿using Helpers;
-using MES.Extenstions;
-using Helpers.Controller;
 using Kendo.Mvc.Extensions;
 using Kendo.Mvc.UI;
 using MES.Domain.Models;
@@ -31,6 +29,9 @@ using MES.Application.Interfaces.Workflow;
 using MES.Application.Interfaces.System;
 using MES.Domain.Base.Interfaces;
 using MES.Application.Library.StaticContents;
+using MES.Application.Web.Helpers;
+using MES.Application.Web.Interfaces;
+using MES.Application.Web.Extensions;
 
 namespace MES.Controllers
 {
@@ -39,7 +40,7 @@ namespace MES.Controllers
     [SubModule("System", "SYS")]
     public class SettingsController : Controller
     {
-        private readonly ReadTranslates _rt;
+        private readonly IReadTranslates _rt;
         private readonly ApplicationDbContext db;
         private readonly IWebHostEnvironment _environment;
         private readonly GenerateViewNotification _notification;
@@ -54,7 +55,7 @@ namespace MES.Controllers
 
 
         public SettingsController(
-            ReadTranslates rt,
+            IReadTranslates rt,
             ApplicationDbContext context,
             IWebHostEnvironment environment,
             GenerateViewNotification notification,

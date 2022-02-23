@@ -1,8 +1,8 @@
 ﻿using Helpers;
-using Helpers.Controller;
 using MES.Application.Interfaces;
 using MES.Application.Interfaces.System;
 using MES.Application.Library.Attributes;
+using MES.Application.Library.Configurations;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Extensions;
 using MES.Application.Library.Extenstions;
@@ -13,12 +13,11 @@ using MES.Application.Library.SmsSender.Models;
 using MES.Application.Library.StaticContents;
 using MES.Application.ViewModels;
 using MES.Application.ViewModels.System;
+using MES.Application.Web.Extensions;
 using MES.Application.Web.Interfaces;
 using MES.Domain.Base.Interfaces;
 using MES.Domain.Models;
-using MES.Extenstions;
 using MES.Infra.Data.Context;
-using MES.Mvc.Configurations;
 using MES.Mvc.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
@@ -114,7 +113,7 @@ namespace MES.Controllers
         {
             var userId = _userManager.GetUserId(User);
 
-            return View(await _userManager.Users.Select(a => new ProfileVM
+            return View(await _userManager.Users.Select(a => new ProfileViewModel
             {
                 Avatar = a.Avatar,
                 Email = a.Email,
@@ -187,7 +186,7 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit User Info")]
         [ActionFunction("User Profile")]
-        public async Task<IActionResult> EditUserInfo(ProfileVM input)
+        public async Task<IActionResult> EditUserInfo(ProfileViewModel input)
         {
             string referer = Request.Headers["Referer"].ToString();
             if (!ModelState.IsValid)
@@ -246,7 +245,7 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Login Operation")]
         [ActionFunction("User Profile")]
-        public async Task<IActionResult> Login(LoginVM Input)
+        public async Task<IActionResult> Login(LoginViewModel Input)
         {
             if (ModelState.IsValid)
             {
@@ -473,7 +472,7 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Change Password Operation")]
         [ActionFunction("User Profile")]
-        public async Task<IActionResult> ChangePassword(ChangePasswordVM m)
+        public async Task<IActionResult> ChangePassword(ChangePasswordViewModel m)
         {
             if (!ModelState.IsValid)
                 return View();
@@ -668,7 +667,7 @@ namespace MES.Controllers
             if (ModelState.IsValid)
             {
                 input.PhoneNumber = input.PhoneNumber.PersianToEnglish();
-                if (!input.PhoneNumber.isNumber())
+                if (!input.PhoneNumber.IsNumber())
                 {
                     TempData.Put("Notification", _notification.CustomError(_localizer["The entered mobile number must be a number."].ToString()));
                     return Redirect(Request.Headers["Referer"].ToString());

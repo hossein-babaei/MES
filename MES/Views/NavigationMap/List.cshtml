@@ -1,11 +1,12 @@
-﻿@model List<NavigationMapVM>
+﻿@using MES.Application.ViewModels.System
+@model List<MES.Application.Web.Security.Models.SidebarNavigationMapViewModel>
 
 @{
     ViewData["Title"] = "Navigation Map List";
-    var parents = new List<NavigationMapPartialVM>();
+    var parents = new List<NavigationMapPartialViewModel>();
     if (ViewData["Parents"] != null)
     {
-        parents = (List<NavigationMapPartialVM>)ViewData["Parents"];
+        parents = (List<NavigationMapPartialViewModel>)ViewData["Parents"];
     }
 }
 

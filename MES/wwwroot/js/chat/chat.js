@@ -39,7 +39,7 @@ ClassicEditor
     });
 //-------------ckeditor init-------------------
 
-var connection = new signalR.HubConnectionBuilder().withUrl("/chatHub").build();
+var connection = new signalR.HubConnectionBuilder().withUrl("/chat-hub").build();
 
 //UserStatus real time
 connection.on("UserStatus", function (status, userId) {

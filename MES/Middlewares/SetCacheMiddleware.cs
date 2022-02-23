@@ -1,5 +1,4 @@
-﻿using Helpers;
-using MES.Application.Interfaces.System;
+﻿using MES.Application.Interfaces.System;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Extensions;
 using MES.Application.Library.Models;
@@ -18,6 +17,7 @@ using System.Globalization;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using MES.Application.Web.Extensions;
 
 namespace MES.Mvc.Middlewares
 {

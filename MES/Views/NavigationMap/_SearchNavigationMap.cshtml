@@ -1,7 +1,8 @@
-﻿@model List<NavigationMapSearchVM>
+﻿@using MES.Application.ViewModels.System 
+@model List<NavigationMapSearchViewModel>
 
 @{
-    List<NavigationMapSearchParentVM> parents = new();
+    List<NavigationMapSearchParentViewModel> parents = new();
     foreach (var item in Model)
     {
         if (!parents.Any(o => o.Id == item.Parent.Id))
@@ -10,7 +11,7 @@
 
     foreach (var parent in parents)
     {
-        List<NavigationMapSearchVM> children = new();
+        List<NavigationMapSearchViewModel> children = new();
 
         children.AddRange(Model.Where(a => a.Parent != null && a.Parent.Id.Equals(parent.Id)).ToList());
 

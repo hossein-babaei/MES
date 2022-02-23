@@ -1,9 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Newtonsoft.Json;
 
-namespace MES.Extenstions
+namespace MES.Application.Web.Extensions
 {
-    public static class TempDataExtensions
+    public static class TempDataExtension
     {
         public static void Put<T>(this ITempDataDictionary tempData, string key, T value) where T : class
         {

@@ -1,5 +1,4 @@
 ﻿using Helpers;
-using MES.Extenstions;
 using Kendo.Mvc.Extensions;
 using Kendo.Mvc.UI;
 using MES.Domain.Models;
@@ -20,6 +19,9 @@ using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
 using System.Collections.Generic;
 using MES.Application.Web.Interfaces;
+using MES.Application.Web.Extensions;
+using MES.Application.ViewModels.System;
+using MES.Application.Library.Extenstions;
 
 namespace MES.Controllers
 {
@@ -100,7 +102,7 @@ namespace MES.Controllers
                        join c in db.SystemHelp on b.Id equals c.SystemTranslateId into cc
                        from d in cc.DefaultIfEmpty()
                        where d == null || !d.ValidTo.HasValue
-                       select new SystemFunctionVM
+                       select new SystemFunctionWithTranslateViewModel
                        {
                            Code = a.Code,
                            Id = a.Id,
@@ -129,7 +131,7 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Function")]
         [ActionFunction("System Function")]
-        public async Task<IActionResult> CreateSystemFunction(CreateSystemFunctionVM f)
+        public async Task<IActionResult> CreateSystemFunction(CreateSystemFunctionViewModel f)
         {
             if (ModelState.IsValid)
             {
@@ -258,7 +260,7 @@ namespace MES.Controllers
             ViewData["SubModules"] = await db.SystemSubModule.AsNoTracking().OrderBy(a => a.Code).ToListAsync();
             ViewData["Routes"] = await db.SystemSecurityRoutes.AsNoTracking().Where(a => !a.FunctionId.HasValue || item.SystemSecurityRoutes_FunctionId.Select(a => a.Id).Contains(a.Id)).OrderBy(a => a.DisplayName).ToListAsync();
 
-            return PartialView("~/Views/Function/Edit/SystemFunction.cshtml", new EditSystemFunctionVM
+            return PartialView("~/Views/Function/Edit/SystemFunction.cshtml", new EditSystemFunctionViewModel
             {
                 Code = item.Code,
                 Name = item.Name,
@@ -276,7 +278,7 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit System Function")]
         [ActionFunction("System Function")]
-        public async Task<IActionResult> EditSystemFunction(EditSystemFunctionVM f)
+        public async Task<IActionResult> EditSystemFunction(EditSystemFunctionViewModel f)
         {
             if (ModelState.IsValid)
             {
@@ -426,7 +428,7 @@ namespace MES.Controllers
                 a.Id,
                 a.Code,
                 Url = db.SystemSecurityRoutes.Where(route => route.FunctionId.HasValue && route.FunctionId.Value.Equals(a.Id) && (route.Type.Equals(SystemRouteTypes.Read) || route.Type.Equals(SystemRouteTypes.Execute)))
-                           .OrderBy(route => route.Type).Select(route => $"/{route.ControllerName}/{route.ActionName}{route.QueryString}|{route.Type}|{route.RowId}").FirstOrDefault()
+                           .OrderBy(route => route.Type).Select(route => $"/{route.ControllerName}/{route.ActionName}{route.QueryString}|{(int)route.Type}|{route.RowId}").FirstOrDefault()
             }).OrderBy(a => a.Name).ToListAsync());
         }
 
@@ -434,9 +436,9 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Get System Function Route By Type For Navigation Map (Ajax)")]
         [ActionFunction("System Function")]
-        public async Task<JsonResult> GetFunctionRouteByType(byte type, long id)
+        public async Task<JsonResult> GetFunctionRouteByType(int type, long id)
         {
-            var item = await db.SystemSecurityRoutes.AsNoTracking().Where(a => a.FunctionId.Equals(id) && a.Type.Equals(type)).Select(a => new
+            var item = await db.SystemSecurityRoutes.AsNoTracking().Where(a => a.FunctionId.Equals(id) && a.Type.Equals(type.GetEnumValue<SystemRouteTypes>())).Select(a => new
             { Url = $"/{a.ControllerName}/{a.ActionName}{a.QueryString}", RowId = a.RowId }).FirstOrDefaultAsync();
 
             if (item == null)

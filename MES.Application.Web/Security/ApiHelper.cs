@@ -6,7 +6,7 @@ using System.Net;
 using System.Security.Claims;
 using System.Threading.Tasks;
 
-namespace Helpers
+namespace MES.Application.Web.Security
 {
     public static class ApiHelper
     {
@@ -14,7 +14,7 @@ namespace Helpers
         {
             var userInfo = await userManager.GetUserAsync(user);
             var now = DateTime.Now;
-            if ((userInfo.ApiAccessKeyGenerateTime.HasValue && userInfo.ApiAccessKeyGenerateTime.Value.AddMinutes(Convert.ToDouble(MES.Mvc.Configurations.ConfigurationManager.AppSetting["ApiAccessExpiryTime"])) <= now) || string.IsNullOrEmpty(userInfo.ApiAccessKey))
+            if ((userInfo.ApiAccessKeyGenerateTime.HasValue && userInfo.ApiAccessKeyGenerateTime.Value.AddMinutes(Convert.ToDouble(Library.Configurations.ConfigurationManager.AppSetting["ApiAccessExpiryTime"])) <= now) || string.IsNullOrEmpty(userInfo.ApiAccessKey))
             {
                 userInfo.ApiAccessKey = Guid.NewGuid().ToString();
                 userInfo.ApiAccessKeyGenerateTime = now;

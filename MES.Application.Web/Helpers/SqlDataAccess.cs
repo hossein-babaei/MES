@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.Common;
 
-namespace MES.Helpers
+namespace MES.Application.Web.Helpers
 {
     public class SqlDataAccess
     {

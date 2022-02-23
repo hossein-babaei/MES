@@ -1,9 +1,8 @@
-﻿using MES.Application.AutoMapper;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 
-namespace MES.Mvc.Configurations
+namespace MES.Application.AutoMapper
 {
-    public static class AutoMapperConfig
+    public static class AutoMapperService
     {
         public static void RegisterAutoMapper(this IServiceCollection services)
         {

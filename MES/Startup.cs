@@ -4,7 +4,6 @@ using MES.Hubs;
 using MES.Infra.Data.Context;
 using MES.IoC;
 using MES.Mvc.Models;
-using MES.Mvc.Configurations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -28,6 +27,10 @@ using MediatR;
 using MES.Mvc.Middlewares;
 using MES.Mvc.Filters;
 using MES.Application.Library.Extensions;
+using MES.Application.Web.Extensions;
+using MES.Application.Web.Security;
+using MES.Application.AutoMapper;
+using MES.Application.Library.Configurations;
 
 namespace MES
 {
@@ -163,7 +166,6 @@ namespace MES
             services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
             services.AddSingleton(HtmlEncoder.Create(allowedRanges: new[] { UnicodeRanges.BasicLatin, UnicodeRanges.Arabic }));
             services.AddSingleton<GenerateViewNotification>();
-            services.AddScoped<ReadTranslates>();
 
             // Add Kendo UI services to the services container
             services.AddKendo();
@@ -254,7 +256,7 @@ namespace MES
                     name: "default",
                     pattern: "{controller=Home}/{action=Index}/{id?}");
 
-                endpoints.MapHub<ChatHub>("/chatHub");
+                endpoints.MapHub<ChatHub>("/chat-hub");
                 endpoints.MapHub<TicketHub>("/ticket-hub");
                 endpoints.MapHub<SystemHub>("/system-hub");
             });

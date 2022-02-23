@@ -1,4 +1,4 @@
-using Helpers;
+using MES.Application.Web.Security;
 using MES.Domain.Models;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
@@ -6,7 +6,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Serilog;
 using Serilog.Events;
-using Serilog.Formatting.Compact;
 using System;
 using System.Diagnostics;
 

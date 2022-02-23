@@ -1,8 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using System;
-using System.Linq;
 
-namespace Helpers
+namespace MES.Application.Web.Extensions
 {
     public static class HttpRequestExtension
     {

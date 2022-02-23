@@ -1,31 +1,35 @@
-﻿using MES.Application.Library.Enums;
-using MES.Domain.Models;
-using MES.Infra.Data.Context;
+﻿using MES.Application.Interfaces.System;
+using MES.Application.Library.Enums;
+using MES.Application.Web.Interfaces;
+using MES.Domain.Base.Interfaces;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.EntityFrameworkCore;
 using ReadDirectoryTag;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace Helpers
+namespace MES.Application.Web.Services
 {
-    public class ReadTranslates
+    public class ReadTranslates : IReadTranslates
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IWebHostEnvironment _environment;
+        private readonly ISystemLanguageService _systemLanguageService;
+        private readonly ISystemTranslateService _systemTranslateService;
 
-        public ReadTranslates(ApplicationDbContext context, IWebHostEnvironment environment)
+        public ReadTranslates(IUnitOfWork unitOfWork, IWebHostEnvironment environment, ISystemLanguageService systemLanguageService, ISystemTranslateService systemTranslateService)
         {
-            _context = context;
+            _unitOfWork = unitOfWork;
             _environment = environment;
+            _systemLanguageService = systemLanguageService;
+            _systemTranslateService = systemTranslateService;
         }
 
         public async Task ReadAsync()
         {
             ReadAndInsertTag.TagList = new List<Tuple<string, byte, byte>>();
-            List<ReadAndInsertTag.InputData> inputList = new List<ReadAndInsertTag.InputData>();
+            List<ReadAndInsertTag.InputData> inputList = new();
             inputList.AddRange(new List<ReadAndInsertTag.InputData>
                     {
                 new ReadAndInsertTag.InputData()
@@ -109,12 +113,12 @@ namespace Helpers
                 SystemType = (byte)SystemTranslateSystemTypes.ControllerMessages
             }});
 
-            var languages = await _context.SystemLanguage.AsNoTracking().Where(a => a.IsActive).Select(a => new { a.Id, a.LanguageShortName }).ToListAsync();
+            var languages = await _systemLanguageService.GetActiveLanguages();
 
             try
             {
 
-                var data = ReadAndInsertTag.ReadWrite(inputList, MES.Mvc.Configurations.ConfigurationManager.AppSetting["ConnectionStrings:DefaultConnection"], "SystemTranslate", "Key", "LanguageId", "Type", "SystemType", languages.Select(o => o.Id).ToList());
+                var data = ReadAndInsertTag.ReadWrite(inputList, Library.Configurations.ConfigurationManager.AppSetting["ConnectionStrings:DefaultConnection"], "SystemTranslate", "Key", "LanguageId", "Type", "SystemType", languages.Select(o => o.Id).ToList());
 
                 if (data.Any())
                 {
@@ -125,7 +129,7 @@ namespace Helpers
                         if (key.Contains("**"))
                             key = key.Split("**")[1];
 
-                        _context.Add(new SystemTranslate
+                        await _systemTranslateService.Create(new ViewModels.System.SystemTranslateViewModel
                         {
                             Key = item.Key,
                             LanguageId = item.LanguageId,
@@ -135,7 +139,7 @@ namespace Helpers
                         });
                     }
 
-                    await _context.SaveChangesAsync();
+                    await _unitOfWork.CommitAsync();
                 }
             }
             catch (Exception)

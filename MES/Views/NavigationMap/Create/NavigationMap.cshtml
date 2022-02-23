@@ -1,4 +1,4 @@
-﻿@model CreateNavigationMapVM
+﻿@model MES.Application.ViewModels.System.CreateNavigationMapViewModel
 
 @{
     var parentId = (long)ViewData["Parent"];
@@ -52,9 +52,9 @@
                         <div class="form-group col-12">
                             <label asp-for="Type"></label>
                             <select asp-for="Type" class="form-control select2-single" onchange="formChangeHandler(this, 'create-modal')">
-                                <option value="@((byte)NavigationMapTypes.Folder)" selected="selected">@((byte)NavigationMapTypes.Folder) - @Localizer["Folder"]</option>
-                                <option value="@((byte)NavigationMapTypes.Url)">@((byte)NavigationMapTypes.Url) - @Localizer["Url"]</option>
-                                <option value="@((byte)NavigationMapTypes.Function)">@((byte)NavigationMapTypes.Function) - @Localizer["Function"]</option>
+                                <option value="@((byte)NavigationMapTypes.Folder)" selected="selected">@Localizer["Folder"]</option>
+                                <option value="@((byte)NavigationMapTypes.Url)">@Localizer["Url"]</option>
+                                <option value="@((byte)NavigationMapTypes.Function)">@Localizer["Function"]</option>
                             </select>
                             <span asp-validation-for="Type" class="text-danger"></span>
                         </div>
