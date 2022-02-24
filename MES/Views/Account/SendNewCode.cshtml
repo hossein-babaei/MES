@@ -6,16 +6,16 @@
 
 <h2 id="form-title">@Localizer["Send new code"]</h2>
 
-<form autocomplete="off" method="post" id="send-code-form">
+<form asp-action="@Url.Action("SendNewCodePost")" autocomplete="off" method="post" id="send-code-form">
 
     <div asp-validation-summary="All" class="uk-text-danger"></div>
 
     <div class="uk-grid-small uk-child-width-1-1" data-uk-grid>
         <div>
+            <label asp-for="UserName"></label>
             <div class="hb-input-wrap">
-                <input class="hb-input" value="@(ViewData["PhoneNumber"] is null ? "" : ViewData["PhoneNumber"].ToString())" asp-for="PhoneNumber">
+                <input class="hb-input" value="@(ViewData["UserName"] is null ? "" : ViewData["UserName"].ToString())" asp-for="UserName">
                 <span class="focus-hb-input"></span>
-                <span class="label-hb-input">@Html.DisplayNameFor(a => a.PhoneNumber)</span>
             </div>
         </div>
     </div>

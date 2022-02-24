@@ -52,8 +52,8 @@ namespace MES.Mvc.Controllers
         [ActionFunction("MongoDb Advanced Search")]
         public async Task<JsonResult> Index(string modelName)
         {
-            var models = _memoryCache.Get<List<SystemSearchModelsCacheModel>>(MemoryCacheIds.SystemSearchModel.ToString());
-            //var models = JsonConvert.DeserializeObject<List<SystemModelWithPropetiesForCacheModel>>(_distributedCache.GetString(DistributedCacheIds.SystemModels.ToString()));
+           // var models = _memoryCache.Get<List<SystemSearchModelsCacheModel>>(MemoryCacheIds.SystemSearchModel.ToString());
+            var models = JsonConvert.DeserializeObject<List<SystemModelWithPropetiesForCacheModel>>(_distributedCache.GetString(DistributedCacheIds.SystemModels.ToString()));
             var model = models.FirstOrDefault(a => a.Name.Equals(modelName));
 
             List<string> translateKeys = new();

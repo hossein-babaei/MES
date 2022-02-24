@@ -1,4 +1,7 @@
-﻿@{
+﻿@using Helpers
+@using MES.Application.Web.Extensions;
+
+@{
     Layout = null;
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
 }
@@ -41,6 +44,7 @@
         }
         <script src="~/lib/uikit/js/uikit-core.min.js"></script>
     </environment>
+    <link href="~/lib/toastr.js/toastr.css" rel="stylesheet" />
     <link href="~/core-ui/vendors/simple-line-icons/css/simple-line-icons.css" rel="stylesheet">
 </head>
 
@@ -78,8 +82,11 @@
     </div>
 
     <div id="support-button">
+        <span id="support-btn-badge">0</span>
         <i class="icon-earphones-alt icons font-2xl"></i>
     </div>
+
+    <section id="ticket-dialog" class="invisible"></section>
 
     <script src="~/lib/uikit/js/components/slideshow.min.js"></script>
     <script src="~/lib/jquery/jquery.min.js"></script>
@@ -87,6 +94,51 @@
     <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
     <script src="~/js/authentication.min.js" asp-append-version="true"></script>
     <script src="~/lib/uikit/js/uikit-icons.min.js"></script>
+    <script src="~/lib/toastr.js/toastr.min.js"></script>
+
+    <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js"></script>
+    <script src="~/js/ticket-hub.js" asp-append-version="true"></script>
+
+    @if (TempData["NotificationList"] is not null)
+    {
+        var notifications = TempData.Get<List<MES.Application.Library.PresentationNotifier.PresentationNotifierModel>>("NotificationList");
+        if (notifications.Any())
+        {
+            <partial name="_NotificationModal" model="notifications" />
+        }
+    }
+
+    @if (TempData["Notification"] is not null)
+    {
+        var notifications = TempData.Get<List<ViewNotification>>("Notification");
+        <script>
+            toastr.options = {
+                "closeButton": true,
+                "progressBar": true,
+                "timeOut": "8000",
+                "positionClass": "toast-bottom-right"
+            }
+        @if (isRtl)
+        {
+            <text>toastr.options.rtl = true; toastr.options.positionClass = "toast-bottom-left";</text>
+        }
+        @foreach (var notification in notifications)
+        {
+            switch (notification.Type)
+            {
+                case ViewNotificationTypes.success:
+                    <text>toastr.success('@notification.Description', '@notification.Title');</text>
+                    break;
+                case ViewNotificationTypes.error:
+                    <text>toastr.error('@notification.Description', '@notification.Title');</text>
+                    break;
+                default:
+                    <text>toastr.error('', '');</text>
+                    break;
+            }
+        }
+        </script>
+    }
 
     <partial name="_Preloader" />
 </body>

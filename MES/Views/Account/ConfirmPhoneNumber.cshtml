@@ -12,17 +12,10 @@
 
     <div class="uk-grid-small uk-child-width-1-1" data-uk-grid>
         <div>
-            <div class="hb-input-wrap">
-                <input class="hb-input" value="@ViewData["PhoneNumber"].ToString()" asp-for="PhoneNumber">
-                <span class="focus-hb-input"></span>
-                <span class="label-hb-input">@Html.DisplayNameFor(a => a.PhoneNumber)</span>
-            </div>
-        </div>
-        <div>
+            <label asp-for="Code"></label>
             <div class="hb-input-wrap">
                 <input class="hb-input" asp-for="Code">
                 <span class="focus-hb-input"></span>
-                <span class="label-hb-input">@Html.DisplayNameFor(a => a.Code)</span>
             </div>
         </div>
     </div>

@@ -255,7 +255,8 @@
                                 resultArray.push({ 'id': v.Id, 'url': fArr[0], 'type': fArr[1], 'routeRowId': fArr[2] });
                             }
                         } else {
-                            firstFunctionId = v.Id;
+                            if (i == 0)
+                                firstFunctionId = v.Id;
 
                             if ($.trim(v.Url) == '') {
                                 options += '<option value="' + v.Id + '">' + '(' + v.Id + ') ' + v.Name + ' - ' + v.Code + '</option>';

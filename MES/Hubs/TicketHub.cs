@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace MES.Hubs
 {
-    [Authorize]
+    //[Authorize]
     public class TicketHub : Hub
     {
         private readonly UserManager<ApplicationUser> _userManager;
@@ -66,14 +66,21 @@ namespace MES.Hubs
 
         public override async Task OnDisconnectedAsync(Exception exception)
         {
-            await Groups.RemoveFromGroupAsync(Context.ConnectionId, _userManager.GetUserId(Context.User));
+            if (Context.User.Identity.IsAuthenticated)
+                await Groups.RemoveFromGroupAsync(Context.ConnectionId, _userManager.GetUserId(Context.User));
+            else
+                await Groups.RemoveFromGroupAsync(Context.ConnectionId, Context.GetHttpContext().Request.Cookies["Activity"]);
 
             await base.OnDisconnectedAsync(exception);
         }
 
         public override async Task OnConnectedAsync()
         {
-            await Groups.AddToGroupAsync(Context.ConnectionId, _userManager.GetUserId(Context.User));
+            if (Context.User.Identity.IsAuthenticated)
+                await Groups.AddToGroupAsync(Context.ConnectionId, _userManager.GetUserId(Context.User));
+            else
+                await Groups.AddToGroupAsync(Context.ConnectionId, Context.GetHttpContext().Request.Cookies["Activity"]);
+            
 
             await base.OnConnectedAsync();
         }

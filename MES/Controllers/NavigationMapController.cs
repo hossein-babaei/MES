@@ -556,15 +556,18 @@ namespace MES.Controllers
 
             var navigationMapTypeId = navigationMapTypes.Single(a => a.RowId.Equals(navigationMapTypeRowId)).Id;
 
+            var userNavigationMap = _memoryCache.Get<List<SidebarNavigationMapViewModel>>($"{MemoryCacheIds.NavigationMap}-{User.Identity.Name}-{navigationMapTypeId}");
             if (string.IsNullOrWhiteSpace(keyword))
             {
-                return PartialView("~/Views/Shared/Components/NavigationMap/Default.cshtml", _memoryCache.Get<List<SidebarNavigationMapViewModel>>($"{MemoryCacheIds.NavigationMap}-{User.Identity.Name}-{navigationMapTypeId}"));
+                return PartialView("~/Views/Shared/Components/NavigationMap/Default.cshtml", userNavigationMap);
             }
             else
             {
+                var userNavigationMapIds = userNavigationMap.Select(a => a.Id).ToList();
                 var languageId = db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id;
 
                 var data = await (from a in db.NavigationMap
+                                  where userNavigationMapIds.Contains(a.Id)
                                   join b in db.SystemTranslate on a.Title equals b.Key into bb
                                   from c in bb.DefaultIfEmpty()
                                   where a.TypeId.Equals(navigationMapTypeId) && a.IsChild && (a.Type.Equals(NavigationMapTypes.Function) || a.Type.Equals(NavigationMapTypes.Url))

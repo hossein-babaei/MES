@@ -1,3 +1,22 @@
+const sendButton = $('#ticket-send-btn'),
+    roomId = $('#room-id').val(),
+    url = window.location.href,
+    pathName = window.location.pathname;
+
+function notify(msg, type) {
+    toastr.options = {
+        "closeButton": true,
+        "progressBar": true,
+        "timeOut": "8000",
+        "positionClass": "toast-bottom-right"
+    }
+    if (type == 'error') {
+        toastr.error(msg);
+    } else {
+        toastr.success(msg);
+    }
+}
+
 $(document).ready(function () {
     if ($(".custom-select").length > 0) {
         $(".custom-select").select2({
@@ -5,15 +24,15 @@ $(document).ready(function () {
         });
     }
 
-    $(".hb-input").each(function () {
-        if ($(this).val() == "") {
-            /*$(this).next().removeClass("active");*/
-            $(this).parent().find(".label-hb-input").removeClass("active");
-        } else {
-            /*$(this).next().addClass("active");*/
-            $(this).parent().find(".label-hb-input").addClass("active");
-        }
-    });
+    //$(".hb-input").each(function () {
+    //    if ($(this).val() == "") {
+    //        /*$(this).next().removeClass("active");*/
+    //        $(this).parent().find(".label-hb-input").removeClass("active");
+    //    } else {
+    //        /*$(this).next().addClass("active");*/
+    //        $(this).parent().find(".label-hb-input").addClass("active");
+    //    }
+    //});
 });
 
 $("body").click(function (evt) {
@@ -23,41 +42,41 @@ $("body").click(function (evt) {
 
     $(".focus-hb-input").removeClass("active");
 
-    $.each($(".hb-input"), function () {
-        if ($(this).val() == "") {
-            $(this).parent().find(".label-hb-input").removeClass("active");
-        }
-    });
+    //$.each($(".hb-input"), function () {
+    //    if ($(this).val() == "") {
+    //        $(this).parent().find(".label-hb-input").removeClass("active");
+    //    }
+    //});
 });
 
 $(".hb-input").on("click", function () {
     $(".focus-hb-input").removeClass("active");
-    $.each($(".hb-input"), function () {
-        if ($(this).val() == "") {
-            $(this).parent().find(".label-hb-input").removeClass("active");
-        }
-    });
+    //$.each($(".hb-input"), function () {
+    //    if ($(this).val() == "") {
+    //        $(this).parent().find(".label-hb-input").removeClass("active");
+    //    }
+    //});
 
     $(this).next().addClass("active");
-    $(this).parent().find(".label-hb-input").addClass("active");
+    //$(this).parent().find(".label-hb-input").addClass("active");
 });
 
 $(".hb-input").on("focus", function () {
     $(".focus-hb-input").removeClass("active");
-    $.each($(".hb-input"), function () {
-        if ($(this).val() == "") {
-            $(this).parent().find(".label-hb-input").removeClass("active");
-        }
-    });
+    //$.each($(".hb-input"), function () {
+    //    if ($(this).val() == "") {
+    //        $(this).parent().find(".label-hb-input").removeClass("active");
+    //    }
+    //});
 
     $(this).next().addClass("active");
-    $(this).parent().find(".label-hb-input").addClass("active");
+    //$(this).parent().find(".label-hb-input").addClass("active");
 });
 
 $(".hb-input").on("focusout", function () {
     if ($(this).val() == '') {
         $(this).next().removeClass("active");
-        $(this).parent().find(".label-hb-input").removeClass("active");
+        //$(this).parent().find(".label-hb-input").removeClass("active");
     }
 });
 

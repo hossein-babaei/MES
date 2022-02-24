@@ -22,17 +22,19 @@
                 </select>
             </div>*@
         <div>
+            <label asp-for="Username"></label>
             <div class="hb-input-wrap">
                 <input class="hb-input" asp-for="Username">
                 <span class="focus-hb-input"></span>
-                <span class="label-hb-input">@Html.DisplayNameFor(a => a.Username)</span>
+                @*<span class="label-hb-input">@Html.DisplayNameFor(a => a.Username)</span>*@
             </div>
         </div>
         <div>
+            <label asp-for="Password"></label>
             <div class="hb-input-wrap">
                 <input class="hb-input" asp-for="Password">
                 <span class="focus-hb-input"></span>
-                <span class="label-hb-input">@Html.DisplayNameFor(a => a.Password)</span>
+                @*<span class="label-hb-input">@Html.DisplayNameFor(a => a.Password)</span>*@
             </div>
         </div>
         @*<div>

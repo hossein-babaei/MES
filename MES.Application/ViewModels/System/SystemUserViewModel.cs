@@ -176,20 +176,14 @@ namespace MES.Application.ViewModels.System
         [Required(ErrorMessage = "Filling {0} is required.")]
         [RegularExpression(@"^[0-9]{6}$", ErrorMessage = "The entered code is not correct")]
         public string Code { get; set; }
-
-
-        [Display(Name = "ConfirmPhoneNumberViewModel**PhoneNumber")]
-        [Required(ErrorMessage = "Filling {0} is required.")]
-        [StringLength(20, MinimumLength = 11, ErrorMessage = "{0} must be between {2} and {1} characters.")]
-        public string PhoneNumber { get; set; }
     }
 
     public class SendNewCodeViewModel
     {
-        [Display(Name = "SendNewCodeViewModel**PhoneNumber")]
+        [Display(Name = "SendNewCodeViewModel**UserName")]
         [Required(ErrorMessage = "Filling {0} is required.")]
-        [StringLength(20, MinimumLength = 11, ErrorMessage = "{0} must be between {2} and {1} characters.")]
-        public string PhoneNumber { get; set; }
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string UserName { get; set; }
     }
 
     public class LoginViewModel

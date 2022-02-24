@@ -59,7 +59,7 @@ systemHubConnection.on("AddMonitorItem", function (Model) {
         if (Model.avatar == null || Model.avatar == '')
             tr = tr.replace('[avatar]', '<i class="icon-user icons font-2xl px-2"></i>');
         else
-            tr = tr.replace('[avatar]', `<img class="img-avatar" src="/img/avatar/${Model.avatar}">`);
+            tr = tr.replace('[avatar]', `<img class="img-avatar" width="40" src="/img/avatar/${Model.avatar}">`);
 
         $('#append table tbody').prepend(tr);
 

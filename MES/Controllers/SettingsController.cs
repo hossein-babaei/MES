@@ -46,6 +46,7 @@ namespace MES.Controllers
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ISystemLanguageService _systemLanguageService;
         private readonly ISystemRouteService _routeService;
         private readonly IWorkflowInfoService _workflowInfoService;
         private readonly IWorkflowStepService _workflowStepService;
@@ -61,6 +62,7 @@ namespace MES.Controllers
             GenerateViewNotification notification,
             UserManager<ApplicationUser> userManager,
             IUnitOfWork unitOfWork,
+            ISystemLanguageService systemLanguageService,
             ISystemRouteService routeService,
             IWorkflowInfoService workflowInfoService,
             IWorkflowStepService workflowStepService,
@@ -73,6 +75,7 @@ namespace MES.Controllers
             _notification = notification;
             _userManager = userManager;
             _unitOfWork = unitOfWork;
+            _systemLanguageService = systemLanguageService;
             _routeService = routeService;
             _workflowInfoService = workflowInfoService;
             _workflowStepService = workflowStepService;
@@ -971,7 +974,8 @@ namespace MES.Controllers
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
-            if (await db.SystemLoginSlider.AnyAsync(a => a.Sequence.Equals(s.Sequence) && !a.Id.Equals(s.Id)))
+            var languageId = await _systemLanguageService.GetLanguageIdByCultureName(culture);
+            if (await db.SystemLoginSlider.AnyAsync(a => a.Sequence.Equals(s.Sequence) && !a.Id.Equals(s.Id) && a.LanguageId.Equals(languageId.Value)))
             {
                 TempData.Put("Notification", _notification.CustomError(_localizer["The sequence field is duplicate."].ToString()));
                 return Redirect(Request.Headers["Referer"].ToString());

@@ -83,7 +83,7 @@ namespace MES.Controllers
             ISystemSecurityUserPermissionService userPermissionService,
             ISystemSecurityUserPermissionTypeService userPermissionTypeService,
             IStringLocalizer<MessageResource> localizer,
-            IAdvancedSearchService advancedSearch, 
+            IAdvancedSearchService advancedSearch,
             IMemoryCacheEntryUpdater memoryCacheEntryUpdater)
         {
             _unitOfWork = unitOfWork;
@@ -294,19 +294,29 @@ namespace MES.Controllers
                 {
                     //Todo: redirect user to confirm phone number
                     var user = await _userManager.FindByNameAsync(Input.Username);
+                    if (string.IsNullOrWhiteSpace(user.PhoneNumber))
+                    {
+                        TempData.Put("Notification", _notification.CustomError(_localizer["Your mobile number is not registered. So you can not login."].ToString()));
+                        return RedirectToAction(nameof(Login));
+                    }
                     if (!await _userManager.IsPhoneNumberConfirmedAsync(user))
                     {
                         TempData.Put("Notification", _notification.CustomError(_localizer["Your phone number is not confirmed"].ToString()));
-                        return RedirectToAction(nameof(SendNewCode), new { phoneNumber = Input.Username });
+                        return RedirectToAction(nameof(SendNewCodePost), new { UserName = user.UserName });
                     }
                 }
                 else
                 {
                     var user = await _userManager.FindByNameAsync(Input.Username);
+                    if (string.IsNullOrWhiteSpace(user.PhoneNumber))
+                    {
+                        TempData.Put("Notification", _notification.CustomError(_localizer["Your mobile number is not registered. So you can not login."].ToString()));
+                        return RedirectToAction(nameof(Login));
+                    }
                     if (!await _userManager.IsPhoneNumberConfirmedAsync(user))
                     {
                         TempData.Put("Notification", _notification.CustomError(_localizer["Your phone number is not confirmed"].ToString()));
-                        return RedirectToAction(nameof(SendNewCode), new { phoneNumber = Input.Username });
+                        return RedirectToAction(nameof(SendNewCodePost), new { UserName = user.UserName });
                     }
                     TempData.Put("Notification", _notification.CustomError(_localizer["Login error! You may have entered your username or password incorrectly."].ToString()));
                 }
@@ -321,14 +331,7 @@ namespace MES.Controllers
         [ActionFunction("User Profile")]
         public IActionResult ConfirmPhoneNumber()
         {
-            var mobile = _memoryCache.Get("PhoneNumber");
-            if (mobile != null)
-            {
-                ViewData["PhoneNumber"] = (string)mobile;
-                return View();
-            }
-            else
-                return RedirectToAction(nameof(SendNewCode));
+            return View();
         }
 
         [HttpPost]
@@ -339,9 +342,15 @@ namespace MES.Controllers
         {
             if (ModelState.IsValid)
             {
+                string username = HttpContext.Request.Cookies["UserName"];
+                if (string.IsNullOrWhiteSpace(username))
+                {
+                    TempData.Put("Notification", _notification.CustomError(_localizer["Your username has been expired"]));
+                    return RedirectToAction(nameof(SendNewCode));
+                }
+
                 Input.Code = Input.Code.PersianToEnglish();
-                Input.PhoneNumber = Input.PhoneNumber.PersianToEnglish();
-                var user = await _userManager.FindByNameAsync(Input.PhoneNumber);
+                var user = await _userManager.FindByNameAsync(username);
                 var result = await _userManager.ChangePhoneNumberAsync(user, user.PhoneNumber, Input.Code);
                 if (result.Succeeded)
                 {
@@ -368,14 +377,7 @@ namespace MES.Controllers
             }
             TempData.Put("Notification", _notification.CustomError(_localizer["Your request is not valid"]));
 
-            var mobile = _memoryCache.Get("PhoneNumber");
-            if (mobile != null)
-            {
-                ViewData["PhoneNumber"] = (string)mobile;
-                return View();
-            }
-            else
-                return RedirectToAction("SendNewCode");
+            return View();
         }
 
         [HttpGet]
@@ -383,25 +385,23 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Send New Code")]
         [ActionFunction("User Profile")]
-        public IActionResult SendNewCode(string phoneNumber)
+        public IActionResult SendNewCode(string UserName)
         {
-            if (!string.IsNullOrWhiteSpace(phoneNumber))
-                ViewData["phoneNumber"] = phoneNumber;
+            if (!string.IsNullOrWhiteSpace(UserName))
+                ViewData["UserName"] = UserName;
 
             return View();
         }
-
-        [HttpPost]
+        
         [AllowAnonymous]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Send New Code")]
         [ActionFunction("User Profile")]
-        public async Task<IActionResult> SendNewCode(SendNewCodeViewModel Input)
+        public async Task<IActionResult> SendNewCodePost(SendNewCodeViewModel Input)
         {
             if (ModelState.IsValid)
             {
-                Input.PhoneNumber = Input.PhoneNumber.PersianToEnglish();
-                var user = await _userManager.FindByNameAsync(Input.PhoneNumber);
+                var user = await _userManager.FindByNameAsync(Input.UserName);
                 if (user != null)
                 {
                     var code = await _userManager.GenerateChangePhoneNumberTokenAsync(user, user.PhoneNumber);
@@ -424,10 +424,10 @@ namespace MES.Controllers
                             }.ToArray()
                         }
                     });
-                    if (res.Equals("ok"))
+                    if (res.IsSuccessful)
                     {
-                        _memoryCache.Set("PhoneNumber", user.PhoneNumber, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(20) });
-                        ViewData["PhoneNumber"] = Input.PhoneNumber;
+                        HttpContext.Response.Cookies.Append("UserName", user.UserName, new CookieOptions { Expires = DateTime.Now.AddMinutes(15) });
+                        ViewData["PhoneNumber"] = user.PhoneNumber;
                         return RedirectToAction(nameof(ConfirmPhoneNumber));
                     }
                 }
