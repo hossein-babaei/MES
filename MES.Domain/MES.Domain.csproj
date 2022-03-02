@@ -15,6 +15,7 @@
     <ProjectReference Include="..\_OtherProjectSource\X.PagedList\X.PagedList.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <Folder Include="CommandHandlers\Message\MessageRecipient\" />
     <Folder Include="CommandHandlers\System\SystemNavigationMap\" />
     <Folder Include="CommandHandlers\System\SystemNavigationMapType\" />
     <Folder Include="CommandHandlers\System\SystemSearchModelProperty\" />

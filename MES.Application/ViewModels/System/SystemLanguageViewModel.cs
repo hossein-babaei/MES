@@ -12,4 +12,11 @@
         public bool IsSystemic { get; set; }
         public string RowId { get; set; }
     }
+
+    public class ChangeLanguageDropDownViewModel
+    {
+        public string Name { get; set; }
+        public string NativeName { get; set; }
+        public string RegionShortName { get; set; }
+    }
 }

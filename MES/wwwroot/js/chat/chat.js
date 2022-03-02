@@ -383,7 +383,7 @@ function sidebarClick(tag) {
                 var avatar = $('#chat-content #chat-partner-avatar').val();
                 if (avatar != '') {
                     if (type == 'Group') {
-                        $('#chat-content .user-avatar').prop('src', '/img/group-chats/' + avatar);
+                        $('#chat-content .user-avatar').prop('src', '/img/chat-groups/' + avatar);
                     } else {
                         $('#chat-content .user-avatar').prop('src', '/img/avatar/' + avatar);
                     }
@@ -902,7 +902,7 @@ function getConversation() {
                 var avatar = $('#chat-content #chat-partner-avatar').val();
                 if (avatar != '') {
                     if (type == 'Group') {
-                        $('#chat-content .user-avatar').prop('src', '/img/group-chats/' + avatar);
+                        $('#chat-content .user-avatar').prop('src', '/img/chat-groups/' + avatar);
                     } else {
                         $('#chat-content .user-avatar').prop('src', '/img/avatar/' + avatar);
                     }

@@ -1,15 +1,18 @@
 ﻿using MediatR;
 using MES.Application.Interfaces;
+using MES.Application.Interfaces.Message;
 using MES.Application.Interfaces.System;
 using MES.Application.Interfaces.Workflow;
 using MES.Application.Library.Localizer;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.Services;
+using MES.Application.Services.Message;
 using MES.Application.Services.System;
 using MES.Application.Services.Workflow;
 using MES.Application.Web.Interfaces;
 using MES.Application.Web.Services;
 using MES.Domain.Base.Interfaces;
+using MES.Domain.CommandHandlers.Message.MessageRecipient;
 using MES.Domain.CommandHandlers.System.SystemAttachment;
 using MES.Domain.CommandHandlers.System.SystemCompany;
 using MES.Domain.CommandHandlers.System.SystemCompanyMailSetting;
@@ -50,6 +53,7 @@ using MES.Domain.CommandHandlers.Workflow.WorkflowStep;
 using MES.Domain.CommandHandlers.Workflow.WorkflowStep.Custom;
 using MES.Domain.CommandHandlers.Workflow.WorkflowStepData;
 using MES.Domain.CommandHandlers.Workflow.WorkflowTempInfo;
+using MES.Domain.Commands.Message.MessageRecipient;
 using MES.Domain.Commands.System.SystemAttachment;
 using MES.Domain.Commands.System.SystemCompany;
 using MES.Domain.Commands.System.SystemCompanyMailSetting;
@@ -92,6 +96,7 @@ using MES.Domain.Commands.Workflow.WorkflowStepData;
 using MES.Domain.Commands.Workflow.WorkflowTempInfo;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.Helpers;
+using MES.Domain.Interfaces.Message;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Interfaces.Workflow;
 using MES.Infra.Bus;
@@ -137,6 +142,10 @@ namespace MES.IoC
             services.AddScoped<IMediatorHandler, InMemoryBus>();
 
             //Domain Handlers
+            services.AddScoped<IRequestHandler<CreateMessageRecipientCommand, List<PresentationNotifierModel>>, CreateMessageRecipientHandler>();
+            services.AddScoped<IRequestHandler<EditMessageRecipientCommand, List<PresentationNotifierModel>>, EditMessageRecipientHandler>();
+            services.AddScoped<IRequestHandler<DeleteMessageRecipientCommand, List<PresentationNotifierModel>>, DeleteMessageRecipientHandler>();
+
             services.AddScoped<IRequestHandler<CreateSystemAttachmentCommand, List<PresentationNotifierModel>>, CreateSystemAttachmentHandler>();
             services.AddScoped<IRequestHandler<EditSystemAttachmentCommand, List<PresentationNotifierModel>>, EditSystemAttachmentHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemAttachmentCommand, List<PresentationNotifierModel>>, DeleteSystemAttachmentHandler>();
@@ -299,6 +308,8 @@ namespace MES.IoC
 
 
             //Application Layer 
+            services.AddScoped<IMessageRecipientService, MessageRecipientService>();
+
             services.AddScoped<ISystemAttachmentService, SystemAttachmentService>();
             services.AddScoped<ISystemCompanyService, SystemCompanyService>();
             services.AddScoped<ISystemCompanyMailSettingService, SystemCompanyMailSettingService>();
@@ -335,6 +346,8 @@ namespace MES.IoC
             services.AddScoped<IWorkflowStepService, WorkflowStepService>();
 
             //Infra.Data Layer
+            services.AddScoped<IMessageRecipientRepository, MessageRecipientRepository>();
+
             services.AddScoped<ISystemAttachmentRepository, SystemAttachmentRepository>();
             services.AddScoped<ISystemCompanyRepository, SystemCompanyRepository>();
             services.AddScoped<ISystemCompanyMailSettingRepository, SystemCompanyMailSettingRepository>();

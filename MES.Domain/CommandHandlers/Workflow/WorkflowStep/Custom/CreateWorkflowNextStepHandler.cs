@@ -82,7 +82,8 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowStep.Custom
                 MessageContent = request.MessageContent,
                 Title = request.MessageTitle,
                 Type = Application.Library.Enums.WorkflowMessageType.Workflow,
-                Recipients = new List<Models.Workflow.WorkflowRecipient>()
+                Recipients = new List<Models.Workflow.WorkflowRecipient>(),
+                TreeId = "x"
             };
 
             foreach (var receiver in request.Receivers)

@@ -75,7 +75,7 @@
     columns.Bound(a => a.ValidTo).ClientTemplateId("ValidTo");
     columns.Bound(a => a.AdminName).Title(Localizer["Admin"]).Filterable(false);
     columns.Bound(a => a.SystemTranslateId).Title(Localizer["History"]).Filterable(false).Sortable(false).ClientTemplate("<button class='btn btn-primary btn-sm' onclick='getHelpHistory(#: SystemTranslateId #)'><i class='fa fa-edit'></i></button>").HtmlAttributes(new { @class = "text-center" });
-    columns.Bound(a => a.Id).Title(Localizer["Edit"]).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-info btn-sm' href='/Settings/CreateSystemHelp?TranslateId=#: Id #&returnUrl=/Settings/SystemTranslate'><i class='fa fa-edit'></i></a>").HtmlAttributes(new { @class = "text-center" });
+    columns.Bound(a => a.Id).Title(Localizer["Edit"]).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-info btn-sm' href='/Settings/CreateSystemHelp/#: RowId #&returnUrl=/Settings/SystemTranslate'><i class='fa fa-edit'></i></a>").HtmlAttributes(new { @class = "text-center" });
     columns.Bound(a => a.Id).Title(Localizer["Delete"]).Filterable(false).Sortable(false).ClientTemplate("<button onclick='removeFunc(#: Id #)' class='btn btn-danger btn-sm'><i class='fa fa-trash'></i></button>").HtmlAttributes(new { @class = "text-center" });
 })
 .Pageable(pager => pager

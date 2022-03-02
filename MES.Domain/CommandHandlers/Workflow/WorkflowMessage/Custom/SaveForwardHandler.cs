@@ -38,7 +38,8 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowMessage.Custom
                 Title = request.Subject,
                 Type = Application.Library.Enums.WorkflowMessageType.Forward,
                 WorkflowStepId = request.WorkflowStepId,
-                Recipients = new List<Models.Workflow.WorkflowRecipient>()
+                Recipients = new List<Models.Workflow.WorkflowRecipient>(),
+                TreeId = "x"
             };
 
             List<string> receiverList = request.Receivers.Split(',').ToList();

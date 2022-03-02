@@ -33,5 +33,10 @@ namespace MES.Application.Services.System
         {
             return await _repository.Get().AsNoTracking().Where(a => a.Name.Equals(cultureName)).Select(a => a.Id).FirstOrDefaultAsync();
         }
+
+        public async Task<List<ChangeLanguageDropDownViewModel>> SystemLanguageDropdown()
+        {
+            return await _repository.Get().AsNoTracking().Where(a => a.IsActive).ProjectTo<ChangeLanguageDropDownViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.Name).ToListAsync();
+        }
     }
 }

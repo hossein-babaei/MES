@@ -10,5 +10,6 @@ namespace MES.Application.Interfaces.System
     {
         public Task<long?> GetLanguageIdByCultureName(string cultureName);
         public Task<List<SystemLanguageViewModel>> GetActiveLanguages();
+        public Task<List<ChangeLanguageDropDownViewModel>> SystemLanguageDropdown();
     }
 }

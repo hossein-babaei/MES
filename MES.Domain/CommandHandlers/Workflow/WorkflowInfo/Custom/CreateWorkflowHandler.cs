@@ -82,6 +82,7 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowInfo.Custom
                 Title = request.MessageTitle,
                 WorkflowStep = step,
                 Type = WorkflowMessageType.Workflow,
+                TreeId = "x",
                 Recipients = new List<Models.Workflow.WorkflowRecipient>()
             };
 
@@ -107,9 +108,9 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowInfo.Custom
                 message.TreeId = $"/{message.Id}/";
                 _messageRepository.Update(message);
             }
-            catch (Exception)
+            catch (Exception e)
             {
-                _notifier.RaiseError("", "");
+                _notifier.RaiseError("", e.Message);
             }
 
             return await Task.FromResult(_notifier.GetAll());

@@ -1,4 +1,4 @@
-﻿@model List<ChangeLanguageDropDownVM>
+﻿@model List<MES.Application.ViewModels.System.ChangeLanguageDropDownViewModel>
 
 @{
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
@@ -15,7 +15,7 @@
     <a class="dropdown-item @(CultureInfo.CurrentCulture.Name.Equals(item.Name) ? "active" : "")" asp-action="ChangeLanguage" asp-controller="Settings" asp-route-culture="@item.Name">
         <div class="row no-gutters">
             <div class="col-auto">
-                <span class="@mg2 flag-icon flag-icon-@item.RegionName.ToLowerInvariant()"></span>
+                <span class="@mg2 flag-icon flag-icon-@item.RegionShortName.ToLowerInvariant()"></span>
             </div>
             <div class="col">@item.NativeName</div>
         </div>

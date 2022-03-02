@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using MES.Domain.Commands.Message.MessageRecipient;
 using MES.Domain.Commands.System.SystemAttachment;
 using MES.Domain.Commands.System.SystemColumn;
 using MES.Domain.Commands.System.SystemCompany;
@@ -32,6 +33,7 @@ using MES.Domain.Commands.Workflow.WorkflowMessageCategory;
 using MES.Domain.Commands.Workflow.WorkflowStep;
 using MES.Domain.Commands.Workflow.WorkflowStepData;
 using MES.Domain.Models;
+using MES.Domain.Models.Message;
 using MES.Domain.Models.System;
 using MES.Domain.Models.Workflow;
 
@@ -41,6 +43,10 @@ namespace MES.Application.AutoMapper
     {
         public CommandToDomainProfile()
         {
+            CreateMap<CreateMessageRecipientCommand, MessageRecipient>();
+            CreateMap<EditMessageRecipientCommand, MessageRecipient>();
+            CreateMap<DeleteMessageRecipientCommand, MessageRecipient>();
+
             CreateMap<CreateSystemAttachmentCommand, SystemAttachment>();
             CreateMap<EditSystemAttachmentCommand, SystemAttachment>();
             CreateMap<DeleteSystemAttachmentCommand, SystemAttachment>();

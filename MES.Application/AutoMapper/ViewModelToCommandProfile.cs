@@ -1,6 +1,8 @@
 ﻿using AutoMapper;
+using MES.Application.ViewModels.Message;
 using MES.Application.ViewModels.System;
 using MES.Application.ViewModels.Workflow;
+using MES.Domain.Commands.Message.MessageRecipient;
 using MES.Domain.Commands.System.SystemAttachment;
 using MES.Domain.Commands.System.SystemColumn;
 using MES.Domain.Commands.System.SystemCompany;
@@ -43,6 +45,13 @@ namespace MES.Application.AutoMapper
     {
         public ViewModelToCommandProfile()
         {
+            CreateMap<MessageRecipientViewModel, CreateMessageRecipientCommand>()
+                .ConstructUsing(c => new CreateMessageRecipientCommand(c.IsRead, c.ReadDateTime, c.MessageId, c.UserId));
+            CreateMap<MessageRecipientViewModel, EditMessageRecipientCommand>()
+                .ConstructUsing(c => new EditMessageRecipientCommand(c.Id, c.IsRead, c.ReadDateTime, c.MessageId, c.UserId));
+            CreateMap<MessageRecipientViewModel, DeleteMessageRecipientCommand>()
+                .ConstructUsing(c => new DeleteMessageRecipientCommand(c.Id));
+
             CreateMap<SystemAttachmentViewModel, CreateSystemAttachmentCommand>()
                 .ConstructUsing(c => new CreateSystemAttachmentCommand(c.Type, c.Name, c.FileName, c.FileExtension, c.FileLocation, c.FileSize, c.VersionNumber, c.RowId));
             CreateMap<SystemAttachmentViewModel, EditSystemAttachmentCommand>()

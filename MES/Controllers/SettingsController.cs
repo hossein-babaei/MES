@@ -370,6 +370,45 @@ namespace MES.Controllers
                     {
                         await db.SaveChangesAsync();
                         TempData.Put("Notification", _notification.GlobalSuccess());
+
+                        //create workflow info and first step
+                        //var routeInfo = await _routeService.FindFunctionIdAndRouteIdByRouteName("Save Edit System Translate");
+                        //await _workflowInfoService.CreateWorkflow(3, _userManager.GetUserId(User), "Initial Step", routeInfo.FunctionId.Value, routeInfo.RouteId,
+                        //    "Test from controller", "<h2>Created from settings controller<h2/>", string.Empty, new List<string> { _userManager.GetUserId(User) },
+                        //    new List<Application.Library.DTO.WorkflowStepDataDTO>
+                        //    {
+                        //        new Application.Library.DTO.WorkflowStepDataDTO
+                        //        {
+                        //            PropertyName = "Id", PropertyType = WorkflowStepDataPropType.PrimaryKey, PropertyValue = i.Id.ToString()
+                        //        },
+                        //        new Application.Library.DTO.WorkflowStepDataDTO
+                        //        {
+                        //             PropertyName = "SystemTranslateRowId", PropertyType = WorkflowStepDataPropType.RowId, PropertyValue = i.RowId
+                        //        }
+                        //    });
+
+                        //create next step
+
+                        //await _workflowStepService.UpdateStatus("bdb9eab1-74d4-40ab-ad6d-8f7159777ad2", 3, _userManager.GetUserId(User), 1, WorkflowStepStatus.Approve);
+
+                        //await _workflowStepService.CreateNextStep("bdb9eab1-74d4-40ab-ad6d-8f7159777ad2", 3, _userManager.GetUserId(User), 2, "Step 2", "Step 2 message", "<h2>Created from settings controller<h2/>", string.Empty, new List<string> { _userManager.GetUserId(User) },
+                        //    new List<Application.Library.DTO.WorkflowStepDataDTO>
+                        //    {
+                        //        new Application.Library.DTO.WorkflowStepDataDTO
+                        //        {
+                        //            PropertyName = "Id", PropertyType = WorkflowStepDataPropType.PrimaryKey, PropertyValue = i.Id.ToString()
+                        //        },
+                        //        new Application.Library.DTO.WorkflowStepDataDTO
+                        //        {
+                        //             PropertyName = "SystemTranslateRowId", PropertyType = WorkflowStepDataPropType.RowId, PropertyValue = i.RowId
+                        //        }
+                        //    }, null);
+
+                        //close workflow
+                        // await _workflowInfoService.CloseWorkflow("239", 3, _userManager.GetUserId(User), WorkflowStepStatus.Approve);
+
+                        await _unitOfWork.CommitAsync();
+
                     }
                     catch (Exception e)
                     {
@@ -578,90 +617,6 @@ namespace MES.Controllers
             }
 
             return Redirect(Request.Headers["Referer"].ToString());
-        }
-
-        /// <summary>
-        /// Advanced search in system translates. this action called from ajax request in system-translate.js (submitSearch)
-        /// </summary>
-        /// <param name="input">User input commands</param>
-        /// <param name="languageId">LanguageId column on SystemTranslate table</param>
-        /// <param name="translateType">Type column on SystemTranslate table</param>
-        /// <param name="p">Page number</param>
-        /// <param name="size">Page size</param>
-        /// <returns>partial view of result</returns>
-        [HttpPost]
-        [Display(Name = "Search Translate")]
-        public async Task<IActionResult> SearchTranslate(string[] input, long languageId, byte translateType, int? p, int? size)
-        {
-            int pageNum = p ?? 1;
-            int pageSize = size ?? PagedListDefaults.GetPageSize();
-
-            string query = "select * from SystemTranslate with(nolock) where ";
-
-            foreach (var item in input)
-            {
-                string decodedItem = HttpUtility.UrlDecode(item);
-                var itemArray = decodedItem.Split('&');
-
-                string glue = itemArray[0].Split('=')[1];
-                string tableColumn = itemArray[1].Split('=')[1];
-                int status = Convert.ToInt32(itemArray[2].Split('=')[1]);
-                string type = itemArray[3].Split('=')[1];
-                string keyword = itemArray[4].Split('=')[1];
-
-                if (!item.Equals(input[0]))
-                    query += $" {glue} ";
-
-                if (status == 0)
-                {
-                    query += type switch
-                    {
-                        "%a%" => $"{tableColumn} not like N'%{keyword}%'",
-                        "a%" => $"{tableColumn} not like N'{keyword}%'",
-                        "%a" => $"{tableColumn} not like N'%{keyword}'",
-                        "=" => $"{tableColumn}!='{keyword}'",
-                        ">" => $"not {tableColumn}>'{keyword}'",
-                        "<" => $"not {tableColumn}<'{keyword}'",
-                        ">=" => $"not {tableColumn}>='{keyword}'",
-                        "<=" => $"not {tableColumn}<='{keyword}'",
-                        _ => $"{tableColumn} not like N'%{keyword}%'",
-                    };
-                }
-                else
-                {
-                    query += type switch
-                    {
-                        "%a%" => $"{tableColumn} like N'%{keyword}%'",
-                        "a%" => $"{tableColumn} like N'{keyword}%'",
-                        "%a" => $"{tableColumn} like N'%{keyword}'",
-                        "=" => $"{tableColumn}='{keyword}'",
-                        ">" => $"{tableColumn}>'{keyword}'",
-                        "<" => $"{tableColumn}<'{keyword}'",
-                        ">=" => $"{tableColumn}>='{keyword}'",
-                        "<=" => $"{tableColumn}<='{keyword}'",
-                        _ => $"{tableColumn} like N'%{keyword}%'",
-                    };
-                }
-            }
-
-            if (translateType != 100)
-                query += $" and Type={translateType}";
-
-            if (languageId != 0)
-                query += $" and LanguageId={languageId}";
-
-
-
-            var data = await db.SystemTranslate.FromSqlRaw(query).Include(a => a.SystemLanguage).OrderByDescending(a => a.Id).ToPagedListAsync(pageNum, pageSize);
-
-            _memoryCache.Set("TranslateSearchQuery", query);
-
-            ViewData["Data"] = data;
-            ViewData["Input"] = input;
-            ViewData["LanguageId"] = languageId;
-            ViewData["TranslateType"] = translateType;
-
-            return PartialView("~/Views/Settings/Search/SystemTranslate.cshtml");
         }
         #endregion
 

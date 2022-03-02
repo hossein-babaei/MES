@@ -168,7 +168,7 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> SystemTranslate(PagedListRequestModel request)
+        public async Task<IActionResult> SystemTranslateSearchModel(PagedListRequestModel request)
         {
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
 
@@ -177,7 +177,7 @@ namespace MES.Mvc.Controllers
 
             ViewData["Data"] = data;
 
-            return PartialView();
+            return PartialView("SystemTranslate");
         }
 
         [HttpPost]
@@ -195,7 +195,7 @@ namespace MES.Mvc.Controllers
 
             ViewData["Data"] = data;
 
-            return PartialView(nameof(SystemTranslate));
+            return PartialView("SystemTranslate");
         }
 
         #endregion

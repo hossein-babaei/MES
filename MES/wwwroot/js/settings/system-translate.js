@@ -78,8 +78,8 @@ function searchAnnotation(btn) {
 
                     var idArray = [];
                     $.each(r, function (i, v) {
-                        idArray.push(v.id);
-                        modal.find('#append-result').append('<li class="list-group-item">' + v.key + ' <strong>==</strong> ' + v.value + ' <strong>On</strong> ' + v.language + ' <strong>| Model:</strong> ' + v.model + '</li>');
+                        idArray.push(v.Id);
+                        modal.find('#append-result').append('<li class="list-group-item">' + v.Key + ' <strong>==</strong> ' + v.Value + ' <strong>On</strong> ' + v.Language + ' <strong>| Model:</strong> ' + v.Model + '</li>');
                     });
                     modal.find('#ids').val(idArray);
                     $('#op-modal').modal('hide');

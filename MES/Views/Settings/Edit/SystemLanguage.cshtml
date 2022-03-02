@@ -14,7 +14,7 @@
         </div>
         <div class="modal-body">
             <form asp-action="EditSystemLanguage" data-valid="1" method="post" id="edit-form" autocomplete="off">
-                <input asp-for="Id" type="hidden" />
+                <input name="Id" value="@Model.Id" type="hidden" />
                 <div class="container">
                     <div class="row d-flex align-items-end">
 

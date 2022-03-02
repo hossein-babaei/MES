@@ -41,6 +41,7 @@ namespace MES.Application.AutoMapper
             CreateMap<SystemHelp, TemplateSystemHelpVM>();
 
             CreateMap<SystemLanguage, SystemLanguageViewModel>();
+            CreateMap<SystemLanguage, ChangeLanguageDropDownViewModel>();
 
             CreateMap<SystemLoginSlider, SystemLoginSliderViewModel>();
 

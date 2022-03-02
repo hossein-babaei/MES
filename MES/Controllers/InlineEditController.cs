@@ -94,7 +94,7 @@ namespace MES.Mvc.Controllers
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Save Inline Edit System Translate")]
         [ActionFunction("System Translate")]
-        public async Task<IActionResult> EditSystemTranslate(InlineEditVM input)
+        public async Task<IActionResult> SystemTranslateSearchModel(InlineEditVM input)
         {
             if (string.IsNullOrEmpty(input.CacheId))
             {

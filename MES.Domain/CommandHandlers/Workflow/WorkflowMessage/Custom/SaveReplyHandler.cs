@@ -34,7 +34,8 @@ namespace MES.Domain.CommandHandlers.Workflow.WorkflowMessage.Custom
                 RelatedMessageId = request.MessageId,
                 Title = request.Subject,
                 Type = Application.Library.Enums.WorkflowMessageType.Reply,
-                WorkflowStepId = request.WorkflowStepId
+                WorkflowStepId = request.WorkflowStepId,
+                TreeId = "x"
             };
 
             message.Recipients = new List<Models.Workflow.WorkflowRecipient>
