@@ -3,7 +3,7 @@ using MES.Domain.Interfaces.Message;
 using MES.Domain.Models.Message;
 using MES.Infra.Data.Base;
 
-namespace MES.Infra.Data.Repository.System
+namespace MES.Infra.Data.Repository.Message
 {
     public class MessageRecipientRepository : Repository<MessageRecipient>, IMessageRecipientRepository
     {

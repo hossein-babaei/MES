@@ -97,15 +97,22 @@ using MES.Domain.Commands.Workflow.WorkflowTempInfo;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.Helpers;
 using MES.Domain.Interfaces.Message;
+using MES.Domain.Interfaces.Scheduler;
+using MES.Domain.Interfaces.SupportTicketing;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Interfaces.Workflow;
+using MES.Domain.Interfaces.WorkflowProcess;
 using MES.Infra.Bus;
 using MES.Infra.Data.Base;
 using MES.Infra.Data.Context;
 using MES.Infra.Data.MongoClient.Services;
 using MES.Infra.Data.Repository.Helpers;
+using MES.Infra.Data.Repository.Message;
+using MES.Infra.Data.Repository.Scheduler;
+using MES.Infra.Data.Repository.SupportTicketing;
 using MES.Infra.Data.Repository.System;
 using MES.Infra.Data.Repository.Workflow;
+using MES.Infra.Data.Repository.WorkflowProcess;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
@@ -346,7 +353,22 @@ namespace MES.IoC
             services.AddScoped<IWorkflowStepService, WorkflowStepService>();
 
             //Infra.Data Layer
+            services.AddScoped<IMessageGroupRepository, MessageGroupRepository>();
             services.AddScoped<IMessageRecipientRepository, MessageRecipientRepository>();
+            services.AddScoped<IMessageRepository, MessageRepository>();
+            services.AddScoped<IMessageRoomRepository, MessageRoomRepository>();
+            services.AddScoped<IMessageRoomUserRepository, MessageRoomUserRepository>();
+            services.AddScoped<IMessageUsersStatusRepository, MessageUsersStatusRepository>();
+
+            services.AddScoped<ISchedulerActionPlanRepository, SchedulerActionPlanRepository>();
+            services.AddScoped<ISchedulerActionRepository, SchedulerActionRepository>();
+            services.AddScoped<ISchedulerPlanRepository, SchedulerPlanRepository>();
+
+            services.AddScoped<ISupportTicketingMessageRepository, SupportTicketingMessageRepository>();
+            services.AddScoped<ISupportTicketingRoomRepository, SupportTicketingRoomRepository>();
+            services.AddScoped<ISupportTicketingSupporterAccessRepository, SupportTicketingSupporterAccessRepository>();
+            services.AddScoped<ISupportTicketingSupporterRepository, SupportTicketingSupporterRepository>();
+            services.AddScoped<ISupportTicketingTypeRepository, SupportTicketingTypeRepository>();
 
             services.AddScoped<ISystemAttachmentRepository, SystemAttachmentRepository>();
             services.AddScoped<ISystemCompanyRepository, SystemCompanyRepository>();
@@ -375,6 +397,7 @@ namespace MES.IoC
             services.AddScoped<ISystemTranslateRepository, SystemTranslateRepository>();
             services.AddScoped<ISystemRoleRepository, SystemRoleRepository>();
             services.AddScoped<ISystemUserRepository, SystemUserRepository>();
+
             services.AddScoped<IWorkflowInfoRepository, WorkflowInfoRepository>();
             services.AddScoped<IWorkflowTempInfoRepository, WorkflowTempInfoRepository>();
             services.AddScoped<IWorkflowMessageCategoryRepository, WorkflowMessageCategoryRepoistory>();
@@ -382,6 +405,8 @@ namespace MES.IoC
             services.AddScoped<IWorkflowRecipientRepository, WorkflowRecipientRepository>();
             services.AddScoped<IWorkflowStepDataRepository, WorkflowStepDataRepository>();
             services.AddScoped<IWorkflowStepRepository, WorkflowStepRepository>();
+
+            services.AddScoped<IWorkflowProcessTemplateRepository, WorkflowProcessTemplateRepository>();
 
             //Other Helpers
             services.AddScoped<IReadTranslates, ReadTranslates>();

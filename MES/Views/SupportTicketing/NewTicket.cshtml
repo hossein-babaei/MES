@@ -63,7 +63,7 @@
                     <select asp-for="FunctionId" class="form-control select2-single">
                         @foreach (var item in functions)
                         {
-                            <option value="@item.Id">@item.Name | @item.Code</option>
+                            <option value="@item.Id">@(item.Code is null ? $"{item.Name}" : $"{item.Name} | {item.Code}")</option>
                         }
                     </select>
                 </fieldset>

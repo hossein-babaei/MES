@@ -216,7 +216,7 @@ function getDialogFunctions(t) {
         var funcSelect = dialog.find('#FunctionId');
         funcSelect.html('');
         $.each(r, function (i, v) {
-            funcSelect.append('<option value="' + v.id + '">' + v.title + '</option>');
+            funcSelect.append('<option value="' + v.Id + '">' + v.Title + '</option>');
         });
     }, 'json').then(function () {
         preloader();

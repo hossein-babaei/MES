@@ -409,9 +409,12 @@ namespace MES.Controllers
             var function = await db.SystemFunction.Include(a => a.SystemSecurityRoutes_FunctionId).AsNoTracking().FirstOrDefaultAsync(a =>
             a.Code.Equals(code) && a.SystemSecurityRoutes_FunctionId == null ? false : a.SystemSecurityRoutes_FunctionId.Any(a => a.Type.Equals(SystemRouteTypes.Read) || a.Type.Equals(SystemRouteTypes.Execute)));
 
-            var route = function.SystemSecurityRoutes_FunctionId.FirstOrDefault(a => a.Type.Equals(SystemRouteTypes.Read) || a.Type.Equals(SystemRouteTypes.Execute));
+            var route = function.SystemSecurityRoutes_FunctionId.OrderBy(a => a.Type).FirstOrDefault(a => a.Type.Equals(SystemRouteTypes.Read) || a.Type.Equals(SystemRouteTypes.Execute));
             if (function != null)
-                return Redirect($"{route.ControllerName}/{route.ActionName}{(route.QueryString.Contains('=') ? "?" : "/")}{route.QueryString}");
+                if (string.IsNullOrWhiteSpace(route.QueryString))
+                    return Redirect($"{route.ControllerName}/{route.ActionName}");
+                else
+                    return Redirect($"{route.ControllerName}/{route.ActionName}{(route.QueryString.Contains('=') ? "?" : "/")}{route.QueryString}");
 
             TempData.Put("Notification", _notification.CustomError(_localizer["The code entered did not contain any results."].ToString()));
             return Redirect(Request.Headers["Referer"].ToString());
@@ -455,8 +458,8 @@ namespace MES.Controllers
         {
             var functions = await db.SystemFunction.AsNoTracking().Where(a => a.SubModuleId.Equals(subModuleId)).Select(a => new
             {
-                title = a.Name + " | " + a.Code,
-                id = a.Id
+                Title = string.IsNullOrWhiteSpace(a.Code) ? a.Name : a.Name + " | " + a.Code,
+                Id = a.Id
             }).ToListAsync();
 
             return Json(functions);

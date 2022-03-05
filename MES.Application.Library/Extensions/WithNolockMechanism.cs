@@ -9,11 +9,11 @@ namespace MES.Application.Library.Extensions
     public class WithNoLockMechanism : DbCommandInterceptor
     {
         private static readonly Regex _tableAliasRegex =
-         new(@"(?<tableAlias>((\[.*\]\.)(\[.*\]) AS (\[.?.?.?\]))(?! WITH \(NOLOCK\)))",
+         new(@"(?<tableAlias>((\[.*\]\.)(\[dbo.*\]) AS (\[.?.?.?\]))(?! WITH \(NOLOCK\)))",
              RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         private static readonly Regex _tableJoinAliasRegex =
-            new(@"(?<tableAlias>(JOIN ((\[.*\]\.)(\[.*\]) AS (\[.?.?.?\])))(?! WITH \(NOLOCK\) ))", RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.Compiled);
+            new(@"(?<tableAlias>(JOIN ((\[.*\]\.)(\[dbo.*\]) AS (\[.?.?.?\])))(?! WITH \(NOLOCK\) ))", RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         public override InterceptionResult<DbDataReader> ReaderExecuting(DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result)
         {

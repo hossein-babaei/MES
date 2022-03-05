@@ -289,7 +289,7 @@ namespace MES.Controllers
 
             long supporterId = await SetTicketSupporter(input.FunctionId, input.SubModuleId);
             if (supporterId == 0)
-                return NotFound();
+                return NotFound(_localizer["There is currently no supporter."].ToString());
 
             string userId = _userManager.GetUserId(User);
 
@@ -437,7 +437,7 @@ namespace MES.Controllers
         public async Task<IActionResult> CreateNewTicket()
         {
             ViewData["Types"] = await db.SupportTicketingType.AsNoTracking().Where(a => !a.ValidTo.HasValue).ToListAsync();
-            var subModules = await db.SystemSubModule.AsNoTracking().OrderBy(a => a.Name).ToListAsync();
+            var subModules = await db.SystemSubModule.Include(a => a.SystemFunctions_SubModuleId).AsNoTracking().Where(a => a.SystemFunctions_SubModuleId.Any()).OrderBy(a => a.Name).ToListAsync();
             ViewData["SubModules"] = subModules;
             ViewData["Functions"] = await db.SystemFunction.AsNoTracking().Where(a => a.SubModuleId.Equals(subModules.First().Id)).OrderBy(a => a.Name).ToListAsync();
 
@@ -463,7 +463,7 @@ namespace MES.Controllers
             long supporterId = await SetTicketSupporter(input.FunctionId, input.SubModuleId);
 
             if (supporterId == 0)
-                return NotFound();
+                return NotFound(_localizer["There is currently no supporter"].ToString());
             
             //uploading attachment
             if (input.Attachment != null)
@@ -920,9 +920,9 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Delete)]
         [Display(Name = "Delete Ticket Type")]
         [ActionFunction("Support Ticketing Types")]
-        public async Task<IActionResult> DropType(string rowid)
+        public async Task<IActionResult> DropType(string id)
         {
-            var item = await db.SupportTicketingType.FirstAsync(a => a.RowId.Equals(rowid));
+            var item = await db.SupportTicketingType.FirstAsync(a => a.RowId.Equals(id));
             item.ValidTo = DateTime.Now;
 
             db.Update(item);
@@ -962,7 +962,7 @@ namespace MES.Controllers
         private async Task<PartialViewResult> CreateTicketDialog()
         {
             ViewData["Types"] = await db.SupportTicketingType.AsNoTracking().Where(a => !a.ValidTo.HasValue).ToListAsync();
-            var subModules = await db.SystemSubModule.AsNoTracking().OrderBy(a => a.Name).ToListAsync();
+            var subModules = await db.SystemSubModule.Include(a => a.SystemFunctions_SubModuleId).AsNoTracking().Where(a => a.SystemFunctions_SubModuleId.Any()).OrderBy(a => a.Name).ToListAsync();
             ViewData["SubModules"] = subModules;
             ViewData["Functions"] = await db.SystemFunction.AsNoTracking().Where(a => a.SubModuleId.Equals(subModules.First().Id)).OrderBy(a => a.Name).ToListAsync();
 
