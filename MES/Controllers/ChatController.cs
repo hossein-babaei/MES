@@ -24,6 +24,7 @@ using System.Threading.Tasks;
 using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
 using MES.Application.Web.Extensions;
+using MES.Application.Interfaces.Message;
 
 namespace MES.Controllers
 {
@@ -39,9 +40,10 @@ namespace MES.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IWebHostEnvironment _environment;
         private readonly IHubContext<SystemHub> _notificationHub;
+        private readonly IMessageRoomService _messageRoomService;
         public static List<RoomStatusVM> RoomStatuses = new();
 
-        public ChatController(ApplicationDbContext context, ILogger<ChatController> logger, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IWebHostEnvironment environment, IHubContext<SystemHub> notificationHub)
+        public ChatController(ApplicationDbContext context, ILogger<ChatController> logger, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IWebHostEnvironment environment, IHubContext<SystemHub> notificationHub, IMessageRoomService messageRoomService)
         {
             db = context;
             _logger = logger;
@@ -49,6 +51,7 @@ namespace MES.Controllers
             _userManager = userManager;
             _environment = environment;
             _notificationHub = notificationHub;
+            _messageRoomService = messageRoomService;
         }
 
         #region Chat
@@ -60,35 +63,7 @@ namespace MES.Controllers
         {
             string userId = _userManager.GetUserId(User);
 
-            var data = await (from a in db.MessageRoom
-                              join b in db.MessageRoomUser on a.Id equals b.MessageRoomId
-                              where !b.UserId.Equals(userId) && (from m in db.MessageRoomUser
-                                                                 where m.UserId == userId && m.MessageRoomId == a.Id
-                                                                 select m).Any()
-                              join c in db.ApplicationUser on b.UserId equals c.Id
-                              join d in db.MessageUsersStatuses on b.UserId equals d.UserId into dd
-                              from e in dd.DefaultIfEmpty()
-                              let f = (from message in db.Message
-                                       join messageRecipient in db.MessageRecipient on message.Id equals messageRecipient.MessageId
-                                       where message.MessageRoomId.Equals(a.Id) && !messageRecipient.IsRead && messageRecipient.UserId.Equals(userId)
-                                       select message).OrderByDescending(a => a.CreatedAt).FirstOrDefault()
-                              where f != null
-
-                              select new HeaderMessageDropdownVM
-                              {
-                                  IsOnline = e == null ? false : e.IsOnline,
-                                  RoomId = a.Id,
-                                  ChatPartnerName = c.Firstname + " " + c.Lastname,
-                                  ChatPartnerId = c.Id,
-                                  UpdatedAt = a.UpdatedAt,
-                                  UnreadMessageCount = ((from h in db.Message
-                                                         join i in db.MessageRecipient on new { messageId = h.Id, roomId = h.MessageRoomId } equals new { messageId = i.MessageId, roomId = a.Id }
-                                                         where i.UserId == userId && i.IsRead == false
-                                                         select i.Id).Count()),
-                                  MessageContent = f.MessageContent,
-                                  MessageFile = f.MessageFile,
-                                  MessageRowId = f.RowId
-                              }).OrderByDescending(a => a.UpdatedAt).ToListAsync();
+            var data = await _messageRoomService.MessageDropdownContent(userId);
 
             return PartialView("_HeaderMessageDropdown", data);
         }

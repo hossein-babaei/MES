@@ -1,9 +1,9 @@
 ﻿using MES.Application.Library.Enums;
-using MES.Domain.Base.Interfaces;
+using MES.Domain.DirectCommands.System.SystemHelp;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
 using MES.Infra.Data.Base;
-using System;
+using System.Linq;
 
 namespace MES.Infra.Data.Repository.System
 {
@@ -11,6 +11,20 @@ namespace MES.Infra.Data.Repository.System
     {
 
         public SystemHelpRepository(DbFactory dbFactory) : base(dbFactory) { _validation = Validation; }
+
+        public IQueryable<GetHelpByKeyCommand> GetHelpByKey(string key, long languageId, SystemTranslateTypes type)
+        {
+            var db = _dbFactory.DbContext;
+            var query = from a in db.SystemHelp
+                        join b in db.SystemTranslate on a.SystemTranslateId equals b.Id
+                        where b.Key.Equals(key) && b.Type.Equals(type) && !a.ValidTo.HasValue && b.LanguageId.Equals(languageId)
+                        select new GetHelpByKeyCommand
+                        {
+                            Content = a.Content
+                        };
+
+            return query;
+        }
 
         private bool Validation(CommandType commandType, SystemHelp systemHelp)
         {

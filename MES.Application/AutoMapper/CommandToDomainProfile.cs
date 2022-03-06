@@ -1,5 +1,18 @@
 ﻿using AutoMapper;
+using MES.Domain.Commands.Message.Message;
+using MES.Domain.Commands.Message.MessageGroup;
 using MES.Domain.Commands.Message.MessageRecipient;
+using MES.Domain.Commands.Message.MessageRoom;
+using MES.Domain.Commands.Message.MessageRoomUser;
+using MES.Domain.Commands.Message.MessageUsersStatus;
+using MES.Domain.Commands.Scheduler.SchedulerAction;
+using MES.Domain.Commands.Scheduler.SchedulerActionPlan;
+using MES.Domain.Commands.Scheduler.SchedulerPlan;
+using MES.Domain.Commands.SupportTicketing.SupportTicketingMessage;
+using MES.Domain.Commands.SupportTicketing.SupportTicketingRoom;
+using MES.Domain.Commands.SupportTicketing.SupportTicketingSupporter;
+using MES.Domain.Commands.SupportTicketing.SupportTicketingSupporterAccess;
+using MES.Domain.Commands.SupportTicketing.SupportTicketingType;
 using MES.Domain.Commands.System.SystemAttachment;
 using MES.Domain.Commands.System.SystemColumn;
 using MES.Domain.Commands.System.SystemCompany;
@@ -32,10 +45,13 @@ using MES.Domain.Commands.Workflow.WorkflowMessage;
 using MES.Domain.Commands.Workflow.WorkflowMessageCategory;
 using MES.Domain.Commands.Workflow.WorkflowStep;
 using MES.Domain.Commands.Workflow.WorkflowStepData;
+using MES.Domain.Commands.WorkflowProcess.WorkflowProcessTemplate;
 using MES.Domain.Models;
 using MES.Domain.Models.Message;
+using MES.Domain.Models.Scheduler;
 using MES.Domain.Models.System;
 using MES.Domain.Models.Workflow;
+using MES.Domain.Models.WorkflowProcess;
 
 namespace MES.Application.AutoMapper
 {
@@ -43,9 +59,61 @@ namespace MES.Application.AutoMapper
     {
         public CommandToDomainProfile()
         {
+            CreateMap<CreateMessageCommand, Message>();
+            CreateMap<EditMessageCommand, Message>();
+            CreateMap<DeleteMessageCommand, Message>();
+
+            CreateMap<CreateMessageGroupCommand, MessageGroup>();
+            CreateMap<EditMessageGroupCommand, MessageGroup>();
+            CreateMap<DeleteMessageGroupCommand, MessageGroup>();
+
             CreateMap<CreateMessageRecipientCommand, MessageRecipient>();
             CreateMap<EditMessageRecipientCommand, MessageRecipient>();
             CreateMap<DeleteMessageRecipientCommand, MessageRecipient>();
+
+            CreateMap<CreateMessageRoomCommand, MessageRoom>();
+            CreateMap<EditMessageRoomCommand, MessageRoom>();
+            CreateMap<DeleteMessageRoomCommand, MessageRoom>();
+
+            CreateMap<CreateMessageRoomUserCommand, MessageRoomUser>();
+            CreateMap<EditMessageRoomUserCommand, MessageRoomUser>();
+            CreateMap<DeleteMessageRoomUserCommand, MessageRoomUser>();
+
+            CreateMap<CreateMessageUsersStatusCommand, MessageUsersStatus>();
+            CreateMap<EditMessageUsersStatusCommand, MessageUsersStatus>();
+            CreateMap<DeleteMessageUsersStatusCommand, MessageUsersStatus>();
+
+            CreateMap<CreateSchedulerActionCommand, SchedulerAction>();
+            CreateMap<EditSchedulerActionCommand, SchedulerAction>();
+            CreateMap<DeleteSchedulerActionCommand, SchedulerAction>();
+
+            CreateMap<CreateSchedulerActionPlanCommand, SchedulerActionPlan>();
+            CreateMap<EditSchedulerActionPlanCommand, SchedulerActionPlan>();
+            CreateMap<DeleteSchedulerActionPlanCommand, SchedulerActionPlan>();
+
+            CreateMap<CreateSchedulerPlanCommand, SchedulerPlan>();
+            CreateMap<EditSchedulerPlanCommand, SchedulerPlan>();
+            CreateMap<DeleteSchedulerPlanCommand, SchedulerPlan>();
+
+            CreateMap<CreateSupportTicketingMessageCommand, SupportTicketingMessage>();
+            CreateMap<EditSupportTicketingMessageCommand, SupportTicketingMessage>();
+            CreateMap<DeleteSupportTicketingMessageCommand, SupportTicketingMessage>();
+
+            CreateMap<CreateSupportTicketingRoomCommand, SupportTicketingRoom>();
+            CreateMap<EditSupportTicketingRoomCommand, SupportTicketingRoom>();
+            CreateMap<DeleteSupportTicketingRoomCommand, SupportTicketingRoom>();
+
+            CreateMap<CreateSupportTicketingSupporterCommand, SupportTicketingSupporter>();
+            CreateMap<EditSupportTicketingSupporterCommand, SupportTicketingSupporter>();
+            CreateMap<DeleteSupportTicketingSupporterCommand, SupportTicketingSupporter>();
+
+            CreateMap<CreateSupportTicketingSupporterAccessCommand, SupportTicketingSupporterAccess>();
+            CreateMap<EditSupportTicketingSupporterAccessCommand, SupportTicketingSupporterAccess>();
+            CreateMap<DeleteSupportTicketingSupporterAccessCommand, SupportTicketingSupporterAccess>();
+
+            CreateMap<CreateSupportTicketingTypeCommand, SupportTicketingType>();
+            CreateMap<EditSupportTicketingTypeCommand, SupportTicketingType>();
+            CreateMap<DeleteSupportTicketingTypeCommand, SupportTicketingType>();
 
             CreateMap<CreateSystemAttachmentCommand, SystemAttachment>();
             CreateMap<EditSystemAttachmentCommand, SystemAttachment>();
@@ -174,6 +242,10 @@ namespace MES.Application.AutoMapper
             CreateMap<CreateWorkflowStepDataCommand, WorkflowStepData>();
             CreateMap<EditWorkflowStepDataCommand, WorkflowStepData>();
             CreateMap<DeleteWorkflowStepDataCommand, WorkflowStepData>();
+
+            CreateMap<CreateWorkflowProcessTemplateCommand, WorkflowProcessTemplate>();
+            CreateMap<EditWorkflowProcessTemplateCommand, WorkflowProcessTemplate>();
+            CreateMap<DeleteWorkflowProcessTemplateCommand, WorkflowProcessTemplate>();
         }
     }
 }

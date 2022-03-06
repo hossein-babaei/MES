@@ -1,8 +1,24 @@
 ﻿using AutoMapper;
 using MES.Application.ViewModels.Message;
+using MES.Application.ViewModels.Scheduler;
+using MES.Application.ViewModels.SupportTicketing;
 using MES.Application.ViewModels.System;
 using MES.Application.ViewModels.Workflow;
+using MES.Application.ViewModels.WorkflowProcess;
+using MES.Domain.Commands.Message.Message;
+using MES.Domain.Commands.Message.MessageGroup;
 using MES.Domain.Commands.Message.MessageRecipient;
+using MES.Domain.Commands.Message.MessageRoom;
+using MES.Domain.Commands.Message.MessageRoomUser;
+using MES.Domain.Commands.Message.MessageUsersStatus;
+using MES.Domain.Commands.Scheduler.SchedulerAction;
+using MES.Domain.Commands.Scheduler.SchedulerActionPlan;
+using MES.Domain.Commands.Scheduler.SchedulerPlan;
+using MES.Domain.Commands.SupportTicketing.SupportTicketingMessage;
+using MES.Domain.Commands.SupportTicketing.SupportTicketingRoom;
+using MES.Domain.Commands.SupportTicketing.SupportTicketingSupporter;
+using MES.Domain.Commands.SupportTicketing.SupportTicketingSupporterAccess;
+using MES.Domain.Commands.SupportTicketing.SupportTicketingType;
 using MES.Domain.Commands.System.SystemAttachment;
 using MES.Domain.Commands.System.SystemColumn;
 using MES.Domain.Commands.System.SystemCompany;
@@ -35,6 +51,7 @@ using MES.Domain.Commands.Workflow.WorkflowMessageCategory;
 using MES.Domain.Commands.Workflow.WorkflowRecipient;
 using MES.Domain.Commands.Workflow.WorkflowStep;
 using MES.Domain.Commands.Workflow.WorkflowStepData;
+using MES.Domain.Commands.WorkflowProcess.WorkflowProcessTemplate;
 using MES.Domain.DirectCommands.Workflow.WorkflowMessage;
 using MES.Domain.DirectCommands.Workflow.WorkflowStep;
 using MES.Domain.Models.Workflow;
@@ -45,6 +62,105 @@ namespace MES.Application.AutoMapper
     {
         public ViewModelToCommandProfile()
         {
+
+            CreateMap<MessageGroupViewModel, CreateMessageGroupCommand>()
+                .ConstructUsing(c => new CreateMessageGroupCommand(c.ValidFrom, c.ValidTo, c.Title, c.Type, c.Avatar, c.OwnerUserId, c.MessageRoomId));
+            CreateMap<MessageGroupViewModel, EditMessageGroupCommand>()
+                .ConstructUsing(c => new EditMessageGroupCommand(c.Id, c.ValidFrom, c.ValidTo, c.Title, c.Type, c.Avatar, c.OwnerUserId, c.MessageRoomId));
+            CreateMap<MessageGroupViewModel, DeleteMessageGroupCommand>()
+                .ConstructUsing(c => new DeleteMessageGroupCommand(c.Id));
+
+            CreateMap<MessageRecipientViewModel, CreateMessageRecipientCommand>()
+                .ConstructUsing(c => new CreateMessageRecipientCommand(c.IsRead, c.ReadDateTime, c.MessageId, c.UserId));
+            CreateMap<MessageRecipientViewModel, EditMessageRecipientCommand>()
+                .ConstructUsing(c => new EditMessageRecipientCommand(c.Id, c.IsRead, c.ReadDateTime, c.MessageId, c.UserId));
+            CreateMap<MessageRecipientViewModel, DeleteMessageRecipientCommand>()
+                .ConstructUsing(c => new DeleteMessageRecipientCommand(c.Id));
+
+            CreateMap<MessageRoomViewModel, CreateMessageRoomCommand>()
+                .ConstructUsing(c => new CreateMessageRoomCommand(c.CreatedAt, c.UpdatedAt, c.StartedByUserId, c.GroupId));
+            CreateMap<MessageRoomViewModel, EditMessageRoomCommand>()
+                .ConstructUsing(c => new EditMessageRoomCommand(c.Id, c.CreatedAt, c.UpdatedAt, c.StartedByUserId, c.GroupId));
+            CreateMap<MessageRoomViewModel, DeleteMessageRoomCommand>()
+                .ConstructUsing(c => new DeleteMessageRoomCommand(c.Id));
+
+            CreateMap<MessageRoomUserViewModel, CreateMessageRoomUserCommand>()
+                .ConstructUsing(c => new CreateMessageRoomUserCommand(c.ValidFrom, c.ValidTo, c.MessageRoomId, c.UserId));
+            CreateMap<MessageRoomUserViewModel, EditMessageRoomUserCommand>()
+                .ConstructUsing(c => new EditMessageRoomUserCommand(c.Id, c.ValidFrom, c.ValidTo, c.MessageRoomId, c.UserId));
+            CreateMap<MessageRoomUserViewModel, DeleteMessageRoomUserCommand>()
+                .ConstructUsing(c => new DeleteMessageRoomUserCommand(c.Id));
+
+            CreateMap<MessageViewModel, CreateMessageCommand>()
+                .ConstructUsing(c => new CreateMessageCommand(c.CreatedAt, c.MessageContent, c.MessageFile, c.MessageRoomId, c.ReplyMessageId, c.SenderId));
+            CreateMap<MessageViewModel, EditMessageCommand>()
+                .ConstructUsing(c => new EditMessageCommand(c.Id, c.CreatedAt, c.MessageContent, c.MessageFile, c.MessageRoomId, c.ReplyMessageId, c.SenderId));
+            CreateMap<MessageViewModel, DeleteMessageCommand>()
+                .ConstructUsing(c => new DeleteMessageCommand(c.Id));
+
+            CreateMap<MessageUsersStatusViewModel, CreateMessageUsersStatusCommand>()
+                .ConstructUsing(c => new CreateMessageUsersStatusCommand(c.IsOnline, c.LastSeen, c.ConnectionId, c.UserId));
+            CreateMap<MessageUsersStatusViewModel, EditMessageUsersStatusCommand>()
+                .ConstructUsing(c => new EditMessageUsersStatusCommand(c.Id, c.IsOnline, c.LastSeen, c.ConnectionId, c.UserId));
+            CreateMap<MessageUsersStatusViewModel, DeleteMessageUsersStatusCommand>()
+                .ConstructUsing(c => new DeleteMessageUsersStatusCommand(c.Id));
+
+            CreateMap<SchedulerActionViewModel, CreateSchedulerActionCommand>()
+                .ConstructUsing(c => new CreateSchedulerActionCommand(c.BaseUrl, c.ActionName, c.QueryString, c.IsActive, c.IsSystemic, c.ActionType, c.UserId));
+            CreateMap<SchedulerActionViewModel, EditSchedulerActionCommand>()
+                .ConstructUsing(c => new EditSchedulerActionCommand(c.Id, c.BaseUrl, c.ActionName, c.QueryString, c.IsActive, c.IsSystemic, c.ActionType, c.UserId));
+            CreateMap<SchedulerActionViewModel, DeleteSchedulerActionCommand>()
+                .ConstructUsing(c => new DeleteSchedulerActionCommand(c.Id));
+
+            CreateMap<SchedulerActionPlanViewModel, CreateSchedulerActionPlanCommand>()
+                .ConstructUsing(c => new CreateSchedulerActionPlanCommand(c.LastRun, c.SchedulerActionId, c.SchedulerPlanId));
+            CreateMap<SchedulerActionPlanViewModel, EditSchedulerActionPlanCommand>()
+                .ConstructUsing(c => new EditSchedulerActionPlanCommand(c.Id, c.LastRun, c.SchedulerActionId, c.SchedulerPlanId));
+            CreateMap<SchedulerActionPlanViewModel, DeleteSchedulerActionPlanCommand>()
+                .ConstructUsing(c => new DeleteSchedulerActionPlanCommand(c.Id));
+
+            CreateMap<SchedulerPlanViewModel, CreateSchedulerPlanCommand>()
+                .ConstructUsing(c => new CreateSchedulerPlanCommand(c.Title, c.Type, c.Frequency, c.RecursEvery, c.OneTimeOccurrenceTime, c.Weekdays, c.DayOfMonth, c.DailyFrequenceType, c.DailyOnceTime, c.DailyEveryTime, c.DailyEveryType, c.DailyEveryStartingAtTime, c.DailyEveryEndingAtTime, c.StartDate, c.EndDate, c.IsActive));
+            CreateMap<SchedulerPlanViewModel, EditSchedulerPlanCommand>()
+                .ConstructUsing(c => new EditSchedulerPlanCommand(c.Id, c.Title, c.Type, c.Frequency, c.RecursEvery, c.OneTimeOccurrenceTime, c.Weekdays, c.DayOfMonth, c.DailyFrequenceType, c.DailyOnceTime, c.DailyEveryTime, c.DailyEveryType, c.DailyEveryStartingAtTime, c.DailyEveryEndingAtTime, c.StartDate, c.EndDate, c.IsActive));
+            CreateMap<SchedulerPlanViewModel, DeleteSchedulerPlanCommand>()
+                .ConstructUsing(c => new DeleteSchedulerPlanCommand(c.Id));
+
+            CreateMap<SupportTicketingMessageViewModel, CreateSupportTicketingMessageCommand>()
+                .ConstructUsing(c => new CreateSupportTicketingMessageCommand(c.CreatedAt, c.Content, c.Attachment, c.AttachmentName, c.SupportTicketingRoomId, c.SenderId));
+            CreateMap<SupportTicketingMessageViewModel, EditSupportTicketingMessageCommand>()
+                .ConstructUsing(c => new EditSupportTicketingMessageCommand(c.Id, c.CreatedAt, c.Content, c.Attachment, c.AttachmentName, c.SupportTicketingRoomId, c.SenderId));
+            CreateMap<SupportTicketingMessageViewModel, DeleteSupportTicketingMessageCommand>()
+                .ConstructUsing(c => new DeleteSupportTicketingMessageCommand(c.Id));
+
+            CreateMap<SupportTicketingRoomViewModel, CreateSupportTicketingRoomCommand>()
+                .ConstructUsing(c => new CreateSupportTicketingRoomCommand(c.CreatedAt, c.UpdatedAt, c.TicketCode, c.Subject, c.Status, c.StartedByUserId, c.EndedByUserId, c.SupporterId, c.SupportTicketingTypeId, c.SubModuleId, c.FunctionId));
+            CreateMap<SupportTicketingRoomViewModel, EditSupportTicketingRoomCommand>()
+                .ConstructUsing(c => new EditSupportTicketingRoomCommand(c.Id, c.CreatedAt, c.UpdatedAt, c.TicketCode, c.Subject, c.Status, c.StartedByUserId, c.EndedByUserId, c.SupporterId, c.SupportTicketingTypeId, c.SubModuleId, c.FunctionId));
+            CreateMap<SupportTicketingRoomViewModel, DeleteSupportTicketingRoomCommand>()
+                .ConstructUsing(c => new DeleteSupportTicketingRoomCommand(c.Id));
+
+            CreateMap<SupportTicketingSupporterAccessViewModel, CreateSupportTicketingSupporterAccessCommand>()
+                .ConstructUsing(c => new CreateSupportTicketingSupporterAccessCommand(c.ValidFrom, c.ValidTo, c.SupporterId, c.SubModuleId, c.FunctionId));
+            CreateMap<SupportTicketingSupporterAccessViewModel, EditSupportTicketingSupporterAccessCommand>()
+                .ConstructUsing(c => new EditSupportTicketingSupporterAccessCommand(c.Id, c.ValidFrom, c.ValidTo, c.SupporterId, c.SubModuleId, c.FunctionId));
+            CreateMap<SupportTicketingSupporterAccessViewModel, DeleteSupportTicketingSupporterAccessCommand>()
+                .ConstructUsing(c => new DeleteSupportTicketingSupporterAccessCommand(c.Id));
+
+            CreateMap<SupportTicketingSupporterViewModel, CreateSupportTicketingSupporterCommand>()
+                .ConstructUsing(c => new CreateSupportTicketingSupporterCommand(c.NickName, c.ValidFrom, c.ValidTo, c.UserId));
+            CreateMap<SupportTicketingSupporterViewModel, EditSupportTicketingSupporterCommand>()
+                .ConstructUsing(c => new EditSupportTicketingSupporterCommand(c.Id, c.NickName, c.ValidFrom, c.ValidTo, c.UserId));
+            CreateMap<SupportTicketingSupporterViewModel, DeleteSupportTicketingSupporterCommand>()
+                .ConstructUsing(c => new DeleteSupportTicketingSupporterCommand(c.Id));
+
+            CreateMap<SupportTicketingTypeViewModel, CreateSupportTicketingTypeCommand>()
+                .ConstructUsing(c => new CreateSupportTicketingTypeCommand(c.Title, c.DefaultMessage, c.CloseTicketAfterHours, c.ValidFrom, c.ValidTo));
+            CreateMap<SupportTicketingTypeViewModel, EditSupportTicketingTypeCommand>()
+                .ConstructUsing(c => new EditSupportTicketingTypeCommand(c.Id, c.Title, c.DefaultMessage, c.CloseTicketAfterHours, c.ValidFrom, c.ValidTo));
+            CreateMap<SupportTicketingTypeViewModel, DeleteSupportTicketingTypeCommand>()
+                .ConstructUsing(c => new DeleteSupportTicketingTypeCommand(c.Id));
+
             CreateMap<MessageRecipientViewModel, CreateMessageRecipientCommand>()
                 .ConstructUsing(c => new CreateMessageRecipientCommand(c.IsRead, c.ReadDateTime, c.MessageId, c.UserId));
             CreateMap<MessageRecipientViewModel, EditMessageRecipientCommand>()
@@ -285,6 +401,13 @@ namespace MES.Application.AutoMapper
                 .ConstructUsing(c => new EditWorkflowStepDataCommand(c.Id, c.PropertyName, c.PropertyValue, c.PropertyType, c.WorkflowStepId));
             CreateMap<WorkflowStepDataViewModel, DeleteWorkflowStepDataCommand>()
                 .ConstructUsing(c => new DeleteWorkflowStepDataCommand(c.Id));
+
+            CreateMap<WorkflowProcessTemplateViewModel, CreateWorkflowProcessTemplateCommand>()
+                .ConstructUsing(c => new CreateWorkflowProcessTemplateCommand(c.Title, c.CreateDateTime, c.LastModifiedDateTime, c.CreatorId, c.ModifierUserId));
+            CreateMap<WorkflowProcessTemplateViewModel, EditWorkflowProcessTemplateCommand>()
+                .ConstructUsing(c => new EditWorkflowProcessTemplateCommand(c.Id, c.Title, c.CreateDateTime, c.LastModifiedDateTime, c.CreatorId, c.ModifierUserId));
+            CreateMap<WorkflowProcessTemplateViewModel, DeleteWorkflowProcessTemplateCommand>()
+                .ConstructUsing(c => new DeleteWorkflowProcessTemplateCommand(c.Id));
         }
     }
 }

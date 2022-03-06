@@ -1,0 +1,21 @@
+﻿using MES.Application.Interfaces;
+using MES.Domain.Interfaces.Helpers;
+using System.Threading.Tasks;
+
+namespace MES.Application.Services
+{
+    public class ExecuteSqlRawAsyncService : IExecuteSqlRawAsyncService
+    {
+        private readonly IExecuteSqlRawAsyncRepository _repository;
+
+        public ExecuteSqlRawAsyncService(IExecuteSqlRawAsyncRepository repository)
+        {
+            _repository = repository;
+        }
+
+        public async Task<int> CreateSecurityUserPermissionTreeId()
+        {
+            return await _repository.CreateSecurityUserPermissionTreeId();
+        }
+    }
+}

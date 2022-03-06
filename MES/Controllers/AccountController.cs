@@ -48,7 +48,6 @@ namespace MES.Controllers
     public class AccountController : Controller
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly ApplicationDbContext db;
         private readonly IMemoryCache _memoryCache;
         private readonly ISystemUserService _userService;
         private readonly IWebHostEnvironment _environment;
@@ -64,12 +63,12 @@ namespace MES.Controllers
         private readonly ISystemSecurityUserPermissionTypeService _userPermissionTypeService;
         private readonly IAdvancedSearchService _advancedSearch;
         private readonly IMemoryCacheEntryUpdater _memoryCacheEntryUpdater;
+        private readonly IExecuteSqlRawAsyncService _executeSqlRawAsyncService;
         private readonly string culture = CultureInfo.CurrentCulture.Name;
         private readonly int _memoryCacheTimeout = 120;
 
         public AccountController(
             IUnitOfWork unitOfWork,
-            ApplicationDbContext context,
             IMemoryCache memoryCache,
             ISystemUserService userService,
             IWebHostEnvironment environment,
@@ -84,10 +83,10 @@ namespace MES.Controllers
             ISystemSecurityUserPermissionTypeService userPermissionTypeService,
             IStringLocalizer<MessageResource> localizer,
             IAdvancedSearchService advancedSearch,
-            IMemoryCacheEntryUpdater memoryCacheEntryUpdater)
+            IMemoryCacheEntryUpdater memoryCacheEntryUpdater, 
+            IExecuteSqlRawAsyncService executeSqlRawAsyncService)
         {
             _unitOfWork = unitOfWork;
-            db = context;
             _memoryCache = memoryCache;
             _userService = userService;
             _environment = environment;
@@ -103,6 +102,7 @@ namespace MES.Controllers
             _localizer = localizer;
             _advancedSearch = advancedSearch;
             _memoryCacheEntryUpdater = memoryCacheEntryUpdater;
+            _executeSqlRawAsyncService = executeSqlRawAsyncService;
         }
 
         [HttpGet]
@@ -591,7 +591,7 @@ namespace MES.Controllers
                         try
                         {
                             await _unitOfWork.CommitAsync();
-                            await db.Database.ExecuteSqlRawAsync($"Update SystemSecurityUserPermissions Set TreeId = dbo.CreateSecurityUserPermissionTreeId(Id) where TreeId='/'");
+                            await _executeSqlRawAsyncService.CreateSecurityUserPermissionTreeId();
                         }
                         catch (Exception e)
                         {

@@ -1,18 +1,37 @@
 ﻿using MediatR;
 using MES.Application.Interfaces;
 using MES.Application.Interfaces.Message;
+using MES.Application.Interfaces.Scheduler;
+using MES.Application.Interfaces.SupportTicketing;
 using MES.Application.Interfaces.System;
 using MES.Application.Interfaces.Workflow;
+using MES.Application.Interfaces.WorkflowProcess;
 using MES.Application.Library.Localizer;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.Services;
 using MES.Application.Services.Message;
+using MES.Application.Services.Scheduler;
+using MES.Application.Services.SupportTicketing;
 using MES.Application.Services.System;
 using MES.Application.Services.Workflow;
+using MES.Application.Services.WorkflowProcess;
 using MES.Application.Web.Interfaces;
 using MES.Application.Web.Services;
 using MES.Domain.Base.Interfaces;
+using MES.Domain.CommandHandlers.Message.Message;
+using MES.Domain.CommandHandlers.Message.MessageGroup;
 using MES.Domain.CommandHandlers.Message.MessageRecipient;
+using MES.Domain.CommandHandlers.Message.MessageRoom;
+using MES.Domain.CommandHandlers.Message.MessageRoomUser;
+using MES.Domain.CommandHandlers.Message.MessageUsersStatus;
+using MES.Domain.CommandHandlers.Scheduler.SchedulerAction;
+using MES.Domain.CommandHandlers.Scheduler.SchedulerActionPlan;
+using MES.Domain.CommandHandlers.Scheduler.SchedulerPlan;
+using MES.Domain.CommandHandlers.SupportTicketing.SupportTicketingMessage;
+using MES.Domain.CommandHandlers.SupportTicketing.SupportTicketingRoom;
+using MES.Domain.CommandHandlers.SupportTicketing.SupportTicketingSupporter;
+using MES.Domain.CommandHandlers.SupportTicketing.SupportTicketingSupporterAccess;
+using MES.Domain.CommandHandlers.SupportTicketing.SupportTicketingType;
 using MES.Domain.CommandHandlers.System.SystemAttachment;
 using MES.Domain.CommandHandlers.System.SystemCompany;
 using MES.Domain.CommandHandlers.System.SystemCompanyMailSetting;
@@ -53,7 +72,21 @@ using MES.Domain.CommandHandlers.Workflow.WorkflowStep;
 using MES.Domain.CommandHandlers.Workflow.WorkflowStep.Custom;
 using MES.Domain.CommandHandlers.Workflow.WorkflowStepData;
 using MES.Domain.CommandHandlers.Workflow.WorkflowTempInfo;
+using MES.Domain.CommandHandlers.WorkflowProcess.WorkflowProcessTemplate;
+using MES.Domain.Commands.Message.Message;
+using MES.Domain.Commands.Message.MessageGroup;
 using MES.Domain.Commands.Message.MessageRecipient;
+using MES.Domain.Commands.Message.MessageRoom;
+using MES.Domain.Commands.Message.MessageRoomUser;
+using MES.Domain.Commands.Message.MessageUsersStatus;
+using MES.Domain.Commands.Scheduler.SchedulerAction;
+using MES.Domain.Commands.Scheduler.SchedulerActionPlan;
+using MES.Domain.Commands.Scheduler.SchedulerPlan;
+using MES.Domain.Commands.SupportTicketing.SupportTicketingMessage;
+using MES.Domain.Commands.SupportTicketing.SupportTicketingRoom;
+using MES.Domain.Commands.SupportTicketing.SupportTicketingSupporter;
+using MES.Domain.Commands.SupportTicketing.SupportTicketingSupporterAccess;
+using MES.Domain.Commands.SupportTicketing.SupportTicketingType;
 using MES.Domain.Commands.System.SystemAttachment;
 using MES.Domain.Commands.System.SystemCompany;
 using MES.Domain.Commands.System.SystemCompanyMailSetting;
@@ -94,6 +127,7 @@ using MES.Domain.Commands.Workflow.WorkflowStep;
 using MES.Domain.Commands.Workflow.WorkflowStep.Custom;
 using MES.Domain.Commands.Workflow.WorkflowStepData;
 using MES.Domain.Commands.Workflow.WorkflowTempInfo;
+using MES.Domain.Commands.WorkflowProcess.WorkflowProcessTemplate;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.Helpers;
 using MES.Domain.Interfaces.Message;
@@ -149,9 +183,61 @@ namespace MES.IoC
             services.AddScoped<IMediatorHandler, InMemoryBus>();
 
             //Domain Handlers
+            services.AddScoped<IRequestHandler<CreateMessageCommand, List<PresentationNotifierModel>>, CreateMessageHandler>();
+            services.AddScoped<IRequestHandler<EditMessageCommand, List<PresentationNotifierModel>>, EditMessageHandler>();
+            services.AddScoped<IRequestHandler<DeleteMessageCommand, List<PresentationNotifierModel>>, DeleteMessageHandler>();
+
+            services.AddScoped<IRequestHandler<CreateMessageGroupCommand, List<PresentationNotifierModel>>, CreateMessageGroupHandler>();
+            services.AddScoped<IRequestHandler<EditMessageGroupCommand, List<PresentationNotifierModel>>, EditMessageGroupHandler>();
+            services.AddScoped<IRequestHandler<DeleteMessageGroupCommand, List<PresentationNotifierModel>>, DeleteMessageGroupHandler>();
+
             services.AddScoped<IRequestHandler<CreateMessageRecipientCommand, List<PresentationNotifierModel>>, CreateMessageRecipientHandler>();
             services.AddScoped<IRequestHandler<EditMessageRecipientCommand, List<PresentationNotifierModel>>, EditMessageRecipientHandler>();
             services.AddScoped<IRequestHandler<DeleteMessageRecipientCommand, List<PresentationNotifierModel>>, DeleteMessageRecipientHandler>();
+
+            services.AddScoped<IRequestHandler<CreateMessageRoomCommand, List<PresentationNotifierModel>>, CreateMessageRoomHandler>();
+            services.AddScoped<IRequestHandler<EditMessageRoomCommand, List<PresentationNotifierModel>>, EditMessageRoomHandler>();
+            services.AddScoped<IRequestHandler<DeleteMessageRoomCommand, List<PresentationNotifierModel>>, DeleteMessageRoomHandler>();
+
+            services.AddScoped<IRequestHandler<CreateMessageRoomUserCommand, List<PresentationNotifierModel>>, CreateMessageRoomUserHandler>();
+            services.AddScoped<IRequestHandler<EditMessageRoomUserCommand, List<PresentationNotifierModel>>, EditMessageRoomUserHandler>();
+            services.AddScoped<IRequestHandler<DeleteMessageRoomUserCommand, List<PresentationNotifierModel>>, DeleteMessageRoomUserHandler>();
+
+            services.AddScoped<IRequestHandler<CreateMessageUsersStatusCommand, List<PresentationNotifierModel>>, CreateMessageUsersStatusHandler>();
+            services.AddScoped<IRequestHandler<EditMessageUsersStatusCommand, List<PresentationNotifierModel>>, EditMessageUsersStatusHandler>();
+            services.AddScoped<IRequestHandler<DeleteMessageUsersStatusCommand, List<PresentationNotifierModel>>, DeleteMessageUsersStatusHandler>();
+
+            services.AddScoped<IRequestHandler<CreateSchedulerActionCommand, List<PresentationNotifierModel>>, CreateSchedulerActionHandler>();
+            services.AddScoped<IRequestHandler<EditSchedulerActionCommand, List<PresentationNotifierModel>>, EditSchedulerActionHandler>();
+            services.AddScoped<IRequestHandler<DeleteSchedulerActionCommand, List<PresentationNotifierModel>>, DeleteSchedulerActionHandler>();
+
+            services.AddScoped<IRequestHandler<CreateSchedulerActionPlanCommand, List<PresentationNotifierModel>>, CreateSchedulerActionPlanHandler>();
+            services.AddScoped<IRequestHandler<EditSchedulerActionPlanCommand, List<PresentationNotifierModel>>, EditSchedulerActionPlanHandler>();
+            services.AddScoped<IRequestHandler<DeleteSchedulerActionPlanCommand, List<PresentationNotifierModel>>, DeleteSchedulerActionPlanHandler>();
+
+            services.AddScoped<IRequestHandler<CreateSchedulerPlanCommand, List<PresentationNotifierModel>>, CreateSchedulerPlanHandler>();
+            services.AddScoped<IRequestHandler<EditSchedulerPlanCommand, List<PresentationNotifierModel>>, EditSchedulerPlanHandler>();
+            services.AddScoped<IRequestHandler<DeleteSchedulerPlanCommand, List<PresentationNotifierModel>>, DeleteSchedulerPlanHandler>();
+
+            services.AddScoped<IRequestHandler<CreateSupportTicketingMessageCommand, List<PresentationNotifierModel>>, CreateSupportTicketingMessageHandler>();
+            services.AddScoped<IRequestHandler<EditSupportTicketingMessageCommand, List<PresentationNotifierModel>>, EditSupportTicketingMessageHandler>();
+            services.AddScoped<IRequestHandler<DeleteSupportTicketingMessageCommand, List<PresentationNotifierModel>>, DeleteSupportTicketingMessageHandler>();
+
+            services.AddScoped<IRequestHandler<CreateSupportTicketingRoomCommand, List<PresentationNotifierModel>>, CreateSupportTicketingRoomHandler>();
+            services.AddScoped<IRequestHandler<EditSupportTicketingRoomCommand, List<PresentationNotifierModel>>, EditSupportTicketingRoomHandler>();
+            services.AddScoped<IRequestHandler<DeleteSupportTicketingRoomCommand, List<PresentationNotifierModel>>, DeleteSupportTicketingRoomHandler>();
+
+            services.AddScoped<IRequestHandler<CreateSupportTicketingSupporterCommand, List<PresentationNotifierModel>>, CreateSupportTicketingSupporterHandler>();
+            services.AddScoped<IRequestHandler<EditSupportTicketingSupporterCommand, List<PresentationNotifierModel>>, EditSupportTicketingSupporterHandler>();
+            services.AddScoped<IRequestHandler<DeleteSupportTicketingSupporterCommand, List<PresentationNotifierModel>>, DeleteSupportTicketingSupporterHandler>();
+
+            services.AddScoped<IRequestHandler<CreateSupportTicketingSupporterAccessCommand, List<PresentationNotifierModel>>, CreateSupportTicketingSupporterAccessHandler>();
+            services.AddScoped<IRequestHandler<EditSupportTicketingSupporterAccessCommand, List<PresentationNotifierModel>>, EditSupportTicketingSupporterAccessHandler>();
+            services.AddScoped<IRequestHandler<DeleteSupportTicketingSupporterAccessCommand, List<PresentationNotifierModel>>, DeleteSupportTicketingSupporterAccessHandler>();
+
+            services.AddScoped<IRequestHandler<CreateSupportTicketingTypeCommand, List<PresentationNotifierModel>>, CreateSupportTicketingTypeHandler>();
+            services.AddScoped<IRequestHandler<EditSupportTicketingTypeCommand, List<PresentationNotifierModel>>, EditSupportTicketingTypeHandler>();
+            services.AddScoped<IRequestHandler<DeleteSupportTicketingTypeCommand, List<PresentationNotifierModel>>, DeleteSupportTicketingTypeHandler>();
 
             services.AddScoped<IRequestHandler<CreateSystemAttachmentCommand, List<PresentationNotifierModel>>, CreateSystemAttachmentHandler>();
             services.AddScoped<IRequestHandler<EditSystemAttachmentCommand, List<PresentationNotifierModel>>, EditSystemAttachmentHandler>();
@@ -313,9 +399,28 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<EditWorkflowTempInfoCommand, List<PresentationNotifierModel>>, EditWorkflowTempInfoHandler>();
             services.AddScoped<IRequestHandler<DeleteWorkflowTempInfoCommand, List<PresentationNotifierModel>>, DeleteWorkflowTempInfoHandler>();
 
+            services.AddScoped<IRequestHandler<CreateWorkflowProcessTemplateCommand, List<PresentationNotifierModel>>, CreateWorkflowProcessTemplateHandler>();
+            services.AddScoped<IRequestHandler<EditWorkflowProcessTemplateCommand, List<PresentationNotifierModel>>, EditWorkflowProcessTemplateHandler>();
+            services.AddScoped<IRequestHandler<DeleteWorkflowProcessTemplateCommand, List<PresentationNotifierModel>>, DeleteWorkflowProcessTemplateHandler>();
+
 
             //Application Layer 
+            services.AddScoped<IMessageGroupService, MessageGroupService>();
             services.AddScoped<IMessageRecipientService, MessageRecipientService>();
+            services.AddScoped<IMessageRoomService, MessageRoomService>();
+            services.AddScoped<IMessageRoomUserService, MessageRoomUserService>();
+            services.AddScoped<IMessageService, MessageService>();
+            services.AddScoped<IMessageUsersStatusService, MessageUsersStatusService>();
+
+            services.AddScoped<ISchedulerActionService, SchedulerActionService>();
+            services.AddScoped<ISchedulerActionPlanService, SchedulerActionPlanService>();
+            services.AddScoped<ISchedulerPlanService, SchedulerPlanService>();
+
+            services.AddScoped<ISupportTicketingMessageService, SupportTicketingMessageService>();
+            services.AddScoped<ISupportTicketingRoomService, SupportTicketingRoomService>();
+            services.AddScoped<ISupportTicketingSupporterAccessService, SupportTicketingSupporterAccessService>();
+            services.AddScoped<ISupportTicketingSupporterService, SupportTicketingSupporterService>();
+            services.AddScoped<ISupportTicketingTypeService, SupportTicketingTypeService>();
 
             services.AddScoped<ISystemAttachmentService, SystemAttachmentService>();
             services.AddScoped<ISystemCompanyService, SystemCompanyService>();
@@ -344,6 +449,7 @@ namespace MES.IoC
             services.AddScoped<ISystemTranslateService, SystemTranslateService>();
             services.AddScoped<ISystemRoleService, SystemRoleService>();
             services.AddScoped<ISystemUserService, SystemUserService>();
+
             services.AddScoped<IWorkflowInfoService, WorkflowInfoService>();
             services.AddScoped<IWorkflowTempInfoService, WorkflowTempInfoService>();
             services.AddScoped<IWorkflowMessageCategoryService, WorkflowMessageCategoryService>();
@@ -351,6 +457,8 @@ namespace MES.IoC
             services.AddScoped<IWorkflowRecipientService, WorkflowRecipientService>();
             services.AddScoped<IWorkflowStepDataService, WorkflowStepDataService>();
             services.AddScoped<IWorkflowStepService, WorkflowStepService>();
+
+            services.AddScoped<IWorkflowProcessTemplateService, WorkflowProcessTemplateService>();
 
             //Infra.Data Layer
             services.AddScoped<IMessageGroupRepository, MessageGroupRepository>();
@@ -409,6 +517,8 @@ namespace MES.IoC
             services.AddScoped<IWorkflowProcessTemplateRepository, WorkflowProcessTemplateRepository>();
 
             //Other Helpers
+            services.AddScoped<IExecuteSqlRawAsyncRepository, ExecuteSqlRawAsyncRepository>();
+            services.AddScoped<IExecuteSqlRawAsyncService, ExecuteSqlRawAsyncService>();
             services.AddScoped<IReadTranslates, ReadTranslates>();
             services.AddScoped<IMemoryCacheEntryUpdater, MemoryCacheEntryUpdater>();
         }

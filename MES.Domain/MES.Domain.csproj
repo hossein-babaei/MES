@@ -23,6 +23,5 @@
     <Folder Include="Commands\System\SystemNavigationMap\" />
     <Folder Include="Commands\System\SystemSearchModelProperty\" />
     <Folder Include="Commands\System\SystemSearchModel\" />
-    <Folder Include="Commands\WorkflowProcess\WorkflowProcessTemplate\" />
   </ItemGroup>
 </Project>

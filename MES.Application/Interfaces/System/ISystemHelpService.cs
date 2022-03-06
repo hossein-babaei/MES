@@ -1,4 +1,5 @@
-﻿using MES.Application.Library.PresentationNotifier;
+﻿using MES.Application.Library.Enums;
+using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemHelp;
 using MES.Domain.Models;
@@ -12,5 +13,6 @@ namespace MES.Application.Interfaces.System
         Task<List<SystemHelpViewModel>> Get(List<long> systemHelpIdList);
         Task<List<TemplateSystemHelpVM>> GetSystemHelpVMs();
         Task<List<PresentationNotifierModel>> UpdateRange(IEnumerable<SystemHelpViewModel> list);
+        Task<SystemHelpContentViewModel> GetHelpByKey(string key, long languageId, SystemTranslateTypes type);
     }
 }

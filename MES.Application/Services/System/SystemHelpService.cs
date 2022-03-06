@@ -12,6 +12,7 @@ using System.Threading.Tasks;
 using System.Linq;
 using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Core.Commands;
+using MES.Application.Library.Enums;
 
 namespace MES.Application.Services.System
 {
@@ -31,6 +32,11 @@ namespace MES.Application.Services.System
         public async Task<List<SystemHelpViewModel>> Get(List<long> systemHelpIdList)
         {
             return await _repository.Get().AsNoTracking().Where(a => systemHelpIdList.Contains(a.Id)).ProjectTo<SystemHelpViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
+        }
+
+        public async Task<SystemHelpContentViewModel> GetHelpByKey(string key, long languageId, SystemTranslateTypes type)
+        {
+            return await _repository.GetHelpByKey(key, languageId, type).AsNoTracking().ProjectTo<SystemHelpContentViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();
         }
 
         public async Task<List<TemplateSystemHelpVM>> GetSystemHelpVMs()

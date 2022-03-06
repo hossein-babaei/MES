@@ -44,4 +44,9 @@ namespace MES.Application.ViewModels.System
         [EnumDataType(typeof(ChangeTrackerState))]
         public ChangeTrackerState RowState { get; set; } = ChangeTrackerState.None;
     }
+
+    public class SystemHelpContentViewModel
+    {
+        public string Content { get; set; }
+    }
 }

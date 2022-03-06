@@ -11,7 +11,6 @@ namespace MES.Domain.Commands.Scheduler.SchedulerPlan
         }
 
         public CreateSchedulerPlanCommand(
-            long id,
             string title,
             SchedulerPlanTypes type,
             SchedulerPlanFrequency frequency,
@@ -29,7 +28,6 @@ namespace MES.Domain.Commands.Scheduler.SchedulerPlan
             DateTime? endDate,
             bool isActive)
         {
-            Id = id;
             Title = title;
             Type = type;
             Frequency = frequency;

@@ -63,7 +63,10 @@ namespace MES.Controllers
         private readonly string culture = CultureInfo.CurrentCulture.Name;
         private readonly LogDetailService _logMonitorService;
         private readonly SystemSubModuleMongoService _systemSubModuleMongoService;
-        public HomeController(IUnitOfWork unitOfWork, ApplicationDbContext context, IDistributedCache distributedCache, IMemoryCache memoryCache, ILogger<HomeController> logger, IHubContext<SystemHub> systemHub, UserManager<ApplicationUser> userManager, LogDetailService logMonitorService, SystemSubModuleMongoService systemSubModuleMongoService)
+        private readonly ISystemHelpService _systemHelpService;
+        private readonly ISystemLanguageService _systemLanguageService;
+
+        public HomeController(IUnitOfWork unitOfWork, ApplicationDbContext context, IDistributedCache distributedCache, IMemoryCache memoryCache, ILogger<HomeController> logger, IHubContext<SystemHub> systemHub, UserManager<ApplicationUser> userManager, LogDetailService logMonitorService, SystemSubModuleMongoService systemSubModuleMongoService, ISystemHelpService systemHelpService, ISystemLanguageService systemLanguageService)
         {
             _unitOfWork = unitOfWork;
             db = context;
@@ -74,6 +77,8 @@ namespace MES.Controllers
             _userManager = userManager;
             _logMonitorService = logMonitorService;
             _systemSubModuleMongoService = systemSubModuleMongoService;
+            _systemHelpService = systemHelpService;
+            _systemLanguageService = systemLanguageService;
         }
 
         [Authorize("Authorization")]
@@ -217,12 +222,9 @@ namespace MES.Controllers
                 _ => SystemTranslateTypes.ViewsAndContents,
             };
 
-            long currenLanguageId = await db.SystemLanguage.AsNoTracking().Where(a => a.Name.Equals(culture)).Select(a => a.Id).FirstAsync();
+            long? currenLanguageId = await _systemLanguageService.GetLanguageIdByCultureName(culture);
 
-            var item = await (from a in db.SystemHelp
-                              join b in db.SystemTranslate on a.SystemTranslateId equals b.Id
-                              where b.Key.Equals(key) && b.Type.Equals(enumType) && !a.ValidTo.HasValue && b.LanguageId.Equals(currenLanguageId)
-                              select a).AsNoTracking().FirstOrDefaultAsync();
+            var item = await _systemHelpService.GetHelpByKey(key, currenLanguageId.Value, enumType);
 
             if (item == null)
                 return NotFound();

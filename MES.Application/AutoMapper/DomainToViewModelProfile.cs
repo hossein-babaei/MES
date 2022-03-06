@@ -1,10 +1,17 @@
 ﻿using AutoMapper;
 using MES.Application.Library.Models;
+using MES.Application.ViewModels.Message;
+using MES.Application.ViewModels.Scheduler;
+using MES.Application.ViewModels.SupportTicketing;
 using MES.Application.ViewModels.System;
 using MES.Application.ViewModels.Workflow;
+using MES.Application.ViewModels.WorkflowProcess;
 using MES.Domain.Models;
+using MES.Domain.Models.Message;
+using MES.Domain.Models.Scheduler;
 using MES.Domain.Models.System;
 using MES.Domain.Models.Workflow;
+using MES.Domain.Models.WorkflowProcess;
 using System.Linq;
 
 namespace MES.Application.AutoMapper
@@ -13,6 +20,34 @@ namespace MES.Application.AutoMapper
     {
         public DomainToViewModelProfile()
         {
+            CreateMap<MessageGroup, MessageGroupViewModel>();
+
+            CreateMap<MessageRecipient, MessageRecipientViewModel>();
+
+            CreateMap<MessageRoom, MessageRoomViewModel>();
+
+            CreateMap<MessageRoomUser, MessageRoomUserViewModel>();
+
+            CreateMap<Message, MessageViewModel>();
+
+            CreateMap<MessageUsersStatus, MessageUsersStatusViewModel>();
+
+            CreateMap<SchedulerAction, SchedulerActionViewModel>();
+
+            CreateMap<SchedulerActionPlan, SchedulerActionPlanViewModel>();
+
+            CreateMap<SchedulerPlan, SchedulerPlanViewModel>();
+
+            CreateMap<SupportTicketingMessage, SupportTicketingMessageViewModel>();
+
+            CreateMap<SupportTicketingRoom, SupportTicketingRoomViewModel>();
+
+            CreateMap<SupportTicketingSupporterAccess, SupportTicketingSupporterAccessViewModel>();
+
+            CreateMap<SupportTicketingSupporter, SupportTicketingSupporterViewModel>();
+
+            CreateMap<SupportTicketingType, SupportTicketingTypeViewModel>();
+
             CreateMap<SystemAttachment, SystemAttachmentViewModel>();
 
             CreateMap<SystemCompany, SystemCompanyViewModel>();
@@ -121,6 +156,8 @@ namespace MES.Application.AutoMapper
             CreateMap<WorkflowStepData, WorkflowStepDataViewModel>();
 
             CreateMap<WorkflowTempInfo, WorkflowTempInfoViewModel>();
+
+            CreateMap<WorkflowProcessTemplate, WorkflowProcessTemplateViewModel>();
         }
     }
 }
