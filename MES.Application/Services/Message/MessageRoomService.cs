@@ -24,6 +24,30 @@ namespace MES.Application.Services.Message
             _repository = repository;
         }
 
+        public async Task<List<ChatSidebarViewModel>> GetChatSidebar(string userId)
+        {
+            var thisUserRooms = await _repository.GetMessageSidebar(userId, "User").AsNoTracking().ProjectTo<ChatSidebarViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
+            var thisUserGroups = await _repository.GetMessageSidebar(userId, "Group").AsNoTracking().ProjectTo<ChatSidebarViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
+
+            thisUserRooms.AddRange(thisUserGroups);
+            return thisUserRooms.OrderByDescending(a => a.UpdatedAt).ToList();
+        }
+
+        public async Task<long?> GetRoomGroupIdByRoomRowId(string rowId)
+        {
+            return await _repository.Get().AsNoTracking().Where(a => a.RowId.Equals(rowId)).Select(a => a.GroupId).FirstOrDefaultAsync();
+        }
+
+        public async Task<long?> GetRoomIdByRoomRowId(string rowId)
+        {
+            return await _repository.Get().AsNoTracking().Where(a => a.RowId.Equals(rowId)).Select(a => a.Id).FirstOrDefaultAsync();
+        }
+
+        public async Task<bool> IsUserInHistory(string currentUserId, string otherUserId)
+        {
+            return await _repository.IsUserInHistory(currentUserId, otherUserId);
+        }
+
         public async Task<List<MessageDropdownContentViewModel>> MessageDropdownContent(string userId)
         {
             return await _repository.GetMessageDropdownContent(userId).AsNoTracking().ProjectTo<MessageDropdownContentViewModel>(_autoMapper.ConfigurationProvider).OrderByDescending(a => a.UpdatedAt).ToListAsync();

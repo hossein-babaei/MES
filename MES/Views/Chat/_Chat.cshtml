@@ -1,4 +1,4 @@
-﻿@model IEnumerable<MES.Domain.Models.Message.Message>
+﻿@model IEnumerable<MES.Application.ViewModels.Message.ChatConversationsViewModel>
 
 @{
     var remainingMessages = (int)ViewData["RemainingMessages"];
@@ -9,14 +9,14 @@
     var type = ViewData["Type"].ToString();
     string itemId = ViewData["ItemId"].ToString();
 
-    var firstUnread = Model.OrderBy(a => a.CreatedAt).FirstOrDefault(a => !a.SenderId.Equals(thisUserId) && !a.MessageRecipients_MessageId.Single(a => a.UserId.Equals(thisUserId)).IsRead);
+    var firstUnread = Model.OrderBy(a => a.CreatedAt).FirstOrDefault(a => !a.SenderId.Equals(thisUserId) && !a.Receivers.Single(a => a.UserId.Equals(thisUserId)).IsRead);
 }
 
 @if (lastMesageId == 0)
 {
     if (type == "Group")
     {
-        var itemInfo = (MES.Domain.Models.Message.MessageGroup)ViewData["ItemInfo"];
+        var itemInfo = (MES.Application.ViewModels.Message.MessageGroupViewModel)ViewData["ItemInfo"];
         <input type="hidden" id="chat-partner-avatar" value="@itemInfo.Avatar" />
         <input type="hidden" id="chat-partner-name" value="@itemInfo.Title" />
     }
@@ -38,12 +38,7 @@
 
 @foreach (var item in Model.OrderBy(a => a.CreatedAt))
 {
-    var recieversData = Json.Serialize(item.MessageRecipients_MessageId.Select(a => new MessageReceiversJsonVM
-    {
-        IsRead = a.IsRead,
-        UserId = a.UserId,
-        ReadDateTime = a.ReadDateTime
-    })).ToString();
+    var recieversData = Json.Serialize(item.Receivers).ToString();
 
     TimeSpan time = DateTime.Now - item.CreatedAt;
 
@@ -67,7 +62,7 @@
                 <div class="chat-ballon @(repliedMessage.SenderId.Equals(thisUserId) ? "self" : "other") w-100 m-0">
 
                     <div class="mb-1">
-                        <a class="font-xxs">@repliedMessage.ApplicationUser.Firstname @repliedMessage.ApplicationUser.Lastname</a>
+                        <a class="font-xxs">@repliedMessage.SenderFirstname @repliedMessage.SenderLastname</a>
                     </div>
 
                     @if (!string.IsNullOrWhiteSpace(repliedMessage.MessageFile))
@@ -108,7 +103,7 @@
 
 
         <div class="mb-1 chat-user-name @(item.SenderId.Equals(thisUserId) ? "d-none" : "")">
-            <a onclick="goToUserChat(event, '@item.SenderId')" class="font-xxs">@item.ApplicationUser.Firstname @item.ApplicationUser.Lastname</a>
+            <a onclick="goToUserChat(event, '@item.SenderId')" class="font-xxs">@item.SenderFirstname @item.SenderLastname</a>
         </div>
 
         @if (!string.IsNullOrWhiteSpace(item.MessageFile))
@@ -146,7 +141,7 @@
 
         @if (item.SenderId.Equals(thisUserId))
         {
-            var isRead = item.MessageRecipients_MessageId.All(a => a.IsRead);
+            var isRead = item.IsRead;
 
             <span class="ml-1 @(isGroup ? "pointer" : "") @(isRead ? "read" : "unread")" @if (isGroup) { <text>onclick="showSeenStatus('msg-@item.RowId')"</text> }>
                 <img width="10" src="~/img/tick.svg" />

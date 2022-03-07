@@ -3,8 +3,10 @@ using MES.Domain.DirectCommands.Message.MessageRoom;
 using MES.Domain.Interfaces.Message;
 using MES.Domain.Models.Message;
 using MES.Infra.Data.Base;
+using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace MES.Infra.Data.Repository.Message
 {
@@ -102,6 +104,19 @@ namespace MES.Infra.Data.Repository.Message
                                                   select i.Id).Count())
                        };
             }
+        }
+
+        public async Task<bool> IsUserInHistory(string currentUserId, string otherUserId)
+        {
+            var db = _dbFactory.DbContext;
+
+            return await (from a in db.MessageRoomUser
+                          where a.UserId.Equals(currentUserId)
+                          join b in db.MessageRoom on a.MessageRoomId equals b.Id
+                          join c in db.MessageRoomUser on b.Id equals c.MessageRoomId
+                          where c.UserId.Equals(otherUserId)
+                          join d in db.ApplicationUser on c.UserId equals d.Id
+                          select d).AnyAsync();
         }
 
         private bool Validation(CommandType commandType, MessageRoom MessageRoom)

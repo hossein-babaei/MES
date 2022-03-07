@@ -51,19 +51,6 @@ namespace MES.Mvc.Models
         public StandardSearchFormInputType InputType { get; set; }
     }
 
-    public class MessageReceiversJsonVM
-    {
-        public bool IsRead { get; set; }
-        public string UserId { get; set; }
-        public DateTime? ReadDateTime { get; set; }
-    }
-
-    public class RoomStatusVM
-    {
-        public string UserId { get; set; }
-        public long RoomId { get; set; }
-    }
-
     public class SystemHelpListVM
     {
         public long Id { get; set; }

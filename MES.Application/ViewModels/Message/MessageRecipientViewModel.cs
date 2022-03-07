@@ -11,4 +11,11 @@ namespace MES.Application.ViewModels.Message
         public string UserId { get; set; }
         public string RowId { get; set; }
     }
+
+    public class ChatConversationsMessageReceiversJsonViewModel
+    {
+        public bool IsRead { get; set; }
+        public string UserId { get; set; }
+        public DateTime? ReadDateTime { get; set; }
+    }
 }

@@ -23,12 +23,23 @@ namespace MES.Application.AutoMapper
             CreateMap<MessageGroup, MessageGroupViewModel>();
 
             CreateMap<MessageRecipient, MessageRecipientViewModel>();
+            CreateMap<MessageRecipient, ChatConversationsMessageReceiversJsonViewModel>();
 
             CreateMap<MessageRoom, MessageRoomViewModel>();
 
             CreateMap<MessageRoomUser, MessageRoomUserViewModel>();
 
             CreateMap<Message, MessageViewModel>();
+            CreateMap<Message, MessageWithSenderViewModel>()
+                .ForMember(dto => dto.SenderFirstname, conf => conf.MapFrom(item => item.ApplicationUser.Firstname))
+                .ForMember(dto => dto.SenderLastname, conf => conf.MapFrom(item => item.ApplicationUser.Lastname));
+
+            CreateMap<Message, ChatConversationsViewModel>()
+                .ForMember(dto => dto.IsRead, conf => conf.MapFrom(item => item.MessageRecipients_MessageId.All(a => a.IsRead)))
+                .ForMember(dto => dto.Receivers, conf => conf.MapFrom(item => item.MessageRecipients_MessageId))
+                .ForMember(dto => dto.SenderFirstname, conf => conf.MapFrom(item => item.ApplicationUser.Firstname))
+                .ForMember(dto => dto.SenderLastname, conf => conf.MapFrom(item => item.ApplicationUser.Lastname))
+                .ForMember(dto => dto.ReplyMessage, conf => conf.MapFrom(item => item.ReplyMessage));
 
             CreateMap<MessageUsersStatus, MessageUsersStatusViewModel>();
 

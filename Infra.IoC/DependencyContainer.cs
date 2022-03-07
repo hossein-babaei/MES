@@ -7,6 +7,7 @@ using MES.Application.Interfaces.System;
 using MES.Application.Interfaces.Workflow;
 using MES.Application.Interfaces.WorkflowProcess;
 using MES.Application.Library.Localizer;
+using MES.Application.Library.Models;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.Services;
 using MES.Application.Services.Message;
@@ -19,6 +20,7 @@ using MES.Application.Web.Interfaces;
 using MES.Application.Web.Services;
 using MES.Domain.Base.Interfaces;
 using MES.Domain.CommandHandlers.Message.Message;
+using MES.Domain.CommandHandlers.Message.Message.Custom;
 using MES.Domain.CommandHandlers.Message.MessageGroup;
 using MES.Domain.CommandHandlers.Message.MessageRecipient;
 using MES.Domain.CommandHandlers.Message.MessageRoom;
@@ -74,6 +76,7 @@ using MES.Domain.CommandHandlers.Workflow.WorkflowStepData;
 using MES.Domain.CommandHandlers.Workflow.WorkflowTempInfo;
 using MES.Domain.CommandHandlers.WorkflowProcess.WorkflowProcessTemplate;
 using MES.Domain.Commands.Message.Message;
+using MES.Domain.Commands.Message.Message.Custom;
 using MES.Domain.Commands.Message.MessageGroup;
 using MES.Domain.Commands.Message.MessageRecipient;
 using MES.Domain.Commands.Message.MessageRoom;
@@ -186,6 +189,8 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<CreateMessageCommand, List<PresentationNotifierModel>>, CreateMessageHandler>();
             services.AddScoped<IRequestHandler<EditMessageCommand, List<PresentationNotifierModel>>, EditMessageHandler>();
             services.AddScoped<IRequestHandler<DeleteMessageCommand, List<PresentationNotifierModel>>, DeleteMessageHandler>();
+
+            services.AddScoped<IRequestHandler<SaveChatMessageCustomCommand, SaveChatMessageOutputModel>, SaveChatMessageHandler>();
 
             services.AddScoped<IRequestHandler<CreateMessageGroupCommand, List<PresentationNotifierModel>>, CreateMessageGroupHandler>();
             services.AddScoped<IRequestHandler<EditMessageGroupCommand, List<PresentationNotifierModel>>, EditMessageGroupHandler>();

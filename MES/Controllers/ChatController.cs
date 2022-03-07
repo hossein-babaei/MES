@@ -25,6 +25,10 @@ using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
 using MES.Application.Web.Extensions;
 using MES.Application.Interfaces.Message;
+using Microsoft.Extensions.Localization;
+using MES.Application.ViewModels.Message;
+using MES.Domain.Base.Interfaces;
+using MES.Application.Library.Models;
 
 namespace MES.Controllers
 {
@@ -40,10 +44,15 @@ namespace MES.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IWebHostEnvironment _environment;
         private readonly IHubContext<SystemHub> _notificationHub;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly IMessageService _messageService;
         private readonly IMessageRoomService _messageRoomService;
-        public static List<RoomStatusVM> RoomStatuses = new();
+        private readonly IMessageGroupService _messageGroupService;
+        private readonly IMessageRecipientService _messageRecipientService;
+        private readonly IStringLocalizer<MessageResource> _localizer;
+        public static List<ChatRoomStatusModel> RoomStatuses = new();
 
-        public ChatController(ApplicationDbContext context, ILogger<ChatController> logger, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IWebHostEnvironment environment, IHubContext<SystemHub> notificationHub, IMessageRoomService messageRoomService)
+        public ChatController(ApplicationDbContext context, ILogger<ChatController> logger, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IWebHostEnvironment environment, IHubContext<SystemHub> notificationHub, IMessageService messageService, IMessageRoomService messageRoomService, IMessageGroupService messageGroupService, IStringLocalizer<MessageResource> localizer, IMessageRecipientService messageRecipientService, IUnitOfWork unitOfWork)
         {
             db = context;
             _logger = logger;
@@ -51,7 +60,12 @@ namespace MES.Controllers
             _userManager = userManager;
             _environment = environment;
             _notificationHub = notificationHub;
+            _messageService = messageService;
             _messageRoomService = messageRoomService;
+            _messageGroupService = messageGroupService;
+            _localizer = localizer;
+            _messageRecipientService = messageRecipientService;
+            _unitOfWork = unitOfWork;
         }
 
         #region Chat
@@ -93,56 +107,7 @@ namespace MES.Controllers
             string userId = _userManager.GetUserId(User);
             ViewData["UserId"] = userId;
 
-            var thisUserRooms = await (from b in db.MessageRoom
-                                       join c in db.MessageRoomUser on b.Id equals c.MessageRoomId
-                                       where !c.UserId.Equals(userId) && (from m in db.MessageRoomUser
-                                                                          where m.UserId == userId && m.MessageRoomId == b.Id
-                                                                          select m).Any() && !b.GroupId.HasValue
-                                       join d in db.ApplicationUser on c.UserId equals d.Id
-                                       join e in db.MessageUsersStatuses on c.UserId equals e.UserId into ee
-                                       from f in ee.DefaultIfEmpty()
-                                       select new ChatSidebarVM
-                                       {
-                                           IsOnline = f == null ? false : f.IsOnline,
-                                           IsGroup = b.GroupId.HasValue,
-                                           RoomRowId = b.RowId,
-                                           SidebarItemName = d.Firstname + " " + d.Lastname,
-                                           SidebarItemId = d.Id,
-                                           Avatar = d.Avatar,
-                                           Type = "User",
-                                           UpdatedAt = b.UpdatedAt,
-                                           RoomRecipient = JsonConvert.SerializeObject(from r in db.MessageRoomUser where r.MessageRoomId.Equals(b.Id) && !r.UserId.Equals(userId) select r.UserId).ToString(),
-                                           UnreadMessageCount = ((from h in db.Message
-                                                                  join i in db.MessageRecipient on new { messageId = h.Id, roomId = h.MessageRoomId } equals new { messageId = i.MessageId, roomId = b.Id }
-                                                                  where i.UserId == userId && i.IsRead == false
-                                                                  select i.Id).Count())
-                                       }).ToListAsync();
-
-
-            var thisUserGroups = await (from b in db.MessageRoom
-                                        join c in db.MessageRoomUser on b.Id equals c.MessageRoomId
-                                        where c.UserId.Equals(userId) && b.GroupId.HasValue
-                                        join g in db.MessageGroup on b.GroupId equals g.Id
-                                        select new ChatSidebarVM
-                                        {
-                                            IsOnline = true,
-                                            IsGroup = b.GroupId.HasValue,
-                                            RoomRowId = b.RowId,
-                                            SidebarItemName = g.Title,
-                                            SidebarItemId = g.RowId,
-                                            Avatar = g.Avatar,
-                                            Type = "Group",
-                                            UpdatedAt = b.UpdatedAt,
-                                            RoomRecipient = JsonConvert.SerializeObject(from r in db.MessageRoomUser where r.MessageRoomId.Equals(b.Id) && !r.UserId.Equals(userId) select r.UserId).ToString(),
-                                            UnreadMessageCount = ((from h in db.Message
-                                                                   join i in db.MessageRecipient on new { messageId = h.Id, roomId = h.MessageRoomId } equals new { messageId = i.MessageId, roomId = b.Id }
-                                                                   where i.UserId == userId && i.IsRead == false
-                                                                   select i.Id).Count())
-                                        }).ToListAsync();
-
-            thisUserRooms.AddRange(thisUserGroups);
-
-            return View("Chat", thisUserRooms.OrderByDescending(a => a.UpdatedAt));
+            return View("Chat", await _messageRoomService.GetChatSidebar(userId));
         }
 
         [ActionType(SystemRouteTypes.Other)]
@@ -162,12 +127,15 @@ namespace MES.Controllers
             }
             else
             {
-                var data = await db.MessageGroup.Where(a => a.Title.Contains(text)).Select(a => new
+                var group = await _messageGroupService.FindByTitle(text);
+
+                var data = group.Select(a => new
                 {
                     Id = a.RowId,
                     Name = a.Title,
                     Type = type
-                }).ToListAsync();
+                }).ToList();
+
                 return Json(data);
             }
         }
@@ -178,17 +146,7 @@ namespace MES.Controllers
         [ActionFunction("System Online Chat")]
         public async Task<IActionResult> IsUserInHistory(string id)
         {
-            var count = await (from a in db.MessageRoomUser
-                               where a.UserId.Equals(_userManager.GetUserId(User))
-                               join b in db.MessageRoom on a.MessageRoomId equals b.Id
-                               join c in db.MessageRoomUser on b.Id equals c.MessageRoomId
-                               where c.UserId.Equals(id)
-                               join d in db.ApplicationUser on c.UserId equals d.Id
-                               select d).CountAsync();
-            if (count > 0)
-                return Json(true);
-            else
-                return Json(false);
+            return Json(await _messageRoomService.IsUserInHistory(_userManager.GetUserId(User), id));
         }
 
         [HttpPost]
@@ -197,7 +155,7 @@ namespace MES.Controllers
         [ActionFunction("System Online Chat")]
         public async Task<IActionResult> IsGroupInChat(string id)
         {
-            return Json(await db.MessageGroup.AnyAsync(a => a.RowId.Equals(id)));
+            return Json(await _messageGroupService.Any(id));
         }
 
         [HttpPost]
@@ -207,7 +165,7 @@ namespace MES.Controllers
         public async Task<IActionResult> ChatHistory(string messageRoomRowId, string itemId, string type, string lastMessageInPageRowId)
         {
             ViewData["MessageRoomId"] = messageRoomRowId;
-            var roomGroupId = await db.MessageRoom.AsNoTracking().Where(a => a.RowId.Equals(messageRoomRowId)).Select(a => a.GroupId).FirstAsync();
+            var roomGroupId = await _messageRoomService.GetRoomGroupIdByRoomRowId(messageRoomRowId);
             ViewData["IsGroup"] = roomGroupId.HasValue; 
 
 
@@ -220,90 +178,43 @@ namespace MES.Controllers
             if (type == "User")
                 ViewData["ItemInfo"] = await _userManager.FindByIdAsync(itemId);
             else
-                ViewData["ItemInfo"] = await db.MessageGroup.AsNoTracking().FirstAsync(a => a.RowId.Equals(itemId));
+                ViewData["ItemInfo"] = await _messageGroupService.Find(itemId);
 
 
-            var unreads = await (from a in db.MessageRecipient
-                                 join b in db.Message on a.MessageId equals b.Id
-                                 join c in db.MessageRoom on b.MessageRoomId equals c.Id
-                                 where !a.IsRead && a.UserId.Equals(thisUserId) && c.RowId.Equals(messageRoomRowId)
-                                 select b.Id).OrderBy(a => a).ToListAsync();
+            var unreads = await _messageService.GetUnreadMessagesIdList(thisUserId, messageRoomRowId);
 
-            var lastMessageId = 0L;
+            long? lastMessageId = 0L;
             if (!string.IsNullOrWhiteSpace(lastMessageInPageRowId))
-                lastMessageId = await db.Message.AsNoTracking().Where(a => a.RowId.Equals(lastMessageInPageRowId)).Select(a => a.Id).FirstAsync();
+                lastMessageId = await _messageService.GetMessageIdByRowId(lastMessageInPageRowId);
 
-            ViewData["LastMessageId"] = lastMessageId;
+            if (!lastMessageId.HasValue) return NotFound(_localizer["Room Id not Found."].ToString());
 
-            var roomId = await db.MessageRoom.AsNoTracking().Where(a => a.RowId.Equals(messageRoomRowId)).Select(a => a.Id).FirstAsync();
+            ViewData["LastMessageId"] = lastMessageId.Value;
+
+            var roomId = await _messageRoomService.GetRoomIdByRoomRowId(messageRoomRowId);
+            if (!roomId.HasValue) return NotFound(_localizer["Room Id not Found."].ToString());
 
 
-            List<Message> data = new();
+            List<ChatConversationsViewModel> data = new();
 
             if (unreads.Count > 20)
-            {
-                data = await db.Message.Include(a => a.ApplicationUser).Include(a => a.MessageRecipients_MessageId).Include(a => a.ReplyMessage).Where(a => a.MessageRoomId.Equals(roomId) && a.Id >= unreads.First()).OrderByDescending(a => a.CreatedAt).ToListAsync();
-                data.AddRange(await db.Message.Include(a => a.ApplicationUser).Include(a => a.MessageRecipients_MessageId).Include(a => a.ReplyMessage).Where(a => a.MessageRoomId.Equals(roomId) && a.Id < unreads.First()).OrderByDescending(a => a.CreatedAt).Take(20).ToListAsync());
-                data = data.OrderByDescending(a => a.CreatedAt).ToList();
-            }
+                data = await _messageService.GetChatConversation(roomId.Value, unreads);
             else
-                data = await db.Message.Include(a => a.ApplicationUser).Include(a => a.MessageRecipients_MessageId).Include(a => a.ReplyMessage)
-                            .Where(a => a.MessageRoomId.Equals(roomId) && lastMessageId.Equals(0L) ? true : a.Id < lastMessageId)
-                            .OrderByDescending(a => a.CreatedAt).Take(20).ToListAsync();
-
-            List<Message> unTouchedData = new();
-            foreach (var item in data.ToArray())
-            {
-                var m = new Message
-                {
-                    ApplicationUser = item.ApplicationUser,
-                    CreatedAt = item.CreatedAt,
-                    Id = item.Id,
-                    MessageContent = item.MessageContent,
-                    MessageRoom = item.MessageRoom,
-                    MessageRoomId = item.MessageRoomId,
-                    RowId = item.RowId,
-                    SenderId = item.SenderId,
-                    MessageFile = item.MessageFile,
-                    MessageRecipients_MessageId = new List<MessageRecipient>(),
-                    ReplyMessage = new Message(),
-                    ReplyMessageId = item.ReplyMessageId
-                };
-
-                m.ReplyMessage = item.ReplyMessage;
-
-                foreach (var i in item.MessageRecipients_MessageId)
-                {
-                    var mr = new MessageRecipient
-                    {
-                        Id = i.Id,
-                        ApplicationUser = i.ApplicationUser,
-                        IsRead = i.IsRead,
-                        MessageId = i.MessageId,
-                        ReadDateTime = i.ReadDateTime,
-                        RowId = i.RowId,
-                        UserId = i.UserId,
-                        Message = m
-                    };
-                    m.MessageRecipients_MessageId.Add(mr);
-                }
-
-                unTouchedData.Add(m);
-            }
+                data = await _messageService.GetChatConversation(roomId.Value, lastMessageId.Value);
 
             //updating isRead
-            var unreadMesasges = data.Where(a => unreads.Contains(a.Id));
-            foreach (var item in unreadMesasges.AsParallel())
+            var unreadMesasges = data.Where(a => unreads.Contains(a.Id)).Select(a => a.Id).ToList();
+            var messageRecipients = await _messageRecipientService.GetByMessageIdList(unreadMesasges);
+            foreach (var item in messageRecipients)
             {
-                    var receiver = item.MessageRecipients_MessageId.Where(a => a.UserId.Equals(thisUserId)).Single();
-                    receiver.IsRead = true;
-                    receiver.ReadDateTime = DateTime.Now;
-                    db.Update(item);
+                item.IsRead = true;
+                item.ReadDateTime = DateTime.Now;
+                await _messageRecipientService.Update(item);
             }
 
             try
             {
-                await db.SaveChangesAsync();
+                await _unitOfWork.CommitAsync();
 
                 await _notificationHub.Clients.Group(thisUserId).SendAsync("DecreaseUnreadMessageQuantity", unreads.Count);
             }
@@ -312,9 +223,9 @@ namespace MES.Controllers
                 throw;
             }
 
-            ViewData["RemainingMessages"] = await db.Message.AsNoTracking().CountAsync(a => a.MessageRoomId.Equals(roomId) && lastMessageId.Equals(0L) ? true : a.Id < lastMessageId) - 20;
+            ViewData["RemainingMessages"] = await _messageService.RemainingMessageCount(roomId.Value, lastMessageId.Value) - 20;
 
-            return PartialView("~/Views/Chat/_Chat.cshtml", unTouchedData);
+            return PartialView("~/Views/Chat/_Chat.cshtml", data);
         }
 
         [HttpPost]
@@ -329,27 +240,28 @@ namespace MES.Controllers
             ViewData["Type"] = type;
             ViewData["ItemId"] = itemId;
 
-            var room = await db.MessageRoom.AsNoTracking().Where(a => a.RowId.Equals(messageRoomRowId)).Select(a => new { a.Id, a.GroupId }).FirstAsync();
-            ViewData["IsGroup"] = room.GroupId.HasValue;
+            var groupId = await _messageRoomService.GetRoomGroupIdByRoomRowId(messageRoomRowId);
+            ViewData["IsGroup"] = groupId.HasValue;
 
-            var roomId = room.Id;
-            var messageId = await db.Message.AsNoTracking().Where(a => a.RowId.Equals(messageRowId)).Select(a => a.Id).FirstAsync();
-            var lastMessageId = await db.Message.AsNoTracking().Where(a => a.RowId.Equals(lastMessageInPageRowId)).Select(a => a.Id).FirstAsync();
+            var roomId = await _messageRoomService.GetRoomIdByRoomRowId(messageRoomRowId);
+            if (!roomId.HasValue) return NotFound(_localizer["Room Id not Found."].ToString());
+
+            var messageId = await _messageService.GetMessageIdByRowId(messageRowId);
+            if (!messageId.HasValue) return NotFound(_localizer["Message Id not Found."].ToString());
+
+            var lastMessageId = await _messageService.GetMessageIdByRowId(lastMessageInPageRowId);
+            if (!lastMessageId.HasValue) return NotFound(_localizer["Last Message Id not Found."].ToString());
 
             ViewData["MessageRoomId"] = messageRoomRowId;
             ViewData["LastMessageId"] = lastMessageId;
             if (type == "User")
                 ViewData["ItemInfo"] = await _userManager.FindByIdAsync(itemId);
             else
-                ViewData["ItemInfo"] = await db.MessageGroup.AsNoTracking().FirstAsync(a => a.RowId.Equals(itemId));
+                ViewData["ItemInfo"] = await _messageGroupService.Find(itemId);
 
-            List<Message> data = new();
+            var data = await _messageService.GetChatConversation(roomId.Value, lastMessageId.Value, messageId.Value);
 
-            data = await db.Message.Include(a => a.ApplicationUser).Include(a => a.MessageRecipients_MessageId).Include(a => a.ReplyMessage)
-                    .Where(a => a.MessageRoomId.Equals(roomId) && a.Id < lastMessageId && a.Id >= messageId)
-                    .OrderByDescending(a => a.CreatedAt).ToListAsync();
-
-            ViewData["RemainingMessages"] = await db.Message.AsNoTracking().CountAsync(a => a.MessageRoomId.Equals(roomId) && a.Id < messageId);
+            ViewData["RemainingMessages"] = await _messageService.RemainingMessageCountWithoutValCheck(roomId.Value, messageId.Value);
 
             return PartialView("~/Views/Chat/_Chat.cshtml", data);
         }
@@ -369,207 +281,34 @@ namespace MES.Controllers
         [ActionFunction("System Online Chat")]
         public async Task<IActionResult> SaveMessage(string roomId, string message, string itemId, string type, string replyMessageRowId, List<string> messageReceivers)
         {
-            string messageRowId;
-
-            bool isRead = false;
-            var userId = _userManager.GetUserId(User);
-
-            long replyMessageId = 0L;
+            long? replyMessageId = 0L;
             if (!string.IsNullOrEmpty(replyMessageRowId))
-                replyMessageId = await db.Message.AsNoTracking().Where(a => a.RowId.Equals(replyMessageRowId)).Select(a => a.Id).FirstOrDefaultAsync();
+                replyMessageId = await _messageService.GetMessageIdByRowId(replyMessageRowId);
 
-            if (type == "User")
+            var result = new SaveChatMessageOutputModel();
+            try
             {
-                if (string.IsNullOrEmpty(roomId))
+                result = await _messageService.SaveChatMessage(new SaveMessageViewModel
                 {
-                    var room = new MessageRoom
-                    {
-                        StartedByUserId = userId
-                    };
-
-                    room.MessageRoomUsers_MessageRoomId = new List<MessageRoomUser>
-                {
-                new MessageRoomUser
-                {
-                    MessageRoomId = room.Id,
-                    UserId = userId
-                },
-                new MessageRoomUser
-                {
-                    MessageRoomId = room.Id,
-                    UserId = itemId
-                }
-                };
-
-                    var msg = new Message
-                    {
-                        MessageContent = message,
-                        MessageRoomId = room.Id,
-                        SenderId = userId
-                    };
-                    messageRowId = msg.RowId;
-
-                    if (replyMessageId != 0L)
-                        msg.ReplyMessageId = replyMessageId;
-
-                    room.Messages_MessageRoomId = new List<Message> { msg };
-
-                    msg.MessageRecipients_MessageId = new List<MessageRecipient>
-                {
-                    new MessageRecipient
-                {
-                    IsRead = false,
-                    MessageId = msg.Id,
-                    UserId = itemId
-                }
-                };
-
-                    db.Add(room);
-                    try
-                    {
-                        await db.SaveChangesAsync();
-
-                        roomId = room.RowId;
-                    }
-                    catch (Exception e)
-                    {
-                        return StatusCode(500, e.Message);
-                    }
-                }
-                else
-                {
-                    var room = await db.MessageRoom.FirstOrDefaultAsync(a => a.RowId.Equals(roomId));
-                    room.UpdatedAt = DateTime.Now;
-                    db.Update(room);
-
-
-                    var msg = new Message
-                    {
-                        MessageContent = message,
-                        MessageRoomId = room.Id,
-                        SenderId = userId
-                    };
-                    messageRowId = msg.RowId;
-
-                    if (replyMessageId != 0L)
-                        msg.ReplyMessageId = replyMessageId;
-
-                    if (RoomStatuses.Any(a => a.UserId.Equals(itemId) && a.RoomId.Equals(room.Id)))
-                    {
-
-                        msg.MessageRecipients_MessageId = new List<MessageRecipient>
-                {
-                    new MessageRecipient
-                {
-                        ReadDateTime = DateTime.Now,
-                    IsRead = true,
-                    MessageId = msg.Id,
-                    UserId = itemId
-                }
-                };
-
-                        isRead = true;
-
-                    }
-                    else
-                    {
-
-                        msg.MessageRecipients_MessageId = new List<MessageRecipient>
-                {
-                    new MessageRecipient
-                {
-                    IsRead = false,
-                    MessageId = msg.Id,
-                    UserId = itemId
-                }
-                };
-
-                    }
-
-                    db.Add(msg);
-
-                    try
-                    {
-                        await db.SaveChangesAsync();
-                        roomId = room.RowId;
-                    }
-                    catch (Exception e)
-                    {
-                        return StatusCode(500, e.Message);
-                    }
-                }
+                    ItemId = itemId,
+                    UserId = _userManager.GetUserId(User),
+                    Message = message,
+                    Receivers = messageReceivers,
+                    ReplyMessageId = replyMessageId.Value,
+                    RoomId = roomId,
+                    RoomStatus = RoomStatuses,
+                    Type = type
+                });
             }
-            else
+            catch (Exception e)
             {
-                var room = await db.MessageRoom.FirstOrDefaultAsync(a => a.RowId.Equals(roomId));
-                room.UpdatedAt = DateTime.Now;
-                db.Update(room);
-
-
-                var msg = new Message
-                {
-                    MessageContent = message,
-                    MessageRoomId = room.Id,
-                    SenderId = userId
-                };
-                messageRowId = msg.RowId;
-
-                if (replyMessageId != 0L)
-                    msg.ReplyMessageId = replyMessageId;
-
-
-                int readCount = 0;
-                msg.MessageRecipients_MessageId = new List<MessageRecipient>();
-
-                foreach (var user in messageReceivers)
-                {
-                    if (RoomStatuses.Any(a => a.UserId.Equals(user) && a.RoomId.Equals(room.Id)))
-                    {
-
-                        msg.MessageRecipients_MessageId.Add(new MessageRecipient
-                        {
-                            ReadDateTime = DateTime.Now,
-                            IsRead = true,
-                            MessageId = msg.Id,
-                            UserId = user
-                        });
-
-                        readCount++;
-
-                    }
-                    else
-                    {
-
-                        msg.MessageRecipients_MessageId.Add(new MessageRecipient
-                        {
-                            IsRead = false,
-                            MessageId = msg.Id,
-                            UserId = user
-                        });
-
-                    }
-                }
-
-                if (readCount == messageReceivers.Count)
-                    isRead = true;
-
-                db.Add(msg);
-
-                try
-                {
-                    await db.SaveChangesAsync();
-                    roomId = room.RowId;
-                }
-                catch (Exception e)
-                {
-                    return StatusCode(500, e.Message);
-                }
+                return StatusCode(500, e.Message);
             }
 
-            if (!isRead)
+            if (!result.IsRead)
                 await _notificationHub.Clients.Group(itemId).SendAsync("IncreaseUnreadMessageQuantity", 1);
 
-            return Json(new { roomId, isRead, messageRowId });
+            return Json(new { result.RoomId, result.IsRead, result.MessageRowId });
         }
 
         [HttpPost]
@@ -578,10 +317,6 @@ namespace MES.Controllers
         [ActionFunction("System Online Chat")]
         public async Task<IActionResult> SaveMessageAttachment(IFormFile file, string roomId, string itemId, string type, string replyMessageRowId, List<string> messageReceivers)
         {
-            string messageRowId;
-            bool isRead = false;
-            var userId = _userManager.GetUserId(User);
-
             //uploading file without size and type limit for now
             var path = Path.Combine(_environment.WebRootPath, "attachments");
 
@@ -595,207 +330,35 @@ namespace MES.Controllers
                 await file.CopyToAsync(stream);
             }
 
-            long replyMessageId = 0L;
+            long? replyMessageId = 0L;
             if (!string.IsNullOrEmpty(replyMessageRowId))
-                replyMessageId = await db.Message.AsNoTracking().Where(a => a.RowId.Equals(replyMessageRowId)).Select(a => a.Id).FirstOrDefaultAsync();
+                replyMessageId = await _messageService.GetMessageIdByRowId(replyMessageRowId);
 
-            if (type=="User")
+            var result = new SaveChatMessageOutputModel();
+            try
             {
-                if (string.IsNullOrEmpty(roomId))
+                result = await _messageService.SaveChatMessage(new SaveMessageViewModel
                 {
-                    var room = new MessageRoom
-                    {
-                        StartedByUserId = userId
-                    };
-
-                    room.MessageRoomUsers_MessageRoomId = new List<MessageRoomUser>
-                {
-                new MessageRoomUser
-                {
-                    MessageRoomId = room.Id,
-                    UserId = userId
-                },
-                new MessageRoomUser
-                {
-                    MessageRoomId = room.Id,
-                    UserId = itemId
-                }
-                };
-
-                    var msg = new Message
-                    {
-                        MessageContent = file.FileName,
-                        MessageFile = fileName,
-                        MessageRoomId = room.Id,
-                        SenderId = userId
-                    };
-
-                    if (replyMessageId != 0L)
-                        msg.ReplyMessageId = replyMessageId;
-
-                    room.Messages_MessageRoomId = new List<Message> { msg };
-
-                    msg.MessageRecipients_MessageId = new List<MessageRecipient>
-                {
-                    new MessageRecipient
-                {
-                    IsRead = false,
-                    MessageId = msg.Id,
-                    UserId = itemId
-                }
-                };
-
-                    db.Add(room);
-                    try
-                    {
-                        await db.SaveChangesAsync();
-
-                        roomId = room.RowId;
-                        messageRowId = msg.RowId;
-                    }
-                    catch (Exception e)
-                    {
-                        return StatusCode(500, e.Message);
-                    }
-                }
-                else
-                {
-                    var room = await db.MessageRoom.FirstOrDefaultAsync(a => a.RowId.Equals(roomId));
-                    room.UpdatedAt = DateTime.Now;
-                    db.Update(room);
-
-
-                    var msg = new Message
-                    {
-                        MessageContent = file.FileName,
-                        MessageFile = fileName,
-                        MessageRoomId = room.Id,
-                        SenderId = userId
-                    };
-
-                    if (replyMessageId != 0L)
-                        msg.ReplyMessageId = replyMessageId;
-
-                    if (RoomStatuses.Any(a => a.UserId.Equals(itemId) && a.RoomId.Equals(room.Id)))
-                    {
-
-                        msg.MessageRecipients_MessageId = new List<MessageRecipient>
-                {
-                    new MessageRecipient
-                {
-                        ReadDateTime = DateTime.Now,
-                    IsRead = true,
-                    MessageId = msg.Id,
-                    UserId = itemId
-                }
-                };
-
-                        isRead = true;
-
-                    }
-                    else
-                    {
-
-                        msg.MessageRecipients_MessageId = new List<MessageRecipient>
-                {
-                    new MessageRecipient
-                {
-                    IsRead = false,
-                    MessageId = msg.Id,
-                    UserId = itemId
-                }
-                };
-
-                    }
-
-                    db.Add(msg);
-
-                    try
-                    {
-                        await db.SaveChangesAsync();
-
-                        roomId = room.RowId;
-                        messageRowId = msg.RowId;
-                    }
-                    catch (Exception e)
-                    {
-                        return StatusCode(500, e.Message);
-                    }
-                }
+                    ItemId = itemId,
+                    UserId = _userManager.GetUserId(User),
+                    Message = file.FileName,
+                    FileName = fileName,
+                    Receivers = messageReceivers,
+                    ReplyMessageId = replyMessageId.Value,
+                    RoomId = roomId,
+                    RoomStatus = RoomStatuses,
+                    Type = type
+                });
             }
-            else
+            catch (Exception e)
             {
-                var room = await db.MessageRoom.FirstOrDefaultAsync(a => a.RowId.Equals(roomId));
-                room.UpdatedAt = DateTime.Now;
-                db.Update(room);
-
-
-                var msg = new Message
-                {
-                    MessageContent = file.FileName,
-                    MessageFile = fileName,
-                    MessageRoomId = room.Id,
-                    SenderId = userId
-                };
-
-                if (replyMessageId != 0L)
-                    msg.ReplyMessageId = replyMessageId;
-
-                int readCount = 0;
-                msg.MessageRecipients_MessageId = new List<MessageRecipient>();
-
-                foreach (var user in messageReceivers)
-                {
-                    if (RoomStatuses.Any(a => a.UserId.Equals(user) && a.RoomId.Equals(room.Id)))
-                    {
-
-                        msg.MessageRecipients_MessageId.Add(new MessageRecipient
-                        {
-                            ReadDateTime = DateTime.Now,
-                            IsRead = true,
-                            MessageId = msg.Id,
-                            UserId = user
-                        });
-
-                        readCount++;
-
-                    }
-                    else
-                    {
-
-                        msg.MessageRecipients_MessageId.Add(new MessageRecipient
-                        {
-                            IsRead = false,
-                            MessageId = msg.Id,
-                            UserId = user
-                        });
-
-                    }
-                }
-
-                if (readCount == messageReceivers.Count)
-                    isRead = true;
-
-                db.Add(msg);
-
-                try
-                {
-                    await db.SaveChangesAsync();
-
-                    roomId = room.RowId;
-                    messageRowId = msg.RowId;
-                }
-                catch (Exception e)
-                {
-                    return StatusCode(500, e.Message);
-                }
+                return StatusCode(500, e.Message);
             }
 
-
-            if (!isRead)
+            if (!result.IsRead)
                 await _notificationHub.Clients.Group(itemId).SendAsync("IncreaseUnreadMessageQuantity", 1);
 
-            return Json(new { roomId, isRead, messageRowId, downloadLink = Url.Action("MessageAttachment", "Download", new { id = messageRowId }) });
+            return Json(new { result.RoomId, result.IsRead, result.MessageRowId, downloadLink = Url.Action("MessageAttachment", "Download", new { id = result.MessageRowId }) });
         }
 
         [HttpPost]
@@ -804,7 +367,7 @@ namespace MES.Controllers
         [ActionFunction("System Online Chat")]
         public async Task<IActionResult> GetUsernames(string input)
         {
-            var data = JsonConvert.DeserializeObject<List<MessageReceiversJsonVM>>(input);
+            var data = JsonConvert.DeserializeObject<List<ChatConversationsMessageReceiversJsonViewModel>>(input);
 
             List<string> userIdList = data.Select(a => a.UserId).ToList();
             var userData = await _userManager.Users.AsNoTracking().Where(a => userIdList.Contains(a.Id)).Select(a => new { a.Id, a.Firstname, a.Lastname, a.Avatar }).ToListAsync();
@@ -827,22 +390,24 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Get User Room Status (Ajax)")]
         [ActionFunction("System Online Chat")]
-        public JsonResult SetUserRoomStatus(string roomRowId)
+        public async Task<IActionResult> SetUserRoomStatus(string roomRowId)
         {
             string userId = _userManager.GetUserId(User);
             var item = RoomStatuses.SingleOrDefault(a => a.UserId.Equals(userId));
-            var roomId = db.MessageRoom.AsNoTracking().Where(a => a.RowId.Equals(roomRowId)).Select(a => a.Id).Single();
+            var roomId = await _messageRoomService.GetRoomIdByRoomRowId(roomRowId);
+
+            if (!roomId.HasValue) return NotFound(_localizer["Room Id not Found."].ToString());
 
             if (item == null)
             {
-                RoomStatuses.Add(new RoomStatusVM
+                RoomStatuses.Add(new ChatRoomStatusModel
                 {
-                    RoomId = roomId,
+                    RoomId = roomId.Value,
                     UserId = userId
                 });
             }
             else
-                item.RoomId = roomId;
+                item.RoomId = roomId.Value;
             return Json(true);
         }
         #endregion
