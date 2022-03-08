@@ -18,6 +18,7 @@ using MES.Application.Web.Interfaces;
 using MES.Domain.Base.Interfaces;
 using MES.Domain.Models;
 using MES.Infra.Data.Context;
+using MES.Mvc.Helpers;
 using MES.Mvc.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
@@ -45,7 +46,7 @@ namespace MES.Controllers
     [Authorize("Authorization")]
     [Module("Administration")]
     [SubModule("System", "SYS")]
-    public class AccountController : Controller
+    public class AccountController : BaseController
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMemoryCache _memoryCache;
@@ -56,7 +57,6 @@ namespace MES.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly RoleManager<ApplicationRole> _roleManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
-        private readonly IStringLocalizer<MessageResource> _localizer;
         private readonly ISystemCompanySmsSettingService _smsSettingService;
         private readonly ISystemCompanySmsTemplateService _smsTemplateService;
         private readonly ISystemSecurityUserPermissionService _userPermissionService;
@@ -64,8 +64,6 @@ namespace MES.Controllers
         private readonly IAdvancedSearchService _advancedSearch;
         private readonly IMemoryCacheEntryUpdater _memoryCacheEntryUpdater;
         private readonly IExecuteSqlRawAsyncService _executeSqlRawAsyncService;
-        private readonly string culture = CultureInfo.CurrentCulture.Name;
-        private readonly int _memoryCacheTimeout = 120;
 
         public AccountController(
             IUnitOfWork unitOfWork,

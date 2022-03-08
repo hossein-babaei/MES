@@ -1,14 +1,13 @@
-﻿using MES.Mvc.Models;
+﻿using MES.Mvc.Helpers;
+using MES.Mvc.Models;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 
 namespace MES.Controllers
 {
-    public class ErrorController : Controller
+    public class ErrorController : BaseController
     {
-        private readonly IStringLocalizer<MessageResource> _localizer;
-
         public ErrorController(IStringLocalizer<MessageResource> localizer)
         {
             _localizer = localizer;

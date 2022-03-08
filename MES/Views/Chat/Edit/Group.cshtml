@@ -4,11 +4,11 @@
     ViewData["Title"] = PgLocalizer["Edit Group"];
     var lang = CultureInfo.CurrentCulture.Name;
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
-    var groupInfo = (MES.Domain.Models.Message.MessageGroup)ViewData["GroupInfo"];
+    var groupInfo = (MES.Application.ViewModels.Message.GetEditMessageGroupViewModel)ViewData["GroupInfo"];
     string selectedUsers = "";
-    foreach (var item in groupInfo.MessageRoom.MessageRoomUsers_MessageRoomId.OrderBy(a => a.Id))
+    foreach (var item in groupInfo.RoomUsers.OrderBy(a => a.Id))
     {
-        if (item == groupInfo.MessageRoom.MessageRoomUsers_MessageRoomId.OrderBy(a => a.Id).Last())
+        if (item == groupInfo.RoomUsers.OrderBy(a => a.Id).Last())
         {
             selectedUsers += item.UserId;
         }
@@ -127,11 +127,11 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach (var item in groupInfo.MessageRoom.MessageRoomUsers_MessageRoomId.OrderBy(a => a.Id))
+                            @foreach (var item in groupInfo.RoomUsers.OrderBy(a => a.Id))
                             {
                                 <tr>
                                     <td>@i</td>
-                                    <td>@item.ApplicationUser.Firstname @item.ApplicationUser.Lastname</td>
+                                    <td>@item.Firstname @item.Lastname</td>
                                     <td><button onclick="deleteMember(this)" data-row-id="@item.RowId" class="btn btn-danger btn-sm"><i class="fa fa-trash"></i></button></td>
                                 </tr>
                                 i++;

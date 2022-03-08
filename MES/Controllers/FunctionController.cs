@@ -22,28 +22,36 @@ using MES.Application.Web.Interfaces;
 using MES.Application.Web.Extensions;
 using MES.Application.ViewModels.System;
 using MES.Application.Library.Extenstions;
+using MES.Mvc.Helpers;
+using MES.Application.Interfaces.System;
 
 namespace MES.Controllers
 {
     [Authorize("Authorization")]
     [Module("Administration")]
     [SubModule("System", "SYS")]
-    public class FunctionController : Controller
+    public class FunctionController : BaseController
     {
         private readonly ApplicationDbContext db;
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IStringLocalizer<MessageResource> _localizer;
         private readonly IMemoryCacheEntryUpdater _memoryCacheEntryUpdater;
-        private readonly string culture = CultureInfo.CurrentCulture.Name;
+        private readonly ISystemRouteService _systemRouteService;
+        private readonly ISystemSubModuleService _systemSubModuleService;
+        private readonly ISystemFunctionService _systemFunctionService;
+        private readonly ISystemLanguageService _systemLanguageService;
 
-        public FunctionController(ApplicationDbContext context, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IMemoryCacheEntryUpdater memoryCacheEntryUpdater)
+        public FunctionController(ApplicationDbContext context, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IMemoryCacheEntryUpdater memoryCacheEntryUpdater, ISystemRouteService systemRouteService, ISystemSubModuleService systemSubModuleService, ISystemFunctionService systemFunctionService, ISystemLanguageService systemLanguageService)
         {
             db = context;
             _notification = notification;
             _userManager = userManager;
             _localizer = localizer;
             _memoryCacheEntryUpdater = memoryCacheEntryUpdater;
+            _systemRouteService = systemRouteService;
+            _systemSubModuleService = systemSubModuleService;
+            _systemFunctionService = systemFunctionService;
+            _systemLanguageService = systemLanguageService;
         }
 
         [HttpGet]
@@ -122,8 +130,9 @@ namespace MES.Controllers
         [Display(Name = "Create System Function")]
         public async Task<IActionResult> CreateSystemFunction()
         {
-            ViewData["SubModules"] = await db.SystemSubModule.AsNoTracking().OrderBy(a => a.Code).ToListAsync();
-            ViewData["Routes"] = await db.SystemSecurityRoutes.AsNoTracking().Where(a => !a.FunctionId.HasValue).OrderBy(a => a.DisplayName).ToListAsync();
+            var subModules = await _systemSubModuleService.Get();
+            ViewData["SubModules"] =  subModules.OrderBy(a => a.Code).ToList();
+            ViewData["Routes"] = await _systemRouteService.GetRoutesWithoutFunction();
             return PartialView("~/Views/Function/Create/SystemFunction.cshtml");
         }
 
@@ -149,96 +158,96 @@ namespace MES.Controllers
                     return Redirect(Request.Headers["Referer"].ToString());
                 }
 
-                var func = new SystemFunction
-                {
-                    Code = f.Code,
-                    CreatorId = _userManager.GetUserId(User),
-                    Name = f.Name,
-                    Predecessor = f.Predecessor,
-                    SubModuleId = f.SubModuleId,
-                    TableId = f.TableId,
-                    TableName = f.TableName
-                };
+                //var func = new SystemFunctionViewModel
+                //{
+                //    Code = f.Code,
+                //    CreatorId = _userManager.GetUserId(User),
+                //    Name = f.Name,
+                //    Predecessor = f.Predecessor,
+                //    SubModuleId = f.SubModuleId,
+                //    TableId = f.TableId,
+                //    TableName = f.TableName
+                //};
 
-                db.Add(func);
+                //await _systemFunctionService.Create(func);
 
 
-                //translation section
-                var languages = await db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).ToListAsync();
-                var currentLanguageId = languages.Single(a => a.Name.Equals(culture)).Id;
+                ////translation section
+                //var languages = await _systemLanguageService.GetActiveLanguages();
+                //var currentLanguageId = languages.Single(a => a.Name.Equals(culture)).Id;
 
-                var availableTranslations = await db.SystemTranslate.AsNoTracking().Where(a => a.Key.Equals(f.Name) && a.Type.Equals(SystemTranslateTypes.Function)).Select(a => a.LanguageId).ToListAsync();
-                foreach (var item in languages)
-                {
-                    if (!availableTranslations.Contains(item.Id))
-                    {
-                        if (item.Id.Equals(currentLanguageId))
-                        {
-                            if (f.TranslateNavigationMap)
-                                db.Add(new SystemTranslate
-                                {
-                                    Key = f.Name,
-                                    Value = f.TranslatedName,
-                                    Type = SystemTranslateTypes.NavigationMap,
-                                    SystemType = SystemTranslateSystemTypes.NavigationMap,
-                                    LanguageId = currentLanguageId
-                                });
+                //var availableTranslations = await db.SystemTranslate.AsNoTracking().Where(a => a.Key.Equals(f.Name) && a.Type.Equals(SystemTranslateTypes.Function)).Select(a => a.LanguageId).ToListAsync();
+                //foreach (var item in languages)
+                //{
+                //    if (!availableTranslations.Contains(item.Id))
+                //    {
+                //        if (item.Id.Equals(currentLanguageId))
+                //        {
+                //            if (f.TranslateNavigationMap)
+                //                db.Add(new SystemTranslate
+                //                {
+                //                    Key = f.Name,
+                //                    Value = f.TranslatedName,
+                //                    Type = SystemTranslateTypes.NavigationMap,
+                //                    SystemType = SystemTranslateSystemTypes.NavigationMap,
+                //                    LanguageId = currentLanguageId
+                //                });
 
-                            db.Add(new SystemTranslate
-                            {
-                                Key = f.Name,
-                                Value = f.TranslatedName,
-                                Type = SystemTranslateTypes.Function,
-                                SystemType = SystemTranslateSystemTypes.Function,
-                                LanguageId = currentLanguageId
-                            });
-                        }
-                        else
-                        {
-                            if (f.TranslateNavigationMap)
-                                db.Add(new SystemTranslate
-                                {
-                                    Key = f.Name,
-                                    Value = f.Name,
-                                    Type = SystemTranslateTypes.NavigationMap,
-                                    SystemType = SystemTranslateSystemTypes.NavigationMap,
-                                    LanguageId = item.Id
-                                });
+                //            db.Add(new SystemTranslate
+                //            {
+                //                Key = f.Name,
+                //                Value = f.TranslatedName,
+                //                Type = SystemTranslateTypes.Function,
+                //                SystemType = SystemTranslateSystemTypes.Function,
+                //                LanguageId = currentLanguageId
+                //            });
+                //        }
+                //        else
+                //        {
+                //            if (f.TranslateNavigationMap)
+                //                db.Add(new SystemTranslate
+                //                {
+                //                    Key = f.Name,
+                //                    Value = f.Name,
+                //                    Type = SystemTranslateTypes.NavigationMap,
+                //                    SystemType = SystemTranslateSystemTypes.NavigationMap,
+                //                    LanguageId = item.Id
+                //                });
 
-                            db.Add(new SystemTranslate
-                            {
-                                Key = f.Name,
-                                Value = f.Name,
-                                Type = SystemTranslateTypes.Function,
-                                SystemType = SystemTranslateSystemTypes.Function,
-                                LanguageId = item.Id
-                            });
-                        }
-                    }
-                }
-                //end of translation section
+                //            db.Add(new SystemTranslate
+                //            {
+                //                Key = f.Name,
+                //                Value = f.Name,
+                //                Type = SystemTranslateTypes.Function,
+                //                SystemType = SystemTranslateSystemTypes.Function,
+                //                LanguageId = item.Id
+                //            });
+                //        }
+                //    }
+                //}
+                ////end of translation section
 
-                try
-                {
-                    await db.SaveChangesAsync();
+                //try
+                //{
+                //    await db.SaveChangesAsync();
 
-                    var routes = await db.SystemSecurityRoutes.Where(a => f.Routes.Contains(a.Id)).ToListAsync();
-                    foreach (var route in routes)
-                    {
-                        route.FunctionId = func.Id;
-                    }
+                //    var routes = await db.SystemSecurityRoutes.Where(a => f.Routes.Contains(a.Id)).ToListAsync();
+                //    foreach (var route in routes)
+                //    {
+                //        route.FunctionId = func.Id;
+                //    }
 
-                    await db.SaveChangesAsync();
+                //    await db.SaveChangesAsync();
 
-                    //updating cache
-                    await _memoryCacheEntryUpdater.UpdateSecurityRouteWithFunctionCache(culture);
+                //    //updating cache
+                //    await _memoryCacheEntryUpdater.UpdateSecurityRouteWithFunctionCache(culture);
 
-                    TempData.Put("Notification", _notification.GlobalSuccess());
-                }
-                catch (Exception e)
-                {
-                    TempData.Put("Notification", _notification.GlobalException(e));
-                }
+                //    TempData.Put("Notification", _notification.GlobalSuccess());
+                //}
+                //catch (Exception e)
+                //{
+                //    TempData.Put("Notification", _notification.GlobalException(e));
+                //}
             }
             else
                 TempData.Put("Notification", _notification.GlobalFormInvalid());

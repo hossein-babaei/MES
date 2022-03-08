@@ -1,8 +1,10 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.Message;
+using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.Message;
 using MES.Domain.Commands.Message.MessageRoom;
+using MES.Domain.Commands.Message.MessageRoom.Custom;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.Message;
 using MES.Domain.Models.Message;
@@ -16,12 +18,25 @@ namespace MES.Application.Services.Message
     public class MessageRoomService : Service<MessageRoom, MessageRoomViewModel, CreateMessageRoomCommand, EditMessageRoomCommand, DeleteMessageRoomCommand>, IMessageRoomService
     {
         private readonly IMapper _autoMapper;
+        private readonly IMediatorHandler _bus;
         private readonly IMessageRoomRepository _repository;
 
         public MessageRoomService(IMessageRoomRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateMessageRoomCommand(), new EditMessageRoomCommand(), new DeleteMessageRoomCommand())
         {
             _autoMapper = autoMapper;
+            _bus = bus;
             _repository = repository;
+        }
+
+        public async Task<List<PresentationNotifierModel>> CreateRoomWithDependency(CreateRoomWithDependencyViewModel input)
+        {
+            return await _bus.SendCommand(new CreateRoomWithDependencyCommand
+            {
+                CommaSepratedSlectedUsers = input.CommaSepratedSlectedUsers,
+                GroupAvatar = input.GroupAvatar,
+                Title = input.Title,
+                UserId = input.UserId
+            });
         }
 
         public async Task<List<ChatSidebarViewModel>> GetChatSidebar(string userId)

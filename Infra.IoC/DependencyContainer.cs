@@ -22,9 +22,12 @@ using MES.Domain.Base.Interfaces;
 using MES.Domain.CommandHandlers.Message.Message;
 using MES.Domain.CommandHandlers.Message.Message.Custom;
 using MES.Domain.CommandHandlers.Message.MessageGroup;
+using MES.Domain.CommandHandlers.Message.MessageGroup.Custom;
 using MES.Domain.CommandHandlers.Message.MessageRecipient;
 using MES.Domain.CommandHandlers.Message.MessageRoom;
+using MES.Domain.CommandHandlers.Message.MessageRoom.Custom;
 using MES.Domain.CommandHandlers.Message.MessageRoomUser;
+using MES.Domain.CommandHandlers.Message.MessageRoomUser.Custom;
 using MES.Domain.CommandHandlers.Message.MessageUsersStatus;
 using MES.Domain.CommandHandlers.Scheduler.SchedulerAction;
 using MES.Domain.CommandHandlers.Scheduler.SchedulerActionPlan;
@@ -43,6 +46,7 @@ using MES.Domain.CommandHandlers.System.SystemDatabaseView;
 using MES.Domain.CommandHandlers.System.SystemEnum;
 using MES.Domain.CommandHandlers.System.SystemEnumValue;
 using MES.Domain.CommandHandlers.System.SystemFunction;
+using MES.Domain.CommandHandlers.System.SystemFunction.Custom;
 using MES.Domain.CommandHandlers.System.SystemHelp;
 using MES.Domain.CommandHandlers.System.SystemLanguage;
 using MES.Domain.CommandHandlers.System.SystemLoginSlider;
@@ -78,9 +82,12 @@ using MES.Domain.CommandHandlers.WorkflowProcess.WorkflowProcessTemplate;
 using MES.Domain.Commands.Message.Message;
 using MES.Domain.Commands.Message.Message.Custom;
 using MES.Domain.Commands.Message.MessageGroup;
+using MES.Domain.Commands.Message.MessageGroup.Custom;
 using MES.Domain.Commands.Message.MessageRecipient;
 using MES.Domain.Commands.Message.MessageRoom;
+using MES.Domain.Commands.Message.MessageRoom.Custom;
 using MES.Domain.Commands.Message.MessageRoomUser;
+using MES.Domain.Commands.Message.MessageRoomUser.Custom;
 using MES.Domain.Commands.Message.MessageUsersStatus;
 using MES.Domain.Commands.Scheduler.SchedulerAction;
 using MES.Domain.Commands.Scheduler.SchedulerActionPlan;
@@ -99,6 +106,7 @@ using MES.Domain.Commands.System.SystemDatabaseView;
 using MES.Domain.Commands.System.SystemEnum;
 using MES.Domain.Commands.System.SystemEnumValue;
 using MES.Domain.Commands.System.SystemFunction;
+using MES.Domain.Commands.System.SystemFunction.Custom;
 using MES.Domain.Commands.System.SystemHelp;
 using MES.Domain.Commands.System.SystemLanguage;
 using MES.Domain.Commands.System.SystemLoginSlider;
@@ -189,12 +197,12 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<CreateMessageCommand, List<PresentationNotifierModel>>, CreateMessageHandler>();
             services.AddScoped<IRequestHandler<EditMessageCommand, List<PresentationNotifierModel>>, EditMessageHandler>();
             services.AddScoped<IRequestHandler<DeleteMessageCommand, List<PresentationNotifierModel>>, DeleteMessageHandler>();
-
             services.AddScoped<IRequestHandler<SaveChatMessageCustomCommand, SaveChatMessageOutputModel>, SaveChatMessageHandler>();
 
             services.AddScoped<IRequestHandler<CreateMessageGroupCommand, List<PresentationNotifierModel>>, CreateMessageGroupHandler>();
             services.AddScoped<IRequestHandler<EditMessageGroupCommand, List<PresentationNotifierModel>>, EditMessageGroupHandler>();
             services.AddScoped<IRequestHandler<DeleteMessageGroupCommand, List<PresentationNotifierModel>>, DeleteMessageGroupHandler>();
+            services.AddScoped<IRequestHandler<EditMessageGroupCustomCommand, List<PresentationNotifierModel>>, EditMessageGroupCustomHandler>();
 
             services.AddScoped<IRequestHandler<CreateMessageRecipientCommand, List<PresentationNotifierModel>>, CreateMessageRecipientHandler>();
             services.AddScoped<IRequestHandler<EditMessageRecipientCommand, List<PresentationNotifierModel>>, EditMessageRecipientHandler>();
@@ -203,10 +211,12 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<CreateMessageRoomCommand, List<PresentationNotifierModel>>, CreateMessageRoomHandler>();
             services.AddScoped<IRequestHandler<EditMessageRoomCommand, List<PresentationNotifierModel>>, EditMessageRoomHandler>();
             services.AddScoped<IRequestHandler<DeleteMessageRoomCommand, List<PresentationNotifierModel>>, DeleteMessageRoomHandler>();
+            services.AddScoped<IRequestHandler<CreateRoomWithDependencyCommand, List<PresentationNotifierModel>>, CreateRoomWithDependencyHandler>();
 
             services.AddScoped<IRequestHandler<CreateMessageRoomUserCommand, List<PresentationNotifierModel>>, CreateMessageRoomUserHandler>();
             services.AddScoped<IRequestHandler<EditMessageRoomUserCommand, List<PresentationNotifierModel>>, EditMessageRoomUserHandler>();
             services.AddScoped<IRequestHandler<DeleteMessageRoomUserCommand, List<PresentationNotifierModel>>, DeleteMessageRoomUserHandler>();
+            services.AddScoped<IRequestHandler<UpdateMessageRoomUserByValidToCommand, List<PresentationNotifierModel>>, UpdateMessageRoomUserByValidToHandler>();
 
             services.AddScoped<IRequestHandler<CreateMessageUsersStatusCommand, List<PresentationNotifierModel>>, CreateMessageUsersStatusHandler>();
             services.AddScoped<IRequestHandler<EditMessageUsersStatusCommand, List<PresentationNotifierModel>>, EditMessageUsersStatusHandler>();
@@ -271,6 +281,7 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<CreateSystemFunctionCommand, List<PresentationNotifierModel>>, CreateSystemFunctionHandler>();
             services.AddScoped<IRequestHandler<EditSystemFunctionCommand, List<PresentationNotifierModel>>, EditSystemFunctionHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemFunctionCommand, List<PresentationNotifierModel>>, DeleteSystemFunctionHandler>();
+            services.AddScoped<IRequestHandler<CreateSystemFunctionWithTranslateCommand, List<PresentationNotifierModel>>, CreateSystemFunctionWithTranslateHandler>();
 
             services.AddScoped<IRequestHandler<CreateSystemSubModuleCommand, List<PresentationNotifierModel>>, CreateSystemSubModuleHandler>();
             services.AddScoped<IRequestHandler<EditSystemSubModuleCommand, List<PresentationNotifierModel>>, EditSystemSubModuleHandler>();

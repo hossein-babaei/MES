@@ -21,6 +21,8 @@ namespace MES.Application.AutoMapper
         public DomainToViewModelProfile()
         {
             CreateMap<MessageGroup, MessageGroupViewModel>();
+            CreateMap<MessageGroup, GetEditMessageGroupViewModel>()
+                .ForMember(dto => dto.RoomUsers, conf => conf.MapFrom(item => item.MessageRoom.MessageRoomUsers_MessageRoomId));
 
             CreateMap<MessageRecipient, MessageRecipientViewModel>();
             CreateMap<MessageRecipient, ChatConversationsMessageReceiversJsonViewModel>();
@@ -28,6 +30,9 @@ namespace MES.Application.AutoMapper
             CreateMap<MessageRoom, MessageRoomViewModel>();
 
             CreateMap<MessageRoomUser, MessageRoomUserViewModel>();
+            CreateMap<MessageRoomUser, MessageRoomUserWithUserInfo>()
+                .ForMember(dto => dto.Firstname, conf => conf.MapFrom(item => item.ApplicationUser.Firstname))
+                .ForMember(dto => dto.Lastname, conf => conf.MapFrom(item => item.ApplicationUser.Lastname));
 
             CreateMap<Message, MessageViewModel>();
             CreateMap<Message, MessageWithSenderViewModel>()

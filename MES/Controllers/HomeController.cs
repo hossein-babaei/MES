@@ -45,12 +45,13 @@ using MES.Application.Library.Attributes;
 using MongoDB.Bson;
 using MES.Application.Web.Security;
 using MES.Application.Web.Extensions;
+using MES.Mvc.Helpers;
 
 namespace MES.Controllers
 {
     [Module("Administration")]
     [SubModule("System", "SYS")]
-    public class HomeController : Controller
+    public class HomeController : BaseController
     {
 
         private readonly IUnitOfWork _unitOfWork;
@@ -60,7 +61,6 @@ namespace MES.Controllers
         private readonly ILogger<HomeController> _logger;
         private readonly IHubContext<SystemHub> _systemHub;
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly string culture = CultureInfo.CurrentCulture.Name;
         private readonly LogDetailService _logMonitorService;
         private readonly SystemSubModuleMongoService _systemSubModuleMongoService;
         private readonly ISystemHelpService _systemHelpService;

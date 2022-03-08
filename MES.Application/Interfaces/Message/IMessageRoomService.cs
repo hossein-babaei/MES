@@ -1,4 +1,5 @@
-﻿using MES.Application.ViewModels.Message;
+﻿using MES.Application.Library.PresentationNotifier;
+using MES.Application.ViewModels.Message;
 using MES.Domain.Commands.Message.MessageRoom;
 using MES.Domain.Models.Message;
 using System.Collections.Generic;
@@ -18,5 +19,6 @@ namespace MES.Application.Interfaces.Message
         public Task<bool> IsUserInHistory(string currentUserId, string otherUserId);
         public Task<long?> GetRoomGroupIdByRoomRowId(string rowId);
         public Task<long?> GetRoomIdByRoomRowId(string rowId);
+        public Task<List<PresentationNotifierModel>> CreateRoomWithDependency(CreateRoomWithDependencyViewModel input);
     }
 }

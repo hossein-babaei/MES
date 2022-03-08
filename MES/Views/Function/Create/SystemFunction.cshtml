@@ -1,8 +1,9 @@
-﻿@model MES.Application.ViewModels.System.CreateSystemFunctionViewModel
+﻿@using MES.Application.ViewModels.System
+@model CreateSystemFunctionViewModel
 
 @{
-    var routes = (List<SystemRoute>)ViewData["Routes"];
-    var subModules = (List<SystemSubModule>)ViewData["SubModules"];
+    var routes = (List<SystemRouteViewModel>)ViewData["Routes"];
+    var subModules = (List<SystemSubModuleViewModel>)ViewData["SubModules"];
 }
 
 <div class="modal-dialog modal-lg" role="document">

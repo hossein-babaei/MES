@@ -1,4 +1,5 @@
-﻿using System;
+﻿using MES.Application.Library.Enums;
+using System;
 
 namespace MES.Application.ViewModels.Message
 {
@@ -37,5 +38,14 @@ namespace MES.Application.ViewModels.Message
         public bool IsGroup { get; set; }
         public string Type { get; set; }
         public string RoomRecipient { get; set; }
+    }
+
+    public class CreateRoomWithDependencyViewModel
+    {
+        public string UserId { get; set; }
+        public string Title { get; set; }
+        public string CommaSepratedSlectedUsers { get; set; }
+        public string GroupAvatar { get; set; }
+        public MessageGroupTypes GroupType { get; set; }
     }
 }

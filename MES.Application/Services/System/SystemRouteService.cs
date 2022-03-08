@@ -36,6 +36,11 @@ namespace MES.Application.Services.System
             }).FirstOrDefaultAsync();
         }
 
+        public async Task<List<SystemRouteViewModel>> GetRoutesWithoutFunction()
+        {
+            return await _repository.Get().AsNoTracking().Where(a => !a.FunctionId.HasValue).ProjectTo<SystemRouteViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.DisplayName).ToListAsync();
+        }
+
         public async Task<List<SystemRouteWithFunctionModel>> SystemRouteWithFunction(string languageName)
         {
             long languageId = await _systemLanguageRepository.Get().AsNoTracking().Where(a => a.Name.Equals(languageName)).Select(a => a.Id).FirstOrDefaultAsync();

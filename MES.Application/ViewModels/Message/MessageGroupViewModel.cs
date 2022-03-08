@@ -1,5 +1,7 @@
 ﻿using MES.Application.Library.Enums;
+using Microsoft.AspNetCore.Http;
 using System;
+using System.Collections.Generic;
 
 namespace MES.Application.ViewModels.Message
 {
@@ -14,5 +16,23 @@ namespace MES.Application.ViewModels.Message
         public string OwnerUserId { get; set; }
         public long MessageRoomId { get; set; }
         public string RowId { get; set; }
+    }
+
+    public class GetEditMessageGroupViewModel
+    {
+        public long Id { get; set; }
+        public string Title { get; set; }
+        public string Avatar { get; set; }
+        public string RowId { get; set; }
+        public string OwnerUserId { get; set; }
+        public List<MessageRoomUserWithUserInfo> RoomUsers { get; set; }
+    }
+
+    public class EditMessageGroupCustomViewModel
+    {
+        public string RowId { get; set; }
+        public string Title { get; set; }
+        public IFormFile Avatar { get; set; }
+        public string UploadPath { get; set; }
     }
 }

@@ -29,6 +29,8 @@ using Microsoft.Extensions.Localization;
 using MES.Application.ViewModels.Message;
 using MES.Domain.Base.Interfaces;
 using MES.Application.Library.Models;
+using MES.Application.Library.PresentationNotifier;
+using MES.Mvc.Helpers;
 
 namespace MES.Controllers
 {
@@ -36,7 +38,7 @@ namespace MES.Controllers
     [Authorize("Authorization")]
     [Module("Administration")]
     [SubModule("System", "SYS")]
-    public class ChatController : Controller
+    public class ChatController : BaseController
     {
         private readonly ApplicationDbContext db;
         private readonly ILogger<ChatController> _logger;
@@ -47,12 +49,12 @@ namespace MES.Controllers
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMessageService _messageService;
         private readonly IMessageRoomService _messageRoomService;
+        private readonly IMessageRoomUserService _messageRoomUserService;
         private readonly IMessageGroupService _messageGroupService;
         private readonly IMessageRecipientService _messageRecipientService;
-        private readonly IStringLocalizer<MessageResource> _localizer;
         public static List<ChatRoomStatusModel> RoomStatuses = new();
 
-        public ChatController(ApplicationDbContext context, ILogger<ChatController> logger, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IWebHostEnvironment environment, IHubContext<SystemHub> notificationHub, IMessageService messageService, IMessageRoomService messageRoomService, IMessageGroupService messageGroupService, IStringLocalizer<MessageResource> localizer, IMessageRecipientService messageRecipientService, IUnitOfWork unitOfWork)
+        public ChatController(ApplicationDbContext context, ILogger<ChatController> logger, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IWebHostEnvironment environment, IHubContext<SystemHub> notificationHub, IMessageService messageService, IMessageRoomService messageRoomService, IMessageGroupService messageGroupService, IStringLocalizer<MessageResource> localizer, IMessageRecipientService messageRecipientService, IUnitOfWork unitOfWork, IMessageRoomUserService messageRoomUserService)
         {
             db = context;
             _logger = logger;
@@ -63,9 +65,10 @@ namespace MES.Controllers
             _messageService = messageService;
             _messageRoomService = messageRoomService;
             _messageGroupService = messageGroupService;
-            _localizer = localizer;
             _messageRecipientService = messageRecipientService;
             _unitOfWork = unitOfWork;
+            _localizer = localizer;
+            _messageRoomUserService = messageRoomUserService;
         }
 
         #region Chat
@@ -166,7 +169,7 @@ namespace MES.Controllers
         {
             ViewData["MessageRoomId"] = messageRoomRowId;
             var roomGroupId = await _messageRoomService.GetRoomGroupIdByRoomRowId(messageRoomRowId);
-            ViewData["IsGroup"] = roomGroupId.HasValue; 
+            ViewData["IsGroup"] = roomGroupId.HasValue;
 
 
             var thisUserId = _userManager.GetUserId(User);
@@ -474,35 +477,13 @@ namespace MES.Controllers
 
             string userId = _userManager.GetUserId(User);
 
-            List<string> selectedUsers = new();
-            if (!string.IsNullOrWhiteSpace(m.SelectedUsers))
-                selectedUsers = m.SelectedUsers.Split(',').ToList();
-
-            selectedUsers.Add(userId);
-
-            var room = new MessageRoom
+            var commandModel = new CreateRoomWithDependencyViewModel
             {
-                StartedByUserId = userId
+                CommaSepratedSlectedUsers = m.SelectedUsers,
+                Title = m.Title,
+                UserId = userId,
+                GroupType = MessageGroupTypes.Private
             };
-
-            room.MessageGroup = new MessageGroup
-            {
-                MessageRoomId = room.Id,
-                Type = MessageGroupTypes.Private,
-                OwnerUserId = userId,
-                Title = m.Title
-            };
-
-            room.MessageRoomUsers_MessageRoomId = new List<MessageRoomUser>();
-
-            foreach (var user in selectedUsers)
-            {
-                room.MessageRoomUsers_MessageRoomId.Add(new MessageRoomUser
-                {
-                    MessageRoomId = room.Id,
-                    UserId = user
-                });
-            }
 
             if (m.Avatar != null)
             {
@@ -516,27 +497,25 @@ namespace MES.Controllers
 
                 using var stream = new FileStream(Path.Combine(path, fileName), FileMode.Create);
                 await m.Avatar.CopyToAsync(stream);
-
-                room.MessageGroup.Avatar = fileName;
+                commandModel.GroupAvatar = fileName;
             }
 
-            db.Add(room);
-
+            var result = new List<PresentationNotifierModel>();
             try
             {
-                await db.SaveChangesAsync();
+                result = TranslateMessage(await _messageRoomService.CreateRoomWithDependency(commandModel));
 
-                room.GroupId = room.MessageGroup.Id;
+                result.Add(SuccessMessage());
+                TempData.Put("NotificationList", result);
 
-                await db.SaveChangesAsync();
-
-                TempData.Put("Notification", _notification.GlobalSuccess());
                 return RedirectToAction(nameof(UserGroups));
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                TempData.Put("Notification", _notification.GlobalException(e));
+                result.Add(ExceptionMessage(ex.Message));
             }
+
+            TempData.Put("NotificationList", result);
             return View("~/Views/Chat/Create/Group.cshtml");
         }
 
@@ -546,9 +525,9 @@ namespace MES.Controllers
         [ActionFunction("User Online Chat Group Management")]
         public async Task<IActionResult> EditGroup(string id)
         {
-            var group = await db.MessageGroup.Include(a => a.MessageRoom).ThenInclude(a => a.MessageRoomUsers_MessageRoomId.Where(b => !b.ValidTo.HasValue)).ThenInclude(a => a.ApplicationUser).FirstOrDefaultAsync(a => a.RowId.Equals(id));
+            var group = await _messageGroupService.GetEditMessageGroup(id);
 
-            group.MessageRoom.MessageRoomUsers_MessageRoomId.Remove(group.MessageRoom.MessageRoomUsers_MessageRoomId.Single(a => a.UserId.Equals(group.OwnerUserId)));
+            group.RoomUsers.Remove(group.RoomUsers.Single(a => a.UserId.Equals(group.OwnerUserId)));
 
             ViewData["GroupInfo"] = group;
             return View("~/Views/Chat/Edit/Group.cshtml");
@@ -560,20 +539,21 @@ namespace MES.Controllers
         [ActionFunction("User Online Chat Group Management")]
         public async Task<IActionResult> RemoveGroupMember(string id)
         {
-            var item = await db.MessageRoomUser.FirstOrDefaultAsync(a => a.RowId.Equals(id));
-            if (item == null) return NotFound();
-
-            item.ValidTo = DateTime.Now;
-            db.Update(item);
+            var result = TranslateMessage(await _messageRoomUserService.UpdateMessageRoomUserByValidTo(id));
             try
             {
-                await db.SaveChangesAsync();
-                TempData.Put("Notification", _notification.GlobalSuccess());
+                if (!result.Any(a => a.Type == ViewNotificationTypes.error))
+                {
+                    await _unitOfWork.CommitAsync();
+                    result.Add(SuccessMessage());
+                }
             }
             catch (Exception e)
             {
-                TempData.Put("Notification", _notification.GlobalException(e));
+                result.Add(ExceptionMessage(e.Message));
             }
+
+            TempData.Put("NotificationList", result);
             return Redirect(Request.Headers["Referer"].ToString());
         }
 
@@ -583,24 +563,27 @@ namespace MES.Controllers
         [ActionFunction("User Online Chat Group Management")]
         public async Task<IActionResult> CreateGroupMember(string groupRowId, string userId)
         {
-            var messageGroup = await db.MessageGroup.AsNoTracking().FirstAsync(a => a.RowId.Equals(groupRowId));
-            var member = new MessageRoomUser
-            {
-                UserId = userId,
-                MessageRoomId = messageGroup.Id
-            };
+            var messageGroup = await _messageGroupService.Find(groupRowId);
 
-            db.Add(member);
+            var rowId = Guid.NewGuid().ToString();
+            var result = TranslateMessage(await _messageRoomUserService.CreateMessageRoomUserWithRowId(new CreateMessageGroupRequestViewModel
+            {
+                MessageGroupId = messageGroup.Id,
+                UserId = userId,
+                RowId = rowId
+            }));
 
             try
             {
-                await db.SaveChangesAsync();
-                return Json(new { rowId = member.RowId });
+                await _unitOfWork.CommitAsync();
+                return Json(new { rowId = rowId });
             }
             catch (Exception e)
             {
-                TempData.Put("Notification", _notification.GlobalException(e));
+                result.Add(ExceptionMessage(e.Message));
             }
+
+            TempData.Put("NotificationList", result);
             return Redirect(Request.Headers["Referer"].ToString());
         }
 
@@ -615,42 +598,29 @@ namespace MES.Controllers
                 TempData.Put("Notification", _notification.GlobalFormInvalid());
                 return Redirect(Request.Headers["Referer"].ToString());
             }
-
-            var group = await db.MessageGroup.FirstOrDefaultAsync(a => a.RowId.Equals(m.RowId));
-
-            group.Title = m.Title;
-            if (m.Avatar != null)
+            var result = TranslateMessage(await _messageGroupService.EditMessageGroupCustom(new EditMessageGroupCustomViewModel
             {
-                //uploading file without size and type limit for now
-                var path = Path.Combine(_environment.WebRootPath, "img", "chat-groups");
+                Avatar = m.Avatar,
+                RowId = m.RowId,
+                Title = m.Title,
+                UploadPath = Path.Combine(_environment.WebRootPath, "img", "chat-groups")
+            }));
 
-                if (!Directory.Exists(path))
-                    Directory.CreateDirectory(path);
-
-                var fileName = Path.GetRandomFileName() + Path.GetExtension(m.Avatar.FileName).ToLower();
-
-                using var stream = new FileStream(Path.Combine(path, fileName), FileMode.Create);
-                await m.Avatar.CopyToAsync(stream);
-
-                if (!string.IsNullOrEmpty(group.Avatar))
-                {
-                    if (System.IO.File.Exists(Path.Combine(path, group.Avatar)))
-                        System.IO.File.Delete(Path.Combine(path, group.Avatar));
-                }
-
-                group.Avatar = fileName;
-            }
-
-            db.Update(group);
             try
             {
-                await db.SaveChangesAsync();
-                TempData.Put("Notification", _notification.GlobalSuccess());
+                if (!result.Any(a => a.Type == ViewNotificationTypes.error))
+                {
+                    await _unitOfWork.CommitAsync();
+                    result.Add(SuccessMessage());
+                }
+
+                TempData.Put("NotificationList", result);
                 return RedirectToAction(nameof(UserGroups));
             }
             catch (Exception e)
             {
-                TempData.Put("Notification", _notification.GlobalException(e));
+                result.Add(ExceptionMessage(e.Message));
+                TempData.Put("NotificationList", result);
             }
             return Redirect(Request.Headers["Referer"].ToString());
         }
@@ -661,20 +631,22 @@ namespace MES.Controllers
         [ActionFunction("User Online Chat Group Management")]
         public async Task<IActionResult> RemoveGroup(string id)
         {
-            var group = await db.MessageGroup.FirstOrDefaultAsync(a => a.RowId.Equals(id));
+            var group = await _messageGroupService.Find(id);
             if (group == null) return Redirect(Request.Headers["Referer"].ToString());
 
             group.ValidTo = DateTime.Now;
-            db.Update(group);
+            var result = TranslateMessage(await _messageGroupService.Update(group));
             try
             {
-                await db.SaveChangesAsync();
-                TempData.Put("Notification", _notification.GlobalSuccess());
+                await _unitOfWork.CommitAsync();
+                result.Add(SuccessMessage());
+                TempData.Put("NotificationList", result);
                 return RedirectToAction(nameof(UserGroups));
             }
             catch (Exception e)
             {
-                TempData.Put("Notification", _notification.GlobalException(e));
+                result.Add(ExceptionMessage(e.Message));
+                TempData.Put("NotificationList", result);
             }
             return Redirect(Request.Headers["Referer"].ToString());
         }
@@ -726,38 +698,14 @@ namespace MES.Controllers
             }
 
             string userId = _userManager.GetUserId(User);
-
-            List<string> selectedUsers = new();
-            if (!string.IsNullOrWhiteSpace(m.SelectedUsers))
-                selectedUsers = m.SelectedUsers.Split(',').ToList();
-
-            selectedUsers.Add(userId);
-
-            var room = new MessageRoom
+            
+            var commandModel = new CreateRoomWithDependencyViewModel
             {
-                StartedByUserId = userId
+                CommaSepratedSlectedUsers = m.SelectedUsers,
+                Title = m.Title,
+                UserId = userId,
+                GroupType = MessageGroupTypes.Public
             };
-
-            room.MessageGroup = new MessageGroup
-            {
-                MessageRoomId = room.Id,
-                Type = (byte)MessageGroupTypes.Public,
-                OwnerUserId = userId,
-                Title = m.Title
-            };
-
-
-            room.MessageRoomUsers_MessageRoomId = new List<MessageRoomUser>();
-
-            foreach (var user in selectedUsers)
-            {
-                room.MessageRoomUsers_MessageRoomId.Add(new MessageRoomUser
-                {
-                    MessageRoomId = room.Id,
-                    UserId = user
-                });
-            }
-
 
             if (m.Avatar != null)
             {
@@ -772,25 +720,24 @@ namespace MES.Controllers
                 using var stream = new FileStream(Path.Combine(path, fileName), FileMode.Create);
                 await m.Avatar.CopyToAsync(stream);
 
-                room.MessageGroup.Avatar = fileName;
+                commandModel.GroupAvatar = fileName;
             }
 
-            db.Add(room);
-
+            var result = new List<PresentationNotifierModel>();
             try
             {
-                await db.SaveChangesAsync();
+                result = TranslateMessage(await _messageRoomService.CreateRoomWithDependency(commandModel));
 
-                room.GroupId = room.MessageGroup.Id;
+                result.Add(SuccessMessage());
+                TempData.Put("NotificationList", result);
 
-                await db.SaveChangesAsync();
-                TempData.Put("Notification", _notification.GlobalSuccess());
                 return RedirectToAction(nameof(GroupManager));
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                TempData.Put("Notification", _notification.GlobalException(e));
+                result.Add(ExceptionMessage(ex.Message));
             }
+
             return View("~/Views/Chat/Create/PublicGroup.cshtml");
         }
 
@@ -800,9 +747,9 @@ namespace MES.Controllers
         [ActionFunction("System Online Chat Group Management")]
         public async Task<IActionResult> EditPublicGroup(string id)
         {
-            var group = await db.MessageGroup.Include(a => a.MessageRoom).ThenInclude(a => a.MessageRoomUsers_MessageRoomId.Where(b => !b.ValidTo.HasValue)).ThenInclude(a => a.ApplicationUser).FirstOrDefaultAsync(a => a.RowId.Equals(id));
+            var group = await _messageGroupService.GetEditMessageGroup(id);
 
-            group.MessageRoom.MessageRoomUsers_MessageRoomId.Remove(group.MessageRoom.MessageRoomUsers_MessageRoomId.Single(a => a.UserId.Equals(group.OwnerUserId)));
+            group.RoomUsers.Remove(group.RoomUsers.Single(a => a.UserId.Equals(group.OwnerUserId)));
 
             ViewData["GroupInfo"] = group;
             return View("~/Views/Chat/Edit/Group.cshtml");
@@ -820,41 +767,34 @@ namespace MES.Controllers
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
-            var group = await db.MessageGroup.FirstOrDefaultAsync(a => a.RowId.Equals(m.RowId));
-
-            group.Title = m.Title;
-            if (m.Avatar != null)
+            if (!ModelState.IsValid)
             {
-                //uploading file without size and type limit for now
-                var path = Path.Combine(_environment.WebRootPath, "img", "chat-groups");
-
-                if (!Directory.Exists(path))
-                    Directory.CreateDirectory(path);
-
-                var fileName = Path.GetRandomFileName() + Path.GetExtension(m.Avatar.FileName).ToLower();
-
-                using var stream = new FileStream(Path.Combine(path, fileName), FileMode.Create);
-                await m.Avatar.CopyToAsync(stream);
-
-                if (!string.IsNullOrEmpty(group.Avatar))
-                {
-                    if (System.IO.File.Exists(Path.Combine(path, group.Avatar)))
-                        System.IO.File.Delete(Path.Combine(path, group.Avatar));
-                }
-
-                group.Avatar = fileName;
+                TempData.Put("Notification", _notification.GlobalFormInvalid());
+                return Redirect(Request.Headers["Referer"].ToString());
             }
+            var result = TranslateMessage(await _messageGroupService.EditMessageGroupCustom(new EditMessageGroupCustomViewModel
+            {
+                Avatar = m.Avatar,
+                RowId = m.RowId,
+                Title = m.Title,
+                UploadPath = Path.Combine(_environment.WebRootPath, "img", "chat-groups")
+            }));
 
-            db.Update(group);
             try
             {
-                await db.SaveChangesAsync();
-                TempData.Put("Notification", _notification.GlobalSuccess());
+                if (!result.Any(a => a.Type == ViewNotificationTypes.error))
+                {
+                    await _unitOfWork.CommitAsync();
+                    result.Add(SuccessMessage());
+                }
+
+                TempData.Put("NotificationList", result);
                 return RedirectToAction(nameof(GroupManager));
             }
             catch (Exception e)
             {
-                TempData.Put("Notification", _notification.GlobalException(e));
+                result.Add(ExceptionMessage(e.Message));
+                TempData.Put("NotificationList", result);
             }
             return Redirect(Request.Headers["Referer"].ToString());
         }

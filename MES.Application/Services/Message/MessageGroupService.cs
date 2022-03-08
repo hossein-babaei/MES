@@ -1,8 +1,10 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.Message;
+using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.Message;
 using MES.Domain.Commands.Message.MessageGroup;
+using MES.Domain.Commands.Message.MessageGroup.Custom;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.Message;
 using MES.Domain.Models.Message;
@@ -15,11 +17,13 @@ namespace MES.Application.Services.Message
 {
     public class MessageGroupService : Service<MessageGroup, MessageGroupViewModel, CreateMessageGroupCommand, EditMessageGroupCommand, DeleteMessageGroupCommand>, IMessageGroupService
     {
+        private readonly IMediatorHandler _bus;
         private readonly IMapper _autoMapper;
         private readonly IMessageGroupRepository _repository;
 
         public MessageGroupService(IMessageGroupRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateMessageGroupCommand(), new EditMessageGroupCommand(), new DeleteMessageGroupCommand())
         {
+            _bus = bus;
             _autoMapper = autoMapper;
             _repository = repository;
         }
@@ -29,9 +33,28 @@ namespace MES.Application.Services.Message
             return await _repository.Get().AsNoTracking().AnyAsync(a => a.RowId.Equals(rowId));
         }
 
+        public async Task<List<PresentationNotifierModel>> EditMessageGroupCustom(EditMessageGroupCustomViewModel input)
+        {
+            return await _bus.SendCommand(new EditMessageGroupCustomCommand
+            {
+                Avatar = input.Avatar,
+                RowId = input.RowId,
+                Title = input.Title,
+                UploadPath = input.UploadPath
+            });
+        }
+
         public async Task<List<MessageGroupViewModel>> FindByTitle(string key)
         {
             return await _repository.Get().AsNoTracking().Where(a => a.Title.Contains(key)).ProjectTo<MessageGroupViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
+        }
+
+        public async Task<GetEditMessageGroupViewModel> GetEditMessageGroup(string id)
+        {
+            return await _repository.Get()
+                .Include(a => a.MessageRoom).ThenInclude(a => a.MessageRoomUsers_MessageRoomId.Where(b => !b.ValidTo.HasValue)).ThenInclude(a => a.ApplicationUser)
+                .Where(a => a.RowId.Equals(id)).ProjectTo<GetEditMessageGroupViewModel>(_autoMapper.ConfigurationProvider)
+                .FirstOrDefaultAsync();
         }
     }
 }
