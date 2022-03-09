@@ -55,6 +55,8 @@ using MES.Domain.CommandHandlers.System.SystemModel;
 using MES.Domain.CommandHandlers.System.SystemModelProperty;
 using MES.Domain.CommandHandlers.System.SystemModule;
 using MES.Domain.CommandHandlers.System.SystemNavigationMap;
+using MES.Domain.CommandHandlers.System.SystemNavigationMap.Custom;
+using MES.Domain.CommandHandlers.System.SystemNavigationMapIconGallery;
 using MES.Domain.CommandHandlers.System.SystemNavigationMapType;
 using MES.Domain.CommandHandlers.System.SystemRole;
 using MES.Domain.CommandHandlers.System.SystemRoute;
@@ -115,6 +117,8 @@ using MES.Domain.Commands.System.SystemModel;
 using MES.Domain.Commands.System.SystemModelProperty;
 using MES.Domain.Commands.System.SystemModule;
 using MES.Domain.Commands.System.SystemNavigationMap;
+using MES.Domain.Commands.System.SystemNavigationMap.Custom;
+using MES.Domain.Commands.System.SystemNavigationMapIconGallery;
 using MES.Domain.Commands.System.SystemNavigationMapType;
 using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
@@ -282,6 +286,7 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<EditSystemFunctionCommand, List<PresentationNotifierModel>>, EditSystemFunctionHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemFunctionCommand, List<PresentationNotifierModel>>, DeleteSystemFunctionHandler>();
             services.AddScoped<IRequestHandler<CreateSystemFunctionWithTranslateCommand, List<PresentationNotifierModel>>, CreateSystemFunctionWithTranslateHandler>();
+            services.AddScoped<IRequestHandler<EditSystemFunctionWithTranslateCommand, List<PresentationNotifierModel>>, EditSystemFunctionWithTranslateHandler>();
 
             services.AddScoped<IRequestHandler<CreateSystemSubModuleCommand, List<PresentationNotifierModel>>, CreateSystemSubModuleHandler>();
             services.AddScoped<IRequestHandler<EditSystemSubModuleCommand, List<PresentationNotifierModel>>, EditSystemSubModuleHandler>();
@@ -334,10 +339,15 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<CreateSystemNavigationMapCommand, List<PresentationNotifierModel>>, CreateSystemNavigationMapHandler>();
             services.AddScoped<IRequestHandler<EditSystemNavigationMapCommand, List<PresentationNotifierModel>>, EditSystemNavigationMapHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemNavigationMapCommand, List<PresentationNotifierModel>>, DeleteSystemNavigationMapHandler>();
+            services.AddScoped<IRequestHandler<CreateSystemNavigationMapCustomCommand, List<PresentationNotifierModel>>, CreateSystemNavigationMapCustomHandler>();
 
             services.AddScoped<IRequestHandler<CreateSystemNavigationMapTypeCommand, List<PresentationNotifierModel>>, CreateSystemNavigationMapTypeHandler>();
             services.AddScoped<IRequestHandler<EditSystemNavigationMapTypeCommand, List<PresentationNotifierModel>>, EditSystemNavigationMapTypeHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemNavigationMapTypeCommand, List<PresentationNotifierModel>>, DeleteSystemNavigationMapTypeHandler>();
+
+            services.AddScoped<IRequestHandler<CreateSystemNavigationMapIconGalleryCommand, List<PresentationNotifierModel>>, CreateSystemNavigationMapIconGalleryHandler>();
+            services.AddScoped<IRequestHandler<EditSystemNavigationMapIconGalleryCommand, List<PresentationNotifierModel>>, EditSystemNavigationMapIconGalleryHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemNavigationMapIconGalleryCommand, List<PresentationNotifierModel>>, DeleteSystemNavigationMapIconGalleryHandler>();
 
             services.AddScoped<IRequestHandler<CreateSystemSecurityUserPermissionCommand, List<PresentationNotifierModel>>, CreateSystemSecurityUserPermissionHandler>();
             services.AddScoped<IRequestHandler<EditSystemSecurityUserPermissionCommand, List<PresentationNotifierModel>>, EditSystemSecurityUserPermissionHandler>();

@@ -1,10 +1,11 @@
-﻿@model MES.Application.ViewModels.System.CreateNavigationMapViewModel
+﻿@using MES.Application.ViewModels.System
+@model CreateNavigationMapViewModel
 
 @{
     var parentId = (long)ViewData["Parent"];
     var sequence = (int)ViewData["Sequence"];
     var icons = (List<string>)ViewData["Icons"];
-    var typeDetail = (SystemNavigationMapType)ViewData["TypeDetail"];
+    var typeDetail = (SystemNavigationMapTypeViewModel)ViewData["TypeDetail"];
 }
 <div class="modal-dialog modal-lg" role="document">
     <div class="modal-content">

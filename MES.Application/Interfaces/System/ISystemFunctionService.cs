@@ -1,10 +1,19 @@
-﻿using MES.Application.ViewModels.System;
+﻿using MES.Application.Library.PresentationNotifier;
+using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemFunction;
 using MES.Domain.Models;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace MES.Application.Interfaces.System
 {
     public interface ISystemFunctionService : IService<SystemFunction, SystemFunctionViewModel, CreateSystemFunctionCommand, EditSystemFunctionCommand, DeleteSystemFunctionCommand>
     {
+        public Task<List<PresentationNotifierModel>> CreateSystemFunctionWithTranslate(CreateSystemFunctionViewModel input, string creatorId, string culture);
+        public Task<List<PresentationNotifierModel>> EditSystemFunctionWithTranslate(EditSystemFunctionViewModel input, string culture);
+        public Task<EditSystemFunctionViewModel> GetEditFunctionData(long id, string culture);
+        public Task<RedirectByCodeViewModel> RedirectByCodeQuery(string code);
+        public Task<List<FunctionJsonForNavigationMapViewModel>> NavigationMapFunctions();
+        public Task<List<FunctionIdTitlePairViewModel>> IdTitlePair(long subModuleId);
     }
 }

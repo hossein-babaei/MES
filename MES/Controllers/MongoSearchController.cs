@@ -8,6 +8,7 @@ using MES.Infra.Data.MongoClient;
 using MES.Infra.Data.MongoClient.Models;
 using MES.Infra.Data.MongoClient.SearchModels;
 using MES.Infra.Data.MongoClient.Services;
+using MES.Mvc.Helpers;
 using MES.Mvc.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -27,7 +28,7 @@ namespace MES.Mvc.Controllers
     [Authorize("Authorization")]
     [Module("Administration")]
     [SubModule("System", "SYS")]
-    public class MongoSearchController : Controller
+    public class MongoSearchController : BaseController
     {
         private readonly IMapper _autoMapper;
         private readonly IDistributedCache _distributedCache;

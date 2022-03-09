@@ -49,10 +49,10 @@ namespace MES.Domain.CommandHandlers.System.SystemFunction.Custom
 
 
             //translation section
-            var languages = await _languageRepository.Get().AsNoTracking().Where(a => a.IsActive).ToListAsync();
+            var languages = await _languageRepository.Get().AsNoTracking().Where(a => a.IsActive).ToListAsync(cancellationToken: cancellationToken);
             var currentLanguageId = languages.Single(a => a.Name.Equals(request.CurrentCultureName)).Id;
 
-            var availableTranslations = await _translateRepository.Get().AsNoTracking().Where(a => a.Key.Equals(request.Name) && a.Type.Equals(SystemTranslateTypes.Function)).Select(a => a.LanguageId).ToListAsync();
+            var availableTranslations = await _translateRepository.Get().AsNoTracking().Where(a => a.Key.Equals(request.Name) && a.Type.Equals(SystemTranslateTypes.Function)).Select(a => a.LanguageId).ToListAsync(cancellationToken: cancellationToken);
             foreach (var item in languages)
             {
                 if (!availableTranslations.Contains(item.Id))
@@ -107,7 +107,7 @@ namespace MES.Domain.CommandHandlers.System.SystemFunction.Custom
             {
                 await _unitOfWork.CommitAsync();
 
-                var routes = await _routeRepository.Get().Where(a => request.Routes.Contains(a.Id)).ToListAsync();
+                var routes = await _routeRepository.Get().Where(a => request.Routes.Contains(a.Id)).ToListAsync(cancellationToken: cancellationToken);
                 foreach (var route in routes)
                     route.FunctionId = func.Id;
 

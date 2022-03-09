@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.System;
+using MES.Application.Library.Enums;
 using MES.Application.Library.Models;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemRoute;
@@ -36,9 +37,20 @@ namespace MES.Application.Services.System
             }).FirstOrDefaultAsync();
         }
 
+        public async Task<FunctionRouteByTypeViewModel> FunctionRouteByTypes(long functionId, SystemRouteTypes type)
+        {
+            return await _repository.Get().AsNoTracking().Where(a => a.FunctionId.Equals(functionId) && a.Type.Equals(type))
+                .ProjectTo<FunctionRouteByTypeViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();
+        }
+
         public async Task<List<SystemRouteViewModel>> GetRoutesWithoutFunction()
         {
             return await _repository.Get().AsNoTracking().Where(a => !a.FunctionId.HasValue).ProjectTo<SystemRouteViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.DisplayName).ToListAsync();
+        }
+
+        public async Task<List<SystemRouteViewModel>> GetRoutesWithoutFunction(long[] selectedRoutes)
+        {
+            return await _repository.Get().AsNoTracking().Where(a => !a.FunctionId.HasValue && selectedRoutes.Contains(a.Id)).ProjectTo<SystemRouteViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.DisplayName).ToListAsync();
         }
 
         public async Task<List<SystemRouteWithFunctionModel>> SystemRouteWithFunction(string languageName)

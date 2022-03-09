@@ -1,17 +1,14 @@
-﻿using MES.Application.Interfaces;
-using MES.Application.Interfaces.System;
+﻿using MES.Application.Interfaces.System;
 using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Extenstions;
 using MES.Domain.Base.Interfaces;
-using MES.Infra.Data.Context;
+using MES.Mvc.Helpers;
 using MES.Mvc.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
@@ -21,19 +18,19 @@ namespace MES.Mvc.Controllers
     [Authorize("Authorization")]
     [Module("Administration")]
     [SubModule("System", "SYS")]
-    public class InlineEditController : Controller
+    public class InlineEditController : BaseController
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly ApplicationDbContext db;
         private readonly IMemoryCache _memoryCache;
         private readonly ISystemUserService _userService;
+        private readonly ISystemTranslateService _systemTranslateService;
 
-        public InlineEditController(IUnitOfWork unitOfWork, ApplicationDbContext context, IMemoryCache memoryCache, ISystemUserService userService)
+        public InlineEditController(IUnitOfWork unitOfWork, IMemoryCache memoryCache, ISystemUserService userService, ISystemTranslateService systemTranslateService)
         {
             _unitOfWork = unitOfWork;
-            db = context;
             _memoryCache = memoryCache;
             _userService = userService;
+            _systemTranslateService = systemTranslateService;
         }
 
         [HttpPost]
@@ -98,7 +95,7 @@ namespace MES.Mvc.Controllers
         {
             if (string.IsNullOrEmpty(input.CacheId))
             {
-                var item = await db.SystemTranslate.SingleOrDefaultAsync(a => a.RowId.Equals(input.RowId));
+                var item = await _systemTranslateService.Find(input.RowId);
                 if (item == null)
                     return NotFound();
 
@@ -111,7 +108,8 @@ namespace MES.Mvc.Controllers
 
                 try
                 {
-                    await db.SaveChangesAsync();
+                    await _systemTranslateService.Update(item);
+                    await _unitOfWork.CommitAsync();
                 }
                 catch (Exception e)
                 {

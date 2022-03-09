@@ -13,6 +13,11 @@ namespace MES.Application.Services
             _repository = repository;
         }
 
+        public async Task<int> CreateNavigationMapTreeId(long id)
+        {
+           return await _repository.CreateNavigationMapTreeId(id);
+        }
+
         public async Task<int> CreateSecurityUserPermissionTreeId()
         {
             return await _repository.CreateSecurityUserPermissionTreeId();

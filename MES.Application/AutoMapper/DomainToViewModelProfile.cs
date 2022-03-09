@@ -99,6 +99,8 @@ namespace MES.Application.AutoMapper
             CreateMap<SystemMail, SystemMailViewModel>();
 
             CreateMap<SystemFunction, SystemFunctionViewModel>();
+            CreateMap<SystemFunction, FunctionIdTitlePairViewModel>()
+                .ForMember(dto => dto.Title, conf => conf.MapFrom(a => string.IsNullOrWhiteSpace(a.Code) ? a.Name : a.Name + " | " + a.Code));
 
             CreateMap<SystemModule, SystemModuleViewModel>();
 
@@ -134,6 +136,8 @@ namespace MES.Application.AutoMapper
             CreateMap<SystemSecurityRolePermissionType, SystemSecurityRolePermissionTypeViewModel>();
 
             CreateMap<SystemRoute, SystemRouteViewModel>();
+            CreateMap<SystemRoute, FunctionRouteByTypeViewModel>()
+                .ForMember(dto => dto.Url, conf => conf.MapFrom(a => $"/{a.ControllerName}/{a.ActionName}{a.QueryString}"));
 
             CreateMap<SystemSearchModel, SystemSearchModelViewModel>();
             CreateMap<SystemSearchModel, SystemSearchModelsCacheModel>()

@@ -14,6 +14,16 @@ namespace MES.Infra.Data.Repository.Helpers
             _dbFactory = dbFactory;
         }
 
+        public async Task<int> CreateNavigationMapTreeId(long id)
+        {
+            var changes = 0;
+            changes += await _dbFactory.DbContext.Database.ExecuteSqlRawAsync("UPDATE NavigationMap SET IsChild=0");
+            changes += await _dbFactory.DbContext.Database.ExecuteSqlRawAsync("UPDATE NavigationMap SET IsChild=1 WHERE Id NOT IN (SELECT ParentId From NavigationMap)");
+
+            changes += await _dbFactory.DbContext.Database.ExecuteSqlRawAsync($"Update NavigationMap Set TreeId = dbo.CreateNavigationMapTreeId(Id) where Id={id}");
+            return changes;
+        }
+
         public async Task<int> CreateSecurityUserPermissionTreeId()
         {
            return await _dbFactory.DbContext.Database.ExecuteSqlRawAsync($"Update SystemSecurityUserPermissions Set TreeId = dbo.CreateSecurityUserPermissionTreeId(Id) where TreeId='/'");

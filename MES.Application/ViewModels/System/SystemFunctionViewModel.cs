@@ -122,4 +122,25 @@ namespace MES.Application.ViewModels.System
         [Display(Name = "CreateSystemFunctionViewModel**SubModule")]
         public long SubModuleId { get; set; }
     }
+
+    public class RedirectByCodeViewModel
+    {
+        public string QueryString { get; set; }
+        public string ControllerName { get; set; }
+        public string ActionName { get; set; }
+    }
+
+    public class FunctionJsonForNavigationMapViewModel
+    {
+        public long Id { get; set; }
+        public string Code { get; set; }
+        public string Name { get; set; }
+        public string Url { get; set; }
+    }
+
+    public class FunctionIdTitlePairViewModel
+    {
+        public long Id { get; set; }
+        public string Title { get; set; }
+    }
 }

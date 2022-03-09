@@ -26,22 +26,26 @@ using MES.Application.Library.Models;
 using MES.Application.Web.Interfaces;
 using MES.Application.Web.Extensions;
 using MES.Application.Web.Security.Models;
+using MES.Mvc.Helpers;
+using MES.Application.Interfaces.System;
+using MES.Application.Library.PresentationNotifier;
 
 namespace MES.Controllers
 {
     [Authorize("Authorization")]
     [Module("Administration")]
     [SubModule("System", "SYS")]
-    public class NavigationMapController : Controller
+    public class NavigationMapController : BaseController
     {
         private readonly ApplicationDbContext db;
         private readonly IMemoryCache _memoryCache;
         private readonly IWebHostEnvironment _environment;
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IStringLocalizer<MessageResource> _localizer;
         private readonly IMemoryCacheEntryUpdater _memoryCacheEntryUpdater;
-        private readonly string culture = CultureInfo.CurrentCulture.Name;
+        private readonly ISystemNavigationMapTypeService _systemNavigationMapTypeService;
+        private readonly ISystemNavigationMapService _systemNavigationMapService;
+        private readonly ISystemNavigationMapIconGalleryService _systemNavigationMapIconGalleryService;
 
         public NavigationMapController(
             ApplicationDbContext context,
@@ -49,8 +53,9 @@ namespace MES.Controllers
             IWebHostEnvironment environment,
             GenerateViewNotification notification,
             UserManager<ApplicationUser> userManager,
-            IStringLocalizer<MessageResource> localizer, 
-            IMemoryCacheEntryUpdater memoryCacheEntryUpdater)
+            IStringLocalizer<MessageResource> localizer,
+            IMemoryCacheEntryUpdater memoryCacheEntryUpdater, 
+            ISystemNavigationMapTypeService systemNavigationMapTypeService)
         {
             db = context;
             _memoryCache = memoryCache;
@@ -59,6 +64,7 @@ namespace MES.Controllers
             _userManager = userManager;
             _localizer = localizer;
             _memoryCacheEntryUpdater = memoryCacheEntryUpdater;
+            _systemNavigationMapTypeService = systemNavigationMapTypeService;
         }
 
         [AllowAnonymous]
@@ -100,7 +106,7 @@ namespace MES.Controllers
         [ActionFunction("System Navigation Map")]
         public async Task<IActionResult> NavigationMap(string typeRowId)
         {
-            ViewData["NavigaitonMapTypes"] = await db.NavigationMapType.AsNoTracking().OrderBy(a => a.Title).ToListAsync();
+            ViewData["NavigaitonMapTypes"] = await _systemNavigationMapTypeService.Get();
             ViewData["TypeRowId"] = typeRowId;
             return View();
         }
@@ -145,14 +151,14 @@ namespace MES.Controllers
         public async Task<IActionResult> CreateNavigationMap(long parentId, string typeRowId)
         {
             ViewData["Parent"] = parentId;
-            ViewData["TypeDetail"] = await db.NavigationMapType.AsNoTracking().SingleOrDefaultAsync(a => a.RowId.Equals(typeRowId));
+            ViewData["TypeDetail"] = await _systemNavigationMapTypeService.Find(typeRowId);
 
-            if (await db.NavigationMap.AsNoTracking().AnyAsync(a => a.ParentId.Equals(parentId)))
-                ViewData["Sequence"] = await db.NavigationMap.AsNoTracking().Where(a => a.ParentId.Equals(parentId)).MaxAsync(a => a.Sequence) + 1;
+            if (await _systemNavigationMapService.AnyChildren(parentId))
+                ViewData["Sequence"] = await _systemNavigationMapService.MaxChildSequence(parentId) + 1;
             else
                 ViewData["Sequence"] = 1;
 
-            ViewData["Icons"] = await db.NavigationMapIconGallery.AsNoTracking().Select(a => a.IconName).ToListAsync();
+            ViewData["Icons"] = await _systemNavigationMapIconGalleryService.IconNames();
 
             return PartialView("~/Views/NavigationMap/Create/NavigationMap.cshtml");
         }
@@ -165,95 +171,20 @@ namespace MES.Controllers
         {
             if (ModelState.IsValid)
             {
-                if (n.Type.Equals(NavigationMapTypes.Function))
-                {
-                    var route = await db.SystemSecurityRoutes.AsNoTracking().Where(a => a.FunctionId.HasValue && a.FunctionId.Value.Equals(n.FunctionId) && a.Type.Equals(n.FunctionRouteType) && a.RowId.Equals(n.FunctionRouteRowId)).OrderBy(a => a.Type).FirstOrDefaultAsync();
-                    if (route == null)
-                    {
-                        TempData.Put("Notification", _notification.CustomError(_localizer["The selected function has no route."]));
-                        return Redirect(Request.Headers["Referer"].ToString());
-                    }
-
-                    n.Url = $"{n.Url}{n.FunctionRouteQueryString}";
-                }
-
-                var nMap = new SystemNavigationMap
-                {
-                    FunctionId = n.FunctionId,
-                    ParentId = n.ParentId,
-                    Sequence = n.Sequence,
-                    Title = n.Title,
-                    TypeId = n.TypeId,
-                    Url = n.Url,
-                    IsChild = false,
-                    Type = n.Type,
-                    RouteId = n.Type.Equals(NavigationMapTypes.Function) ? await db.SystemSecurityRoutes.Where(a => a.RowId.Equals(n.FunctionRouteRowId)).Select(a => a.Id).FirstAsync() : null
-                };
-
-                db.Add(nMap);
-
-                //translation section
-                var languages = await db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).ToListAsync();
-                var currentLanguageId = languages.Single(a => a.Name.Equals(culture)).Id;
-
-                var availableTranslations = await db.SystemTranslate.AsNoTracking().Where(a => a.Key.Equals(n.Title) &&
-                a.Type.Equals(SystemTranslateTypes.NavigationMap)).Select(a => a.LanguageId).ToListAsync();
-                foreach (var item in languages)
-                {
-                    if (!availableTranslations.Contains(item.Id))
-                    {
-                        if (item.Id.Equals(currentLanguageId))
-                        {
-                            db.Add(new SystemTranslate
-                            {
-                                Key = n.Title,
-                                Value = n.TranslatedTitle,
-                                Type = SystemTranslateTypes.NavigationMap,
-                                SystemType = SystemTranslateSystemTypes.NavigationMap,
-                                LanguageId = currentLanguageId
-                            });
-                        }
-                        else
-                        {
-                            db.Add(new SystemTranslate
-                            {
-                                Key = n.Title,
-                                Value = n.Title,
-                                Type = SystemTranslateTypes.NavigationMap,
-                                SystemType = SystemTranslateSystemTypes.NavigationMap,
-                                LanguageId = item.Id
-                            });
-                        }
-                    }
-                    else
-                    {
-                        if (item.Id.Equals(currentLanguageId))
-                        {
-                            var translationRow = db.SystemTranslate.AsNoTracking().Where(a => a.Key.Equals(n.Title) &&
-                                    (a.Type.Equals(SystemTranslateTypes.NavigationMap) || a.Type.Equals(SystemTranslateTypes.Function))).FirstOrDefault();
-
-                            translationRow.Value = n.TranslatedTitle;
-                            db.SystemTranslate.Update(translationRow);
-                        }
-                    }
-                }
-                //end of translation section
+                var result = new List<PresentationNotifierModel>();
 
                 try
                 {
-                    await db.SaveChangesAsync();
-
-                    await db.Database.ExecuteSqlRawAsync("UPDATE NavigationMap SET IsChild=0");
-                    await db.Database.ExecuteSqlRawAsync("UPDATE NavigationMap SET IsChild=1 WHERE Id NOT IN (SELECT ParentId From NavigationMap)");
-
-                    await db.Database.ExecuteSqlRawAsync($"Update NavigationMap Set TreeId = dbo.CreateNavigationMapTreeId(Id) where Id={nMap.Id}");
-
-                    TempData.Put("Notification", _notification.GlobalSuccess());
+                    result = TranslateMessage(await _systemNavigationMapService.CreateNavigationMap(n, culture, false));
+                    if (!result.Any(a => a.Type == ViewNotificationTypes.error))
+                        result.Add(SuccessMessage());
                 }
                 catch (Exception e)
                 {
-                    TempData.Put("Notification", _notification.GlobalException(e));
+                    result.Add(ExceptionMessage(e.Message));
                 }
+
+                TempData.Put("NotificationList", result);
             }
             else
                 TempData.Put("Notification", _notification.GlobalFormInvalid());

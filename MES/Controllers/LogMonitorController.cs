@@ -7,6 +7,7 @@ using MES.Application.ViewModels.System;
 using MES.Infra.Data.MongoClient.Models;
 using MES.Infra.Data.MongoClient.Services;
 using MES.Infra.Data.MongoClient.ViewModels;
+using MES.Mvc.Helpers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
@@ -22,12 +23,11 @@ namespace MES.Mvc.Controllers
     [Authorize("Authorization")]
     [Module("Administration")]
     [SubModule("System", "SYS")]
-    public class LogMonitorController : Controller
+    public class LogMonitorController : BaseController
     {
         private readonly IMemoryCache _memoryCache;
         private readonly LogMonitorService _logMonitorService;
         private readonly LogMonitorItemDetailService _logMonitorItemDetailService;
-        private readonly string culture = CultureInfo.CurrentCulture.Name;
 
         public LogMonitorController(IMemoryCache memoryCache, LogMonitorService logMonitorService, LogMonitorItemDetailService logMonitorItemDetailService)
         {

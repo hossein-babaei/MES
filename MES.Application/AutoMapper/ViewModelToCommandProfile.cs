@@ -36,6 +36,7 @@ using MES.Domain.Commands.System.SystemModel;
 using MES.Domain.Commands.System.SystemModelProperty;
 using MES.Domain.Commands.System.SystemModule;
 using MES.Domain.Commands.System.SystemNavigationMap;
+using MES.Domain.Commands.System.SystemNavigationMapIconGallery;
 using MES.Domain.Commands.System.SystemNavigationMapType;
 using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
@@ -297,6 +298,13 @@ namespace MES.Application.AutoMapper
                 .ConstructUsing(c => new EditSystemNavigationMapTypeCommand(c.Id, c.Title, c.IsSystemic));
             CreateMap<SystemNavigationMapTypeViewModel, DeleteSystemNavigationMapTypeCommand>()
                 .ConstructUsing(c => new DeleteSystemNavigationMapTypeCommand(c.Id));
+
+            CreateMap<SystemNavigationMapIconGalleryViewModel, CreateSystemNavigationMapIconGalleryCommand>()
+                .ConstructUsing(c => new CreateSystemNavigationMapIconGalleryCommand(c.IconName));
+            CreateMap<SystemNavigationMapIconGalleryViewModel, EditSystemNavigationMapIconGalleryCommand>()
+                .ConstructUsing(c => new EditSystemNavigationMapIconGalleryCommand(c.Id, c.IconName));
+            CreateMap<SystemNavigationMapIconGalleryViewModel, DeleteSystemNavigationMapIconGalleryCommand>()
+                .ConstructUsing(c => new DeleteSystemNavigationMapIconGalleryCommand(c.Id));
 
             CreateMap<SystemFunctionViewModel, CreateSystemFunctionCommand>()
                 .ConstructUsing(c => new CreateSystemFunctionCommand(c.Name, c.TableName, c.TableId, c.Code, c.Predecessor, c.CreateDate, c.LastModifiedDate, c.CreatorId, c.SubModuleId, c.SystemModelId));
