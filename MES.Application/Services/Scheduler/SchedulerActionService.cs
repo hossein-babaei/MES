@@ -1,17 +1,88 @@
 ﻿using AutoMapper;
 using MES.Application.Interfaces.Scheduler;
+using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.Scheduler;
 using MES.Domain.Commands.Scheduler.SchedulerAction;
+using MES.Domain.Commands.Scheduler.SchedulerAction.Custom;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.Scheduler;
 using MES.Domain.Models.Scheduler;
+using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using System.Linq;
+using AutoMapper.QueryableExtensions;
 
 namespace MES.Application.Services.Scheduler
 {
     public class SchedulerActionService : Service<SchedulerAction, SchedulerActionViewModel, CreateSchedulerActionCommand, EditSchedulerActionCommand, DeleteSchedulerActionCommand>, ISchedulerActionService
     {
-        public SchedulerActionService(ISchedulerActionRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSchedulerActionCommand(), new EditSchedulerActionCommand(), new DeleteSchedulerActionCommand())
+        private readonly IMapper _autoMapper;
+        private readonly IMediatorHandler _bus;
+        private readonly ISchedulerActionRepository _repository;
+        private readonly ISchedulerActionPlanRepository _schedulerActionPlanRepository;
+        private readonly ISchedulerPlanRepository _schedulerPlanRepository;
+
+        public SchedulerActionService(ISchedulerActionRepository repository, IMediatorHandler bus, IMapper autoMapper, ISchedulerActionPlanRepository schedulerActionPlanRepository, ISchedulerPlanRepository schedulerPlanRepository) : base(repository, bus, autoMapper, new CreateSchedulerActionCommand(), new EditSchedulerActionCommand(), new DeleteSchedulerActionCommand())
         {
+            _autoMapper = autoMapper;
+            _bus = bus;
+            _repository = repository;
+            _schedulerActionPlanRepository = schedulerActionPlanRepository;
+            _schedulerPlanRepository = schedulerPlanRepository;
+        }
+
+        public async Task<bool> Any()
+        {
+            return await _repository.Get().AnyAsync();
+        }
+
+        public async Task<List<PresentationNotifierModel>> CreateScheduler(CreateSchedulerActionViewModel input, string userId)
+        {
+            return await _bus.SendCommand(new CreateSchedulerCustomCommand
+            {
+                ActionName = input.ActionName,
+                ActionType = input.ActionType,
+                BaseUrl = input.BaseUrl,
+                IsActive = input.IsActive,
+                IsSystemic = input.IsSystemic,
+                QueryString = input.QueryString,
+                SelectedPlansId = input.SelectedPlansId,
+                UserId = userId
+            });
+        }
+
+        public async Task<EditSchedulerActionViewModel> GetEditSchedulerData(string rowId)
+        {
+            var item = await _repository.Get().AsNoTracking().FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
+
+            if (item == null)
+                return new EditSchedulerActionViewModel();
+
+            var vm = new EditSchedulerActionViewModel
+            {
+                ActionName = item.ActionName,
+                RowId = item.RowId,
+                ActionType = item.ActionType,
+                BaseUrl = item.BaseUrl,
+                IsActive = item.IsActive,
+                IsSystemic = item.IsSystemic,
+                QueryString = item.QueryString,
+                SchedulerPlans = await _schedulerPlanRepository.Get().AsNoTracking()
+                .Where(a => _schedulerActionPlanRepository.Get().Where(b => b.SchedulerActionId.Equals(item.Id)).Select(b => b.SchedulerPlanId).ToList().Contains(a.Id))
+                .ProjectTo<SchedulerPlanViewModel>(_autoMapper.ConfigurationProvider)
+                .ToListAsync()
+            };
+
+            foreach (var plan in vm.SchedulerPlans)
+            {
+                if (plan.Equals(vm.SchedulerPlans.Last()))
+                    vm.SelectedPlansId += plan.RowId;
+                else
+                    vm.SelectedPlansId += $"{plan.RowId},";
+            }
+
+            return vm;
         }
     }
 }

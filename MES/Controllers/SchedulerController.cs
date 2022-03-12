@@ -21,6 +21,11 @@ using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
 using Microsoft.AspNetCore.Authorization;
 using MES.Application.Web.Extensions;
+using MES.Mvc.Helpers;
+using MES.Application.Interfaces.Scheduler;
+using MES.Domain.Base.Interfaces;
+using MES.Application.ViewModels.Scheduler;
+using MES.Application.Library.PresentationNotifier;
 
 namespace MES.Controllers
 {
@@ -28,21 +33,29 @@ namespace MES.Controllers
     [Authorize("Authorization")]
     [Module("Administration")]
     [SubModule("System", "SYS")]
-    public class SchedulerController : Controller
+    public class SchedulerController : BaseController
     {
         private readonly ApplicationDbContext db;
         private readonly ISchedulerFactory _scheduler;
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IStringLocalizer<MessageResource> _localizer;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly ISchedulerActionService _schedulerActionService;
+        private readonly ISchedulerPlanService _schedulerPlanService;
+        private readonly ISchedulerActionPlanService _schedulerActionPlanService;
 
-        public SchedulerController(ApplicationDbContext context, ISchedulerFactory scheduler, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer)
+
+        public SchedulerController(ApplicationDbContext context, ISchedulerFactory scheduler, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, ISchedulerActionService schedulerActionService, ISchedulerPlanService schedulerPlanService, ISchedulerActionPlanService schedulerActionPlanService)
         {
             db = context;
             _scheduler = scheduler;
             _notification = notification;
             _userManager = userManager;
             _localizer = localizer;
+            _unitOfWork = unitOfWork;
+            _schedulerActionService = schedulerActionService;
+            _schedulerPlanService = schedulerPlanService;
+            _schedulerActionPlanService = schedulerActionPlanService;
         }
 
         [HttpGet]
@@ -86,7 +99,7 @@ namespace MES.Controllers
         public async Task<IActionResult> CreateScheduler()
         {
 
-            if (!await db.SchedulerPlan.AsNoTracking().AnyAsync())
+            if (!await _schedulerActionService.Any())
             {
                 TempData.Put("Notification", _notification.CustomError(_localizer["Please insert at least one item in the plans before adding a new action."].ToString()));
                 return RedirectToAction(nameof(CreateSchedulerPlan));
@@ -99,7 +112,7 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Scheduler Action")]
         [ActionFunction("Scheduler Actions")]
-        public async Task<IActionResult> CreateScheduler(CreateSchedulerActionVM s)
+        public async Task<IActionResult> CreateScheduler(CreateSchedulerActionViewModel s)
         {
 
             if (!ModelState.IsValid)
@@ -138,43 +151,22 @@ namespace MES.Controllers
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
-            var item = new SchedulerAction
-            {
-                ActionName = s.ActionName,
-                ActionType = s.ActionType,
-                BaseUrl = string.IsNullOrEmpty(s.BaseUrl) ? null : s.BaseUrl.EndsWith('/') ? s.BaseUrl : s.BaseUrl + "/",
-                IsActive = s.IsActive,
-                IsSystemic = s.IsSystemic,
-                QueryString = s.QueryString,
-                UserId = _userManager.GetUserId(User)
-            };
-
-            item.SchedulerActionPlans_SchedulerActionId = new List<SchedulerActionPlan>();
-
-            var planIds = s.SelectedPlansId.Split(',');
-            var plans = await db.SchedulerPlan.AsNoTracking().Where(a => planIds.Contains(a.RowId)).Select(a => a.Id).ToListAsync();
-            foreach (var planId in plans)
-            {
-                item.SchedulerActionPlans_SchedulerActionId.Add(new SchedulerActionPlan
-                {
-                    SchedulerActionId = item.Id,
-                    SchedulerPlanId = planId,
-                });
-            }
-
-            db.Add(item);
-
+            var result = new List<PresentationNotifierModel>();
             try
             {
-                await db.SaveChangesAsync();
+                result = TranslateMessage(await _schedulerActionService.CreateScheduler(s, _userManager.GetUserId(User)));
 
-                TempData.Put("Notification", _notification.GlobalSuccess());
+                result.Add(SuccessMessage());
+                TempData.Put("NotificationList", result);
+
                 return RedirectToAction(nameof(SchedulerAction));
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                TempData.Put("Notification", _notification.GlobalException(e));
+                result.Add(ExceptionMessage(ex.Message));
             }
+
+            TempData.Put("NotificationList", result);
 
             return Redirect(Request.Headers["Referer"].ToString());
         }
@@ -185,41 +177,19 @@ namespace MES.Controllers
         [ActionFunction("Scheduler Actions")]
         public async Task<IActionResult> EditScheduler(string id)
         {
-            var item = await db.SchedulerAction.AsNoTracking().FirstOrDefaultAsync(a => a.RowId.Equals(id));
+            var item = await _schedulerActionService.GetEditSchedulerData(id);
 
             if (item == null)
                 return NotFound();
 
-            var vm = new EditSchedulerActionVM
-            {
-                ActionName = item.ActionName,
-                RowId = item.RowId,
-                ActionType = item.ActionType,
-                BaseUrl = item.BaseUrl,
-                IsActive = item.IsActive,
-                IsSystemic = item.IsSystemic,
-                QueryString = item.QueryString,
-                SchedulerPlans = await db.SchedulerPlan.AsNoTracking()
-                .Where(a => db.SchedulerActionPlan.Where(a => a.SchedulerActionId.Equals(item.Id)).Select(a => a.SchedulerPlanId).ToList().Contains(a.Id))
-                .ToListAsync()
-            };
-
-            foreach (var plan in vm.SchedulerPlans)
-            {
-                if (plan.Equals(vm.SchedulerPlans.Last()))
-                    vm.SelectedPlansId += plan.RowId;
-                else
-                    vm.SelectedPlansId += $"{plan.RowId},";
-            }
-
-            return View("~/Views/Scheduler/Edit/SchedulerAction.cshtml", vm);
+            return View("~/Views/Scheduler/Edit/SchedulerAction.cshtml", item);
         }
 
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Scheduler")]
         [ActionFunction("Scheduler Actions")]
-        public async Task<IActionResult> EditScheduler(EditSchedulerActionVM s)
+        public async Task<IActionResult> EditScheduler(EditSchedulerActionViewModel s)
         {
             if (!ModelState.IsValid)
             {

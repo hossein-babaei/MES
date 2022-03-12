@@ -1,8 +1,6 @@
-﻿using System;
+﻿using MES.Application.Library.Enums;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.ComponentModel.DataAnnotations;
 
 namespace MES.Application.ViewModels.Scheduler
 {
@@ -17,5 +15,69 @@ namespace MES.Application.ViewModels.Scheduler
         public byte ActionType { get; set; }
         public string UserId { get; set; }
         public string RowId { get; set; }
+    }
+
+    public class CreateSchedulerActionViewModel
+    {
+        [Display(Name = "CreateSchedulerActionViewModel**SelectedPlansId")]
+        public string SelectedPlansId { get; set; }
+
+        [Display(Name = "CreateSchedulerActionViewModel**BaseUrl")]
+        public string BaseUrl { get; set; }
+
+        [Display(Name = "CreateSchedulerActionViewModel**ActionName")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string ActionName { get; set; }
+
+        [Display(Name = "CreateSchedulerActionViewModel**QueryString")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string QueryString { get; set; }
+
+        [Display(Name = "CreateSchedulerActionViewModel**IsActive")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public bool IsActive { get; set; } = false;
+
+        [Display(Name = "CreateSchedulerActionViewModel**IsSystemic")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public bool IsSystemic { get; set; } = false;
+
+        [Display(Name = "CreateSchedulerActionViewModel**ActionType")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public byte ActionType { get; set; } = (byte)SchedulerActionTypes.ApiCall;
+    }
+
+    public class EditSchedulerActionViewModel
+    {
+        public string RowId { get; set; }
+
+        public List<SchedulerPlanViewModel> SchedulerPlans { get; set; }
+
+        [Display(Name = "EditSchedulerActionViewModel**SelectedPlansId")]
+        public string SelectedPlansId { get; set; }
+
+        [Display(Name = "EditSchedulerActionViewModel**BaseUrl")]
+        public string BaseUrl { get; set; }
+
+        [Display(Name = "EditSchedulerActionViewModel**ActionName")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string ActionName { get; set; }
+
+        [Display(Name = "EditSchedulerActionViewModel**QueryString")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string QueryString { get; set; }
+
+        [Display(Name = "EditSchedulerActionViewModel**IsActive")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public bool IsActive { get; set; } = false;
+
+        [Display(Name = "EditSchedulerActionViewModel**IsSystemic")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public bool IsSystemic { get; set; } = false;
+
+        [Display(Name = "EditSchedulerActionViewModel**ActionType")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public byte ActionType { get; set; } = (byte)SchedulerActionTypes.ApiCall;
     }
 }

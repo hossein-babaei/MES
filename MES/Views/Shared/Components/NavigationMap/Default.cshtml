@@ -1,4 +1,4 @@
-﻿@model List<MES.Application.Web.Security.Models.SidebarNavigationMapViewModel>
+﻿@model List<MES.Application.ViewModels.System.SidebarNavigationMapViewModel>
 
 @{
     var firstLevel = Model.Where(a => a.ParentId.Equals(0)).OrderBy(a => a.Sequence);

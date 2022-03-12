@@ -30,6 +30,7 @@ using MES.Domain.CommandHandlers.Message.MessageRoomUser;
 using MES.Domain.CommandHandlers.Message.MessageRoomUser.Custom;
 using MES.Domain.CommandHandlers.Message.MessageUsersStatus;
 using MES.Domain.CommandHandlers.Scheduler.SchedulerAction;
+using MES.Domain.CommandHandlers.Scheduler.SchedulerAction.Custom;
 using MES.Domain.CommandHandlers.Scheduler.SchedulerActionPlan;
 using MES.Domain.CommandHandlers.Scheduler.SchedulerPlan;
 using MES.Domain.CommandHandlers.SupportTicketing.SupportTicketingMessage;
@@ -92,6 +93,7 @@ using MES.Domain.Commands.Message.MessageRoomUser;
 using MES.Domain.Commands.Message.MessageRoomUser.Custom;
 using MES.Domain.Commands.Message.MessageUsersStatus;
 using MES.Domain.Commands.Scheduler.SchedulerAction;
+using MES.Domain.Commands.Scheduler.SchedulerAction.Custom;
 using MES.Domain.Commands.Scheduler.SchedulerActionPlan;
 using MES.Domain.Commands.Scheduler.SchedulerPlan;
 using MES.Domain.Commands.SupportTicketing.SupportTicketingMessage;
@@ -229,6 +231,7 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<CreateSchedulerActionCommand, List<PresentationNotifierModel>>, CreateSchedulerActionHandler>();
             services.AddScoped<IRequestHandler<EditSchedulerActionCommand, List<PresentationNotifierModel>>, EditSchedulerActionHandler>();
             services.AddScoped<IRequestHandler<DeleteSchedulerActionCommand, List<PresentationNotifierModel>>, DeleteSchedulerActionHandler>();
+            services.AddScoped<IRequestHandler<CreateSchedulerCustomCommand, List<PresentationNotifierModel>>, CreateSchedulerCustomHandler>();
 
             services.AddScoped<IRequestHandler<CreateSchedulerActionPlanCommand, List<PresentationNotifierModel>>, CreateSchedulerActionPlanHandler>();
             services.AddScoped<IRequestHandler<EditSchedulerActionPlanCommand, List<PresentationNotifierModel>>, EditSchedulerActionPlanHandler>();
@@ -340,6 +343,8 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<EditSystemNavigationMapCommand, List<PresentationNotifierModel>>, EditSystemNavigationMapHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemNavigationMapCommand, List<PresentationNotifierModel>>, DeleteSystemNavigationMapHandler>();
             services.AddScoped<IRequestHandler<CreateSystemNavigationMapCustomCommand, List<PresentationNotifierModel>>, CreateSystemNavigationMapCustomHandler>();
+            services.AddScoped<IRequestHandler<EditSystemNavigationMapCustomCommand, List<PresentationNotifierModel>>, EditSystemNavigationMapCustomHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemNavigationMapCustomCommand, List<PresentationNotifierModel>>, DeleteSystemNavigationMapCustomHandler>();
 
             services.AddScoped<IRequestHandler<CreateSystemNavigationMapTypeCommand, List<PresentationNotifierModel>>, CreateSystemNavigationMapTypeHandler>();
             services.AddScoped<IRequestHandler<EditSystemNavigationMapTypeCommand, List<PresentationNotifierModel>>, EditSystemNavigationMapTypeHandler>();

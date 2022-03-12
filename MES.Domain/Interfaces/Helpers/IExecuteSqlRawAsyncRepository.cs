@@ -6,5 +6,6 @@ namespace MES.Domain.Interfaces.Helpers
     {
         public Task<int> CreateSecurityUserPermissionTreeId();
         public Task<int> CreateNavigationMapTreeId(long id);
+        public Task<int> CreateNavigationMapTreeId(string treeId);
     }
 }

@@ -4,6 +4,7 @@ using MES.Application.ViewModels.Message;
 using MES.Application.ViewModels.System;
 using MES.Domain.DirectCommands.Message.MessageRoom;
 using MES.Domain.DirectCommands.System.SystemHelp;
+using MES.Domain.DirectCommands.System.SystemNavigationMap;
 using MES.Domain.DirectCommands.System.SystemRoute;
 using MES.Domain.DirectCommands.System.SystemUser;
 
@@ -20,6 +21,8 @@ namespace MES.Application.AutoMapper
             CreateMap<SystemUserListCommand, SystemUserListViewModel>();
             CreateMap<SystemUserRolesCommand, SystemUserRolesViewModel>();
             CreateMap<SystemUserListSearchCommand, SystemUserListViewModel>();
+            CreateMap<NavigationMapSearchDataCommand, NavigationMapSearchViewModel>();
+            CreateMap<NavigationMapSearchParent, NavigationMapSearchParentViewModel>();
         }
     }
 }
