@@ -472,6 +472,7 @@ namespace MES.IoC
             services.AddScoped<ISystemSubModuleService, SystemSubModuleService>();
             services.AddScoped<ISystemNavigationMapService, SystemNavigationMapService>();
             services.AddScoped<ISystemNavigationMapTypeService, SystemNavigationMapTypeService>();
+            services.AddScoped<ISystemNavigationMapIconGalleryService, SystemNavigationMapIconGalleryService>();
             services.AddScoped<ISystemSearchModelService, SystemSearchModelService>();
             services.AddScoped<ISystemSearchModelPropertyService, SystemSearchModelPropertyService>();
             services.AddScoped<ISystemFunctionService, SystemFunctionService>();
@@ -529,6 +530,7 @@ namespace MES.IoC
             services.AddScoped<ISystemSubModuleRepository, SystemSubModuleRepository>();
             services.AddScoped<ISystemNavigationMapRepository, SystemNavigationMapRepository>();
             services.AddScoped<ISystemNavigationMapTypeRepository, SystemNavigationMapTypeRepository>();
+            services.AddScoped<ISystemNavigationMapIconGalleryRepository, SystemNavigationMapIconGalleryRepository>();
             services.AddScoped<ISystemSecurityUserPermissionRepository, SystemSecurityUserPermissionRepository>();
             services.AddScoped<ISystemSecurityUserPermissionTypeRepository, SystemSecurityUserPermissionTypeRepository>();
             services.AddScoped<ISystemSearchModelRepository, SystemSearchModelRepository>();

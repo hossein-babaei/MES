@@ -1,5 +1,6 @@
 ﻿using MES.Application.Interfaces.System;
 using MES.Application.Library.Enums;
+using MES.Application.ViewModels.System;
 using MES.Application.Web.Security.Models;
 using Microsoft.Extensions.Caching.Memory;
 using System;

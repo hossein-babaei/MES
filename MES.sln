@@ -59,7 +59,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MES.GrpcService", "MES.Grpc
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MES.Infra.Data.MongoClient", "MES.Infra.Data.MongoClient\MES.Infra.Data.MongoClient.csproj", "{866EBEE1-F804-4B5B-BF81-447849B99D1E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MES.Application.Web", "MES.Application.Web\MES.Application.Web.csproj", "{88CD848B-CE35-4E70-8142-D504EC09166B}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MES.Application.Web", "MES.Application.Web\MES.Application.Web.csproj", "{88CD848B-CE35-4E70-8142-D504EC09166B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

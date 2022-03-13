@@ -29,7 +29,7 @@ namespace MES.Infra.Data.Repository.System
                        Id = a.Id,
                        RowId = a.RowId,
                        Icon = a.Icon,
-                       Parent = db.NavigationMap.AsNoTracking().Where(b => b.TreeId.Equals(a.TreeId.GetAncestor(a.TreeId.GetLevel() - 3 <= 0 ? a.TreeId.GetLevel() - 2 <= 0 ? a.TreeId.GetLevel() - 1 <= 0 ? 1 : a.TreeId.GetLevel() - 1 : a.TreeId.GetLevel() - 2 : a.TreeId.GetLevel() - 3))).Select(b => new NavigationMapSearchParentViewModel { Id = b.Id, Icon = b.Icon, Title = b.Title }).FirstOrDefault(),
+                       Parent = db.NavigationMap.AsNoTracking().Where(b => b.TreeId.Equals(a.TreeId.GetAncestor(a.TreeId.GetLevel() - 3 <= 0 ? a.TreeId.GetLevel() - 2 <= 0 ? a.TreeId.GetLevel() - 1 <= 0 ? 1 : a.TreeId.GetLevel() - 1 : a.TreeId.GetLevel() - 2 : a.TreeId.GetLevel() - 3))).Select(b => new NavigationMapSearchParent { Id = b.Id, Icon = b.Icon, Title = b.Title }).FirstOrDefault(),
                        Sequence = a.Sequence,
                        Title = a.Title,
                        Type = a.Type,

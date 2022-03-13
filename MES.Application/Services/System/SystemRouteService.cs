@@ -37,7 +37,7 @@ namespace MES.Application.Services.System
             }).FirstOrDefaultAsync();
         }
 
-        public async Task<FunctionRouteByTypeViewModel> FunctionRouteByTypes(long functionId, SystemRouteTypes type)
+        public async Task<FunctionRouteByTypeViewModel> FunctionRouteByType(long functionId, SystemRouteTypes type)
         {
             return await _repository.Get().AsNoTracking().Where(a => a.FunctionId.Equals(functionId) && a.Type.Equals(type))
                 .ProjectTo<FunctionRouteByTypeViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();

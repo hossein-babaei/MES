@@ -1,4 +1,5 @@
 ﻿using MES.Application.Library.Enums;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
@@ -79,5 +80,15 @@ namespace MES.Application.ViewModels.Scheduler
         [Display(Name = "EditSchedulerActionViewModel**ActionType")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public byte ActionType { get; set; } = (byte)SchedulerActionTypes.ApiCall;
+    }
+
+    public class SchedulerReportViewModel
+    {
+        [Display(Name = "SchedulerReportViewModel**Title")]
+
+        public string Title { get; set; }
+
+        [Display(Name = "SchedulerReportViewModel**NextRunDateTime")]
+        public DateTime NextRunDateTime { get; set; }
     }
 }

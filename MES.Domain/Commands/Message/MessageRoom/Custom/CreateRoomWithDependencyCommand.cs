@@ -1,4 +1,5 @@
-﻿using MES.Domain.Core.Commands;
+﻿using MES.Application.Library.Enums;
+using MES.Domain.Core.Commands;
 
 namespace MES.Domain.Commands.Message.MessageRoom.Custom
 {
