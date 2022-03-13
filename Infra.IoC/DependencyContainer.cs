@@ -69,6 +69,7 @@ using MES.Domain.CommandHandlers.System.SystemSecurityUserPermissionType;
 using MES.Domain.CommandHandlers.System.SystemSecurityUserPermissionType.Custom;
 using MES.Domain.CommandHandlers.System.SystemSubModule;
 using MES.Domain.CommandHandlers.System.SystemTranslate;
+using MES.Domain.CommandHandlers.System.SystemTranslate.Custom;
 using MES.Domain.CommandHandlers.System.SystemUser;
 using MES.Domain.CommandHandlers.Workflow.WorkflowInfo;
 using MES.Domain.CommandHandlers.Workflow.WorkflowInfo.Custom;
@@ -132,6 +133,7 @@ using MES.Domain.Commands.System.SystemSecurityUserPermissionType;
 using MES.Domain.Commands.System.SystemSecurityUserPermissionType.Custom;
 using MES.Domain.Commands.System.SystemSubModule;
 using MES.Domain.Commands.System.SystemTranslate;
+using MES.Domain.Commands.System.SystemTranslate.Custom;
 using MES.Domain.Commands.System.SystemUser;
 using MES.Domain.Commands.Workflow.WorkflowInfo;
 using MES.Domain.Commands.Workflow.WorkflowInfo.Custom;
@@ -322,6 +324,7 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<CreateSystemTranslateCommand, List<PresentationNotifierModel>>, CreateSystemTranslateHandler>();
             services.AddScoped<IRequestHandler<EditSystemTranslateCommand, List<PresentationNotifierModel>>, EditSystemTranslateHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemTranslateCommand, List<PresentationNotifierModel>>, DeleteSystemTranslateHandler>();
+            services.AddScoped<IRequestHandler<CreateSystemTranslateForNewLanguageCommand, List<PresentationNotifierModel>>, CreateSystemTranslateForNewLanguageHandler>();
 
             services.AddScoped<IRequestHandler<CreateSystemRouteCommand , List<PresentationNotifierModel>>, CreateSystemRouteHandler>();
             services.AddScoped<IRequestHandler<EditSystemRouteCommand, List<PresentationNotifierModel>>, EditSystemRouteHandler>();

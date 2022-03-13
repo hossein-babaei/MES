@@ -127,5 +127,15 @@ namespace MES.Application.Services
             var item = await _repository.Get().AsNoTracking().Where($"RowId = \"{rowId}\"").ProjectTo<ViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();
             return await _bus.SendCommand((Command)_autoMapper.Map(item, item.GetType(), _deleteCommand.GetType()));
         }
+
+        public async Task<ViewModel> GetRaw(string rawSql)
+        {
+            return await _repository.RawSql(rawSql).AsNoTracking().ProjectTo<ViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();
+        }
+
+        public async Task<List<ViewModel>> GetRawList(string rawSql)
+        {
+            return await _repository.RawSql(rawSql).AsNoTracking().ProjectTo<ViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
+        }
     }
 }

@@ -5,15 +5,22 @@ using MES.Domain.Commands.System.SystemTranslate;
 using MES.Domain.Models;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using X.PagedList;
 
 namespace MES.Application.Interfaces.System
 {
     public interface ISystemTranslateService : IService<SystemTranslate, SystemTranslateViewModel, CreateSystemTranslateCommand, EditSystemTranslateCommand, DeleteSystemTranslateCommand>
     {
+        Task<bool> Any(string key, SystemTranslateTypes type, long languageId);
+        Task<bool> Any(long id, string key, SystemTranslateTypes type, long languageId);
         Task<List<(string Key, string Translate)>> GetTranslatesByKeys(List<string> translateKeys, SystemTranslateTypes type, long languageId, string keySalt = "");
         Task<List<ClientSideTranslatesVM>> GetClientSideTranslates(List<string> translateKeys);
+        Task<List<SystemTranslateViewModel>> GetSystemTranslates(long languageId);
         Task<List<SystemTranslateViewModel>> GetSystemTranslates(List<long> systemTranslateIdList);
         Task<List<TemplateSystemTranslateVM>> GetSystemTranslatesVM();
         Task<List<PresentationNotifierModel>> UpdateRange(IEnumerable<SystemTranslateViewModel> list);
+        Task<List<PresentationNotifierModel>> CreateSystemTranslateForNewLanguage(long newLanguageId);
+        Task<IPagedList<SystemTranslateManagementViewModel>> GetManagementData(int pageNumber, int pageSize);
+        Task<IPagedList<SystemTranslateManagementViewModel>> GetManagementData(PagedListRequestModel requestModel, string query);
     }
 }

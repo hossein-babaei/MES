@@ -113,14 +113,11 @@ namespace MES
             });
 
             #region Quartz
-            var a = Configuration.GetConnectionString("Quartz");
-
-            //services.Configure<QuartzOptions>(Configuration.GetSection("Quartz"));
+            services.Configure<QuartzOptions>(Configuration.GetSection("Quartz"));
 
             // if you are using persistent job store, you might want to alter some options
             services.Configure<QuartzOptions>(options =>
             {
-                options.SchedulerName = "MES Quartz";
                 options.Scheduling.IgnoreDuplicates = true; // default: false
                 options.Scheduling.OverWriteExistingData = true; // default: true
             });
@@ -155,9 +152,8 @@ namespace MES
                 options.WaitForJobsToComplete = true;
             });
             #endregion
-
-            services.AddSession(o =>
-            {
+            
+            services.AddSession(o => {
                 o.IdleTimeout = System.TimeSpan.FromDays(1);
                 o.IOTimeout = System.TimeSpan.FromDays(1);
                 o.Cookie.MaxAge = System.TimeSpan.FromDays(1);
@@ -250,7 +246,7 @@ namespace MES
             app.UseSession();
             app.UseSetCacheMiddleware();
 
-            app.UseAuthorization();
+            app.UseAuthorization(); 
 
             app.SchedulerRunner();
 

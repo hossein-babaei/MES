@@ -1,9 +1,10 @@
-﻿@model SystemTranslate
+﻿@using MES.Application.ViewModels.System
+@model SystemTranslateManagementViewModel
 
 @{
     ViewData["Title"] = PgLocalizer["System Translate"];
-    var data = (IPagedList<SystemTranslate>)ViewData["Data"];
-    var languages = (List<SystemLanguage>)ViewData["Languages"];
+    var data = (IPagedList<SystemTranslateManagementViewModel>)ViewData["Data"];
+    var languages = (List<SystemLanguageViewModel>)ViewData["Languages"];
 
     int i = 1;
     int p = data.PageNumber;
@@ -57,7 +58,7 @@
                     <tr>
                         <th class="d-none">@Localizer["Select"]</th>
                         <th data-col="reset" title="@Localizer["Reset Sort"]" width="50">#</th>
-                        <th data-col="LanguageId" width="70">@Html.DisplayNameFor(model => model.LanguageId)</th>
+                        <th data-col="LanguageName" width="70">@Html.DisplayNameFor(model => model.LanguageName)</th>
                         <th data-col="Type">@Html.DisplayNameFor(model => model.Type)</th>
                         <th data-col="Key">@Html.DisplayNameFor(model => model.Key)</th>
                         <th data-col="Value">@Html.DisplayNameFor(model => model.Value)</th>
@@ -86,7 +87,7 @@
                             </div>
                         </td>
                         <td>@i</td>
-                        <td title="@item.SystemLanguage.Name"><i class="flag-icon flag-icon-@item.SystemLanguage.RegionShortName.ToLowerInvariant() h5 m-0"></i></td>
+                        <td title="@item.LanguageName"><i class="flag-icon flag-icon-@item.RegionShortName.ToLowerInvariant() h5 m-0"></i></td>
                         <td class="editable" data-initial-val="@item.Type" data-val="" data-input-type="@((int)InlineEditDataType.Enum)" data-enum-name="SystemTranslateTypes" data-col-name="Type">@itemType</td>
                         <td class="h6 editable" data-initial-val="@item.Key" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Key">@item.Key</td>
                         @if (string.IsNullOrWhiteSpace(item.Value))

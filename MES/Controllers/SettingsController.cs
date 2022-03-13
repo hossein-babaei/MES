@@ -32,13 +32,15 @@ using MES.Application.Library.StaticContents;
 using MES.Application.Web.Helpers;
 using MES.Application.Web.Interfaces;
 using MES.Application.Web.Extensions;
+using MES.Application.ViewModels.System;
+using MES.Mvc.Helpers;
 
 namespace MES.Controllers
 {
     [Authorize("Authorization")]
     [Module("Administration")]
     [SubModule("System", "SYS")]
-    public class SettingsController : Controller
+    public class SettingsController : BaseController
     {
         private readonly IReadTranslates _rt;
         private readonly ApplicationDbContext db;
@@ -50,9 +52,8 @@ namespace MES.Controllers
         private readonly ISystemRouteService _routeService;
         private readonly IWorkflowInfoService _workflowInfoService;
         private readonly IWorkflowStepService _workflowStepService;
-        private readonly IStringLocalizer<MessageResource> _localizer;
-        private readonly string culture = CultureInfo.CurrentCulture.Name;
         private readonly IMemoryCache _memoryCache;
+        private readonly ISystemTranslateService _systemTranslateService;
 
 
         public SettingsController(
@@ -67,7 +68,8 @@ namespace MES.Controllers
             IWorkflowInfoService workflowInfoService,
             IWorkflowStepService workflowStepService,
             IStringLocalizer<MessageResource> localizer,
-            IMemoryCache memoryCache)
+            IMemoryCache memoryCache,
+            ISystemTranslateService systemTranslateService)
         {
             _rt = rt;
             db = context;
@@ -81,6 +83,7 @@ namespace MES.Controllers
             _workflowStepService = workflowStepService;
             _localizer = localizer;
             _memoryCache = memoryCache;
+            _systemTranslateService = systemTranslateService;
         }
 
         [HttpPost]
@@ -135,7 +138,8 @@ namespace MES.Controllers
                 return BadRequest();
             }
 
-            if (await db.SystemLanguage.AnyAsync(a => a.Name.Equals(culture)))
+            long? languageId = await _systemLanguageService.GetLanguageIdByCultureName(culture);
+            if (languageId.HasValue)
             {
                 Response.Cookies.Append(CookieRequestCultureProvider.DefaultCookieName,
                     CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture)),
@@ -151,20 +155,20 @@ namespace MES.Controllers
         [ActionFunction("System Language")]
         public async Task<IActionResult> SystemLanguage()
         {
-            return View(await db.SystemLanguage.OrderBy(a => a.Id).ToListAsync());
+            return View(await _systemLanguageService.Get());
         }
 
         [HttpGet]
         [Display(Name = "Create System Language")]
         public async Task<IActionResult> CreateSystemLanguage()
         {
-            var currentLanguages = await db.SystemLanguage.AsNoTracking().Select(a => a.Name).ToListAsync();
+            var currentLanguages = await _systemLanguageService.Get();
 
             GetCultures cultures = new GetCultures();
-            var cultureList = cultures.GetAll().Where(a => !currentLanguages.Contains(a.Name)).OrderBy(a => a.Name).ToList();
+            var cultureList = cultures.GetAll().Where(a => !currentLanguages.Select(x => x.Name).Contains(a.Name)).OrderBy(a => a.Name).ToList();
 
             var firstItem = cultureList.First();
-            var model = new SystemLanguage
+            var model = new SystemLanguageViewModel
             {
                 DisplayName = firstItem.DisplayName,
                 IsActive = true,
@@ -183,42 +187,23 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Language")]
         [ActionFunction("System Language")]
-        public async Task<IActionResult> CreateSystemLanguage(SystemLanguage s)
+        public async Task<IActionResult> CreateSystemLanguage(SystemLanguageViewModel s)
         {
             if (ModelState.IsValid)
             {
-                db.Add(s);
+                var result = TranslateMessage(await _systemLanguageService.Create(s));
                 try
                 {
-                    await db.SaveChangesAsync();
+                    await _unitOfWork.CommitAsync();
 
-                    var enLanguageId = await db.SystemLanguage.AsNoTracking().Where(a => a.Name.Equals("en-US")).Select(a => a.Id).SingleAsync();
-                    var enTranslateList = await db.SystemTranslate.AsNoTracking().Where(a => a.LanguageId.Equals(enLanguageId)).ToListAsync();
-
-                    List<SystemTranslate> listToAdd = new();
-
-                    foreach (var t in enTranslateList)
-                    {
-                        listToAdd.Add(new SystemTranslate
-                        {
-                            Key = t.Key,
-                            LanguageId = s.Id,
-                            SystemType = t.SystemType,
-                            Type = t.Type,
-                            Value = t.Value
-                        });
-                    }
-
-                    db.AddRange(listToAdd.AsEnumerable());
-
-                    await db.SaveChangesAsync();
-
-                    TempData.Put("Notification", _notification.GlobalSuccess());
+                    result.AddRange(TranslateMessage(await _systemTranslateService.CreateSystemTranslateForNewLanguage(s.Id)));
+                    result.Add(SuccessMessage());
                 }
                 catch (Exception e)
                 {
-                    TempData.Put("Notification", _notification.GlobalException(e));
+                    result.Add(ExceptionMessage(e.Message));
                 }
+                TempData.Put("NotificationList", result);
             }
             else
                 TempData.Put("Notification", _notification.GlobalFormInvalid());
@@ -232,45 +217,38 @@ namespace MES.Controllers
         [ActionFunction("System Language")]
         public async Task<IActionResult> EditSystemLanguage(string id)
         {
-            var currentLanguages = await db.SystemLanguage.AsNoTracking().Where(a => !a.RowId.Equals(id)).Select(a => a.Name).ToListAsync();
+            var currentLanguages = await _systemLanguageService.Get();
+            currentLanguages = currentLanguages.Where(a => !a.RowId.Equals(id)).ToList();
 
             GetCultures cultures = new();
-            ViewData["CultureList"] = cultures.GetAll().Where(a => !currentLanguages.Contains(a.Name)).OrderBy(a => a.Name).ToList();
+            ViewData["CultureList"] = cultures.GetAll().Where(a => !currentLanguages.Select(a => a.Name).Contains(a.Name)).OrderBy(a => a.Name).ToList();
 
-            return PartialView("~/Views/Settings/Edit/SystemLanguage.cshtml", await db.SystemLanguage.AsNoTracking().FirstOrDefaultAsync(a => a.RowId.Equals(id)));
+            return PartialView("~/Views/Settings/Edit/SystemLanguage.cshtml", await _systemLanguageService.Find(id));
         }
 
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit System Language")]
         [ActionFunction("System Language")]
-        public async Task<IActionResult> EditSystemLanguage(SystemLanguage s)
+        public async Task<IActionResult> EditSystemLanguage(SystemLanguageViewModel s)
         {
             if (ModelState.IsValid)
             {
-                var item = await db.SystemLanguage.FindAsync(s.Id);
-                item.IsActive = s.IsActive;
-                item.DisplayName = s.DisplayName;
-                item.LanguageShortName = s.LanguageShortName;
-                item.Name = s.Name;
-                item.NativeName = s.NativeName;
-                item.RegionShortName = s.RegionShortName;
-
-                db.Update(item);
+                var result = TranslateMessage(await _systemLanguageService.Update(s));
                 try
                 {
-                    await db.SaveChangesAsync();
-                    TempData.Put("Notification", _notification.GlobalSuccess());
+                    await _unitOfWork.CommitAsync();
+                    result.Add(SuccessMessage());
                 }
                 catch (Exception e)
                 {
-                    TempData.Put("Notification", _notification.GlobalException(e));
+                    result.Add(ExceptionMessage(e.Message));
                 }
             }
             else
                 TempData.Put("Notification", _notification.GlobalFormInvalid());
 
-            return RedirectToAction("SystemLanguage");
+            return RedirectToAction(nameof(SystemLanguage));
         }
         #endregion
 
@@ -279,22 +257,13 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "System Translate List")]
         [ActionFunction("System Translate")]
-        public async Task<IActionResult> SystemTranslate(int? p, int? size, bool clearSearch = false)
+        public async Task<IActionResult> SystemTranslate(int? p, int? size)
         {
-           
-            ViewData["Languages"] = await db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).ToListAsync();
+            ViewData["Languages"] = await _systemLanguageService.GetActiveLanguages();
             int pageNum = p ?? 1;
             int pageSize = size ?? PagedListDefaults.GetPageSize();
 
-            if (clearSearch)
-                _memoryCache.Remove("TranslateSearchQuery");
-
-            var searchQuery = _memoryCache.Get("TranslateSearchQuery");
-
-            if (searchQuery != null)
-                ViewData["Data"] = await db.SystemTranslate.FromSqlRaw(searchQuery.ToString()).Include(a => a.SystemLanguage).OrderByDescending(a => a.Id).ToPagedListAsync(pageNum, pageSize);
-            else
-                ViewData["Data"] = await db.SystemTranslate.Include(a => a.SystemLanguage).OrderByDescending(a => a.Id).ToPagedListAsync(pageNum, pageSize);
+            ViewData["Data"] = await _systemTranslateService.GetManagementData(pageNum, pageSize);
             return View();
         }
 
@@ -302,7 +271,7 @@ namespace MES.Controllers
         [Display(Name = "Create System Translate")]
         public async Task<IActionResult> CreateSystemTranslate()
         {
-            ViewData["Languages"] = await db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).ToListAsync();
+            ViewData["Languages"] = await _systemLanguageService.GetActiveLanguages();
             return PartialView("~/Views/Settings/Create/SystemTranslate.cshtml");
         }
 
@@ -310,28 +279,29 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Translate")]
         [ActionFunction("System Translate")]
-        public async Task<IActionResult> CreateSystemTranslate(SystemTranslate t)
+        public async Task<IActionResult> CreateSystemTranslate(SystemTranslateViewModel t)
         {
             if (ModelState.IsValid)
             {
                 // checking duplicate
-                if (await db.SystemTranslate.AnyAsync(a => a.Key.Equals(t.Key) && a.Type.Equals(t.Type) && a.LanguageId.Equals(t.LanguageId)))
+                if (await _systemTranslateService.Any(t.Key, t.Type, t.LanguageId.Value))
                 {
                     TempData.Put("Notification", _notification.CustomError(_localizer["This translation has already been inserted."].ToString()));
                     return Redirect(Request.Headers["Referer"].ToString());
                 }
 
                 t.SystemType = (SystemTranslateSystemTypes)t.Type;
-                db.Add(t);
+                var result = TranslateMessage(await _systemTranslateService.Create(t));
                 try
                 {
-                    await db.SaveChangesAsync();
-                    TempData.Put("Notification", _notification.GlobalSuccess());
+                    await _unitOfWork.CommitAsync();
+                    result.Add(SuccessMessage());
                 }
                 catch (Exception e)
                 {
-                    TempData.Put("Notification", _notification.GlobalException(e));
+                    result.Add(ExceptionMessage(e.Message));
                 }
+                TempData.Put("NotificationList", result);
             }
             else
                 TempData.Put("Notification", _notification.GlobalFormInvalid());
@@ -345,31 +315,26 @@ namespace MES.Controllers
         [ActionFunction("System Translate")]
         public async Task<IActionResult> EditSystemTranslate(string id)
         {
-            ViewData["Languages"] = await db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).ToListAsync();
-            return PartialView("~/Views/Settings/Edit/SystemTranslate.cshtml", await db.SystemTranslate.AsNoTracking().FirstAsync(a => a.RowId.Equals(id)));
+            ViewData["Languages"] = await _systemLanguageService.GetActiveLanguages();
+            return PartialView("~/Views/Settings/Edit/SystemTranslate.cshtml", await _systemTranslateService.Find(id));
         }
 
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit System Translate")]
         [ActionFunction("System Translate")]
-        public async Task<IActionResult> EditSystemTranslate(SystemTranslate t)
+        public async Task<IActionResult> EditSystemTranslate(SystemTranslateViewModel t)
         {
             if (ModelState.IsValid)
             {
                 // checking duplicate
-                if (!await db.SystemTranslate.AnyAsync(a => a.Key.Equals(t.Key) && a.LanguageId.Equals(t.LanguageId) && a.Type.Equals(t.Type) && !a.Id.Equals(t.Id)))
+                if (!await _systemTranslateService.Any(t.Id, t.Key, t.Type, t.LanguageId.Value))
                 {
-                    var i = await db.SystemTranslate.FindAsync(t.Id);
-                    i.LanguageId = t.LanguageId;
-                    i.Key = t.Key;
-                    i.Value = t.Value;
-                    i.Type = t.Type;
-                    db.Update(i);
+                    var result = TranslateMessage(await _systemTranslateService.Update(t));
                     try
                     {
-                        await db.SaveChangesAsync();
-                        TempData.Put("Notification", _notification.GlobalSuccess());
+                        await _unitOfWork.CommitAsync();
+                        result.Add(SuccessMessage());
 
                         //create workflow info and first step
                         //var routeInfo = await _routeService.FindFunctionIdAndRouteIdByRouteName("Save Edit System Translate");
@@ -407,13 +372,14 @@ namespace MES.Controllers
                         //close workflow
                         // await _workflowInfoService.CloseWorkflow("239", 3, _userManager.GetUserId(User), WorkflowStepStatus.Approve);
 
-                        await _unitOfWork.CommitAsync();
+                        //await _unitOfWork.CommitAsync();
 
                     }
                     catch (Exception e)
                     {
-                        TempData.Put("Notification", _notification.GlobalException(e));
+                        result.Add(ExceptionMessage(e.Message));
                     }
+                    TempData.Put("NotificationList", result);
                 }
                 else
                     TempData.Put("Notification", _notification.CustomError(_localizer["This translation has already been inserted."].ToString()));
@@ -430,7 +396,7 @@ namespace MES.Controllers
         /// </summary>
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
-        [Display(Name = "Update System Translate Keys ")]
+        [Display(Name = "Update System Translate Keys")]
         [ActionFunction("System Translate")]
         public async Task<IActionResult> UpdateSystemTranslateKeys()
         {
@@ -450,19 +416,14 @@ namespace MES.Controllers
         public async Task<IActionResult> UpdateResources(int languageId)
         {
             //getting system translate as list
-            var query = db.SystemTranslate.Where(a => !string.IsNullOrWhiteSpace(a.Value)).AsQueryable();
-
-            if (languageId != 0)
-                query = query.Where(a => a.LanguageId.Equals(languageId));
-
-            var data = await query.AsNoTracking().ToListAsync();
+            var data = await _systemTranslateService.GetSystemTranslates(languageId);
 
             //getting system languages as list
-            var languages = new List<SystemLanguage>();
+            var languages = new List<SystemLanguageViewModel>();
             if (languageId != 0)
-                languages.Add(await db.SystemLanguage.FindAsync(languageId));
+                languages.Add(await _systemLanguageService.Find(languageId));
             else
-                languages.AddRange(await db.SystemLanguage.AsNoTracking().ToListAsync());
+                languages.AddRange(await _systemLanguageService.Get());
 
             var controllerMessages = data.Where(a => a.Type.Equals((byte)SystemTranslateTypes.ControllerMessages)).ToList();
             var dataAnnotations = data.Where(a => a.Type.Equals((byte)SystemTranslateTypes.DataAnnotations)).ToList();

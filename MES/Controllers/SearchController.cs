@@ -1,8 +1,6 @@
-﻿using MES.Infra.Data.Context;
-using MES.Mvc.Models;
+﻿using MES.Mvc.Models;
 using MES.Application.Library.Extenstions;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,34 +14,34 @@ using Microsoft.Extensions.Caching.Distributed;
 using Newtonsoft.Json;
 using AutoMapper;
 using MES.Application.Library.Models;
-using MES.Application.Library.Extensions;
 using MES.Application.Web.Extensions;
 using Microsoft.Extensions.Localization;
-using System.Globalization;
+using MES.Mvc.Helpers;
 
 namespace MES.Mvc.Controllers
 {
-    public class SearchController : Controller
+    public class SearchController : BaseController
     {
-        private readonly ApplicationDbContext db;
         private readonly IMemoryCache _memoryCache;
         private readonly IDistributedCache _distributedCache;
         private readonly ISystemUserService _userService;
         private readonly IAdvancedSearchService _advancedSearch;
         private readonly IMapper _autoMapper;
-        private readonly IStringLocalizer<MessageResource> _localizer;
+        private readonly ISystemLoginSliderService _loginSliderService;
+        private readonly ISystemLanguageService _systemLanguageService;
+        private readonly ISystemTranslateService _systemTranslateService;
 
-        private readonly string culture = CultureInfo.CurrentCulture.Name;
-
-        public SearchController(ApplicationDbContext context, IMemoryCache memoryCache, IDistributedCache distributedCache, ISystemUserService userService, IAdvancedSearchService advancedSearch, IMapper autoMapper, IStringLocalizer<MessageResource> localizer)
+        public SearchController(IMemoryCache memoryCache, IDistributedCache distributedCache, ISystemUserService userService, IAdvancedSearchService advancedSearch, IMapper autoMapper, IStringLocalizer<MessageResource> localizer, ISystemLoginSliderService loginSliderService, ISystemLanguageService systemLanguageService, ISystemTranslateService systemTranslateService)
         {
-            db = context;
             _memoryCache = memoryCache;
             _distributedCache = distributedCache;
             _userService = userService;
             _advancedSearch = advancedSearch;
             _autoMapper = autoMapper;
             _localizer = localizer;
+            _loginSliderService = loginSliderService;
+            _systemLanguageService = systemLanguageService;
+            _systemTranslateService = systemTranslateService;
         }
 
         [HttpPost("/get-enum-values")]
@@ -98,8 +96,8 @@ namespace MES.Mvc.Controllers
         {
             request.SortBy = string.IsNullOrWhiteSpace(request.SortBy) ? "Id" : request.SortBy;
             request.SortType = string.IsNullOrWhiteSpace(request.SortType) ? "desc" : request.SortType;
-
-            var data = await db.SystemLoginSlider.FromSqlRaw(_advancedSearch.MakeQuery(request.Input, "SystemLoginSlider")).OrderBy(request.SortBy, request.SortType).ToListAsync();
+            
+            var data = await _loginSliderService.GetRawList(_advancedSearch.MakeQuery(request.Input, "SystemLoginSlider"));
 
             ViewData["Response"] = new SearchDataResponseModel()
             {
@@ -108,7 +106,7 @@ namespace MES.Mvc.Controllers
                 SortType = request.SortType
             };
 
-            return PartialView(data);
+            return PartialView(data.AsQueryable().OrderBy(request.SortBy, request.SortType).ToList());
         }
 
         [HttpPost]
@@ -117,7 +115,7 @@ namespace MES.Mvc.Controllers
             request.SortBy = string.IsNullOrWhiteSpace(request.SortBy) ? "Id" : request.SortBy;
             request.SortType = string.IsNullOrWhiteSpace(request.SortType) ? "desc" : request.SortType;
 
-            var data = await db.SystemLanguage.FromSqlRaw(_advancedSearch.MakeQuery(request.Input, "SystemLanguage")).OrderBy(request.SortBy, request.SortType).ToListAsync();
+            var data = await _systemLanguageService.GetRawList(_advancedSearch.MakeQuery(request.Input, "SystemLanguage"));
 
             ViewData["Response"] = new SearchDataResponseModel()
             {
@@ -126,7 +124,7 @@ namespace MES.Mvc.Controllers
                 SortType = request.SortType
             };
 
-            return PartialView(data);
+            return PartialView(data.AsQueryable().OrderBy(request.SortBy, request.SortType).ToList());
         }
 
         #region SystemUser
@@ -140,40 +138,37 @@ namespace MES.Mvc.Controllers
         #endregion
 
         #region SystemTranslate
-        [HttpPost]
-        public async Task<IActionResult> SystemTranslateAutoComplete(string keyword)
-        {
-            var properties = await
-                (from a in db.SystemSearchModel
-                 join b in db.SystemSearchModelProperties on a.Id equals b.SystemSearchModelId
-                 where b.AutoCompleteStatus
-                 select b.Name)
-                .AsNoTracking().ToListAsync();
+        //[HttpPost]
+        //public async Task<IActionResult> SystemTranslateAutoComplete(string keyword)
+        //{
+        //    var properties = await
+        //        (from a in db.SystemSearchModel
+        //         join b in db.SystemSearchModelProperties on a.Id equals b.SystemSearchModelId
+        //         where b.AutoCompleteStatus
+        //         select b.Name)
+        //        .AsNoTracking().ToListAsync();
 
-            var query = AutoCompleteQueryBuilder.Build("SystemTranslate", keyword, "Id", properties);
+        //    var query = AutoCompleteQueryBuilder.Build("SystemTranslate", keyword, "Id", properties);
 
-            var data = await db.SystemTranslate.FromSqlRaw(query).Include(a => a.SystemLanguage).Select(a => new { a.Key, a.Value, a.SystemLanguage.Name }).Take(30).ToListAsync();
+        //    var data = await db.SystemTranslate.FromSqlRaw(query).Include(a => a.SystemLanguage).Select(a => new { a.Key, a.Value, a.SystemLanguage.Name }).Take(30).ToListAsync();
 
-            return Json(
-                new
-                {
-                    Columns = new
-                    {
-                        Col1 = _localizer["Key"],
-                        Col2 = _localizer["Value"],
-                        Col3 = _localizer["Language"]
-                    },
-                    Data = data
-                });
-        }
+        //    return Json(
+        //        new
+        //        {
+        //            Columns = new
+        //            {
+        //                Col1 = _localizer["Key"],
+        //                Col2 = _localizer["Value"],
+        //                Col3 = _localizer["Language"]
+        //            },
+        //            Data = data
+        //        });
+        //}
 
         [HttpPost]
         public async Task<IActionResult> SystemTranslateSearchModel(PagedListRequestModel request)
         {
-            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-
-            var data = await db.SystemTranslate.FromSqlRaw(_advancedSearch.MakeQuery(request.Input, "SystemTranslate")).Include(a => a.SystemLanguage)
-                .OrderBy(request.SortBy, request.SortType).ToPagedListAsync(request);
+            var data = await _systemTranslateService.GetManagementData(request, _advancedSearch.MakeQuery(request.Input, "SystemTranslate"));
 
             ViewData["Data"] = data;
 

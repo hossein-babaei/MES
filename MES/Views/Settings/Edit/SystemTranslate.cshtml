@@ -1,7 +1,8 @@
-﻿@model SystemTranslate
+﻿@using MES.Application.ViewModels.System
+@model SystemTranslateViewModel
 
 @{
-    var languages = (List<SystemLanguage>)ViewData["Languages"];
+    var languages = (List<SystemLanguageViewModel>)ViewData["Languages"];
 }
 
 <div class="modal-dialog modal-lg" role="document">

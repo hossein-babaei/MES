@@ -8,13 +8,49 @@ namespace MES.Application.ViewModels.System
     public class SystemTranslateViewModel
     {
         public long Id { get; set; }
+
+        [Display(Name = "SystemTranslateViewModel**Key")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
         public string Key { get; set; }
+
+        [Display(Name = "SystemTranslateViewModel**Value")]
         public string Value { get; set; }
-        public SystemTranslateTypes Type { get; set; }
+
+        [Display(Name = "SystemTranslateViewModel**Type")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [EnumDataType(typeof(SystemTranslateTypes))]
+        public SystemTranslateTypes Type { get; set; } = SystemTranslateTypes.ViewsAndContents;
+
+        [EnumDataType(typeof(SystemTranslateSystemTypes))]
+        [IgnoreProperty]
         public SystemTranslateSystemTypes? SystemType { get; set; }
+
         public DateTime CreateDateTime { get; set; } = DateTime.Now;
         public DateTime LastModifiedDateTime { get; set; } = DateTime.Now;
-        public long LanguageId { get; set; }
+
+        [Display(Name = "SystemTranslateViewModel**Language")]
+        public long? LanguageId { get; set; }
+        public string RowId { get; set; }
+    }
+
+    public class SystemTranslateManagementViewModel
+    {
+        public long Id { get; set; }
+
+        [Display(Name = "SystemTranslateManagementViewModel**Key")]
+        public string Key { get; set; }
+
+        [Display(Name = "SystemTranslateManagementViewModel**Value")]
+        public string Value { get; set; }
+
+        [Display(Name = "SystemTranslateManagementViewModel**Type")]
+        public SystemTranslateTypes Type { get; set; }
+
+        [Display(Name = "SystemTranslateManagementViewModel**LanguageName")]
+        public string LanguageName { get; set; }
+
+        [Display(Name = "SystemTranslateManagementViewModel**RegionShortName")]
+        public string RegionShortName { get; set; }
         public string RowId { get; set; }
     }
 

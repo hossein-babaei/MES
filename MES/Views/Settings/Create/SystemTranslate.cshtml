@@ -1,8 +1,9 @@
-﻿@model SystemTranslate
+﻿@using MES.Application.ViewModels.System
+@model SystemTranslateViewModel
 
 @{
     var currentLanguage = CultureInfo.CurrentCulture.Name;
-    var languages = (List<SystemLanguage>)ViewData["Languages"];
+    var languages = (List<SystemLanguageViewModel>)ViewData["Languages"];
 }
 
 <div class="modal-dialog modal-lg" role="document">
@@ -23,7 +24,7 @@
                             <select asp-for="LanguageId" class="form-control select2-single">
                                 @foreach (var item in languages)
                                 {
-                                    <!option value="@item.Id" @if (currentLanguage.Equals(item.Name)) { <text>selected</text> }>@item.Name | @item.NativeName</!option>
+                                    <!option value="@item.Id" @if (currentLanguage.Equals(item.Name)) { <text> selected</text> }>@item.Name | @item.NativeName</!option>
                                 }
                             </select>
                         </fieldset>

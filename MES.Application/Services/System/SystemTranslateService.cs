@@ -5,12 +5,13 @@ using MES.Application.Library.Enums;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemTranslate;
+using MES.Domain.Commands.System.SystemTranslate.Custom;
 using MES.Domain.Core.Bus;
 using MES.Domain.Core.Commands;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
 using Microsoft.EntityFrameworkCore;
-using System;
+using MES.Application.Library.Extenstions;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -31,6 +32,21 @@ namespace MES.Application.Services.System
             _repository = repository;
         }
 
+        public async Task<bool> Any(string key, SystemTranslateTypes type, long languageId)
+        {
+            return await _repository.Get().AnyAsync(a => a.Key.Equals(key) && a.Type.Equals(type) && a.LanguageId.Equals(languageId));
+        }
+
+        public async Task<bool> Any(long id, string key, SystemTranslateTypes type, long languageId)
+        {
+            return await _repository.Get().AnyAsync(a => a.Key.Equals(key) && a.Type.Equals(type) && a.LanguageId.Equals(languageId) && !a.Id.Equals(id));
+        }
+
+        public async Task<List<PresentationNotifierModel>> CreateSystemTranslateForNewLanguage(long newLanguageId)
+        {
+            return await _bus.SendCommand(new CreateSystemTranslateForNewLanguageCommand { LanguageId = newLanguageId });
+        }
+
         public async Task<List<ClientSideTranslatesVM>> GetClientSideTranslates(List<string> translateKeys)
         {
             return await _repository.Get().Include(a => a.SystemLanguage).AsNoTracking()
@@ -38,9 +54,32 @@ namespace MES.Application.Services.System
                 .ProjectTo<ClientSideTranslatesVM>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
 
+        public async Task<IPagedList<SystemTranslateManagementViewModel>> GetManagementData(int pageNumber, int pageSize)
+        {
+            return await _repository.Get().Include(a => a.SystemLanguage).AsNoTracking()
+                .ProjectTo<SystemTranslateManagementViewModel>(_autoMapper.ConfigurationProvider).OrderByDescending(a => a.Id).ToPagedListAsync(pageNumber, pageSize);
+        }
+
+        public async Task<IPagedList<SystemTranslateManagementViewModel>> GetManagementData(PagedListRequestModel requestModel, string query)
+        {
+            return await _repository.RawSql(query).Include(a => a.SystemLanguage).AsNoTracking()
+                .ProjectTo<SystemTranslateManagementViewModel>(_autoMapper.ConfigurationProvider)
+                .OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel.PageNumber.Value, requestModel.PageSize.Value);
+        }
+
         public async Task<List<SystemTranslateViewModel>> GetSystemTranslates(List<long> systemTranslateIdList)
         {
             return await _repository.Get().AsNoTracking().Where(a => systemTranslateIdList.Contains(a.Id)).ProjectTo<SystemTranslateViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
+        }
+
+        public async Task<List<SystemTranslateViewModel>> GetSystemTranslates(long languageId)
+        {
+            var query = _repository.Get().AsNoTracking().Where(a => !string.IsNullOrWhiteSpace(a.Value)).AsQueryable();
+
+            if (languageId != 0)
+                query = query.Where(a => a.LanguageId.Equals(languageId));
+
+            return await query.ProjectTo<SystemTranslateViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
 
         public async Task<List<TemplateSystemTranslateVM>> GetSystemTranslatesVM()
