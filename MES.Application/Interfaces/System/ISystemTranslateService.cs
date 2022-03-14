@@ -20,7 +20,10 @@ namespace MES.Application.Interfaces.System
         Task<List<TemplateSystemTranslateVM>> GetSystemTranslatesVM();
         Task<List<PresentationNotifierModel>> UpdateRange(IEnumerable<SystemTranslateViewModel> list);
         Task<List<PresentationNotifierModel>> CreateSystemTranslateForNewLanguage(long newLanguageId);
+        Task<SystemTranslateManagementViewModel> GetManagementItem(string rowId);
         Task<IPagedList<SystemTranslateManagementViewModel>> GetManagementData(int pageNumber, int pageSize);
         Task<IPagedList<SystemTranslateManagementViewModel>> GetManagementData(PagedListRequestModel requestModel, string query);
+        Task<List<GroupTranslateViewModel>> GetGroupTranslateData(string keyword, long languageId);
+        Task<List<PresentationNotifierModel>> SaveGroupTranslate(string idList, string newTranslate);
     }
 }

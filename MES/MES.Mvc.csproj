@@ -92,6 +92,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Infra.Data\MES.Infra.Data.csproj" />
     <ProjectReference Include="..\Infra.IoC\MES.Infra.IoC.csproj" />
+    <ProjectReference Include="..\MES.Application.Scheduler\MES.Domain.Scheduler.csproj" />
     <ProjectReference Include="..\MES.Application.Web\MES.Application.Web.csproj" />
     <ProjectReference Include="..\MES.Application\MES.Application.csproj" />
     <ProjectReference Include="..\MES.Infra.Data.Base\MES.Infra.Data.Base.csproj" />

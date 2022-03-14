@@ -1,4 +1,4 @@
-﻿@model IEnumerable<SystemHelp>
+﻿@model IEnumerable<MES.Application.ViewModels.System.SystemHelpWithUserViewModel>
 
 <div class="modal-dialog modal-lg" role="document">
     <div class="modal-content">
@@ -18,7 +18,7 @@
                             <th width="50">#</th>
                             <th>@Html.DisplayNameFor(model => model.ValidFrom)</th>
                             <th>@Html.DisplayNameFor(model => model.ValidTo)</th>
-                            <th>@Localizer["Admin"]</th>
+                            <th>@Html.DisplayNameFor(model => model.UserFullname)</th>
                             <th>@Html.DisplayNameFor(model => model.Content)</th>
                         </tr>
                     </thead>
@@ -36,7 +36,7 @@
                                 {
                                     <td>@Localizer["Current"]</td>
                                 }
-                                <td>@item.ApplicationUser.Firstname @item.ApplicationUser.Lastname</td>
+                                <td>@item.UserFullname</td>
                                 <td class="font-sm">@Html.Raw(item.Content)</td>
                             </tr>
                             i++;

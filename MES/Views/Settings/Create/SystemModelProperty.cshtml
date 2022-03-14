@@ -1,7 +1,8 @@
-﻿@model SystemModelProperty
+﻿@using MES.Application.ViewModels.System
+@model SystemModelPropertyViewModel
 
 @{
-    var systemModelInfo = (SystemModel)ViewData["SystemModelInfo"];
+    var systemModelInfo = (SystemModelViewModel)ViewData["SystemModelInfo"];
 }
 
 <div class="modal fade" id="create-modal" tabindex="-1" role="dialog" aria-hidden="true">

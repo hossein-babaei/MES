@@ -54,6 +54,15 @@ namespace MES.Application.ViewModels.System
         public string RowId { get; set; }
     }
 
+    public class GroupTranslateViewModel
+    {
+        public long Id { get; set; }
+        public string Key { get; set; }
+        public string Model { get; set; }
+        public string Value { get; set; }
+        public string Language { get; set; }
+    }
+
     public class ClientSideTranslatesVM
     {
         public string Key { get; set; }

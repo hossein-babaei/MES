@@ -89,6 +89,8 @@ namespace MES.Application.AutoMapper
             CreateMap<SystemFunction, SystemFunctionViewModel>();
 
             CreateMap<SystemHelp, SystemHelpViewModel>();
+            CreateMap<SystemHelp, SystemHelpWithUserViewModel>()
+                .ForMember(dto => dto.UserFullname, conf => conf.MapFrom(a => a.ApplicationUser.Firstname + " " + a.ApplicationUser.Lastname));
             CreateMap<SystemHelp, TemplateSystemHelpVM>();
 
             CreateMap<SystemLanguage, SystemLanguageViewModel>();

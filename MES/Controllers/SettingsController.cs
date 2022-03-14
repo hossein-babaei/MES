@@ -34,6 +34,7 @@ using MES.Application.Web.Interfaces;
 using MES.Application.Web.Extensions;
 using MES.Application.ViewModels.System;
 using MES.Mvc.Helpers;
+using MES.Application.Library.PresentationNotifier;
 
 namespace MES.Controllers
 {
@@ -54,6 +55,10 @@ namespace MES.Controllers
         private readonly IWorkflowStepService _workflowStepService;
         private readonly IMemoryCache _memoryCache;
         private readonly ISystemTranslateService _systemTranslateService;
+        private readonly ISystemHelpService _systemHelpService;
+        private readonly ISystemLoginSliderService _systemLoginSliderService;
+        private readonly ISystemModelService _systemModelService;
+        private readonly ISystemModelPropertyService _systemModelPropertyService;
 
 
         public SettingsController(
@@ -69,7 +74,11 @@ namespace MES.Controllers
             IWorkflowStepService workflowStepService,
             IStringLocalizer<MessageResource> localizer,
             IMemoryCache memoryCache,
-            ISystemTranslateService systemTranslateService)
+            ISystemTranslateService systemTranslateService,
+            ISystemHelpService systemHelpService,
+            ISystemLoginSliderService systemLoginSliderService,
+            ISystemModelService systemModelService,
+            ISystemModelPropertyService systemModelPropertyService)
         {
             _rt = rt;
             db = context;
@@ -84,6 +93,10 @@ namespace MES.Controllers
             _localizer = localizer;
             _memoryCache = memoryCache;
             _systemTranslateService = systemTranslateService;
+            _systemHelpService = systemHelpService;
+            _systemLoginSliderService = systemLoginSliderService;
+            _systemModelService = systemModelService;
+            _systemModelPropertyService = systemModelPropertyService;
         }
 
         [HttpPost]
@@ -522,28 +535,7 @@ namespace MES.Controllers
             if (string.IsNullOrWhiteSpace(keyword))
                 return BadRequest(_localizer["Keyword is null."].ToString());
 
-            var data = await db.SystemTranslate.Include(a => a.SystemLanguage)
-                .Where(a => a.Key.Contains("**") && a.SystemType.Value.Equals(SystemTranslateSystemTypes.AnnotationDisplayName) && a.LanguageId.Value.Equals(languageId))
-                .Select(a => new GroupAnnotationTranslateVM
-                {
-                    Id = a.Id,
-                    Key = a.Key,
-                    Value = string.IsNullOrEmpty(a.Value) ? "---" : a.Value,
-                    Language = $"{a.SystemLanguage.Name}"
-                })
-                .ToListAsync();
-
-            foreach (var item in data.AsParallel())
-            {
-                var arr = item.Key.Split("**");
-                item.Model = arr[0];
-                item.Key = arr[1];
-            }
-
-            data = data.Where(a => a.Key.ToLowerInvariant().Equals(keyword.ToLowerInvariant())).ToList();
-
-            //return Json(new { data, languageId, keyword });
-            return Json(data);
+            return Json(await _systemTranslateService.GetGroupTranslateData(keyword, languageId));
         }
 
         [HttpPost]
@@ -552,30 +544,19 @@ namespace MES.Controllers
         [ActionFunction("System Translate")]
         public async Task<IActionResult> SaveGroupAnnotationTranslate(string idList, string newTranslate)
         {
-            var arr = idList.Split(',');
-            List<long> ids = new();
-            foreach (var item in arr)
-            {
-                ids.Add(Convert.ToInt64(item));
-            }
-
-            var data = await db.SystemTranslate.Where(a => ids.Contains(a.Id)).ToListAsync();
-            foreach (var item in data)
-            {
-                item.Value = newTranslate;
-            }
-
-            db.UpdateRange(data.AsEnumerable());
+            var result = new List<PresentationNotifierModel>();
 
             try
             {
-                await db.SaveChangesAsync();
-                TempData.Put("Notification", _notification.GlobalSuccess());
+                result = TranslateMessage(await _systemTranslateService.SaveGroupTranslate(idList, newTranslate));
+
+                result.Add(SuccessMessage());
             }
             catch (Exception e)
             {
-                TempData.Put("Notification", _notification.GlobalException(e));
+                result.Add(ExceptionMessage(e.Message));
             }
+            TempData.Put("NotificationList", result);
 
             return Redirect(Request.Headers["Referer"].ToString());
         }
@@ -627,7 +608,7 @@ namespace MES.Controllers
         [ActionFunction("System Help")]
         public async Task<IActionResult> GetHelpHistory(long id)
         {
-            return PartialView("_SystemHelpHistory", await db.SystemHelp.Include(a => a.ApplicationUser).Where(a => a.SystemTranslateId.Equals(id)).OrderBy(a => a.ValidFrom).ToListAsync());
+            return PartialView("_SystemHelpHistory", await _systemHelpService.GetHelpHistory(id));
         }
 
         [HttpGet("{controller}/{action}/{translateId}")]
@@ -638,11 +619,11 @@ namespace MES.Controllers
 
             ViewData["ReturnUrl"] = returnUrl;
 
-            var item = await db.SystemTranslate.Include(a => a.SystemLanguage).SingleOrDefaultAsync(a => a.RowId.Equals(translateId));
+            var item = await _systemTranslateService.GetManagementItem(translateId);
             if (item == null) return NotFound();
 
             ViewData["TranslateInfo"] = item;
-            ViewData["History"] = await db.SystemHelp.Include(a => a.ApplicationUser).Where(a => a.SystemTranslateId.Equals(item.Id)).OrderBy(a => a.ValidFrom).ToListAsync();
+            ViewData["History"] = await _systemHelpService.GetHelpHistory(item.Id);
             return View("~/Views/Settings/Create/SystemHelp.cshtml");
         }
 
@@ -650,73 +631,15 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Help")]
         [ActionFunction("System Help")]
-        public async Task<IActionResult> CreateSystemHelp(SystemHelp h, string SystemTranslateRowId)
+        public async Task<IActionResult> CreateSystemHelp(SystemHelpViewModel h)
         {
             if (ModelState.IsValid)
             {
-                var lastItem = await db.SystemHelp.SingleOrDefaultAsync(a => a.SystemTranslateId.Equals(h.SystemTranslateId) && !a.ValidTo.HasValue);
-                if (lastItem != null)
-                {
-                    if (lastItem.Content.Equals(h.Content))
-                    {
-                        TempData.Put("Notification", _notification.CustomError(_localizer["Your content is duplicate."].ToString()));
-                        return Redirect(Request.Headers["Referer"].ToString());
-                    }
+                var result = TranslateMessage(await _systemHelpService.CreateWithLastCheck(h));
+                if (!result.Any(a => a.Type == ViewNotificationTypes.error))
+                    result.Add(SuccessMessage());
 
-                    lastItem.ValidTo = DateTime.Now;
-                    db.Update(lastItem);
-                }
-
-                h.UserId = _userManager.GetUserId(User);
-                db.Add(h);
-                try
-                {
-                    await db.SaveChangesAsync();
-
-                    //create workflow info and first step
-                    //var routeInfo = await _routeService.FindFunctionIdAndRouteIdByRouteName("Create System Help");
-                    //await _workflowInfoService.CreateWorkflow(3, _userManager.GetUserId(User), "Initial Step", routeInfo.FunctionId.Value, routeInfo.RouteId,
-                    //    "Test from controller", "<h2>Created from settings controller<h2/>", string.Empty, new List<string> { _userManager.GetUserId(User) },
-                    //    new List<Application.Library.DTO.WorkflowStepDataDTO>
-                    //    {
-                    //        new Application.Library.DTO.WorkflowStepDataDTO
-                    //        {
-                    //            PropertyName = "Id", PropertyType = WorkflowStepDataPropType.PrimaryKey, PropertyValue = h.Id.ToString()
-                    //        },
-                    //        new Application.Library.DTO.WorkflowStepDataDTO
-                    //        {
-                    //             PropertyName = "SystemTranslateRowId", PropertyType = WorkflowStepDataPropType.RowId, PropertyValue = SystemTranslateRowId
-                    //        }
-                    //    });
-
-                    //create next step
-
-                    //await _workflowStepService.UpdateStatus("239", 3, _userManager.GetUserId(User), 1, WorkflowStepStatus.Approve);
-
-                    //await _workflowStepService.CreateNextStep("239", 3, _userManager.GetUserId(User), 2, "Step 2", "Step 2 message", "<h2>Created from settings controller<h2/>", string.Empty, new List<string> { _userManager.GetUserId(User) },
-                    //    new List<Application.Library.DTO.WorkflowStepDataDTO>
-                    //    {
-                    //        new Application.Library.DTO.WorkflowStepDataDTO
-                    //        {
-                    //            PropertyName = "Id", PropertyType = WorkflowStepDataPropType.PrimaryKey, PropertyValue = h.Id.ToString()
-                    //        },
-                    //        new Application.Library.DTO.WorkflowStepDataDTO
-                    //        {
-                    //             PropertyName = "SystemTranslateRowId", PropertyType = WorkflowStepDataPropType.RowId, PropertyValue = SystemTranslateRowId
-                    //        }
-                    //    }, null);
-
-                    //close workflow
-                    // await _workflowInfoService.CloseWorkflow("239", 3, _userManager.GetUserId(User), WorkflowStepStatus.Approve);
-
-                    //await _unitOfWork.CommitAsync();
-
-                    TempData.Put("Notification", _notification.GlobalSuccess());
-                }
-                catch (Exception e)
-                {
-                    TempData.Put("Notification", _notification.GlobalException(e));
-                }
+                TempData.Put("NotificationList", result);
             }
             else
                 TempData.Put("Notification", _notification.GlobalFormInvalid());
@@ -732,7 +655,7 @@ namespace MES.Controllers
         {
             if (!id.HasValue) return BadRequest();
 
-            var item = await db.SystemHelp.FindAsync(id.Value);
+            var item = await _systemHelpService.Find(id.Value);
             if (item == null) return NotFound();
 
             return View("~/Views/Settings/Edit/SystemHelp.cshtml", item);
@@ -742,23 +665,23 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit System Help")]
         [ActionFunction("System Help")]
-        public async Task<IActionResult> EditSystemHelp(SystemHelp h)
+        public async Task<IActionResult> EditSystemHelp(SystemHelpViewModel h)
         {
             if (ModelState.IsValid)
             {
-                var item = await db.SystemHelp.FindAsync(h.Id);
-                item.Content = h.Content;
-                item.UserId = _userManager.GetUserId(User);
-                db.Update(item);
+                h.UserId = _userManager.GetUserId(User);
+                var result = await _systemHelpService.Update(h);
                 try
                 {
-                    await db.SaveChangesAsync();
-                    TempData.Put("Notification", _notification.GlobalSuccess());
+                    await _unitOfWork.CommitAsync();
+                    result.Add(SuccessMessage());
                 }
                 catch (Exception e)
                 {
-                    TempData.Put("Notification", _notification.GlobalException(e));
+                    result.Add(ExceptionMessage(e.Message));
                 }
+
+                TempData.Put("NotificationList", result);
             }
             else
                 TempData.Put("Notification", _notification.GlobalFormInvalid());
@@ -777,16 +700,17 @@ namespace MES.Controllers
             var item = await db.SystemHelp.FindAsync(id.Value);
             if (item == null) return NotFound();
 
-            db.Remove(item);
+            var result = TranslateMessage(await _systemHelpService.Delete(id.Value));
             try
             {
-                await db.SaveChangesAsync();
-                TempData.Put("Notification", _notification.GlobalSuccess());
+                await _unitOfWork.CommitAsync(); 
+                result.Add(SuccessMessage());
             }
             catch (Exception e)
             {
-                TempData.Put("Notification", _notification.GlobalException(e));
+                result.Add(ExceptionMessage(e.Message));
             }
+            TempData.Put("NotificationList", result);
 
             return Redirect(Request.Headers["Referer"].ToString());
         }
@@ -799,23 +723,23 @@ namespace MES.Controllers
         [ActionFunction("Login Page Slider Management")]
         public async Task<IActionResult> LoginSlider()
         {
-            var languages = await db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).ToListAsync();
+            var languages = await _systemLanguageService.GetActiveLanguages();
             ViewData["Languages"] = languages;
             var languageId = languages.Single(a => a.Name.Equals(culture)).Id;
 
-            if (await db.SystemLoginSlider.AnyAsync(a => a.LanguageId.Equals(languageId)))
-                ViewData["Sequence"] = await db.SystemLoginSlider.AsNoTracking().Where(a => a.LanguageId.Equals(languageId)).MaxAsync(a => a.Sequence) + 1;
+            if (await _systemLoginSliderService.Any(languageId))
+                ViewData["Sequence"] = await _systemLoginSliderService.MaxSequence(languageId) + 1;
             else
                 ViewData["Sequence"] = 1;
 
-            return View(await db.SystemLoginSlider.AsNoTracking().Where(a => a.LanguageId.Equals(languageId)).OrderBy(a => a.Sequence).ToListAsync());
+            return View(await _systemLoginSliderService.GetByLanguageId(languageId));
         }
 
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Login Page Slide")]
         [ActionFunction("Login Page Slider Management")]
-        public async Task<IActionResult> CreateLoginSlider(SystemLoginSlider s, IFormFile picture)
+        public async Task<IActionResult> CreateLoginSlider(SystemLoginSliderViewModel s, IFormFile picture)
         {
             if (!ModelState.IsValid)
             {
@@ -855,17 +779,18 @@ namespace MES.Controllers
                 await picture.CopyToAsync(stream);
             }
 
+            s.Image = fileName;
+            var result = TranslateMessage(await _systemLoginSliderService.Create(s));
             try
             {
-                s.Image = fileName;
-                db.Add(s);
-                await db.SaveChangesAsync();
-                TempData.Put("Notification", _notification.GlobalSuccess());
+                await _unitOfWork.CommitAsync(); 
+                result.Add(SuccessMessage());
             }
             catch (Exception e)
             {
-                TempData.Put("Notification", _notification.GlobalException(e));
+                result.Add(ExceptionMessage(e.Message));
             }
+            TempData.Put("NotificationList", result);
             return Redirect(Request.Headers["Referer"].ToString());
         }
 
@@ -875,14 +800,14 @@ namespace MES.Controllers
         [ActionFunction("Login Page Slider Management")]
         public async Task<IActionResult> EditLoginSlider(long id)
         {
-            return PartialView("~/Views/Settings/Edit/LoginSlider.cshtml", await db.SystemLoginSlider.FindAsync(id));
+            return PartialView("~/Views/Settings/Edit/LoginSlider.cshtml", await _systemLoginSliderService.Find(id));
         }
 
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Login Page Slide")]
         [ActionFunction("Login Page Slider Management")]
-        public async Task<IActionResult> EditLoginSlider(SystemLoginSlider s, IFormFile picture)
+        public async Task<IActionResult> EditLoginSlider(SystemLoginSliderViewModel s, IFormFile picture)
         {
             if (!ModelState.IsValid)
             {
@@ -897,7 +822,7 @@ namespace MES.Controllers
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
-            var item = await db.SystemLoginSlider.FindAsync(s.Id);
+            var item = await _systemLoginSliderService.Find(s.Id);
 
             if (picture != null)
             {
@@ -930,25 +855,21 @@ namespace MES.Controllers
                 if (System.IO.File.Exists(oldPic))
                     System.IO.File.Delete(oldPic);
 
-                item.Image = fileName;
+                s.Image = fileName;
             }
 
-            item.Sequence = s.Sequence;
-            item.Title = s.Title;
-            item.Description = s.Description;
-            item.Url = s.Url;
-
-            db.Update(item);
+            var result = TranslateMessage(await _systemLoginSliderService.Update(s));
 
             try
             {
-                await db.SaveChangesAsync();
-                TempData.Put("Notification", _notification.GlobalSuccess());
+                await _unitOfWork.CommitAsync();
+                result.Add(SuccessMessage());
             }
             catch (Exception e)
             {
-                TempData.Put("Notification", _notification.GlobalException(e));
+                result.Add(ExceptionMessage(e.Message));
             }
+            TempData.Put("NotificationList", result);
             return Redirect(Request.Headers["Referer"].ToString());
         }
 
@@ -960,24 +881,25 @@ namespace MES.Controllers
         {
             if (!id.HasValue) return BadRequest();
 
-            var item = await db.SystemLoginSlider.FindAsync(id.Value);
+            var item = await _systemLoginSliderService.Find(id.Value);
             if (item == null) return NotFound();
 
-            db.Remove(item);
+            var result = TranslateMessage(await _systemLoginSliderService.Delete(id.Value));
             try
             {
-                await db.SaveChangesAsync();
+                await _unitOfWork.CommitAsync();
 
                 string imgPath = Path.Combine(_environment.WebRootPath, "img\\slider", item.Image);
                 if (System.IO.File.Exists(imgPath))
                     System.IO.File.Delete(imgPath);
 
-                TempData.Put("Notification", _notification.GlobalSuccess());
+                result.Add(SuccessMessage());
             }
             catch (Exception e)
             {
-                TempData.Put("Notification", _notification.GlobalException(e));
+                result.Add(ExceptionMessage(e.Message));
             }
+            TempData.Put("NotificationList", result);
 
             return Redirect(Request.Headers["Referer"].ToString());
         }
@@ -1005,21 +927,23 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Model")]
         [ActionFunction("System Models")]
-        public async Task<IActionResult> CreateSystemModel(SystemModel s)
+        public async Task<IActionResult> CreateSystemModel(SystemModelViewModel s)
         {
             if (ModelState.IsValid)
             {
                 s.IsSystemic = false;
-                db.Add(s);
+                var result = TranslateMessage(await _systemModelService.Create(s));
                 try
                 {
-                    await db.SaveChangesAsync();
-                    TempData.Put("Notification", _notification.GlobalSuccess());
+                    await _unitOfWork.CommitAsync();
+                    result.Add(SuccessMessage());
+                    TempData.Put("NotificationList", result);
                     return RedirectToAction(nameof(SystemModelProperties), new { id = s.RowId });
                 }
                 catch (Exception e)
                 {
-                    TempData.Put("Notification", _notification.GlobalException(e));
+                    result.Add(ExceptionMessage(e.Message));
+                    TempData.Put("NotificationList", result);
                 }
             }
             else
@@ -1033,9 +957,9 @@ namespace MES.Controllers
         [ActionFunction("System Models")]
         public async Task<IActionResult> EditSystemModel(string id)
         {
-            var item = await db.SystemModel.SingleAsync(a => a.RowId.Equals(id));
+            var item = await _systemModelService.Find(id);
 
-            ViewData["Properties"] = await db.SystemModelProperties.AsNoTracking().Where(a => a.SystemModelId.Equals(item.Id)).OrderBy(a => a.Name).ToListAsync();
+            ViewData["Properties"] = await _systemModelPropertyService.GetModelProperties(item.Id);
 
             return PartialView("~/Views/Settings/Edit/SystemModel.cshtml", item);
         }
@@ -1044,25 +968,22 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit System Model")]
         [ActionFunction("System Models")]
-        public async Task<IActionResult> EditSystemModel(SystemModel s)
+        public async Task<IActionResult> EditSystemModel(SystemModelViewModel s)
         {
             if (ModelState.IsValid)
             {
-                var item = await db.SystemModel.FindAsync(s.Id);
-
-                item.Name = s.Name;
-                item.Path = s.Path;
-                item.DefaultSelectedProperty = s.DefaultSelectedProperty;
+                var result = TranslateMessage(await _systemModelService.Update(s));
 
                 try
                 {
-                    await db.SaveChangesAsync();
-                    TempData.Put("Notification", _notification.GlobalSuccess());
+                    await _unitOfWork.CommitAsync(); 
+                    result.Add(SuccessMessage());
                 }
                 catch (Exception e)
                 {
-                    TempData.Put("Notification", _notification.GlobalException(e));
+                    result.Add(ExceptionMessage(e.Message));
                 }
+                TempData.Put("NotificationList", result);
             }
             else
                 TempData.Put("Notification", _notification.GlobalFormInvalid());
@@ -1077,20 +998,18 @@ namespace MES.Controllers
         {
             if (string.IsNullOrWhiteSpace(id)) return NotFound();
 
-            var item = await db.SystemModel.FirstOrDefaultAsync(a => a.RowId.Equals(id));
-
-            if (item == null) return NotFound();
-
-            db.Remove(item);
+            var result = TranslateMessage(await _systemModelService.Delete(id));
             try
             {
-                await db.SaveChangesAsync();
-                TempData.Put("Notification", _notification.GlobalSuccess());
+                await _unitOfWork.CommitAsync();
+                result.Add(SuccessMessage());
             }
             catch (Exception e)
             {
-                TempData.Put("Notification", _notification.GlobalException(e));
+                result.Add(ExceptionMessage(e.Message));
             }
+            TempData.Put("NotificationList", result);
+
             return Redirect(Request.Headers["Referer"].ToString());
         }
         #endregion
@@ -1124,20 +1043,21 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Model Property")]
         [ActionFunction("System Model Properties")]
-        public async Task<IActionResult> CreateSystemModelProperty(SystemModelProperty s)
+        public async Task<IActionResult> CreateSystemModelProperty(SystemModelPropertyViewModel s)
         {
             if (ModelState.IsValid)
             {
-                db.Add(s);
+                var result = TranslateMessage(await _systemModelPropertyService.Create(s));
                 try
                 {
-                    await db.SaveChangesAsync();
-                    TempData.Put("Notification", _notification.GlobalSuccess());
+                    await _unitOfWork.CommitAsync();
+                    result.Add(SuccessMessage());
                 }
                 catch (Exception e)
                 {
-                    TempData.Put("Notification", _notification.GlobalException(e));
+                    result.Add(ExceptionMessage(e.Message));
                 }
+                TempData.Put("NotificationList", result);
             }
             else
                 TempData.Put("Notification", _notification.GlobalFormInvalid());
@@ -1150,32 +1070,28 @@ namespace MES.Controllers
         [ActionFunction("System Model Properties")]
         public async Task<IActionResult> EditSystemModelProperty(string id)
         {
-            return PartialView("~/Views/Settings/Edit/SystemModelProperty.cshtml", await db.SystemModelProperties.SingleAsync(a => a.RowId.Equals(id)));
+            return PartialView("~/Views/Settings/Edit/SystemModelProperty.cshtml", await _systemModelPropertyService.Find(id));
         }
 
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit System Model Property")]
         [ActionFunction("System Model Properties")]
-        public async Task<IActionResult> EditSystemModelProperty(SystemModelProperty s)
+        public async Task<IActionResult> EditSystemModelProperty(SystemModelPropertyViewModel s)
         {
             if (ModelState.IsValid)
             {
-                var item = await db.SystemModelProperties.FindAsync(s.Id);
-
-                item.Name = s.Name;
-                item.Type = s.Type;
-                item.RelationType = s.RelationType;
-
+                var result = TranslateMessage(await _systemModelPropertyService.Update(s));
                 try
                 {
-                    await db.SaveChangesAsync();
-                    TempData.Put("Notification", _notification.GlobalSuccess());
+                    await _unitOfWork.CommitAsync(); 
+                    result.Add(SuccessMessage());
                 }
                 catch (Exception e)
                 {
-                    TempData.Put("Notification", _notification.GlobalException(e));
+                    result.Add(ExceptionMessage(e.Message));
                 }
+                TempData.Put("NotificationList", result);
             }
             else
                 TempData.Put("Notification", _notification.GlobalFormInvalid());
@@ -1190,20 +1106,17 @@ namespace MES.Controllers
         {
             if (string.IsNullOrWhiteSpace(id)) return NotFound();
 
-            var item = await db.SystemModelProperties.FirstOrDefaultAsync(a => a.RowId.Equals(id));
-
-            if (item == null) return NotFound();
-
-            db.Remove(item);
+            var result = TranslateMessage(await _systemModelPropertyService.Delete(id));
             try
             {
-                await db.SaveChangesAsync();
-                TempData.Put("Notification", _notification.GlobalSuccess());
+                await _unitOfWork.CommitAsync();
+                result.Add(SuccessMessage());
             }
             catch (Exception e)
             {
-                TempData.Put("Notification", _notification.GlobalException(e));
+                result.Add(ExceptionMessage(e.Message));
             }
+            TempData.Put("NotificationList", result);
             return Redirect(Request.Headers["Referer"].ToString());
         }
         #endregion

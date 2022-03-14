@@ -13,6 +13,7 @@ using System.Linq;
 using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Core.Commands;
 using MES.Application.Library.Enums;
+using MES.Domain.Commands.System.SystemHelp.Custom;
 
 namespace MES.Application.Services.System
 {
@@ -29,6 +30,17 @@ namespace MES.Application.Services.System
             _autoMapper = autoMapper;
         }
 
+        public async Task<List<PresentationNotifierModel>> CreateWithLastCheck(SystemHelpViewModel model)
+        {
+            return await _bus.SendCommand(new CreateSystemHelpCustomCommand
+            {
+                Content = model.Content,
+                SystemTranslateId = model.SystemTranslateId,
+                UserId = model.UserId,
+                ValidFrom = model.ValidFrom
+            });
+        }
+
         public async Task<List<SystemHelpViewModel>> Get(List<long> systemHelpIdList)
         {
             return await _repository.Get().AsNoTracking().Where(a => systemHelpIdList.Contains(a.Id)).ProjectTo<SystemHelpViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
@@ -37,6 +49,12 @@ namespace MES.Application.Services.System
         public async Task<SystemHelpContentViewModel> GetHelpByKey(string key, long languageId, SystemTranslateTypes type)
         {
             return await _repository.GetHelpByKey(key, languageId, type).AsNoTracking().ProjectTo<SystemHelpContentViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();
+        }
+
+        public async Task<List<SystemHelpWithUserViewModel>> GetHelpHistory(long translateId)
+        {
+            return await _repository.Get().AsNoTracking().Where(a => a.SystemTranslateId.Equals(translateId))
+                .ProjectTo<SystemHelpWithUserViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.ValidFrom).ToListAsync();
         }
 
         public async Task<List<TemplateSystemHelpVM>> GetSystemHelpVMs()

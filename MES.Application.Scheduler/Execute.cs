@@ -1,7 +1,7 @@
 ﻿using MES.Application.Library.Enums;
+using MES.Domain.Scheduler.Models;
 using MES.Domain.Models.Scheduler;
 using MES.Infra.Data.Context;
-using MES.Mvc.Models;
 using Microsoft.EntityFrameworkCore;
 using Quartz;
 using Quartz.Impl.Matchers;
@@ -11,14 +11,14 @@ using System.Linq;
 using System.Threading.Tasks;
 using X.PagedList;
 
-namespace MES.Scheduler
+namespace MES.Domain.Scheduler
 {
     public class Execute
     {
 
-        public static async Task<IPagedList<SchedulerReportVM>> GetAllJobs(IScheduler scheduler, int pageNumber, int pageSize)
+        public static async Task<IPagedList<SchedulerReportModel>> GetAllJobs(IScheduler scheduler, int pageNumber, int pageSize)
         {
-            List<SchedulerReportVM> reportVmList = new();
+            List<SchedulerReportModel> reportVmList = new();
             var jobGroups = scheduler.GetJobGroupNames().Result.OrderBy(a => a);
 
             foreach (var group in jobGroups.ToPagedListAsync(pageNumber, pageSize).Result.AsParallel())
@@ -34,7 +34,7 @@ namespace MES.Scheduler
                     {
                         DateTimeOffset? nextFireTime = trigger.GetNextFireTimeUtc();
                         if (nextFireTime.HasValue)
-                            reportVmList.Add(new SchedulerReportVM() { Title = detail.Description, NextRunDateTime = nextFireTime.Value.LocalDateTime });
+                            reportVmList.Add(new SchedulerReportModel() { Title = detail.Description, NextRunDateTime = nextFireTime.Value.LocalDateTime });
                     }
                 }
             }
@@ -110,9 +110,11 @@ namespace MES.Scheduler
             RemoveJob(scheduler, action.ActionName, actionPlan.Id);
             AddJob(scheduler, plan, action, actionPlan);
         }
-        private static void UpdatePlanAsInactive(ApplicationDbContext db, long planId) => db.SchedulerPlan.Where(o => o.Id == planId).First().IsActive = false;
-
-
+        private static void UpdatePlanAsInactive(ApplicationDbContext db, long planId) 
+        {
+            db.SchedulerPlan.Where(o => o.Id == planId).First().IsActive = false;
+            db.SaveChanges();
+        }
 
     }
 }

@@ -61,6 +61,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MES.Infra.Data.MongoClient"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MES.Application.Web", "MES.Application.Web\MES.Application.Web.csproj", "{88CD848B-CE35-4E70-8142-D504EC09166B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MES.Domain.Scheduler", "MES.Application.Scheduler\MES.Domain.Scheduler.csproj", "{E83BF65A-AEC3-47D3-B40D-27CE1C1DE0D3}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -147,6 +149,10 @@ Global
 		{88CD848B-CE35-4E70-8142-D504EC09166B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{88CD848B-CE35-4E70-8142-D504EC09166B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{88CD848B-CE35-4E70-8142-D504EC09166B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E83BF65A-AEC3-47D3-B40D-27CE1C1DE0D3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E83BF65A-AEC3-47D3-B40D-27CE1C1DE0D3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E83BF65A-AEC3-47D3-B40D-27CE1C1DE0D3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E83BF65A-AEC3-47D3-B40D-27CE1C1DE0D3}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -173,6 +179,7 @@ Global
 		{904C68AF-EADC-4830-9958-9B696C96F476} = {DE1D1C83-2AF8-4FF8-9226-DC85E5AB97A9}
 		{866EBEE1-F804-4B5B-BF81-447849B99D1E} = {002F54A3-F3B6-4526-8EE1-8B34EB1E4A74}
 		{88CD848B-CE35-4E70-8142-D504EC09166B} = {92BB2F0F-42ED-4493-AE33-2AF05632D370}
+		{E83BF65A-AEC3-47D3-B40D-27CE1C1DE0D3} = {C3781DC4-4058-4455-9B56-D85CE12696D3}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {7D9B890E-F4E5-4BA0-9006-3AF126231BB2}

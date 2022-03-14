@@ -19,8 +19,8 @@ namespace Middlewares
         public async Task InvokeAsync(HttpContext httpContext, ISchedulerFactory scheduler, ApplicationDbContext db)
         {
 
-            await MES.Scheduler.Execute.Run(scheduler, db);
-            await db.SaveChangesAsync();
+            await MES.Domain.Scheduler.Execute.Run(scheduler, db);
+            //await db.SaveChangesAsync();
             await _next(httpContext);
         }
     }

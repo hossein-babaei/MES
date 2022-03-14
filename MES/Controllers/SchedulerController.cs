@@ -5,7 +5,7 @@ using MES.Domain.Models;
 using MES.Domain.Models.Scheduler;
 using MES.Infra.Data.Context;
 using MES.Mvc.Models;
-using MES.Scheduler;
+using MES.Application.Scheduler;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;

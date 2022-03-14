@@ -11,7 +11,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 
-namespace MES.Scheduler
+namespace MES.Domain.Scheduler
 {
     public class Job : IJob
     {

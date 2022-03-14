@@ -1,7 +1,8 @@
-﻿@model SystemModel
+﻿@using MES.Application.ViewModels.System
+@model SystemModelViewModel
 
-@{ 
-    var properties = (List<SystemModelProperty>)ViewData["Properties"];
+@{
+    var properties = (List<SystemModelPropertyViewModel>)ViewData["Properties"];
 }
 
 <div class="modal-dialog" role="document">

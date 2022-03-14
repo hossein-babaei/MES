@@ -4,7 +4,7 @@ namespace MES.Domain.Commands.System.SystemTranslate.Custom
 {
     public class GroupAnnotationUpdateCommand : Command
     {
-        public string Keyword { get; set; }
-        public int LanguageId { get; set; }
+        public string IdList { get; set; }
+        public string NewTranslate { get; set; }
     }
 }

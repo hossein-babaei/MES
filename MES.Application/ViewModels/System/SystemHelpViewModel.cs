@@ -8,11 +8,38 @@ namespace MES.Application.ViewModels.System
     public class SystemHelpViewModel
     {
         public long Id { get; set; }
+
+        [Display(Name = "SystemHelpViewModel**Content")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
         public string Content { get; set; }
         public DateTime ValidFrom { get; set; } = DateTime.Now;
         public DateTime? ValidTo { get; set; }
+
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public long SystemTranslateId { get; set; }
+
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string UserId { get; set; }
+        public string RowId { get; set; }
+    }
+
+    public class SystemHelpWithUserViewModel
+    {
+        public long Id { get; set; }
+
+        [Display(Name = "SystemHelpWithUserViewModel**Content")]
+        public string Content { get; set; }
+
+        [Display(Name = "SystemHelpWithUserViewModel**ValidFrom")]
+        public DateTime ValidFrom { get; set; } = DateTime.Now;
+
+        [Display(Name = "SystemHelpWithUserViewModel**ValidTo")]
+        public DateTime? ValidTo { get; set; }
         public long SystemTranslateId { get; set; }
         public string UserId { get; set; }
+
+        [Display(Name = "SystemHelpWithUserViewModel**UserFullname")]
+        public string UserFullname { get; set; }
         public string RowId { get; set; }
     }
 

@@ -11,7 +11,9 @@ namespace MES.Application.Interfaces.System
     public interface ISystemHelpService : IService<SystemHelp, SystemHelpViewModel, CreateSystemHelpCommand, EditSystemHelpCommand, DeleteSystemHelpCommand>
     {
         Task<List<SystemHelpViewModel>> Get(List<long> systemHelpIdList);
+        Task<List<PresentationNotifierModel>> CreateWithLastCheck(SystemHelpViewModel model);
         Task<List<TemplateSystemHelpVM>> GetSystemHelpVMs();
+        Task<List<SystemHelpWithUserViewModel>> GetHelpHistory(long translateId);
         Task<List<PresentationNotifierModel>> UpdateRange(IEnumerable<SystemHelpViewModel> list);
         Task<SystemHelpContentViewModel> GetHelpByKey(string key, long languageId, SystemTranslateTypes type);
     }

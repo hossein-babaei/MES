@@ -1,4 +1,4 @@
-﻿@model SystemTranslate
+﻿@model MES.Application.ViewModels.System.SystemTranslateManagementViewModel
 @{ 
     string itemType;
     itemType = (Model.Type) switch
@@ -15,7 +15,7 @@
 <table class="table table-responsive-sm table-bordered m-0">
     <thead>
         <tr>
-            <th width="70">@Html.DisplayNameFor(model => model.LanguageId)</th>
+            <th width="70">@Html.DisplayNameFor(model => model.LanguageName)</th>
             <th>@Html.DisplayNameFor(model => model.Type)</th>
             <th>@Html.DisplayNameFor(model => model.Key)</th>
             <th>@Html.DisplayNameFor(model => model.Value)</th>
@@ -23,7 +23,7 @@
     </thead>
     <tbody>
         <tr>
-            <td title="@Model.SystemLanguage.Name"><i class="flag-icon flag-icon-@Model.SystemLanguage.RegionShortName.ToLowerInvariant() h5 m-0"></i></td>
+            <td title="@Model.LanguageName"><i class="flag-icon flag-icon-@Model.RegionShortName.ToLowerInvariant() h5 m-0"></i></td>
             <td>@itemType</td>
             <td class="h6">@Model.Key</td>
             @if (string.IsNullOrWhiteSpace(Model.Value))

@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 
-namespace MES.Scheduler
+namespace MES.Domain.Scheduler
 {
     public class ScheduleHelper
     {

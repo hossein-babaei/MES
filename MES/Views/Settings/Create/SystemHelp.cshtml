@@ -1,11 +1,12 @@
-﻿@model SystemHelp
+﻿@using MES.Application.ViewModels.System 
+@model SystemHelpViewModel
 
 @{
     ViewData["Title"] = PgLocalizer["Create System Help"];
-    var history = (List<SystemHelp>)ViewData["History"];
-    var translateInfo = (SystemTranslate)ViewData["TranslateInfo"];
+    var history = (List<SystemHelpWithUserViewModel>)ViewData["History"];
+    var translateInfo = (SystemTranslateManagementViewModel)ViewData["TranslateInfo"];
 
-    SystemHelp currentHelp = new();
+    SystemHelpWithUserViewModel currentHelp = new();
     if (history.Any())
     {
         currentHelp = history.OrderByDescending(a => a.ValidFrom).First();
@@ -110,7 +111,7 @@
                                                         {
                                                             <td>@Localizer["Current"]</td>
                                                         }
-                                                        <td>@item.ApplicationUser.Firstname @item.ApplicationUser.Lastname</td>
+                                                        <td>@item.UserFullname</td>
                                                         <td>
                                                             <a class="btn btn-primary btn-sm" data-content="@item.Content" onclick="showContent(this)">
                                                                 <i class="fa fa-info"></i>
