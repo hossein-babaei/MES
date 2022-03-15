@@ -156,7 +156,14 @@ namespace MES.Controllers
             {
                 result = TranslateMessage(await _schedulerActionService.CreateScheduler(s, _userManager.GetUserId(User)));
 
+                if (result.Any(a => a.Type == ViewNotificationTypes.error))
+                {
+                    TempData.Put("NotificationList", result);
+                    return Redirect(Request.Headers["Referer"].ToString());
+                }
+
                 result.Add(SuccessMessage());
+
                 TempData.Put("NotificationList", result);
 
                 return RedirectToAction(nameof(SchedulerAction));
@@ -227,70 +234,28 @@ namespace MES.Controllers
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
-            var item = await db.SchedulerAction.Include(a => a.SchedulerActionPlans_SchedulerActionId).ThenInclude(a => a.SchedulerPlan).FirstOrDefaultAsync(a => a.RowId.Equals(s.RowId));
-            if (item == null)
-                return NotFound();
-
-            s.BaseUrl = string.IsNullOrEmpty(s.BaseUrl) ? null : s.BaseUrl.EndsWith('/') ? s.BaseUrl : s.BaseUrl + "/";
-
-            item.ActionName = s.ActionName;
-            item.ActionType = s.ActionType;
-            item.BaseUrl = s.BaseUrl;
-            item.IsActive = s.IsActive;
-            item.IsSystemic = s.IsSystemic;
-            item.QueryString = s.QueryString;
-
-            var currentPlanIds = item.SchedulerActionPlans_SchedulerActionId.Select(a => a.SchedulerPlan.RowId).ToList();
-            var planIds = s.SelectedPlansId.Split(',');
-
-            var addedPlans = planIds.Where(a => !currentPlanIds.Contains(a)).ToList();
-            var removedPlans = currentPlanIds.Where(a => !planIds.Contains(a)).ToList();
-
-            if (addedPlans.Any())
-            {
-                var scheduler = await _scheduler.GetScheduler();
-
-                var addedPlan = await db.SchedulerPlan.Include(a => a.SchedulerActionPlans_SchedulerPlanId).Where(a => addedPlans.Contains(a.RowId)).ToListAsync();
-                foreach (var added in addedPlan)
-                {
-                    db.Add(new SchedulerActionPlan
-                    {
-                        SchedulerActionId = item.Id,
-                        SchedulerPlanId = added.Id
-                    });
-
-                    Execute.AddJob(scheduler, added, item, added.SchedulerActionPlans_SchedulerPlanId.Single(a => a.SchedulerActionId.Equals(item.Id)));
-                }
-            }
-
-            if (removedPlans.Any())
-            {
-                var scheduler = await _scheduler.GetScheduler();
-
-                var removedPlanIds = await db.SchedulerPlan.AsNoTracking().Where(a => removedPlans.Contains(a.RowId)).Select(a => a.Id).ToListAsync();
-                var actionPlans = await db.SchedulerActionPlan.Where(a => removedPlanIds.Contains(a.SchedulerPlanId) && a.SchedulerActionId.Equals(item.Id)).ToListAsync();
-                foreach (var actionPlan in actionPlans)
-                {
-                    Execute.RemoveJob(scheduler, item.ActionName, actionPlan.Id);
-                }
-
-                db.RemoveRange(actionPlans.AsEnumerable());
-
-            }
-
-            db.Update(item);
-
+            var result = new List<PresentationNotifierModel>();
             try
             {
-                await db.SaveChangesAsync();
+                result = TranslateMessage(await _schedulerActionService.EditScheduler(s));
 
-                TempData.Put("Notification", _notification.GlobalSuccess());
+                if (result.Any(a => a.Type == ViewNotificationTypes.error))
+                {
+                    TempData.Put("NotificationList", result);
+                    return Redirect(Request.Headers["Referer"].ToString());
+                }
+
+                result.Add(SuccessMessage());
+
+                TempData.Put("NotificationList", result);
+
                 return RedirectToAction(nameof(SchedulerAction));
             }
             catch (Exception e)
             {
-                TempData.Put("Notification", _notification.GlobalException(e));
+                result.Add(ExceptionMessage(e.Message));
             }
+            TempData.Put("NotificationList", result);
 
             return Redirect(Request.Headers["Referer"].ToString());
         }
@@ -325,7 +290,7 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Scheduler Plan")]
         [ActionFunction("Scheduler Plans")]
-        public async Task<IActionResult> CreateSchedulerPlan(CreateSchedulerPlanVM s)
+        public async Task<IActionResult> CreateSchedulerPlan(CreateSchedulerPlanViewModel s)
         {
             if (string.IsNullOrWhiteSpace(s.Title))
             {
@@ -333,117 +298,28 @@ namespace MES.Controllers
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
-            if (s.Type.Equals((byte)SchedulerPlanTypes.OneTime))
-            {
-                if (string.IsNullOrEmpty(s.OneTimeOccurrenceTime))
-                {
-                    TempData.Put("Notification", _notification.CustomError(_localizer["Please enter valid date and time"]));
-                    return Redirect(Request.Headers["Referer"].ToString());
-                }
-
-                var date = s.OneTimeOccurrenceDate.PersianToEnglish().Split('/');
-                var time = s.OneTimeOccurrenceTime.PersianToEnglish().Split(':');
-                var d = new DateTime(Convert.ToInt32(date[0]), Convert.ToInt32(date[1]), Convert.ToInt32(date[2]), Convert.ToInt32(time[0]), Convert.ToInt32(time[1]), 0, CultureInfo.CurrentCulture.Calendar);
-
-                db.Add(new SchedulerPlan
-                {
-                    Title = s.Title,
-                    Type = s.Type,
-                    OneTimeOccurrenceTime = d,
-                    StartDate = d,
-                    IsActive = s.IsActive
-                });
-            }
-            else
-            {
-                if (s.RecursEvery < 1)
-                {
-                    TempData.Put("Notification", _notification.CustomError(_localizer["Recurs step must be a positive number and greater than zero"]));
-                    return Redirect(Request.Headers["Referer"].ToString());
-                }
-
-                var plan = new SchedulerPlan
-                {
-                    IsActive = s.IsActive,
-                    Title = s.Title,
-                    Type = s.Type,
-                    Frequency = s.Frequency,
-                    RecursEvery = s.RecursEvery,
-                    DailyFrequenceType = s.DailyFrequenceType,
-                    Weekdays = s.Frequency.Equals((byte)SchedulerPlanFrequency.Weekly) ? s.Weekdays : null
-                };
-
-                if (s.DailyFrequenceType.Equals((byte)SchedulerPlanDailyFrequence.OccursEvery))
-                {
-                    if (s.DailyEveryTime < 1)
-                    {
-                        TempData.Put("Notification", _notification.CustomError(_localizer["The daily occurs time must be a positive number and greater than zero"]));
-                        return Redirect(Request.Headers["Referer"].ToString());
-                    }
-
-                    if (s.Frequency.Equals((byte)SchedulerPlanFrequency.Monthly))
-                    {
-                        if (s.DayOfMonth < 1 && s.DayOfMonth > 12)
-                        {
-                            TempData.Put("Notification", _notification.CustomError(_localizer["The day of the month must be between 1 and 12"]));
-                            return Redirect(Request.Headers["Referer"].ToString());
-                        }
-                        else
-                            plan.DayOfMonth = s.DayOfMonth;
-                    }
-
-                    var startAt = s.DailyEveryStartingAtTime.Split(':');
-                    var endAt = s.DailyEveryEndingAtTime.Split(':');
-
-                    var startAtDateTime = new DateTime(1, 1, 1, Convert.ToInt32(startAt[0]), Convert.ToInt32(startAt[1]), 0);
-                    var endAtDateTime = new DateTime(1, 1, 1, Convert.ToInt32(endAt[0]), Convert.ToInt32(endAt[1]), 0);
-                    if (endAtDateTime <= startAtDateTime)
-                    {
-                        TempData.Put("Notification", _notification.CustomError(_localizer["The Daily start time must be smaller than daily end time"]));
-                        return Redirect(Request.Headers["Referer"].ToString());
-                    }
-
-                    plan.DailyEveryType = s.DailyEveryType;
-                    plan.DailyEveryTime = s.DailyEveryTime;
-                    plan.Frequency = s.Frequency;
-                    plan.DailyEveryStartingAtTime = (startAtDateTime.Hour * 60) + startAtDateTime.Minute;
-                    plan.DailyEveryEndingAtTime = (endAtDateTime.Hour * 60) + endAtDateTime.Minute;
-                }
-                else
-                {
-                    var dailyOnce = s.DailyOnceTime.Split(':');
-
-                    plan.DailyOnceTime = (Convert.ToInt32(dailyOnce[0]) * 60) + Convert.ToInt32(dailyOnce[1]);
-                }
-
-                var startDate = s.StartDate.Split('/');
-                plan.StartDate = new DateTime(Convert.ToInt32(startDate[0]), Convert.ToInt32(startDate[1]), Convert.ToInt32(startDate[2]), CultureInfo.CurrentCulture.Calendar);
-
-                if (!string.IsNullOrEmpty(s.EndDate))
-                {
-                    var endDate = s.EndDate.Split('/');
-                    plan.EndDate = new DateTime(Convert.ToInt32(endDate[0]), Convert.ToInt32(endDate[1]), Convert.ToInt32(endDate[2]), CultureInfo.CurrentCulture.Calendar);
-                    if (plan.EndDate.Value < plan.StartDate)
-                    {
-                        TempData.Put("Notification", _notification.CustomError(_localizer["The start date must be smaller than end date"]));
-                        return Redirect(Request.Headers["Referer"].ToString());
-                    }
-                }
-
-                db.Add(plan);
-            }
-
+            var result = new List<PresentationNotifierModel>();
             try
             {
-                await db.SaveChangesAsync();
+                result = TranslateMessage(await _schedulerPlanService.CreatePlan(s));
 
-                TempData.Put("Notification", _notification.GlobalSuccess());
+                if (result.Any(a => a.Type == ViewNotificationTypes.error))
+                {
+                    TempData.Put("NotificationList", result);
+                    return Redirect(Request.Headers["Referer"].ToString());
+                }
+
+                result.Add(SuccessMessage());
+
+                TempData.Put("NotificationList", result);
+
                 return RedirectToAction(nameof(SchedulerPlan));
             }
             catch (Exception e)
             {
-                TempData.Put("Notification", _notification.GlobalException(e));
+                result.Add(ExceptionMessage(e.Message));
             }
+            TempData.Put("NotificationList", result);
 
             return Redirect(Request.Headers["Referer"].ToString());
         }
@@ -454,263 +330,37 @@ namespace MES.Controllers
         [ActionFunction("Scheduler Plans")]
         public async Task<IActionResult> EditSchedulerPlan(string id)
         {
-            var item = await db.SchedulerPlan.FirstOrDefaultAsync(a => a.RowId.Equals(id));
-            if (item == null)
-                return NotFound();
-
-            var model = new EditSchedulerPlanVM
-            {
-                IsActive = item.IsActive,
-                DailyEveryTime = item.DailyEveryTime,
-                DailyEveryType = item.DailyEveryType,
-                DailyFrequenceType = item.DailyFrequenceType,
-                DayOfMonth = item.DayOfMonth,
-                Frequency = item.Frequency,
-                Weekdays = item.Weekdays,
-                RecursEvery = item.RecursEvery,
-                RowId = item.RowId,
-                Title = item.Title,
-                Type = item.Type,
-                StartDate = item.StartDate.ToString("yyyy/MM/dd"),
-                EndDate = item.EndDate.HasValue ? item.EndDate.Value.ToString("yyyy/MM/dd", CultureInfo.GetCultureInfo("en-US")) : "",
-                OneTimeOccurrenceDate = item.OneTimeOccurrenceTime.HasValue ? item.OneTimeOccurrenceTime.Value.ToString("yyyy/MM/dd") : "",
-                OneTimeOccurrenceTime = item.OneTimeOccurrenceTime.HasValue ? item.OneTimeOccurrenceTime.Value.ToString("HH:mm:ss") : "",
-                SchedulerActions = await db.SchedulerAction.AsNoTracking()
-                .Where(a => db.SchedulerActionPlan.Where(a => a.SchedulerPlanId.Equals(item.Id)).Select(a => a.SchedulerActionId).ToList().Contains(a.Id)).ToListAsync()
-            };
-
-            foreach (var action in model.SchedulerActions)
-            {
-                if (action.Equals(model.SchedulerActions.Last()))
-                    model.SelectedActionIds += action.RowId;
-                else
-                    model.SelectedActionIds += $"{action.RowId},";
-            }
-
-            if (item.DailyEveryEndingAtTime != 0)
-            {
-                int hour = item.DailyEveryEndingAtTime / 60;
-                int minutes = item.DailyEveryEndingAtTime % 60;
-
-                model.DailyEveryEndingAtTime = hour < 10 ? $"0{hour}" : hour.ToString();
-                model.DailyEveryEndingAtTime += ":";
-                model.DailyEveryEndingAtTime += minutes < 10 ? $"0{minutes}" : minutes.ToString();
-            }
-
-            if (item.DailyEveryStartingAtTime != 0)
-            {
-                int hour = item.DailyEveryStartingAtTime / 60;
-                int minutes = item.DailyEveryStartingAtTime % 60;
-
-                model.DailyEveryStartingAtTime = hour < 10 ? $"0{hour}" : hour.ToString();
-                model.DailyEveryStartingAtTime += ":";
-                model.DailyEveryStartingAtTime += minutes < 10 ? $"0{minutes}" : minutes.ToString();
-            }
-
-            if (item.DailyOnceTime != 0)
-            {
-                int hour = item.DailyOnceTime / 60;
-                int minutes = item.DailyOnceTime % 60;
-
-                model.DailyOnceTime = hour < 10 ? $"0{hour}" : hour.ToString();
-                model.DailyOnceTime += ":";
-                model.DailyOnceTime += minutes < 10 ? $"0{minutes}" : minutes.ToString();
-            }
-
-            return View("/Views/Scheduler/Edit/SchedulerPlan.cshtml", model);
+            return View("/Views/Scheduler/Edit/SchedulerPlan.cshtml", await _schedulerPlanService.GetEditData(id));
         }
 
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Scheduler Plan")]
         [ActionFunction("Scheduler Plans")]
-        public async Task<IActionResult> EditSchedulerPlan(EditSchedulerPlanVM s)
+        public async Task<IActionResult> EditSchedulerPlan(EditSchedulerPlanViewModel s)
         {
-            var item = await db.SchedulerPlan.Include(a => a.SchedulerActionPlans_SchedulerPlanId).ThenInclude(a => a.SchedulerAction).FirstOrDefaultAsync(a => a.RowId.Equals(s.RowId));
-            if (item == null)
-                return NotFound();
-
-            if (string.IsNullOrWhiteSpace(s.Title))
-            {
-                TempData.Put("Notification", _notification.CustomError(_localizer["Please enter the title"]));
-                return Redirect(Request.Headers["Referer"].ToString());
-            }
-
-            item.IsActive = s.IsActive;
-
-            if (s.Type.Equals((byte)SchedulerPlanTypes.OneTime))
-            {
-                if (string.IsNullOrEmpty(s.OneTimeOccurrenceTime))
-                {
-                    TempData.Put("Notification", _notification.CustomError(_localizer["Please enter valid date and time"]));
-                    return Redirect(Request.Headers["Referer"].ToString());
-                }
-
-                var date = s.OneTimeOccurrenceDate.PersianToEnglish().Split('/');
-                var time = s.OneTimeOccurrenceTime.PersianToEnglish().Split(':');
-                var d = new DateTime(Convert.ToInt32(date[0]), Convert.ToInt32(date[1]), Convert.ToInt32(date[2]), Convert.ToInt32(time[0]), Convert.ToInt32(time[1]), 0, CultureInfo.CurrentCulture.Calendar);
-
-
-                item.Title = s.Title;
-                item.Type = s.Type;
-                item.OneTimeOccurrenceTime = d;
-                item.StartDate = d;
-
-                item.DailyEveryEndingAtTime = 0;
-                item.DailyEveryStartingAtTime = 0;
-                item.DailyEveryTime = 0;
-                item.DailyEveryType = 0;
-                item.DailyFrequenceType = 0;
-                item.DailyOnceTime = 0;
-                item.DayOfMonth = 0;
-                item.EndDate = null;
-                item.Frequency = 0;
-                item.RecursEvery = 1;
-                item.Weekdays = "";
-            }
-            else
-            {
-                if (s.RecursEvery < 1)
-                {
-                    TempData.Put("Notification", _notification.CustomError(_localizer["Recurs step must be a positive number and greater than zero"]));
-                    return Redirect(Request.Headers["Referer"].ToString());
-                }
-
-                item.Title = s.Title;
-                item.Type = s.Type;
-                item.Frequency = s.Frequency;
-                item.RecursEvery = s.RecursEvery;
-                item.DailyFrequenceType = s.DailyFrequenceType;
-                item.Weekdays = s.Frequency.Equals((byte)SchedulerPlanFrequency.Weekly) ? s.Weekdays : null;
-
-                item.DayOfMonth = 0;
-                item.DailyEveryType = 0;
-                item.DailyEveryTime = 0;
-                item.Frequency = 0;
-                item.DailyEveryStartingAtTime = 0;
-                item.DailyEveryEndingAtTime = 0;
-                item.DailyOnceTime = 0;
-                item.OneTimeOccurrenceTime = null;
-                item.EndDate = null;
-
-
-                if (s.DailyFrequenceType.Equals((byte)SchedulerPlanDailyFrequence.OccursEvery))
-                {
-                    if (s.DailyEveryTime < 1)
-                    {
-                        TempData.Put("Notification", _notification.CustomError(_localizer["The daily occurs time must be a positive number and greater than zero"]));
-                        return Redirect(Request.Headers["Referer"].ToString());
-                    }
-
-                    if (s.Frequency.Equals((byte)SchedulerPlanFrequency.Monthly))
-                    {
-                        if (s.DayOfMonth < 1 && s.DayOfMonth > 12)
-                        {
-                            TempData.Put("Notification", _notification.CustomError(_localizer["The day of the month must be between 1 and 12"]));
-                            return Redirect(Request.Headers["Referer"].ToString());
-                        }
-                        else
-                            item.DayOfMonth = s.DayOfMonth;
-                    }
-
-                    var startAt = s.DailyEveryStartingAtTime.PersianToEnglish().Split(':');
-                    var endAt = s.DailyEveryEndingAtTime.PersianToEnglish().Split(':');
-
-                    var startAtDateTime = new DateTime(1, 1, 1, Convert.ToInt32(startAt[0]), Convert.ToInt32(startAt[1]), 0);
-                    var endAtDateTime = new DateTime(1, 1, 1, Convert.ToInt32(endAt[0]), Convert.ToInt32(endAt[1]), 0);
-                    if (endAtDateTime <= startAtDateTime)
-                    {
-                        TempData.Put("Notification", _notification.CustomError(_localizer["The Daily start time must be smaller than daily end time"]));
-                        return Redirect(Request.Headers["Referer"].ToString());
-                    }
-
-                    item.DailyEveryType = s.DailyEveryType;
-                    item.DailyEveryTime = s.DailyEveryTime;
-                    item.Frequency = s.Frequency;
-                    item.DailyEveryStartingAtTime = (startAtDateTime.Hour * 60) + startAtDateTime.Minute;
-                    item.DailyEveryEndingAtTime = (endAtDateTime.Hour * 60) + endAtDateTime.Minute;
-                }
-                else
-                {
-                    var dailyOnce = s.DailyOnceTime.PersianToEnglish().Split(':');
-
-                    item.DailyOnceTime = (Convert.ToInt32(dailyOnce[0]) * 60) + Convert.ToInt32(dailyOnce[1]);
-                }
-
-                var startDate = s.StartDate.PersianToEnglish().Split('/');
-                item.StartDate = new DateTime(Convert.ToInt32(startDate[0]), Convert.ToInt32(startDate[1]), Convert.ToInt32(startDate[2]), CultureInfo.CurrentCulture.Calendar);
-
-                if (!string.IsNullOrEmpty(s.EndDate))
-                {
-                    var endDate = s.EndDate.PersianToEnglish().Split('/');
-                    item.EndDate = new DateTime(Convert.ToInt32(endDate[0]), Convert.ToInt32(endDate[1]), Convert.ToInt32(endDate[2]), CultureInfo.CurrentCulture.Calendar);
-                    if (item.EndDate.Value < item.StartDate)
-                    {
-                        TempData.Put("Notification", _notification.CustomError(_localizer["The start date must be smaller than end date"]));
-                        return Redirect(Request.Headers["Referer"].ToString());
-                    }
-                }
-            }
-
-            var currentActionIds = item.SchedulerActionPlans_SchedulerPlanId.Select(a => a.SchedulerAction.RowId).ToList();
-            var actionIds = s.SelectedActionIds.Split(',');
-
-            var addedActions = actionIds.Where(a => !currentActionIds.Contains(a)).ToList();
-            var removedActions = currentActionIds.Where(a => !actionIds.Contains(a)).ToList();
-
-            if (addedActions.Any())
-            {
-                var addedAction = await db.SchedulerAction.Where(a => addedActions.Contains(a.RowId)).ToListAsync();
-                foreach (var added in addedAction)
-                {
-                    db.Add(new SchedulerActionPlan
-                    {
-                        SchedulerActionId = added.Id,
-                        SchedulerPlanId = item.Id
-                    });
-                }
-            }
-
-            if (removedActions.Any())
-            {
-                var scheduler = await _scheduler.GetScheduler();
-
-                var removedActionIds = await db.SchedulerAction.AsNoTracking().Where(a => removedActions.Contains(a.RowId)).Select(a => new { a.Id, a.ActionName }).ToListAsync();
-                var actionPlans = await db.SchedulerActionPlan.Where(a => removedActionIds.Select(a => a.Id).Contains(a.SchedulerActionId) && a.SchedulerPlanId.Equals(item.Id)).ToListAsync();
-                foreach (var actionPlan in actionPlans)
-                {
-
-                    Execute.RemoveJob(scheduler, removedActionIds.Single(a => a.Id.Equals(actionPlan.SchedulerActionId)).ActionName, actionPlan.Id);
-                }
-
-                db.RemoveRange(actionPlans.AsEnumerable());
-
-            }
-
-
-            db.Update(item);
-
+            var result = new List<PresentationNotifierModel>();
             try
             {
+                result = TranslateMessage(await _schedulerPlanService.EditPlan(s));
 
-                await db.SaveChangesAsync();
-
-                var actionPlanData = await db.SchedulerActionPlan.Where(ap => ap.SchedulerPlanId == item.Id).Include(o => o.SchedulerAction).Include(o => o.SchedulerPlan).AsNoTracking().ToListAsync();
-                var scheduler = await _scheduler.GetScheduler();
-                foreach (var ap in actionPlanData.AsParallel())
+                if (result.Any(a => a.Type == ViewNotificationTypes.error))
                 {
-                    Execute.RemoveJob(scheduler, ap.SchedulerAction.ActionName, ap.Id);
-                    Execute.AddJob(scheduler, ap.SchedulerPlan, ap.SchedulerAction, ap);
+                    TempData.Put("NotificationList", result);
+                    return Redirect(Request.Headers["Referer"].ToString());
                 }
 
+                result.Add(SuccessMessage());
 
-                TempData.Put("Notification", _notification.GlobalSuccess());
+                TempData.Put("NotificationList", result);
+
                 return RedirectToAction(nameof(SchedulerPlan));
             }
             catch (Exception e)
             {
-                TempData.Put("Notification", _notification.GlobalException(e));
+                result.Add(ExceptionMessage(e.Message));
             }
+            TempData.Put("NotificationList", result);
 
             return Redirect(Request.Headers["Referer"].ToString());
         }
@@ -721,16 +371,7 @@ namespace MES.Controllers
         [ActionFunction("Scheduler Plans")]
         public async Task<IActionResult> GetActionsRelatedToPlan(string rowId)
         {
-            var data = await (from a in db.SchedulerActionPlan
-                              join b in db.SchedulerAction on a.SchedulerActionId equals b.Id
-                              join c in db.SchedulerPlan on a.SchedulerPlanId equals c.Id
-                              where c.RowId.Equals(rowId)
-                              select new
-                              {
-                                  name = b.ActionName,
-                                  type = b.ActionType.Equals((byte)SchedulerActionTypes.ApiCall) ? _localizer["Api Call"].ToString() : _localizer["Execute Query"].ToString(),
-                                  status = b.IsActive ? _localizer["Active"].ToString() : _localizer["Deactive"].ToString()
-                              }).AsNoTracking().OrderBy(a => a.name).ToListAsync();
+            var data = await _schedulerActionService.GetRelatedActionByPlanRowId(rowId);
 
             return Json(data);
         }
@@ -773,22 +414,12 @@ namespace MES.Controllers
         #region AutoCompleteFilter
         public async Task<JsonResult> SchedulerPlanFilter(string text, string selected)
         {
-            var selectedArray = Array.Empty<string>();
-
-            if (!string.IsNullOrEmpty(selected))
-                selectedArray = selected.Split(',');
-
-            return Json(await db.SchedulerPlan.AsNoTracking().Where(a => a.Title.Contains(text) && !selectedArray.Contains(a.RowId)).Select(a => new { a.Title, a.RowId, a.Type, a.Frequency }).ToListAsync());
+            return Json(await _schedulerPlanService.GetFilterData(text, selected));
         }
 
         public async Task<JsonResult> SchedulerActionFilter(string text, string selected)
         {
-            var selectedArray = Array.Empty<string>();
-
-            if (!string.IsNullOrEmpty(selected))
-                selectedArray = selected.Split(',');
-
-            return Json(await db.SchedulerAction.AsNoTracking().Where(a => a.ActionName.Contains(text) && !selectedArray.Contains(a.RowId)).Select(a => new { a.ActionName, a.RowId, a.ActionType, a.IsActive }).ToListAsync());
+            return Json(await _schedulerActionService.GetFilterData(text, selected));
         }
         #endregion
     }

@@ -45,7 +45,7 @@ namespace MES.Application.ViewModels.Scheduler
 
         [Display(Name = "CreateSchedulerActionViewModel**ActionType")]
         [Required(ErrorMessage = "Filling {0} is required.")]
-        public byte ActionType { get; set; } = (byte)SchedulerActionTypes.ApiCall;
+        public SchedulerActionTypes ActionType { get; set; } = SchedulerActionTypes.ApiCall;
     }
 
     public class EditSchedulerActionViewModel
@@ -79,7 +79,7 @@ namespace MES.Application.ViewModels.Scheduler
 
         [Display(Name = "EditSchedulerActionViewModel**ActionType")]
         [Required(ErrorMessage = "Filling {0} is required.")]
-        public byte ActionType { get; set; } = (byte)SchedulerActionTypes.ApiCall;
+        public SchedulerActionTypes ActionType { get; set; } = SchedulerActionTypes.ApiCall;
     }
 
     public class SchedulerReportViewModel
@@ -90,5 +90,20 @@ namespace MES.Application.ViewModels.Scheduler
 
         [Display(Name = "SchedulerReportViewModel**NextRunDateTime")]
         public DateTime NextRunDateTime { get; set; }
+    }
+
+    public class RelatedActionViewModel
+    {
+        public string Name { get; set; }
+        public SchedulerActionTypes Type { get; set; }
+        public string Status { get; set; }
+    }
+
+    public class SchedulerActionFilterViewModel
+    {
+        public string ActionName { get; set; }
+        public string RowId { get; set; }
+        public SchedulerActionTypes ActionType { get; set; }
+        public bool IsActive { get; set; }
     }
 }

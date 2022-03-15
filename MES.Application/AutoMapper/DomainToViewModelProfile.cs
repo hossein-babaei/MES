@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using MES.Application.Library.Enums;
 using MES.Application.Library.Models;
 using MES.Application.ViewModels.Message;
 using MES.Application.ViewModels.Scheduler;
@@ -49,10 +50,16 @@ namespace MES.Application.AutoMapper
             CreateMap<MessageUsersStatus, MessageUsersStatusViewModel>();
 
             CreateMap<SchedulerAction, SchedulerActionViewModel>();
+            CreateMap<SchedulerAction, SchedulerActionFilterViewModel>();
 
             CreateMap<SchedulerActionPlan, SchedulerActionPlanViewModel>();
+            CreateMap<SchedulerActionPlan, RelatedActionViewModel>()
+                .ForMember(dto => dto.Name, conf => conf.MapFrom(item => item.SchedulerAction.ActionName))
+                .ForMember(dto => dto.Status, conf => conf.MapFrom(item => item.SchedulerAction.IsActive ? "Active" : "Deactive"))
+                .ForMember(dto => dto.Status, conf => conf.MapFrom(item => item.SchedulerAction.ActionType.Equals(SchedulerActionTypes.ApiCall) ? "Api Call" : "Execute Query"));
 
             CreateMap<SchedulerPlan, SchedulerPlanViewModel>();
+            CreateMap<SchedulerPlan, SchedulerPlanFilterViewModel>();
 
             CreateMap<SupportTicketingMessage, SupportTicketingMessageViewModel>();
 

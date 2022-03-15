@@ -1,7 +1,6 @@
-﻿using MES.Application.Library.Enums;
-using MES.Domain.Scheduler.Models;
-using MES.Domain.Models.Scheduler;
-using MES.Infra.Data.Context;
+﻿using MES.Application.Library.Configurations;
+using MES.Application.Library.Enums;
+using MES.Application.Scheduler.Models;
 using Microsoft.EntityFrameworkCore;
 using Quartz;
 using Quartz.Impl.Matchers;
@@ -11,7 +10,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using X.PagedList;
 
-namespace MES.Domain.Scheduler
+namespace MES.Application.Scheduler
 {
     public class Execute
     {
@@ -45,13 +44,14 @@ namespace MES.Domain.Scheduler
             return result;
 
         }
-        public static async Task Run(ISchedulerFactory scheduler, ApplicationDbContext db)
+        public static async Task Run(ISchedulerFactory scheduler)
         {
             IScheduler sched = await scheduler.GetScheduler();
 
             if (!sched.GetJobGroupNames().Result.Any())
             {
 
+                using var db = new Context.SchedulerContext();
                 var actionPlanData = (from actionPlan in db.SchedulerActionPlan
                                       join plan in db.SchedulerPlan on actionPlan.SchedulerPlanId equals plan.Id
                                       join action in db.SchedulerAction on actionPlan.SchedulerActionId equals action.Id
@@ -61,7 +61,7 @@ namespace MES.Domain.Scheduler
                 foreach (var p in actionPlanData)
                 {
                     if (p.Plan.Type == (byte)SchedulerPlanTypes.OneTime && p.Plan.OneTimeOccurrenceTime <= DateTime.Now)
-                        UpdatePlanAsInactive(db, p.Plan.Id);
+                        UpdatePlanAsInactive(p.Plan.Id);
                     else
                         AddJob(sched, p.Plan, p.Action, p.ActionPlan);
                 }
@@ -110,8 +110,9 @@ namespace MES.Domain.Scheduler
             RemoveJob(scheduler, action.ActionName, actionPlan.Id);
             AddJob(scheduler, plan, action, actionPlan);
         }
-        private static void UpdatePlanAsInactive(ApplicationDbContext db, long planId) 
+        private static void UpdatePlanAsInactive(long planId) 
         {
+            using var db = new Context.SchedulerContext();
             db.SchedulerPlan.Where(o => o.Id == planId).First().IsActive = false;
             db.SaveChanges();
         }

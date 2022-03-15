@@ -1,11 +1,11 @@
 ﻿using MES.Application.Library.Enums;
-using MES.Domain.Models.Scheduler;
+using MES.Application.Scheduler.Models;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 
-namespace MES.Domain.Scheduler
+namespace MES.Application.Scheduler
 {
     public class ScheduleHelper
     {

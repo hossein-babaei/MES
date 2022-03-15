@@ -12,6 +12,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\MES.Application.Library\MES.Application.Library.csproj" />
+    <ProjectReference Include="..\MES.Application.Scheduler\MES.Application.Scheduler.csproj" />
     <ProjectReference Include="..\MES.Domain.Core\MES.Domain.Core.csproj" />
     <ProjectReference Include="..\_OtherProjectSource\X.PagedList\X.PagedList.csproj" />
   </ItemGroup>

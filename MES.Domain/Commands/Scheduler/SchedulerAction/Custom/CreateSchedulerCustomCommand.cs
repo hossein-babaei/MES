@@ -10,7 +10,7 @@ namespace MES.Domain.Commands.Scheduler.SchedulerAction.Custom
         public string QueryString { get; set; }
         public bool IsActive { get; set; } = false;
         public bool IsSystemic { get; set; } = false;
-        public byte ActionType { get; set; } = (byte)SchedulerActionTypes.ApiCall;
+        public SchedulerActionTypes ActionType { get; set; } = SchedulerActionTypes.ApiCall;
         public string UserId { get; set; }
 
         public string SelectedPlansId { get; set; }

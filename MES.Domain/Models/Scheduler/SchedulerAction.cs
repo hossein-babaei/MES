@@ -36,7 +36,7 @@ namespace MES.Domain.Models.Scheduler
 
         [Display(Name = "SchedulerAction**ActionType")]
         [Required(ErrorMessage = "Filling {0} is required.")]
-        public byte ActionType { get; set; } = (byte)SchedulerActionTypes.ApiCall;
+        public SchedulerActionTypes ActionType { get; set; } = SchedulerActionTypes.ApiCall;
 
         [ForeignKey(nameof(ApplicationUser))]
         public string UserId { get; set; }

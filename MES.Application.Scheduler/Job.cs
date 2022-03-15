@@ -1,6 +1,5 @@
 ﻿using MES.Application.Library.Enums;
-using MES.Domain.Models.Scheduler;
-using MES.Infra.Data.Context;
+using MES.Application.Scheduler.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 //using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -11,18 +10,16 @@ using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 
-namespace MES.Domain.Scheduler
+namespace MES.Application.Scheduler
 {
     public class Job : IJob
     {
-        private readonly ApplicationDbContext db;
         private readonly ILogger<Job> logger;
 
 
-        public Job(ILogger<Job> logger, ApplicationDbContext db)
+        public Job(ILogger<Job> logger)
         {
             this.logger = logger;
-            this.db = db;
         }
 
         public Task Execute(IJobExecutionContext context)
@@ -36,12 +33,14 @@ namespace MES.Domain.Scheduler
 
             try
             {
+                using var db = new Context.SchedulerContext();
+
                 if (actionData.ActionType == (byte)SchedulerActionTypes.ApiCall)
                     using (var httpClient = new HttpClient())
                         httpClient.GetAsync($"{actionData.BaseUrl}{actionData.QueryString}");
 
 
-                else if (actionData.ActionType == (byte)SchedulerActionTypes.ExecuteQuery)
+                else if (actionData.ActionType == SchedulerActionTypes.ExecuteQuery)
                     db.Database.ExecuteSqlRaw(actionData.QueryString);
 
 
@@ -65,11 +64,13 @@ namespace MES.Domain.Scheduler
         }
         private void UpdateLastRunDatetime(long actionPlanId)
         {
+            using var db = new Context.SchedulerContext();
             db.SchedulerActionPlan.Where(o => o.Id == actionPlanId).First().LastRun = DateTime.Now;
             db.SaveChanges();
         }
         private void UpdatePlanAsInactive(long planId)
         {
+            using var db = new Context.SchedulerContext();
             db.SchedulerPlan.Where(o => o.Id == planId).First().IsActive = false;
             db.SaveChanges();
         }

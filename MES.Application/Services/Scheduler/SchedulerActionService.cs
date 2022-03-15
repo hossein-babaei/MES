@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Linq;
 using AutoMapper.QueryableExtensions;
+using System;
 
 namespace MES.Application.Services.Scheduler
 {
@@ -52,6 +53,21 @@ namespace MES.Application.Services.Scheduler
             });
         }
 
+        public async Task<List<PresentationNotifierModel>> EditScheduler(EditSchedulerActionViewModel input)
+        {
+            return await _bus.SendCommand(new EditSchedulerCustomCommand
+            {
+                ActionName = input.ActionName,
+                ActionType = input.ActionType,
+                BaseUrl = input.BaseUrl,
+                IsSystemic = input.IsSystemic,
+                IsActive = input.IsActive,
+                QueryString = input.QueryString,
+                RowId = input.RowId,
+                SelectedPlansId = input.SelectedPlansId
+            });
+        }
+
         public async Task<EditSchedulerActionViewModel> GetEditSchedulerData(string rowId)
         {
             var item = await _repository.Get().AsNoTracking().FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
@@ -83,6 +99,23 @@ namespace MES.Application.Services.Scheduler
             }
 
             return vm;
+        }
+
+        public async Task<List<SchedulerActionFilterViewModel>> GetFilterData(string keyword, string selected)
+        {
+            var selectedArray = Array.Empty<string>();
+
+            if (!string.IsNullOrEmpty(selected))
+                selectedArray = selected.Split(',');
+
+            return await _repository.Get().AsNoTracking().Where(a => a.ActionName.Contains(keyword) && !selectedArray.Contains(a.RowId))
+                .ProjectTo<SchedulerActionFilterViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
+        }
+
+        public async Task<List<RelatedActionViewModel>> GetRelatedActionByPlanRowId(string rowId)
+        {
+            return await _schedulerActionPlanRepository.Get().Include(a => a.SchedulerAction).Include(a => a.SchedulerPlan).AsNoTracking()
+                .Where(a => a.SchedulerPlan.RowId.Equals(rowId)).ProjectTo<RelatedActionViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a).ToListAsync();
         }
     }
 }

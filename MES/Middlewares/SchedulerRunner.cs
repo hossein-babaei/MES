@@ -16,10 +16,10 @@ namespace Middlewares
             _next = next;
         }
 
-        public async Task InvokeAsync(HttpContext httpContext, ISchedulerFactory scheduler, ApplicationDbContext db)
+        public async Task InvokeAsync(HttpContext httpContext, ISchedulerFactory scheduler)
         {
 
-            await MES.Domain.Scheduler.Execute.Run(scheduler, db);
+            await MES.Application.Scheduler.Execute.Run(scheduler);
             //await db.SaveChangesAsync();
             await _next(httpContext);
         }

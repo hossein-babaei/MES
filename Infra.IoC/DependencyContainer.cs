@@ -33,6 +33,7 @@ using MES.Domain.CommandHandlers.Scheduler.SchedulerAction;
 using MES.Domain.CommandHandlers.Scheduler.SchedulerAction.Custom;
 using MES.Domain.CommandHandlers.Scheduler.SchedulerActionPlan;
 using MES.Domain.CommandHandlers.Scheduler.SchedulerPlan;
+using MES.Domain.CommandHandlers.Scheduler.SchedulerPlan.Custom;
 using MES.Domain.CommandHandlers.SupportTicketing.SupportTicketingMessage;
 using MES.Domain.CommandHandlers.SupportTicketing.SupportTicketingRoom;
 using MES.Domain.CommandHandlers.SupportTicketing.SupportTicketingSupporter;
@@ -97,6 +98,7 @@ using MES.Domain.Commands.Scheduler.SchedulerAction;
 using MES.Domain.Commands.Scheduler.SchedulerAction.Custom;
 using MES.Domain.Commands.Scheduler.SchedulerActionPlan;
 using MES.Domain.Commands.Scheduler.SchedulerPlan;
+using MES.Domain.Commands.Scheduler.SchedulerPlan.Custom;
 using MES.Domain.Commands.SupportTicketing.SupportTicketingMessage;
 using MES.Domain.Commands.SupportTicketing.SupportTicketingRoom;
 using MES.Domain.Commands.SupportTicketing.SupportTicketingSupporter;
@@ -234,6 +236,7 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<EditSchedulerActionCommand, List<PresentationNotifierModel>>, EditSchedulerActionHandler>();
             services.AddScoped<IRequestHandler<DeleteSchedulerActionCommand, List<PresentationNotifierModel>>, DeleteSchedulerActionHandler>();
             services.AddScoped<IRequestHandler<CreateSchedulerCustomCommand, List<PresentationNotifierModel>>, CreateSchedulerCustomHandler>();
+            services.AddScoped<IRequestHandler<EditSchedulerCustomCommand, List<PresentationNotifierModel>>, EditSchedulerCustomHandler>();
 
             services.AddScoped<IRequestHandler<CreateSchedulerActionPlanCommand, List<PresentationNotifierModel>>, CreateSchedulerActionPlanHandler>();
             services.AddScoped<IRequestHandler<EditSchedulerActionPlanCommand, List<PresentationNotifierModel>>, EditSchedulerActionPlanHandler>();
@@ -242,6 +245,8 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<CreateSchedulerPlanCommand, List<PresentationNotifierModel>>, CreateSchedulerPlanHandler>();
             services.AddScoped<IRequestHandler<EditSchedulerPlanCommand, List<PresentationNotifierModel>>, EditSchedulerPlanHandler>();
             services.AddScoped<IRequestHandler<DeleteSchedulerPlanCommand, List<PresentationNotifierModel>>, DeleteSchedulerPlanHandler>();
+            services.AddScoped<IRequestHandler<CreateSchedulerPlanCustomCommand, List<PresentationNotifierModel>>, CreateSchedulerPlanCustomHandler>();
+            services.AddScoped<IRequestHandler<EditSchedulerPlanCustomCommand, List<PresentationNotifierModel>>, EditSchedulerPlanCustomHandler>();
 
             services.AddScoped<IRequestHandler<CreateSupportTicketingMessageCommand, List<PresentationNotifierModel>>, CreateSupportTicketingMessageHandler>();
             services.AddScoped<IRequestHandler<EditSupportTicketingMessageCommand, List<PresentationNotifierModel>>, EditSupportTicketingMessageHandler>();

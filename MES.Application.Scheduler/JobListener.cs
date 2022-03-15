@@ -1,5 +1,4 @@
-﻿using MES.Infra.Data.Context;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Quartz;
 using System;
@@ -7,17 +6,15 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MES.Domain.Scheduler
+namespace MES.Application.Scheduler
 {
     public class JobListener : IJobListener
     {
-        private readonly ApplicationDbContext db;
         private readonly ILogger<Job> logger;
         public JobListener() { }
-        public JobListener(ILogger<Job> logger, ApplicationDbContext db)
+        public JobListener(ILogger<Job> logger)
         {
             this.logger = logger;
-            this.db = db;
         }
 
 
@@ -49,6 +46,7 @@ namespace MES.Domain.Scheduler
         }
         private void UpdateLastRunDatetime(long actionPlanId)
         {
+            using var db = new Context.SchedulerContext();
             db.SchedulerActionPlan.AsNoTracking().Where(o => o.Id == actionPlanId).First().LastRun = DateTime.Now;
             db.SaveChanges();
         }

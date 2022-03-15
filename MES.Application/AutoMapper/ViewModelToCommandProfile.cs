@@ -356,10 +356,10 @@ namespace MES.Application.AutoMapper
                 .ConstructUsing(c => new DeleteSystemSecurityUserPermissionCommand(c.Id));
 
             CreateMap<SystemTranslateViewModel, CreateSystemTranslateCommand>()
-                .ConstructUsing(c => new CreateSystemTranslateCommand(c.Key, c.Value, c.Type, c.SystemType, c.LanguageId));
+                .ConstructUsing(c => new CreateSystemTranslateCommand(c.Key, c.Value, c.Type, c.SystemType, c.LanguageId.Value));
 
             CreateMap<SystemTranslateViewModel, EditSystemTranslateCommand>()
-                .ConstructUsing(c => new EditSystemTranslateCommand(c.Key, c.Value, c.Type, c.SystemType, c.LanguageId));
+                .ConstructUsing(c => new EditSystemTranslateCommand(c.Key, c.Value, c.Type, c.SystemType, c.LanguageId.Value));
 
             CreateMap<WorkflowInfoViewModel, CreateWorkflowInfoCommand>()
                 .ConstructUsing(c => new CreateWorkflowInfoCommand(c.Sequence, c.CreatorId));

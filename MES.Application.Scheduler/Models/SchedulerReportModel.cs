@@ -1,7 +1,7 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
 
-namespace MES.Domain.Scheduler.Models
+namespace MES.Application.Scheduler.Models
 {
     public class SchedulerReportModel
     {
