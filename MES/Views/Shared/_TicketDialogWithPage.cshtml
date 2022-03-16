@@ -1,20 +1,20 @@
-﻿@model List<SupportTicketingMessage>
+﻿@model MES.Application.ViewModels.SupportTicketing.TicketDialogViewModel
 
 @{
-    var roomRowId = ViewData["RoomRowId"].ToString();
+    var roomRowId = Model.RoomRowId;
     var pageNum = (int)ViewData["PageNumber"];
     string userId = ViewData["UserId"].ToString();
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
 }
 
-@if (Model.Count == 20)
+@if (Model.TotalCount == 20)
 {
     <div class="w-100 float-left text-center my-2">
         <button class="btn btn-dark btn-sm" onclick="ticketPager('@roomRowId', @(pageNum + 1), this)">@Localizer["Load more"]</button>
     </div>
 }
 
-@foreach (var item in Model.OrderBy(a => a.CreatedAt))
+@foreach (var item in Model.Messages.OrderBy(a => a.CreatedAt))
 {
     if (item.SenderId.Equals(userId))
     {

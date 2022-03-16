@@ -1,17 +1,37 @@
 ﻿using AutoMapper;
+using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.SupportTicketing;
 using MES.Application.ViewModels.SupportTicketing;
 using MES.Domain.Commands.SupportTicketing.SupportTicketingType;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.SupportTicketing;
 using MES.Domain.Models;
+using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace MES.Application.Services.SupportTicketing
 {
     public class SupportTicketingTypeService : Service<SupportTicketingType, SupportTicketingTypeViewModel, CreateSupportTicketingTypeCommand, EditSupportTicketingTypeCommand, DeleteSupportTicketingTypeCommand>, ISupportTicketingTypeService
     {
+        private readonly IMapper _autoMapper;
+        private readonly ISupportTicketingTypeRepository _repository;
+
         public SupportTicketingTypeService(ISupportTicketingTypeRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSupportTicketingTypeCommand(), new EditSupportTicketingTypeCommand(), new DeleteSupportTicketingTypeCommand())
         {
+            _autoMapper = autoMapper;
+            _repository = repository;
+        }
+
+        public async Task<string> GetDefaultMessage(long id)
+        {
+            return await _repository.Get().AsNoTracking().Where(a => a.Id.Equals(id)).Select(a => a.DefaultMessage).FirstAsync();
+        }
+
+        public async Task<List<SupportTicketingTypeViewModel>> GetValidTypes()
+        {
+            return await _repository.Get().AsNoTracking().Where(a => !a.ValidTo.HasValue).ProjectTo<SupportTicketingTypeViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
     }
 }

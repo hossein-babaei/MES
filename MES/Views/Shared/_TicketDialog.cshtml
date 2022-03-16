@@ -1,18 +1,16 @@
-﻿@model List<SupportTicketingMessage>
+﻿@model MES.Application.ViewModels.SupportTicketing.TicketDialogViewModel
 
 @{
-    var totalCount = (int)ViewData["TotalItemCount"];
-    var roomInfo = (SupportTicketingRoom)ViewData["RoomInfo"];
     string userId = ViewData["UserId"].ToString();
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
     string recieverId;
-    if (userId.Equals(roomInfo.StartedByUserId))
+    if (userId.Equals(Model.StartedByUserId))
     {
-        recieverId = roomInfo.Supporter.UserId;
+        recieverId = Model.RoomSupporterUserId;
     }
     else
     {
-        recieverId = roomInfo.StartedByUserId;
+        recieverId = Model.StartedByUserId;
     }
 }
 
@@ -42,9 +40,9 @@
     }
 
     <div class="@(isRtl ? "ml-auto" : "mr-auto") text-truncate">
-        <span>@roomInfo.Subject</span>
+        <span>@Model.Subject</span>
         <br />
-        <span class="text-light font-xs">@roomInfo.SupportTicketingType.Title</span>
+        <span class="text-light font-xs">@Model.TicketTypeTitle</span>
     </div>
 
 
@@ -58,14 +56,14 @@
 
 <div class="body">
 
-    @if (totalCount > 20)
+    @if (Model.TotalCount > 20)
     {
         <div class="w-100 float-left text-center my-2">
-            <button class="btn btn-dark btn-sm" onclick="ticketPager('@roomInfo.RowId', 2, this)">@Localizer["Load more"]</button>
+            <button class="btn btn-dark btn-sm" onclick="ticketPager('@Model.RoomRowId', 2, this)">@Localizer["Load more"]</button>
         </div>
     }
 
-    @foreach (var item in Model.OrderBy(a => a.CreatedAt))
+    @foreach (var item in Model.Messages.OrderBy(a => a.CreatedAt))
     {
         if (item.SenderId.Equals(userId))
         {
@@ -107,7 +105,7 @@
     <div class="d-flex">
 
         <div class="flex-grow-1">
-            <textarea data-room-id="@roomInfo.RowId" data-receiver="@recieverId" onkeyup="textareaKeyUp(this)" onkeydown="textAreaKeyDown(event)" placeholder="@Localizer["Type here..."]"></textarea>
+            <textarea data-room-id="@Model.RoomRowId" data-receiver="@recieverId" onkeyup="textareaKeyUp(this)" onkeydown="textAreaKeyDown(event)" placeholder="@Localizer["Type here..."]"></textarea>
         </div>
 
         <div id="ticket-btn-wrapper" class="@(isRtl ? "mr-3" : "ml-3")">

@@ -21,28 +21,48 @@ using System.Threading.Tasks;
 using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
 using MES.Application.Web.Extensions;
+using MES.Mvc.Helpers;
+using MES.Domain.Base.Interfaces;
+using MES.Application.Interfaces.SupportTicketing;
+using MES.Application.ViewModels.SupportTicketing;
+using MES.Application.Interfaces.System;
+using MES.Application.Library.PresentationNotifier;
 
 namespace MES.Controllers
 {
     [Authorize("Authorization")]
     [Module("Administration")]
     [SubModule("System", "SYS")]
-    public class SupportTicketingController : Controller
+    public class SupportTicketingController : BaseController
     {
         private readonly ApplicationDbContext db;
         private readonly IWebHostEnvironment _environment;
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IStringLocalizer<MessageResource> _localizer;
-        private readonly string culture = CultureInfo.CurrentCulture.Name;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly ISystemSubModuleService _systemSubModuleService;
+        private readonly ISystemFunctionService _systemFunctionService;
+        private readonly ISupportTicketingTypeService _supportTicketingTypeService;
+        private readonly ISupportTicketingRoomService _supportTicketingRoomService;
+        private readonly ISupportTicketingMessageService _supportTicketingMessageService;
+        private readonly ISupportTicketingSupporterService _supportTicketingSupporterService;
+        private readonly ISupportTicketingSupporterAccessService _supportTicketingSupporterAccessService;
 
-        public SupportTicketingController(ApplicationDbContext context, IWebHostEnvironment environment, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer)
+        public SupportTicketingController(ApplicationDbContext context, IWebHostEnvironment environment, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, ISupportTicketingTypeService supportTicketingTypeService, ISupportTicketingRoomService supportTicketingRoomService, ISupportTicketingMessageService supportTicketingMessageService, ISupportTicketingSupporterService supportTicketingSupporterService, ISupportTicketingSupporterAccessService supportTicketingSupporterAccessService, IUnitOfWork unitOfWork, ISystemSubModuleService systemSubModuleService, ISystemFunctionService systemFunctionService)
         {
             db = context;
             _environment = environment;
             _notification = notification;
             _userManager = userManager;
             _localizer = localizer;
+            _supportTicketingTypeService = supportTicketingTypeService;
+            _supportTicketingRoomService = supportTicketingRoomService;
+            _supportTicketingMessageService = supportTicketingMessageService;
+            _supportTicketingSupporterService = supportTicketingSupporterService;
+            _supportTicketingSupporterAccessService = supportTicketingSupporterAccessService;
+            _unitOfWork = unitOfWork;
+            _systemSubModuleService = systemSubModuleService;
+            _systemFunctionService = systemFunctionService;
         }
 
         #region Management (For Supporter)
@@ -53,7 +73,7 @@ namespace MES.Controllers
         public async Task<IActionResult> Index()
         {
             string userId = _userManager.GetUserId(User);
-            var supporterInfo = await db.SupportTicketingSupporter.AsNoTracking().FirstOrDefaultAsync(a => a.UserId.Equals(userId));
+            var supporterInfo = await _supportTicketingSupporterService.GetByUserId(userId);
 
             if (supporterInfo == null)
                 return Unauthorized();
@@ -98,41 +118,7 @@ namespace MES.Controllers
         [ActionFunction("Support Ticketing Management")]
         public async Task<IActionResult> TicketDetail(string id)
         {
-            var data = await (from a in db.SupportTicketingRoom
-                              join b in db.SystemFunction on a.FunctionId equals b.Id
-                              join c in db.SupportTicketingType on a.SupportTicketingTypeId equals c.Id
-                              where a.RowId.Equals(id)
-                              select new SupportTicketingDetailVM
-                              {
-                                  CreatedAt = a.CreatedAt,
-                                  UpdatedAt = a.UpdatedAt,
-                                  FunctionName = b.Name,
-                                  Id = a.Id,
-                                  RowId = a.RowId,
-                                  Status = a.Status,
-                                  Subject = a.Subject,
-                                  TicketCode = a.TicketCode,
-                                  SupporterId = a.SupporterId,
-                                  SupportTicketingTypeId = a.SupportTicketingTypeId,
-                                  SupportTicketingTypeTitle = c.Title,
-                                  StartedByUserId = a.StartedByUserId
-                              }).AsNoTracking().FirstOrDefaultAsync();
-
-            if (data == null)
-                return NotFound();
-
-            data.Messages = await db.SupportTicketingMessage.Include(a => a.ApplicationUser).AsNoTracking().Where(a => a.SupportTicketingRoomId.Equals(data.Id)).Select(a => new SupportTicketingDetailMessageVM
-            {
-                Attachment = a.Attachment,
-                AttachmentName = a.AttachmentName,
-                Id = a.Id,
-                Content = a.Content,
-                SupportTicketingRoomId = a.SupportTicketingRoomId,
-                CreatedAt = a.CreatedAt,
-                RowId = a.RowId,
-                SenderId = a.SenderId,
-                SenderName = a.ApplicationUser.Firstname + " " + a.ApplicationUser.Lastname
-            }).OrderByDescending(a => a.CreatedAt).Take(20).ToListAsync();
+            var data = await _supportTicketingRoomService.GetTicketDetail(id);
 
             ViewData["UserInfo"] = await _userManager.FindByIdAsync(_userManager.GetUserId(User));
 
@@ -151,19 +137,8 @@ namespace MES.Controllers
             ViewData["RowId"] = rowId;
             ViewData["UserId"] = _userManager.GetUserId(User);
 
-            var roomId = await db.SupportTicketingRoom.AsNoTracking().Where(a => a.RowId.Equals(rowId)).Select(a => a.Id).FirstAsync();
-            var data = await db.SupportTicketingMessage.Include(a => a.ApplicationUser).AsNoTracking().Where(a => a.SupportTicketingRoomId.Equals(roomId)).Select(a => new SupportTicketingDetailMessageVM
-            {
-                Attachment = a.Attachment,
-                AttachmentName = a.AttachmentName,
-                Id = a.Id,
-                Content = a.Content,
-                SupportTicketingRoomId = a.SupportTicketingRoomId,
-                CreatedAt = a.CreatedAt,
-                RowId = a.RowId,
-                SenderId = a.SenderId,
-                SenderName = a.ApplicationUser.Firstname + " " + a.ApplicationUser.Lastname
-            }).OrderByDescending(a => a.CreatedAt).Skip(skip).Take(20).ToListAsync();
+            var roomId = await _supportTicketingRoomService.GetRoomId(rowId);
+            var data = await _supportTicketingMessageService.GetWithPage(roomId, skip);
 
             return PartialView("_TicketDetail", data);
         }
@@ -174,23 +149,24 @@ namespace MES.Controllers
         [ActionFunction("Support Ticketing Management")]
         public async Task<IActionResult> SaveMessage(string message, string roomId)
         {
-            var room = await db.SupportTicketingRoom.FirstOrDefaultAsync(a => a.RowId.Equals(roomId));
+            var room = await _supportTicketingRoomService.Find(roomId);
 
             if (room == null)
                 return NotFound();
 
             room.UpdatedAt = DateTime.Now;
+            var result = TranslateMessage(await _supportTicketingRoomService.Update(room));
 
-            db.Add(new SupportTicketingMessage
+            result.AddRange(await _supportTicketingMessageService.Create(new SupportTicketingMessageViewModel
             {
                 Content = message,
                 SenderId = _userManager.GetUserId(User),
                 SupportTicketingRoomId = room.Id
-            });
+            }));
 
             try
             {
-                await db.SaveChangesAsync();
+                await _unitOfWork.CommitAsync();
             }
             catch (Exception e)
             {
@@ -221,22 +197,23 @@ namespace MES.Controllers
                 await file.CopyToAsync(stream);
             }
 
-            var room = await db.SupportTicketingRoom.FirstOrDefaultAsync(a => a.RowId.Equals(roomId));
+            var room = await _supportTicketingRoomService.Find(roomId);
 
             room.UpdatedAt = DateTime.Now;
+            var result = TranslateMessage(await _supportTicketingRoomService.Update(room));
 
-            var message = new SupportTicketingMessage
+            var message = new SupportTicketingMessageViewModel
             {
                 Attachment = fileName,
                 AttachmentName = file.FileName,
                 SupportTicketingRoomId = room.Id,
                 SenderId = userId
             };
-            db.Add(message);
+            result.AddRange(await _supportTicketingMessageService.Create(message));
 
             try
             {
-                await db.SaveChangesAsync();
+                await _unitOfWork.CommitAsync();
             }
             catch (Exception e)
             {
@@ -255,12 +232,7 @@ namespace MES.Controllers
         public async Task<IActionResult> GetTicketDialog()
         {
             var userId = _userManager.GetUserId(User);
-            var supporterId = await db.SupportTicketingSupporter.AsNoTracking().Where(a => a.UserId.Equals(userId)).Select(a => a.Id).FirstOrDefaultAsync();
-
-            var openTickets = await db.SupportTicketingRoom.AsNoTracking()
-                .Where(a => (a.StartedByUserId.Equals(userId) || a.SupporterId.Equals(supporterId)) && a.Status.Equals((byte)SupportTicketingStatus.Open))
-                .Select(a => new TicketListDialogVM { RowId = a.RowId, Subject = a.Subject, UpdatedAt = a.UpdatedAt })
-                .OrderByDescending(a => a.UpdatedAt).ToListAsync();
+            var openTickets = await _supportTicketingRoomService.GetTicketDialogData(userId);
 
             if (openTickets.Any())
                 return PartialView("_TicketListDialog", openTickets);
@@ -282,7 +254,7 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Save New Ticket From Dialog (Ajax)")]
         [ActionFunction("Support Ticketing Dialog")]
-        public async Task<IActionResult> SaveNewTicketFromDialog(NewTicketVM input)
+        public async Task<IActionResult> SaveNewTicketFromDialog(NewTicketViewModel input)
         {
             if (!ModelState.IsValid)
                 return BadRequest(_localizer["The operation was not successful. Details: Form validation error, please review posted data."].ToString());
@@ -292,38 +264,14 @@ namespace MES.Controllers
                 return NotFound(_localizer["There is currently no supporter."].ToString());
 
             string userId = _userManager.GetUserId(User);
-
-            var ticketRoom = new SupportTicketingRoom
-            {
-                FunctionId = input.FunctionId,
-                StartedByUserId = userId,
-                Status = (byte)SupportTicketingStatus.Open,
-                SubModuleId = input.SubModuleId,
-                SupporterId = supporterId,
-                Subject = input.Subject,
-                SupportTicketingTypeId = input.SupportTicketingTypeId,
-                TicketCode = "To Do"
-            };
-
-            ticketRoom.SupportTicketingMessages_SupportTicketingRoomId = new List<SupportTicketingMessage>
-            {
-                new SupportTicketingMessage
-                {
-                    SupportTicketingRoomId = ticketRoom.Id,
-                    Content = input.Content,
-                    SenderId = userId
-                }
-            };
-
-            db.Add(ticketRoom);
-
+            string roomRowId = Guid.NewGuid().ToString();
             try
             {
-                await db.SaveChangesAsync();
-                string defaultMessage = await db.SupportTicketingType.AsNoTracking().Where(a => a.Id.Equals(input.SupportTicketingTypeId)).Select(a => a.DefaultMessage).FirstAsync();
-                string supporterUserId = await db.SupportTicketingSupporter.AsNoTracking().Where(a => a.Id.Equals(ticketRoom.SupporterId)).Select(a => a.UserId).FirstAsync();
+                var result = TranslateMessage(await _supportTicketingRoomService.SaveNewTicket(input, userId, supporterId, roomRowId, "", ""));
+                string defaultMessage = await _supportTicketingTypeService.GetDefaultMessage(input.SupportTicketingTypeId);
+                string supporterUserId = await _supportTicketingSupporterService.GetSupporterUserId(supporterId);
 
-                return Json(new { msg = _localizer["Your new ticket has been sent."].ToString(), subject = input.Subject, roomId = ticketRoom.RowId, defaultMessage = _localizer[defaultMessage].ToString(), receiverId = supporterUserId });
+                return Json(new { msg = _localizer["Your new ticket has been sent."].ToString(), subject = input.Subject, roomId = roomRowId, defaultMessage = _localizer[defaultMessage].ToString(), receiverId = supporterUserId });
             }
             catch (Exception e)
             {
@@ -337,12 +285,9 @@ namespace MES.Controllers
         [ActionFunction("Support Ticketing Dialog")]
         public async Task<IActionResult> GetTicketConversation(string rowId)
         {
-            var roomInfo = await db.SupportTicketingRoom.Include(a => a.SupportTicketingType).Include(a => a.Supporter).FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
-            ViewData["RoomInfo"] = roomInfo;
             ViewData["UserId"] = _userManager.GetUserId(User);
-            var query = db.SupportTicketingMessage.AsNoTracking().Where(a => a.SupportTicketingRoomId.Equals(roomInfo.Id));
-            ViewData["TotalItemCount"] = query.Count();
-            return PartialView("_TicketDialog", await query.OrderByDescending(a => a.CreatedAt).Take(20).ToListAsync());
+
+            return PartialView("_TicketDialog", await _supportTicketingRoomService.GetTicketConversation(rowId, 0));
         }
 
         [HttpPost]
@@ -354,11 +299,8 @@ namespace MES.Controllers
             int pageNum = p ?? 1;
             int skip = (pageNum * 20) - 20;
             ViewData["PageNumber"] = pageNum;
-
-            var roomInfo = await db.SupportTicketingRoom.FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
-            ViewData["RoomRowId"] = roomInfo.RowId;
             ViewData["UserId"] = _userManager.GetUserId(User);
-            return PartialView("_TicketDialogWithPage", await db.SupportTicketingMessage.AsNoTracking().Where(a => a.SupportTicketingRoomId.Equals(roomInfo.Id)).OrderByDescending(a => a.CreatedAt).Skip(skip).Take(20).ToListAsync());
+            return PartialView("_TicketDialogWithPage", await _supportTicketingRoomService.GetTicketConversation(rowId, skip));
         }
 
         [HttpPost]
@@ -367,18 +309,20 @@ namespace MES.Controllers
         [ActionFunction("Support Ticketing Dialog")]
         public async Task<IActionResult> CloseTicketAjax(string rowId)
         {
-            var roomInfo = await db.SupportTicketingRoom.FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
+            var roomInfo = await _supportTicketingRoomService.Find(rowId);
             if (roomInfo == null) return NotFound();
 
             roomInfo.UpdatedAt = DateTime.Now;
             roomInfo.Status = SupportTicketingStatus.Close;
             roomInfo.EndedByUserId = _userManager.GetUserId(User);
 
-            db.Update(roomInfo);
-
             try
             {
-                await db.SaveChangesAsync();
+                var result = TranslateMessage(await _supportTicketingRoomService.Update(roomInfo));
+                if (!result.Any(a => a.Type == ViewNotificationTypes.error))
+                {
+                    await _unitOfWork.CommitAsync();
+                }
                 return Json(new { msg = _localizer["Your ticket has been closed."].ToString(), status = "success" });
             }
             catch (Exception e)
@@ -436,10 +380,10 @@ namespace MES.Controllers
         [Display(Name = "Create New Ticket")]
         public async Task<IActionResult> CreateNewTicket()
         {
-            ViewData["Types"] = await db.SupportTicketingType.AsNoTracking().Where(a => !a.ValidTo.HasValue).ToListAsync();
-            var subModules = await db.SystemSubModule.Include(a => a.SystemFunctions_SubModuleId).AsNoTracking().Where(a => a.SystemFunctions_SubModuleId.Any()).OrderBy(a => a.Name).ToListAsync();
+            ViewData["Types"] = await _supportTicketingTypeService.GetValidTypes();
+            var subModules = await _systemSubModuleService.GetHasFunction();
             ViewData["SubModules"] = subModules;
-            ViewData["Functions"] = await db.SystemFunction.AsNoTracking().Where(a => a.SubModuleId.Equals(subModules.First().Id)).OrderBy(a => a.Name).ToListAsync();
+            ViewData["Functions"] = await _systemFunctionService.GetBySubModuleId(subModules.First().Id);
 
             return View("NewTicket");
         }
@@ -448,7 +392,7 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create New Ticket")]
         [ActionFunction("My Tickets")]
-        public async Task<IActionResult> CreateNewTicket(NewTicketVM input)
+        public async Task<IActionResult> CreateNewTicket(NewTicketViewModel input)
         {
             if (!ModelState.IsValid)
             {
@@ -483,41 +427,20 @@ namespace MES.Controllers
                 attachmentRealName = input.Attachment.FileName;
             }
 
-            var ticketRoom = new SupportTicketingRoom
-            {
-                FunctionId = input.FunctionId,
-                StartedByUserId = userId,
-                Status = (byte)SupportTicketingStatus.Open,
-                SubModuleId = input.SubModuleId,
-                SupporterId = supporterId,
-                Subject = input.Subject,
-                SupportTicketingTypeId = input.SupportTicketingTypeId,
-                TicketCode = "To Do"
-            };
-
-            ticketRoom.SupportTicketingMessages_SupportTicketingRoomId = new List<SupportTicketingMessage>
-            {
-                new SupportTicketingMessage
-                {
-                    SupportTicketingRoomId = ticketRoom.Id,
-                    Content = input.Content,
-                    SenderId = userId,
-                    Attachment = attachmentName,
-                    AttachmentName = attachmentRealName
-                }
-            };
-
-            db.Add(ticketRoom);
-
+            string roomRowId = Guid.NewGuid().ToString();
             try
             {
-                await db.SaveChangesAsync();
-                TempData.Put("Notification", _notification.GlobalSuccess());
+                var result = TranslateMessage(await _supportTicketingRoomService.SaveNewTicket(input, userId, supporterId, roomRowId, attachmentName, attachmentRealName));
+                result.Add(SuccessMessage());
+                TempData.Put("NotificationList", result);
+
                 return RedirectToAction(nameof(MyTickets), new { status = (byte)SupportTicketingStatus.Open });
             }
             catch (Exception e)
             {
-                TempData.Put("Notification", _notification.GlobalException(e));
+                var result = new List<PresentationNotifierModel>();
+                result.Add(ExceptionMessage(e.Message));
+                TempData.Put("NotificationList", result);
             }
 
             return Redirect(Request.Headers["Referer"].ToString());
@@ -529,24 +452,24 @@ namespace MES.Controllers
         [ActionFunction("My Tickets")]
         public async Task<IActionResult> CloseTicket(string id)
         {
-            var roomInfo = await db.SupportTicketingRoom.FirstOrDefaultAsync(a => a.RowId.Equals(id));
+            var roomInfo = await _supportTicketingRoomService.Find(id);
             if (roomInfo == null) return NotFound();
 
             roomInfo.UpdatedAt = DateTime.Now;
             roomInfo.Status = SupportTicketingStatus.Close;
             roomInfo.EndedByUserId = _userManager.GetUserId(User);
 
-            db.Update(roomInfo);
-
+            var result = TranslateMessage(await _supportTicketingRoomService.Update(roomInfo));
             try
             {
-                await db.SaveChangesAsync();
-                TempData.Put("Notification", _notification.GlobalSuccess());
+                await _unitOfWork.CommitAsync();
+                result.Add(SuccessMessage());
             }
             catch (Exception e)
             {
-                TempData.Put("Notification", _notification.GlobalException(e));
+                result.Add(ExceptionMessage(e.Message));
             }
+            TempData.Put("NotificationList", result);
             return Redirect(Request.Headers["Referer"].ToString());
         }
         #endregion

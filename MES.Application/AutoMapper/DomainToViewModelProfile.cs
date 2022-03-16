@@ -62,8 +62,11 @@ namespace MES.Application.AutoMapper
             CreateMap<SchedulerPlan, SchedulerPlanFilterViewModel>();
 
             CreateMap<SupportTicketingMessage, SupportTicketingMessageViewModel>();
+            CreateMap<SupportTicketingMessage, SupportTicketingDetailMessageViewModel>()
+                .ForMember(dto => dto.SenderName, conf => conf.MapFrom(item => item.ApplicationUser.Firstname + " " + item.ApplicationUser.Lastname));
 
             CreateMap<SupportTicketingRoom, SupportTicketingRoomViewModel>();
+            CreateMap<SupportTicketingRoom, TicketListDialogViewModel>();
 
             CreateMap<SupportTicketingSupporterAccess, SupportTicketingSupporterAccessViewModel>();
 

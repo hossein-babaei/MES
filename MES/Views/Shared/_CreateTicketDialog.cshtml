@@ -1,10 +1,12 @@
-﻿@model NewTicketVM
+﻿@using MES.Application.ViewModels.System
+@using MES.Application.ViewModels.SupportTicketing
+@model NewTicketViewModel
 
 @{
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
-    var subModules = (List<SystemSubModule>)ViewData["SubModules"];
-    var functions = (List<SystemFunction>)ViewData["Functions"];
-    var types = (List<SupportTicketingType>)ViewData["Types"];
+    var subModules = (List<SystemSubModuleViewModel>)ViewData["SubModules"];
+    var functions = (List<SystemFunctionViewModel>)ViewData["Functions"];
+    var types = (List<SupportTicketingTypeViewModel>)ViewData["Types"];
 }
 
 <header class="d-flex align-items-center">

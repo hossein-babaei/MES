@@ -15,5 +15,6 @@ namespace MES.Application.Interfaces.System
         public Task<RedirectByCodeViewModel> RedirectByCodeQuery(string code);
         public Task<List<FunctionJsonForNavigationMapViewModel>> NavigationMapFunctions();
         public Task<List<FunctionIdTitlePairViewModel>> IdTitlePair(long subModuleId);
+        public Task<List<SystemFunctionViewModel>> GetBySubModuleId(long subModuleId);
     }
 }

@@ -74,6 +74,12 @@ namespace MES.Application.Services.System
             });
         }
 
+        public async Task<List<SystemFunctionViewModel>> GetBySubModuleId(long subModuleId)
+        {
+            return await _repository.Get().AsNoTracking().Where(a => a.SubModuleId.Equals(subModuleId))
+                .ProjectTo<SystemFunctionViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.Name).ToListAsync();
+        }
+
         public async Task<EditSystemFunctionViewModel> GetEditFunctionData(long id, string culture)
         {
             var item = await _repository.Get().Include(a => a.SystemSecurityRoutes_FunctionId).FirstAsync(a => a.Id.Equals(id));

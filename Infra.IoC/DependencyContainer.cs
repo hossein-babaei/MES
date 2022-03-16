@@ -36,6 +36,7 @@ using MES.Domain.CommandHandlers.Scheduler.SchedulerPlan;
 using MES.Domain.CommandHandlers.Scheduler.SchedulerPlan.Custom;
 using MES.Domain.CommandHandlers.SupportTicketing.SupportTicketingMessage;
 using MES.Domain.CommandHandlers.SupportTicketing.SupportTicketingRoom;
+using MES.Domain.CommandHandlers.SupportTicketing.SupportTicketingRoom.Custom;
 using MES.Domain.CommandHandlers.SupportTicketing.SupportTicketingSupporter;
 using MES.Domain.CommandHandlers.SupportTicketing.SupportTicketingSupporterAccess;
 using MES.Domain.CommandHandlers.SupportTicketing.SupportTicketingType;
@@ -101,6 +102,7 @@ using MES.Domain.Commands.Scheduler.SchedulerPlan;
 using MES.Domain.Commands.Scheduler.SchedulerPlan.Custom;
 using MES.Domain.Commands.SupportTicketing.SupportTicketingMessage;
 using MES.Domain.Commands.SupportTicketing.SupportTicketingRoom;
+using MES.Domain.Commands.SupportTicketing.SupportTicketingRoom.Custom;
 using MES.Domain.Commands.SupportTicketing.SupportTicketingSupporter;
 using MES.Domain.Commands.SupportTicketing.SupportTicketingSupporterAccess;
 using MES.Domain.Commands.SupportTicketing.SupportTicketingType;
@@ -255,6 +257,7 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<CreateSupportTicketingRoomCommand, List<PresentationNotifierModel>>, CreateSupportTicketingRoomHandler>();
             services.AddScoped<IRequestHandler<EditSupportTicketingRoomCommand, List<PresentationNotifierModel>>, EditSupportTicketingRoomHandler>();
             services.AddScoped<IRequestHandler<DeleteSupportTicketingRoomCommand, List<PresentationNotifierModel>>, DeleteSupportTicketingRoomHandler>();
+            services.AddScoped<IRequestHandler<SaveNewTicketCommand, List<PresentationNotifierModel>>, SaveNewTicketHandler>();
 
             services.AddScoped<IRequestHandler<CreateSupportTicketingSupporterCommand, List<PresentationNotifierModel>>, CreateSupportTicketingSupporterHandler>();
             services.AddScoped<IRequestHandler<EditSupportTicketingSupporterCommand, List<PresentationNotifierModel>>, EditSupportTicketingSupporterHandler>();
