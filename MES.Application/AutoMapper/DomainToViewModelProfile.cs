@@ -71,6 +71,8 @@ namespace MES.Application.AutoMapper
             CreateMap<SupportTicketingSupporterAccess, SupportTicketingSupporterAccessViewModel>();
 
             CreateMap<SupportTicketingSupporter, SupportTicketingSupporterViewModel>();
+            CreateMap<SupportTicketingSupporter, EditSupporterViewModel>()
+                .ForMember(dto => dto.FullName, conf => conf.MapFrom(item => item.ApplicationUser.Firstname + " " + item.ApplicationUser.Lastname));
 
             CreateMap<SupportTicketingType, SupportTicketingTypeViewModel>();
 

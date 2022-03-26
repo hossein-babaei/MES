@@ -38,8 +38,10 @@ using MES.Domain.CommandHandlers.SupportTicketing.SupportTicketingMessage;
 using MES.Domain.CommandHandlers.SupportTicketing.SupportTicketingRoom;
 using MES.Domain.CommandHandlers.SupportTicketing.SupportTicketingRoom.Custom;
 using MES.Domain.CommandHandlers.SupportTicketing.SupportTicketingSupporter;
+using MES.Domain.CommandHandlers.SupportTicketing.SupportTicketingSupporter.Custom;
 using MES.Domain.CommandHandlers.SupportTicketing.SupportTicketingSupporterAccess;
 using MES.Domain.CommandHandlers.SupportTicketing.SupportTicketingType;
+using MES.Domain.CommandHandlers.SupportTicketing.SupportTicketingType.Custom;
 using MES.Domain.CommandHandlers.System.SystemAttachment;
 using MES.Domain.CommandHandlers.System.SystemCompany;
 using MES.Domain.CommandHandlers.System.SystemCompanyMailSetting;
@@ -104,8 +106,10 @@ using MES.Domain.Commands.SupportTicketing.SupportTicketingMessage;
 using MES.Domain.Commands.SupportTicketing.SupportTicketingRoom;
 using MES.Domain.Commands.SupportTicketing.SupportTicketingRoom.Custom;
 using MES.Domain.Commands.SupportTicketing.SupportTicketingSupporter;
+using MES.Domain.Commands.SupportTicketing.SupportTicketingSupporter.Custom;
 using MES.Domain.Commands.SupportTicketing.SupportTicketingSupporterAccess;
 using MES.Domain.Commands.SupportTicketing.SupportTicketingType;
+using MES.Domain.Commands.SupportTicketing.SupportTicketingType.Custom;
 using MES.Domain.Commands.System.SystemAttachment;
 using MES.Domain.Commands.System.SystemCompany;
 using MES.Domain.Commands.System.SystemCompanyMailSetting;
@@ -262,6 +266,9 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<CreateSupportTicketingSupporterCommand, List<PresentationNotifierModel>>, CreateSupportTicketingSupporterHandler>();
             services.AddScoped<IRequestHandler<EditSupportTicketingSupporterCommand, List<PresentationNotifierModel>>, EditSupportTicketingSupporterHandler>();
             services.AddScoped<IRequestHandler<DeleteSupportTicketingSupporterCommand, List<PresentationNotifierModel>>, DeleteSupportTicketingSupporterHandler>();
+            services.AddScoped<IRequestHandler<CreateSupportTicketingSupporterCustomCommand, List<PresentationNotifierModel>>, CreateSupportTicketingSupporterCustomHandler>();
+            services.AddScoped<IRequestHandler<EditSupportTicketingSupporterCustomCommand, List<PresentationNotifierModel>>, EditSupportTicketingSupporterCustomHandler>();
+            services.AddScoped<IRequestHandler<DropSupporterCommand, List<PresentationNotifierModel>>, DropSupporterHandler>();
 
             services.AddScoped<IRequestHandler<CreateSupportTicketingSupporterAccessCommand, List<PresentationNotifierModel>>, CreateSupportTicketingSupporterAccessHandler>();
             services.AddScoped<IRequestHandler<EditSupportTicketingSupporterAccessCommand, List<PresentationNotifierModel>>, EditSupportTicketingSupporterAccessHandler>();
@@ -270,6 +277,7 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<CreateSupportTicketingTypeCommand, List<PresentationNotifierModel>>, CreateSupportTicketingTypeHandler>();
             services.AddScoped<IRequestHandler<EditSupportTicketingTypeCommand, List<PresentationNotifierModel>>, EditSupportTicketingTypeHandler>();
             services.AddScoped<IRequestHandler<DeleteSupportTicketingTypeCommand, List<PresentationNotifierModel>>, DeleteSupportTicketingTypeHandler>();
+            services.AddScoped<IRequestHandler<DropTypeCommand, List<PresentationNotifierModel>>, DropTypeHandler>();
 
             services.AddScoped<IRequestHandler<CreateSystemAttachmentCommand, List<PresentationNotifierModel>>, CreateSystemAttachmentHandler>();
             services.AddScoped<IRequestHandler<EditSystemAttachmentCommand, List<PresentationNotifierModel>>, EditSystemAttachmentHandler>();

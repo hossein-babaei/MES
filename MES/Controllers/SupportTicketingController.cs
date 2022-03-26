@@ -511,8 +511,7 @@ namespace MES.Controllers
         [ActionFunction("Ticket Supporters")]
         public async Task<IActionResult> SupporterHistory(string rowId)
         {
-            var item = await db.SupportTicketingSupporter.AsNoTracking().FirstAsync(a => a.RowId.Equals(rowId));
-            return PartialView("_SupporterHistory", await db.SupportTicketingSupporter.AsNoTracking().Where(a => a.ValidTo.HasValue && a.UserId.Equals(item.UserId)).AsNoTracking().OrderBy(a => a.ValidFrom).ToListAsync());
+            return PartialView("_SupporterHistory", await _supportTicketingSupporterService.GetSupporterHistory(rowId));
         }
 
         [HttpGet]
@@ -540,7 +539,7 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Supporter")]
         [ActionFunction("Ticket Supporters")]
-        public async Task<IActionResult> CreateSupporter(CreateSupporterVM s)
+        public async Task<IActionResult> CreateSupporter(CreateSupporterViewModel s)
         {
             if (!ModelState.IsValid)
             {
@@ -548,47 +547,20 @@ namespace MES.Controllers
                 return View("~/Views/SupportTicketing/Create/Supporter.cshtml");
             }
 
-            var user = await _userManager.FindByIdAsync(s.UserId);
-
-            if (user == null) NotFound();
-
-            if (string.IsNullOrWhiteSpace(s.NickName))
-                s.NickName = user.Firstname + " " + user.Lastname;
-
-            var supporter = new SupportTicketingSupporter
-            {
-                NickName = s.NickName,
-                UserId = s.UserId
-            };
-
-            supporter.SupportTicketingSupporterAccesses_SupporterId = new List<SupportTicketingSupporterAccess>();
-
-            var functionIdList = s.FunctionIds.Split(',').Select(long.Parse).ToList();
-
-            var functions = await db.SystemFunction.AsNoTracking().Where(a => functionIdList.Contains(a.Id)).Select(a => new { a.Id, a.SubModuleId }).ToListAsync();
-            foreach (var func in functions)
-            {
-                supporter.SupportTicketingSupporterAccesses_SupporterId.Add(new SupportTicketingSupporterAccess
-                {
-                    FunctionId = func.Id,
-                    SubModuleId = func.SubModuleId,
-                    SupporterId = supporter.Id
-                });
-            }
-
-            db.Add(supporter);
+            var result = new List<PresentationNotifierModel>();
 
             try
             {
-                await db.SaveChangesAsync();
-                TempData.Put("Notification", _notification.GlobalSuccess());
-                return RedirectToAction(nameof(Supporters));
+                result = TranslateMessage(await _supportTicketingSupporterService.CreateSupporterCustom(s));
+                if (!result.Any(a => a.Type == ViewNotificationTypes.error))
+                    result.Add(SuccessMessage());
             }
             catch (Exception e)
             {
-                TempData.Put("Notification", _notification.GlobalException(e));
+                result.Add(ExceptionMessage(e.Message));
             }
 
+            TempData.Put("NotificationList", result);
             return View("~/Views/SupportTicketing/Create/Supporter.cshtml");
         }
 
@@ -598,20 +570,14 @@ namespace MES.Controllers
         [ActionFunction("Ticket Supporters")]
         public async Task<IActionResult> EditSupporter(string id)
         {
-            return View("~/Views/SupportTicketing/Edit/Supporter.cshtml", await db.SupportTicketingSupporter.Include(a => a.ApplicationUser).AsNoTracking().Select(a => new EditSupporterVM
-            {
-                RowId = a.RowId,
-                NickName = a.NickName,
-                UserId = a.UserId,
-                FullName = a.ApplicationUser.Firstname + " " + a.ApplicationUser.Lastname
-            }).FirstAsync(a => a.RowId.Equals(id)));
+            return View("~/Views/SupportTicketing/Edit/Supporter.cshtml", await _supportTicketingSupporterService.GetEditData(id));
         }
 
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Supporter")]
         [ActionFunction("Ticket Supporters")]
-        public async Task<IActionResult> EditSupporter(EditSupporterVM s)
+        public async Task<IActionResult> EditSupporter(EditSupporterViewModel s)
         {
             if (!ModelState.IsValid)
             {
@@ -619,107 +585,21 @@ namespace MES.Controllers
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
-            var supporter = await db.SupportTicketingSupporter.FirstAsync(a => a.RowId.Equals(s.RowId));
-            var supporterAccessList = await db.SupportTicketingSupporterAccess.Where(a => a.SupporterId.Equals(supporter.Id) && !a.ValidTo.HasValue).ToListAsync();
-
-            bool isUserChanged = false;
-            if (supporter.UserId != s.UserId)
-                isUserChanged = true;
-
-            var functionIdList = s.FunctionIds.Split(',').Select(long.Parse).ToList();
-
-            bool isFunctionsChanged = false;
-            //comparing old functions to new
-            if (!supporterAccessList.Select(a => a.FunctionId).ToList().OrderBy(a => a).SequenceEqual(functionIdList.OrderBy(a => a)))
-                isFunctionsChanged = true;
-
-            if (!isUserChanged && !isFunctionsChanged)
-            {
-                TempData.Put("Notification", _notification.CustomError(_localizer["There is no changes detected"].ToString()));
-                return Redirect(Request.Headers["Referer"].ToString());
-            }
-
-            if (isUserChanged)
-            {
-                supporter.ValidTo = DateTime.Now;
-                db.Update(supporter);
-
-                var newUserInfo = await _userManager.FindByIdAsync(s.UserId);
-                var newSupporter = new SupportTicketingSupporter
+            var result = TranslateMessage(await _supportTicketingSupporterService.EditSupporterCustom(s));
+            if (!result.Any(a => a.Type == ViewNotificationTypes.error))
+                try
                 {
-                    NickName = string.IsNullOrWhiteSpace(s.NickName) ? newUserInfo.Firstname + " " + newUserInfo.Lastname : s.NickName,
-                    UserId = s.UserId
-                };
-
-                newSupporter.SupportTicketingSupporterAccesses_SupporterId = new List<SupportTicketingSupporterAccess>();
-
-                var functions = await db.SystemFunction.AsNoTracking().Where(a => functionIdList.Contains(a.Id)).Select(a => new { a.Id, a.SubModuleId }).ToListAsync();
-                foreach (var func in functions)
+                    await _unitOfWork.CommitAsync(); 
+                    result.Add(SuccessMessage());
+                    TempData.Put("NotificationList", result);
+                    return RedirectToAction(nameof(Supporters));
+                }
+                catch (Exception e)
                 {
-                    supporter.SupportTicketingSupporterAccesses_SupporterId.Add(new SupportTicketingSupporterAccess
-                    {
-                        FunctionId = func.Id,
-                        SubModuleId = func.SubModuleId,
-                        SupporterId = supporter.Id
-                    });
+                    result.Add(ExceptionMessage(e.Message));
                 }
 
-                db.Add(supporter);
-
-                foreach (var item in supporterAccessList)
-                {
-                    item.ValidTo = DateTime.Now;
-                }
-
-                db.UpdateRange(supporterAccessList.AsEnumerable());
-            }
-            else
-            {
-                if (isFunctionsChanged)
-                {
-                    List<long> functionsToAdd = new();
-                    foreach (var item in functionIdList)
-                    {
-                        if (!supporterAccessList.Any(a => a.FunctionId.Equals(item)))
-                        {
-                            functionsToAdd.Add(item);
-                        }
-                    }
-
-                    if (functionsToAdd.Any())
-                    {
-                        var functions = await db.SystemFunction.AsNoTracking().Where(a => functionsToAdd.Contains(a.Id)).Select(a => new { a.Id, a.SubModuleId }).ToListAsync();
-                        foreach (var item in functionsToAdd)
-                        {
-                            db.Add(new SupportTicketingSupporterAccess
-                            {
-                                SubModuleId = functions.Where(a => a.Id.Equals(item)).First().SubModuleId,
-                                FunctionId = item,
-                                SupporterId = supporter.Id
-                            });
-                        }
-                    }
-
-                    foreach (var item in supporterAccessList)
-                    {
-                        if (!functionIdList.Contains(item.FunctionId))
-                        {
-                            item.ValidTo = DateTime.Now;
-                            db.Update(item);
-                        }
-                    }
-                }
-            }
-            try
-            {
-                await db.SaveChangesAsync();
-                TempData.Put("Notification", _notification.GlobalSuccess());
-                return RedirectToAction(nameof(Supporters));
-            }
-            catch (Exception e)
-            {
-                TempData.Put("Notification", _notification.GlobalException(e));
-            }
+            TempData.Put("NotificationList", result);
             return RedirectToAction(nameof(Supporters));
         }
 
@@ -729,27 +609,19 @@ namespace MES.Controllers
         [ActionFunction("Ticket Supporters")]
         public async Task<IActionResult> DropSupporter(string rowId)
         {
-            var item = await db.SupportTicketingSupporter.Include(a => a.SupportTicketingSupporterAccesses_SupporterId).FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
+            var result = TranslateMessage(await _supportTicketingSupporterService.DropSupporter(rowId));
+            if (!result.Any(a => a.Type == ViewNotificationTypes.error))
+                try
+                {
+                    await _unitOfWork.CommitAsync();
+                    result.Add(SuccessMessage());
+                }
+                catch (Exception e)
+                {
+                    result.Add(ExceptionMessage(e.Message));
+                }
 
-            if (item == null)
-                return NotFound();
-
-            item.ValidTo = DateTime.Now;
-
-            foreach (var a in item.SupportTicketingSupporterAccesses_SupporterId)
-            {
-                a.ValidTo = item.ValidTo;
-            }
-
-            try
-            {
-                await db.SaveChangesAsync();
-                TempData.Put("Notification", _notification.GlobalSuccess());
-            }
-            catch (Exception e)
-            {
-                TempData.Put("Notification", _notification.GlobalException(e));
-            }
+            TempData.Put("NotificationList", result);
 
             return Redirect(Request.Headers["Referer"].ToString());
         }
@@ -777,7 +649,7 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Ticket Type")]
         [ActionFunction("Support Ticketing Types")]
-        public async Task<IActionResult> CreateType(SupportTicketingType s)
+        public async Task<IActionResult> CreateType(SupportTicketingTypeViewModel s)
         {
             if (!ModelState.IsValid)
             {
@@ -785,17 +657,20 @@ namespace MES.Controllers
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
-            db.Add(s);
+            var result = TranslateMessage(await _supportTicketingTypeService.Create(s));
 
-            try
-            {
-                await db.SaveChangesAsync();
-                TempData.Put("Notification", _notification.GlobalSuccess());
-            }
-            catch (Exception e)
-            {
-                TempData.Put("Notification", _notification.GlobalException(e));
-            }
+            if (!result.Any(a => a.Type == ViewNotificationTypes.error))
+                try
+                {
+                    await _unitOfWork.CommitAsync();
+                    result.Add(SuccessMessage());
+                }
+                catch (Exception e)
+                {
+                    result.Add(ExceptionMessage(e.Message));
+                }
+            TempData.Put("NotificationList", result);
+
             return Redirect(Request.Headers["Referer"].ToString());
         }
 
@@ -805,14 +680,14 @@ namespace MES.Controllers
         [ActionFunction("Support Ticketing Types")]
         public async Task<IActionResult> EditType(string rowId)
         {
-            return PartialView("~/Views/SupportTicketing/Edit/Type.cshtml", await db.SupportTicketingType.AsNoTracking().FirstOrDefaultAsync(a => a.RowId.Equals(rowId)));
+            return PartialView("~/Views/SupportTicketing/Edit/Type.cshtml", await _supportTicketingTypeService.Find(rowId));
         }
 
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Ticket Type")]
         [ActionFunction("Support Ticketing Types")]
-        public async Task<IActionResult> EditType(SupportTicketingType s)
+        public async Task<IActionResult> EditType(SupportTicketingTypeViewModel s)
         {
             if (!ModelState.IsValid)
             {
@@ -820,22 +695,19 @@ namespace MES.Controllers
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
-            var item = await db.SupportTicketingType.FindAsync(s.Id);
+            var result = TranslateMessage(await _supportTicketingTypeService.Update(s));
 
-            item.DefaultMessage = s.DefaultMessage;
-            item.CloseTicketAfterHours = s.CloseTicketAfterHours;
-            item.Title = s.Title;
-            db.Update(item);
-
-            try
-            {
-                await db.SaveChangesAsync();
-                TempData.Put("Notification", _notification.GlobalSuccess());
-            }
-            catch (Exception e)
-            {
-                TempData.Put("Notification", _notification.GlobalException(e));
-            }
+            if (!result.Any(a => a.Type == ViewNotificationTypes.error))
+                try
+                {
+                    await _unitOfWork.CommitAsync();
+                    result.Add(SuccessMessage());
+                }
+                catch (Exception e)
+                {
+                    result.Add(ExceptionMessage(e.Message));
+                }
+            TempData.Put("NotificationList", result);
             return RedirectToAction(nameof(TypeManagement));
         }
 
@@ -845,27 +717,26 @@ namespace MES.Controllers
         [ActionFunction("Support Ticketing Types")]
         public async Task<IActionResult> DropType(string id)
         {
-            var item = await db.SupportTicketingType.FirstAsync(a => a.RowId.Equals(id));
-            item.ValidTo = DateTime.Now;
+            var result = TranslateMessage(await _supportTicketingTypeService.DropType(id));
 
-            db.Update(item);
-
-            try
-            {
-                await db.SaveChangesAsync();
-                TempData.Put("Notification", _notification.GlobalSuccess());
-            }
-            catch (Exception e)
-            {
-                TempData.Put("Notification", _notification.GlobalException(e));
-            }
+            if (!result.Any(a => a.Type == ViewNotificationTypes.error))
+                try
+                {
+                    await _unitOfWork.CommitAsync();
+                    result.Add(SuccessMessage());
+                }
+                catch (Exception e)
+                {
+                    result.Add(ExceptionMessage(e.Message));
+                }
+            TempData.Put("NotificationList", result);
             return RedirectToAction(nameof(TypeManagement));
         }
         #endregion
 
         private async Task<long> SetTicketSupporter(long FunctionId, long SubModuleId)
         {
-            var supporters = await db.SupportTicketingSupporterAccess.AsNoTracking().Where(a => a.FunctionId.Equals(FunctionId) && a.SubModuleId.Equals(SubModuleId)).ToListAsync();
+            var supporters = await _supportTicketingSupporterAccessService.GetByFunctionId(FunctionId, SubModuleId);
             if (supporters.Count == 0)
                 return 0L;
 
@@ -874,8 +745,7 @@ namespace MES.Controllers
 
             if (supporters.Count > 1)
             {
-                var openTickets = await db.SupportTicketingRoom.AsNoTracking().Where(a => a.Status.Equals((byte)SupportTicketingStatus.Open) &&
-                supporters.Select(s => s.SupporterId).Contains(a.SupporterId)).GroupBy(a => a.SupporterId).Select(a => new { SupporterId = a.Key, Count = a.Count() }).ToListAsync();
+                var openTickets = await _supportTicketingRoomService.GetOpenTickets(supporters.Select(a => a.Id).ToList());
 
                 return openTickets.OrderBy(a => a.Count).First().SupporterId;
             }
@@ -884,10 +754,10 @@ namespace MES.Controllers
 
         private async Task<PartialViewResult> CreateTicketDialog()
         {
-            ViewData["Types"] = await db.SupportTicketingType.AsNoTracking().Where(a => !a.ValidTo.HasValue).ToListAsync();
-            var subModules = await db.SystemSubModule.Include(a => a.SystemFunctions_SubModuleId).AsNoTracking().Where(a => a.SystemFunctions_SubModuleId.Any()).OrderBy(a => a.Name).ToListAsync();
+            ViewData["Types"] = await _supportTicketingTypeService.GetValidTypes();
+            var subModules = await _systemSubModuleService.GetHasFunction();
             ViewData["SubModules"] = subModules;
-            ViewData["Functions"] = await db.SystemFunction.AsNoTracking().Where(a => a.SubModuleId.Equals(subModules.First().Id)).OrderBy(a => a.Name).ToListAsync();
+            ViewData["Functions"] = await _systemFunctionService.GetBySubModuleId(subModules.First().Id);
 
             return PartialView("_CreateTicketDialog");
         }

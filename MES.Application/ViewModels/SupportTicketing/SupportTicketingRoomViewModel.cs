@@ -116,4 +116,10 @@ namespace MES.Application.ViewModels.SupportTicketing
         public string RoomSupporterUserId { get; set; }
         public List<SupportTicketingMessageViewModel> Messages { get; set; }
     }
+
+    public class OpenTicketsViewModel
+    {
+        public long SupporterId { get; set; }
+        public int Count { get; set; }
+    }
 }

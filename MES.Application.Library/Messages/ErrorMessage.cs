@@ -16,5 +16,7 @@
         public static readonly string TheDayOfTheMonthMustBeBetweenOneAndTwelve = "The day of the month must be between 1 and 12";
         public static readonly string TheDailyStartTimeMustBeSmallerThanDailyEndTime = "The Daily start time must be smaller than daily end time";
         public static readonly string TheStartDateMustBeSmallerThanEndDate = "The start date must be smaller than end date";
+
+        public static readonly string ThereIsNoChangesDetected = "There is no changes detected";
     }
 }

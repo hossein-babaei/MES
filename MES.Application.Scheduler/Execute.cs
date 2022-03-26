@@ -60,7 +60,7 @@ namespace MES.Application.Scheduler
 
                 foreach (var p in actionPlanData)
                 {
-                    if (p.Plan.Type == (byte)SchedulerPlanTypes.OneTime && p.Plan.OneTimeOccurrenceTime <= DateTime.Now)
+                    if (p.Plan.Type == SchedulerPlanTypes.OneTime && p.Plan.OneTimeOccurrenceTime <= DateTime.Now)
                         UpdatePlanAsInactive(p.Plan.Id);
                     else
                         AddJob(sched, p.Plan, p.Action, p.ActionPlan);

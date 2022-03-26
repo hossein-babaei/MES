@@ -33,6 +33,17 @@ namespace MES.Application.Services.SupportTicketing
             _supportTicketingSupporterRepository = supportTicketingSupporterRepository;
         }
 
+        public async Task<List<OpenTicketsViewModel>> GetOpenTickets(List<long> supportersId)
+        {
+            return await _repository.Get().AsNoTracking().Where(a => a.Status.Equals((byte)SupportTicketingStatus.Open) &&
+                supportersId.Contains(a.SupporterId)).GroupBy(a => a.SupporterId)
+                .Select(a => new OpenTicketsViewModel
+                {
+                    SupporterId = a.Key,
+                    Count = a.Count()
+                }).ToListAsync();
+        }
+
         public async Task<long> GetRoomId(string rowId)
         {
             return await _repository.Get().AsNoTracking().Where(a => a.RowId.Equals(rowId)).Select(a => a.Id).FirstAsync();

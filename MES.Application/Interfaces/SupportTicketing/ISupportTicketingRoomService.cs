@@ -11,6 +11,7 @@ namespace MES.Application.Interfaces.SupportTicketing
     {
         public Task<long> GetRoomId(string rowId);
         public Task<TicketDialogViewModel> GetTicketConversation(string rowId, int skip);
+        public Task<List<OpenTicketsViewModel>> GetOpenTickets(List<long> supportersId);
         public Task<List<TicketListDialogViewModel>> GetTicketDialogData(string userId);
         public Task<SupportTicketingDetailViewModel> GetTicketDetail(string rowId);
         public Task<List<PresentationNotifierModel>> SaveNewTicket(NewTicketViewModel model, string userId, long supporterId, string roomRowId, string attachmentName, string attachmentRealName);

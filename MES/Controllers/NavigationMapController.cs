@@ -59,8 +59,10 @@ namespace MES.Controllers
             IStringLocalizer<MessageResource> localizer,
             IMemoryCacheEntryUpdater memoryCacheEntryUpdater,
             ISystemNavigationMapTypeService systemNavigationMapTypeService,
-            ISystemLanguageService systemLanguageService, 
-            IUnitOfWork unitOfWork)
+            ISystemLanguageService systemLanguageService,
+            IUnitOfWork unitOfWork,
+            ISystemNavigationMapService systemNavigationMapService, 
+            ISystemNavigationMapIconGalleryService systemNavigationMapIconGalleryService)
         {
             db = context;
             _memoryCache = memoryCache;
@@ -72,6 +74,8 @@ namespace MES.Controllers
             _systemNavigationMapTypeService = systemNavigationMapTypeService;
             _systemLanguageService = systemLanguageService;
             _unitOfWork = unitOfWork;
+            _systemNavigationMapService = systemNavigationMapService;
+            _systemNavigationMapIconGalleryService = systemNavigationMapIconGalleryService;
         }
 
         [AllowAnonymous]
