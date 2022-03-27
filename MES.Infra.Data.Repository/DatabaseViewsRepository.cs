@@ -1,0 +1,38 @@
+﻿using MES.Domain.Interfaces;
+using MES.Domain.Views;
+using MES.Infra.Data.Context;
+using Microsoft.EntityFrameworkCore;
+using System.Linq;
+
+namespace MES.Infra.Data.Repository
+{
+    public class DatabaseViewsRepository : IDatabaseViewsRepository
+    {
+        private readonly ApplicationDbContext _context;
+
+        public DatabaseViewsRepository(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+
+        public IQueryable<MessageGroupManagementView> MessageGroupManagementView()
+        {
+            return _context.MessageGroupManagementView.AsQueryable();
+        }
+
+        public IQueryable<MessageGroupManagementView> MessageGroupManagementViewSql(string query)
+        {
+            return _context.MessageGroupManagementView.FromSqlRaw(query);
+        }
+
+        public IQueryable<SystemSecurityRoutesView> SystemSecurityRoutesView()
+        {
+            return _context.SystemSecurityRoutesView.AsQueryable();
+        }
+
+        public IQueryable<SystemUserListView> SystemUserListView()
+        {
+            return _context.SystemUserListView.AsQueryable();
+        }
+    }
+}

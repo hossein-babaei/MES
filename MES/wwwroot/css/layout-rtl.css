@@ -183,6 +183,10 @@ table tbody tr.active {
     background-color: unset
 }
 
+.table th {
+    max-width: 230px
+}
+
 .table th, .table td {
     vertical-align: middle;
     text-align: center

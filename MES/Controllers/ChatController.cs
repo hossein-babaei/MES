@@ -31,6 +31,9 @@ using MES.Domain.Base.Interfaces;
 using MES.Application.Library.Models;
 using MES.Application.Library.PresentationNotifier;
 using MES.Mvc.Helpers;
+using MES.Application.Library.StaticContents;
+using X.PagedList;
+using MES.Application.Interfaces;
 
 namespace MES.Controllers
 {
@@ -52,9 +55,10 @@ namespace MES.Controllers
         private readonly IMessageRoomUserService _messageRoomUserService;
         private readonly IMessageGroupService _messageGroupService;
         private readonly IMessageRecipientService _messageRecipientService;
+        private readonly IAdvancedSearchService _advancedSearch;
         public static List<ChatRoomStatusModel> RoomStatuses = new();
 
-        public ChatController(ApplicationDbContext context, ILogger<ChatController> logger, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IWebHostEnvironment environment, IHubContext<SystemHub> notificationHub, IMessageService messageService, IMessageRoomService messageRoomService, IMessageGroupService messageGroupService, IStringLocalizer<MessageResource> localizer, IMessageRecipientService messageRecipientService, IUnitOfWork unitOfWork, IMessageRoomUserService messageRoomUserService)
+        public ChatController(ApplicationDbContext context, ILogger<ChatController> logger, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IWebHostEnvironment environment, IHubContext<SystemHub> notificationHub, IMessageService messageService, IMessageRoomService messageRoomService, IMessageGroupService messageGroupService, IStringLocalizer<MessageResource> localizer, IMessageRecipientService messageRecipientService, IUnitOfWork unitOfWork, IMessageRoomUserService messageRoomUserService, IAdvancedSearchService advancedSearch)
         {
             db = context;
             _logger = logger;
@@ -69,6 +73,7 @@ namespace MES.Controllers
             _unitOfWork = unitOfWork;
             _localizer = localizer;
             _messageRoomUserService = messageRoomUserService;
+            _advancedSearch = advancedSearch;
         }
 
         #region Chat
@@ -420,18 +425,27 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "User Group Chat List")]
         [ActionFunction("User Online Chat Group Management")]
-        public IActionResult UserGroups()
+        public async Task<IActionResult> UserGroups(int? p, int? size)
         {
+            int pageNum = p ?? 1;
+            int pageSize = size ?? PagedListDefaults.GetPageSize();
+
+            ViewData["Data"] = await _messageGroupService.GetManagementData(pageNum, pageSize, _userManager.GetUserId(User));
             return View();
         }
 
+        [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
-        [Display(Name = "User Group Chat Kendo Grid")]
+        [Display(Name = "User Group Chat Search")]
         [ActionFunction("User Online Chat Group Management")]
-        public async Task<IActionResult> UserGroups_Read([DataSourceRequest] DataSourceRequest request)
+        public async Task<IActionResult> UserGroups_Search(PagedListRequestModel request)
         {
-            string userId = _userManager.GetUserId(User);
-            return Json(await db.MessageGroup.AsNoTracking().Where(a => a.OwnerUserId.Equals(userId)).OrderBy(a => a.Title).ToDataSourceResultAsync(request));
+            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
+            var data = await _messageGroupService.GetManagementData(request, _advancedSearch.MakeQuery(request.Input, "MessageGroup"), _userManager.GetUserId(User));
+
+            ViewData["Data"] = data;
+
+            return PartialView();
         }
 
         [HttpGet]
@@ -658,24 +672,26 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Chat Group Manager")]
         [ActionFunction("System Online Chat Group Management")]
-        public IActionResult GroupManager()
+        public async Task<IActionResult> GroupManager(int? p, int? size)
         {
+            int pageNum = p ?? 1;
+            int pageSize = size ?? PagedListDefaults.GetPageSize();
+
+            ViewData["Data"] = await _messageGroupService.GetPublicGroupManagementData(pageNum, pageSize);
             return View();
         }
 
+        [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
-        [Display(Name = "Chat Group Manager Kendo Grid")]
+        [Display(Name = "Chat Group Manager Search")]
         [ActionFunction("System Online Chat Group Management")]
-        public async Task<IActionResult> GroupManager_Read([DataSourceRequest] DataSourceRequest request)
+        public async Task<IActionResult> GroupManager_Search(PagedListRequestModel request)
         {
-            return Json(await db.MessageGroup.AsNoTracking().Include(a => a.ApplicationUser).Where(a => a.Type.Equals((byte)MessageGroupTypes.Public)).Select(a => new GroupManagerVM
-            {
-                Avatar = a.Avatar,
-                OwnerName = a.ApplicationUser.Firstname + " " + a.ApplicationUser.Lastname,
-                RowId = a.RowId,
-                Title = a.Title,
-                ValidFrom = a.ValidFrom
-            }).OrderBy(a => a.Title).ToDataSourceResultAsync(request));
+            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
+            var data = await _messageGroupService.GetPublicGroupManagementData(request, _advancedSearch.MakeQuery(request.Input, "MessageGroupManagementView"));
+
+            ViewData["Data"] = data;
+            return PartialView();
         }
 
         [HttpGet]

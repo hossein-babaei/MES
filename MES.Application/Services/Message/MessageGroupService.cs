@@ -1,17 +1,20 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.Message;
+using MES.Application.Library.Extenstions;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.Message;
 using MES.Domain.Commands.Message.MessageGroup;
 using MES.Domain.Commands.Message.MessageGroup.Custom;
 using MES.Domain.Core.Bus;
+using MES.Domain.Interfaces;
 using MES.Domain.Interfaces.Message;
 using MES.Domain.Models.Message;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using X.PagedList;
 
 namespace MES.Application.Services.Message
 {
@@ -20,12 +23,14 @@ namespace MES.Application.Services.Message
         private readonly IMediatorHandler _bus;
         private readonly IMapper _autoMapper;
         private readonly IMessageGroupRepository _repository;
+        private readonly IDatabaseViewsRepository _viewsRepository;
 
-        public MessageGroupService(IMessageGroupRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateMessageGroupCommand(), new EditMessageGroupCommand(), new DeleteMessageGroupCommand())
+        public MessageGroupService(IMessageGroupRepository repository, IMediatorHandler bus, IMapper autoMapper, IDatabaseViewsRepository viewsRepository) : base(repository, bus, autoMapper, new CreateMessageGroupCommand(), new EditMessageGroupCommand(), new DeleteMessageGroupCommand())
         {
             _bus = bus;
             _autoMapper = autoMapper;
             _repository = repository;
+            _viewsRepository = viewsRepository;
         }
 
         public async Task<bool> Any(string rowId)
@@ -55,6 +60,32 @@ namespace MES.Application.Services.Message
                 .Include(a => a.MessageRoom).ThenInclude(a => a.MessageRoomUsers_MessageRoomId.Where(b => !b.ValidTo.HasValue)).ThenInclude(a => a.ApplicationUser)
                 .Where(a => a.RowId.Equals(id)).ProjectTo<GetEditMessageGroupViewModel>(_autoMapper.ConfigurationProvider)
                 .FirstOrDefaultAsync();
+        }
+
+        public async Task<IPagedList<MessageGroupViewModel>> GetManagementData(int pageNumber, int pageSize, string ownerId)
+        {
+            return await _repository.Get().AsNoTracking().Where(a => a.OwnerUserId.Equals(ownerId) && !a.ValidTo.HasValue).OrderBy(a => a.Title)
+                .ProjectTo<MessageGroupViewModel>(_autoMapper.ConfigurationProvider).ToPagedListAsync(pageNumber, pageSize);
+        }
+
+        public async Task<IPagedList<MessageGroupViewModel>> GetManagementData(PagedListRequestModel requestModel, string query, string ownerId)
+        {
+            return await _repository.RawSql(query).AsNoTracking().Where(a => !a.ValidTo.HasValue)
+               .ProjectTo<MessageGroupViewModel>(_autoMapper.ConfigurationProvider)
+               .OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
+        }
+
+        public async Task<IPagedList<MessageGroupManagementViewModel>> GetPublicGroupManagementData(int pageNumber, int pageSize)
+        {
+            return await _viewsRepository.MessageGroupManagementView().AsNoTracking().Where(a => !a.ValidTo.HasValue)
+                .ProjectTo<MessageGroupManagementViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.Title).ToPagedListAsync(pageNumber, pageSize);
+        }
+
+        public async Task<IPagedList<MessageGroupManagementViewModel>> GetPublicGroupManagementData(PagedListRequestModel requestModel, string query)
+        {
+            return await _viewsRepository.MessageGroupManagementViewSql(query).AsNoTracking().Where(a => !a.ValidTo.HasValue)
+               .ProjectTo<MessageGroupManagementViewModel>(_autoMapper.ConfigurationProvider)
+               .OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
     }
 }

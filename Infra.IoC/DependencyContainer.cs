@@ -156,6 +156,7 @@ using MES.Domain.Commands.Workflow.WorkflowStepData;
 using MES.Domain.Commands.Workflow.WorkflowTempInfo;
 using MES.Domain.Commands.WorkflowProcess.WorkflowProcessTemplate;
 using MES.Domain.Core.Bus;
+using MES.Domain.Interfaces;
 using MES.Domain.Interfaces.Helpers;
 using MES.Domain.Interfaces.Message;
 using MES.Domain.Interfaces.Scheduler;
@@ -167,6 +168,7 @@ using MES.Infra.Bus;
 using MES.Infra.Data.Base;
 using MES.Infra.Data.Context;
 using MES.Infra.Data.MongoClient.Services;
+using MES.Infra.Data.Repository;
 using MES.Infra.Data.Repository.Helpers;
 using MES.Infra.Data.Repository.Message;
 using MES.Infra.Data.Repository.Scheduler;
@@ -568,6 +570,8 @@ namespace MES.IoC
             services.AddScoped<IWorkflowStepRepository, WorkflowStepRepository>();
 
             services.AddScoped<IWorkflowProcessTemplateRepository, WorkflowProcessTemplateRepository>();
+
+            services.AddScoped<IDatabaseViewsRepository, DatabaseViewsRepository>();
 
             //Other Helpers
             services.AddScoped<IExecuteSqlRawAsyncRepository, ExecuteSqlRawAsyncRepository>();

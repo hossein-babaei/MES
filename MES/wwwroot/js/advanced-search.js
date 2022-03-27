@@ -704,9 +704,12 @@ function submitSearch(modelName) {
         let dataSource = $('body').data('search-source'),
             cacheId = $('input[name=cacheId]').val();
 
-        let url = `/Search/${modelName}`;
+        let url = $(`#${currentTableId}`).data('url');
+        if (url == '' || url == undefined)
+            url = `/Search/${modelName}`;
+
         if (dataSource == 'cache')
-            url = `/Search/${modelName}Cache`;
+            url = `${url}Cache`;
 
         $.ajax({
             type: 'POST',
@@ -857,9 +860,12 @@ function getTableData(modelName, input, pageNumber, pageSize, colName, sortType,
     let dataSource = $('body').data('search-source'),
         cacheId = $('input[name=cacheId]').val();
 
-    let url = `/Search/${modelName}`;
+    let url = $(`#${currentTableId}`).data('url');
+    if (url == '' || url == undefined)
+        url = `/Search/${modelName}`;
+
     if (dataSource == 'cache')
-        url = `/Search/${modelName}Cache`;
+        url = `${url}Cache`;
 
     $.ajax({
         type: 'POST',

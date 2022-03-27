@@ -3,9 +3,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MES.Infra.Data.Context
 {
-    public partial class ApplicationDbContext 
+    public partial class ApplicationDbContext
     {
-        public DbSet<SystemUserListView> SystemUserListView { get; set; }
+        public DbSet<MessageGroupManagementView> MessageGroupManagementView { get; set; }
         public DbSet<SystemSecurityRoutesView> SystemSecurityRoutesView { get; set; }
+        public DbSet<SystemUserListView> SystemUserListView { get; set; }
     }
 }

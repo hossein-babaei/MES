@@ -1,4 +1,5 @@
-﻿using MES.Application.Interfaces.System;
+﻿using MES.Application.Interfaces.Message;
+using MES.Application.Interfaces.System;
 using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Extenstions;
@@ -24,13 +25,15 @@ namespace MES.Mvc.Controllers
         private readonly IMemoryCache _memoryCache;
         private readonly ISystemUserService _userService;
         private readonly ISystemTranslateService _systemTranslateService;
+        private readonly IMessageGroupService _messageGroupService;
 
-        public InlineEditController(IUnitOfWork unitOfWork, IMemoryCache memoryCache, ISystemUserService userService, ISystemTranslateService systemTranslateService)
+        public InlineEditController(IUnitOfWork unitOfWork, IMemoryCache memoryCache, ISystemUserService userService, ISystemTranslateService systemTranslateService, IMessageGroupService messageGroupService)
         {
             _unitOfWork = unitOfWork;
             _memoryCache = memoryCache;
             _userService = userService;
             _systemTranslateService = systemTranslateService;
+            _messageGroupService = messageGroupService;
         }
 
         [HttpPost]
@@ -133,6 +136,56 @@ namespace MES.Mvc.Controllers
                 cachedData.SystemTranslatesChangedId.Add(item.Id);
 
                 _memoryCache.Set(input.CacheId, cachedData);
+            }
+            return Json(true);
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Save Inline Edit Chat Group Management")]
+        [ActionFunction("User Online Chat Group Management")]
+        public async Task<IActionResult> MessageGroupSearchModel(InlineEditVM input)
+        {
+            var item = await _messageGroupService.Find(input.RowId);
+            if (item == null)
+                return NotFound();
+
+            if (input.Column == "Title")
+                item.Title = input.Value;
+
+            try
+            {
+                await _messageGroupService.Update(item);
+                await _unitOfWork.CommitAsync();
+            }
+            catch (Exception e)
+            {
+                return StatusCode(500, e.Message);
+            }
+            return Json(true);
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Save Inline Edit Chat Group Management")]
+        [ActionFunction("User Online Chat Group Management")]
+        public async Task<IActionResult> MessagePublicGroupSearchModel(InlineEditVM input)
+        {
+            var item = await _messageGroupService.Find(input.RowId);
+            if (item == null)
+                return NotFound();
+
+            if (input.Column == "Title")
+                item.Title = input.Value;
+
+            try
+            {
+                await _messageGroupService.Update(item);
+                await _unitOfWork.CommitAsync();
+            }
+            catch (Exception e)
+            {
+                return StatusCode(500, e.Message);
             }
             return Json(true);
         }
