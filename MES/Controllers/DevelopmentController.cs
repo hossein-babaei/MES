@@ -459,6 +459,13 @@ namespace MES.Controllers
             string userId = _userManager.GetUserId(User);
             var freshFunctions = freshData.Select(a => new { a.SubModuleName, a.SubModuleShortName, a.FunctionName }).Distinct();
 
+            var translates = await db.SystemTranslate.AsNoTracking().Where(a => a.Type == SystemTranslateTypes.Function).ToListAsync();
+            var translatesToRemove = translates.Select(o => o.ShallowCopy()).Where(a => !freshFunctions.Select(a => a.FunctionName).Contains(a.Key)).ToList();
+            var translatesToCreate = freshFunctions.Select(a => a.FunctionName).Where(a => !translates.Select(a => a.ShallowCopy()).Select(a => a.Key).Contains(a)).ToList();
+
+            if (translatesToRemove.Any())
+                db.RemoveRange(translatesToRemove);
+
             var functionsToRemove = currentFunctions.Select(o => o.ShallowCopy()).Where(a => !a.ValidTo.HasValue && !freshFunctions.Select(a => a.FunctionName).Contains(a.Name)).ToList();
             if (functionsToBeRemove.Any())
                 functionsToRemove.AddRange(functionsToBeRemove);
@@ -507,6 +514,36 @@ namespace MES.Controllers
                     await db.SaveChangesAsync();
                     currentFunctions.Add(newFunction);
                 }
+
+            if (translatesToRemove.Any())
+            {
+                db.RemoveRange(translatesToRemove);
+                isChanged = true;
+            }
+
+            if (translatesToCreate.Any())
+            {
+                var languages = await db.SystemLanguage.AsNoTracking().Where(a => a.IsActive).ToListAsync();
+                var translateList = new List<SystemTranslate>();
+                foreach (var key in translatesToCreate)
+                {
+                    foreach (var lang in languages)
+                    {
+                        var translate = new SystemTranslate
+                        {
+                            LanguageId = lang.Id,
+                            Key = key,
+                            Type = SystemTranslateTypes.Function,
+                            SystemType = SystemTranslateSystemTypes.Function
+                        };
+                        if (lang.Name.Equals("en-US"))
+                            translate.Value = key;
+                        translateList.Add(translate);
+                    }
+                }
+                db.AddRange(translateList);
+                isChanged = true;
+            }
             #endregion
 
             foreach (var item in freshData)

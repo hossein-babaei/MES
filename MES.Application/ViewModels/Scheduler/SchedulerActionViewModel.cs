@@ -13,7 +13,7 @@ namespace MES.Application.ViewModels.Scheduler
         public string QueryString { get; set; }
         public bool IsActive { get; set; }
         public bool IsSystemic { get; set; }
-        public byte ActionType { get; set; }
+        public SchedulerActionTypes ActionType { get; set; }
         public string UserId { get; set; }
         public string RowId { get; set; }
     }

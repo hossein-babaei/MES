@@ -2,11 +2,13 @@
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.System;
 using MES.Application.Library.Enums;
+using MES.Application.Library.Extenstions;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemFunction;
 using MES.Domain.Commands.System.SystemFunction.Custom;
 using MES.Domain.Core.Bus;
+using MES.Domain.Interfaces;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +16,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using X.PagedList;
 
 namespace MES.Application.Services.System
 {
@@ -25,8 +28,9 @@ namespace MES.Application.Services.System
         private readonly ISystemLanguageRepository _languageRepository;
         private readonly ISystemRouteRepository _systemRouteRepository;
         private readonly IMapper _autoMapper;
+        private readonly IDatabaseViewsRepository _viewsRepository;
 
-        public SystemFunctionService(ISystemFunctionRepository repository, IMediatorHandler bus, IMapper autoMapper, ISystemTranslateRepository translateRepository, ISystemLanguageRepository languageRepository, ISystemRouteRepository systemRouteRepository) : base(repository, bus, autoMapper, new CreateSystemFunctionCommand(), new EditSystemFunctionCommand(), new DeleteSystemFunctionCommand())
+        public SystemFunctionService(ISystemFunctionRepository repository, IMediatorHandler bus, IMapper autoMapper, ISystemTranslateRepository translateRepository, ISystemLanguageRepository languageRepository, ISystemRouteRepository systemRouteRepository, IDatabaseViewsRepository viewsRepository) : base(repository, bus, autoMapper, new CreateSystemFunctionCommand(), new EditSystemFunctionCommand(), new DeleteSystemFunctionCommand())
         {
             _bus = bus;
             _repository = repository;
@@ -34,6 +38,7 @@ namespace MES.Application.Services.System
             _languageRepository = languageRepository;
             _autoMapper = autoMapper;
             _systemRouteRepository = systemRouteRepository;
+            _viewsRepository = viewsRepository;
         }
 
         public async Task<List<PresentationNotifierModel>> CreateSystemFunctionWithTranslate(CreateSystemFunctionViewModel input, string creatorId, string culture)
@@ -130,6 +135,19 @@ namespace MES.Application.Services.System
             var route = function.SystemSecurityRoutes_FunctionId.OrderBy(a => a.Type).Where(a => a.Type.Equals(SystemRouteTypes.Read) || a.Type.Equals(SystemRouteTypes.Execute))
                 .AsQueryable().ProjectTo<RedirectByCodeViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefault();
             return route;
+        }
+
+        public async Task<IPagedList<SystemFunctionWithTranslateViewModel>> GetWithTranslate(int pageNumber, int pageSize, long languageId)
+        {
+            return await _viewsRepository.SystemFunctionWithTranslateView().AsNoTracking().Where(a => a.LanguageId.Equals(languageId))
+                .ProjectTo<SystemFunctionWithTranslateViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.Code).ToPagedListAsync(pageNumber, pageSize);
+        }
+
+        public async Task<IPagedList<SystemFunctionWithTranslateViewModel>> GetWithTranslate(PagedListRequestModel requestModel, string query, long languageId)
+        {
+            return await _viewsRepository.SystemFunctionWithTranslateView(query).AsNoTracking().Where(a => a.LanguageId.Equals(languageId))
+               .ProjectTo<SystemFunctionWithTranslateViewModel>(_autoMapper.ConfigurationProvider)
+               .OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
     }
 }

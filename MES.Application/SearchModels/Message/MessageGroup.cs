@@ -1,8 +1,10 @@
-﻿using MES.Application.Library.Enums;
+﻿using MES.Application.Library.Attributes;
+using MES.Application.Library.Enums;
 using System;
 
 namespace MES.Application.SearchModels.Message
 {
+    [SearchModelPath("/Chat/UserGroups_Search", "")]
     public class MessageGroupSearchModel
     {
         //public long Id { get; set; }
@@ -17,6 +19,7 @@ namespace MES.Application.SearchModels.Message
        // public MessageRoomSearchModel MessageRoom { get; set; }
     }
 
+    [SearchModelPath("/Chat/GroupManager_Search", "")]
     public class MessagePublicGroupSearchModel
     {
         public string Title { get; set; }

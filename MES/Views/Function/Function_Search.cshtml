@@ -1,0 +1,121 @@
+﻿@using MES.Application.ViewModels.System
+@model SystemFunctionWithTranslateViewModel
+
+@{
+    var data = (IPagedList<SystemFunctionWithTranslateViewModel>)ViewData["Data"];
+
+    int i = 1;
+    int p = data.PageNumber;
+    if (p > 1)
+        i = (data.PageSize * p) - (data.PageSize - 1);
+
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    string mAuto = "ml-auto";
+    if (isRtl)
+        mAuto = "mr-auto";
+
+    var pagerOptions = X.PagedList.Web.Common.PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new X.PagedList.Web.Common.PagedListRenderOptions
+    {
+        LiElementClasses = new List<string> { "page-item" },
+        PageClasses = new List<string> { "page-link" },
+        UlElementClasses = new List<string> { "pagination justify-content-center" },
+        DisplayLinkToPreviousPage = X.PagedList.Web.Common.PagedListDisplayMode.IfNeeded,
+        DisplayLinkToNextPage = X.PagedList.Web.Common.PagedListDisplayMode.IfNeeded,
+        DisplayLinkToFirstPage = X.PagedList.Web.Common.PagedListDisplayMode.IfNeeded,
+        DisplayLinkToLastPage = X.PagedList.Web.Common.PagedListDisplayMode.IfNeeded,
+    }, new AjaxOptions() { HttpMethod = "POST", UpdateTargetId = "append", LoadingElementId = "preloader", OnSuccess = "advancedSearchPagingHandler" });
+}
+
+<div>
+    <div class="card-body">
+        <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="SystemFunctionTable"
+               data-url="@Url.Action("Function_Search")" data-model="SystemFunctionSearchModel"  data-sort-column="@data.SearchDataResponse.SortBy" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="@data.SearchDataResponse.SortType" data-edit-controller="@data.SearchDataResponse.TargetControllerForEditUrl">
+            <thead>
+                <tr>
+                    <th class="d-none">@Localizer["Select"]</th>
+                    <th data-col="reset" title="@Localizer["Reset Sort"]" width="50">#</th>
+                    <th data-col="Id">@Html.DisplayNameFor(model => model.Id)</th>
+                    <th data-col="Code">@Html.DisplayNameFor(model => model.Code)</th>
+                    <th data-col="Name">@Html.DisplayNameFor(model => model.Name)</th>
+                    <th data-col="Predecessor">@Html.DisplayNameFor(model => model.Predecessor)</th>
+                    <th data-col="Url">@Html.DisplayNameFor(model => model.Url)</th>
+                    <th data-col="HelpLastEdit">@Html.DisplayNameFor(model => model.HelpLastEdit)</th>
+                    <th class="s-d-none">@Localizer["Edit"]</th>
+                    <th class="s-d-none">@Localizer["Extra"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in data)
+                {
+                    <tr data-row-id="@item.Id">
+                        <td class="d-none">
+                            <div class="form-group form-check">
+                                <input type="checkbox" value="@item.Id" class="form-check-input" />
+                            </div>
+                        </td>
+                        <td>@i</td>
+                        <td>@item.Id</td>
+                        <td>@item.Code</td>
+                        <td>@item.Name</td>
+                        <td>@item.Predecessor</td>
+                        <td>@item.Url</td>
+                        @if (item.HelpLastEdit.HasValue)
+                        {
+                            <td>@item.HelpLastEdit.Value.ToString("yyyy/MM/dd")<br />@item.HelpLastEdit.Value.ToString("HH:mm")</td>
+                        }
+                        else
+                        {
+                            <td>---</td>
+                        }
+                        <td class="s-d-none">
+                            <a class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemFunction")', @item.Id)">
+                                @Localizer["Edit"]
+                            </a>
+                        </td>
+                        <td class="s-d-none">
+                            <div class="dropdown">
+                                <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    @Localizer["Extra"]
+                                </button>
+                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                    <a class="dropdown-item" href="/Settings/CreateSystemHelp/@item.TranslateRowId?returnUrl=/Function">@Localizer["Help"]</a>
+                                    <a class="dropdown-item" href="#">Print</a>
+                                    <a class="dropdown-item" href="#">Report</a>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    i++;
+                }
+            </tbody>
+        </table>
+        <input type="hidden" value="@data.SearchDataResponse.Input" />
+
+    </div>
+    <div class="card-footer">
+        <div class="container">
+            <div class="row overflow-auto">
+                <div class="col-auto text-md-center mb-2 mb-sm-0">
+                    @Html.PagedListPager(data, page => Url.Action("Function_Search", new PagedListRequestModel
+              {
+                  Input = string.IsNullOrWhiteSpace(data.SearchDataResponse.Input) ? null : data.SearchDataResponse.Input.Split(";;;"),
+                  PageNumber = page,
+                  PageSize = data.PageSize,
+                  SortBy = data.SearchDataResponse.SortBy,
+                  SortType = data.SearchDataResponse.SortType,
+                  TargetControllerForEditUrl = data.SearchDataResponse.TargetControllerForEditUrl
+              }), pagerOptions)
+                </div>
+                <div class="col-auto @mAuto text-center">
+                    <label>@Localizer["Page size"]: </label>
+                    <select class="form-control w-50 d-inline-block" onchange="changePageSize(this)">
+                        @for (int s = 15; s <= 50; s += 5)
+                        {
+                            <!option value="@s" @if (data.PageSize.Equals(s)) { <text> selected="selected" </text> }>@s</!option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

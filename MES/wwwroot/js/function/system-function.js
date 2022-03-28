@@ -1,16 +1,4 @@
-﻿var grid;
-var storageName = 'system-function-grid-options';
-var kendoReqCounter = 1;
-
-function onKendoReqStart(arg) {
-    if (kendoReqCounter == 1 && localStorage[storageName] != undefined) {
-        kendoReqCounter++;
-        arg.preventDefault();
-        return false;
-    }
-}
-
-function getCreate(action) {
+﻿function getCreate(action) {
     preloader();
     $.get(action, {}, function (r) {
         $('#create-modal').html(r);
@@ -59,38 +47,3 @@ function getEdit(action, id) {
         $('#edit-modal').modal('show');
     });
 }
-
-function editRow(e) {
-    e.preventDefault();
-    var tr = $(e.target).closest("tr");
-    var data = this.dataItem(tr);
-    getEdit($('#edit-url').val(), data.Id);
-}
-
-function resetFilter() {
-    $('form.k-filter-menu button[type="reset"]').trigger('click');
-}
-
-function onDataBound(arg) {
-    localStorage[storageName] = kendo.stringify(grid.getOptions());
-}
-
-$(document).ready(function () {
-    grid = $("#SystemFunctions").data("kendoGrid");
-    var options = JSON.parse(localStorage[storageName]);
-    if (options) {
-        var originalOptions = grid.getOptions();
-
-        var editClick = originalOptions.columns[7].command[0].click;
-        options.columns[7].command[0].click = editClick;
-
-        var hasHelpTemplate = originalOptions.columns[5].template;
-        options.columns[5].template = hasHelpTemplate;
-
-        var helpLastEditTemplate = originalOptions.columns[6].template;
-        options.columns[6].template = helpLastEditTemplate;
-
-        grid.setOptions(options);
-    }
-   
-});

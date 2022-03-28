@@ -43,7 +43,6 @@ namespace MES.Controllers
     [SubModule("System", "SYS")]
     public class ChatController : BaseController
     {
-        private readonly ApplicationDbContext db;
         private readonly ILogger<ChatController> _logger;
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
@@ -58,9 +57,8 @@ namespace MES.Controllers
         private readonly IAdvancedSearchService _advancedSearch;
         public static List<ChatRoomStatusModel> RoomStatuses = new();
 
-        public ChatController(ApplicationDbContext context, ILogger<ChatController> logger, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IWebHostEnvironment environment, IHubContext<SystemHub> notificationHub, IMessageService messageService, IMessageRoomService messageRoomService, IMessageGroupService messageGroupService, IStringLocalizer<MessageResource> localizer, IMessageRecipientService messageRecipientService, IUnitOfWork unitOfWork, IMessageRoomUserService messageRoomUserService, IAdvancedSearchService advancedSearch)
+        public ChatController(ILogger<ChatController> logger, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IWebHostEnvironment environment, IHubContext<SystemHub> notificationHub, IMessageService messageService, IMessageRoomService messageRoomService, IMessageGroupService messageGroupService, IStringLocalizer<MessageResource> localizer, IMessageRecipientService messageRecipientService, IUnitOfWork unitOfWork, IMessageRoomUserService messageRoomUserService, IAdvancedSearchService advancedSearch)
         {
-            db = context;
             _logger = logger;
             _notification = notification;
             _userManager = userManager;

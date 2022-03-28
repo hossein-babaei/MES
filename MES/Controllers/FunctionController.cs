@@ -26,6 +26,8 @@ using MES.Mvc.Helpers;
 using MES.Application.Interfaces.System;
 using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Base.Interfaces;
+using MES.Application.Library.StaticContents;
+using MES.Application.Interfaces;
 
 namespace MES.Controllers
 {
@@ -43,8 +45,9 @@ namespace MES.Controllers
         private readonly ISystemSubModuleService _systemSubModuleService;
         private readonly ISystemFunctionService _systemFunctionService;
         private readonly ISystemLanguageService _systemLanguageService;
+        private readonly IAdvancedSearchService _advancedSearch;
 
-        public FunctionController(ApplicationDbContext context, IUnitOfWork unitOfWork, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IMemoryCacheEntryUpdater memoryCacheEntryUpdater, ISystemRouteService systemRouteService, ISystemSubModuleService systemSubModuleService, ISystemFunctionService systemFunctionService, ISystemLanguageService systemLanguageService)
+        public FunctionController(ApplicationDbContext context, IUnitOfWork unitOfWork, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IMemoryCacheEntryUpdater memoryCacheEntryUpdater, ISystemRouteService systemRouteService, ISystemSubModuleService systemSubModuleService, ISystemFunctionService systemFunctionService, ISystemLanguageService systemLanguageService, IAdvancedSearchService advancedSearch)
         {
             db = context;
             _unitOfWork = unitOfWork;
@@ -56,78 +59,36 @@ namespace MES.Controllers
             _systemSubModuleService = systemSubModuleService;
             _systemFunctionService = systemFunctionService;
             _systemLanguageService = systemLanguageService;
+            _advancedSearch = advancedSearch;
         }
 
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "System Functions")]
         [ActionFunction("System Function")]
-        public IActionResult Index(/*int? p, int? size*/)
+        public async Task<IActionResult> Index(int? p, int? size)
         {
-            //int pageNum = p ?? 1;
-            //int pageSize = size ?? PagedListDefaults.GetPageSize();
+            int pageNum = p ?? 1;
+            int pageSize = size ?? PagedListDefaults.GetPageSize();
 
-            //var languageId = await db.SystemLanguage.AsNoTracking().Where(a => a.Name.Equals(culture)).Select(a => a.Id).SingleAsync();
+            var languageId = await _systemLanguageService.GetLanguageIdByCultureName(culture);
 
-            //var data = from a in db.SystemFunction
-            //           join b in db.SystemTranslate on a.Name equals b.Key
-            //           where b.LanguageId.Value.Equals(languageId) && b.Type.Equals((byte)SystemTranslateTypes.Function)
-            //           join c in db.SystemHelp on b.Id equals c.SystemTranslateId into cc
-            //           from d in cc.DefaultIfEmpty()
-            //           where d == null ? true : !d.ValidTo.HasValue
-            //           select new SystemFunctionVM
-            //           {
-            //               Code = a.Code,
-            //               Id = a.Id,
-            //               Name = a.Name,
-            //               Predecessor = a.Predecessor,
-            //               TranslateId = b.Id,
-            //               HelpLastEdit = d == null ? null : d.ValidFrom
-            //           };
-
-            //ViewData["Data"] = await data.AsNoTracking().OrderBy(a => a.Code).ToPagedListAsync(pageNum, pageSize);
+            ViewData["Data"] = await _systemFunctionService.GetWithTranslate(pageNum, pageSize, languageId.Value);
             return View();
         }
 
-        //[HttpGet]
-        //[ActionType(SystemRouteTypes.Read)]
-        //[Display(Name = "System Functions")]
-        //public IActionResult Index()
-        //{
-        //    var b = db.SchedulerPlan.Where(o => o.IsActive == true );
-        //    var q = $"{b.ToQueryString()} and RecursEvery = 1";
-        //    var r = db.SchedulerPlan.FromSqlRaw(q);
-
-        //    return View();
-        //}
-
+        [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
-        [Display(Name = "System Functions Kendo Grid")]
+        [Display(Name = "System Functions Search")]
         [ActionFunction("System Function")]
-        public async Task<IActionResult> Function_Read([DataSourceRequest] DataSourceRequest request)
+        public async Task<IActionResult> Function_Search(PagedListRequestModel request)
         {
-            var languageId = await db.SystemLanguage.AsNoTracking().Where(a => a.Name.Equals(culture)).Select(a => a.Id).SingleAsync();
+            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
+            var languageId = await _systemLanguageService.GetLanguageIdByCultureName(culture);
+            var data = await _systemFunctionService.GetWithTranslate(request, _advancedSearch.MakeQuery(request.Input, "SystemFunctionWithTranslateView"), languageId.Value);
 
-            var data = from a in db.SystemFunction
-                       join b in db.SystemTranslate on a.Name equals b.Key
-                       where b.LanguageId.Value.Equals(languageId) && b.Type.Equals(SystemTranslateTypes.Function)
-                       join c in db.SystemHelp on b.Id equals c.SystemTranslateId into cc
-                       from d in cc.DefaultIfEmpty()
-                       where d == null || !d.ValidTo.HasValue
-                       select new SystemFunctionWithTranslateViewModel
-                       {
-                           Code = a.Code,
-                           Id = a.Id,
-                           Name = a.Name,
-                           Predecessor = a.Predecessor,
-                           TranslateId = b.Id,
-                           TranslateRowId = b.RowId,
-                           Url = db.SystemSecurityRoutes.Where(route => route.FunctionId.HasValue && route.FunctionId.Value.Equals(a.Id) && (route.Type.Equals(SystemRouteTypes.Read) || route.Type.Equals(SystemRouteTypes.Execute)))
-                           .OrderBy(route => route.Type).Select(route => $"/{route.ControllerName}/{route.ActionName}{route.QueryString}").FirstOrDefault(),
-                           HelpLastEdit = d == null ? null : d.ValidFrom
-                       };
-
-            return Json(await data.AsNoTracking().OrderBy(a => a.Code).ToDataSourceResultAsync(request));
+            ViewData["Data"] = data;
+            return PartialView();
         }
 
         [HttpGet]

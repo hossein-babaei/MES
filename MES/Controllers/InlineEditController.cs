@@ -1,4 +1,5 @@
 ﻿using MES.Application.Interfaces.Message;
+using MES.Application.Interfaces.Scheduler;
 using MES.Application.Interfaces.System;
 using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
@@ -26,14 +27,18 @@ namespace MES.Mvc.Controllers
         private readonly ISystemUserService _userService;
         private readonly ISystemTranslateService _systemTranslateService;
         private readonly IMessageGroupService _messageGroupService;
+        private readonly ISystemNavigationMapTypeService _systemNavigationMapTypeService;
+        private readonly ISchedulerActionService _schedulerActionService;
 
-        public InlineEditController(IUnitOfWork unitOfWork, IMemoryCache memoryCache, ISystemUserService userService, ISystemTranslateService systemTranslateService, IMessageGroupService messageGroupService)
+        public InlineEditController(IUnitOfWork unitOfWork, IMemoryCache memoryCache, ISystemUserService userService, ISystemTranslateService systemTranslateService, IMessageGroupService messageGroupService, ISystemNavigationMapTypeService systemNavigationMapTypeService, ISchedulerActionService schedulerActionService)
         {
             _unitOfWork = unitOfWork;
             _memoryCache = memoryCache;
             _userService = userService;
             _systemTranslateService = systemTranslateService;
             _messageGroupService = messageGroupService;
+            _systemNavigationMapTypeService = systemNavigationMapTypeService;
+            _schedulerActionService = schedulerActionService;
         }
 
         [HttpPost]
@@ -181,6 +186,52 @@ namespace MES.Mvc.Controllers
             try
             {
                 await _messageGroupService.Update(item);
+                await _unitOfWork.CommitAsync();
+            }
+            catch (Exception e)
+            {
+                return StatusCode(500, e.Message);
+            }
+            return Json(true);
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Save Inline Edit System Navigation Type")]
+        [ActionFunction("System Navigation Type")]
+        public async Task<IActionResult> SystemNavigationMapTypeSearchModel(InlineEditVM input)
+        {
+            var item = await _systemNavigationMapTypeService.Find(input.RowId);
+            if (item == null)
+                return NotFound();
+
+            if (input.Column == "Title")
+                item.Title = input.Value;
+
+            try
+            {
+                await _systemNavigationMapTypeService.Update(item);
+                await _unitOfWork.CommitAsync();
+            }
+            catch (Exception e)
+            {
+                return StatusCode(500, e.Message);
+            }
+            return Json(true);
+        }
+
+        public async Task<IActionResult> SchedulerActionSearchModel(InlineEditVM input)
+        {
+            var item = await _schedulerActionService.Find(input.RowId);
+            if (item == null)
+                return NotFound();
+
+            if (input.Column == "ActionName")
+                item.ActionName = input.Value;
+
+            try
+            {
+                await _schedulerActionService.Update(item);
                 await _unitOfWork.CommitAsync();
             }
             catch (Exception e)

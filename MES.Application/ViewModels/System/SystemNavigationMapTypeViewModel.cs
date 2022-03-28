@@ -1,9 +1,15 @@
-﻿namespace MES.Application.ViewModels.System
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace MES.Application.ViewModels.System
 {
     public class SystemNavigationMapTypeViewModel
     {
         public long Id { get; set; }
+
+        [Display(Name = "SystemNavigationMapTypeViewModel**Title")]
         public string Title { get; set; }
+
+        [Display(Name = "SystemNavigationMapTypeViewModel**IsSystemic")]
         public bool IsSystemic { get; set; } = false;
         public string RowId { get; set; }
     }

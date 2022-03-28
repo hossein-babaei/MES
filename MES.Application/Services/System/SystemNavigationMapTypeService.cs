@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.System;
+using MES.Application.Library.Extenstions;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemNavigationMapType;
 using MES.Domain.Core.Bus;
@@ -10,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using X.PagedList;
 
 namespace MES.Application.Services.System
 {
@@ -22,6 +24,17 @@ namespace MES.Application.Services.System
         {
             _autoMapper = autoMapper;
             _repository = repository;
+        }
+
+        public async Task<IPagedList<SystemNavigationMapTypeViewModel>> GetAll(int pageNumber, int pageSize)
+        {
+            return await _repository.Get().AsNoTracking().ProjectTo<SystemNavigationMapTypeViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.Title).ToPagedListAsync(pageNumber, pageSize);
+        }
+
+        public async Task<IPagedList<SystemNavigationMapTypeViewModel>> GetAll(PagedListRequestModel requestModel, string query)
+        {
+            return await _repository.RawSql(query).AsNoTracking().ProjectTo<SystemNavigationMapTypeViewModel>(_autoMapper.ConfigurationProvider)
+                .OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
 
         public async Task<long> GetIdByRowId(string rowId)

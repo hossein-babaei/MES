@@ -4,6 +4,7 @@ using MES.Domain.Commands.System.SystemFunction;
 using MES.Domain.Models;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using X.PagedList;
 
 namespace MES.Application.Interfaces.System
 {
@@ -16,5 +17,7 @@ namespace MES.Application.Interfaces.System
         public Task<List<FunctionJsonForNavigationMapViewModel>> NavigationMapFunctions();
         public Task<List<FunctionIdTitlePairViewModel>> IdTitlePair(long subModuleId);
         public Task<List<SystemFunctionViewModel>> GetBySubModuleId(long subModuleId);
+        public Task<IPagedList<SystemFunctionWithTranslateViewModel>> GetWithTranslate(int pageNumber, int pageSize, long languageId);
+        public Task<IPagedList<SystemFunctionWithTranslateViewModel>> GetWithTranslate(PagedListRequestModel requestModel, string query, long languageId);
     }
 }

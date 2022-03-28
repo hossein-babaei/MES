@@ -26,6 +26,9 @@ using MES.Application.Interfaces.Scheduler;
 using MES.Domain.Base.Interfaces;
 using MES.Application.ViewModels.Scheduler;
 using MES.Application.Library.PresentationNotifier;
+using MES.Application.Library.StaticContents;
+using X.PagedList;
+using MES.Application.Interfaces;
 
 namespace MES.Controllers
 {
@@ -43,9 +46,10 @@ namespace MES.Controllers
         private readonly ISchedulerActionService _schedulerActionService;
         private readonly ISchedulerPlanService _schedulerPlanService;
         private readonly ISchedulerActionPlanService _schedulerActionPlanService;
+        private readonly IAdvancedSearchService _advancedSearch;
 
 
-        public SchedulerController(ApplicationDbContext context, ISchedulerFactory scheduler, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, ISchedulerActionService schedulerActionService, ISchedulerPlanService schedulerPlanService, ISchedulerActionPlanService schedulerActionPlanService)
+        public SchedulerController(ApplicationDbContext context, ISchedulerFactory scheduler, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, ISchedulerActionService schedulerActionService, ISchedulerPlanService schedulerPlanService, ISchedulerActionPlanService schedulerActionPlanService, IAdvancedSearchService advancedSearch)
         {
             db = context;
             _scheduler = scheduler;
@@ -56,6 +60,7 @@ namespace MES.Controllers
             _schedulerActionService = schedulerActionService;
             _schedulerPlanService = schedulerPlanService;
             _schedulerActionPlanService = schedulerActionPlanService;
+            _advancedSearch = advancedSearch;
         }
 
         [HttpGet]
@@ -81,17 +86,27 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Scheduler Action List")]
         [ActionFunction("Scheduler Actions")]
-        public IActionResult SchedulerAction()
+        public async Task<IActionResult> SchedulerAction(int? p, int? size)
         {
+            int pageNum = p ?? 1;
+            int pageSize = size ?? PagedListDefaults.GetPageSize();
+
+            ViewData["Data"] = await _schedulerActionService.GetAll(pageNum, pageSize);
+
             return View();
         }
 
+        [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
-        [Display(Name = "Scheduler Action Kendo Grid")]
+        [Display(Name = "Scheduler Action Search")]
         [ActionFunction("Scheduler Actions")]
-        public async Task<IActionResult> SchedulerAction_Read([DataSourceRequest] DataSourceRequest request)
+        public async Task<IActionResult> SchedulerAction_Search(PagedListRequestModel request)
         {
-            return Json(await db.SchedulerAction.AsNoTracking().OrderByDescending(a => a.Id).ToDataSourceResultAsync(request));
+            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
+            var data = await _schedulerActionService.GetAll(request, _advancedSearch.MakeQuery(request.Input, "SchedulerAction"));
+
+            ViewData["Data"] = data;
+            return PartialView();
         }
 
         [HttpGet]

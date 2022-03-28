@@ -30,6 +30,9 @@ using MES.Mvc.Helpers;
 using MES.Application.Interfaces.System;
 using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Base.Interfaces;
+using MES.Application.Library.StaticContents;
+using X.PagedList;
+using MES.Application.Interfaces;
 
 namespace MES.Controllers
 {
@@ -49,6 +52,7 @@ namespace MES.Controllers
         private readonly ISystemNavigationMapIconGalleryService _systemNavigationMapIconGalleryService;
         private readonly ISystemLanguageService _systemLanguageService;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IAdvancedSearchService _advancedSearch;
 
         public NavigationMapController(
             ApplicationDbContext context,
@@ -61,8 +65,9 @@ namespace MES.Controllers
             ISystemNavigationMapTypeService systemNavigationMapTypeService,
             ISystemLanguageService systemLanguageService,
             IUnitOfWork unitOfWork,
-            ISystemNavigationMapService systemNavigationMapService, 
-            ISystemNavigationMapIconGalleryService systemNavigationMapIconGalleryService)
+            ISystemNavigationMapService systemNavigationMapService,
+            ISystemNavigationMapIconGalleryService systemNavigationMapIconGalleryService, 
+            IAdvancedSearchService advancedSearch)
         {
             db = context;
             _memoryCache = memoryCache;
@@ -76,6 +81,7 @@ namespace MES.Controllers
             _unitOfWork = unitOfWork;
             _systemNavigationMapService = systemNavigationMapService;
             _systemNavigationMapIconGalleryService = systemNavigationMapIconGalleryService;
+            _advancedSearch = advancedSearch;
         }
 
         [AllowAnonymous]
@@ -396,17 +402,27 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Navigation Map Type List")]
         [ActionFunction("System Navigation Type")]
-        public IActionResult NavigationMapType()
+        public async Task<IActionResult> NavigationMapType(int? p, int? size)
         {
+            int pageNum = p ?? 1;
+            int pageSize = size ?? PagedListDefaults.GetPageSize();
+
+            ViewData["Data"] = await _systemNavigationMapTypeService.GetAll(pageNum, pageSize);
+
             return View();
         }
 
+        [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
-        [Display(Name = "Navigation Map Type Kendo Grid")]
+        [Display(Name = "Navigation Map Type Search")]
         [ActionFunction("System Navigation Type")]
-        public async Task<IActionResult> NavigationMapType_Read([DataSourceRequest] DataSourceRequest request)
+        public async Task<IActionResult> NavigationMapType_Search(PagedListRequestModel request)
         {
-            return Json(await db.NavigationMapType.ToDataSourceResultAsync(request));
+            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
+            var data = await _systemNavigationMapTypeService.GetAll(request, _advancedSearch.MakeQuery(request.Input, "SystemNavigationMapType"));
+
+            ViewData["Data"] = data;
+            return PartialView();
         }
 
         [HttpPost]
@@ -488,17 +504,27 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Navigation Map Icon Gallery")]
         [ActionFunction("System Navigation Map Icon Gallery")]
-        public IActionResult NavigationMapIconGallery()
+        public async Task<IActionResult> NavigationMapIconGallery(int? p, int? size)
         {
+            int pageNum = p ?? 1;
+            int pageSize = size ?? PagedListDefaults.GetPageSize();
+
+            ViewData["Data"] = await _systemNavigationMapIconGalleryService.GetAll(pageNum, pageSize);
+
             return View();
         }
 
+        [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
-        [Display(Name = "Navigation Map Icon Gallery Kendo Grid")]
+        [Display(Name = "Navigation Map Icon Gallery Serach")]
         [ActionFunction("System Navigation Map Icon Gallery")]
-        public async Task<IActionResult> NavigationMapIconGallery_Read([DataSourceRequest] DataSourceRequest request)
+        public async Task<IActionResult> NavigationMapIconGallery_Search(PagedListRequestModel request)
         {
-            return Json(await db.NavigationMapIconGallery.ToDataSourceResultAsync(request));
+            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
+            var data = await _systemNavigationMapTypeService.GetAll(request, _advancedSearch.MakeQuery(request.Input, "SystemNavigationMapIconGallery"));
+
+            ViewData["Data"] = data;
+            return PartialView();
         }
 
         [HttpPost]

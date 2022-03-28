@@ -25,6 +25,16 @@ namespace MES.Infra.Data.Repository
             return _context.MessageGroupManagementView.FromSqlRaw(query);
         }
 
+        public IQueryable<SystemFunctionWithTranslateView> SystemFunctionWithTranslateView()
+        {
+            return _context.SystemFunctionWithTranslateView.AsQueryable();
+        }
+
+        public IQueryable<SystemFunctionWithTranslateView> SystemFunctionWithTranslateView(string query)
+        {
+            return _context.SystemFunctionWithTranslateView.FromSqlRaw(query);
+        }
+
         public IQueryable<SystemSecurityRoutesView> SystemSecurityRoutesView()
         {
             return _context.SystemSecurityRoutesView.AsQueryable();
