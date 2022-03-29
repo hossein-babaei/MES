@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.System;
+using MES.Application.Library.Extenstions;
 using MES.Application.Library.Models;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemModel;
@@ -11,6 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using X.PagedList;
 
 namespace MES.Application.Services.System
 {
@@ -22,6 +24,17 @@ namespace MES.Application.Services.System
         {
             _autoMapper = autoMapper;
             _repository = repository;
+        }
+
+        public async Task<IPagedList<SystemModelViewModel>> GetAll(int pageNumber, int pageSize)
+        {
+            return await _repository.Get().AsNoTracking().ProjectTo<SystemModelViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.Name).ToPagedListAsync(pageNumber, pageSize);
+        }
+
+        public async Task<IPagedList<SystemModelViewModel>> GetAll(PagedListRequestModel requestModel, string query)
+        {
+            return await _repository.RawSql(query).AsNoTracking()
+                .ProjectTo<SystemModelViewModel>(_autoMapper.ConfigurationProvider).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
 
         public async Task<List<SystemModelWithPropetiesForCacheModel>> GetModelWithPropertiesForCache()

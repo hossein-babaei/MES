@@ -1,7 +1,9 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using MES.Application.Library.Attributes;
+using System.ComponentModel.DataAnnotations;
 
 namespace MES.Application.ViewModels.System
 {
+    [SearchModelPath("/Settings/SystemModel_Search", "")]
     public class SystemModelViewModel
     {
         public long Id { get; set; }

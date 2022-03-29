@@ -38,7 +38,6 @@ namespace MES.Controllers
     [SubModule("System", "SYS")]
     public class SchedulerController : BaseController
     {
-        private readonly ApplicationDbContext db;
         private readonly ISchedulerFactory _scheduler;
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
@@ -49,9 +48,8 @@ namespace MES.Controllers
         private readonly IAdvancedSearchService _advancedSearch;
 
 
-        public SchedulerController(ApplicationDbContext context, ISchedulerFactory scheduler, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, ISchedulerActionService schedulerActionService, ISchedulerPlanService schedulerPlanService, ISchedulerActionPlanService schedulerActionPlanService, IAdvancedSearchService advancedSearch)
+        public SchedulerController(ISchedulerFactory scheduler, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, ISchedulerActionService schedulerActionService, ISchedulerPlanService schedulerPlanService, ISchedulerActionPlanService schedulerActionPlanService, IAdvancedSearchService advancedSearch)
         {
-            db = context;
             _scheduler = scheduler;
             _notification = notification;
             _userManager = userManager;
@@ -281,17 +279,26 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Scheduler Plan List")]
         [ActionFunction("Scheduler Plans")]
-        public IActionResult SchedulerPlan()
+        public async Task<IActionResult> SchedulerPlan(int? p, int? size)
         {
+            int pageNum = p ?? 1;
+            int pageSize = size ?? PagedListDefaults.GetPageSize();
+
+            ViewData["Data"] = await _schedulerPlanService.GetAll(pageNum, pageSize);
+
             return View();
         }
 
         [ActionType(SystemRouteTypes.Other)]
-        [Display(Name = "Scheduler Plan Kendo Grid")]
+        [Display(Name = "Scheduler Plan Search")]
         [ActionFunction("Scheduler Plans")]
-        public async Task<IActionResult> SchedulerPlan_Read([DataSourceRequest] DataSourceRequest request)
+        public async Task<IActionResult> SchedulerPlan_Search(PagedListRequestModel request)
         {
-            return Json(await db.SchedulerPlan.AsNoTracking().OrderByDescending(a => a.Id).ToDataSourceResultAsync(request));
+            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
+            var data = await _schedulerPlanService.GetAll(request, _advancedSearch.MakeQuery(request.Input, "SchedulerPlan"));
+
+            ViewData["Data"] = data;
+            return PartialView();
         }
 
         [HttpGet]
@@ -397,32 +404,27 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Scheduler Action Plan List")]
         [ActionFunction("Scheduler Action Plans")]
-        public IActionResult SchedulerActionPlan()
+        public async Task<IActionResult> SchedulerActionPlan(int? p, int? size)
         {
+            int pageNum = p ?? 1;
+            int pageSize = size ?? PagedListDefaults.GetPageSize();
+
+            ViewData["Data"] = await _schedulerActionPlanService.GetAll(pageNum, pageSize);
+
             return View();
         }
 
+        [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
-        [Display(Name = "Scheduler Action Plan Kendo Grid")]
+        [Display(Name = "Scheduler Action Plan Search")]
         [ActionFunction("Scheduler Action Plans")]
-        public async Task<IActionResult> SchedulerActionPlan_Read([DataSourceRequest] DataSourceRequest request)
+        public async Task<IActionResult> SchedulerActionPlan_Search(PagedListRequestModel request)
         {
-            var query = from a in db.SchedulerActionPlan
-                        join b in db.SchedulerAction on a.SchedulerActionId equals b.Id
-                        join c in db.SchedulerPlan on a.SchedulerPlanId equals c.Id
-                        select new SchedulerActionPlanVM
-                        {
-                            Id = a.Id,
-                            ActionRowId = b.RowId,
-                            PlanRowId = c.RowId,
-                            ActionName = b.ActionName,
-                            ActionType = b.ActionType.Equals((byte)SchedulerActionTypes.ApiCall) ? _localizer["Api Call"].ToString() : _localizer["Execute Query"].ToString(),
-                            IsActive = b.IsActive || c.IsActive,
-                            LastRun = a.LastRun,
-                            PlanName = c.Title
-                        };
+            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
+            var data = await _schedulerActionPlanService.GetAll(request, _advancedSearch.MakeQuery(request.Input, "SchedulerActionPlanView"));
 
-            return Json(await query.AsNoTracking().OrderByDescending(a => a.Id).ToDataSourceResultAsync(request));
+            ViewData["Data"] = data;
+            return PartialView();
         }
         #endregion
 

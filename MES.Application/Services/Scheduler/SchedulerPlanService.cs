@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using MES.Application.Interfaces.Scheduler;
+using MES.Application.Library.Extenstions;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.Scheduler;
 using MES.Domain.Commands.Scheduler.SchedulerPlan;
@@ -14,6 +15,7 @@ using System.Globalization;
 using System.Threading.Tasks;
 using AutoMapper.QueryableExtensions;
 using System;
+using X.PagedList;
 
 namespace MES.Application.Services.Scheduler
 {
@@ -99,6 +101,17 @@ namespace MES.Application.Services.Scheduler
                 });
             }
             return await _bus.SendCommand(cmd);
+        }
+
+        public async Task<IPagedList<SchedulerPlanManagementViewModel>> GetAll(int pageNumber, int pageSize)
+        {
+            return await _repository.Get().AsNoTracking().ProjectTo<SchedulerPlanManagementViewModel>(_autoMapper.ConfigurationProvider).OrderByDescending(a => a.Id).ToPagedListAsync(pageNumber, pageSize);
+        }
+
+        public async Task<IPagedList<SchedulerPlanManagementViewModel>> GetAll(PagedListRequestModel requestModel, string query)
+        {
+            return await _repository.RawSql(query).AsNoTracking().ProjectTo<SchedulerPlanManagementViewModel>(_autoMapper.ConfigurationProvider)
+                .OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
 
         public async Task<EditSchedulerPlanViewModel> GetEditData(string id)

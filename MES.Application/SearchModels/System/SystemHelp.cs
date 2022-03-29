@@ -1,21 +1,18 @@
-﻿using System;
+﻿using MES.Application.Library.Attributes;
+using System;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MES.Application.SearchModels
 {
+    [SearchModelPath("/Settings/SystemHelp_Search", "")]
     public class SystemHelpSearchModel
     {
         public long Id { get; set; }
-        public string Content { get; set; }
-        public DateTime ValidFrom { get; set; } = DateTime.Now;
+        public string TranslateKey { get; set; }
+        public string RegionShortName { get; set; }
+        public DateTime ValidFrom { get; set; }
         public DateTime? ValidTo { get; set; }
-
-        [ForeignKey(nameof(SystemTranslate))]
+        public string AdminName { get; set; }
         public long SystemTranslateId { get; set; }
-        public SystemTranslateSearchModel SystemTranslate { get; set; }
-
-        [ForeignKey(nameof(ApplicationUser))]
-        public string UserId { get; set; }
-        public ApplicationUserSearchModel ApplicationUser { get; set; }
     }
 }

@@ -1693,7 +1693,7 @@ namespace MES.Infra.Data.Migrations
                             NativeName = "English (United States)",
                             RegionShortName = "US",
                             RowId = "409f398b-5efd-4ab2-bd0c-36106b069fa6",
-                            RowVersion = new byte[] { 141 }
+                            RowVersion = new byte[] { 74 }
                         },
                         new
                         {
@@ -1706,7 +1706,7 @@ namespace MES.Infra.Data.Migrations
                             NativeName = "فارسی (ایران)",
                             RegionShortName = "IR",
                             RowId = "3f41223e-8e23-4d04-b2f4-cd109acf7ae8",
-                            RowVersion = new byte[] { 110 }
+                            RowVersion = new byte[] { 237 }
                         });
                 });
 
@@ -2075,7 +2075,7 @@ namespace MES.Infra.Data.Migrations
                             Id = 1L,
                             IsSystemic = true,
                             RowId = "072256ca-ff84-4b8f-814e-c5c6f994f19a",
-                            RowVersion = new byte[] { 132 },
+                            RowVersion = new byte[] { 80 },
                             Title = "Default"
                         });
                 });
@@ -2874,6 +2874,42 @@ namespace MES.Infra.Data.Migrations
                     b.ToTable("MessageGroupManagementView");
                 });
 
+            modelBuilder.Entity("MES.Domain.Views.SchedulerActionPlanView", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<bool>("ActionIsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ActionName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ActionRowId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ActionType")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("LastRun")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("PlanIsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PlanName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PlanRowId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SchedulerActionPlanView");
+                });
+
             modelBuilder.Entity("MES.Domain.Views.SystemFunctionWithTranslateView", b =>
                 {
                     b.Property<long>("Id")
@@ -2881,11 +2917,20 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("bigint")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<string>("ActionName")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Code")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ControllerName")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("HelpLastEdit")
                         .HasColumnType("datetime2");
+
+                    b.Property<long>("LanguageId")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
@@ -2893,18 +2938,51 @@ namespace MES.Infra.Data.Migrations
                     b.Property<int>("Predecessor")
                         .HasColumnType("int");
 
+                    b.Property<string>("QueryString")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<long>("TranslateId")
                         .HasColumnType("bigint");
 
                     b.Property<string>("TranslateRowId")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Url")
-                        .HasColumnType("nvarchar(max)");
-
                     b.HasKey("Id");
 
                     b.ToTable("SystemFunctionWithTranslateView");
+                });
+
+            modelBuilder.Entity("MES.Domain.Views.SystemHelpManagementView", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("Firstname")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Lastname")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RegionShortName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("SystemTranslateId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("TranslateKey")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ValidFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ValidTo")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SystemHelpManagementView");
                 });
 
             modelBuilder.Entity("MES.Domain.Views.SystemSecurityRoutesView", b =>

@@ -128,7 +128,7 @@ namespace MES.Application.Services.Scheduler
         public async Task<List<RelatedActionViewModel>> GetRelatedActionByPlanRowId(string rowId)
         {
             return await _schedulerActionPlanRepository.Get().Include(a => a.SchedulerAction).Include(a => a.SchedulerPlan).AsNoTracking()
-                .Where(a => a.SchedulerPlan.RowId.Equals(rowId)).ProjectTo<RelatedActionViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a).ToListAsync();
+                .Where(a => a.SchedulerPlan.RowId.Equals(rowId)).ProjectTo<RelatedActionViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.Name).ToListAsync();
         }
     }
 }

@@ -35,6 +35,7 @@ using MES.Application.Web.Extensions;
 using MES.Application.ViewModels.System;
 using MES.Mvc.Helpers;
 using MES.Application.Library.PresentationNotifier;
+using MES.Application.Interfaces;
 
 namespace MES.Controllers
 {
@@ -59,6 +60,7 @@ namespace MES.Controllers
         private readonly ISystemLoginSliderService _systemLoginSliderService;
         private readonly ISystemModelService _systemModelService;
         private readonly ISystemModelPropertyService _systemModelPropertyService;
+        private readonly IAdvancedSearchService _advancedSearch;
 
 
         public SettingsController(
@@ -78,7 +80,8 @@ namespace MES.Controllers
             ISystemHelpService systemHelpService,
             ISystemLoginSliderService systemLoginSliderService,
             ISystemModelService systemModelService,
-            ISystemModelPropertyService systemModelPropertyService)
+            ISystemModelPropertyService systemModelPropertyService,
+            IAdvancedSearchService advancedSearch)
         {
             _rt = rt;
             db = context;
@@ -97,6 +100,7 @@ namespace MES.Controllers
             _systemLoginSliderService = systemLoginSliderService;
             _systemModelService = systemModelService;
             _systemModelPropertyService = systemModelPropertyService;
+            _advancedSearch = advancedSearch;
         }
 
         [HttpPost]
@@ -563,43 +567,31 @@ namespace MES.Controllers
         #endregion
 
         #region SystemHelp
-        //public async Task<IActionResult> SystemHelp(int? p, int? size)
-        //{
-        //    int pageNum = p ?? 1;
-        //    int pageSize = size ?? 15;
-
-        //    ViewData["Data"] = await db.SystemHelp.Where(a => !a.ValidTo.HasValue)
-        //        .Include(a => a.SystemTranslate).ThenInclude(a => a.SystemLanguage).Include(a => a.ApplicationUser)
-        //        .OrderByDescending(a => a.Id).ToPagedListAsync(pageNum, pageSize);
-        //    return View();
-        //}
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "System Help List")]
         [ActionFunction("System Help")]
-        public IActionResult SystemHelp()
+        public async Task<IActionResult> SystemHelp(int? p, int? size)
         {
+            int pageNum = p ?? 1;
+            int pageSize = size ?? PagedListDefaults.GetPageSize();
+
+            ViewData["Data"] = await _systemHelpService.GetAll(pageNum, pageSize);
+
             return View();
         }
 
+        [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
-        [Display(Name = "System Help Kendo Grid")]
+        [Display(Name = "System Help Search")]
         [ActionFunction("System Help")]
-        public async Task<IActionResult> SystemHelp_Read([DataSourceRequest] DataSourceRequest request)
+        public async Task<IActionResult> SystemHelp_Search(PagedListRequestModel request)
         {
+            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
+            var data = await _systemHelpService.GetAll(request, _advancedSearch.MakeQuery(request.Input, "SystemHelp"));
 
-            return Json(await db.SystemHelp.Where(a => !a.ValidTo.HasValue)
-                .Include(a => a.SystemTranslate).ThenInclude(a => a.SystemLanguage).Include(a => a.ApplicationUser)
-                .Select(a => new SystemHelpListVM
-                {
-                    AdminName = a.ApplicationUser.Firstname + " " + a.ApplicationUser.Lastname,
-                    Id = a.Id,
-                    RegionShortName = a.SystemTranslate.SystemLanguage.RegionShortName.ToLowerInvariant(),
-                    SystemTranslateId = a.SystemTranslateId,
-                    TranslateKey = a.SystemTranslate.Key,
-                    ValidFrom = a.ValidFrom,
-                    ValidTo = a.ValidTo
-                }).OrderByDescending(a => a.Id).ToDataSourceResultAsync(request));
+            ViewData["Data"] = data;
+            return PartialView();
         }
 
         [HttpGet]
@@ -910,17 +902,27 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "System Models")]
         [ActionFunction("System Models")]
-        public IActionResult SystemModel()
+        public async Task<IActionResult> SystemModel(int? p, int? size)
         {
+            int pageNum = p ?? 1;
+            int pageSize = size ?? PagedListDefaults.GetPageSize();
+
+            ViewData["Data"] = await _systemModelService.GetAll(pageNum, pageSize);
+
             return View();
         }
 
+        [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
-        [Display(Name = "System Models Kendo Grid")]
+        [Display(Name = "System Models Search")]
         [ActionFunction("System Models")]
-        public async Task<IActionResult> SystemModel_Read([DataSourceRequest] DataSourceRequest request)
+        public async Task<IActionResult> SystemModel_Search(PagedListRequestModel request)
         {
-            return Json(await db.SystemModel.AsNoTracking().OrderBy(a => a.Name).ToDataSourceResultAsync(request));
+            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
+            var data = await _systemModelService.GetAll(request, _advancedSearch.MakeQuery(request.Input, "SystemModel"));
+
+            ViewData["Data"] = data;
+            return PartialView();
         }
 
         [HttpPost]

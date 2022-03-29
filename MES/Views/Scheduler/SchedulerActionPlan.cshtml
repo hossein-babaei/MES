@@ -1,48 +1,19 @@
-﻿@model SchedulerActionPlanVM
+﻿@using MES.Application.ViewModels.Scheduler
+@model SchedulerActionPlanManagementViewModel
 
 @{
     ViewData["Title"] = PgLocalizer["Scheduler Action Plan"];
-    var lang = CultureInfo.CurrentCulture.Name;
+    var data = (IPagedList<SchedulerActionPlanManagementViewModel>)ViewData["Data"];
+
+    int i = 1;
+    int p = data.PageNumber;
+    if (p > 1)
+        i = (data.PageSize * p) - (data.PageSize - 1);
+
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
-}
-
-@section TelerikCss{
-    <link href="~/lib/kendo/css/web/kendo.bootstrap-v4.min.css" rel="stylesheet" />
-    @if (isRtl)
-    {
-        <link href="~/lib/kendo/css/web/kendo.rtl.min.css" rel="stylesheet" />
-    }
-}
-
-@section TelerikJs{
-    <script src="~/lib/kendo/js/kendo.all.min.js"></script>
-    <script src="~/lib/kendo/js/kendo.aspnetmvc.min.js"></script>
-    <script src="@Url.Content("~/lib/kendo/js/cultures/kendo.culture." + lang + ".min.js")"></script>
-    <script src="@Url.Content("~/lib/kendo/js/messages/kendo.messages." + lang + ".min.js")"></script>
-    <script type="text/javascript">
-        //set the Kendo UI culture
-        kendo.culture("@lang");
-    </script>
-}
-
-@section Scripts{
-    <script src="~/js/scheduler/scheduler-action-plan.min.js" asp-append-version="true"></script>
-
-    <script type="text/x-kendo-template" id="IsActiveTemplate">
-        #if (IsActive == true) { #
-            <span class="badge badge-success">@Localizer["Active"]</span>
-        # } else { #
-            <span class="badge badge-primary">@Localizer["Inactive"]</span>
-        # } #
-    </script>
-
-    <script type="text/x-kendo-template" id="LastRunTemplate">
-        #if (LastRun != null) { #
-            <span>#: LastRun.toLocaleDateString('@lang') #</span>
-        # } else { #
-            <span>---</span>
-        # } #
-    </script>
+    string mAuto = "ml-auto";
+    if (isRtl)
+        mAuto = "mr-auto";
 }
 
 <ol class="breadcrumb">
@@ -57,57 +28,96 @@
         <div class="card-header">
             <div class="row">
                 <div class="col-auto">
-                    <button class="btn btn-secondary" onclick="resetFilter()">@Localizer["Reset filter"]</button>
+                    <button class="btn btn-secondary search-btn" onclick="advancedSearch('SchedulerActionPlanSearchModel')">@Localizer["Search"]</button>
                 </div>
             </div>
         </div>
         <div class="card-body">
-            <div @if (isRtl) { <text> class="k-rtl" </text> }>
-                @(Html.Kendo().Grid<SchedulerActionPlanVM>()
-.Name("SchedulerActionPlan")
-.Columns(columns =>
-{
-    columns.Bound(a => a.ActionName).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
-    columns.Bound(a => a.PlanName).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
-    columns.Bound(a => a.ActionType).Filterable(ftb => ftb.Cell(cell => cell.Operator("contains")));
-    columns.Bound(a => a.LastRun).Filterable(false).Sortable(false).ClientTemplateId("LastRunTemplate");
-    columns.Bound(a => a.IsActive).Filterable(false).Sortable(false).ClientTemplateId("IsActiveTemplate");
+            <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="SchedulerActionPlanTable"
+                   data-url="@Url.Action("SchedulerActionPlan_Search")" data-model="SchedulerActionPlanSearchModel" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="Scheduler">
+                <thead>
+                    <tr>
+                        <th class="d-none">@Localizer["Select"]</th>
+                        <th data-col="reset" title="@Localizer["Reset Sort"]" width="50">#</th>
+                        <th data-col="ActionName">@Html.DisplayNameFor(model => model.ActionName)</th>
+                        <th data-col="PlanName">@Html.DisplayNameFor(model => model.PlanName)</th>
+                        <th data-col="ActionType">@Html.DisplayNameFor(model => model.ActionType)</th>
+                        <th data-col="LastRun">@Html.DisplayNameFor(model => model.LastRun)</th>
+                        <th data-col="IsActive">@Html.DisplayNameFor(model => model.IsActive)</th>
+                        <th class="s-d-none">@Localizer["Extra"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in data)
+                    {
+                        <tr data-row-id="@item.Id">
+                            <td class="d-none">
+                                <div class="form-group form-check">
+                                    <input type="checkbox" value="@item.Id" class="form-check-input" />
+                                </div>
+                            </td>
+                            <td>@i</td>
+                            <td>@item.ActionName</td>
+                            <td>@item.PlanName</td>
+                            <td>@(item.ActionType.Equals(SchedulerActionTypes.ApiCall) ? Localizer["Api Call"] : Localizer["Execute Query"])</td>
+                            <td>
+                                @if (item.LastRun.HasValue)
+                                {
+                                    @Localizer["Never"]
+                                }
+                                else
+                                {
+                                    <span>@item.LastRun.Value.ToString("yyyy/MM/dd")<br />@item.LastRun.Value.ToString("HH:mm:ss")</span>
+                                }
+                            </td>
+                            <td>
+                                @if (item.IsActive)
+                                {
+                                    <span class="badge badge-success">@Localizer["Active"]</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-primary">@Localizer["Inactive"]</span>
+                                }
+                            </td>
+                            <td class="s-d-none">
+                                <div class="dropdown">
+                                    <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        @Localizer["Extra"]
+                                    </button>
+                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                        <a class="dropdown-item" asp-action="EditSchedulerPlan" asp-route-id="@item.PlanRowId" target="_blank">@Localizer["View Plan"]</a>
+                                        <a class="dropdown-item" asp-action="EditScheduler" asp-route-id="@item.ActionRowId" target="_blank">@Localizer["View Action"]</a>
+                                        <a class="dropdown-item" href="#">Print</a>
+                                        <a class="dropdown-item" href="#">Report</a>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        i++;
+                    }
+                </tbody>
+            </table>
+            <input type="hidden" value="" />
 
-    columns.Bound(a => a.ActionRowId).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Scheduler/EditScheduler/#: ActionRowId #'><i class='fa fa-info'></i></a>").HtmlAttributes(new { @class = "text-center" });
-    columns.Bound(a => a.PlanRowId).Filterable(false).Sortable(false).ClientTemplate("<a class='btn btn-primary btn-sm' href='/Scheduler/EditSchedulerPlan/#: PlanRowId #'><i class='fa fa-clipboard'></i></a>").HtmlAttributes(new { @class = "text-center" });
-})
-.Pageable(pager => pager
-.Input(true)
-.Numeric(true)
-.Info(true)
-.PreviousNext(true)
-.Refresh(true)
-.PageSizes(true)
-)
-.Filterable(ftb => ftb.Extra(true).Operators(ops => ops.ForString(str => str.Clear().Contains(Localizer["Contains"]).DoesNotContain(Localizer["Does not contain"]).IsEqualTo(Localizer["Is equal to"]).IsNotEqualTo(Localizer["Is not equals to"]).StartsWith(Localizer["Starts with"]).EndsWith("Ends with"))))
-.Sortable(s => s.AllowUnsort(true))
-.Navigatable()
-.Resizable(resize => resize.Columns(true))
-.Events(e => e.DataBound("onDataBound"))
-.DataSource(dataSource => dataSource
-.Ajax()
-.Batch(false)
-.PageSize(20)
-.Events(events =>
-{
-    events.Error("error_handler");
-    events.RequestStart("onKendoReqStart");
-})
-.Model(model =>
-{
-    model.Id(p => p.Id);
-    model.Field(p => p.Id).Editable(false);
-})
-.Read("SchedulerActionPlan_Read", "Scheduler")
-).HtmlAttributes(new { @class = "overflow-auto" })
-        )
+        </div>
+        <div class="card-footer">
+            <div class="container">
+                <div class="row overflow-auto">
+                    <div class="col-auto text-md-center mb-2 mb-sm-0">
+                        @Html.PagedListPager(data, page => Url.Action("SchedulerActionPlan", new { p = page, size = data.PageSize }), Bootstrap4PagedListRenderOptions.ClassicPlusFirstAndLast)
+                    </div>
+                    <div class="col-auto @mAuto text-center">
+                        <label>@Localizer["Page size"]: </label>
+                        <select class="form-control w-50 d-inline-block" onchange="changePageSize(this)">
+                            @for (int s = 15; s <= 50; s += 5)
+                            {
+                                <!option value="@s" @if (data.PageSize.Equals(s)) { <text> selected="selected" </text> }>@s</!option>
+                            }
+                        </select>
+                    </div>
+                </div>
             </div>
-
         </div>
     </div>
 </div>

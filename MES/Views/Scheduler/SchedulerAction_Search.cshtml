@@ -75,10 +75,7 @@
                             }
                         </td>
                         <td class="s-d-none">
-                            <a class="btn btn-primary btn-sm" asp-action="NavigationMap" asp-route-typeRowId="@item.RowId"><i class="fa fa-eye"></i></a>
-                        </td>
-                        <td class="s-d-none">
-                            <a class="btn btn-info btn-sm" asp-action="EditScheduler" asp-route="@item.RowId">
+                            <a class="btn btn-info btn-sm" asp-action="EditScheduler" asp-route-id="@item.RowId">
                                 @Localizer["Edit"]
                             </a>
                         </td>

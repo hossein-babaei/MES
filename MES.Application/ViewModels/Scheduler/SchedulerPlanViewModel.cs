@@ -8,8 +8,14 @@ namespace MES.Application.ViewModels.Scheduler
     public class SchedulerPlanViewModel
     {
         public long Id { get; set; }
+
+        [Display(Name = "SchedulerPlanViewModel**Title")]
         public string Title { get; set; }
+
+        [Display(Name = "SchedulerPlanViewModel**Type")]
         public SchedulerPlanTypes Type { get; set; }
+
+        [Display(Name = "SchedulerPlanViewModel**Frequency")]
         public SchedulerPlanFrequency Frequency { get; set; }
         public int RecursEvery { get; set; }
         public DateTime? OneTimeOccurrenceTime { get; set; }
@@ -23,6 +29,26 @@ namespace MES.Application.ViewModels.Scheduler
         public int DailyEveryEndingAtTime { get; set; } //h * 60 + m
         public DateTime StartDate { get; set; }
         public DateTime? EndDate { get; set; }
+
+        [Display(Name = "SchedulerPlanViewModel**IsActive")]
+        public bool IsActive { get; set; } = true;
+        public string RowId { get; set; }
+    }
+
+    public class SchedulerPlanManagementViewModel
+    {
+        public long Id { get; set; }
+
+        [Display(Name = "SchedulerPlanManagementViewModel**Title")]
+        public string Title { get; set; }
+
+        [Display(Name = "SchedulerPlanManagementViewModel**Type")]
+        public SchedulerPlanTypes Type { get; set; }
+
+        [Display(Name = "SchedulerPlanManagementViewModel**Frequency")]
+        public SchedulerPlanFrequency Frequency { get; set; }
+
+        [Display(Name = "SchedulerPlanManagementViewModel**IsActive")]
         public bool IsActive { get; set; } = true;
         public string RowId { get; set; }
     }

@@ -60,6 +60,7 @@ namespace MES.Application.AutoMapper
 
             CreateMap<SchedulerPlan, SchedulerPlanViewModel>();
             CreateMap<SchedulerPlan, SchedulerPlanFilterViewModel>();
+            CreateMap<SchedulerPlan, SchedulerPlanManagementViewModel>();
 
             CreateMap<SupportTicketingMessage, SupportTicketingMessageViewModel>();
             CreateMap<SupportTicketingMessage, SupportTicketingDetailMessageViewModel>()

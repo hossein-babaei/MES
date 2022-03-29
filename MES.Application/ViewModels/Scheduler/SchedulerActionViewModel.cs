@@ -7,11 +7,18 @@ namespace MES.Application.ViewModels.Scheduler
 {
     public class SchedulerActionViewModel
     {
+        [Display(Name = "SchedulerActionViewModel**Id")]
         public long Id { get; set; }
         public string BaseUrl { get; set; }
+
+        [Display(Name = "SchedulerActionViewModel**ActionName")]
         public string ActionName { get; set; }
         public string QueryString { get; set; }
+
+        [Display(Name = "SchedulerActionViewModel**IsActive")]
         public bool IsActive { get; set; }
+
+        [Display(Name = "SchedulerActionViewModel**IsSystemic")]
         public bool IsSystemic { get; set; }
         public SchedulerActionTypes ActionType { get; set; }
         public string UserId { get; set; }

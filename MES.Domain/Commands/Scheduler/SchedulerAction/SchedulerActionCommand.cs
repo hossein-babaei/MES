@@ -1,4 +1,5 @@
-﻿using MES.Domain.Core.Commands;
+﻿using MES.Application.Library.Enums;
+using MES.Domain.Core.Commands;
 
 namespace MES.Domain.Commands.Scheduler.SchedulerAction
 {
@@ -10,7 +11,7 @@ namespace MES.Domain.Commands.Scheduler.SchedulerAction
         public string QueryString { get; set; }
         public bool IsActive { get; set; }
         public bool IsSystemic { get; set; }
-        public byte ActionType { get; set; }
+        public SchedulerActionTypes ActionType { get; set; }
         public string UserId { get; set; }
     }
 }

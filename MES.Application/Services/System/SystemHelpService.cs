@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
+using MES.Application.Library.Extenstions;
 using MES.Application.Interfaces.System;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemHelp;
@@ -14,6 +15,8 @@ using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Core.Commands;
 using MES.Application.Library.Enums;
 using MES.Domain.Commands.System.SystemHelp.Custom;
+using X.PagedList;
+using MES.Domain.Interfaces;
 
 namespace MES.Application.Services.System
 {
@@ -22,12 +25,14 @@ namespace MES.Application.Services.System
         private readonly ISystemHelpRepository _repository;
         private readonly IMediatorHandler _bus;
         private readonly IMapper _autoMapper;
+        private readonly IDatabaseViewsRepository _viewsRepository;
 
-        public SystemHelpService(ISystemHelpRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSystemHelpCommand(),new EditSystemHelpCommand(), new DeleteSystemHelpCommand())
+        public SystemHelpService(ISystemHelpRepository repository, IMediatorHandler bus, IMapper autoMapper, IDatabaseViewsRepository viewsRepository) : base(repository, bus, autoMapper, new CreateSystemHelpCommand(), new EditSystemHelpCommand(), new DeleteSystemHelpCommand())
         {
             _bus = bus;
             _repository = repository;
             _autoMapper = autoMapper;
+            _viewsRepository = viewsRepository;
         }
 
         public async Task<List<PresentationNotifierModel>> CreateWithLastCheck(SystemHelpViewModel model)
@@ -44,6 +49,18 @@ namespace MES.Application.Services.System
         public async Task<List<SystemHelpViewModel>> Get(List<long> systemHelpIdList)
         {
             return await _repository.Get().AsNoTracking().Where(a => systemHelpIdList.Contains(a.Id)).ProjectTo<SystemHelpViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
+        }
+
+        public async Task<IPagedList<SystemHelpManagementViewModel>> GetAll(int pageNumber, int pageSize)
+        {
+            return await _viewsRepository.SystemHelpManagementView().AsNoTracking()
+                .ProjectTo<SystemHelpManagementViewModel>(_autoMapper.ConfigurationProvider).OrderByDescending(a => a.Id).ToPagedListAsync(pageNumber, pageSize);
+        }
+
+        public async Task<IPagedList<SystemHelpManagementViewModel>> GetAll(PagedListRequestModel requestModel, string query)
+        {
+            return await _viewsRepository.SystemHelpManagementView(query).AsNoTracking()
+                .ProjectTo<SystemHelpManagementViewModel>(_autoMapper.ConfigurationProvider).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
 
         public async Task<SystemHelpContentViewModel> GetHelpByKey(string key, long languageId, SystemTranslateTypes type)

@@ -76,4 +76,26 @@ namespace MES.Application.ViewModels.System
     {
         public string Content { get; set; }
     }
+
+    public class SystemHelpManagementViewModel
+    {
+        public long Id { get; set; }
+
+        [Display(Name = "SystemHelpManagementViewModel**ValidFrom")]
+        public string TranslateKey { get; set; }
+
+        [Display(Name = "SystemHelpManagementViewModel**RegionShortName")]
+        public string RegionShortName { get; set; }
+
+        [Display(Name = "SystemHelpManagementViewModel**ValidFrom")]
+        public DateTime ValidFrom { get; set; }
+
+        [Display(Name = "SystemHelpManagementViewModel**ValidTo")]
+        public DateTime? ValidTo { get; set; }
+
+        [Display(Name = "SystemHelpManagementViewModel**AdminName")]
+        public string AdminName { get; set; }
+        public long SystemTranslateId { get; set; }
+        public string RowId { get; set; }
+    }
 }

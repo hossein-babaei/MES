@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using MES.Application.ViewModels.Message;
+using MES.Application.ViewModels.Scheduler;
 using MES.Application.ViewModels.System;
 using MES.Domain.Views;
 
@@ -14,6 +15,10 @@ namespace MES.Application.AutoMapper
                 .ForMember(dto => dto.Url, conf => conf.MapFrom(item => 
                 string.IsNullOrEmpty(item.ControllerName) ? "---" :
                 string.IsNullOrEmpty(item.QueryString) ? $"/{item.ControllerName}/{item.ActionName}" : $"/{item.ControllerName}/{item.ActionName}{item.QueryString}"));
+            CreateMap<SchedulerActionPlanView, SchedulerActionPlanManagementViewModel>()
+                .ForMember(dto => dto.IsActive, conf => conf.MapFrom(item => item.ActionIsActive || item.PlanIsActive));
+            CreateMap<SystemHelpManagementView, SystemHelpManagementViewModel>()
+                .ForMember(dto => dto.AdminName, conf => conf.MapFrom(item => item.Firstname + " " + item.Lastname));
         }
     }
 }

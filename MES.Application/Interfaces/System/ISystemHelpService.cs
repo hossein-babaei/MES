@@ -5,6 +5,7 @@ using MES.Domain.Commands.System.SystemHelp;
 using MES.Domain.Models;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using X.PagedList;
 
 namespace MES.Application.Interfaces.System
 {
@@ -12,6 +13,8 @@ namespace MES.Application.Interfaces.System
     {
         Task<List<SystemHelpViewModel>> Get(List<long> systemHelpIdList);
         Task<List<PresentationNotifierModel>> CreateWithLastCheck(SystemHelpViewModel model);
+        Task<IPagedList<SystemHelpManagementViewModel>> GetAll(int pageNumber, int pageSize);
+        Task<IPagedList<SystemHelpManagementViewModel>> GetAll(PagedListRequestModel requestModel, string query);
         Task<List<TemplateSystemHelpVM>> GetSystemHelpVMs();
         Task<List<SystemHelpWithUserViewModel>> GetHelpHistory(long translateId);
         Task<List<PresentationNotifierModel>> UpdateRange(IEnumerable<SystemHelpViewModel> list);

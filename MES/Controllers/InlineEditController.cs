@@ -29,8 +29,9 @@ namespace MES.Mvc.Controllers
         private readonly IMessageGroupService _messageGroupService;
         private readonly ISystemNavigationMapTypeService _systemNavigationMapTypeService;
         private readonly ISchedulerActionService _schedulerActionService;
+        private readonly ISchedulerPlanService _schedulerPlanService;
 
-        public InlineEditController(IUnitOfWork unitOfWork, IMemoryCache memoryCache, ISystemUserService userService, ISystemTranslateService systemTranslateService, IMessageGroupService messageGroupService, ISystemNavigationMapTypeService systemNavigationMapTypeService, ISchedulerActionService schedulerActionService)
+        public InlineEditController(IUnitOfWork unitOfWork, IMemoryCache memoryCache, ISystemUserService userService, ISystemTranslateService systemTranslateService, IMessageGroupService messageGroupService, ISystemNavigationMapTypeService systemNavigationMapTypeService, ISchedulerActionService schedulerActionService, ISchedulerPlanService schedulerPlanService)
         {
             _unitOfWork = unitOfWork;
             _memoryCache = memoryCache;
@@ -39,6 +40,7 @@ namespace MES.Mvc.Controllers
             _messageGroupService = messageGroupService;
             _systemNavigationMapTypeService = systemNavigationMapTypeService;
             _schedulerActionService = schedulerActionService;
+            _schedulerPlanService = schedulerPlanService;
         }
 
         [HttpPost]
@@ -220,6 +222,10 @@ namespace MES.Mvc.Controllers
             return Json(true);
         }
 
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Save Inline Edit Scheduler Action")]
+        [ActionFunction("Scheduler Actions")]
         public async Task<IActionResult> SchedulerActionSearchModel(InlineEditVM input)
         {
             var item = await _schedulerActionService.Find(input.RowId);
@@ -232,6 +238,31 @@ namespace MES.Mvc.Controllers
             try
             {
                 await _schedulerActionService.Update(item);
+                await _unitOfWork.CommitAsync();
+            }
+            catch (Exception e)
+            {
+                return StatusCode(500, e.Message);
+            }
+            return Json(true);
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Save Inline Edit Scheduler Plan")]
+        [ActionFunction("Scheduler Plans")]
+        public async Task<IActionResult> SchedulerPlanSearchModel(InlineEditVM input)
+        {
+            var item = await _schedulerPlanService.Find(input.RowId);
+            if (item == null)
+                return NotFound();
+
+            if (input.Column == "Title")
+                item.Title = input.Value;
+
+            try
+            {
+                await _schedulerPlanService.Update(item);
                 await _unitOfWork.CommitAsync();
             }
             catch (Exception e)
