@@ -51,4 +51,14 @@ namespace MES.Application.ViewModels.SupportTicketing
         [Required]
         public string FunctionIds { get; set; }
     }
+
+    public class SupporterListViewModel
+    {
+        public string RowId { get; set; }
+        public string UserId { get; set; }
+        public string FullName { get; set; }
+        public string NickName { get; set; }
+        public DateTime ValidFrom { get; set; }
+        public DateTime? ValidTo { get; set; }
+    }
 }

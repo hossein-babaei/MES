@@ -1693,7 +1693,7 @@ namespace MES.Infra.Data.Migrations
                             NativeName = "English (United States)",
                             RegionShortName = "US",
                             RowId = "409f398b-5efd-4ab2-bd0c-36106b069fa6",
-                            RowVersion = new byte[] { 74 }
+                            RowVersion = new byte[] { 52 }
                         },
                         new
                         {
@@ -1706,7 +1706,7 @@ namespace MES.Infra.Data.Migrations
                             NativeName = "فارسی (ایران)",
                             RegionShortName = "IR",
                             RowId = "3f41223e-8e23-4d04-b2f4-cd109acf7ae8",
-                            RowVersion = new byte[] { 237 }
+                            RowVersion = new byte[] { 11 }
                         });
                 });
 
@@ -2075,7 +2075,7 @@ namespace MES.Infra.Data.Migrations
                             Id = 1L,
                             IsSystemic = true,
                             RowId = "072256ca-ff84-4b8f-814e-c5c6f994f19a",
-                            RowVersion = new byte[] { 80 },
+                            RowVersion = new byte[] { 221 },
                             Title = "Default"
                         });
                 });
@@ -2910,6 +2910,87 @@ namespace MES.Infra.Data.Migrations
                     b.ToTable("SchedulerActionPlanView");
                 });
 
+            modelBuilder.Entity("MES.Domain.Views.SupportTicketingListView", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("Firstname")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FunctionName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Lastname")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RowId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SubModuleName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Subject")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("SupportTicketingTypeId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("SupportTicketingTypeTitle")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("SupporterId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("TicketCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SupportTicketingListView");
+                });
+
+            modelBuilder.Entity("MES.Domain.Views.SupporterListView", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("Firstname")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Lastname")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NickName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RowId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ValidFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ValidTo")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SupporterListView");
+                });
+
             modelBuilder.Entity("MES.Domain.Views.SystemFunctionWithTranslateView", b =>
                 {
                     b.Property<long>("Id")
@@ -2966,6 +3047,9 @@ namespace MES.Infra.Data.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RegionShortName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RowId")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<long>("SystemTranslateId")
@@ -3074,6 +3158,51 @@ namespace MES.Infra.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("SystemUserListView");
+                });
+
+            modelBuilder.Entity("MES.Domain.Views.UserSupportTicketingListView", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("FunctionName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RowId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("StartedByUserId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SubModuleName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Subject")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("SupportTicketingTypeId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("SupportTicketingTypeTitle")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SupporterNickName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TicketCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("UserSupportTicketingListView");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

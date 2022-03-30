@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.System;
+using MES.Application.Library.Extenstions;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemModelProperty;
 using MES.Domain.Core.Bus;
@@ -10,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using X.PagedList;
 
 namespace MES.Application.Services.System
 {
@@ -19,7 +21,20 @@ namespace MES.Application.Services.System
         private readonly ISystemModelPropertyRepository _repository;
         public SystemModelPropertyService(ISystemModelPropertyRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSystemModelPropertyCommand(), new EditSystemModelPropertyCommand(), new DeleteSystemModelPropertyCommand())
         {
+            _autoMapper = autoMapper;
             _repository = repository;
+        }
+
+        public async Task<IPagedList<SystemModelPropertyViewModel>> GetAll(long modelId, int pageNumber, int pageSize)
+        {
+            return await _repository.Get().AsNoTracking().Where(a => a.SystemModelId.Equals(modelId))
+                .ProjectTo<SystemModelPropertyViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.Name).ToPagedListAsync(pageNumber, pageSize);
+        }
+
+        public async Task<IPagedList<SystemModelPropertyViewModel>> GetAll(long modelId, PagedListRequestModel requestModel, string query)
+        {
+            return await _repository.RawSql(query).AsNoTracking().Where(a => a.SystemModelId.Equals(modelId))
+                .ProjectTo<SystemModelPropertyViewModel>(_autoMapper.ConfigurationProvider).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
 
         public async Task<List<SystemModelPropertyViewModel>> GetModelProperties(long modelId)

@@ -122,4 +122,70 @@ namespace MES.Application.ViewModels.SupportTicketing
         public long SupporterId { get; set; }
         public int Count { get; set; }
     }
+
+    public class SupportTicketingListViewModel
+    {
+        public long Id { get; set; }
+        public string RowId { get; set; }
+
+        [Display(Name = "SupportTicketingListViewModel**TicketCode")]
+        [StringLength(16)]
+        public string TicketCode { get; set; }
+
+        [Display(Name = "SupportTicketingListViewModel**Subject")]
+        public string Subject { get; set; }
+
+        [Display(Name = "SupportTicketingListViewModel**Status")]
+        public SupportTicketingStatus Status { get; set; }
+
+        [Display(Name = "SupportTicketingListViewModel**StarterName")]
+        public string StarterName { get; set; }
+
+        public long SupportTicketingTypeId { get; set; }
+
+        [Display(Name = "SupportTicketingListViewModel**SupportTicketingTypeTitle")]
+        public string SupportTicketingTypeTitle { get; set; }
+
+        [Display(Name = "SupportTicketingListViewModel**SubModuleName")]
+        public string SubModuleName { get; set; }
+
+        [Display(Name = "SupportTicketingListViewModel**FunctionName")]
+        public string FunctionName { get; set; }
+
+        [Display(Name = "SupportTicketingListViewModel**UpdatedAt")]
+        public DateTime UpdatedAt { get; set; }
+    }
+
+    public class UserSupportTicketingListViewModel
+    {
+        public long Id { get; set; }
+        public string RowId { get; set; }
+
+        [Display(Name = "UserSupportTicketingListViewModel**TicketCode")]
+        [StringLength(16)]
+        public string TicketCode { get; set; }
+
+        [Display(Name = "UserSupportTicketingListViewModel**Subject")]
+        public string Subject { get; set; }
+
+        [Display(Name = "UserSupportTicketingListViewModel**Status")]
+        public SupportTicketingStatus Status { get; set; }
+
+        [Display(Name = "UserSupportTicketingListViewModel**SupporterNickName")]
+        public string SupporterNickName { get; set; }
+
+        public long SupportTicketingTypeId { get; set; }
+
+        [Display(Name = "UserSupportTicketingListViewModel**SupportTicketingTypeTitle")]
+        public string SupportTicketingTypeTitle { get; set; }
+
+        [Display(Name = "UserSupportTicketingListViewModel**SubModuleName")]
+        public string SubModuleName { get; set; }
+
+        [Display(Name = "UserSupportTicketingListViewModel**FunctionName")]
+        public string FunctionName { get; set; }
+
+        [Display(Name = "UserSupportTicketingListViewModel**UpdatedAt")]
+        public DateTime UpdatedAt { get; set; }
+    }
 }

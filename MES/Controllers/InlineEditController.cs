@@ -30,8 +30,10 @@ namespace MES.Mvc.Controllers
         private readonly ISystemNavigationMapTypeService _systemNavigationMapTypeService;
         private readonly ISchedulerActionService _schedulerActionService;
         private readonly ISchedulerPlanService _schedulerPlanService;
+        private readonly ISystemModelService _systemModelService;
+        private readonly ISystemModelPropertyService _systemModelPropertyService;
 
-        public InlineEditController(IUnitOfWork unitOfWork, IMemoryCache memoryCache, ISystemUserService userService, ISystemTranslateService systemTranslateService, IMessageGroupService messageGroupService, ISystemNavigationMapTypeService systemNavigationMapTypeService, ISchedulerActionService schedulerActionService, ISchedulerPlanService schedulerPlanService)
+        public InlineEditController(IUnitOfWork unitOfWork, IMemoryCache memoryCache, ISystemUserService userService, ISystemTranslateService systemTranslateService, IMessageGroupService messageGroupService, ISystemNavigationMapTypeService systemNavigationMapTypeService, ISchedulerActionService schedulerActionService, ISchedulerPlanService schedulerPlanService, ISystemModelService systemModelService, ISystemModelPropertyService systemModelPropertyService)
         {
             _unitOfWork = unitOfWork;
             _memoryCache = memoryCache;
@@ -41,6 +43,8 @@ namespace MES.Mvc.Controllers
             _systemNavigationMapTypeService = systemNavigationMapTypeService;
             _schedulerActionService = schedulerActionService;
             _schedulerPlanService = schedulerPlanService;
+            _systemModelService = systemModelService;
+            _systemModelPropertyService = systemModelPropertyService;
         }
 
         [HttpPost]
@@ -263,6 +267,56 @@ namespace MES.Mvc.Controllers
             try
             {
                 await _schedulerPlanService.Update(item);
+                await _unitOfWork.CommitAsync();
+            }
+            catch (Exception e)
+            {
+                return StatusCode(500, e.Message);
+            }
+            return Json(true);
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Save Inline Edit System Models")]
+        [ActionFunction("System Models")]
+        public async Task<IActionResult> SystemModelSearchModel(InlineEditVM input)
+        {
+            var item = await _systemModelService.Find(input.RowId);
+            if (item == null)
+                return NotFound();
+
+            if (input.Column == "Name")
+                item.Name = input.Value;
+
+            try
+            {
+                await _systemModelService.Update(item);
+                await _unitOfWork.CommitAsync();
+            }
+            catch (Exception e)
+            {
+                return StatusCode(500, e.Message);
+            }
+            return Json(true);
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Save Inline Edit System Model Properties")]
+        [ActionFunction("System Model Properties")]
+        public async Task<IActionResult> SystemModelPropertySearchModel(InlineEditVM input)
+        {
+            var item = await _systemModelPropertyService.Find(input.RowId);
+            if (item == null)
+                return NotFound();
+
+            if (input.Column == "Name")
+                item.Name = input.Value;
+
+            try
+            {
+                await _systemModelPropertyService.Update(item);
                 await _unitOfWork.CommitAsync();
             }
             catch (Exception e)

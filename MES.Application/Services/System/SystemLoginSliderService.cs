@@ -29,6 +29,11 @@ namespace MES.Application.Services.System
             return await _repository.Get().AnyAsync(a => a.LanguageId.Equals(languageId));
         }
 
+        public async Task<bool> Any(long id, int sequence, long languageId)
+        {
+            return await _repository.Get().AnyAsync(a => a.Sequence.Equals(sequence) && !a.Id.Equals(id) && a.LanguageId.Equals(languageId));
+        }
+
         public async Task<List<SystemLoginSliderViewModel>> GetByLanguageId(long languageId)
         {
             return await _repository.Get().AsNoTracking().Where(a => a.LanguageId.Equals(languageId)).ProjectTo<SystemLoginSliderViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.Sequence).ToListAsync();

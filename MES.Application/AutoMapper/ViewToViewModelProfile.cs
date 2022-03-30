@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using MES.Application.ViewModels.Message;
 using MES.Application.ViewModels.Scheduler;
+using MES.Application.ViewModels.SupportTicketing;
 using MES.Application.ViewModels.System;
 using MES.Domain.Views;
 
@@ -19,6 +20,11 @@ namespace MES.Application.AutoMapper
                 .ForMember(dto => dto.IsActive, conf => conf.MapFrom(item => item.ActionIsActive || item.PlanIsActive));
             CreateMap<SystemHelpManagementView, SystemHelpManagementViewModel>()
                 .ForMember(dto => dto.AdminName, conf => conf.MapFrom(item => item.Firstname + " " + item.Lastname));
+            CreateMap<SupportTicketingListView, SupportTicketingListViewModel>()
+                .ForMember(dto => dto.StarterName, conf => conf.MapFrom(item => item.Firstname + " " + item.Lastname));
+            CreateMap<UserSupportTicketingListView, UserSupportTicketingListViewModel>();
+            CreateMap<SupporterListView, SupporterListViewModel>()
+                .ForMember(dto => dto.FullName, conf => conf.MapFrom(item => item.Firstname + " " + item.Lastname));
         }
     }
 }

@@ -27,6 +27,9 @@ using MES.Application.Interfaces.SupportTicketing;
 using MES.Application.ViewModels.SupportTicketing;
 using MES.Application.Interfaces.System;
 using MES.Application.Library.PresentationNotifier;
+using MES.Application.Library.StaticContents;
+using MES.Application.Interfaces;
+using X.PagedList;
 
 namespace MES.Controllers
 {
@@ -47,8 +50,9 @@ namespace MES.Controllers
         private readonly ISupportTicketingMessageService _supportTicketingMessageService;
         private readonly ISupportTicketingSupporterService _supportTicketingSupporterService;
         private readonly ISupportTicketingSupporterAccessService _supportTicketingSupporterAccessService;
+        private readonly IAdvancedSearchService _advancedSearch;
 
-        public SupportTicketingController(ApplicationDbContext context, IWebHostEnvironment environment, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, ISupportTicketingTypeService supportTicketingTypeService, ISupportTicketingRoomService supportTicketingRoomService, ISupportTicketingMessageService supportTicketingMessageService, ISupportTicketingSupporterService supportTicketingSupporterService, ISupportTicketingSupporterAccessService supportTicketingSupporterAccessService, IUnitOfWork unitOfWork, ISystemSubModuleService systemSubModuleService, ISystemFunctionService systemFunctionService)
+        public SupportTicketingController(ApplicationDbContext context, IWebHostEnvironment environment, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, ISupportTicketingTypeService supportTicketingTypeService, ISupportTicketingRoomService supportTicketingRoomService, ISupportTicketingMessageService supportTicketingMessageService, ISupportTicketingSupporterService supportTicketingSupporterService, ISupportTicketingSupporterAccessService supportTicketingSupporterAccessService, IUnitOfWork unitOfWork, ISystemSubModuleService systemSubModuleService, ISystemFunctionService systemFunctionService, IAdvancedSearchService advancedSearch)
         {
             db = context;
             _environment = environment;
@@ -63,6 +67,7 @@ namespace MES.Controllers
             _unitOfWork = unitOfWork;
             _systemSubModuleService = systemSubModuleService;
             _systemFunctionService = systemFunctionService;
+            _advancedSearch = advancedSearch;
         }
 
         #region Management (For Supporter)
@@ -70,7 +75,7 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "User Ticket List")]
         [ActionFunction("Support Ticketing Management")]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int? p, int? size)
         {
             string userId = _userManager.GetUserId(User);
             var supporterInfo = await _supportTicketingSupporterService.GetByUserId(userId);
@@ -78,38 +83,27 @@ namespace MES.Controllers
             if (supporterInfo == null)
                 return Unauthorized();
 
+            int pageNum = p ?? 1;
+            int pageSize = size ?? PagedListDefaults.GetPageSize();
+
+            ViewData["Data"] = await _supportTicketingRoomService.GetAll(supporterInfo.Id, pageNum, pageSize);
+
             return View();
         }
 
         [ActionType(SystemRouteTypes.Other)]
-        [Display(Name = "User Ticket Kendo Grid")]
+        [Display(Name = "User Ticket Kendo Search")]
         [ActionFunction("Support Ticketing Management")]
-        public async Task<IActionResult> Index_Read([DataSourceRequest] DataSourceRequest request)
+        public async Task<IActionResult> Index_Search(PagedListRequestModel request)
         {
             string userId = _userManager.GetUserId(User);
             var supporter = await db.SupportTicketingSupporter.FirstAsync(a => a.UserId.Equals(userId));
 
-            var data = from a in db.SupportTicketingRoom
-                       join b in db.ApplicationUser on a.StartedByUserId equals b.Id
-                       join c in db.SystemSubModule on a.SubModuleId equals c.Id
-                       join d in db.SystemFunction on a.FunctionId equals d.Id
-                       join e in db.SupportTicketingType on a.SupportTicketingTypeId equals e.Id
-                       where a.SupporterId.Equals(supporter.Id)
-                       select new SupportTicketingListVM
-                       {
-                           UpdatedAt = a.UpdatedAt,
-                           FunctionName = d.Name,
-                           RowId = a.RowId,
-                           StarterName = b.Firstname + " " + b.Lastname,
-                           Status = a.Status,
-                           Subject = a.Subject,
-                           SubModuleName = c.Name,
-                           TicketCode = a.TicketCode,
-                           SupportTicketingTypeId = a.SupportTicketingTypeId,
-                           SupportTicketingTypeTitle = e.Title
-                       };
+            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
+            var data = await _supportTicketingRoomService.GetAll(supporter.Id, request, _advancedSearch.MakeQuery(request.Input, "SupportTicketingListView"));
 
-            return Json(await data.AsNoTracking().OrderByDescending(a => a.UpdatedAt).ThenBy(a => a.Status).ToDataSourceResultAsync(request));
+            ViewData["Data"] = data;
+            return PartialView();
         }
 
         [HttpGet]
@@ -337,43 +331,29 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "My Tickets")]
         [ActionFunction("My Tickets")]
-        public IActionResult MyTickets(byte? status)
+        public async Task<IActionResult> MyTickets(byte? status, int? p, int? size)
         {
+            int pageNum = p ?? 1;
+            int pageSize = size ?? PagedListDefaults.GetPageSize();
+
+            ViewData["Data"] = await _supportTicketingRoomService.GetUserTickets(_userManager.GetUserId(User), status, pageNum, pageSize);
             ViewData["Status"] = status;
             return View();
         }
 
         [ActionType(SystemRouteTypes.Other)]
-        [Display(Name = "My Tickets Kendo Grid")]
+        [Display(Name = "My Tickets Search")]
         [ActionFunction("My Tickets")]
-        public async Task<IActionResult> MyTickets_Read([DataSourceRequest] DataSourceRequest request, byte? status)
+        public async Task<IActionResult> MyTickets_Search(PagedListRequestModel request, byte? status)
         {
             string userId = _userManager.GetUserId(User);
 
-            var data = from a in db.SupportTicketingRoom
-                       join b in db.SupportTicketingSupporter on a.SupporterId equals b.Id
-                       join c in db.SystemSubModule on a.SubModuleId equals c.Id
-                       join d in db.SystemFunction on a.FunctionId equals d.Id
-                       join e in db.SupportTicketingType on a.SupportTicketingTypeId equals e.Id
-                       where a.StartedByUserId.Equals(userId)
-                       select new MyTicketListVM
-                       {
-                           FunctionName = d.Name,
-                           RowId = a.RowId,
-                           Status = a.Status,
-                           Subject = a.Subject,
-                           SubModuleName = c.Name,
-                           SupporterNickName = b.NickName,
-                           SupportTicketingTypeId = a.SupportTicketingTypeId,
-                           SupportTicketingTypeTitle = e.Title,
-                           TicketCode = a.TicketCode,
-                           UpdatedAt = a.UpdatedAt
-                       };
+            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
+            var data = await _supportTicketingRoomService.GetUserTickets(userId, status, request, _advancedSearch.MakeQuery(request.Input, "UserSupportTicketingView"));
 
-            if (status.HasValue)
-                data = data.Where(a => a.Status.Equals(status.Value));
-
-            return Json(await data.AsNoTracking().OrderByDescending(a => a.UpdatedAt).ThenBy(a => a.Status).ToDataSourceResultAsync(request));
+            ViewData["Data"] = data;
+            ViewData["Status"] = status;
+            return PartialView();
         }
 
         [HttpGet]

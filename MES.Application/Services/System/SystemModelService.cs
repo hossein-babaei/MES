@@ -37,6 +37,11 @@ namespace MES.Application.Services.System
                 .ProjectTo<SystemModelViewModel>(_autoMapper.ConfigurationProvider).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
 
+        public async Task<long?> GetIdByRowId(string rowId)
+        {
+            return await _repository.Get().Where(a => a.RowId.Equals(rowId)).Select(a => a.Id).FirstOrDefaultAsync();
+        }
+
         public async Task<List<SystemModelWithPropetiesForCacheModel>> GetModelWithPropertiesForCache()
         {
             return await _repository.Get().Include(a => a.Properties_SystemModelId).AsNoTracking()

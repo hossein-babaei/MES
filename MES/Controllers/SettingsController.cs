@@ -45,7 +45,6 @@ namespace MES.Controllers
     public class SettingsController : BaseController
     {
         private readonly IReadTranslates _rt;
-        private readonly ApplicationDbContext db;
         private readonly IWebHostEnvironment _environment;
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
@@ -65,7 +64,6 @@ namespace MES.Controllers
 
         public SettingsController(
             IReadTranslates rt,
-            ApplicationDbContext context,
             IWebHostEnvironment environment,
             GenerateViewNotification notification,
             UserManager<ApplicationUser> userManager,
@@ -84,7 +82,6 @@ namespace MES.Controllers
             IAdvancedSearchService advancedSearch)
         {
             _rt = rt;
-            db = context;
             _environment = environment;
             _notification = notification;
             _userManager = userManager;
@@ -689,7 +686,7 @@ namespace MES.Controllers
         {
             if (!id.HasValue) return BadRequest();
 
-            var item = await db.SystemHelp.FindAsync(id.Value);
+            var item = await _systemHelpService.Find(id.Value);
             if (item == null) return NotFound();
 
             var result = TranslateMessage(await _systemHelpService.Delete(id.Value));
@@ -808,7 +805,7 @@ namespace MES.Controllers
             }
 
             var languageId = await _systemLanguageService.GetLanguageIdByCultureName(culture);
-            if (await db.SystemLoginSlider.AnyAsync(a => a.Sequence.Equals(s.Sequence) && !a.Id.Equals(s.Id) && a.LanguageId.Equals(languageId.Value)))
+            if (await _systemLoginSliderService.Any(s.Id, s.Sequence, languageId.Value))
             {
                 TempData.Put("Notification", _notification.CustomError(_localizer["The sequence field is duplicate."].ToString()));
                 return Redirect(Request.Headers["Referer"].ToString());
@@ -1022,23 +1019,50 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "System Model Properties")]
         [ActionFunction("System Model Properties")]
-        public async Task<IActionResult> SystemModelProperties(string id)
+        public async Task<IActionResult> SystemModelProperties(string id, int? p, int? size)
         {
             if (string.IsNullOrWhiteSpace(id)) return NotFound();
 
-            var systemModel = await db.SystemModel.AsNoTracking().FirstAsync(a => a.RowId.Equals(id));
-            ViewData["SystemModelInfo"] = systemModel;
+            var systemModelId = await _systemModelService.GetIdByRowId(id);
+            if (!systemModelId.HasValue)
+                return NotFound();
+
+            ViewData["SystemModelRowId"] = id;
+
+            int pageNum = p ?? 1;
+            int pageSize = size ?? PagedListDefaults.GetPageSize();
+
+            ViewData["Data"] = await _systemModelPropertyService.GetAll(systemModelId.Value, pageNum, pageSize);
 
             return View();
         }
 
+        [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
-        [Display(Name = "System Model Properties Kendo Grid")]
+        [Display(Name = "System Model Properties Search")]
         [ActionFunction("System Model Properties")]
-        public async Task<IActionResult> SystemModelProperties_Read([DataSourceRequest] DataSourceRequest request, string id)
+        public async Task<IActionResult> SystemModelProperties_Search(PagedListRequestModel request, string id)
         {
-            var systemModel = await db.SystemModel.AsNoTracking().FirstAsync(a => a.RowId.Equals(id));
-            return Json(await db.SystemModelProperties.AsNoTracking().Where(a => a.SystemModelId.Equals(systemModel.Id)).OrderBy(a => a.Name).ToDataSourceResultAsync(request));
+            var systemModelId = await _systemModelService.GetIdByRowId(id);
+            if (!systemModelId.HasValue)
+                return NotFound();
+
+            ViewData["SystemModelRowId"] = id;
+
+            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
+            var data = await _systemModelPropertyService.GetAll(systemModelId.Value, request, _advancedSearch.MakeQuery(request.Input, "SystemModelProperties"));
+
+            ViewData["Data"] = data;
+            return PartialView();
+        }
+
+
+        [HttpGet]
+        [Display(Name = "Create System Model Property")]
+        public async Task<IActionResult> CreateSystemModelProperty(string modelId)
+        {
+            ViewData["SystemModelInfo"] = await _systemModelService.Find(modelId);
+            return PartialView("~/Views/Settings/Create/SystemModelProperty.cshtml");
         }
 
         [HttpPost]

@@ -35,6 +35,26 @@ namespace MES.Infra.Data.Repository
             return _context.SchedulerActionPlanView.FromSqlRaw(query);
         }
 
+        public IQueryable<SupporterListView> SupporterListView()
+        {
+            return _context.SupporterListView.AsQueryable();
+        }
+
+        public IQueryable<SupporterListView> SupporterListView(string query)
+        {
+            return _context.SupporterListView.FromSqlRaw(query);
+        }
+
+        public IQueryable<SupportTicketingListView> SupportTicketingListView()
+        {
+            return _context.SupportTicketingListView.AsQueryable();
+        }
+
+        public IQueryable<SupportTicketingListView> SupportTicketingListView(string query)
+        {
+            return _context.SupportTicketingListView.FromSqlRaw(query);
+        }
+
         public IQueryable<SystemFunctionWithTranslateView> SystemFunctionWithTranslateView()
         {
             return _context.SystemFunctionWithTranslateView.AsQueryable();
@@ -63,6 +83,16 @@ namespace MES.Infra.Data.Repository
         public IQueryable<SystemUserListView> SystemUserListView()
         {
             return _context.SystemUserListView.AsQueryable();
+        }
+
+        public IQueryable<UserSupportTicketingListView> UserSupportTicketingListView()
+        {
+            return _context.UserSupportTicketingListView.AsQueryable();
+        }
+
+        public IQueryable<UserSupportTicketingListView> UserSupportTicketingListView(string query)
+        {
+            return _context.UserSupportTicketingListView.FromSqlRaw(query);
         }
     }
 }
