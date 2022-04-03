@@ -52,6 +52,7 @@ namespace MES.Application.ViewModels.System
     public class NavigationMapWithTranslateViewModel
     {
         public long Id { get; set; }
+        public string RowId { get; set; }
 
         [Display(Name = "NavigationMapWithTranslateViewModel**Title")]
         public string Title { get; set; }
@@ -70,8 +71,14 @@ namespace MES.Application.ViewModels.System
 
         [Display(Name = "NavigationMapWithTranslateViewModel**Icon")]
         public string Icon { get; set; }
-
         public long ParentId { get; set; }
+        public string TreeId { get; set; }
+
+        public bool IsVisible { get; set; }
+        public bool IsExpanded { get; set; }
+        public int LevelNo { get; set; }
+        public bool HasChild { get; set; }
+        public int ChildCount { get; set; }
     }
 
     public class CreateNavigationMapViewModel

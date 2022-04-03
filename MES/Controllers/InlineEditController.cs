@@ -1,5 +1,6 @@
 ﻿using MES.Application.Interfaces.Message;
 using MES.Application.Interfaces.Scheduler;
+using MES.Application.Interfaces.SupportTicketing;
 using MES.Application.Interfaces.System;
 using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
@@ -32,8 +33,10 @@ namespace MES.Mvc.Controllers
         private readonly ISchedulerPlanService _schedulerPlanService;
         private readonly ISystemModelService _systemModelService;
         private readonly ISystemModelPropertyService _systemModelPropertyService;
+        private readonly ISupportTicketingSupporterService _supportTicketingSupporterService;
+        private readonly ISupportTicketingTypeService _supportTicketingTypeService;
 
-        public InlineEditController(IUnitOfWork unitOfWork, IMemoryCache memoryCache, ISystemUserService userService, ISystemTranslateService systemTranslateService, IMessageGroupService messageGroupService, ISystemNavigationMapTypeService systemNavigationMapTypeService, ISchedulerActionService schedulerActionService, ISchedulerPlanService schedulerPlanService, ISystemModelService systemModelService, ISystemModelPropertyService systemModelPropertyService)
+        public InlineEditController(IUnitOfWork unitOfWork, IMemoryCache memoryCache, ISystemUserService userService, ISystemTranslateService systemTranslateService, IMessageGroupService messageGroupService, ISystemNavigationMapTypeService systemNavigationMapTypeService, ISchedulerActionService schedulerActionService, ISchedulerPlanService schedulerPlanService, ISystemModelService systemModelService, ISystemModelPropertyService systemModelPropertyService, ISupportTicketingSupporterService supportTicketingSupporterService, ISupportTicketingTypeService supportTicketingTypeService)
         {
             _unitOfWork = unitOfWork;
             _memoryCache = memoryCache;
@@ -45,6 +48,8 @@ namespace MES.Mvc.Controllers
             _schedulerPlanService = schedulerPlanService;
             _systemModelService = systemModelService;
             _systemModelPropertyService = systemModelPropertyService;
+            _supportTicketingSupporterService = supportTicketingSupporterService;
+            _supportTicketingTypeService = supportTicketingTypeService;
         }
 
         [HttpPost]
@@ -317,6 +322,60 @@ namespace MES.Mvc.Controllers
             try
             {
                 await _systemModelPropertyService.Update(item);
+                await _unitOfWork.CommitAsync();
+            }
+            catch (Exception e)
+            {
+                return StatusCode(500, e.Message);
+            }
+            return Json(true);
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Save Inline Edit Support Ticketing Supporter")]
+        [ActionFunction("Ticket Supporters")]
+        public async Task<IActionResult> SupportTicketingSupporterSearchModel(InlineEditVM input)
+        {
+            var item = await _supportTicketingSupporterService.Find(input.RowId);
+            if (item == null)
+                return NotFound();
+
+            if (input.Column == "NickName")
+                item.NickName = input.Value;
+
+            try
+            {
+                await _supportTicketingSupporterService.Update(item);
+                await _unitOfWork.CommitAsync();
+            }
+            catch (Exception e)
+            {
+                return StatusCode(500, e.Message);
+            }
+            return Json(true);
+        }
+
+
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Save Inline Edit Support Ticketing Type")]
+        [ActionFunction("Support Ticketing Types")]
+        public async Task<IActionResult> SupportTicketingTypeSearchModel(InlineEditVM input)
+        {
+            var item = await _supportTicketingTypeService.Find(input.RowId);
+            if (item == null)
+                return NotFound();
+
+            if (input.Column == "CloseTicketAfterHours")
+                item.CloseTicketAfterHours = Convert.ToInt32(input.Value);
+            else if (input.Column == "Title")
+                item.Title = input.Value;
+
+            try
+            {
+                await _supportTicketingTypeService.Update(item);
                 await _unitOfWork.CommitAsync();
             }
             catch (Exception e)

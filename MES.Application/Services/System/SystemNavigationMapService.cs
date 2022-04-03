@@ -2,6 +2,7 @@
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.System;
 using MES.Application.Library.Enums;
+using MES.Application.Library.Extensions;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemNavigationMap;
@@ -143,6 +144,23 @@ namespace MES.Application.Services.System
         {
             return await _repository.GetSearchData(keyword, languageId, typeId, userNavigationMapIdList).AsNoTracking()
                 .ProjectTo<NavigationMapSearchViewModel>(_autoMapper.ConfigurationProvider).Distinct().ToListAsync();
+        }
+
+        public async Task<List<NavigationMapWithTranslateViewModel>> GetTreeData(long languageId, long typeId)
+        {
+            var data = await _repository.NavigationMapTreeData(languageId, typeId).AsNoTracking()
+                .ProjectTo<NavigationMapWithTranslateViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
+
+            foreach (var item in data)
+            {
+                if (item.HasChild)
+                    item.ChildCount = TreeIdExtension.GetNodeNextLevelChildCount(data, item.Id, item.LevelNo);
+
+                if (item.ParentId == 0)
+                    item.IsVisible = true;
+            }
+
+            return data;
         }
 
         public async Task<int> MaxChildSequence(long parentId)

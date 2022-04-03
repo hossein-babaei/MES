@@ -406,5 +406,11 @@
     "inputFiles": [
       "wwwroot/js/log-monitor/index.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/navigation-map/navigation-map.min.js",
+    "inputFiles": [
+      "wwwroot/js/navigation-map/navigation-map.js"
+    ]
   }
 ]

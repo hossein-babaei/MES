@@ -13,6 +13,7 @@ namespace MES.Application.Interfaces.System
         public Task<bool> AnyChildren(long parentId);
         public Task<List<PresentationNotifierModel>> CreateNavigationMap(CreateNavigationMapViewModel input, string culture, bool isChild);
         public Task<List<PresentationNotifierModel>> EditNavigationMap(EditNavigationMapViewModel input, string culture);
+        public Task<List<NavigationMapWithTranslateViewModel>> GetTreeData(long languageId, long typeId);
         public Task<EditNavigationMapViewModel> GetEditData(long id, string culture);
         public Task<List<SystemNavigationMapViewModel>> GetListByTypeId(long typeId, int nodeLevelLimit);
         public Task<int> MaxChildSequence(long parentId);

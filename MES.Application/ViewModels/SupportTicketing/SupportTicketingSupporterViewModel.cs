@@ -54,6 +54,7 @@ namespace MES.Application.ViewModels.SupportTicketing
 
     public class SupporterListViewModel
     {
+        public long Id { get; set; }
         public string RowId { get; set; }
         public string UserId { get; set; }
         public string FullName { get; set; }

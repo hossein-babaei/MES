@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.SupportTicketing;
+using MES.Application.Library.Extenstions;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.SupportTicketing;
 using MES.Domain.Commands.SupportTicketing.SupportTicketingType;
@@ -12,6 +13,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using X.PagedList;
 
 namespace MES.Application.Services.SupportTicketing
 {
@@ -34,6 +36,18 @@ namespace MES.Application.Services.SupportTicketing
             {
                 RowId = rowId
             });
+        }
+
+        public async Task<IPagedList<SupportTicketingTypeViewModel>> GetAll(int pageNumber, int pageSize)
+        {
+            return await _repository.Get().AsNoTracking().Where(a => !a.ValidTo.HasValue)
+                .ProjectTo<SupportTicketingTypeViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.Title).ToPagedListAsync(pageNumber, pageSize);
+        }
+
+        public async Task<IPagedList<SupportTicketingTypeViewModel>> GetAll(PagedListRequestModel requestModel, string query)
+        {
+            return await _repository.RawSql(query).AsNoTracking().Where(a => !a.ValidTo.HasValue)
+                .ProjectTo<SupportTicketingTypeViewModel>(_autoMapper.ConfigurationProvider).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
 
         public async Task<string> GetDefaultMessage(long id)

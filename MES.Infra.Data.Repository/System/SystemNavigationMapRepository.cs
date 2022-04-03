@@ -4,6 +4,7 @@ using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
 using MES.Infra.Data.Base;
 using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -34,6 +35,33 @@ namespace MES.Infra.Data.Repository.System
                        Title = a.Title,
                        Type = a.Type,
                        Url = a.Url
+                   };
+        }
+
+        public IQueryable<NavigationMapWithTranslateCommand> NavigationMapTreeData(long languageId, long typeId)
+        {
+            var db = _dbFactory.DbContext;
+            return from a in db.NavigationMap
+                   join b in db.SystemTranslate on a.Title equals b.Key into bb
+                   from c in bb.DefaultIfEmpty()
+                   where a.TypeId.Equals(typeId) && (c == null ? true : (c.Type.Equals(SystemTranslateTypes.NavigationMap) && c.LanguageId.Equals(languageId)))
+                   select new NavigationMapWithTranslateCommand
+                   {
+                       Id = a.Id,
+                       Icon = a.Icon,
+                       ParentId = a.ParentId,
+                       Sequence = a.Sequence,
+                       Title = a.Title,
+                       TranslatedTitle = string.IsNullOrEmpty(c.Value) ? "---" : c.Value,
+                       Type = a.Type,
+                       Url = a.Url,
+                       RowId = a.RowId,
+                       TreeId = Convert.ToString(a.TreeId),
+                       ChildCount = 0,
+                       IsExpanded = false,
+                       IsVisible = false,
+                       HasChild = db.NavigationMap.AsNoTracking().Any(o => o.ParentId == a.Id),
+                       LevelNo = 0//a.TreeId.GetLevel()
                    };
         }
 

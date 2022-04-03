@@ -26,6 +26,7 @@ namespace MES.Application.AutoMapper
             CreateMap<NavigationMapSearchDataCommand, NavigationMapSearchViewModel>();
             CreateMap<NavigationMapSearchParent, NavigationMapSearchParentViewModel>();
             CreateMap<GetTicketDetailCommand, SupportTicketingDetailViewModel>();
+            CreateMap<NavigationMapWithTranslateCommand, NavigationMapWithTranslateViewModel>();
         }
     }
 }

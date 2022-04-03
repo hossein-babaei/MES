@@ -33,6 +33,9 @@ using MES.Domain.Base.Interfaces;
 using MES.Application.Library.StaticContents;
 using X.PagedList;
 using MES.Application.Interfaces;
+using MES.Application.Library.Extensions;
+using System.Linq.Expressions;
+using System.Linq.Dynamic.Core;
 
 namespace MES.Controllers
 {
@@ -121,46 +124,81 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Navigation Map Tree")]
         [ActionFunction("System Navigation Map")]
-        public async Task<IActionResult> NavigationMap(string typeRowId)
+        public IActionResult NavigationMap(string typeRowId)
         {
-            ViewData["NavigaitonMapTypes"] = await _systemNavigationMapTypeService.Get();
             ViewData["TypeRowId"] = typeRowId;
             return View();
         }
 
         [ActionType(SystemRouteTypes.Other)]
-        [Display(Name = "Navigation Map Kendo Tree")]
+        [Display(Name = "Navigation Map Tree")]
         [ActionFunction("System Navigation Map")]
-        public async Task<IActionResult> NavigationMap_Read([DataSourceRequest] DataSourceRequest request, string typeRowId)
+        public async Task<IActionResult> NavigationMap_Tree(string typeRowId, long? parentId, int? level, string cacheId)
         {
-            var type = await db.NavigationMapType.AsNoTracking().SingleOrDefaultAsync(a => a.RowId.Equals(typeRowId));
+            var types = await _systemNavigationMapTypeService.Get();
+            ViewData["NavigaitonMapTypes"] = types;
+            var type = types.SingleOrDefault(a => a.RowId.Equals(typeRowId));
             if (type == null) return BadRequest();
 
-            var languageId = db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id;
-            var data = from a in db.NavigationMap
-                       join b in db.SystemTranslate on a.Title equals b.Key into bb
-                       from c in bb.DefaultIfEmpty()
-                       where a.TypeId.Equals(type.Id) && (c == null ? true : (c.Type.Equals(SystemTranslateTypes.NavigationMap) && c.LanguageId.Equals(languageId)))
-                       select new NavigationMapWithTranslateViewModel
-                       {
-                           Id = a.Id,
-                           Icon = a.Icon,
-                           ParentId = a.ParentId,
-                           Sequence = a.Sequence,
-                           Title = a.Title,
-                           TranslatedTitle = string.IsNullOrEmpty(c.Value) ? "---" : c.Value,
-                           Type = a.Type,
-                           Url = a.Url
-                       };
+            if (_memoryCache.TryGetValue($"searchData-{cacheId}", out TreeSearchDataModel searchData))
+            {
+                return NavigationMap_Search(searchData);
+            }
+            else
+            {
+                ViewData["TypeRowId"] = typeRowId;
+                if (!_memoryCache.TryGetValue(cacheId, out List<NavigationMapWithTranslateViewModel> data))
+                {
+                    var languageId = await _systemLanguageService.GetLanguageIdByCultureName(culture);
+                    data = await _systemNavigationMapService.GetTreeData(languageId.Value, type.Id);
+                    _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
+                }
+
+                if (level.HasValue)
+                {
+                    data = data.GetTreeByLevel(level.Value).ToList();
+                    _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
+                }
+                else if (parentId.HasValue)
+                {
+                    data = data.GetTreeByParentId(parentId.Value).ToList();
+                    _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
+                }
 
 
-            var result = await data.OrderBy(a => a.Sequence).ToTreeDataSourceResultAsync(request,
-                    e => e.Id,
-                    e => e.ParentId,
-                    e => e
-                );
+                ViewData["Level"] = level;
 
-            return Json(result);
+                return PartialView("NavigationMap_Tree", data.Where(a => a.IsVisible).OrderBy(a => a.TreeId));
+            }
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Search In Navigation Map Tree Cache")]
+        [ActionFunction("System Navigation Map")]
+        public IActionResult NavigationMap_Search(TreeSearchDataModel request)
+        {
+            if (string.IsNullOrEmpty(request.CacheId))
+                return BadRequest();
+
+            var searchData = (List<NavigationMapWithTranslateViewModel>)_memoryCache.Get(request.CacheId);
+            List<NavigationMapWithTranslateViewModel> searchData1 = searchData.Select(o => o.ShallowCopy()).ToList();
+
+            var searchIds = searchData1.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "NavigationMapWithTranslateViewModel")).Select(o => o.Id).ToList();
+            searchData1 = searchData1.GetSearchTree(searchIds).ToList();
+
+            _memoryCache.Set($"searchData-{request.CacheId}", request, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
+
+            ViewData["Request"] = request;
+            return PartialView("NavigationMap_Tree", searchData1.Where(a => a.IsVisible).OrderBy(a => a.TreeId).ToList());
+        }
+
+        [HttpDelete]
+        public IActionResult NavigationMap_Search(string cacheId)
+        {
+            _memoryCache.Remove($"searchData-{cacheId}");
+
+            return PartialView("NavigationMap_Tree", _memoryCache.Get<List<NavigationMapWithTranslateViewModel>>(cacheId).Where(a => a.IsVisible).OrderBy(a => a.TreeId));
         }
 
         [HttpGet]

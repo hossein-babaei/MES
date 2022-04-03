@@ -1,8 +1,5 @@
 ﻿using Helpers;
-using Kendo.Mvc.Extensions;
-using Kendo.Mvc.UI;
 using MES.Domain.Models;
-using MES.Infra.Data.Context;
 using MES.Mvc.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
@@ -14,7 +11,6 @@ using Microsoft.Extensions.Localization;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -38,7 +34,6 @@ namespace MES.Controllers
     [SubModule("System", "SYS")]
     public class SupportTicketingController : BaseController
     {
-        private readonly ApplicationDbContext db;
         private readonly IWebHostEnvironment _environment;
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
@@ -52,9 +47,8 @@ namespace MES.Controllers
         private readonly ISupportTicketingSupporterAccessService _supportTicketingSupporterAccessService;
         private readonly IAdvancedSearchService _advancedSearch;
 
-        public SupportTicketingController(ApplicationDbContext context, IWebHostEnvironment environment, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, ISupportTicketingTypeService supportTicketingTypeService, ISupportTicketingRoomService supportTicketingRoomService, ISupportTicketingMessageService supportTicketingMessageService, ISupportTicketingSupporterService supportTicketingSupporterService, ISupportTicketingSupporterAccessService supportTicketingSupporterAccessService, IUnitOfWork unitOfWork, ISystemSubModuleService systemSubModuleService, ISystemFunctionService systemFunctionService, IAdvancedSearchService advancedSearch)
+        public SupportTicketingController(IWebHostEnvironment environment, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, ISupportTicketingTypeService supportTicketingTypeService, ISupportTicketingRoomService supportTicketingRoomService, ISupportTicketingMessageService supportTicketingMessageService, ISupportTicketingSupporterService supportTicketingSupporterService, ISupportTicketingSupporterAccessService supportTicketingSupporterAccessService, IUnitOfWork unitOfWork, ISystemSubModuleService systemSubModuleService, ISystemFunctionService systemFunctionService, IAdvancedSearchService advancedSearch)
         {
-            db = context;
             _environment = environment;
             _notification = notification;
             _userManager = userManager;
@@ -97,7 +91,7 @@ namespace MES.Controllers
         public async Task<IActionResult> Index_Search(PagedListRequestModel request)
         {
             string userId = _userManager.GetUserId(User);
-            var supporter = await db.SupportTicketingSupporter.FirstAsync(a => a.UserId.Equals(userId));
+            var supporter = await _supportTicketingSupporterService.GetByUserId(userId);
 
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
             var data = await _supportTicketingRoomService.GetAll(supporter.Id, request, _advancedSearch.MakeQuery(request.Input, "SupportTicketingListView"));
@@ -459,30 +453,26 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Ticket Supporters")]
         [ActionFunction("Ticket Supporters")]
-        public IActionResult Supporters()
+        public async Task<IActionResult> Supporters(int? p, int? size)
         {
+            int pageNum = p ?? 1;
+            int pageSize = size ?? PagedListDefaults.GetPageSize();
+
+            ViewData["Data"] = await _supportTicketingSupporterService.GetSupporterList(pageNum, pageSize);
             return View();
         }
 
+        [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
-        [Display(Name = "Ticket Supporters Kendo Grid")]
+        [Display(Name = "Ticket Supporters Search")]
         [ActionFunction("Ticket Supporters")]
-        public async Task<IActionResult> Supporters_Read([DataSourceRequest] DataSourceRequest request)
+        public async Task<IActionResult> Supporters_Search(PagedListRequestModel request)
         {
-            var data = from a in db.SupportTicketingSupporter
-                       join b in db.ApplicationUser on a.UserId equals b.Id
-                       where !a.ValidTo.HasValue
-                       select new SupporterListVM
-                       {
-                           FullName = b.Firstname + " " + b.Lastname,
-                           UserId = b.Id,
-                           NickName = a.NickName,
-                           RowId = a.RowId,
-                           ValidFrom = a.ValidFrom,
-                           ValidTo = a.ValidTo
-                       };
+            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
+            var data = await _supportTicketingSupporterService.GetSupporterList(request, _advancedSearch.MakeQuery(request.Input, "SupporterListView"));
 
-            return Json(await data.AsNoTracking().OrderBy(a => a.FullName).ToDataSourceResultAsync(request));
+            ViewData["Data"] = data;
+            return PartialView();
         }
 
         [HttpGet]
@@ -612,17 +602,26 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Ticket Types")]
         [ActionFunction("Support Ticketing Types")]
-        public IActionResult TypeManagement()
+        public async Task<IActionResult> TypeManagement(int? p, int? size)
         {
+            int pageNum = p ?? 1;
+            int pageSize = size ?? PagedListDefaults.GetPageSize();
+
+            ViewData["Data"] = await _supportTicketingTypeService.GetAll(pageNum, pageSize);
             return View();
         }
 
+        [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
-        [Display(Name = "Ticket Types Kendo Grid")]
+        [Display(Name = "Ticket Types Search")]
         [ActionFunction("Support Ticketing Types")]
-        public async Task<IActionResult> TypeManagement_Read([DataSourceRequest] DataSourceRequest request)
+        public async Task<IActionResult> TypeManagement_Search(PagedListRequestModel request)
         {
-            return Json(await db.SupportTicketingType.AsNoTracking().Where(a => !a.ValidTo.HasValue).OrderBy(a => a.Title).ToDataSourceResultAsync(request));
+            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
+            var data = await _supportTicketingTypeService.GetAll(request, _advancedSearch.MakeQuery(request.Input, "SupportTicketingType"));
+
+            ViewData["Data"] = data;
+            return PartialView();
         }
 
         [HttpPost]

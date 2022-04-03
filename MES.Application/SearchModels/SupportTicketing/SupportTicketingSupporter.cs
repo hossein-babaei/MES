@@ -1,22 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
+﻿using MES.Application.Library.Attributes;
+using System;
 
 namespace MES.Application.SearchModels
 {
+    [SearchModelPath("/SupportTicketing/Supporters", "")]
     public class SupportTicketingSupporterSearchModel
     {
-        public long Id { get; set; }
+        public string FullName { get; set; }
         public string NickName { get; set; }
         public DateTime ValidFrom { get; set; } = DateTime.Now;
         public DateTime? ValidTo { get; set; }
-
-        [ForeignKey(nameof(ApplicationUser))]
-        public string UserId { get; set; }
-        public ApplicationUserSearchModel ApplicationUser { get; set; }
-
-        public ICollection<SupportTicketingRoomSearchModel> SupportTicketingRooms_SupporterId { get; set; }
-
-        public ICollection<SupportTicketingSupporterAccessSearchModel> SupportTicketingSupporterAccesses_SupporterId { get; set; }
     }
 }

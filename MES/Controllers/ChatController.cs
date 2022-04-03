@@ -1,10 +1,6 @@
 ﻿using Helpers;
-using Kendo.Mvc.Extensions;
-using Kendo.Mvc.UI;
 using MES.Domain.Models;
-using MES.Domain.Models.Message;
 using MES.Hubs;
-using MES.Infra.Data.Context;
 using MES.Mvc.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;

@@ -42,3 +42,11 @@ const MongoSearchTemplateType = {
     'fullWithGlue': 2
 }
 Object.freeze(MongoSearchTemplateType);
+
+const NavigationMapTypes =
+{
+    'url': 0,
+    'folder': 1,
+    'function': 2
+}
+Object.freeze(NavigationMapTypes);

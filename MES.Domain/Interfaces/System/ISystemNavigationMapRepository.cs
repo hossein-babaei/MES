@@ -8,6 +8,7 @@ namespace MES.Domain.Interfaces.System
 {
     public interface ISystemNavigationMapRepository : IRepository<SystemNavigationMap>
     {
+        public IQueryable<NavigationMapWithTranslateCommand> NavigationMapTreeData(long languageId, long typeId);
         public IQueryable<NavigationMapSearchDataCommand> GetSearchData(string keyword, long languageId, long typeId, List<long> userNavigationMapIdList);
     }
 }
