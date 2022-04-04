@@ -52,21 +52,21 @@ namespace MES.Domain.CommandHandlers.System.SystemFunction.Custom
             //translate section
             var languageId = _languageRepository.Get().AsNoTracking().Single(a => a.Name.Equals(request.Culture)).Id;
             var translateInfo = await _translateRepository.Get()
-                .SingleOrDefaultAsync(a => a.Key.Equals(item.Name) && a.Type.Equals(SystemTranslateTypes.Function) && a.LanguageId.Equals(languageId));
+                .SingleOrDefaultAsync(a => a.Key.Equals(item.Name) && a.Type.Equals(SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(languageId));
             if (translateInfo == null)
             {
                 _translateRepository.Add(new Models.SystemTranslate
                 {
                     Key = request.Name,
                     Value = request.TranslatedName,
-                    Type = SystemTranslateTypes.Function,
-                    SystemType = SystemTranslateSystemTypes.Function,
+                    Type = SystemTranslateTypes.NavigationMap,
+                    SystemType = SystemTranslateSystemTypes.NavigationMap,
                     LanguageId = languageId
                 });
             }
             else if (translateInfo.Value != request.TranslatedName)
             {
-                //if (!await db.SystemTranslate.AsNoTracking().AnyAsync(a => a.Key.Equals(request.Name) && a.Type.Equals((byte)SystemTranslateTypes.Function) && a.LanguageId.Equals(languageId)))
+                //if (!await db.SystemTranslate.AsNoTracking().AnyAsync(a => a.Key.Equals(request.Name) && a.Type.Equals((byte)SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(languageId)))
                 //{
                 if (translateInfo.Value != request.TranslatedName)
                 {

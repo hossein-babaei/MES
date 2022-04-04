@@ -29,7 +29,6 @@
                                 <!option value="@(SystemTranslateTypes.DataAnnotations)" @if (Model.Type.Equals(SystemTranslateTypes.DataAnnotations)) { <text> selected="selected" </text> }>@Localizer["Data annotations"]</!option>
                                 <!option value="@(SystemTranslateTypes.PageTitle)" @if (Model.Type.Equals(SystemTranslateTypes.PageTitle)) { <text> selected="selected" </text> }>@Localizer["Page title"]</!option>
                                 <!option value="@(SystemTranslateTypes.NavigationMap)" @if (Model.Type.Equals(SystemTranslateTypes.NavigationMap)) { <text> selected="selected" </text> }>@Localizer["Navigation map"]</!option>
-                                <!option value="@(SystemTranslateTypes.Function)" @if (Model.Type.Equals(SystemTranslateTypes.Function)) { <text> selected="selected" </text> }>@Localizer["Function"]</!option>
                             </select>
                             <span asp-validation-for="Type" class="text-danger"></span>
                         </div>

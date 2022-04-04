@@ -7,10 +7,10 @@ function getTree(parentId = 0, level = -1) {
     let data = $.extend(treeRouteParam, { 'cacheId': sessionStorage.getItem('serverCacheId')});
 
     if (parentId > 0)
-        data = $.extend(treeRouteParam, { 'parentId': parentId });
+        data = $.extend(data, { 'parentId': parentId });
 
     if (level >= 0)
-        data = $.extend(treeRouteParam, { 'level': level });
+        data = $.extend(data, { 'level': level });
 
     $.ajax({
         type: 'POST',

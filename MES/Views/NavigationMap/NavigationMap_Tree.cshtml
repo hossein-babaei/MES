@@ -15,7 +15,7 @@
             <button class="btn btn-primary" onclick="getCreate(0)">@Localizer["Create new branch"]</button>
         </div>
         <div class="col-auto">
-            <button class="btn btn-secondary search-btn" onclick="advancedSearch('NavigationMapWithTranslateViewModel')">@Localizer["Search"]</button>
+            <button class="btn btn-secondary search-btn" onclick="advancedSearch('NavigationMapWithTranslateSearchModel')">@Localizer["Search"]</button>
         </div>
         <div class="col-auto">
             <div class="dropdown">
@@ -40,7 +40,7 @@
     </div>
 </div>
 <div class="card-body overflow-auto">
-    <table id="NavigationMapTree" data-url="@Url.Action("NavigationMap_Search")" class="searchable-tree table table-sm table-responsive-sm table-bordered m-0">
+    <table id="NavigationMapTree" data-url="@Url.Action("NavigationMap_Search", new { typeRowId })" class="searchable-tree table table-sm table-responsive-sm table-bordered m-0">
         <thead>
             <tr>
                 <th class="d-none">@Localizer["Select"]</th>
@@ -89,8 +89,10 @@
                             {
                                 <span>&emsp;</span>
                             }
-                            <span>@item.Sequence @if (item.HasChild)
-                            {<span class="font-xs">(@item.ChildCount)</span>}</span>
+                            <span>
+                                @item.Sequence @if (item.HasChild)
+                            {<span class="font-xs">(@item.ChildCount)</span>}
+                            </span>
                         </div>
                     </td>
                     <td>@item.Title</td>

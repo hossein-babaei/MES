@@ -26,6 +26,7 @@ using MES.Application.Library.PresentationNotifier;
 using MES.Application.Library.StaticContents;
 using MES.Application.Interfaces;
 using X.PagedList;
+using MES.Application.ViewModels.System;
 
 namespace MES.Controllers
 {
@@ -484,24 +485,30 @@ namespace MES.Controllers
             return PartialView("_SupporterHistory", await _supportTicketingSupporterService.GetSupporterHistory(rowId));
         }
 
+        //[HttpGet]
+        //[ActionType(SystemRouteTypes.Execute)]
+        //[Display(Name = "Filter Users By AutoComplete")]
+        //[ActionFunction("System User Management")]
+        //public async Task<JsonResult> FilterUsers(string text)
+        //{
+        //    var data = await _userManager.Users.Where(a => (a.Firstname + " " + a.Lastname).Contains(text)).Select(a => new
+        //    {
+        //        Id = a.Id,
+        //        Name = a.Firstname + " " + a.Lastname
+        //    }).ToListAsync();
+        //    return Json(data);
+        //}
+
         [HttpGet]
-        [ActionType(SystemRouteTypes.Execute)]
-        [Display(Name = "Filter Users By AutoComplete")]
-        [ActionFunction("System User Management")]
-        public async Task<JsonResult> FilterUsers(string text)
+        [Display(Name = "Create Supporter")]
+        public async Task<IActionResult> CreateSupporter()
         {
-            var data = await _userManager.Users.Where(a => (a.Firstname + " " + a.Lastname).Contains(text)).Select(a => new
+            ViewData["Users"] = await _userManager.Users.Select(a => new SystemUserRolesViewModel
             {
                 Id = a.Id,
                 Name = a.Firstname + " " + a.Lastname
             }).ToListAsync();
-            return Json(data);
-        }
 
-        [HttpGet]
-        [Display(Name = "Create Supporter")]
-        public IActionResult CreateSupporter()
-        {
             return View("~/Views/SupportTicketing/Create/Supporter.cshtml");
         }
 

@@ -1,17 +1,5 @@
 ﻿const form = $('#create-form');
 
-function onAdditionalData() {
-    return {
-        text: $("#Users").val()
-    };
-}
-
-function userSelect(e) {
-    var DataItem = this.dataItem(e.item.index());
-    const userId = DataItem.Id;
-    form.find('#UserId').val(userId);
-}
-
 function notEditable() {
     return false;
 }
@@ -51,4 +39,13 @@ $('#form-submit-btn').click(function () {
 
     form.submit();
 
+});
+
+$(document).ready(function () {
+    $('.select2').select2(
+        {
+            width: '100%',
+            theme: 'bootstrap'
+        }
+    );
 });

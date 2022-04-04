@@ -2,30 +2,23 @@
 
 @{
     ViewData["Title"] = PgLocalizer["Create Support Ticketing Supporter"];
-    var lang = CultureInfo.CurrentCulture.Name;
-    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+
+    var users = (List<MES.Application.ViewModels.System.SystemUserRolesViewModel>)ViewData["Users"];
 }
 
-@section TelerikCss{
-    <link href="~/lib/kendo/css/web/kendo.bootstrap-v4.min.css" rel="stylesheet" />
-    @if (isRtl)
-    {
-        <link href="~/lib/kendo/css/web/kendo.rtl.min.css" rel="stylesheet" />
-    }
-}
-
-@section TelerikJs{
-    <script src="~/lib/kendo/js/kendo.all.min.js"></script>
-    <script src="~/lib/kendo/js/kendo.aspnetmvc.min.js"></script>
-    <script src="@Url.Content("~/lib/kendo/js/cultures/kendo.culture." + lang + ".min.js")"></script>
-    <script src="@Url.Content("~/lib/kendo/js/messages/kendo.messages." + lang + ".min.js")"></script>
-    <script type="text/javascript">
-        //set the Kendo UI culture
-        kendo.culture("@lang");
-    </script>
+@section Links{
+    <link href="~/core-ui/vendors/spinkit/css/spinkit.css" rel="stylesheet" />
 }
 
 @section Scripts{
+    <environment include="Development">
+        <script src="~/js/tree.js" asp-append-version="true"></script>
+        <script src="~/js/tree-search.js" asp-append-version="true"></script>
+    </environment>
+    <environment exclude="Development">
+        <script src="~/js/tree.min.js" asp-append-version="true"></script>
+        <script src="~/js/tree-search.min.js" asp-append-version="true"></script>
+    </environment>
     <script src="~/js/support-ticketing/create-supporter.min.js" asp-append-version="true"></script>
 }
 
@@ -43,48 +36,44 @@
     <div class="card" id="append">
         <div class="card-body">
 
-            <label asp-for="UserId"></label>
-
-            <div>
-                @(Html.Kendo().AutoComplete()
-.Name("Users")
-.DataTextField("Name")
-.Filter("contains")
-.MinLength(3).Delay(300)
-.HtmlAttributes(new { style = "width:100%; height:35px;" })
-.Placeholder($"{Localizer["Search users"]}")
-.Events(e =>
-{
-    e.Select("userSelect");
-})
-.DataSource(source =>
-{
-    source
-    .Read(read =>
-    {
-        read.Action("FilterUsers", "SupportTicketing")
-    .Data("onAdditionalData");
-    })
-    .ServerFiltering(true);
-})
-)
-            </div>
-
             <div class="mt-3">
                 <form id="create-form" method="post" asp-action="CreateSupporter" autocomplete="off">
 
-                    <label asp-for="NickName"></label>
-                    <input asp-for="NickName" class="form-control" />
-                    <span asp-validation-for="NickName" class="text-danger"></span>
+                    <div class="mb-3">
+                        <label asp-for="UserId"></label>
+                        <select class="select2" asp-for="UserId">
+                            <option value="0">@Localizer["Select an option..."]</option>
+                            @foreach (var user in users)
+                            {
+                                <option value="@user.Id">@user.Name</option>
+                            }
+                        </select>
+                    </div>
 
-                    <input asp-for="UserId" type="hidden" />
+                    <div>
+                        <label asp-for="NickName"></label>
+                        <input asp-for="NickName" class="form-control" />
+                        <span asp-validation-for="NickName" class="text-danger"></span>
+                    </div>
+
                     <input asp-for="FunctionIds" type="hidden" />
 
                 </form>
             </div>
-
             <div class="mt-3">
-                @(Html.Kendo().TreeList<CreateSupporterFunctionTreeVM>()
+                <div class="container-fluid">
+                    <div class="card" id="tree-container" data-model="CreateSupporterFunctionTreeViewModel" data-source="@Url.Action("FunctionTree_Read", "Function")" data-route-params="">
+                        <div class="sk-folding-cube my-5">
+                            <div class="sk-cube1 sk-cube"></div>
+                            <div class="sk-cube2 sk-cube"></div>
+                            <div class="sk-cube4 sk-cube"></div>
+                            <div class="sk-cube3 sk-cube"></div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+
+                    @*@(Html.Kendo().TreeList<CreateSupporterFunctionTreeVM>()
 .Name("SystemFunctionTree")
 .Columns(columns =>
 {
@@ -111,8 +100,10 @@
     m.Expanded(true);
 })
 )
-    )
+    )*@
+                </div>
             </div>
+
 
             <div class="mt-3 text-center">
                 <button id="form-submit-btn" class="btn btn-primary submit-btn">@Localizer["Submit"]</button>

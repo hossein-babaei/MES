@@ -142,7 +142,7 @@ namespace MES.Controllers
 
             if (_memoryCache.TryGetValue($"searchData-{cacheId}", out TreeSearchDataModel searchData))
             {
-                return NavigationMap_Search(searchData);
+                return await NavigationMap_Search(searchData, typeRowId);
             }
             else
             {
@@ -176,7 +176,7 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Search In Navigation Map Tree Cache")]
         [ActionFunction("System Navigation Map")]
-        public IActionResult NavigationMap_Search(TreeSearchDataModel request)
+        public async Task<IActionResult> NavigationMap_Search(TreeSearchDataModel request, string typeRowId)
         {
             if (string.IsNullOrEmpty(request.CacheId))
                 return BadRequest();
@@ -190,14 +190,19 @@ namespace MES.Controllers
             _memoryCache.Set($"searchData-{request.CacheId}", request, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
 
             ViewData["Request"] = request;
+
+            ViewData["TypeRowId"] = typeRowId;
+            ViewData["NavigaitonMapTypes"] = await _systemNavigationMapTypeService.Get();
             return PartialView("NavigationMap_Tree", searchData1.Where(a => a.IsVisible).OrderBy(a => a.TreeId).ToList());
         }
 
         [HttpDelete]
-        public IActionResult NavigationMap_Search(string cacheId)
+        public async Task<IActionResult> NavigationMap_Search(string cacheId, string typeRowId)
         {
             _memoryCache.Remove($"searchData-{cacheId}");
 
+            ViewData["TypeRowId"] = typeRowId;
+            ViewData["NavigaitonMapTypes"] = await _systemNavigationMapTypeService.Get();
             return PartialView("NavigationMap_Tree", _memoryCache.Get<List<NavigationMapWithTranslateViewModel>>(cacheId).Where(a => a.IsVisible).OrderBy(a => a.TreeId));
         }
 

@@ -459,7 +459,7 @@ namespace MES.Controllers
             string userId = _userManager.GetUserId(User);
             var freshFunctions = freshData.Select(a => new { a.SubModuleName, a.SubModuleShortName, a.FunctionName }).Distinct();
 
-            var translates = await db.SystemTranslate.AsNoTracking().Where(a => a.Type == SystemTranslateTypes.Function).ToListAsync();
+            var translates = await db.SystemTranslate.AsNoTracking().Where(a => a.Type == SystemTranslateTypes.NavigationMap).ToListAsync();
             var translatesToRemove = translates.Select(o => o.ShallowCopy()).Where(a => !freshFunctions.Select(a => a.FunctionName).Contains(a.Key)).ToList();
             var translatesToCreate = freshFunctions.Select(a => a.FunctionName).Where(a => !translates.Select(a => a.ShallowCopy()).Select(a => a.Key).Contains(a)).ToList();
 
@@ -533,8 +533,8 @@ namespace MES.Controllers
                         {
                             LanguageId = lang.Id,
                             Key = key,
-                            Type = SystemTranslateTypes.Function,
-                            SystemType = SystemTranslateSystemTypes.Function
+                            Type = SystemTranslateTypes.NavigationMap,
+                            SystemType = SystemTranslateSystemTypes.NavigationMap
                         };
                         if (lang.Name.Equals("en-US"))
                             translate.Value = key;

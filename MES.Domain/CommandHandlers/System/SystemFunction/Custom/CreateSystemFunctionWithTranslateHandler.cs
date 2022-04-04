@@ -52,7 +52,7 @@ namespace MES.Domain.CommandHandlers.System.SystemFunction.Custom
             var languages = await _languageRepository.Get().AsNoTracking().Where(a => a.IsActive).ToListAsync(cancellationToken: cancellationToken);
             var currentLanguageId = languages.Single(a => a.Name.Equals(request.CurrentCultureName)).Id;
 
-            var availableTranslations = await _translateRepository.Get().AsNoTracking().Where(a => a.Key.Equals(request.Name) && a.Type.Equals(SystemTranslateTypes.Function)).Select(a => a.LanguageId).ToListAsync(cancellationToken: cancellationToken);
+            var availableTranslations = await _translateRepository.Get().AsNoTracking().Where(a => a.Key.Equals(request.Name) && a.Type.Equals(SystemTranslateTypes.NavigationMap)).Select(a => a.LanguageId).ToListAsync(cancellationToken: cancellationToken);
             foreach (var item in languages)
             {
                 if (!availableTranslations.Contains(item.Id))
@@ -73,8 +73,8 @@ namespace MES.Domain.CommandHandlers.System.SystemFunction.Custom
                         {
                             Key = request.Name,
                             Value = request.TranslatedName,
-                            Type = SystemTranslateTypes.Function,
-                            SystemType = SystemTranslateSystemTypes.Function,
+                            Type = SystemTranslateTypes.NavigationMap,
+                            SystemType = SystemTranslateSystemTypes.NavigationMap,
                             LanguageId = currentLanguageId
                         });
                     }
@@ -94,8 +94,8 @@ namespace MES.Domain.CommandHandlers.System.SystemFunction.Custom
                         {
                             Key = request.Name,
                             Value = request.Name,
-                            Type = SystemTranslateTypes.Function,
-                            SystemType = SystemTranslateSystemTypes.Function,
+                            Type = SystemTranslateTypes.NavigationMap,
+                            SystemType = SystemTranslateSystemTypes.NavigationMap,
                             LanguageId = item.Id
                         });
                     }

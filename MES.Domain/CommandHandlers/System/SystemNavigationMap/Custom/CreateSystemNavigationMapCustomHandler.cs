@@ -102,7 +102,7 @@ namespace MES.Domain.CommandHandlers.System.SystemNavigationMap.Custom
                     if (item.Id.Equals(currentLanguageId))
                     {
                         var translationRow = _translateRepository.Get().AsNoTracking().Where(a => a.Key.Equals(request.Title) &&
-                                (a.Type.Equals(SystemTranslateTypes.NavigationMap) || a.Type.Equals(SystemTranslateTypes.Function))).FirstOrDefault();
+                                (a.Type.Equals(SystemTranslateTypes.NavigationMap))).FirstOrDefault();
 
                         translationRow.Value = request.TranslatedTitle;
                         _translateRepository.Update(translationRow);

@@ -90,7 +90,7 @@ namespace MES.Application.Services.System
             var item = await _repository.Get().Include(a => a.SystemSecurityRoutes_FunctionId).FirstAsync(a => a.Id.Equals(id));
 
             var translateInfo = await _translateRepository.Get().AsNoTracking().FirstOrDefaultAsync(
-               a => a.Key.Equals(item.Name) && a.Type.Equals(SystemTranslateTypes.Function) && a.LanguageId.Equals(_languageRepository.Get().AsNoTracking().Single(a => a.Name.Equals(culture)).Id));
+               a => a.Key.Equals(item.Name) && a.Type.Equals(SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(_languageRepository.Get().AsNoTracking().Single(a => a.Name.Equals(culture)).Id));
 
             return new EditSystemFunctionViewModel
             {
@@ -148,6 +148,17 @@ namespace MES.Application.Services.System
             return await _viewsRepository.SystemFunctionWithTranslateView(query).AsNoTracking().Where(a => a.LanguageId.Equals(languageId))
                .ProjectTo<SystemFunctionWithTranslateViewModel>(_autoMapper.ConfigurationProvider)
                .OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
+        }
+
+        public async Task<bool> Any(string code)
+        {
+            return await _repository.Get().AsNoTracking().AnyAsync(a => a.Code.Equals(code));
+        }
+
+        public async Task<List<CreateSupporterFunctionTreeViewModel>> GetTreeData(long languageId)
+        {
+            var data = await _repository.GetCreateTreeData(languageId);
+            return data.AsQueryable().ProjectTo<CreateSupporterFunctionTreeViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.TreeId).ToList();
         }
     }
 }

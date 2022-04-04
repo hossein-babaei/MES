@@ -434,10 +434,10 @@ namespace MES.Controllers
             else
                 languages.AddRange(await _systemLanguageService.Get());
 
-            var controllerMessages = data.Where(a => a.Type.Equals((byte)SystemTranslateTypes.ControllerMessages)).ToList();
-            var dataAnnotations = data.Where(a => a.Type.Equals((byte)SystemTranslateTypes.DataAnnotations)).ToList();
-            var viewsAndContents = data.Where(a => a.Type.Equals((byte)SystemTranslateTypes.ViewsAndContents) || a.Type.Equals((byte)SystemTranslateTypes.NavigationMap) || a.Type.Equals((byte)SystemTranslateTypes.Function)).ToList();
-            var pageTitles = data.Where(a => a.Type.Equals((byte)SystemTranslateTypes.PageTitle)).ToList();
+            var controllerMessages = data.Where(a => a.Type.Equals(SystemTranslateTypes.ControllerMessages)).ToList();
+            var dataAnnotations = data.Where(a => a.Type.Equals(SystemTranslateTypes.DataAnnotations)).ToList();
+            var viewsAndContents = data.Where(a => a.Type.Equals(SystemTranslateTypes.ViewsAndContents) || a.Type.Equals(SystemTranslateTypes.NavigationMap)).ToList();
+            var pageTitles = data.Where(a => a.Type.Equals(SystemTranslateTypes.PageTitle)).ToList();
 
             foreach (var lang in languages)
             {

@@ -148,7 +148,7 @@ namespace MES.Application.Services.System
 
         public async Task<List<NavigationMapWithTranslateViewModel>> GetTreeData(long languageId, long typeId)
         {
-            var data = await _repository.NavigationMapTreeData(languageId, typeId).AsNoTracking()
+            var data = await _repository.NavigationMapTreeData(languageId, typeId)
                 .ProjectTo<NavigationMapWithTranslateViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
 
             foreach (var item in data)

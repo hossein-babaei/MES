@@ -28,6 +28,9 @@ using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Base.Interfaces;
 using MES.Application.Library.StaticContents;
 using MES.Application.Interfaces;
+using MES.Application.Library.Models;
+using Microsoft.Extensions.Caching.Memory;
+using MES.Application.Library.Extensions;
 
 namespace MES.Controllers
 {
@@ -46,8 +49,9 @@ namespace MES.Controllers
         private readonly ISystemFunctionService _systemFunctionService;
         private readonly ISystemLanguageService _systemLanguageService;
         private readonly IAdvancedSearchService _advancedSearch;
+        private readonly IMemoryCache _memoryCache;
 
-        public FunctionController(ApplicationDbContext context, IUnitOfWork unitOfWork, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IMemoryCacheEntryUpdater memoryCacheEntryUpdater, ISystemRouteService systemRouteService, ISystemSubModuleService systemSubModuleService, ISystemFunctionService systemFunctionService, ISystemLanguageService systemLanguageService, IAdvancedSearchService advancedSearch)
+        public FunctionController(ApplicationDbContext context, IUnitOfWork unitOfWork, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IMemoryCacheEntryUpdater memoryCacheEntryUpdater, ISystemRouteService systemRouteService, ISystemSubModuleService systemSubModuleService, ISystemFunctionService systemFunctionService, ISystemLanguageService systemLanguageService, IAdvancedSearchService advancedSearch, IMemoryCache memoryCache)
         {
             db = context;
             _unitOfWork = unitOfWork;
@@ -60,6 +64,7 @@ namespace MES.Controllers
             _systemFunctionService = systemFunctionService;
             _systemLanguageService = systemLanguageService;
             _advancedSearch = advancedSearch;
+            _memoryCache = memoryCache;
         }
 
         [HttpGet]
@@ -117,7 +122,7 @@ namespace MES.Controllers
                 }
 
                 // checking duplicate code
-                if (await db.SystemFunction.AnyAsync(a => a.Code.Equals(f.Code)))
+                if (await _systemFunctionService.Any(f.Code))
                 {
                     TempData.Put("Notification", _notification.CustomError(_localizer["Your entered code is duplicate."].ToString()));
                     return Redirect(Request.Headers["Referer"].ToString());
@@ -158,7 +163,7 @@ namespace MES.Controllers
             var item = await _systemFunctionService.GetEditFunctionData(id, culture);
 
             var translateInfo = await db.SystemTranslate.AsNoTracking().FirstOrDefaultAsync(
-               a => a.Key.Equals(item.Name) && a.Type.Equals(SystemTranslateTypes.Function) && a.LanguageId.Equals(db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id));
+               a => a.Key.Equals(item.Name) && a.Type.Equals(SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id));
             
             var subModules = await _systemSubModuleService.Get();
             ViewData["SubModules"] = subModules.OrderBy(a => a.Code).ToList();
@@ -247,56 +252,60 @@ namespace MES.Controllers
         }
 
         [ActionType(SystemRouteTypes.Other)]
-        [Display(Name = "System Function Kendo Tree For Create Supporter")]
+        [Display(Name = "System Function Tree For Create Supporter")]
         [ActionFunction("System Function")]
-        public async Task<IActionResult> FunctionTree_Read([DataSourceRequest] DataSourceRequest request)
+        public async Task<IActionResult> FunctionTree_Read(long? parentId, string cacheId)
         {
-            var languageId = await db.SystemLanguage.AsNoTracking().Where(a => a.Name.Equals(culture)).Select(a => a.Id).SingleAsync();
-
-            var subModules = await (from a in db.SystemSubModule
-                                    join b in db.SystemTranslate on a.Name equals b.Key into c
-                                    from d in c.DefaultIfEmpty()
-                                    where d == null ? true : d.LanguageId.Value.Equals(languageId) && d.Type.Equals((byte)SystemTranslateTypes.ViewsAndContents)
-                                    select new CreateSupporterFunctionTreeVM
-                                    {
-                                        Code = a.Code,
-                                        Id = a.Id,
-                                        ParentId = 0,
-                                        Title = a.Name,
-                                        TranslatedTitle = string.IsNullOrEmpty(d.Value) ? "---" : d.Value
-                                    }).AsNoTracking().ToListAsync();
-
-            int counter = -1;
-            foreach (var item in subModules)
+            if (_memoryCache.TryGetValue($"searchData-{cacheId}", out TreeSearchDataModel searchData))
             {
-                item.Row = item.Id;
-                item.Id = counter;
-                counter--;
+                return FunctionTree_Search(searchData);
             }
-
-            var functions = await (from a in db.SystemFunction
-                                   join b in db.SystemTranslate on a.Name equals b.Key
-                                   where b.LanguageId.Value.Equals(languageId) && b.Type.Equals((byte)SystemTranslateTypes.Function)
-                                   select new CreateSupporterFunctionTreeVM
-                                   {
-                                       Code = a.Code,
-                                       Id = a.Id,
-                                       ParentId = a.SubModuleId,
-                                       Title = a.Name,
-                                       TranslatedTitle = string.IsNullOrEmpty(b.Value) ? "---" : b.Value
-                                   }).AsNoTracking().ToListAsync();
-
-            foreach (var item in functions)
+            else
             {
-                var subId = subModules.Single(a => a.Row.Equals(item.ParentId)).Id;
-                item.ParentId = subId;
+                if (!_memoryCache.TryGetValue(cacheId, out List<CreateSupporterFunctionTreeViewModel> data))
+                {
+                    var languageId = await _systemLanguageService.GetLanguageIdByCultureName(culture);
+                    data = await _systemFunctionService.GetTreeData(languageId.Value);
+                    _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
+                }
+
+                if (parentId.HasValue)
+                {
+                    data = data.GetTreeByParentId(parentId.Value).ToList();
+                    _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
+                }
+
+                return PartialView("FunctionTree_Read", data.Where(a => a.IsVisible).OrderBy(a => a.TreeId).ToList());
             }
+        }
 
-            List<CreateSupporterFunctionTreeVM> data = new();
-            data.AddRange(subModules);
-            data.AddRange(functions);
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Search In System Function Tree Cache For Create Supporter")]
+        [ActionFunction("System Function")]
+        public IActionResult FunctionTree_Search(TreeSearchDataModel request)
+        {
+            if (string.IsNullOrEmpty(request.CacheId))
+                return BadRequest();
 
-            return Json(await data.OrderBy(a => a.ParentId).ThenBy(a => a.Title).ToDataSourceResultAsync(request));
+            var searchData = (List<CreateSupporterFunctionTreeViewModel>)_memoryCache.Get(request.CacheId);
+            List<CreateSupporterFunctionTreeViewModel> searchData1 = searchData.Select(o => o.ShallowCopy()).ToList();
+
+            var searchIds = searchData1.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "CreateSupporterFunctionTreeViewModel")).Select(o => o.Id).ToList();
+            searchData1 = searchData1.GetSearchTree(searchIds).ToList();
+
+            _memoryCache.Set($"searchData-{request.CacheId}", request, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
+
+            ViewData["Request"] = request;
+            return PartialView("FunctionTree_Read", searchData1.Where(a => a.IsVisible).OrderBy(a => a.TreeId).ToList());
+        }
+
+        [HttpDelete]
+        public IActionResult FunctionTree_Search(string cacheId)
+        {
+            _memoryCache.Remove($"searchData-{cacheId}");
+
+            return PartialView("FunctionTree_Read", _memoryCache.Get<List<CreateSupporterFunctionTreeViewModel>>(cacheId).Where(a => a.IsVisible).OrderBy(a => a.TreeId).ToList());
         }
 
         [ActionType(SystemRouteTypes.Other)]
@@ -333,7 +342,7 @@ namespace MES.Controllers
 
             var functions = await (from a in db.SystemFunction
                                    join b in db.SystemTranslate on a.Name equals b.Key
-                                   where b.LanguageId.Value.Equals(languageId) && b.Type.Equals((byte)SystemTranslateTypes.Function)
+                                   where b.LanguageId.Value.Equals(languageId) && b.Type.Equals((byte)SystemTranslateTypes.NavigationMap)
                                    select new EditSupporterFunctionTreeVM
                                    {
                                        Code = a.Code,

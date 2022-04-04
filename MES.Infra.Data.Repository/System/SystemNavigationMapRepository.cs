@@ -52,7 +52,7 @@ namespace MES.Infra.Data.Repository.System
                        ParentId = a.ParentId,
                        Sequence = a.Sequence,
                        Title = a.Title,
-                       TranslatedTitle = string.IsNullOrEmpty(c.Value) ? "---" : c.Value,
+                       TranslatedTitle = c != null ? string.IsNullOrEmpty(c.Value) ? "---" : c.Value : "---",
                        Type = a.Type,
                        Url = a.Url,
                        RowId = a.RowId,
@@ -60,8 +60,8 @@ namespace MES.Infra.Data.Repository.System
                        ChildCount = 0,
                        IsExpanded = false,
                        IsVisible = false,
-                       HasChild = db.NavigationMap.AsNoTracking().Any(o => o.ParentId == a.Id),
-                       LevelNo = 0//a.TreeId.GetLevel()
+                       HasChild = db.NavigationMap.Any(o => o.ParentId == a.Id),
+                       LevelNo = a.TreeId.GetLevel()
                    };
         }
 

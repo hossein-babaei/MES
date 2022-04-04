@@ -31,4 +31,13 @@ namespace MES.Application.SearchModels
         public long? RouteId { get; set; }
         public SystemRouteSearchModel SystemSecurityRoute { get; set; }
     }
+
+    public class NavigationMapWithTranslateSearchModel
+    {
+        public string Title { get; set; }
+        public NavigationMapTypes Type { get; set; }
+        public string Url { get; set; }
+        public int Sequence { get; set; }
+        public string Icon { get; set; }
+    }
 }
