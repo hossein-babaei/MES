@@ -101,7 +101,7 @@ namespace MES.Controllers
         public async Task<IActionResult> CreateSystemFunction()
         {
             var subModules = await _systemSubModuleService.Get();
-            ViewData["SubModules"] =  subModules.OrderBy(a => a.Code).ToList();
+            ViewData["SubModules"] = subModules.OrderBy(a => a.Code).ToList();
             ViewData["Routes"] = await _systemRouteService.GetRoutesWithoutFunction();
             return PartialView("~/Views/Function/Create/SystemFunction.cshtml");
         }
@@ -164,7 +164,7 @@ namespace MES.Controllers
 
             var translateInfo = await db.SystemTranslate.AsNoTracking().FirstOrDefaultAsync(
                a => a.Key.Equals(item.Name) && a.Type.Equals(SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id));
-            
+
             var subModules = await _systemSubModuleService.Get();
             ViewData["SubModules"] = subModules.OrderBy(a => a.Code).ToList();
             ViewData["Routes"] = await _systemRouteService.GetRoutesWithoutFunction(item.Routes);
@@ -254,123 +254,108 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "System Function Tree For Create Supporter")]
         [ActionFunction("System Function")]
-        public async Task<IActionResult> FunctionTree_Read(long? parentId, string cacheId)
+        public async Task<IActionResult> FunctionTree_Read(long? itemId, string cacheId, bool? isChecked)
         {
-            if (_memoryCache.TryGetValue($"searchData-{cacheId}", out TreeSearchDataModel searchData))
+            //if (_memoryCache.TryGetValue($"searchData-{cacheId}", out TreeSearchDataModel searchData))
+            //{
+            //    return FunctionTree_Search(searchData, itemId, isChecked);
+            //}
+            //else
+            //{
+            if (!_memoryCache.TryGetValue(cacheId, out List<SupporterFunctionTreeViewModel> data))
             {
-                return FunctionTree_Search(searchData);
+                var languageId = await _systemLanguageService.GetLanguageIdByCultureName(culture);
+                data = await _systemFunctionService.GetTreeData(languageId.Value);
+                _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
             }
-            else
+
+            if (itemId.HasValue && !isChecked.HasValue)
             {
-                if (!_memoryCache.TryGetValue(cacheId, out List<CreateSupporterFunctionTreeViewModel> data))
-                {
-                    var languageId = await _systemLanguageService.GetLanguageIdByCultureName(culture);
-                    data = await _systemFunctionService.GetTreeData(languageId.Value);
-                    _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
-                }
-
-                if (parentId.HasValue)
-                {
-                    data = data.GetTreeByParentId(parentId.Value).ToList();
-                    _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
-                }
-
-                return PartialView("FunctionTree_Read", data.Where(a => a.IsVisible).OrderBy(a => a.TreeId).ToList());
+                data = data.GetTreeByParentId(itemId.Value).ToList();
+                _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
             }
+
+            if (isChecked.HasValue)
+            {
+                data = data.CheckBoxAction(itemId.Value, isChecked.Value).ToList();
+                _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
+            }
+
+            return PartialView("FunctionTree_Read", data.Where(a => a.IsVisible).OrderBy(a => a.TreeId).ToList());
+            //}
         }
 
-        [HttpPost]
-        [ActionType(SystemRouteTypes.Execute)]
-        [Display(Name = "Search In System Function Tree Cache For Create Supporter")]
-        [ActionFunction("System Function")]
-        public IActionResult FunctionTree_Search(TreeSearchDataModel request)
-        {
-            if (string.IsNullOrEmpty(request.CacheId))
-                return BadRequest();
+        //[HttpPost]
+        //[ActionType(SystemRouteTypes.Execute)]
+        //[Display(Name = "Search In System Function Tree Cache For Create Supporter")]
+        //[ActionFunction("System Function")]
+        //public IActionResult FunctionTree_Search(TreeSearchDataModel request, long? itemId, bool? isChecked)
+        //{
+        //    if (string.IsNullOrEmpty(request.CacheId))
+        //        return BadRequest();
 
-            var searchData = (List<CreateSupporterFunctionTreeViewModel>)_memoryCache.Get(request.CacheId);
-            List<CreateSupporterFunctionTreeViewModel> searchData1 = searchData.Select(o => o.ShallowCopy()).ToList();
+        //    var searchData = (List<CreateSupporterFunctionTreeViewModel>)_memoryCache.Get(request.CacheId);
+        //    List<CreateSupporterFunctionTreeViewModel> searchData1 = searchData.Select(o => o.ShallowCopy()).ToList();
 
-            var searchIds = searchData1.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "CreateSupporterFunctionTreeViewModel")).Select(o => o.Id).ToList();
-            searchData1 = searchData1.GetSearchTree(searchIds).ToList();
+        //    var searchIds = searchData1.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "CreateSupporterFunctionTreeViewModel")).Select(o => o.Id).ToList();
+        //    searchData1 = searchData1.GetSearchTree(searchIds).ToList();
 
-            _memoryCache.Set($"searchData-{request.CacheId}", request, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
+        //    if (itemId.HasValue && !isChecked.HasValue)
+        //    {
+        //        searchData1 = searchData1.GetTreeByParentId(itemId.Value).ToList();
+        //        _memoryCache.Set($"searchData-{request.CacheId}", searchData1, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
+        //    }
 
-            ViewData["Request"] = request;
-            return PartialView("FunctionTree_Read", searchData1.Where(a => a.IsVisible).OrderBy(a => a.TreeId).ToList());
-        }
+        //    if (isChecked.HasValue)
+        //    {
+        //        searchData1 = searchData1.CheckBoxAction(itemId.Value, isChecked.Value).ToList();
+        //        var originData = _memoryCache.Get<List<CreateSupporterFunctionTreeViewModel>>(request.CacheId);
+        //        originData = searchData1.SyncOriginDataIsChecked(originData).ToList();
 
-        [HttpDelete]
-        public IActionResult FunctionTree_Search(string cacheId)
-        {
-            _memoryCache.Remove($"searchData-{cacheId}");
+        //        _memoryCache.Set(request.CacheId, originData, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
+        //        _memoryCache.Set($"searchData-{request.CacheId}", searchData1, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
+        //    }
 
-            return PartialView("FunctionTree_Read", _memoryCache.Get<List<CreateSupporterFunctionTreeViewModel>>(cacheId).Where(a => a.IsVisible).OrderBy(a => a.TreeId).ToList());
-        }
+        //    if (!itemId.HasValue && !isChecked.HasValue)
+        //        _memoryCache.Set($"searchData-{request.CacheId}", request, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
+
+        //    ViewData["Request"] = request;
+        //    return PartialView("FunctionTree_Read", searchData1.Where(a => a.IsVisible).OrderBy(a => a.TreeId).ToList());
+        //}
+
+        //[HttpDelete]
+        //public IActionResult FunctionTree_Search(string cacheId)
+        //{
+        //    _memoryCache.Remove($"searchData-{cacheId}");
+
+        //    return PartialView("FunctionTree_Read", _memoryCache.Get<List<CreateSupporterFunctionTreeViewModel>>(cacheId).Where(a => a.IsVisible).OrderBy(a => a.TreeId).ToList());
+        //}
 
         [ActionType(SystemRouteTypes.Other)]
-        [Display(Name = "System Function Kendo Tree For Edit Supporter")]
+        [Display(Name = "System Function Tree For Edit Supporter")]
         [ActionFunction("System Function")]
-        public async Task<IActionResult> FunctionTreeEdit_Read([DataSourceRequest] DataSourceRequest request, string rowId)
+        public async Task<IActionResult> FunctionTreeEdit_Read(string rowId, long? itemId, string cacheId, bool? isChecked)
         {
-            var supporterId = await db.SupportTicketingSupporter.AsNoTracking().Where(a => a.RowId.Equals(rowId)).Select(a => a.Id).FirstAsync();
-            var supporterAccessList = await db.SupportTicketingSupporterAccess.AsNoTracking().Where(a => a.SupporterId.Equals(supporterId) && !a.ValidTo.HasValue).Select(a => new { a.SubModuleId, a.FunctionId }).ToListAsync();
-
-            var languageId = await db.SystemLanguage.AsNoTracking().Where(a => a.Name.Equals(culture)).Select(a => a.Id).SingleAsync();
-
-            var subModules = await (from a in db.SystemSubModule
-                                    join b in db.SystemTranslate on a.Name equals b.Key into c
-                                    from d in c.DefaultIfEmpty()
-                                    where d == null ? true : d.LanguageId.Value.Equals(languageId) && d.Type.Equals((byte)SystemTranslateTypes.ViewsAndContents)
-                                    select new EditSupporterFunctionTreeVM
-                                    {
-                                        Code = a.Code,
-                                        Id = a.Id,
-                                        ParentId = 0,
-                                        Title = a.Name,
-                                        IsSelected = false,
-                                        TranslatedTitle = string.IsNullOrEmpty(d.Value) ? "---" : d.Value
-                                    }).AsNoTracking().ToListAsync();
-
-            int counter = -1;
-            foreach (var item in subModules.AsParallel())
+            if (!_memoryCache.TryGetValue(cacheId, out List<SupporterFunctionTreeViewModel> data))
             {
-                item.Row = item.Id;
-                item.Id = counter;
-                counter--;
+                var languageId = await _systemLanguageService.GetLanguageIdByCultureName(culture);
+                data = await _systemFunctionService.GetTreeData(languageId.Value, rowId);
+                _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
             }
 
-            var functions = await (from a in db.SystemFunction
-                                   join b in db.SystemTranslate on a.Name equals b.Key
-                                   where b.LanguageId.Value.Equals(languageId) && b.Type.Equals((byte)SystemTranslateTypes.NavigationMap)
-                                   select new EditSupporterFunctionTreeVM
-                                   {
-                                       Code = a.Code,
-                                       Id = a.Id,
-                                       ParentId = a.SubModuleId,
-                                       Title = a.Name,
-                                       Row = a.SubModuleId,
-                                       IsSelected = supporterAccessList.Select(a => a.FunctionId).Contains(a.Id),
-                                       TranslatedTitle = string.IsNullOrEmpty(b.Value) ? "---" : b.Value
-                                   }).AsNoTracking().ToListAsync();
-
-            foreach (var item in functions.AsParallel())
+            if (itemId.HasValue && !isChecked.HasValue)
             {
-                var subId = subModules.Single(a => a.Row.Equals(item.ParentId)).Id;
-                item.ParentId = subId;
+                data = data.GetTreeByParentId(itemId.Value).ToList();
+                _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
             }
 
-            foreach (var item in subModules.AsParallel())
+            if (isChecked.HasValue)
             {
-                item.IsSelected = functions.Where(a => a.Row.Equals(item.Row)).Count() == supporterAccessList.Where(a => a.SubModuleId.Equals(item.Row)).Count();
-                item.IsSelected = functions.Where(a => a.Row.Equals(item.Row)).Any() && item.IsSelected;
+                data = data.CheckBoxAction(itemId.Value, isChecked.Value).ToList();
+                _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
             }
 
-            List<EditSupporterFunctionTreeVM> data = new();
-            data.AddRange(subModules);
-            data.AddRange(functions);
-
-            return Json(await data.OrderBy(a => a.ParentId).ThenBy(a => a.Title).ToDataSourceResultAsync(request));
+            return PartialView("FunctionTreeEdit_Read", data.Where(a => a.IsVisible).OrderBy(a => a.TreeId).ToList());
         }
     }
 }

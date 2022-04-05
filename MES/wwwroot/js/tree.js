@@ -3,14 +3,23 @@
     treeSource = treeContrainer.data('source'),
     treeRouteParam = treeContrainer.data('route-params');
 
-function getTree(parentId = 0, level = -1) {
-    let data = $.extend(treeRouteParam, { 'cacheId': sessionStorage.getItem('serverCacheId')});
+function handleCheckbox(tag) {
+    const isChecked = $(tag).is(':checked'),
+        value = $(tag).val();
+    getTree(0, -1, true, value, isChecked);
+}
 
-    if (parentId > 0)
-        data = $.extend(data, { 'parentId': parentId });
+function getTree(itemId = 0, level = -1, isCheckbox = false, checkboxValue = -1, isChecked = false) {
+    let data = $.extend({}, treeRouteParam, { 'cacheId': sessionStorage.getItem('serverCacheId') });
+
+    if (itemId > 0)
+        data = $.extend({}, data, { 'itemId': itemId });
 
     if (level >= 0)
-        data = $.extend(data, { 'level': level });
+        data = $.extend({}, data, { 'level': level });
+
+    if (isCheckbox)
+        data = $.extend({}, data, { 'itemId': checkboxValue, 'isChecked': isChecked });
 
     $.ajax({
         type: 'POST',
@@ -66,7 +75,7 @@ $(document).on('click', (e) => {
 
 $(document).ready(function () {
     //making tree server cacheId for every tab
-    if (sessionStorage.getItem('serverCacheId') == null) 
+    if (sessionStorage.getItem('serverCacheId') == null)
         sessionStorage.setItem('serverCacheId', new Date().getTime());
 
     getTree();

@@ -8,6 +8,7 @@ namespace MES.Domain.Interfaces.System
 {
     public interface ISystemFunctionRepository : IRepository<SystemFunction>
     {
-        public Task<List<CreateSupporterFunctionTreeCommand>> GetCreateTreeData(long languageId);
+        public Task<List<SupporterFunctionTreeCommand>> GetCreateTreeData(long languageId);
+        public Task<List<SupporterFunctionTreeCommand>> GetEditTreeData(string rowId, long languageId);
     }
 }

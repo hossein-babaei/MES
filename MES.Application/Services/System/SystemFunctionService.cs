@@ -155,10 +155,16 @@ namespace MES.Application.Services.System
             return await _repository.Get().AsNoTracking().AnyAsync(a => a.Code.Equals(code));
         }
 
-        public async Task<List<CreateSupporterFunctionTreeViewModel>> GetTreeData(long languageId)
+        public async Task<List<SupporterFunctionTreeViewModel>> GetTreeData(long languageId)
         {
             var data = await _repository.GetCreateTreeData(languageId);
-            return data.AsQueryable().ProjectTo<CreateSupporterFunctionTreeViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.TreeId).ToList();
+            return data.AsQueryable().ProjectTo<SupporterFunctionTreeViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.TreeId).ToList();
+        }
+
+        public async Task<List<SupporterFunctionTreeViewModel>> GetTreeData(long languageId, string rowId)
+        {
+            var data = await _repository.GetEditTreeData(rowId, languageId);
+            return data.AsQueryable().ProjectTo<SupporterFunctionTreeViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.TreeId).ToList();
         }
     }
 }

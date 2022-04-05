@@ -1,13 +1,9 @@
 ﻿const form = $('#create-form');
 
-function notEditable() {
-    return false;
-}
-
 $('#form-submit-btn').click(function () {
     var userId = form.find('#UserId').val();
 
-    if (userId == '' || userId == null) {
+    if (userId == 0) {
         $('#Users').focus();
         notify($('#no-user-selected-error').val(), 'error');
         return false;
@@ -15,22 +11,18 @@ $('#form-submit-btn').click(function () {
 
 
     var functionIdHiddenField = form.find('#FunctionIds');
-    var functionIds = [];
 
-    var treeList = $('#SystemFunctionTree').data('kendoTreeList');
+    var treeList = $('#CreateSupporterFunctionTree');
+    var idList = [];
+    var selectedFunctions = treeList.find('input[type=checkbox]:checked');
+    if (selectedFunctions.length > 0) {
 
-    var rows = treeList.select();
-    if (rows.length > 0) {
+        $.each(selectedFunctions, (i, v) => {
+            idList.push($(v).val());
+        })
 
-        rows.each(function (i, row) {
-            var data = treeList.dataItem(row);
-            var functionId = data.Id;
-            if (functionId > 0) {
-                functionIds.push(functionId);
-            }
-        });
-
-        functionIdHiddenField.val(functionIds);
+        let data = idList.join(',');
+        functionIdHiddenField.val(data);
 
     } else {
         notify($('#no-function-selected-error').val(), 'error');

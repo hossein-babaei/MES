@@ -13,11 +13,9 @@
 @section Scripts{
     <environment include="Development">
         <script src="~/js/tree.js" asp-append-version="true"></script>
-        <script src="~/js/tree-search.js" asp-append-version="true"></script>
     </environment>
     <environment exclude="Development">
         <script src="~/js/tree.min.js" asp-append-version="true"></script>
-        <script src="~/js/tree-search.min.js" asp-append-version="true"></script>
     </environment>
     <script src="~/js/support-ticketing/create-supporter.min.js" asp-append-version="true"></script>
 }
@@ -70,37 +68,6 @@
                             <div class="sk-cube3 sk-cube"></div>
                         </div>
                     </div>
-                </div>
-                <div>
-
-                    @*@(Html.Kendo().TreeList<CreateSupporterFunctionTreeVM>()
-.Name("SystemFunctionTree")
-.Columns(columns =>
-{
-    columns.Add().Selectable(true).IncludeChildren().Width("65px");
-    columns.Add().Field(f => f.Title);
-    columns.Add().Field(f => f.TranslatedTitle);
-    columns.Add().Field(f => f.Code);
-})
-.Resizable(true)
-.Height(600)
-.Selectable(true)
-.Filterable()
-.Sortable()
-.Editable(false)
-.DataSource(dataSource => dataSource
-.Batch(true)
-.Read(read => read.Action("FunctionTree_Read", "Function"))
-.ServerOperation(true)
-.Model(m =>
-{
-    m.Id(f => f.Id);
-    m.ParentId(f => f.ParentId).Nullable(false).DefaultValue(0L).Editable(false);
-
-    m.Expanded(true);
-})
-)
-    )*@
                 </div>
             </div>
 

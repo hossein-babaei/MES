@@ -140,6 +140,73 @@ namespace MES.Application.Library.Extensions
             return dynamicTreeData.OrderBy(a => a.TreeId).AsEnumerable().Cast<T>();
         }
 
+        public static IEnumerable<T> CheckBoxAction<T>(this IEnumerable<T> treeData, long itemId, bool isChecked)
+        {
+            IEnumerable<dynamic> dynamicTreeData = (IEnumerable<dynamic>)treeData;
+
+            if (itemId == 0)
+            {
+                foreach (var item in dynamicTreeData.AsParallel())
+                {
+                    if (item.HasChild && isChecked)
+                        item.IsExpanded = true;
+                    else
+                        item.IsExpanded = false;
+
+                    if (isChecked)
+                        item.IsVisible = true;
+                    else
+                        if (item.LevelNo > 0)
+                            item.IsVisible = false;
+
+                    item.IsChecked = isChecked;
+                }
+            }
+            else
+            {
+                var item = dynamicTreeData.Where(a => a.Id.Equals(itemId)).Single();
+                if (item.HasChild && isChecked)
+                    item.IsExpanded = true;
+                else
+                    item.IsExpanded = false;
+                item.IsChecked = isChecked;
+
+                var itemChilds = dynamicTreeData.Where(a => a.Id != item.Id && a.TreeId.StartsWith(item.TreeId)).ToList();
+                
+                foreach (var i in itemChilds)
+                {
+                    if (i.HasChild && isChecked)
+                        i.IsExpanded = true;
+                    else
+                        i.IsExpanded = false;
+
+                    if (isChecked)
+                        i.IsVisible = true;
+                    else
+                        if (i.LevelNo > 0)
+                            i.IsVisible = false;
+
+                    i.IsChecked = isChecked;
+                }
+            }
+
+            return dynamicTreeData.OrderBy(a => a.TreeId).AsEnumerable().Cast<T>();
+        }
+
+        public static IEnumerable<T> SyncOriginDataIsChecked<T>(this IEnumerable<T> treeData, IEnumerable<T> originData)
+        {
+            IEnumerable<dynamic> dynamicTreeData = (IEnumerable<dynamic>)treeData;
+            IEnumerable<dynamic> dynamicOriginTreeData = (IEnumerable<dynamic>)originData;
+
+            foreach (var item in dynamicTreeData)
+            {
+                var x = dynamicOriginTreeData.Where(a => a.Id == item.Id).Single();
+                x.IsChecked = item.IsChecked;
+            }
+
+            return dynamicOriginTreeData.OrderBy(a => a.TreeId).AsEnumerable().Cast<T>();
+        }
+
         //private static IEnumerable<T> SetToDefault<T>(this IEnumerable<T> treeData)
         //{
         //    var dataTable = (DataTable)treeData;

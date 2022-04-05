@@ -133,7 +133,7 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Navigation Map Tree")]
         [ActionFunction("System Navigation Map")]
-        public async Task<IActionResult> NavigationMap_Tree(string typeRowId, long? parentId, int? level, string cacheId)
+        public async Task<IActionResult> NavigationMap_Tree(string typeRowId, long? itemId, int? level, string cacheId)
         {
             var types = await _systemNavigationMapTypeService.Get();
             ViewData["NavigaitonMapTypes"] = types;
@@ -159,9 +159,9 @@ namespace MES.Controllers
                     data = data.GetTreeByLevel(level.Value).ToList();
                     _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
                 }
-                else if (parentId.HasValue)
+                else if (itemId.HasValue)
                 {
-                    data = data.GetTreeByParentId(parentId.Value).ToList();
+                    data = data.GetTreeByParentId(itemId.Value).ToList();
                     _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
                 }
 

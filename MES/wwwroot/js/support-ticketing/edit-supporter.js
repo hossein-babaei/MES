@@ -1,21 +1,5 @@
 ﻿const form = $('#edit-form');
 
-function onAdditionalData() {
-    return {
-        text: $("#Users").val()
-    };
-}
-
-function userSelect(e) {
-    var DataItem = this.dataItem(e.item.index());
-    const userId = DataItem.Id;
-    form.find('#UserId').val(userId);
-}
-
-function notEditable() {
-    return false;
-}
-
 $('#form-submit-btn').click(function () {
     var userId = form.find('#UserId').val();
 
@@ -25,24 +9,19 @@ $('#form-submit-btn').click(function () {
         return false;
     }
 
-
     var functionIdHiddenField = form.find('#FunctionIds');
-    var functionIds = [];
 
-    var treeList = $('#SystemFunctionTree').data('kendoTreeList');
+    var treeList = $('#EditSupporterFunctionTree');
+    var idList = [];
+    var selectedFunctions = treeList.find('input[type=checkbox]:checked');
+    if (selectedFunctions.length > 0) {
 
-    var rows = treeList.select();
-    if (rows.length > 0) {
+        $.each(selectedFunctions, (i, v) => {
+            idList.push($(v).val());
+        })
 
-        rows.each(function (i, row) {
-            var data = treeList.dataItem(row);
-            var functionId = data.Id;
-            if (functionId > 0) {
-                functionIds.push(functionId);
-            }
-        });
-
-        functionIdHiddenField.val(functionIds);
+        let data = idList.join(',');
+        functionIdHiddenField.val(data);
 
     } else {
         notify($('#no-function-selected-error').val(), 'error');
@@ -53,22 +32,11 @@ $('#form-submit-btn').click(function () {
 
 });
 
-function onDataBound() {
-    var treeList = $('#SystemFunctionTree').data('kendoTreeList');
-
-    var items = treeList.items();
-    items.each(function (index) {
-        var dataItem = treeList.dataItem(this);
-        if (dataItem.IsSelected == true) {
-            this.className += ' selected';
+$(document).ready(function () {
+    $('.select2').select2(
+        {
+            width: '100%',
+            theme: 'bootstrap'
         }
-    })
-
-    var tr = $('#SystemFunctionTree .k-grid-content tr.selected'); // The row
-    console.log(tr);
-    if (tr.length > 0) {
-        $.each(tr, function (i, v) {
-            treeList.select($(v));
-        });
-    }
-}
+    );
+});

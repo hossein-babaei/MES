@@ -1,17 +1,18 @@
 ﻿@using MES.Application.ViewModels.System
-@model IEnumerable<CreateSupporterFunctionTreeViewModel>
+@model IEnumerable<SupporterFunctionTreeViewModel>
 
 @{
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
 }
 
 <div class="card-body overflow-auto">
-    <table id="CreateSupporterFunctionTree" data-url="@Url.Action("FunctionTree_Search")" class="searchable-tree table table-sm table-responsive-sm table-bordered m-0">
+    <table id="CreateSupporterFunctionTree" @*data-url="@Url.Action("FunctionTree_Search")"*@ class="table table-sm table-responsive-sm table-bordered m-0">
         <thead>
             <tr>
                 <th>
                     <div class="form-group form-check">
-                        <input type="checkbox" value="all" class="form-check-input" />
+                        <input type="checkbox" value="0" class="form-check-input" onchange="handleCheckbox(this)" 
+                               @if (Model.Count(a => a.IsChecked) == Model.Count()) { <text>checked</text> } />
                     </div>
                 </th>
                 <th data-col="Id">@Html.DisplayNameFor(model => model.Id)</th>
@@ -26,7 +27,8 @@
                 <tr>
                     <td>
                         <div class="form-group form-check">
-                            <input type="checkbox" value="@item.Id" class="form-check-input" />
+                            <input type="checkbox" value="@item.Id" class="form-check-input" onchange="handleCheckbox(this)" 
+                                   @if (item.IsChecked) { <text>checked</text> } />
                         </div>
                     </td>
                     <td>

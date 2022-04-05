@@ -144,7 +144,7 @@ namespace MES.Application.ViewModels.System
         public string Title { get; set; }
     }
 
-    public class CreateSupporterFunctionTreeViewModel
+    public class SupporterFunctionTreeViewModel
     {
         public long Id { get; set; }
         public string RowId { get; set; }
@@ -153,6 +153,7 @@ namespace MES.Application.ViewModels.System
         public string TranslatedTitle { get; set; }
         public long ParentId { get; set; }
 
+        public bool IsChecked { get; set; }
         public bool IsVisible { get; set; }
         public bool IsExpanded { get; set; }
         public int LevelNo { get; set; }

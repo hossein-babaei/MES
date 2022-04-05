@@ -1,0 +1,67 @@
+﻿@using MES.Application.ViewModels.System
+@model IEnumerable<SupporterFunctionTreeViewModel>
+
+@{
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+<div class="card-body overflow-auto">
+    <table id="EditSupporterFunctionTree" @*data-url="@Url.Action("FunctionTree_Search")"*@ class="table table-sm table-responsive-sm table-bordered m-0">
+        <thead>
+            <tr>
+                <th>
+                    <div class="form-group form-check">
+                        <input type="checkbox" value="0" class="form-check-input" onchange="handleCheckbox(this)"
+                               @if (Model.Count(a => a.IsChecked) == Model.Count()) { <text> checked</text> } />
+                    </div>
+                </th>
+                <th data-col="Id">@Html.DisplayNameFor(model => model.Id)</th>
+                <th data-col="Title">@Html.DisplayNameFor(model => model.Title)</th>
+                <th data-col="TranslatedTitle">@Html.DisplayNameFor(model => model.TranslatedTitle)</th>
+                <th data-col="Code">@Html.DisplayNameFor(model => model.Code)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        <div class="form-group form-check">
+                            <input type="checkbox" value="@item.Id" class="form-check-input" onchange="handleCheckbox(this)"
+                                   @if (item.IsChecked) { <text> checked</text> } />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="@(isRtl ? "text-right" : "text-left")" style="@(isRtl ? $"padding-right: {10 * (item.LevelNo + 1)}px" : $"padding-left: {10 * (item.LevelNo + 1)}px")">
+                            @if (item.HasChild)
+                            {
+                                <span onclick="getTree(@item.Id)" class="toggle-tree pointer fa @(item.IsExpanded ? "fa-caret-down" : "fa-caret-right")"></span>
+                            }
+                            else
+                            {
+                                <span>&emsp;</span>
+                            }
+                            <span>
+                                @item.Id @if (item.HasChild)
+                                {<span class="font-xs">(@item.ChildCount)</span>}
+                            </span>
+                        </div>
+                    </td>
+                    <td>@item.Title</td>
+                    <td>@item.TranslatedTitle</td>
+                    <td>@item.Code</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @if (ViewData["Request"] is null)
+    {
+        <input type="hidden" value="" />
+    }
+    else
+    {
+        string[] Input = ((MES.Application.Library.Models.TreeSearchDataModel)ViewData["Request"]).Input;
+
+        <input type="hidden" value="@string.Join(";;;", Input)" />
+    }
+</div>

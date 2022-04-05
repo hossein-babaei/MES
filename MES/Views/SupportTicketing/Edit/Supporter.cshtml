@@ -3,30 +3,23 @@
 
 @{
     ViewData["Title"] = PgLocalizer["Edit Support Ticketing Supporter"];
-    var lang = CultureInfo.CurrentCulture.Name;
-    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+
+    var users = (List<MES.Application.ViewModels.System.SystemUserRolesViewModel>)ViewData["Users"];
+
+    var treeRouteParam = "{ \"rowId\":" + "\"" + Model.RowId + "\"}";
 }
 
-@section TelerikCss{
-    <link href="~/lib/kendo/css/web/kendo.bootstrap-v4.min.css" rel="stylesheet" />
-    @if (isRtl)
-    {
-        <link href="~/lib/kendo/css/web/kendo.rtl.min.css" rel="stylesheet" />
-    }
-}
-
-@section TelerikJs{
-    <script src="~/lib/kendo/js/kendo.all.min.js"></script>
-    <script src="~/lib/kendo/js/kendo.aspnetmvc.min.js"></script>
-    <script src="@Url.Content("~/lib/kendo/js/cultures/kendo.culture." + lang + ".min.js")"></script>
-    <script src="@Url.Content("~/lib/kendo/js/messages/kendo.messages." + lang + ".min.js")"></script>
-    <script type="text/javascript">
-        //set the Kendo UI culture
-        kendo.culture("@lang");
-    </script>
+@section Links{
+    <link href="~/core-ui/vendors/spinkit/css/spinkit.css" rel="stylesheet" />
 }
 
 @section Scripts{
+    <environment include="Development">
+        <script src="~/js/tree.js" asp-append-version="true"></script>
+    </environment>
+    <environment exclude="Development">
+        <script src="~/js/tree.min.js" asp-append-version="true"></script>
+    </environment>
     <script src="~/js/support-ticketing/edit-supporter.min.js" asp-append-version="true"></script>
 }
 
@@ -44,40 +37,24 @@
     <div class="card" id="append">
         <div class="card-body">
 
-            <label asp-for="UserId"></label>
-
-            <div>
-                @(Html.Kendo().AutoComplete()
-        .Value(Model.FullName).ValuePrimitive(true)
-.Name("Users")
-.DataTextField("Name")
-.Filter("contains")
-.MinLength(3).Delay(300)
-.HtmlAttributes(new { style = "width:100%; height:35px;" })
-.Placeholder($"{Localizer["Search users"]}")
-.Events(e =>
-{
-    e.Select("userSelect");
-})
-.DataSource(source =>
-{
-    source
-    .Read(read =>
-    {
-        read.Action("FilterUsers", "SupportTicketing")
-    .Data("onAdditionalData");
-    })
-    .ServerFiltering(true);
-})
-)
-            </div>
-
             <div class="mt-3">
-                <form id="edit-form" method="post" asp-action="EditSupporter" autocomplete="off">
+                <form id="create-form" method="post" asp-action="EditSupporter" autocomplete="off">
 
-                    <label asp-for="NickName"></label>
-                    <input asp-for="NickName" class="form-control" />
-                    <span asp-validation-for="NickName" class="text-danger"></span>
+                    <div class="mb-3">
+                        <label asp-for="UserId"></label>
+                        <select class="select2" asp-for="UserId">
+                            @foreach (var user in users)
+                            {
+                                <!option value="@user.Id" @if (user.Id.Equals(Model.UserId)) { <text>selected="selected"</text> }>@user.Name</!option>
+                            }
+                        </select>
+                    </div>
+
+                    <div>
+                        <label asp-for="NickName"></label>
+                        <input asp-for="NickName" class="form-control" />
+                        <span asp-validation-for="NickName" class="text-danger"></span>
+                    </div>
 
                     <input asp-for="RowId" type="hidden" />
                     <input asp-for="UserId" type="hidden" />
@@ -85,38 +62,19 @@
 
                 </form>
             </div>
-
             <div class="mt-3">
-                @(Html.Kendo().TreeList<EditSupporterFunctionTreeVM>()
-.Name("SystemFunctionTree")
-.Columns(columns =>
-{
-    columns.Add().Selectable(true).IncludeChildren().Width("65px");
-    columns.Add().Field(f => f.Title);
-    columns.Add().Field(f => f.TranslatedTitle);
-    columns.Add().Field(f => f.Code);
-    columns.Add().Field(f => f.IsSelected).Hidden(true);
-})
-.Resizable(true)
-.Height(600)
-.Selectable(true)
-.Filterable()
-.Sortable()
-.Editable(false)
-.DataSource(dataSource => dataSource
-.Batch(true)
-.Read(read => read.Action("FunctionTreeEdit_Read", "Function", new { rowId = Model.RowId }))
-.ServerOperation(true)
-.Model(m =>
-{
-    m.Id(f => f.Id);
-    m.ParentId(f => f.ParentId).Nullable(false).DefaultValue(0L).Editable(false);
-
-    m.Expanded(true);
-})
-).Events(e => e.DataBound("onDataBound"))
-    )
+                <div class="container-fluid">
+                    <div class="card" id="tree-container" data-model="EditSupporterFunctionTreeViewModel" data-source="@Url.Action("FunctionTreeEdit_Read", "Function")" data-route-params="@treeRouteParam">
+                        <div class="sk-folding-cube my-5">
+                            <div class="sk-cube1 sk-cube"></div>
+                            <div class="sk-cube2 sk-cube"></div>
+                            <div class="sk-cube4 sk-cube"></div>
+                            <div class="sk-cube3 sk-cube"></div>
+                        </div>
+                    </div>
+                </div>
             </div>
+
 
             <div class="mt-3 text-center">
                 <button id="form-submit-btn" class="btn btn-primary submit-btn">@Localizer["Submit"]</button>

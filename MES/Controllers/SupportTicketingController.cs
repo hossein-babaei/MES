@@ -521,7 +521,7 @@ namespace MES.Controllers
             if (!ModelState.IsValid)
             {
                 TempData.Put("Notification", _notification.GlobalFormInvalid());
-                return View("~/Views/SupportTicketing/Create/Supporter.cshtml");
+                return Redirect(Request.Headers["Referer"].ToString());
             }
 
             var result = new List<PresentationNotifierModel>();
@@ -538,7 +538,7 @@ namespace MES.Controllers
             }
 
             TempData.Put("NotificationList", result);
-            return View("~/Views/SupportTicketing/Create/Supporter.cshtml");
+            return Redirect(Request.Headers["Referer"].ToString());
         }
 
         [HttpGet]
@@ -547,6 +547,12 @@ namespace MES.Controllers
         [ActionFunction("Ticket Supporters")]
         public async Task<IActionResult> EditSupporter(string id)
         {
+            ViewData["Users"] = await _userManager.Users.Select(a => new SystemUserRolesViewModel
+            {
+                Id = a.Id,
+                Name = a.Firstname + " " + a.Lastname
+            }).ToListAsync();
+
             return View("~/Views/SupportTicketing/Edit/Supporter.cshtml", await _supportTicketingSupporterService.GetEditData(id));
         }
 

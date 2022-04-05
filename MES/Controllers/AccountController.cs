@@ -941,7 +941,7 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "User Permission Tree Data")]
         [ActionFunction("System User Permission")]
-        public async Task<IActionResult> UserPermission_Tree(string userId, long? parentId, int? level, string cacheId)
+        public async Task<IActionResult> UserPermission_Tree(string userId, long? itemId, int? level, string cacheId)
         {
             if (_memoryCache.TryGetValue($"searchData-{cacheId}", out TreeSearchDataModel searchData))
             {
@@ -960,9 +960,9 @@ namespace MES.Controllers
                     data = data.GetTreeByLevel(level.Value).ToList();
                     _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
                 }
-                else if (parentId.HasValue)
+                else if (itemId.HasValue)
                 {
-                    data = data.GetTreeByParentId(parentId.Value).ToList();
+                    data = data.GetTreeByParentId(itemId.Value).ToList();
                     _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
                 }
 

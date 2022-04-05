@@ -412,5 +412,11 @@
     "inputFiles": [
       "wwwroot/js/navigation-map/navigation-map.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/tree.min.js",
+    "inputFiles": [
+      "wwwroot/js/tree.js"
+    ]
   }
 ]
