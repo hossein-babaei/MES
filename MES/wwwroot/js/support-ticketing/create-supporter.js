@@ -18,7 +18,9 @@ $('#form-submit-btn').click(function () {
     if (selectedFunctions.length > 0) {
 
         $.each(selectedFunctions, (i, v) => {
-            idList.push($(v).val());
+            let parentId = $(v).data('parent-id');
+            if (parentId > 0)
+                idList.push($(v).val());
         })
 
         let data = idList.join(',');

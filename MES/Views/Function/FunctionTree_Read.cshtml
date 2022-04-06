@@ -27,7 +27,7 @@
                 <tr>
                     <td>
                         <div class="form-group form-check">
-                            <input type="checkbox" value="@item.Id" class="form-check-input" onchange="handleCheckbox(this)" 
+                            <input type="checkbox" data-parent-id="@item.ParentId" value="@item.Id" class="form-check-input" onchange="handleCheckbox(this)" 
                                    @if (item.IsChecked) { <text>checked</text> } />
                         </div>
                     </td>

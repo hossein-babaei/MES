@@ -207,6 +207,29 @@ namespace MES.Application.Library.Extensions
             return dynamicOriginTreeData.OrderBy(a => a.TreeId).AsEnumerable().Cast<T>();
         }
 
+        public static IEnumerable<T> DragDropAction<T>(this IEnumerable<T> treeData, long itemToMoveId, long itemToPasteId)
+        {
+            IEnumerable<dynamic> dynamicTreeData = (IEnumerable<dynamic>)treeData;
+            var itemToPaste = dynamicTreeData.Single(a => a.Id.Equals(itemToPasteId));
+
+            var itemToMove = dynamicTreeData.Single(a => a.Id.Equals(itemToMoveId));
+            var itemToMoveChildren = dynamicTreeData.Where(a => !a.Id.Equals(itemToMoveId) && a.TreeId.StartsWith(itemToMove.TreeId)).ToList();
+
+            var oldTreeId = itemToMove.TreeId;
+
+            itemToMove.ParentId = itemToPasteId;
+            itemToMove.TreeId = $"{itemToPaste.TreeId}{itemToMove.Id}/";
+            itemToMove.LevelNo = $"{itemToPaste.TreeId}{itemToMove.Id}/".Count(a => a == '/') - 1;
+            foreach (var item in itemToMoveChildren)
+            {
+                item.TreeId = item.TreeId.Replace(oldTreeId, itemToMove.TreeId);
+                string treeId = item.TreeId;
+                item.LevelNo = treeId.Count(a => a == '/') - 1;
+            }
+
+            return dynamicTreeData.OrderBy(a => a.TreeId).AsEnumerable().Cast<T>();
+        }
+
         //private static IEnumerable<T> SetToDefault<T>(this IEnumerable<T> treeData)
         //{
         //    var dataTable = (DataTable)treeData;

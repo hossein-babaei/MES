@@ -5,6 +5,7 @@
 @{
     int? level = (int?)ViewData["Level"];
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    bool draggable = (bool)ViewData["Draggable"];
     string typeRowId = ViewData["TypeRowId"].ToString();
     var navigationMapTypes = (List<SystemNavigationMapTypeViewModel>)ViewData["NavigaitonMapTypes"];
 }
@@ -33,16 +34,21 @@
         </div>
         <div class="col-auto">
             <div class="custom-control custom-switch">
-                <input type="checkbox" class="custom-control-input" id="customSwitch1" onclick="enableDrag(this)">
+                <input type="checkbox" class="custom-control-input" id="customSwitch1" onclick="switchDrag()" @if (draggable) { <text> checked</text> }>
                 <label class="custom-control-label" for="customSwitch1">@Localizer["Enable Drag"]</label>
             </div>
         </div>
     </div>
 </div>
 <div class="card-body overflow-auto">
-    <table id="NavigationMapTree" data-url="@Url.Action("NavigationMap_Search", new { typeRowId })" class="searchable-tree table table-sm table-responsive-sm table-bordered m-0">
+    <table id="NavigationMapTree" data-url="@Url.Action("NavigationMap_Search", new { typeRowId })"
+           data-drag-url="@Url.Action("NavigationMap_DragDrop")" data-draggable="@draggable.ToString().ToLower()" class="searchable-tree table table-sm table-responsive-sm table-bordered m-0">
         <thead>
             <tr>
+                @if (draggable)
+                {
+                    <th></th>
+                }
                 <th class="d-none">@Localizer["Select"]</th>
                 <th data-col="Sequence">@Html.DisplayNameFor(model => model.Sequence)</th>
                 <th data-col="Title">@Html.DisplayNameFor(model => model.Title)</th>
@@ -73,7 +79,11 @@
                         break;
                 }
 
-                <tr>
+                <tr id="nm-@item.Id" @if (draggable) { <text> draggable="true" ondragstart="drag(event)" </text> }>
+                    @if (draggable)
+                    {
+                        <td ondrop="drop(event)" ondragover="allowDrop(event)" style="width: 15px; background: repeating-linear-gradient(-45deg, white 6px, black 11px)"></td>
+                    }
                     <td class="d-none">
                         <div class="form-group form-check">
                             <input type="checkbox" value="@item.Id" class="form-check-input" />
@@ -91,7 +101,7 @@
                             }
                             <span>
                                 @item.Sequence @if (item.HasChild)
-                            {<span class="font-xs">(@item.ChildCount)</span>}
+                                {<span class="font-xs">(@item.ChildCount)</span>}
                             </span>
                         </div>
                     </td>

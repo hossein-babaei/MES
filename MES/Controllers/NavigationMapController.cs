@@ -133,7 +133,7 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Navigation Map Tree")]
         [ActionFunction("System Navigation Map")]
-        public async Task<IActionResult> NavigationMap_Tree(string typeRowId, long? itemId, int? level, string cacheId)
+        public async Task<IActionResult> NavigationMap_Tree(string typeRowId, long? itemId, int? level, string cacheId, bool draggable)
         {
             var types = await _systemNavigationMapTypeService.Get();
             ViewData["NavigaitonMapTypes"] = types;
@@ -167,6 +167,7 @@ namespace MES.Controllers
 
 
                 ViewData["Level"] = level;
+                ViewData["Draggable"] = draggable;
 
                 return PartialView("NavigationMap_Tree", data.Where(a => a.IsVisible).OrderBy(a => a.TreeId));
             }
@@ -204,6 +205,37 @@ namespace MES.Controllers
             ViewData["TypeRowId"] = typeRowId;
             ViewData["NavigaitonMapTypes"] = await _systemNavigationMapTypeService.Get();
             return PartialView("NavigationMap_Tree", _memoryCache.Get<List<NavigationMapWithTranslateViewModel>>(cacheId).Where(a => a.IsVisible).OrderBy(a => a.TreeId));
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Navigation Map Tree Drag And Drop")]
+        [ActionFunction("System Navigation Map")]
+        public async Task<IActionResult> NavigationMap_DragDrop(string typeRowId, int? level, string cacheId, long itemToMove, long itemToPaste)
+        {
+            var types = await _systemNavigationMapTypeService.Get();
+            ViewData["NavigaitonMapTypes"] = types;
+            var type = types.SingleOrDefault(a => a.RowId.Equals(typeRowId));
+            if (type == null) return BadRequest();
+
+            ViewData["TypeRowId"] = typeRowId;
+
+            if (!_memoryCache.TryGetValue(cacheId, out List<NavigationMapWithTranslateViewModel> data))
+            {
+                var languageId = await _systemLanguageService.GetLanguageIdByCultureName(culture);
+                data = await _systemNavigationMapService.GetTreeData(languageId.Value, type.Id);
+                _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
+            }
+
+
+            data.DragDropAction(itemToMove, itemToPaste).ToList();
+            _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
+
+
+            ViewData["Level"] = level;
+            ViewData["Draggable"] = true;
+
+            return PartialView("NavigationMap_Tree", data.Where(a => a.IsVisible).OrderBy(a => a.TreeId));
         }
 
         [HttpGet]

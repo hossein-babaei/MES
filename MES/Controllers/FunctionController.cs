@@ -39,7 +39,6 @@ namespace MES.Controllers
     [SubModule("System", "SYS")]
     public class FunctionController : BaseController
     {
-        private readonly ApplicationDbContext db;
         private readonly IUnitOfWork _unitOfWork;
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
@@ -51,9 +50,8 @@ namespace MES.Controllers
         private readonly IAdvancedSearchService _advancedSearch;
         private readonly IMemoryCache _memoryCache;
 
-        public FunctionController(ApplicationDbContext context, IUnitOfWork unitOfWork, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IMemoryCacheEntryUpdater memoryCacheEntryUpdater, ISystemRouteService systemRouteService, ISystemSubModuleService systemSubModuleService, ISystemFunctionService systemFunctionService, ISystemLanguageService systemLanguageService, IAdvancedSearchService advancedSearch, IMemoryCache memoryCache)
+        public FunctionController(IUnitOfWork unitOfWork, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IMemoryCacheEntryUpdater memoryCacheEntryUpdater, ISystemRouteService systemRouteService, ISystemSubModuleService systemSubModuleService, ISystemFunctionService systemFunctionService, ISystemLanguageService systemLanguageService, IAdvancedSearchService advancedSearch, IMemoryCache memoryCache)
         {
-            db = context;
             _unitOfWork = unitOfWork;
             _notification = notification;
             _userManager = userManager;
@@ -161,9 +159,6 @@ namespace MES.Controllers
         public async Task<IActionResult> EditSystemFunction(long id)
         {
             var item = await _systemFunctionService.GetEditFunctionData(id, culture);
-
-            var translateInfo = await db.SystemTranslate.AsNoTracking().FirstOrDefaultAsync(
-               a => a.Key.Equals(item.Name) && a.Type.Equals(SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id));
 
             var subModules = await _systemSubModuleService.Get();
             ViewData["SubModules"] = subModules.OrderBy(a => a.Code).ToList();

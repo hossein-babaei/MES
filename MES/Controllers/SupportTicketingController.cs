@@ -590,9 +590,9 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Delete)]
         [Display(Name = "Delete Supporter")]
         [ActionFunction("Ticket Supporters")]
-        public async Task<IActionResult> DropSupporter(string rowId)
+        public async Task<IActionResult> DropSupporter(string id)
         {
-            var result = TranslateMessage(await _supportTicketingSupporterService.DropSupporter(rowId));
+            var result = TranslateMessage(await _supportTicketingSupporterService.DropSupporter(id));
             if (!result.Any(a => a.Type == ViewNotificationTypes.error))
                 try
                 {
