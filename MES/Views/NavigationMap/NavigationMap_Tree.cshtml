@@ -32,12 +32,15 @@
                 </div>
             </div>
         </div>
-        <div class="col-auto">
-            <div class="custom-control custom-switch">
-                <input type="checkbox" class="custom-control-input" id="customSwitch1" onclick="switchDrag()" @if (draggable) { <text> checked</text> }>
-                <label class="custom-control-label" for="customSwitch1">@Localizer["Enable Drag"]</label>
+        @if (ViewData["Request"] is null)
+        {
+            <div class="col-auto">
+                <div class="custom-control custom-switch">
+                    <input type="checkbox" class="custom-control-input" id="customSwitch1" onclick="switchDrag()" @if (draggable) { <text> checked</text> }>
+                    <label class="custom-control-label" for="customSwitch1">@Localizer["Enable Drag"]</label>
+                </div>
             </div>
-        </div>
+        }
     </div>
 </div>
 <div class="card-body overflow-auto">

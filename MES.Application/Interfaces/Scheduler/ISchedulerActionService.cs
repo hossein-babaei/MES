@@ -15,7 +15,7 @@ namespace MES.Application.Interfaces.Scheduler
         public Task<List<PresentationNotifierModel>> CreateScheduler(CreateSchedulerActionViewModel input, string userId);
         public Task<EditSchedulerActionViewModel> GetEditSchedulerData(string rowId);
         public Task<List<PresentationNotifierModel>> EditScheduler(EditSchedulerActionViewModel input);
-        public Task<List<SchedulerActionFilterViewModel>> GetFilterData(string keyword, string selected);
+        public Task<List<SchedulerActionFilterViewModel>> GetFilterData(string keyword);
         public Task<IPagedList<SchedulerActionViewModel>> GetAll(int pageNumber, int pageSize);
         public Task<IPagedList<SchedulerActionViewModel>> GetAll(PagedListRequestModel requestModel, string query);
     }

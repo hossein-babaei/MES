@@ -192,6 +192,7 @@ namespace MES.Controllers
 
             ViewData["Request"] = request;
 
+            ViewData["Draggable"] = false;
             ViewData["TypeRowId"] = typeRowId;
             ViewData["NavigaitonMapTypes"] = await _systemNavigationMapTypeService.Get();
             return PartialView("NavigationMap_Tree", searchData1.Where(a => a.IsVisible).OrderBy(a => a.TreeId).ToList());
@@ -202,6 +203,7 @@ namespace MES.Controllers
         {
             _memoryCache.Remove($"searchData-{cacheId}");
 
+            ViewData["Draggable"] = false;
             ViewData["TypeRowId"] = typeRowId;
             ViewData["NavigaitonMapTypes"] = await _systemNavigationMapTypeService.Get();
             return PartialView("NavigationMap_Tree", _memoryCache.Get<List<NavigationMapWithTranslateViewModel>>(cacheId).Where(a => a.IsVisible).OrderBy(a => a.TreeId));

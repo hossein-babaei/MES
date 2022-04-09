@@ -815,6 +815,67 @@ $(document).ready(function () {
     $.post('/Home/GetClientSideTranslates', {}, (r) => { systemTranslates = r }, 'json');
 });
 
+if ($('.ajax-select').length > 0) {
+    $.each($('.ajax-select'), (i, v) =>
+    {
+        const parameters = $(v).data('params');
+
+        $(v).select2({
+            width: '100%',
+            ajax: {
+                url: $(v).data('remote-url'),
+                delay: $(v).data('delay'),
+                dataType: 'json',
+                data: function (params) {
+                    if ($.trim(parameters) != '') {
+                        let paramObj = {},
+                            paramArr = parameters.replace('[', '').replace(']', '').split(',');
+                        $.each(paramArr, (i, v) => {
+                            let x = v.split(':');
+                            $.extend(paramObj, { [x[0]]: x[1] })
+                        })
+                        return $.extend({}, paramObj, { 'key': params.term });
+                    }
+                    else
+                        return { 'key': params.term };
+                },
+                processResults: function (data) {
+                    // Transforms the top-level key of the response object from 'items' to 'results'
+                    return {
+                        results: data
+                    };
+                },
+                cache: true
+            },
+            placeholder: $(v).data('placeholder'),
+            minimumInputLength: 3,
+            templateResult: formatSelect2AjaxTemplate
+        });
+    })
+}
+
+$('.ajax-select').on('select2:select', function (e) {
+    console.log(e);
+});
+
+function formatSelect2AjaxTemplate(result) {
+    if (result.loading) {
+        return result.text;
+    }
+    var $container = $(
+        `<div role="option">${result.text}</div>`
+    );
+
+    if (!$('.ajax-select').find("option[value='" + result.id + "']").length) {
+        // Create a DOM Option and pre-select by default 
+        var newOption = new Option(result.text, result.id, false, false);
+        // Append it to the select
+        $('.ajax-select').append(newOption).trigger('change');
+    }
+
+    return $container;
+}
+
 //window.addEventListener('beforeunload', function (e) {
 //    e.preventDefault();
 //    setToLocalStorageWithExpiry('beforeunload', 'beforeunload', 1);

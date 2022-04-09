@@ -13,25 +13,6 @@
     }
 }
 
-@section TelerikCss{
-    <link href="~/lib/kendo/css/web/kendo.bootstrap-v4.min.css" rel="stylesheet" />
-    @if (isRtl)
-    {
-        <link href="~/lib/kendo/css/web/kendo.rtl.min.css" rel="stylesheet" />
-    }
-}
-
-@section TelerikJs{
-    <script src="~/lib/kendo/js/kendo.all.min.js"></script>
-    <script src="~/lib/kendo/js/kendo.aspnetmvc.min.js"></script>
-    <script src="@Url.Content("~/lib/kendo/js/cultures/kendo.culture." + lang + ".min.js")"></script>
-    <script src="@Url.Content("~/lib/kendo/js/messages/kendo.messages." + lang + ".min.js")"></script>
-    <script type="text/javascript">
-        //set the Kendo UI culture
-        kendo.culture("@lang");
-    </script>
-}
-
 @section Scripts{
     <script src="~/js/scheduler/edit-scheduler-action.min.js" asp-append-version="true"></script>
 }
@@ -104,8 +85,29 @@
 
                     <div class="form-group col-12">
                         <label asp-for="SelectedPlansId"></label>
-                        <input asp-for="SelectedPlansId" type="hidden" />
-                        <div @if (isRtl) { <text> class="k-rtl" </text> }>
+                        <select name="SelectedPlansId[]" multiple class="ajax-select" data-remote-url="@Url.Action("SchedulerPlanFilter", "Scheduler")"
+                                data-placeholder="@Localizer["Search in scheduler plan titles"]" data-params="">
+                            @foreach (var item in Model.SchedulerPlans)
+                            {
+                                string type = Localizer["Recurring"];
+                                if (item.Type.Equals((byte)SchedulerPlanTypes.OneTime))
+                                {
+                                    type = Localizer["One Time"];
+                                }
+
+                                string frequency = Localizer["Daily"];
+                                if (item.Frequency.Equals((byte)SchedulerPlanFrequency.Weekly))
+                                {
+                                    frequency = Localizer["Weekly"];
+                                }
+                                else if (item.Frequency.Equals((byte)SchedulerPlanFrequency.Monthly))
+                                {
+                                    frequency = Localizer["Monthly"];
+                                }
+                                <option value="@item.RowId" selected="selected">@item.Title (@type)(@frequency)</option>
+                            }
+                        </select>
+                        @*<div @if (isRtl) { <text> class="k-rtl" </text> }>
 
 
                             @(Html.Kendo().AutoComplete()
@@ -166,7 +168,7 @@
                                 }
                             </div>
 
-                        </div>
+                        </div>*@
                     </div>
 
                     <div class="col-12">

@@ -10,25 +10,6 @@
         weekDays = Model.Weekdays;
 }
 
-@section TelerikCss{
-    <link href="~/lib/kendo/css/web/kendo.bootstrap-v4.min.css" rel="stylesheet" />
-    @if (isRtl)
-    {
-        <link href="~/lib/kendo/css/web/kendo.rtl.min.css" rel="stylesheet" />
-    }
-}
-
-@section TelerikJs{
-    <script src="~/lib/kendo/js/kendo.all.min.js"></script>
-    <script src="~/lib/kendo/js/kendo.aspnetmvc.min.js"></script>
-    <script src="@Url.Content("~/lib/kendo/js/cultures/kendo.culture." + lang + ".min.js")"></script>
-    <script src="@Url.Content("~/lib/kendo/js/messages/kendo.messages." + lang + ".min.js")"></script>
-    <script type="text/javascript">
-        //set the Kendo UI culture
-        kendo.culture("@lang");
-    </script>
-}
-
 @section Scripts{
     <script src="~/js/scheduler/edit-scheduler-plan.min.js" asp-append-version="true"></script>
 }
@@ -172,7 +153,26 @@
                     <div class="form-group col-12">
                         <label asp-for="SelectedActionIds"></label>
                         <input asp-for="SelectedActionIds" type="hidden" />
-                        <div @if (isRtl) { <text> class="k-rtl" </text> }>
+                        <select name="SelectedPlansId[]" multiple class="ajax-select" data-remote-url="@Url.Action("SchedulerActionFilter", "Scheduler")"
+                                data-placeholder="@Localizer["Search in scheduler action titles"]" data-params="">
+                            @foreach (var item in Model.SchedulerActions)
+                            {
+                                string type = Localizer["Execute Query"];
+                                if (item.ActionType.Equals((byte)SchedulerActionTypes.ApiCall))
+                                {
+                                    type = Localizer["Api Call"];
+                                }
+
+                                string status = Localizer["Active"];
+                                if (!item.IsActive)
+                                {
+                                    status = Localizer["Inactive"];
+                                }
+
+                                <option value="@item.RowId">@item.ActionName (@type) (@status)</option>
+                            }
+                        </select>
+                        @*<div @if (isRtl) { <text> class="k-rtl" </text> }>
 
 
                             @(Html.Kendo().AutoComplete()
@@ -229,7 +229,7 @@
                                 }
                             </div>
 
-                        </div>
+                        </div>*@
                     </div>
                     <div class="col-12"><hr /></div>
 

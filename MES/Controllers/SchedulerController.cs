@@ -119,9 +119,8 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Scheduler Action")]
         [ActionFunction("Scheduler Actions")]
-        public async Task<IActionResult> CreateScheduler(CreateSchedulerActionViewModel s)
+        public async Task<IActionResult> CreateScheduler(CreateSchedulerActionViewModel s, string[] SelectedPlansId)
         {
-
             if (!ModelState.IsValid)
             {
                 TempData.Put("Notification", _notification.GlobalFormInvalid());
@@ -161,6 +160,7 @@ namespace MES.Controllers
             var result = new List<PresentationNotifierModel>();
             try
             {
+                s.SelectedPlansId = string.Join(',', SelectedPlansId); 
                 result = TranslateMessage(await _schedulerActionService.CreateScheduler(s, _userManager.GetUserId(User)));
 
                 if (result.Any(a => a.Type == ViewNotificationTypes.error))
@@ -203,7 +203,7 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Scheduler")]
         [ActionFunction("Scheduler Actions")]
-        public async Task<IActionResult> EditScheduler(EditSchedulerActionViewModel s)
+        public async Task<IActionResult> EditScheduler(EditSchedulerActionViewModel s, string[] SelectedPlansId)
         {
             if (!ModelState.IsValid)
             {
@@ -244,6 +244,7 @@ namespace MES.Controllers
             var result = new List<PresentationNotifierModel>();
             try
             {
+                s.SelectedPlansId = string.Join(',', SelectedPlansId);
                 result = TranslateMessage(await _schedulerActionService.EditScheduler(s));
 
                 if (result.Any(a => a.Type == ViewNotificationTypes.error))
@@ -353,11 +354,12 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Scheduler Plan")]
         [ActionFunction("Scheduler Plans")]
-        public async Task<IActionResult> EditSchedulerPlan(EditSchedulerPlanViewModel s)
+        public async Task<IActionResult> EditSchedulerPlan(EditSchedulerPlanViewModel s, string[] SelectedPlansId)
         {
             var result = new List<PresentationNotifierModel>();
             try
             {
+                s.SelectedActionIds = string.Join(',', SelectedPlansId);
                 result = TranslateMessage(await _schedulerPlanService.EditPlan(s));
 
                 if (result.Any(a => a.Type == ViewNotificationTypes.error))
@@ -423,14 +425,25 @@ namespace MES.Controllers
         #endregion
 
         #region AutoCompleteFilter
-        public async Task<JsonResult> SchedulerPlanFilter(string text, string selected)
+        public async Task<JsonResult> SchedulerPlanFilter(string key)
         {
-            return Json(await _schedulerPlanService.GetFilterData(text, selected));
+            var data = await _schedulerPlanService.GetFilterData(key);
+            return Json(data.Select(a => new
+            {
+                id = a.RowId,
+                text = $"{a.Title} ({(a.Type == SchedulerPlanTypes.OneTime ? _localizer["One time"] : _localizer["Recurring"])})" +
+                    $"({(a.Frequency == SchedulerPlanFrequency.Daily ? _localizer["Daily"] : a.Frequency == SchedulerPlanFrequency.Weekly ? _localizer["Weekly"] : _localizer["Monthly"])})"
+            }).ToList());
         }
 
-        public async Task<JsonResult> SchedulerActionFilter(string text, string selected)
+        public async Task<JsonResult> SchedulerActionFilter(string key)
         {
-            return Json(await _schedulerActionService.GetFilterData(text, selected));
+            var data = await _schedulerActionService.GetFilterData(key);
+            return Json(data.Select(a => new
+            {
+                id = a.RowId,
+                text = $"{a.ActionName} ({(a.ActionType == SchedulerActionTypes.ExecuteQuery ? _localizer["Execute Query"] : _localizer["Api Call"])}) ({(a.IsActive ? _localizer["Active"] : _localizer["Inactive"])})"
+            }));
         }
         #endregion
     }

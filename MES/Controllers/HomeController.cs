@@ -210,6 +210,15 @@ namespace MES.Controllers
             return View();
         }
 
+        public IActionResult Api(string key)
+        {
+            if (key is null)
+                return Json(new { });
+
+            key = key.ToLower();
+            return Json(db.SystemTranslate.Where(a => a.Value.ToLower().Contains(key)).Select(a => new { id = a.Id, text = a.Value }).ToList());
+        }
+
         [HttpPost]
         public async Task<IActionResult> GetSystemHelpByKey(string key, string type)
         {

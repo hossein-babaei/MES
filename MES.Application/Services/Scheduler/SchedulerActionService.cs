@@ -114,15 +114,13 @@ namespace MES.Application.Services.Scheduler
             return vm;
         }
 
-        public async Task<List<SchedulerActionFilterViewModel>> GetFilterData(string keyword, string selected)
+        public async Task<List<SchedulerActionFilterViewModel>> GetFilterData(string keyword)
         {
-            var selectedArray = Array.Empty<string>();
-
-            if (!string.IsNullOrEmpty(selected))
-                selectedArray = selected.Split(',');
-
-            return await _repository.Get().AsNoTracking().Where(a => a.ActionName.Contains(keyword) && !selectedArray.Contains(a.RowId))
-                .ProjectTo<SchedulerActionFilterViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
+            if (string.IsNullOrWhiteSpace(keyword))
+                return new List<SchedulerActionFilterViewModel>();
+            else
+                return await _repository.Get().AsNoTracking().Where(a => a.ActionName.Contains(keyword))
+                    .ProjectTo<SchedulerActionFilterViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
 
         public async Task<List<RelatedActionViewModel>> GetRelatedActionByPlanRowId(string rowId)
