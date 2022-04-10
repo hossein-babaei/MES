@@ -14,16 +14,18 @@ namespace MES.Domain.CommandHandlers.Message.MessageGroup.Custom
     {
         private readonly IPresentationNotifier _notifier;
         private readonly IMessageGroupRepository _repository;
+        private readonly IMessageRoomUserRepository _messageRoomUserRepository;
 
-        public EditMessageGroupCustomHandler(IPresentationNotifier notifier, IMessageGroupRepository repository)
+        public EditMessageGroupCustomHandler(IPresentationNotifier notifier, IMessageGroupRepository repository, IMessageRoomUserRepository messageRoomUserRepository)
         {
             _notifier = notifier;
             _repository = repository;
+            _messageRoomUserRepository = messageRoomUserRepository;
         }
 
         public async Task<List<PresentationNotifierModel>> Handle(EditMessageGroupCustomCommand request, CancellationToken cancellationToken)
         {
-            var item = await _repository.Get().FirstOrDefaultAsync(a => a.RowId.Equals(request.RowId));
+            var item = await _repository.Get().Include(a => a.MessageRoom).ThenInclude(a => a.MessageRoomUsers_MessageRoomId).FirstOrDefaultAsync(a => a.RowId.Equals(request.RowId));
             if (item is null)
             {
                 _notifier.RaiseError("Error", Application.Library.Messages.ErrorMessage.ItemNotFound);
@@ -49,6 +51,19 @@ namespace MES.Domain.CommandHandlers.Message.MessageGroup.Custom
                 }
 
                 item.Avatar = fileName;
+            }
+
+            item.Title = request.Title;
+
+            _messageRoomUserRepository.DeleteRange(item.MessageRoom.MessageRoomUsers_MessageRoomId);
+
+            foreach (var user in request.SelectedUserIds)
+            {
+                _messageRoomUserRepository.Add(new Models.Message.MessageRoomUser
+                {
+                    MessageRoomId = item.MessageRoomId,
+                    UserId = user
+                });
             }
 
             _repository.Update(item);

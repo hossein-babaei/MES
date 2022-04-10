@@ -78,7 +78,6 @@
     <Folder Include="wwwroot\img\avatar\" />
     <Folder Include="wwwroot\img\chat-groups\" />
     <Folder Include="wwwroot\img\navigation-map\" />
-    <Folder Include="wwwroot\lib\kendo\" />
   </ItemGroup>
 
   <ItemGroup>
@@ -106,44 +105,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="Kendo.Core.Export">
-      <HintPath>WebAssembly\Kendo.Core.Export.dll</HintPath>
-    </Reference>
-    <Reference Include="Kendo.Mvc">
-      <HintPath>WebAssembly\Kendo.Mvc.dll</HintPath>
-    </Reference>
     <Reference Include="ResourceGenerator">
       <HintPath>WebAssembly\ResourceGenerator.dll</HintPath>
-    </Reference>
-    <Reference Include="Telerik.Documents.Core">
-      <HintPath>WebAssembly\Telerik.Documents.Core.dll</HintPath>
-    </Reference>
-    <Reference Include="Telerik.Documents.Fixed">
-      <HintPath>WebAssembly\Telerik.Documents.Fixed.dll</HintPath>
-    </Reference>
-    <Reference Include="Telerik.Documents.Flow">
-      <HintPath>WebAssembly\Telerik.Documents.Flow.dll</HintPath>
-    </Reference>
-    <Reference Include="Telerik.Documents.Flow.FormatProviders.Pdf">
-      <HintPath>WebAssembly\Telerik.Documents.Flow.FormatProviders.Pdf.dll</HintPath>
-    </Reference>
-    <Reference Include="Telerik.Documents.ImageUtils">
-      <HintPath>WebAssembly\Telerik.Documents.ImageUtils.dll</HintPath>
-    </Reference>
-    <Reference Include="Telerik.Documents.Spreadsheet">
-      <HintPath>WebAssembly\Telerik.Documents.Spreadsheet.dll</HintPath>
-    </Reference>
-    <Reference Include="Telerik.Documents.Spreadsheet.FormatProviders.OpenXml">
-      <HintPath>WebAssembly\Telerik.Documents.Spreadsheet.FormatProviders.OpenXml.dll</HintPath>
-    </Reference>
-    <Reference Include="Telerik.Documents.Spreadsheet.FormatProviders.Pdf">
-      <HintPath>WebAssembly\Telerik.Documents.Spreadsheet.FormatProviders.Pdf.dll</HintPath>
-    </Reference>
-    <Reference Include="Telerik.Documents.SpreadsheetStreaming">
-      <HintPath>WebAssembly\Telerik.Documents.SpreadsheetStreaming.dll</HintPath>
-    </Reference>
-    <Reference Include="Telerik.Zip">
-      <HintPath>WebAssembly\Telerik.Zip.dll</HintPath>
     </Reference>
   </ItemGroup>
 

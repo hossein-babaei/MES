@@ -113,10 +113,10 @@ namespace MES.Infra.Data.Repository.Message
             return await (from a in db.MessageRoomUser
                           where a.UserId.Equals(currentUserId)
                           join b in db.MessageRoom on a.MessageRoomId equals b.Id
+                          where !b.GroupId.HasValue
                           join c in db.MessageRoomUser on b.Id equals c.MessageRoomId
                           where c.UserId.Equals(otherUserId)
-                          join d in db.ApplicationUser on c.UserId equals d.Id
-                          select d).AnyAsync();
+                          select c).AnyAsync();
         }
 
         private bool Validation(CommandType commandType, MessageRoom MessageRoom)

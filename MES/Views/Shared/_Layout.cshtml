@@ -27,17 +27,7 @@
     <link href="~/lib/toastr.js/toastr.css" rel="stylesheet" />
     <link href="~/lib/select2/css/select2.min.css" rel="stylesheet" />
     <link href="~/lib/persian-date/persian-datepicker.min.css" rel="stylesheet" />
-    @RenderSection("TelerikCss", required: false)
-    @if (isRtl)
-    {
-        <link href="~/css/layout-rtl.min.css" rel="stylesheet" asp-append-version="true" />
-    }
-    else
-    {
-        <link href="~/css/layout.min.css" rel="stylesheet" asp-append-version="true" />
-    }
     <script src="~/core-ui/vendors/jquery/js/jquery.min.js"></script>
-    @RenderSection("TelerikJs", required: false)
     @RenderSection("Links", required: false)
     @*<link href="~/lib/uikit/css/uikit.min.css" rel="stylesheet" />
         <script src="~/lib/uikit/js/uikit-core.min.js"></script>*@

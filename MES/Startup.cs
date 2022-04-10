@@ -167,8 +167,6 @@ namespace MES
             services.AddSingleton(HtmlEncoder.Create(allowedRanges: new[] { UnicodeRanges.BasicLatin, UnicodeRanges.Arabic }));
             services.AddSingleton<GenerateViewNotification>();
 
-            // Add Kendo UI services to the services container
-            services.AddKendo();
             services.AddScoped<IAuthorizationHandler, PermissionHandler>();
 
             services.AddAuthorization(options =>

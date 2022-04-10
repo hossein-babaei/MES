@@ -1,17 +1,12 @@
 ﻿using Helpers;
-using Kendo.Mvc.Extensions;
-using Kendo.Mvc.UI;
 using MES.Domain.Models;
-using MES.Infra.Data.Context;
 using MES.Mvc.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using System;
 using System.ComponentModel.DataAnnotations;
-using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using X.PagedList;
@@ -28,7 +23,6 @@ using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Base.Interfaces;
 using MES.Application.Library.StaticContents;
 using MES.Application.Interfaces;
-using MES.Application.Library.Models;
 using Microsoft.Extensions.Caching.Memory;
 using MES.Application.Library.Extensions;
 

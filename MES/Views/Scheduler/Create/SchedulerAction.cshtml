@@ -79,7 +79,7 @@
                         <label asp-for="SelectedPlansId"></label>
                         @*<input asp-for="SelectedPlansId" type="hidden" />*@
                         <select name="SelectedPlansId[]" multiple class="ajax-select" data-remote-url="@Url.Action("SchedulerPlanFilter", "Scheduler")"
-                                data-placeholder="@Localizer["Search in scheduler plan titles"]" data-params=""></select>
+                                data-placeholder="@Localizer["Search in scheduler plan titles"]" data-params="" data-delay="300"></select>
 
                         @*<div @if (isRtl) { <text> class="k-rtl" </text> }>
 

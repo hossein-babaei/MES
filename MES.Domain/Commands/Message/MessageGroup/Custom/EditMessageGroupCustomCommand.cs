@@ -9,5 +9,6 @@ namespace MES.Domain.Commands.Message.MessageGroup.Custom
         public string Title { get; set; }
         public IFormFile Avatar { get; set; }
         public string UploadPath { get; set; }
+        public string[] SelectedUserIds { get; set; }
     }
 }

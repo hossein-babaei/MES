@@ -1,6 +1,4 @@
 ﻿using Helpers;
-using Kendo.Mvc.Extensions;
-using Kendo.Mvc.UI;
 using MES.Domain.Models;
 using MES.Infra.Data.Context;
 using MES.Mvc.Models;
@@ -324,65 +322,6 @@ namespace MES.Controllers
                 TempData.Put("Notification", _notification.GlobalFormInvalid());
 
             return Redirect(Request.Headers["Referer"].ToString());
-        }
-
-        [ActionType(SystemRouteTypes.Other)]
-        [Display(Name = "Edit Navigation Map Kendo")]
-        [ActionFunction("System Navigation Map")]
-        public async Task<JsonResult> NavigationMap_Edit([DataSourceRequest] DataSourceRequest request, [Bind(Prefix = "models")] IEnumerable<SystemNavigationMap> navigationMaps)
-        {
-            if (ModelState.IsValid)
-            {
-                foreach (var n in navigationMaps)
-                {
-                    if (await db.NavigationMap.AsNoTracking().AnyAsync(a => a.Sequence.Equals(n.Sequence) && a.ParentId.Equals(n.ParentId)))
-                    {
-                        var maxSeq = await db.NavigationMap.AsNoTracking().Where(a => a.ParentId.Equals(n.ParentId)).MaxAsync(a => a.Sequence);
-                        n.Sequence = maxSeq + 1;
-                    }
-
-                    var item = await db.NavigationMap.FindAsync(n.Id);
-
-                    if (item.Type.Equals(NavigationMapTypes.Url) && n.Type != NavigationMapTypes.Url)
-                        item.Url = null;
-                    else
-                        item.Url = n.Url;
-
-                    if (item.Title != n.Title)
-                    {
-                        var languageId = db.SystemLanguage.AsNoTracking().Single(a => a.Name.Equals(culture)).Id;
-
-                        var translateInfo = await db.SystemTranslate.AsNoTracking().FirstOrDefaultAsync(a => a.Key.Equals(item.Title) && a.Type.Equals(SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(languageId));
-                        translateInfo.Key = n.Title;
-                        translateInfo.LastModifiedDateTime = DateTime.Now;
-
-                        db.Update(translateInfo);
-                    }
-
-
-                    item.Title = n.Title;
-                    item.ParentId = n.ParentId;
-                    item.Sequence = n.Sequence;
-                    db.Update(item);
-
-                    try
-                    {
-                        await db.SaveChangesAsync();
-
-                        await db.Database.ExecuteSqlRawAsync("UPDATE NavigationMap SET IsChild=0");
-                        await db.Database.ExecuteSqlRawAsync("UPDATE NavigationMap SET IsChild=1 WHERE Id NOT IN (SELECT ParentId From NavigationMap)");
-
-                        await db.Database.ExecuteSqlRawAsync($"Update NavigationMap Set TreeId = dbo.CreateNavigationMapTreeId(Id) where TreeId.IsDescendantOf('{item.TreeId}') = 1");
-                    }
-                    catch (Exception e)
-                    {
-                        ModelState.AddModelError("Save error", e.Message);
-                    }
-                }
-            }
-
-            return Json(new[] { navigationMaps
-    }.ToTreeDataSourceResult(request, ModelState));
         }
 
         [HttpPost]

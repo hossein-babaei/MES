@@ -815,48 +815,57 @@ $(document).ready(function () {
     $.post('/Home/GetClientSideTranslates', {}, (r) => { systemTranslates = r }, 'json');
 });
 
-if ($('.ajax-select').length > 0) {
-    $.each($('.ajax-select'), (i, v) =>
-    {
-        const parameters = $(v).data('params');
+function resetSelect2Ajax(selector) {
+    $(selector).select2('destroy');
+    $(selector).off('select2:select');
 
-        $(v).select2({
-            width: '100%',
-            ajax: {
-                url: $(v).data('remote-url'),
-                delay: $(v).data('delay'),
-                dataType: 'json',
-                data: function (params) {
-                    if ($.trim(parameters) != '') {
-                        let paramObj = {},
-                            paramArr = parameters.replace('[', '').replace(']', '').split(',');
-                        $.each(paramArr, (i, v) => {
-                            let x = v.split(':');
-                            $.extend(paramObj, { [x[0]]: x[1] })
-                        })
-                        return $.extend({}, paramObj, { 'key': params.term });
-                    }
-                    else
-                        return { 'key': params.term };
-                },
-                processResults: function (data) {
-                    // Transforms the top-level key of the response object from 'items' to 'results'
-                    return {
-                        results: data
-                    };
-                },
-                cache: true
-            },
-            placeholder: $(v).data('placeholder'),
-            minimumInputLength: 3,
-            templateResult: formatSelect2AjaxTemplate
-        });
-    })
+    initSelect2Ajax($(selector));
 }
 
-$('.ajax-select').on('select2:select', function (e) {
-    console.log(e);
-});
+if ($('.ajax-select').length > 0) {
+    $.each($('.ajax-select'), (i, v) => {
+        initSelect2Ajax($(v));
+    });
+}
+
+function initSelect2Ajax(tag) {
+    const parameters = tag.data('params');
+    tag.select2({
+        width: '100%',
+        ajax: {
+            url: tag.data('remote-url'),
+            delay: tag.data('delay'),
+            dataType: 'json',
+            data: function (params) {
+                if ($.trim(parameters) != '') {
+                    let paramObj = {},
+                        paramArr = parameters.replace('[', '').replace(']', '').split(',');
+                    $.each(paramArr, (i, v) => {
+                        let x = v.split(':');
+                        $.extend(paramObj, { [x[0]]: x[1] })
+                    })
+                    return $.extend({}, paramObj, { 'key': params.term });
+                }
+                else
+                    return { 'key': params.term };
+            },
+            processResults: function (data) {
+                // Transforms the top-level key of the response object from 'items' to 'results'
+                return {
+                    results: data
+                };
+            },
+            cache: true
+        },
+        placeholder: tag.data('placeholder'),
+        minimumInputLength: 3,
+        templateResult: formatSelect2AjaxTemplate
+    });
+}
+
+//$('.ajax-select').on('select2:select', function (e) {
+//    console.log(e);
+//});
 
 function formatSelect2AjaxTemplate(result) {
     if (result.loading) {

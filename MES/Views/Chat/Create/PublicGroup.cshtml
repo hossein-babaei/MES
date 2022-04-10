@@ -2,27 +2,7 @@
 
 @{
     ViewData["Title"] = PgLocalizer["Create New Public Group"];
-    var lang = CultureInfo.CurrentCulture.Name;
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
-}
-
-@section TelerikCss{
-    <link href="~/lib/kendo/css/web/kendo.bootstrap-v4.min.css" rel="stylesheet" />
-    @if (isRtl)
-    {
-        <link href="~/lib/kendo/css/web/kendo.rtl.min.css" rel="stylesheet" />
-    }
-}
-
-@section TelerikJs{
-    <script src="~/lib/kendo/js/kendo.all.min.js"></script>
-    <script src="~/lib/kendo/js/kendo.aspnetmvc.min.js"></script>
-    <script src="@Url.Content("~/lib/kendo/js/cultures/kendo.culture." + lang + ".min.js")"></script>
-    <script src="@Url.Content("~/lib/kendo/js/messages/kendo.messages." + lang + ".min.js")"></script>
-    <script type="text/javascript">
-        //set the Kendo UI culture
-        kendo.culture("@lang");
-    </script>
 }
 
 @section Scripts{
@@ -66,7 +46,10 @@
             <div class="p-3">
                 <label asp-for="SelectedUsers"></label>
 
-                <div>
+                <select name="SelectedUserIds[]" multiple class="ajax-select" data-remote-url="@Url.Action("FilterUsers", "Chat")"
+                        data-placeholder="@Localizer["Search users"]" data-params="" data-delay="300"></select>
+
+                @*<div>
                     @(Html.Kendo().AutoComplete()
 .Name("Users")
 .DataTextField("Name")
@@ -104,7 +87,7 @@
                         </thead>
                         <tbody></tbody>
                     </table>
-                </div>
+                </div>*@
             </div>
 
 

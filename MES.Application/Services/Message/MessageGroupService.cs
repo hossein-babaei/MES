@@ -45,7 +45,8 @@ namespace MES.Application.Services.Message
                 Avatar = input.Avatar,
                 RowId = input.RowId,
                 Title = input.Title,
-                UploadPath = input.UploadPath
+                UploadPath = input.UploadPath,
+                SelectedUserIds = input.SelectedUserIds
             });
         }
 

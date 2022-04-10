@@ -115,27 +115,25 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Search User Or Group From Chat Sidebar (Ajax)")]
         [ActionFunction("System Online Chat")]
-        public async Task<JsonResult> ChatSidebarFilter(string text, string type)
+        public async Task<JsonResult> ChatSidebarFilter(string key, string type)
         {
             if (type == "User")
             {
-                var data = await _userManager.Users.Where(a => (a.Firstname + " " + a.Lastname).Contains(text)).Select(a => new
+                var data = await _userManager.Users.Where(a => (a.Firstname + " " + a.Lastname).Contains(key)).Select(a => new
                 {
-                    Id = a.Id,
-                    Name = a.Firstname + " " + a.Lastname,
-                    Type = type
+                    id = a.Id,
+                    text = a.Firstname + " " + a.Lastname
                 }).ToListAsync();
                 return Json(data);
             }
             else
             {
-                var group = await _messageGroupService.FindByTitle(text);
+                var group = await _messageGroupService.FindByTitle(key);
 
                 var data = group.Select(a => new
                 {
-                    Id = a.RowId,
-                    Name = a.Title,
-                    Type = type
+                    id = a.RowId,
+                    text = a.Title
                 }).ToList();
 
                 return Json(data);
@@ -454,28 +452,27 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Filter Users From Create Chat Group Form (Ajax)")]
         [ActionFunction("User Online Chat Group Management")]
-        public async Task<JsonResult> FilterUsers(string text, string selected)
+        public async Task<JsonResult> FilterUsers(string key)
         {
-            string userId = _userManager.GetUserId(User);
-
-            List<string> selectedUsers = new();
-            selectedUsers.Add(userId);
-
-            if (selected != null)
-                selectedUsers.AddRange(selected.Split(',').ToList());
-
-            return Json(await _userManager.Users.Where(a => !selectedUsers.Contains(a.Id) && (a.Firstname + " " + a.Lastname).Contains(text)).Select(a => new
+            if (string.IsNullOrWhiteSpace(key))
+                return Json(null);
+            else
             {
-                Id = a.Id,
-                Name = a.Firstname + " " + a.Lastname
-            }).ToListAsync());
+                string userId = _userManager.GetUserId(User);
+
+                return Json(await _userManager.Users.Where(a => !a.Id.Equals(userId) && (a.Firstname + " " + a.Lastname).Contains(key)).Select(a => new
+                {
+                    id = a.Id,
+                    text = a.Firstname + " " + a.Lastname
+                }).ToListAsync());
+            }
         }
 
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create New Chat Group")]
         [ActionFunction("User Online Chat Group Management")]
-        public async Task<IActionResult> CreateGroup(CreateGroupChatVM m)
+        public async Task<IActionResult> CreateGroup(CreateGroupChatVM m, string[] SelectedUserIds)
         {
             if (!ModelState.IsValid)
             {
@@ -487,7 +484,7 @@ namespace MES.Controllers
 
             var commandModel = new CreateRoomWithDependencyViewModel
             {
-                CommaSepratedSlectedUsers = m.SelectedUsers,
+                CommaSepratedSlectedUsers = string.Join(',', SelectedUserIds),
                 Title = m.Title,
                 UserId = userId,
                 GroupType = MessageGroupTypes.Private
@@ -599,7 +596,7 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Chat Group")]
         [ActionFunction("User Online Chat Group Management")]
-        public async Task<IActionResult> EditGroup(EditGroupChatVM m)
+        public async Task<IActionResult> EditGroup(EditGroupChatVM m, string[] SelectedUserIds)
         {
             if (!ModelState.IsValid)
             {
@@ -611,6 +608,7 @@ namespace MES.Controllers
                 Avatar = m.Avatar,
                 RowId = m.RowId,
                 Title = m.Title,
+                SelectedUserIds = SelectedUserIds,
                 UploadPath = Path.Combine(_environment.WebRootPath, "img", "chat-groups")
             }));
 
@@ -699,7 +697,7 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Public Chat Group")]
         [ActionFunction("System Online Chat Group Management")]
-        public async Task<IActionResult> CreatePublicGroup(CreateGroupChatVM m)
+        public async Task<IActionResult> CreatePublicGroup(CreateGroupChatVM m, string[] SelectedUserIds)
         {
             if (!ModelState.IsValid)
             {
@@ -711,7 +709,7 @@ namespace MES.Controllers
             
             var commandModel = new CreateRoomWithDependencyViewModel
             {
-                CommaSepratedSlectedUsers = m.SelectedUsers,
+                CommaSepratedSlectedUsers = string.Join(',', SelectedUserIds),
                 Title = m.Title,
                 UserId = userId,
                 GroupType = MessageGroupTypes.Public

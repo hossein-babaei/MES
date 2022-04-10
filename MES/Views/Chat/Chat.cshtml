@@ -11,25 +11,6 @@
     var userProfile = memoryCache.Get<MES.Application.Library.Models.UserProfileModel>($"{MemoryCacheIds.UserProfile.ToString()}-{User.FindFirstValue(ClaimTypes.NameIdentifier)}");
 }
 
-@section TelerikCss{
-    <link href="~/lib/kendo/css/web/kendo.bootstrap-v4.min.css" rel="stylesheet" />
-    @if (isRtl)
-    {
-        <link href="~/lib/kendo/css/web/kendo.rtl.min.css" rel="stylesheet" />
-    }
-}
-
-@section TelerikJs{
-    <script src="~/lib/kendo/js/kendo.all.min.js"></script>
-    <script src="~/lib/kendo/js/kendo.aspnetmvc.min.js"></script>
-    <script src="@Url.Content("~/lib/kendo/js/cultures/kendo.culture." + lang + ".min.js")"></script>
-    <script src="@Url.Content("~/lib/kendo/js/messages/kendo.messages." + lang + ".min.js")"></script>
-    <script type="text/javascript">
-        //set the Kendo UI culture
-        kendo.culture("@lang");
-    </script>
-}
-
 @section Scripts{
     <script src="~/lib/ckeditor5/build/ckeditor.js"></script>
     <script src="~/lib/ckeditor5/build/translations/fa.js"></script>
@@ -60,40 +41,18 @@
                 <div class="card-header">
                     <div class="row">
                         <div class="col-4">
-                            <select id="autocomplete-type" class="form-control">
+                            <select id="autocomplete-type" class="form-control select-single">
                                 <option value="User" selected="selected">@Localizer["User"]</option>
                                 <option value="Group">@Localizer["Group"]</option>
                             </select>
                         </div>
                         <div class="col-8">
-                            <div @if (isRtl) { <text> class="k-rtl" </text> }>
 
+                            <select class="ajax-select" data-remote-url="@Url.Action("ChatSidebarFilter", "Chat")"
+                                    data-placeholder="@Localizer["Search users or groups"]" data-params="[type:User]" data-delay="300">
+                                <option></option>
+                            </select>
 
-                                @(Html.Kendo().AutoComplete()
-    .Name("Users")
-    .DataTextField("Name")
-    .Filter("contains")
-    .MinLength(3).Delay(300)
-    .HtmlAttributes(new { style = "width:100%; height:35px;" })
-    .Placeholder($"{Localizer["Search users or groups"]}")
-    .Events(e =>
-    {
-        e.DataBound("onDataBound");
-        e.Select("UserSelect");
-    })
-    .DataSource(source =>
-    {
-        source
-        .Read(read =>
-        {
-            read.Action("ChatSidebarFilter", "Chat")
-            .Data("onAdditionalData");
-        })
-        .ServerFiltering(true);
-    })
-)
-
-                            </div>
                         </div>
                     </div>
                 </div>

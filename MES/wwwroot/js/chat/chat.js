@@ -221,21 +221,25 @@ function toggleSidebar() {
     $('#chat-sidebar').toggleClass('sm-hidden');
 }
 
-function onAdditionalData() {
-    return {
-        text: $('#Users').val(),
-        type: $('#autocomplete-type').val()
-    };
-}
+$('.select-single').select2({ width: '100%' });
 
-function onDataBound(e) {
-    console.log(e);
-}
+$('#autocomplete-type').on('change', (e) => {
+    var filterType = $(e.target).val();
+    $('.ajax-select').data('params', `[type:${filterType}]`);
+    resetSelect2Ajax('.ajax-select');
 
-function UserSelect(e) {
-    var DataItem = this.dataItem(e.item.index());
-    var searchType = DataItem.Type;
-    var id = DataItem.Id;
+    $('.ajax-select').on('select2:select', function (e) {
+        userSelect('.ajax-select');
+    });
+});
+
+$('.ajax-select').on('select2:select', function (e) {
+    userSelect('.ajax-select');
+});
+
+function userSelect(selector) {
+    var searchType = $('#autocomplete-type').val();
+    var id = $(selector).val();
 
     var url = "/Chat/IsUserInHistory";
     if (searchType == 'Group') {
@@ -304,8 +308,17 @@ function selectChatRemote(itemId, type) {
             $('#chat-content .user-name').text($('#chat-content #chat-partner-name').val());
             var avatar = $('#chat-content #chat-partner-avatar').val();
             if (avatar != '') {
-                $('#chat-content .user-avatar').prop('src', '/img/avatar/' + avatar);
+                if (type == 'Group')
+                    $('#chat-content .user-avatar').prop('src', '/img/chat-groups/' + avatar);
+                else
+                    $('#chat-content .user-avatar').prop('src', '/img/avatar/' + avatar);
+            } else {
+                if (type == 'Group')
+                    $('#chat-content .user-avatar').prop('src', '/img/group-chat.png');
+                else
+                    $('#chat-content .user-avatar').prop('src', '/img/user-icon.png');
             }
+
             $('#chat-content .card-body').animate({ scrollTop: $('#chat-content .card-body')[0].scrollHeight }, 500);
         },
         error: function (e) {
