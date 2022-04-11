@@ -65,10 +65,10 @@ namespace MES.Domain.CommandHandlers.Scheduler.SchedulerPlan.Custom
                     Frequency = request.Frequency,
                     RecursEvery = request.RecursEvery,
                     DailyFrequenceType = request.DailyFrequenceType,
-                    Weekdays = request.Frequency.Equals((byte)SchedulerPlanFrequency.Weekly) ? request.Weekdays : null
+                    Weekdays = request.Frequency.Equals(SchedulerPlanFrequency.Weekly) ? request.Weekdays : null
                 };
 
-                if (request.DailyFrequenceType.Equals((byte)SchedulerPlanDailyFrequence.OccursEvery))
+                if (request.DailyFrequenceType.Equals(SchedulerPlanDailyFrequence.OccursEvery))
                 {
                     if (request.DailyEveryTime < 1)
                     {
@@ -76,7 +76,7 @@ namespace MES.Domain.CommandHandlers.Scheduler.SchedulerPlan.Custom
                         return await Task.FromResult(_notifier.GetAll());
                     }
 
-                    if (request.Frequency.Equals((byte)SchedulerPlanFrequency.Monthly))
+                    if (request.Frequency.Equals(SchedulerPlanFrequency.Monthly))
                     {
                         if (request.DayOfMonth < 1 && request.DayOfMonth > 12)
                         {

@@ -136,8 +136,8 @@ function removePlan(t) {
 $(document).ready(function () {
     selectedActions = $('#SelectedActionIds').val().split(',');
 
-    var type = $('#type-select').val();
-    if (type == 0) {
+    var type = $('#type-select option:selected').data('int');
+    if (type == SchedulerPlanTypes.oneTime) {
         $('#append1').html($('#one-time-picker-input').html());
         initializeDateTimePicker(DateTimePickerType.date, '.date-picker');
         initializeDateTimePicker(DateTimePickerType.time, '.time-picker');
@@ -147,17 +147,17 @@ $(document).ready(function () {
         initializeDateTimePicker(DateTimePickerType.date, '.date-picker');
         initializeDateTimePicker(DateTimePickerType.nullableDate, '.nullable-date-picker');
 
-        var frequency = $('#Frequency').val();
-        if (frequency == 0) {
+        var frequency = $('#Frequency option:selected').data('int');
+        if (frequency == SchedulerPlanFrequency.daily) {
             $('#append2').html($('#daily-recurs').html());
-        } else if (frequency == 1) {
+        } else if (frequency == SchedulerPlanFrequency.weekly) {
             $('#append2').html($('#weekdays-content').html());
         } else {
             $('#append2').html($('#monthly-content').html());
         }
 
-        var dailyFrequenceType = $('#DailyFrequenceType').val();
-        if (dailyFrequenceType == 0) {
+        var dailyFrequenceType = $('#DailyFrequenceType option:selected').data('int')
+        if (dailyFrequenceType == SchedulerPlanDailyFrequence.occursOnce) {
             $('#append3').html($('#occurs-once-daily-content').html());
             initializeDateTimePicker(DateTimePickerType.time, '.time-picker');
         } else {

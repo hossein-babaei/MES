@@ -40,8 +40,7 @@ function getTree(itemId = 0, level = -1, isCheckbox = false, checkboxValue = -1,
             if ($('.select2-multiple').length > 0) {
                 $('.select2-multiple').select2(
                     {
-                        width: '100%',
-                        theme: 'bootstrap'
+                        width: '100%'
                     }
                 );
                 $('.select2-multiple').on('select2:opening', function (e) {

@@ -67,7 +67,12 @@
                         </td>
                         <td>@i</td>
                         <td title="@item.LanguageName"><i class="flag-icon flag-icon-@item.RegionShortName.ToLowerInvariant() h5 m-0"></i></td>
-                        <td class="editable" data-initial-val="@item.Type" data-val="" data-input-type="@((int)InlineEditDataType.Enum)" data-enum-name="SystemTranslateTypes" data-col-name="Type">@itemType</td>
+
+                        <td class="editable" data-initial-val="@((int)item.Type)" data-initial-text="@itemType" data-val="" data-text=""
+                            data-input-type="@((int)InlineEditDataType.Enum)" data-enum-name="SystemTranslateTypes" data-col-name="Type">
+                            @itemType
+                        </td>
+
                         <td class="h6 editable" data-initial-val="@item.Key" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Key">@item.Key</td>
                         @if (string.IsNullOrWhiteSpace(item.Value))
                         {

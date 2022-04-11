@@ -2,8 +2,8 @@
 var selectedPlans = [];
 
 $('#ActionType').on('change', function () {
-    var value = $(this).val();
-    if (value == 0) {
+    var value = $(this).find('option:selected').data('int');
+    if (value == SchedulerActionTypes.apiCall) {
         $('#append').html($('#parameter-input').html());
     } else {
         $('#append').html($('#query-string-input').html());
@@ -136,7 +136,7 @@ function removePlan(t) {
 function submitForm() {
     var form = $('#edit-form');
     if (form.valid() == true) {
-        if ($('#ActionType').val() == 0) {
+        if ($('#ActionType option:selected').data('int') == SchedulerActionTypes.apiCall) {
             if ($.trim(form.find('#BaseUrl').val()) == '') {
                 form.find('#BaseUrl').get(0).focus();
                 return false;
@@ -154,8 +154,8 @@ function submitForm() {
 $(document).ready(function () {
     selectedPlans = $('#SelectedPlansId').val().split(',');
 
-    var type = $('#ActionType').val();
-    if (type == 0) {
+    var type = $('#ActionType option:selected').data('int');
+    if (type == SchedulerActionTypes.apiCall) {
         $('#append').html($('#parameter-input').html());
 
         $('#parameter-input li').each(function () {

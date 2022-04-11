@@ -50,3 +50,32 @@ const NavigationMapTypes =
     'function': 2
 }
 Object.freeze(NavigationMapTypes);
+
+const SchedulerPlanTypes =
+{
+    'oneTime': 0,
+    'recurring': 1
+}
+Object.freeze(SchedulerPlanTypes);
+
+const SchedulerPlanFrequency =
+{
+    'daily': 0,
+    'weekly': 1,
+    'monthly': 2
+}
+Object.freeze(SchedulerPlanFrequency);
+
+const SchedulerPlanDailyFrequence =
+{
+    'occursOnce': 0,
+    'occursEvery': 1
+}
+Object.freeze(SchedulerPlanDailyFrequence);
+
+const SchedulerActionTypes =
+{
+    'apiCall': 0,
+    'ExecuteQuery': 1
+}
+Object.freeze(SchedulerActionTypes);

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using MES.Application.Library.Attributes;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MES.Application.SearchModels
@@ -34,5 +35,11 @@ namespace MES.Application.SearchModels
         public string RolePermissionType { get; set; }
 
         public ICollection<SystemSecurityUserPermissionTypeSearchModel> Types_UserPermissionId { get; set; }
+    }
+
+    [SearchModelPath("/Account/UserPermission_Search", "")]
+    public class SystemSecurityUserPermissionTreeSearchModel
+    {
+        public string Title { get; set; }
     }
 }

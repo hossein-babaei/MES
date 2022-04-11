@@ -43,10 +43,16 @@ function saveInlineEditToServer(rowId, colName, value) {
 //revert all changes that made to the TD
 function discardInlineEditChanges(li) {
     const td = $($(li).parents('.ctxmenu').data('event')),
+        type = td.data('input-type'),
         initialValue = td.data('initial-val'),
         colName = td.data('col-name');
 
-    td.text(initialValue);
+    if (type == InlineEditDataType.enum) {
+        td.text(td.data('initial-text'));
+        td.data('text', '');
+    } else 
+        td.text(initialValue);
+
     td.data('val', '');
     td.removeClass('edited');
 
@@ -60,10 +66,17 @@ function cancelInlineEdit(t) {
         initialValue = td.data('initial-val'),
         newValue = td.data('val');
 
-    if (newValue != '')
-        td.text(newValue);
-    else
-        td.text(initialValue);
+    if (type == InlineEditDataType.enum) {
+        if (newValue != '')
+            td.text(td.data('text'));
+        else
+            td.text(td.data('initial-text'));
+    } else {
+        if (newValue != '')
+            td.text(newValue);
+        else
+            td.text(initialValue);
+    }
 
     if (type == InlineEditDataType.number) {
         let thisTdIndex = 0,
@@ -94,7 +107,7 @@ function saveInlineEdit(t) {
     if (type == InlineEditDataType.text || type == InlineEditDataType.date) {
         newVal = td.find('input').val();
         newVal = $.trim(newVal);
-        if (newVal == '') {
+        if (newVal == '' && (initialValue != '---' && initialValue != '')) {
             isValid = false;
             notify(translate('Form validation was failed. Please review your information.'), 'error');
         } else {
@@ -110,7 +123,8 @@ function saveInlineEdit(t) {
         }
     } else if (type == InlineEditDataType.enum) {
 
-        newVal = td.find('select').val();
+        let selectTag = td.find('select');
+        newVal = selectTag.val();
         if (!td.hasClass('edited'))
             if (newVal != initialValue)
                 td.addClass('edited');
@@ -119,7 +133,8 @@ function saveInlineEdit(t) {
             td.removeClass('edited');
 
         td.data('val', newVal);
-        td.text(newVal);
+        td.data('text', selectTag.find('option:selected').text());
+        td.text(selectTag.find('option:selected').text());
 
     } else if (type == InlineEditDataType.bool) {
         newVal = 'false';
@@ -204,11 +219,11 @@ function makeTdEditable(td) {
         const enumName = tag.data('enum-name');
         $.post('/get-enum-values', { 'enumName': enumName }, function (r) {
             optTag = '';
-            $.each(r, function (i, v) {
-                if (initialValue == v.Name)
-                    optTag += `<option value="${v.Name}" selected="selected">${v.Name}</option>`;
+            $.each(r, function (i, v2) {
+                if (v == v2.Value)
+                    optTag += `<option value="${v2.Value}" selected="selected">${v2.Name}</option>`;
                 else
-                    optTag += `<option value="${v.Name}">${v.Name}</option>`;
+                    optTag += `<option value="${v2.Value}">${v2.Name}</option>`;
             });
             let select = '<div class="td-input-container">' +
                 '<select class="td-input">' + optTag + '</select>' +

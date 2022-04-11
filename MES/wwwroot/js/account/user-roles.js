@@ -51,7 +51,6 @@ function removeRole(roleId, roleName) {
 
 $(document).ready(function () {
     $('#role-select').select2({
-        width: '100%',
-        theme: 'bootstrap'
+        width: '100%'
     });
 });

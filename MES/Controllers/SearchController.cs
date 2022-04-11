@@ -31,7 +31,9 @@ namespace MES.Mvc.Controllers
         private readonly ISystemLanguageService _systemLanguageService;
         private readonly ISystemTranslateService _systemTranslateService;
 
-        public SearchController(IMemoryCache memoryCache, IDistributedCache distributedCache, ISystemUserService userService, IAdvancedSearchService advancedSearch, IMapper autoMapper, IStringLocalizer<MessageResource> localizer, ISystemLoginSliderService loginSliderService, ISystemLanguageService systemLanguageService, ISystemTranslateService systemTranslateService)
+        private readonly IStringLocalizer<ViewResource> _viewLocalizer;
+
+        public SearchController(IMemoryCache memoryCache, IDistributedCache distributedCache, ISystemUserService userService, IAdvancedSearchService advancedSearch, IMapper autoMapper, IStringLocalizer<MessageResource> localizer, ISystemLoginSliderService loginSliderService, ISystemLanguageService systemLanguageService, ISystemTranslateService systemTranslateService, IStringLocalizer<ViewResource> viewLocalizer)
         {
             _memoryCache = memoryCache;
             _distributedCache = distributedCache;
@@ -42,6 +44,7 @@ namespace MES.Mvc.Controllers
             _loginSliderService = loginSliderService;
             _systemLanguageService = systemLanguageService;
             _systemTranslateService = systemTranslateService;
+            _viewLocalizer = viewLocalizer;
         }
 
         [HttpPost("/get-enum-values")]
@@ -58,7 +61,7 @@ namespace MES.Mvc.Controllers
             var res = new List<EnumNameValuePairVM>();
             foreach (var item in data)
             {
-                res.Add(new EnumNameValuePairVM { Name = item.EnumValName, Value = item.EnumValValue });
+                res.Add(new EnumNameValuePairVM { Name = _viewLocalizer[item.EnumValName], Value = item.EnumValValue });
             }
             return Json(res.OrderBy(a => a.Value));
         }
@@ -129,7 +132,7 @@ namespace MES.Mvc.Controllers
 
         #region SystemUser
         [HttpPost]
-        public async Task<IActionResult> SystemUserListViewModel(PagedListRequestModel request)
+        public async Task<IActionResult> SystemUserListSearchModel(PagedListRequestModel request)
         {
             ViewData["Data"] = await _userService.SystemUserListSearch(request, "RegisterDate", "desc");
 

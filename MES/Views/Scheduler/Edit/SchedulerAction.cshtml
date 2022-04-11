@@ -71,8 +71,8 @@
                     <div class="form-group col-12">
                         <label asp-for="ActionType"></label>
                         <select asp-for="ActionType" class="form-control form-control-sm">
-                            <!option value="@((byte)SchedulerActionTypes.ApiCall)" @(Model.ActionType.Equals((byte)SchedulerActionTypes.ApiCall) ? "selected" : "")>@Localizer["Api Call"]</!option>
-                            <!option value="@((byte)SchedulerActionTypes.ExecuteQuery)" @(Model.ActionType.Equals((byte)SchedulerActionTypes.ExecuteQuery) ? "selected" : "")>@Localizer["Execute Query"]</!option>
+                            <!option data-int="@((int)SchedulerActionTypes.ApiCall)" value="@(SchedulerActionTypes.ApiCall)" @(Model.ActionType.Equals(SchedulerActionTypes.ApiCall) ? "selected" : "")>@Localizer["Api Call"]</!option>
+                            <!option data-int="@((int)SchedulerActionTypes.ExecuteQuery)" value="@(SchedulerActionTypes.ExecuteQuery)" @(Model.ActionType.Equals(SchedulerActionTypes.ExecuteQuery) ? "selected" : "")>@Localizer["Execute Query"]</!option>
                         </select>
                         <span asp-validation-for="ActionType" class="text-danger"></span>
                     </div>
@@ -90,17 +90,17 @@
                             @foreach (var item in Model.SchedulerPlans)
                             {
                                 string type = Localizer["Recurring"];
-                                if (item.Type.Equals((byte)SchedulerPlanTypes.OneTime))
+                                if (item.Type.Equals(SchedulerPlanTypes.OneTime))
                                 {
                                     type = Localizer["One Time"];
                                 }
 
                                 string frequency = Localizer["Daily"];
-                                if (item.Frequency.Equals((byte)SchedulerPlanFrequency.Weekly))
+                                if (item.Frequency.Equals(SchedulerPlanFrequency.Weekly))
                                 {
                                     frequency = Localizer["Weekly"];
                                 }
-                                else if (item.Frequency.Equals((byte)SchedulerPlanFrequency.Monthly))
+                                else if (item.Frequency.Equals(SchedulerPlanFrequency.Monthly))
                                 {
                                     frequency = Localizer["Monthly"];
                                 }
@@ -219,7 +219,7 @@
                 <div class="col-12">
                     <h5 class="text-center">@Localizer["Url Parameter(s) List"] (<span>@queryString.Length</span>)</h5>
                     <ul class="list-group">
-                        @if (Model.ActionType.Equals((byte)SchedulerActionTypes.ApiCall) && !string.IsNullOrWhiteSpace(Model.QueryString))
+                        @if (Model.ActionType.Equals(SchedulerActionTypes.ApiCall) && !string.IsNullOrWhiteSpace(Model.QueryString))
                         {
                             foreach (var qs in queryString)
                             {

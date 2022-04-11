@@ -123,7 +123,7 @@ namespace MES.Mvc.Controllers
                 else if (input.Column == "Value")
                     item.Value = input.Value;
                 else if (input.Column == "Type")
-                    item.Type = input.Value.GetEnumValue<SystemTranslateTypes>();
+                    item.Type = Convert.ToInt32(input.Value).GetEnumValue<SystemTranslateTypes>();
 
                 try
                 {
@@ -147,7 +147,7 @@ namespace MES.Mvc.Controllers
                 else if (input.Column == "Value")
                     item.Value = input.Value;
                 else if (input.Column == "Type")
-                    item.Type = input.Value.GetEnumValue<SystemTranslateTypes>();
+                    item.Type = Convert.ToInt32(input.Value).GetEnumValue<SystemTranslateTypes>();
 
                 cachedData.SystemTranslatesChangedId.Add(item.Id);
 
