@@ -1,0 +1,114 @@
+﻿@using Helpers
+@using MES.Application.Web.Extensions;
+
+@{
+    Layout = null;
+    string lang = CultureInfo.CurrentCulture.Name;
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+<!DOCTYPE html>
+
+<html lang="@lang" @if (isRtl) { <text> dir="rtl" </text> }>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>@Localizer["Rendered Form"]</title>
+    <!-- Icons-->
+    <link href="~/core-ui/vendors/coreui/icons/css/coreui-icons.min.css" rel="stylesheet">
+    <link href="~/core-ui/vendors/flag-icon-css/css/flag-icon.min.css" rel="stylesheet">
+    <link href="~/core-ui/vendors/font-awesome/css/font-awesome.min.css" rel="stylesheet">
+    <link href="~/core-ui/vendors/simple-line-icons/css/simple-line-icons.css" rel="stylesheet">
+    <!-- Main styles for this application-->
+    <link href="~/core-ui/css/style.css" rel="stylesheet" asp-append-version="true">
+    <link href="~/lib/select2/css/select2.min.css" rel="stylesheet" />
+    <link href="~/lib/persian-date/persian-datepicker.min.css" rel="stylesheet" />
+    @if (isRtl)
+    {
+        <link href="~/css/layout-rtl.min.css" rel="stylesheet" asp-append-version="true" />
+    }
+    else
+    {
+        <link href="~/css/layout.min.css" rel="stylesheet" asp-append-version="true" />
+    }
+    <script src="~/core-ui/vendors/jquery/js/jquery.min.js"></script>
+</head>
+<body>
+
+    <div id="main">
+        @Html.Raw(ViewData["Data"].ToString())
+    </div>
+
+    @if (TempData["NotificationList"] is not null)
+    {
+        var notifications = TempData.Get<List<MES.Application.Library.PresentationNotifier.PresentationNotifierModel>>("NotificationList");
+        if (notifications.Any())
+        {
+            <partial name="_NotificationModal" model="notifications" />
+        }
+    }
+
+    <partial name="_Preloader" />
+
+    <input id="is-rtl" type="hidden" value="@Convert.ToInt32(isRtl)" />
+    <input id="current-year" type="hidden" value="@CultureInfo.CurrentCulture.Calendar.GetYear(DateTime.Now)" />
+    <input id="current-language" type="hidden" value="@CultureInfo.CurrentCulture.TwoLetterISOLanguageName" />
+
+    <!-- Bootstrap and necessary plugins-->
+    <script src="~/core-ui/vendors/popper.js/js/popper.min.js"></script>
+    <script src="~/core-ui/vendors/bootstrap/js/bootstrap.min.js"></script>
+    <script src="~/core-ui/vendors/coreui/coreui-pro/js/coreui.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-ajax-unobtrusive/dist/jquery.unobtrusive-ajax.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/core-ui/vendors/jquery-ui-dist/js/jquery-ui.min.js"></script>
+    <script src="~/lib/js-cookie/src/js.cookie.min.js"></script>
+    <script src="~/lib/shortcut/shortcut.min.js"></script>
+    <script src="~/lib/select2/js/select2.min.js"></script>
+    <script src="~/lib/persian-date/persian-date.min.js"></script>
+    <script src="~/lib/persian-date/persian-datepicker.min.js"></script>
+    <environment include="Development">
+        <script src="~/js/enums.js" asp-append-version="true"></script>
+        <script src="~/js/layout.js" asp-append-version="true"></script>
+        <script src="~/js/workflow/process-item.js" asp-append-version="true"></script>
+    </environment>
+    <environment exclude="Development">
+        <script src="~/js/enums.min.js" asp-append-version="true"></script>
+        <script src="~/js/layout.min.js" asp-append-version="true"></script>
+        <script src="~/js/workflow/process-item.min.js" asp-append-version="true"></script>
+    </environment>
+
+    @if (TempData["Notification"] is not null)
+    {
+        var notifications = TempData.Get<List<ViewNotification>>("Notification");
+        <script>
+            toastr.options = {
+                "closeButton": true,
+                "progressBar": true,
+                "timeOut": "8000",
+                "positionClass": "toast-bottom-right"
+            }
+        @if (isRtl)
+        {
+            <text>toastr.options.rtl = true; toastr.options.positionClass = "toast-bottom-left";</text>
+        }
+        @foreach (var notification in notifications)
+        {
+            switch (notification.Type)
+            {
+                case ViewNotificationTypes.success:
+                    <text>toastr.success('@notification.Description', '@notification.Title');</text>
+                    break;
+                case ViewNotificationTypes.error:
+                    <text>toastr.error('@notification.Description', '@notification.Title');</text>
+                    break;
+                default:
+                    <text>toastr.error('', '');</text>
+                    break;
+            }
+        }
+        </script>
+    }
+</body>
+</html>

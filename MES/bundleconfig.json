@@ -418,5 +418,11 @@
     "inputFiles": [
       "wwwroot/js/tree.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/workflow/process-item.min.js",
+    "inputFiles": [
+      "wwwroot/js/workflow/process-item.js"
+    ]
   }
 ]

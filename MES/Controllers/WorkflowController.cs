@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
+using RestSharp;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -435,6 +436,33 @@ namespace MES.Mvc.Controllers
                 }
 
             return Json(new { status, message = result });
+        }
+
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Workflow Message Move To Folder (Category)")]
+        [ActionFunction("Workflow Messages")]
+        public IActionResult ProcessItem(string url)
+        {
+            var authCoockie = HttpContext.Request.Cookies[".AspNetCore.Identity.Application"];
+
+            var client = new RestClient("https://localhost:44351/");
+            var request = new RestRequest(url, Method.GET).AddCookie(".AspNetCore.Identity.Application", authCoockie);
+            var result = client.Get(request);
+
+            if (result.IsSuccessful)
+            {
+                var content = result.Content;
+                if (content.Contains("modal-dialog"))
+                {
+                    ViewData["Data"] = content.Replace("<button class=\"close\" type=\"button\" data-dismiss=\"modal\" aria-label=\"Close\"><span aria-hidden=\"true\">×</span></button>", "")
+                        .Replace("<button class=\"btn btn-secondary\" type=\"button\" data-dismiss=\"modal\">Close</button>", "");
+                    return View("RenderPartial");
+                }
+                else
+                    return Content(content);
+            }
+
+            return NotFound();
         }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using MES.Application.Library.Attributes;
+using MES.Domain.Models.System;
 using MES.Domain.Models.Workflow;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -58,11 +59,6 @@ namespace MES.Domain.Models
         public long SubModuleId { get; set; }
         public SystemSubModule SystemSubModule { get; set; }
 
-        [Display(Name = "SystemFunction**SystemModel")]
-        [ForeignKey(nameof(SystemModel))]
-        public long? SystemModelId { get; set; }
-        public SystemModel SystemModel { get; set; }
-
         public ICollection<SystemNavigationMap> NavigationMaps_FunctionId { get; set; }
         public ICollection<SystemColumn> SystemColumns_SystemFunctionId { get; set; }
         public ICollection<SystemRoute> SystemSecurityRoutes_FunctionId { get; set; }
@@ -73,6 +69,8 @@ namespace MES.Domain.Models
         public ICollection<SystemSecurityRolePermission> SystemSecurityRolePermissions_FunctionId { get; set; }
 
         public ICollection<WorkflowStep> WorkflowSteps_FunctionId { get; set; }
+
+        public ICollection<SystemFunctionModel> SystemFunctionModels_SystemFunctionId { get; set; }
 
         [Required]
         [IgnoreProperty]

@@ -367,6 +367,11 @@ namespace MES.Controllers
             var currentFunctions = await db.SystemFunction.AsNoTracking().ToListAsync();
             List<SystemFunction> functionsToBeRemove = new();
 
+            var currentSystemModels = await db.SystemModel.AsNoTracking().ToListAsync();
+            var currentFunctionModels = await db.SystemFunctionModels.AsNoTracking().ToListAsync();
+            List<SystemFunctionModel> functionModelsToBeRemove = new();
+            List<SystemFunctionModel> freshFunctionModels = new();
+
             #region Modules
 
             var freshModules = freshData.Select(a => a.ModuleName).Distinct().Where(a => !string.IsNullOrWhiteSpace(a));
@@ -550,6 +555,18 @@ namespace MES.Controllers
             {
                 long functionId = currentFunctions.Single(a => a.Name == item.FunctionName).Id;
 
+                #region SystemModel
+                if (!string.IsNullOrWhiteSpace(item.ModelName))
+                {
+                    var modelInfo = currentSystemModels.Where(a => a.Name == item.ModelName).Select(a => new { a.Id, a.Name }).SingleOrDefault();
+                    if (modelInfo is null)
+                        return NotFound("Please Update System Models From /Development/UpdateModels");
+
+                    freshFunctionModels.Add(new SystemFunctionModel { SystemFunctionId = functionId, SystemModelId = modelInfo.Id });
+                }
+                #endregion
+
+
                 if (currentData.Any(a => a.ActionName.Equals(item.ActionName) && a.ControllerName.Equals(item.ControllerName) && a.Type.Equals(item.Type)))
                 {
                     var currentItem = currentData.Single(a => a.ActionName.Equals(item.ActionName) && a.ControllerName.Equals(item.ControllerName) && a.Type.Equals(item.Type));
@@ -578,6 +595,25 @@ namespace MES.Controllers
                     isChanged = true;
                 }
 
+            }
+
+            #region SystemModel
+            foreach (var item in freshFunctionModels)
+            {
+                if (currentFunctionModels.Any(a => a.SystemFunctionId.Equals(item.SystemFunctionId) && a.SystemModelId.Equals(item.SystemModelId)))
+                    currentFunctionModels.Remove(currentFunctionModels.Single(a => a.SystemFunctionId.Equals(item.SystemFunctionId) && a.SystemModelId.Equals(item.SystemModelId)));
+                else
+                {
+                    db.Add(item);
+                    isChanged = true;
+                }
+            }
+            #endregion
+
+            if (currentFunctionModels.Any())
+            {
+                db.RemoveRange(currentFunctionModels.AsEnumerable());
+                isChanged = true;
             }
 
             if (currentData.Any())

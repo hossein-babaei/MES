@@ -8,5 +8,10 @@ namespace MES.Application.Library.Attributes
         {
 
         }
+        
+        public ActionFunctionAttribute(string FunctionName, string ModelName)
+        {
+
+        }
     }
 }

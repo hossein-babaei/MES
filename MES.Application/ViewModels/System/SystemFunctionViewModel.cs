@@ -17,7 +17,6 @@ namespace MES.Application.ViewModels.System
         public DateTime? ValidTo { get; set; }
         public string CreatorId { get; set; }
         public long SubModuleId { get; set; }
-        public long? SystemModelId { get; set; }
         public string RowId { get; set; }
     }
 

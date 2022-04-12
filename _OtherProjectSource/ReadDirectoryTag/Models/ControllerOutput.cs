@@ -9,6 +9,7 @@
         public string SubModuleName { get; set; }
         public string SubModuleShortName { get; set; }
         public string FunctionName { get; set; }
+        public string ModelName { get; set; }
 
         public MES.Application.Library.Enums.SystemRouteTypes Type { get; set; }
     }

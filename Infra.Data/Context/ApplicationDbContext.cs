@@ -61,6 +61,7 @@ namespace MES.Infra.Data.Context
         public DbSet<SystemEnum> SystemEnum { get; set; }
         public DbSet<SystemEnumValue> SystemEnumValues { get; set; }
         public DbSet<SystemFunction> SystemFunction { get; set; }
+        public DbSet<SystemFunctionModel> SystemFunctionModels { get; set; }
         public DbSet<SystemTranslate> SystemTranslate { get; set; }
         public DbSet<SystemRoute> SystemSecurityRoutes { get; set; }
         public DbSet<SystemSearchModel> SystemSearchModel { get; set; }

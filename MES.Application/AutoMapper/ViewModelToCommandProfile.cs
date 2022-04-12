@@ -307,9 +307,9 @@ namespace MES.Application.AutoMapper
                 .ConstructUsing(c => new DeleteSystemNavigationMapIconGalleryCommand(c.Id));
 
             CreateMap<SystemFunctionViewModel, CreateSystemFunctionCommand>()
-                .ConstructUsing(c => new CreateSystemFunctionCommand(c.Name, c.TableName, c.TableId, c.Code, c.Predecessor, c.CreateDate, c.LastModifiedDate, c.CreatorId, c.SubModuleId, c.SystemModelId));
+                .ConstructUsing(c => new CreateSystemFunctionCommand(c.Name, c.TableName, c.TableId, c.Code, c.Predecessor, c.CreateDate, c.LastModifiedDate, c.CreatorId, c.SubModuleId));
             CreateMap<SystemFunctionViewModel, EditSystemFunctionCommand>()
-                .ConstructUsing(c => new EditSystemFunctionCommand(c.Id, c.Name, c.TableName, c.TableId, c.Code, c.Predecessor, c.CreateDate, c.LastModifiedDate, c.ValidFrom, c.ValidTo, c.CreatorId, c.SubModuleId, c.SystemModelId));
+                .ConstructUsing(c => new EditSystemFunctionCommand(c.Id, c.Name, c.TableName, c.TableId, c.Code, c.Predecessor, c.CreateDate, c.LastModifiedDate, c.ValidFrom, c.ValidTo, c.CreatorId, c.SubModuleId));
             CreateMap<SystemFunctionViewModel, DeleteSystemFunctionCommand>()
                 .ConstructUsing(c => new DeleteSystemFunctionCommand(c.Id));
 

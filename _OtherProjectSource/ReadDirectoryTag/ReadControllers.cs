@@ -67,6 +67,7 @@ namespace ReadDirectoryTag
 
                     string displayName = "";
                     string functionName = "";
+                    string modelName = "";
                     string actionModuleName = "";
                     string actionSubModuleName = "";
                     string actionSubModuleShortName = "";
@@ -78,7 +79,16 @@ namespace ReadDirectoryTag
                             displayName = actionNameLine.Replace("[Display(Name = \"", "").Replace("\")]", "");
 
                         if (actionNameLine.Contains("[ActionFunction("))
-                            functionName = actionNameLine.Replace("[ActionFunction(\"", "").Replace("\")]", "");
+                        {
+                            if (actionNameLine.Contains(","))
+                            {
+                                var funcArr = actionNameLine.Replace("[ActionFunction(\"", "").Replace("\")]", "").Replace("\"", "").Split(',');
+                                functionName = funcArr[0];
+                                modelName = funcArr[1];
+                            }
+                            else
+                                functionName = actionNameLine.Replace("[ActionFunction(\"", "").Replace("\")]", "");
+                        }
 
                         if (actionNameLine.Contains("[Module"))
                             actionModuleName = actionNameLine.Replace("[Module(\"", "").Replace("\")]", "");
@@ -100,7 +110,8 @@ namespace ReadDirectoryTag
                         ModuleName = string.IsNullOrWhiteSpace(actionModuleName) ? moduleName : actionModuleName,
                         SubModuleName = string.IsNullOrWhiteSpace(actionSubModuleName) ? subModuleName : actionSubModuleName,
                         SubModuleShortName = string.IsNullOrWhiteSpace(actionSubModuleShortName) ? subModuleShortName : actionSubModuleShortName,
-                        FunctionName = functionName
+                        FunctionName = functionName,
+                        ModelName = modelName
                     };
 
                     var actionLineSplitted = actionNameLine.Split('(')[0].Split(" ");

@@ -17,6 +17,5 @@ namespace MES.Domain.Commands.System.SystemFunction
         public DateTime? ValidTo { get; set; }
         public string CreatorId { get; set; }
         public long SubModuleId { get; set; }
-        public long? SystemModelId { get; set; }
     }
 }
