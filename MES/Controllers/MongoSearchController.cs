@@ -91,7 +91,7 @@ namespace MES.Mvc.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Log Monitor Search")]
-        [ActionFunction("System Log")]
+        [ActionFunction("System Log", "ActionInputModel")]
         public async Task<IActionResult> LogMonitor(ActionInputModel param)
         {
             BsonDocument filter = new();

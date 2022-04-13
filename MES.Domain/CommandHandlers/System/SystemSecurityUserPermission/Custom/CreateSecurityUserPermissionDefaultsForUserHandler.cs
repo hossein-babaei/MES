@@ -96,6 +96,54 @@ namespace MES.Domain.CommandHandlers.System.SystemSecurityUserPermission.Custom
                 };
                 moduleList.Add(userPermission);
             }
+
+            foreach (var model in data.Models)
+            {
+                var function = moduleList.Single(a => a.FunctionId.HasValue && a.FunctionId.Equals(model.FunctionId));
+
+                var userPermission = new Models.SystemSecurityUserPermission
+                {
+                    Parent = function,
+                    ModelId = model.Id,
+                    UserId = request.UserId,
+                    RolePermissionType = ((byte)SystemPermissionTypes.Deny).ToString(),
+                    TreeId = "/"
+                };
+
+                userPermission.Types_UserPermissionId = new List<Models.SystemSecurityUserPermissionType>
+                {
+                    new Models.SystemSecurityUserPermissionType
+                    {
+                        SystemSecurityUserPermission = userPermission,
+                        Type = SystemPermissionTypes.NotSet
+                    }
+                };
+                moduleList.Add(userPermission);
+            }
+
+            foreach (var modelProperty in data.ModelProperties)
+            {
+                var model = moduleList.Single(a => a.FunctionId.HasValue && a.FunctionId.Equals(modelProperty.ModelId));
+
+                var userPermission = new Models.SystemSecurityUserPermission
+                {
+                    Parent = model,
+                    ModelPropertyId = modelProperty.Id,
+                    UserId = request.UserId,
+                    RolePermissionType = ((byte)SystemPermissionTypes.Deny).ToString(),
+                    TreeId = "/"
+                };
+
+                userPermission.Types_UserPermissionId = new List<Models.SystemSecurityUserPermissionType>
+                {
+                    new Models.SystemSecurityUserPermissionType
+                    {
+                        SystemSecurityUserPermission = userPermission,
+                        Type = SystemPermissionTypes.NotSet
+                    }
+                };
+                moduleList.Add(userPermission);
+            }
             _repository.AddRange(moduleList.AsEnumerable());
 
             return await Task.FromResult(_notifier.GetAll());

@@ -1,6 +1,5 @@
 ﻿using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
-using MES.Application.Library.Enums;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using System;

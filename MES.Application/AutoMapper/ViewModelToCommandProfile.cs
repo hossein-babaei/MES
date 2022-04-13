@@ -349,9 +349,9 @@ namespace MES.Application.AutoMapper
                 .ConstructUsing(c => new DeleteSystemSearchModelPropertyCommand(c.Id));
 
             CreateMap<SystemSecurityUserPermissionViewModel, CreateSystemSecurityUserPermissionCommand>()
-                .ConstructUsing(c => new CreateSystemSecurityUserPermissionCommand(c.UserId, c.ModuleId, c.SubModuleId, c.FunctionId, c.RolePermissionType));
+                .ConstructUsing(c => new CreateSystemSecurityUserPermissionCommand(c.UserId, c.ModuleId, c.SubModuleId, c.FunctionId, c.ModelId, c.ModelPropertyId, c.RolePermissionType));
             CreateMap<SystemSecurityUserPermissionViewModel, EditSystemSecurityUserPermissionCommand>()
-                .ConstructUsing(c => new EditSystemSecurityUserPermissionCommand(c.Id, c.UserId, c.ModuleId, c.SubModuleId, c.FunctionId, c.RolePermissionType));
+                .ConstructUsing(c => new EditSystemSecurityUserPermissionCommand(c.Id, c.UserId, c.ModuleId, c.SubModuleId, c.FunctionId, c.ModelId, c.ModelPropertyId, c.RolePermissionType));
             CreateMap<SystemSecurityUserPermissionViewModel, DeleteSystemSecurityUserPermissionCommand>()
                 .ConstructUsing(c => new DeleteSystemSecurityUserPermissionCommand(c.Id));
 

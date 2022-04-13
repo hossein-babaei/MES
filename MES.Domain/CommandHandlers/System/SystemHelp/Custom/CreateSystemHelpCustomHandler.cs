@@ -18,6 +18,13 @@ namespace MES.Domain.CommandHandlers.System.SystemHelp.Custom
         private readonly IPresentationNotifier _notifier;
         private readonly ISystemHelpRepository _repository;
 
+        public CreateSystemHelpCustomHandler(IUnitOfWork unitOfWork, IPresentationNotifier notifier, ISystemHelpRepository repository)
+        {
+            _unitOfWork = unitOfWork;
+            _notifier = notifier;
+            _repository = repository;
+        }
+
         public async Task<List<PresentationNotifierModel>> Handle(CreateSystemHelpCustomCommand request, CancellationToken cancellationToken)
         {
             var lastItem = await _repository.Get().SingleOrDefaultAsync(a => a.SystemTranslateId.Equals(request.SystemTranslateId) && !a.ValidTo.HasValue);

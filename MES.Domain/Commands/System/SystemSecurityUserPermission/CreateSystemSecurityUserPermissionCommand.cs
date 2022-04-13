@@ -7,12 +7,14 @@
 
         }
 
-        public CreateSystemSecurityUserPermissionCommand(string userId, long? moduleId, long? subModuleId, long? functionId, string rolePermissionType)
+        public CreateSystemSecurityUserPermissionCommand(string userId, long? moduleId, long? subModuleId, long? functionId, long? modelId, long? modelPropertyId, string rolePermissionType)
         {
             UserId = userId;
             ModuleId = moduleId;
             SubModuleId = subModuleId;
             FunctionId = functionId;
+            ModelId = modelId;
+            ModelPropertyId = modelPropertyId;
             RolePermissionType = rolePermissionType;
         }
     }

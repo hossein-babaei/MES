@@ -55,7 +55,7 @@ namespace MES.Mvc.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Save Inline Edit User")]
-        [ActionFunction("System User Management")]
+        [ActionFunction("System User Management", "InlineEditVM")]
         public async Task<IActionResult> EditSystemUserListViewModel(InlineEditVM input)
         {
             if (string.IsNullOrEmpty(input.CacheId))
@@ -109,7 +109,7 @@ namespace MES.Mvc.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Save Inline Edit System Translate")]
-        [ActionFunction("System Translate")]
+        [ActionFunction("System Translate", "InlineEditVM")]
         public async Task<IActionResult> SystemTranslateSearchModel(InlineEditVM input)
         {
             if (string.IsNullOrEmpty(input.CacheId))
@@ -159,7 +159,7 @@ namespace MES.Mvc.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Save Inline Edit Chat Group Management")]
-        [ActionFunction("User Online Chat Group Management")]
+        [ActionFunction("User Online Chat Group Management", "InlineEditVM")]
         public async Task<IActionResult> MessageGroupSearchModel(InlineEditVM input)
         {
             var item = await _messageGroupService.Find(input.RowId);
@@ -184,7 +184,7 @@ namespace MES.Mvc.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Save Inline Edit Chat Group Management")]
-        [ActionFunction("User Online Chat Group Management")]
+        [ActionFunction("User Online Chat Group Management", "InlineEditVM")]
         public async Task<IActionResult> MessagePublicGroupSearchModel(InlineEditVM input)
         {
             var item = await _messageGroupService.Find(input.RowId);
@@ -209,7 +209,7 @@ namespace MES.Mvc.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Save Inline Edit System Navigation Type")]
-        [ActionFunction("System Navigation Type")]
+        [ActionFunction("System Navigation Type", "InlineEditVM")]
         public async Task<IActionResult> SystemNavigationMapTypeSearchModel(InlineEditVM input)
         {
             var item = await _systemNavigationMapTypeService.Find(input.RowId);
@@ -234,7 +234,7 @@ namespace MES.Mvc.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Save Inline Edit Scheduler Action")]
-        [ActionFunction("Scheduler Actions")]
+        [ActionFunction("Scheduler Actions", "InlineEditVM")]
         public async Task<IActionResult> SchedulerActionSearchModel(InlineEditVM input)
         {
             var item = await _schedulerActionService.Find(input.RowId);
@@ -259,7 +259,7 @@ namespace MES.Mvc.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Save Inline Edit Scheduler Plan")]
-        [ActionFunction("Scheduler Plans")]
+        [ActionFunction("Scheduler Plans", "InlineEditVM")]
         public async Task<IActionResult> SchedulerPlanSearchModel(InlineEditVM input)
         {
             var item = await _schedulerPlanService.Find(input.RowId);
@@ -284,7 +284,7 @@ namespace MES.Mvc.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Save Inline Edit System Models")]
-        [ActionFunction("System Models")]
+        [ActionFunction("System Models", "InlineEditVM")]
         public async Task<IActionResult> SystemModelSearchModel(InlineEditVM input)
         {
             var item = await _systemModelService.Find(input.RowId);
@@ -309,7 +309,7 @@ namespace MES.Mvc.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Save Inline Edit System Model Properties")]
-        [ActionFunction("System Model Properties")]
+        [ActionFunction("System Model Properties", "InlineEditVM")]
         public async Task<IActionResult> SystemModelPropertySearchModel(InlineEditVM input)
         {
             var item = await _systemModelPropertyService.Find(input.RowId);
@@ -334,7 +334,7 @@ namespace MES.Mvc.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Save Inline Edit Support Ticketing Supporter")]
-        [ActionFunction("Ticket Supporters")]
+        [ActionFunction("Ticket Supporters", "InlineEditVM")]
         public async Task<IActionResult> SupportTicketingSupporterSearchModel(InlineEditVM input)
         {
             var item = await _supportTicketingSupporterService.Find(input.RowId);
@@ -361,7 +361,7 @@ namespace MES.Mvc.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Save Inline Edit Support Ticketing Type")]
-        [ActionFunction("Support Ticketing Types")]
+        [ActionFunction("Support Ticketing Types", "InlineEditVM")]
         public async Task<IActionResult> SupportTicketingTypeSearchModel(InlineEditVM input)
         {
             var item = await _supportTicketingTypeService.Find(input.RowId);

@@ -173,7 +173,7 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateSystemTranslate(SystemTranslate s)
+        public IActionResult CreateSystemTranslate(SystemTranslate s)
         {
             if (!ModelState.IsValid)
                 return BadRequest(_localizer["The operation was not successful. Details: Form validation error, please review posted data."].ToString());

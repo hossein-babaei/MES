@@ -12,6 +12,8 @@ namespace MES.Application.ViewModels.System
         public long? ModuleId { get; set; }
         public long? SubModuleId { get; set; }
         public long? FunctionId { get; set; }
+        public long? ModelId { get; set; }
+        public long? ModelPropertyId { get; set; }
         public long? ParentId { get; set; }
         public string RolePermissionType { get; set; }
         public string RowId { get; set; }
@@ -42,7 +44,7 @@ namespace MES.Application.ViewModels.System
 
         [IgnoreProperty]
         [Display(Name = "SystemSecurityUserPermissionTreeViewModel**Type")]
-        public byte Type { get; set; } // PermissionVMRelationType
+        public PermissionVMRelationType Type { get; set; } // PermissionVMRelationType
 
         [IgnoreProperty]
         [Display(Name = "SystemSecurityUserPermissionTreeViewModel**ParentId")]

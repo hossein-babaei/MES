@@ -55,7 +55,8 @@
                             {
                                 <span>&emsp;</span>
                             }
-                            <span>@item.Id @if (item.HasChild) { <span class="font-xs">(@item.ChildCount)</span> }</span>
+                            <span>@item.Id @if (item.HasChild)
+                            {<span class="font-xs">(@item.ChildCount)</span>}</span>
                         </div>
                     </td>
                     <td>@item.Title</td>
@@ -68,51 +69,54 @@
                         {
                             if (item.RolePermissionType.Contains(SystemPermissionTypes.Deny))
                             {
-                                <div class='col-auto'><span class="badge badge-info">@Localizer["Deny"]</span></div>
+                                <div class="col-auto"><span class="badge badge-info">@Localizer["Deny"]</span></div>
                             }
                             if (item.RolePermissionType.Contains(SystemPermissionTypes.Full))
                             {
-                                <div class='col-auto'><span class="badge badge-info">@Localizer["Full"]</span></div>
+                                <div class="col-auto"><span class="badge badge-info">@Localizer["Full"]</span></div>
                             }
                             if (item.RolePermissionType.Contains(SystemPermissionTypes.Read))
                             {
-                                <div class='col-auto'><span class="badge badge-info">@Localizer["Read"]</span></div>
+                                <div class="col-auto"><span class="badge badge-info">@Localizer["Read"]</span></div>
                             }
-                            if (item.RolePermissionType.Contains(SystemPermissionTypes.Create))
+                            if (item.Type == PermissionVMRelationType.Module || item.Type == PermissionVMRelationType.Submodule || item.Type == PermissionVMRelationType.Function)
                             {
-                                <div class='col-auto'><span class="badge badge-info">@Localizer["Create"]</span></div>
-                            }
-                            if (item.RolePermissionType.Contains(SystemPermissionTypes.Delete))
-                            {
-                                <div class='col-auto'><span class="badge badge-info">@Localizer["Delete"]</span></div>
-                            }
-                            if (item.RolePermissionType.Contains(SystemPermissionTypes.GetUpdate))
-                            {
-                                <div class='col-auto'><span class="badge badge-info">@Localizer["GetUpdate"]</span></div>
-                            }
-                            if (item.RolePermissionType.Contains(SystemPermissionTypes.PostUpdate))
-                            {
-                                <div class='col-auto'><span class="badge badge-info">@Localizer["PostUpdate"]</span></div>
-                            }
-                            if (item.RolePermissionType.Contains(SystemPermissionTypes.Email))
-                            {
-                                <div class='col-auto'><span class="badge badge-info">@Localizer["Email"]</span></div>
-                            }
-                            if (item.RolePermissionType.Contains(SystemPermissionTypes.Execute))
-                            {
-                                <div class='col-auto'><span class="badge badge-info">@Localizer["Execute"]</span></div>
-                            }
-                            if (item.RolePermissionType.Contains(SystemPermissionTypes.Export))
-                            {
-                                <div class='col-auto'><span class="badge badge-info">@Localizer["Export"]</span></div>
-                            }
-                            if (item.RolePermissionType.Contains(SystemPermissionTypes.Other))
-                            {
-                                <div class='col-auto'><span class="badge badge-info">@Localizer["Other"]</span></div>
-                            }
-                            if (item.RolePermissionType.Contains(SystemPermissionTypes.Print))
-                            {
-                                <div class='col-auto'><span class="badge badge-info">@Localizer["Print"]</span></div>
+                                if (item.RolePermissionType.Contains(SystemPermissionTypes.Create))
+                                {
+                                    <div class="col-auto"><span class="badge badge-info">@Localizer["Create"]</span></div>
+                                }
+                                if (item.RolePermissionType.Contains(SystemPermissionTypes.Delete))
+                                {
+                                    <div class="col-auto"><span class="badge badge-info">@Localizer["Delete"]</span></div>
+                                }
+                                if (item.RolePermissionType.Contains(SystemPermissionTypes.GetUpdate))
+                                {
+                                    <div class="col-auto"><span class="badge badge-info">@Localizer["GetUpdate"]</span></div>
+                                }
+                                if (item.RolePermissionType.Contains(SystemPermissionTypes.PostUpdate))
+                                {
+                                    <div class="col-auto"><span class="badge badge-info">@Localizer["PostUpdate"]</span></div>
+                                }
+                                if (item.RolePermissionType.Contains(SystemPermissionTypes.Email))
+                                {
+                                    <div class="col-auto"><span class="badge badge-info">@Localizer["Email"]</span></div>
+                                }
+                                if (item.RolePermissionType.Contains(SystemPermissionTypes.Execute))
+                                {
+                                    <div class="col-auto"><span class="badge badge-info">@Localizer["Execute"]</span></div>
+                                }
+                                if (item.RolePermissionType.Contains(SystemPermissionTypes.Export))
+                                {
+                                    <div class="col-auto"><span class="badge badge-info">@Localizer["Export"]</span></div>
+                                }
+                                if (item.RolePermissionType.Contains(SystemPermissionTypes.Other))
+                                {
+                                    <div class="col-auto"><span class="badge badge-info">@Localizer["Other"]</span></div>
+                                }
+                                if (item.RolePermissionType.Contains(SystemPermissionTypes.Print))
+                                {
+                                    <div class="col-auto"><span class="badge badge-info">@Localizer["Print"]</span></div>
+                                }
                             }
                         }
                     </td>
@@ -134,42 +138,45 @@
                                      value="@((int)SystemPermissionTypes.Read)">
                                 @Localizer["Read"]
                             </!option>
-                            <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Create)) { <text> selected="selected" </text> }
-                                     value="@((int)SystemPermissionTypes.Create)">
-                                @Localizer["Create"]
-                            </!option>
-                            <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Delete)) { <text> selected="selected" </text> }
-                                     value="@((int)SystemPermissionTypes.Delete)">
-                                @Localizer["Delete"]
-                            </!option>
-                            <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.GetUpdate)) { <text> selected="selected" </text> }
-                                     value="@((int)SystemPermissionTypes.GetUpdate)">
-                                @Localizer["GetUpdate"]
-                            </!option>
-                            <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.PostUpdate)) { <text> selected="selected" </text> }
-                                     value="@((int)SystemPermissionTypes.PostUpdate)">
-                                @Localizer["PostUpdate"]
-                            </!option>
-                            <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Email)) { <text> selected="selected" </text> }
-                                     value="@((int)SystemPermissionTypes.Email)">
-                                @Localizer["Email"]
-                            </!option>
-                            <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Execute)) { <text> selected="selected" </text> }
-                                     value="@((int)SystemPermissionTypes.Execute)">
-                                @Localizer["Execute"]
-                            </!option>
-                            <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Export)) { <text> selected="selected" </text> }
-                                     value="@((int)SystemPermissionTypes.Export)">
-                                @Localizer["Export"]
-                            </!option>
-                            <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Other)) { <text> selected="selected" </text> }
-                                     value="@((int)SystemPermissionTypes.Other)">
-                                @Localizer["Other"]
-                            </!option>
-                            <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Print)) { <text> selected="selected" </text> }
-                                     value="@((int)SystemPermissionTypes.Print)">
-                                @Localizer["Print"]
-                            </!option>
+                            @if (item.Type == PermissionVMRelationType.Module || item.Type == PermissionVMRelationType.Submodule || item.Type == PermissionVMRelationType.Function)
+                            {
+                                <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Create)) { <text> selected="selected" </text> }
+                                         value="@((int)SystemPermissionTypes.Create)">
+                                    @Localizer["Create"]
+                                </!option>
+                                <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Delete)) { <text> selected="selected" </text> }
+                                         value="@((int)SystemPermissionTypes.Delete)">
+                                    @Localizer["Delete"]
+                                </!option>
+                                <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.GetUpdate)) { <text> selected="selected" </text> }
+                                         value="@((int)SystemPermissionTypes.GetUpdate)">
+                                    @Localizer["GetUpdate"]
+                                </!option>
+                                <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.PostUpdate)) { <text> selected="selected" </text> }
+                                         value="@((int)SystemPermissionTypes.PostUpdate)">
+                                    @Localizer["PostUpdate"]
+                                </!option>
+                                <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Email)) { <text> selected="selected" </text> }
+                                         value="@((int)SystemPermissionTypes.Email)">
+                                    @Localizer["Email"]
+                                </!option>
+                                <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Execute)) { <text> selected="selected" </text> }
+                                         value="@((int)SystemPermissionTypes.Execute)">
+                                    @Localizer["Execute"]
+                                </!option>
+                                <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Export)) { <text> selected="selected" </text> }
+                                         value="@((int)SystemPermissionTypes.Export)">
+                                    @Localizer["Export"]
+                                </!option>
+                                <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Other)) { <text> selected="selected" </text> }
+                                         value="@((int)SystemPermissionTypes.Other)">
+                                    @Localizer["Other"]
+                                </!option>
+                                <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Print)) { <text> selected="selected" </text> }
+                                         value="@((int)SystemPermissionTypes.Print)">
+                                    @Localizer["Print"]
+                                </!option>
+                            }
                         </select>
                     </td>
                 </tr>

@@ -36,6 +36,14 @@ namespace MES.Domain.Models
         public long? FunctionId { get; set; }
         public SystemFunction SystemFunction { get; set; }
 
+        [ForeignKey(nameof(SystemModel))]
+        public long? ModelId { get; set; }
+        public SystemModel SystemModel { get; set; }
+
+        [ForeignKey(nameof(SystemModelProperty))]
+        public long? ModelPropertyId { get; set; }
+        public SystemModelProperty SystemModelProperty { get; set; }
+
         [ForeignKey(nameof(Parent))]
         public long? ParentId { get; set; }
         public SystemSecurityUserPermission Parent { get; set; }

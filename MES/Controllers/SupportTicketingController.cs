@@ -88,7 +88,7 @@ namespace MES.Controllers
 
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "User Ticket Kendo Search")]
-        [ActionFunction("Support Ticketing Management")]
+        [ActionFunction("Support Ticketing Management", "PagedListRequestModel")]
         public async Task<IActionResult> Index_Search(PagedListRequestModel request)
         {
             string userId = _userManager.GetUserId(User);
@@ -242,7 +242,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Save New Ticket From Dialog (Ajax)")]
-        [ActionFunction("Support Ticketing Dialog")]
+        [ActionFunction("Support Ticketing Dialog", "NewTicketViewModel")]
         public async Task<IActionResult> SaveNewTicketFromDialog(NewTicketViewModel input)
         {
             if (!ModelState.IsValid)
@@ -338,7 +338,7 @@ namespace MES.Controllers
 
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "My Tickets Search")]
-        [ActionFunction("My Tickets")]
+        [ActionFunction("My Tickets", "PagedListRequestModel")]
         public async Task<IActionResult> MyTickets_Search(PagedListRequestModel request, byte? status)
         {
             string userId = _userManager.GetUserId(User);
@@ -366,7 +366,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create New Ticket")]
-        [ActionFunction("My Tickets")]
+        [ActionFunction("My Tickets", "NewTicketViewModel")]
         public async Task<IActionResult> CreateNewTicket(NewTicketViewModel input)
         {
             if (!ModelState.IsValid)
@@ -466,7 +466,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Ticket Supporters Search")]
-        [ActionFunction("Ticket Supporters")]
+        [ActionFunction("Ticket Supporters", "PagedListRequestModel")]
         public async Task<IActionResult> Supporters_Search(PagedListRequestModel request)
         {
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
@@ -515,7 +515,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Supporter")]
-        [ActionFunction("Ticket Supporters")]
+        [ActionFunction("Ticket Supporters", "CreateSupporterViewModel")]
         public async Task<IActionResult> CreateSupporter(CreateSupporterViewModel s)
         {
             if (!ModelState.IsValid)
@@ -559,7 +559,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Supporter")]
-        [ActionFunction("Ticket Supporters")]
+        [ActionFunction("Ticket Supporters", "EditSupporterViewModel")]
         public async Task<IActionResult> EditSupporter(EditSupporterViewModel s)
         {
             if (!ModelState.IsValid)
@@ -627,7 +627,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Ticket Types Search")]
-        [ActionFunction("Support Ticketing Types")]
+        [ActionFunction("Support Ticketing Types", "PagedListRequestModel")]
         public async Task<IActionResult> TypeManagement_Search(PagedListRequestModel request)
         {
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
@@ -640,7 +640,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Ticket Type")]
-        [ActionFunction("Support Ticketing Types")]
+        [ActionFunction("Support Ticketing Types", "SupportTicketingTypeViewModel")]
         public async Task<IActionResult> CreateType(SupportTicketingTypeViewModel s)
         {
             if (!ModelState.IsValid)
@@ -678,7 +678,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Ticket Type")]
-        [ActionFunction("Support Ticketing Types")]
+        [ActionFunction("Support Ticketing Types", "SupportTicketingTypeViewModel")]
         public async Task<IActionResult> EditType(SupportTicketingTypeViewModel s)
         {
             if (!ModelState.IsValid)

@@ -429,7 +429,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "User Group Chat Search")]
-        [ActionFunction("User Online Chat Group Management")]
+        [ActionFunction("User Online Chat Group Management", "PagedListRequestModel")]
         public async Task<IActionResult> UserGroups_Search(PagedListRequestModel request)
         {
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
@@ -471,7 +471,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create New Chat Group")]
-        [ActionFunction("User Online Chat Group Management")]
+        [ActionFunction("User Online Chat Group Management", "CreateGroupChatVM")]
         public async Task<IActionResult> CreateGroup(CreateGroupChatVM m, string[] SelectedUserIds)
         {
             if (!ModelState.IsValid)
@@ -595,7 +595,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Chat Group")]
-        [ActionFunction("User Online Chat Group Management")]
+        [ActionFunction("User Online Chat Group Management", "EditGroupChatVM")]
         public async Task<IActionResult> EditGroup(EditGroupChatVM m, string[] SelectedUserIds)
         {
             if (!ModelState.IsValid)
@@ -676,7 +676,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Chat Group Manager Search")]
-        [ActionFunction("System Online Chat Group Management")]
+        [ActionFunction("System Online Chat Group Management", "PagedListRequestModel")]
         public async Task<IActionResult> GroupManager_Search(PagedListRequestModel request)
         {
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
@@ -696,7 +696,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Public Chat Group")]
-        [ActionFunction("System Online Chat Group Management")]
+        [ActionFunction("System Online Chat Group Management", "CreateGroupChatVM")]
         public async Task<IActionResult> CreatePublicGroup(CreateGroupChatVM m, string[] SelectedUserIds)
         {
             if (!ModelState.IsValid)
@@ -766,7 +766,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Public Chat Group")]
-        [ActionFunction("System Online Chat Group Management")]
+        [ActionFunction("System Online Chat Group Management", "EditGroupChatVM")]
         public async Task<IActionResult> EditPublicGroup(EditGroupChatVM m)
         {
             if (!ModelState.IsValid)

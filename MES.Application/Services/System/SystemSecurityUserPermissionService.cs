@@ -39,13 +39,13 @@ namespace MES.Application.Services.System
 
         public async Task<List<SystemSecurityUserPermissionTreeViewModel>> GetTreeByUserId(string userId)
         {
-            var data = await _repository.Get().Include(a => a.Types_UserPermissionId).Include(a => a.SystemModule).Include(a => a.SystemSubModule).Include(a => a.SystemFunction)
+            var data = await _repository.Get().Include(a => a.Types_UserPermissionId).Include(a => a.SystemModule).Include(a => a.SystemSubModule).Include(a => a.SystemFunction).Include(a => a.SystemModel).Include(a => a.SystemModelProperty)
                 .Where(a => a.UserId.Equals(userId))
                 .Select(a => new SystemSecurityUserPermissionTreeViewModel
                 {
                     Id = a.Id,
-                    Type = a.ModuleId.HasValue ? (byte)PermissionVMRelationType.Module : a.SubModuleId.HasValue ? (byte)PermissionVMRelationType.Submodule : a.FunctionId.HasValue ? (byte)PermissionVMRelationType.Function : byte.MaxValue,
-                    ItemId = a.ModuleId.HasValue ? a.ModuleId.Value : a.SubModuleId.HasValue ? a.SubModuleId.Value : a.FunctionId.HasValue ? a.FunctionId.Value : 0,
+                    Type = a.ModuleId.HasValue ? PermissionVMRelationType.Module : a.SubModuleId.HasValue ? PermissionVMRelationType.Submodule : a.FunctionId.HasValue ? PermissionVMRelationType.Function : a.ModelId.HasValue ? PermissionVMRelationType.Model : PermissionVMRelationType.ModelProperty,
+                    ItemId = a.ModuleId.HasValue ? a.ModuleId.Value : a.SubModuleId.HasValue ? a.SubModuleId.Value : a.FunctionId.HasValue ? a.FunctionId.Value : a.ModelId.HasValue ? a.ModelId.Value : a.ModelPropertyId.Value,
                     ParentId = a.ParentId,
                     PermissionTypes = a.Types_UserPermissionId.Select(a => a.Type).ToList(),
                     IsExpanded = false,
@@ -53,8 +53,8 @@ namespace MES.Application.Services.System
                     RolePermissionType = new List<SystemPermissionTypes>(),
                     RolePermissionTypeString = a.RolePermissionType,
                     UserId = a.UserId,
-                    Title = a.ModuleId.HasValue ? a.SystemModule.Name : a.SubModuleId.HasValue ? a.SystemSubModule.Name : a.FunctionId.HasValue ? a.SystemFunction.Name : "",
-                    LevelNo = a.ModuleId.HasValue ? 0 : a.SubModuleId.HasValue ? 1 : 2,
+                    Title = a.ModuleId.HasValue ? a.SystemModule.Name : a.SubModuleId.HasValue ? a.SystemSubModule.Name : a.FunctionId.HasValue ? a.SystemFunction.Name : a.ModelId.HasValue ? a.SystemModel.Name : a.SystemModelProperty.Name,
+                    LevelNo = a.ModuleId.HasValue ? 0 : a.SubModuleId.HasValue ? 1 : a.FunctionId.HasValue ? 2 : a.ModelId.HasValue ? 3 : 4,
                     HasChild = _repository.Get().AsNoTracking().Any(o => o.ParentId == a.Id) ? true : false,
                     ChildCount = 0,
                     TreeId = a.TreeId,

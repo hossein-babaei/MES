@@ -174,7 +174,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Search In Navigation Map Tree Cache")]
-        [ActionFunction("System Navigation Map")]
+        [ActionFunction("System Navigation Map", "TreeSearchDataModel")]
         public async Task<IActionResult> NavigationMap_Search(TreeSearchDataModel request, string typeRowId)
         {
             if (string.IsNullOrEmpty(request.CacheId))
@@ -258,7 +258,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Navigation Map")]
-        [ActionFunction("System Navigation Map")]
+        [ActionFunction("System Navigation Map", "CreateNavigationMapViewModel")]
         public async Task<IActionResult> CreateNavigationMap(CreateNavigationMapViewModel n)
         {
             if (ModelState.IsValid)
@@ -298,7 +298,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Navigation Map")]
-        [ActionFunction("System Navigation Map")]
+        [ActionFunction("System Navigation Map", "EditNavigationMapViewModel")]
         public async Task<IActionResult> EditNavigationMap(EditNavigationMapViewModel n)
         {
             if (ModelState.IsValid)
@@ -431,7 +431,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Navigation Map Type Search")]
-        [ActionFunction("System Navigation Type")]
+        [ActionFunction("System Navigation Type", "PagedListRequestModel")]
         public async Task<IActionResult> NavigationMapType_Search(PagedListRequestModel request)
         {
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
@@ -485,7 +485,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Navigation Map Type")]
-        [ActionFunction("System Navigation Type")]
+        [ActionFunction("System Navigation Type", "SystemNavigationMapTypeViewModel")]
         public async Task<IActionResult> EditNavigationMapType(SystemNavigationMapTypeViewModel n)
         {
             if (ModelState.IsValid)
@@ -533,7 +533,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Navigation Map Icon Gallery Serach")]
-        [ActionFunction("System Navigation Map Icon Gallery")]
+        [ActionFunction("System Navigation Map Icon Gallery", "PagedListRequestModel")]
         public async Task<IActionResult> NavigationMapIconGallery_Search(PagedListRequestModel request)
         {
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");

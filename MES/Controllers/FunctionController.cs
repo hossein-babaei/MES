@@ -77,7 +77,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "System Functions Search")]
-        [ActionFunction("System Function")]
+        [ActionFunction("System Function", "PagedListRequestModel")]
         public async Task<IActionResult> Function_Search(PagedListRequestModel request)
         {
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
@@ -101,7 +101,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Function")]
-        [ActionFunction("System Function")]
+        [ActionFunction("System Function", "CreateSystemFunctionViewModel")]
         public async Task<IActionResult> CreateSystemFunction(CreateSystemFunctionViewModel f)
         {
             if (ModelState.IsValid)
@@ -164,7 +164,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit System Function")]
-        [ActionFunction("System Function")]
+        [ActionFunction("System Function", "EditSystemFunctionViewModel")]
         public async Task<IActionResult> EditSystemFunction(EditSystemFunctionViewModel f)
         {
             if (ModelState.IsValid)

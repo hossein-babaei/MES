@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using MES.Application.Library.Enums;
 using System.ComponentModel.DataAnnotations.Schema;
 using MES.Application.Library.Attributes;
+using System.Collections.Generic;
 
 namespace MES.Domain.Models
 {
@@ -31,6 +32,9 @@ namespace MES.Domain.Models
         [ForeignKey(nameof(SystemModel))]
         public long SystemModelId { get; set; }
         public SystemModel SystemModel { get; set; }
+
+        public ICollection<SystemSecurityUserPermission> SystemSecurityUserPermissions_ModelPropertyId { get; set; }
+        public ICollection<SystemSecurityRolePermission> SystemSecurityRolePermissions_ModelPropertyId { get; set; }
 
         [Required]
         [IgnoreProperty]

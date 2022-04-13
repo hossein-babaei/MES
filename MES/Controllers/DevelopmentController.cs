@@ -368,7 +368,7 @@ namespace MES.Controllers
             List<SystemFunction> functionsToBeRemove = new();
 
             var currentSystemModels = await db.SystemModel.AsNoTracking().ToListAsync();
-            var currentFunctionModels = await db.SystemFunctionModels.AsNoTracking().ToListAsync();
+            var currentFunctionModels = await db.SystemFunctionModel.AsNoTracking().ToListAsync();
             List<SystemFunctionModel> functionModelsToBeRemove = new();
             List<SystemFunctionModel> freshFunctionModels = new();
 
@@ -562,7 +562,8 @@ namespace MES.Controllers
                     if (modelInfo is null)
                         return NotFound("Please Update System Models From /Development/UpdateModels");
 
-                    freshFunctionModels.Add(new SystemFunctionModel { SystemFunctionId = functionId, SystemModelId = modelInfo.Id });
+                    if (!freshFunctionModels.Any(a => a.SystemFunctionId.Equals(functionId) && a.SystemModelId.Equals(modelInfo.Id)))
+                        freshFunctionModels.Add(new SystemFunctionModel { SystemFunctionId = functionId, SystemModelId = modelInfo.Id });
                 }
                 #endregion
 
@@ -640,7 +641,7 @@ namespace MES.Controllers
                     db.Database.ExecuteSqlRaw("Delete SystemFunction where Id not in (Select SystemSecurityRoutes.FunctionId From SystemSecurityRoutes)");
                     await ReviewUserPermissions(currentModules.Where(a => !a.ValidTo.HasValue).ToList(), currentSubModules.Where(a => !a.ValidTo.HasValue).ToList(), currentFunctions.Where(a => !a.ValidTo.HasValue).ToList());
                 }
-                catch (Exception e)
+                catch (Exception)
                 {
                     //{ SystemSecurityRolePermission { Id: 10831} Added FK { FunctionId: < null >} FK { ModuleId: < null >} FK { ParentId: 10826} FK { RoleId: 9407c0c3 - 2ff4 - 42e9 - a579 - c877183ad250} FK { SubModuleId: 100} }
                     throw;
@@ -937,7 +938,10 @@ namespace MES.Controllers
             ReadModels.GetAll(_environment.ContentRootPath.Remove(_environment.ContentRootPath.Length - 4) + "\\MES.Domain\\Models");
             ReadModels.GetAll(_environment.ContentRootPath.Remove(_environment.ContentRootPath.Length - 4) + "\\MES.Domain\\Views");
             ReadModels.GetAll(_environment.ContentRootPath.Remove(_environment.ContentRootPath.Length - 4) + "\\MES.Application\\ViewModels");
+            ReadModels.GetAll(_environment.ContentRootPath.Remove(_environment.ContentRootPath.Length - 4) + "\\MES.Application.Library\\Models");
             ReadModels.GetAll(_environment.ContentRootPath.Remove(_environment.ContentRootPath.Length - 4) + "\\MES.Infra.Data.MongoClient\\ViewModels");
+            ReadModels.GetAll(_environment.ContentRootPath.Remove(_environment.ContentRootPath.Length - 4) + "\\_OtherProjectSource\\X.PagedList");
+            ReadModels.GetAll(_environment.ContentRootPath.Remove(_environment.ContentRootPath.Length - 4) + "\\\\MES.Infra.Data.MongoClient\\SearchModels");
 
 
             freshData.AddRange(ReadModels.Outputs);

@@ -91,7 +91,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Scheduler Action Search")]
-        [ActionFunction("Scheduler Actions")]
+        [ActionFunction("Scheduler Actions", "PagedListRequestModel")]
         public async Task<IActionResult> SchedulerAction_Search(PagedListRequestModel request)
         {
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
@@ -118,7 +118,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Scheduler Action")]
-        [ActionFunction("Scheduler Actions")]
+        [ActionFunction("Scheduler Actions", "CreateSchedulerActionViewModel")]
         public async Task<IActionResult> CreateScheduler(CreateSchedulerActionViewModel s, string[] SelectedPlansId)
         {
             if (!ModelState.IsValid)
@@ -202,7 +202,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Scheduler")]
-        [ActionFunction("Scheduler Actions")]
+        [ActionFunction("Scheduler Actions", "EditSchedulerActionViewModel")]
         public async Task<IActionResult> EditScheduler(EditSchedulerActionViewModel s, string[] SelectedPlansId)
         {
             if (!ModelState.IsValid)
@@ -286,7 +286,7 @@ namespace MES.Controllers
 
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Scheduler Plan Search")]
-        [ActionFunction("Scheduler Plans")]
+        [ActionFunction("Scheduler Plans", "PagedListRequestModel")]
         public async Task<IActionResult> SchedulerPlan_Search(PagedListRequestModel request)
         {
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
@@ -306,7 +306,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Scheduler Plan")]
-        [ActionFunction("Scheduler Plans")]
+        [ActionFunction("Scheduler Plans", "CreateSchedulerPlanViewModel")]
         public async Task<IActionResult> CreateSchedulerPlan(CreateSchedulerPlanViewModel s)
         {
             if (string.IsNullOrWhiteSpace(s.Title))
@@ -353,7 +353,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Scheduler Plan")]
-        [ActionFunction("Scheduler Plans")]
+        [ActionFunction("Scheduler Plans", "EditSchedulerPlanViewModel")]
         public async Task<IActionResult> EditSchedulerPlan(EditSchedulerPlanViewModel s, string[] SelectedPlansId)
         {
             var result = new List<PresentationNotifierModel>();
@@ -413,7 +413,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Scheduler Action Plan Search")]
-        [ActionFunction("Scheduler Action Plans")]
+        [ActionFunction("Scheduler Action Plans", "PagedListRequestModel")]
         public async Task<IActionResult> SchedulerActionPlan_Search(PagedListRequestModel request)
         {
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");

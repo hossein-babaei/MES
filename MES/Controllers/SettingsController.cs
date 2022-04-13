@@ -195,7 +195,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Language")]
-        [ActionFunction("System Language")]
+        [ActionFunction("System Language", "SystemLanguageViewModel")]
         public async Task<IActionResult> CreateSystemLanguage(SystemLanguageViewModel s)
         {
             if (ModelState.IsValid)
@@ -238,7 +238,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit System Language")]
-        [ActionFunction("System Language")]
+        [ActionFunction("System Language", "SystemLanguageViewModel")]
         public async Task<IActionResult> EditSystemLanguage(SystemLanguageViewModel s)
         {
             if (ModelState.IsValid)
@@ -287,7 +287,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Translate")]
-        [ActionFunction("System Translate")]
+        [ActionFunction("System Translate", "SystemTranslateViewModel")]
         public async Task<IActionResult> CreateSystemTranslate(SystemTranslateViewModel t)
         {
             if (ModelState.IsValid)
@@ -331,7 +331,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit System Translate")]
-        [ActionFunction("System Translate")]
+        [ActionFunction("System Translate", "SystemTranslateViewModel")]
         public async Task<IActionResult> EditSystemTranslate(SystemTranslateViewModel t)
         {
             if (ModelState.IsValid)
@@ -576,7 +576,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "System Help Search")]
-        [ActionFunction("System Help")]
+        [ActionFunction("System Help", "PagedListRequestModel")]
         public async Task<IActionResult> SystemHelp_Search(PagedListRequestModel request)
         {
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
@@ -614,7 +614,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Help")]
-        [ActionFunction("System Help")]
+        [ActionFunction("System Help", "SystemHelpViewModel")]
         public async Task<IActionResult> CreateSystemHelp(SystemHelpViewModel h)
         {
             if (ModelState.IsValid)
@@ -648,7 +648,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit System Help")]
-        [ActionFunction("System Help")]
+        [ActionFunction("System Help", "SystemHelpViewModel")]
         public async Task<IActionResult> EditSystemHelp(SystemHelpViewModel h)
         {
             if (ModelState.IsValid)
@@ -722,7 +722,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Login Page Slide")]
-        [ActionFunction("Login Page Slider Management")]
+        [ActionFunction("Login Page Slider Management", "SystemLoginSliderViewModel")]
         public async Task<IActionResult> CreateLoginSlider(SystemLoginSliderViewModel s, IFormFile picture)
         {
             if (!ModelState.IsValid)
@@ -790,7 +790,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Login Page Slide")]
-        [ActionFunction("Login Page Slider Management")]
+        [ActionFunction("Login Page Slider Management", "SystemLoginSliderViewModel")]
         public async Task<IActionResult> EditLoginSlider(SystemLoginSliderViewModel s, IFormFile picture)
         {
             if (!ModelState.IsValid)
@@ -907,7 +907,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "System Models Search")]
-        [ActionFunction("System Models")]
+        [ActionFunction("System Models", "PagedListRequestModel")]
         public async Task<IActionResult> SystemModel_Search(PagedListRequestModel request)
         {
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
@@ -920,7 +920,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Model")]
-        [ActionFunction("System Models")]
+        [ActionFunction("System Models", "SystemModelViewModel")]
         public async Task<IActionResult> CreateSystemModel(SystemModelViewModel s)
         {
             if (ModelState.IsValid)
@@ -961,7 +961,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit System Model")]
-        [ActionFunction("System Models")]
+        [ActionFunction("System Models", "SystemModelViewModel")]
         public async Task<IActionResult> EditSystemModel(SystemModelViewModel s)
         {
             if (ModelState.IsValid)
@@ -1035,7 +1035,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "System Model Properties Search")]
-        [ActionFunction("System Model Properties")]
+        [ActionFunction("System Model Properties", "PagedListRequestModel")]
         public async Task<IActionResult> SystemModelProperties_Search(PagedListRequestModel request, string id)
         {
             var systemModelId = await _systemModelService.GetIdByRowId(id);
@@ -1063,7 +1063,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Model Property")]
-        [ActionFunction("System Model Properties")]
+        [ActionFunction("System Model Properties", "SystemModelPropertyViewModel")]
         public async Task<IActionResult> CreateSystemModelProperty(SystemModelPropertyViewModel s)
         {
             if (ModelState.IsValid)
@@ -1097,7 +1097,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit System Model Property")]
-        [ActionFunction("System Model Properties")]
+        [ActionFunction("System Model Properties", "SystemModelPropertyViewModel")]
         public async Task<IActionResult> EditSystemModelProperty(SystemModelPropertyViewModel s)
         {
             if (ModelState.IsValid)

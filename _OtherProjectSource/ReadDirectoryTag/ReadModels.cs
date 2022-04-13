@@ -57,14 +57,14 @@ namespace ReadDirectoryTag
             string endsWith = "";
             if (path.Contains("\\MES.Domain"))
                 endsWith = ".cs";
-            else if (path.Contains("\\MES.Application"))
-                endsWith = "ViewModel.cs";
+            else if (path.Contains("\\X.PagedList"))
+                endsWith = "Models.cs";
             else
                 endsWith = "ViewModels.cs";
 
             if ((path.EndsWith(endsWith) || (path.Contains("\\MES.Domain\\Commands") || path.Contains("\\MES.Domain\\DirectCommands")) &&
                 filePathSplited.Last().Replace(".cs", "").StartsWith(filePathSplited[filePathSplited.Length - 2])) ||
-                path.Contains("\\MES.Infra.Data.MongoClient\\ViewModels"))
+                path.Contains("\\MES.Infra.Data.MongoClient\\ViewModels") || path.Contains("\\MES.Infra.Data.MongoClient\\SearchModels") || (path.Contains("\\MES.Application.Library\\Models")) || (path.Contains("\\MES.Application\\ViewModels")))
             {
                 #region Building file path without developer system path dependency
                 string relativePath = "";

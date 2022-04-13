@@ -19,6 +19,7 @@ namespace MES.Application.Services.SupportTicketing
         private readonly ISupportTicketingMessageRepository _repository;
         public SupportTicketingMessageService(ISupportTicketingMessageRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSupportTicketingMessageCommand(), new EditSupportTicketingMessageCommand(), new DeleteSupportTicketingMessageCommand())
         {
+            _autoMapper = autoMapper;
             _repository = repository;
         }
 

@@ -9,6 +9,8 @@ namespace MES.Domain.Commands.System.SystemSecurityUserPermission
         public long? ModuleId { get; set; }
         public long? SubModuleId { get; set; }
         public long? FunctionId { get; set; }
+        public long? ModelId { get; set; }
+        public long? ModelPropertyId { get; set; }
         public string RolePermissionType { get; set; }
     }
 }

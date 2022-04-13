@@ -21,14 +21,18 @@ namespace MES.Infra.Data.Repository.System
             var query = await (from a in db.SystemModule
                                join b in db.SystemSubModule on a.Id equals b.ModuleId
                                join c in db.SystemFunction on b.Id equals c.SubModuleId
-                               select new { moduleId = a.Id, subModules = new { b.Id, b.ModuleId }, functions = new { c.Id, c.SubModuleId } }).ToListAsync();
+                               join d in db.SystemFunctionModel on c.Id equals d.SystemFunctionId
+                               join e in db.SystemModelProperties on d.SystemModelId equals e.SystemModelId
+                               select new { moduleId = a.Id, subModules = new { b.Id, b.ModuleId }, functions = new { c.Id, c.SubModuleId }, models = new { d.SystemModelId, d.SystemFunctionId}, modelProperties = new { e.Id, e.SystemModelId } }).ToListAsync();
 
 
             var data = new GetModuleWithSubAndFunction
             {
                 ModuleIds = query.Select(a => a.moduleId).Distinct().ToList(),
                 SubModules = query.Select(a => (a.subModules.Id, a.subModules.ModuleId)).Distinct().ToList(),
-                Functions = query.Select(a => (a.functions.Id, a.functions.SubModuleId)).Distinct().ToList()
+                Functions = query.Select(a => (a.functions.Id, a.functions.SubModuleId)).Distinct().ToList(),
+                Models = query.Select(a => (a.models.SystemModelId, a.models.SystemFunctionId)).Distinct().ToList(),
+                ModelProperties = query.Select(a => (a.modelProperties.Id, a.modelProperties.SystemModelId)).Distinct().ToList()
             };
 
 

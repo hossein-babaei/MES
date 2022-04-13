@@ -12,7 +12,7 @@ namespace Helpers
 {
     public class HelpDocument : IGetHelpHtml
     {
-        private WordprocessingDocument wordDocument;
+        //private WordprocessingDocument wordDocument;
 
         public string ExportToPdf()
         {

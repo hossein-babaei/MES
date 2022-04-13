@@ -84,7 +84,7 @@ namespace ReadDirectoryTag
                             {
                                 var funcArr = actionNameLine.Replace("[ActionFunction(\"", "").Replace("\")]", "").Replace("\"", "").Split(',');
                                 functionName = funcArr[0];
-                                modelName = funcArr[1];
+                                modelName = funcArr[1].Trim();
                             }
                             else
                                 functionName = actionNameLine.Replace("[ActionFunction(\"", "").Replace("\")]", "");

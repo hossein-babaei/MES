@@ -127,7 +127,9 @@
     {
         Module,
         Submodule,
-        Function
+        Function,
+        Model,
+        ModelProperty
     }
 
     public enum StandardSearchFormInputType

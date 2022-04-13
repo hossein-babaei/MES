@@ -35,6 +35,8 @@ namespace MES.Domain.Models
         public ICollection<SystemModelSearchDefault> SearchDefaults_SystemModelId { get; set; }
         public ICollection<SystemModelRelation> SystemModelRelations_ReferenceTableId { get; set; }
         public ICollection<SystemFunctionModel> systemFunctionModels_SystemModelId { get; set; }
+        public ICollection<SystemSecurityUserPermission> SystemSecurityUserPermissions_ModelId { get; set; }
+        public ICollection<SystemSecurityRolePermission> SystemSecurityRolePermissions_ModelId { get; set; }
 
         [Required]
         [IgnoreProperty]
