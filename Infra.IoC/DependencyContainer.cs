@@ -52,6 +52,7 @@ using MES.Domain.CommandHandlers.System.SystemEnum;
 using MES.Domain.CommandHandlers.System.SystemEnumValue;
 using MES.Domain.CommandHandlers.System.SystemFunction;
 using MES.Domain.CommandHandlers.System.SystemFunction.Custom;
+using MES.Domain.CommandHandlers.System.SystemFunctionModel;
 using MES.Domain.CommandHandlers.System.SystemHelp;
 using MES.Domain.CommandHandlers.System.SystemLanguage;
 using MES.Domain.CommandHandlers.System.SystemLoginSlider;
@@ -120,6 +121,7 @@ using MES.Domain.Commands.System.SystemEnum;
 using MES.Domain.Commands.System.SystemEnumValue;
 using MES.Domain.Commands.System.SystemFunction;
 using MES.Domain.Commands.System.SystemFunction.Custom;
+using MES.Domain.Commands.System.SystemFunctionModel;
 using MES.Domain.Commands.System.SystemHelp;
 using MES.Domain.Commands.System.SystemLanguage;
 using MES.Domain.Commands.System.SystemLoginSlider;
@@ -311,6 +313,10 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<CreateSystemFunctionWithTranslateCommand, List<PresentationNotifierModel>>, CreateSystemFunctionWithTranslateHandler>();
             services.AddScoped<IRequestHandler<EditSystemFunctionWithTranslateCommand, List<PresentationNotifierModel>>, EditSystemFunctionWithTranslateHandler>();
 
+            services.AddScoped<IRequestHandler<CreateSystemFunctionModelCommand, List<PresentationNotifierModel>>, CreateSystemFunctionModelHandler>();
+            services.AddScoped<IRequestHandler<EditSystemFunctionModelCommand, List<PresentationNotifierModel>>, EditSystemFunctionModelHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemFunctionModelCommand, List<PresentationNotifierModel>>, DeleteSystemFunctionModelHandler>();
+
             services.AddScoped<IRequestHandler<CreateSystemSubModuleCommand, List<PresentationNotifierModel>>, CreateSystemSubModuleHandler>();
             services.AddScoped<IRequestHandler<EditSystemSubModuleCommand, List<PresentationNotifierModel>>, EditSystemSubModuleHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemSubModuleCommand, List<PresentationNotifierModel>>, DeleteSystemSubModuleHandler>();
@@ -498,6 +504,7 @@ namespace MES.IoC
             services.AddScoped<ISystemSearchModelService, SystemSearchModelService>();
             services.AddScoped<ISystemSearchModelPropertyService, SystemSearchModelPropertyService>();
             services.AddScoped<ISystemFunctionService, SystemFunctionService>();
+            services.AddScoped<ISystemFunctionModelService, SystemFunctionModelService>();
             services.AddScoped<ISystemSecurityUserPermissionService, SystemSecurityUserPermissionService>();
             services.AddScoped<ISystemSecurityUserPermissionTypeService, SystemSecurityUserPermissionTypeService>();
             services.AddScoped<ISystemTranslateService, SystemTranslateService>();
@@ -541,6 +548,7 @@ namespace MES.IoC
             services.AddScoped<ISystemEnumRepository, SystemEnumRepository>();
             services.AddScoped<ISystemEnumValueRepository, SystemEnumValueRepository>();
             services.AddScoped<ISystemFunctionRepository, SystemFunctionRepository>();
+            services.AddScoped<ISystemFunctionModelRepository, SystemFunctionModelRepository>();
             services.AddScoped<ISystemMailRepository, SystemMailRepository>();
             services.AddScoped<ISystemModelRepository, SystemModelRepository>();
             services.AddScoped<ISystemModelPropertyRepository, SystemModelPropertyRepository>();

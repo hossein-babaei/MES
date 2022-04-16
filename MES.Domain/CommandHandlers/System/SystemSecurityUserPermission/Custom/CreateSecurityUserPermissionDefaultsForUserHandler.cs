@@ -123,18 +123,20 @@ namespace MES.Domain.CommandHandlers.System.SystemSecurityUserPermission.Custom
 
             foreach (var modelProperty in data.ModelProperties)
             {
-                var model = moduleList.Single(a => a.FunctionId.HasValue && a.FunctionId.Equals(modelProperty.ModelId));
+                var models = moduleList.Where(a => a.ModelId.HasValue && a.ModelId.Equals(modelProperty.ModelId)).ToList();
 
-                var userPermission = new Models.SystemSecurityUserPermission
+                foreach (var model in models)
                 {
-                    Parent = model,
-                    ModelPropertyId = modelProperty.Id,
-                    UserId = request.UserId,
-                    RolePermissionType = ((byte)SystemPermissionTypes.Deny).ToString(),
-                    TreeId = "/"
-                };
+                    var userPermission = new Models.SystemSecurityUserPermission
+                    {
+                        Parent = model,
+                        ModelPropertyId = modelProperty.Id,
+                        UserId = request.UserId,
+                        RolePermissionType = ((byte)SystemPermissionTypes.Deny).ToString(),
+                        TreeId = "/"
+                    };
 
-                userPermission.Types_UserPermissionId = new List<Models.SystemSecurityUserPermissionType>
+                    userPermission.Types_UserPermissionId = new List<Models.SystemSecurityUserPermissionType>
                 {
                     new Models.SystemSecurityUserPermissionType
                     {
@@ -142,7 +144,8 @@ namespace MES.Domain.CommandHandlers.System.SystemSecurityUserPermission.Custom
                         Type = SystemPermissionTypes.NotSet
                     }
                 };
-                moduleList.Add(userPermission);
+                    moduleList.Add(userPermission);
+                }
             }
             _repository.AddRange(moduleList.AsEnumerable());
 

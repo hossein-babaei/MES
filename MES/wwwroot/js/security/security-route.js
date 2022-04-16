@@ -45,7 +45,7 @@ function getEdit(t) {
         $('.select2-single').select2(
             {
                 width: '100%',
-                theme: 'bootstrap',
+                
                 dropdownParent: $('#edit-modal')
             }
         );

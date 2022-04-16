@@ -23,6 +23,7 @@ using MES.Domain.Commands.System.SystemDatabaseView;
 using MES.Domain.Commands.System.SystemEnum;
 using MES.Domain.Commands.System.SystemEnumValue;
 using MES.Domain.Commands.System.SystemFunction;
+using MES.Domain.Commands.System.SystemFunctionModel;
 using MES.Domain.Commands.System.SystemHelp;
 using MES.Domain.Commands.System.SystemLanguage;
 using MES.Domain.Commands.System.SystemLoginSlider;
@@ -183,6 +184,10 @@ namespace MES.Application.AutoMapper
             CreateMap<CreateSystemFunctionCommand, SystemFunction>();
             CreateMap<EditSystemFunctionCommand, SystemFunction>();
             CreateMap<DeleteSystemFunctionCommand, SystemFunction>();
+
+            CreateMap<CreateSystemFunctionModelCommand, SystemFunctionModel>();
+            CreateMap<EditSystemFunctionModelCommand, SystemFunctionModel>();
+            CreateMap<DeleteSystemFunctionModelCommand, SystemFunctionModel>();
 
             CreateMap<CreateSystemMailCommand, SystemMail>();
             CreateMap<EditSystemMailCommand, SystemMail>();

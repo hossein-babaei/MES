@@ -16,22 +16,22 @@ namespace MES.Application.Web.Services
     public class MemoryCacheEntryUpdater : IMemoryCacheEntryUpdater
     {
         private readonly IMemoryCache _memoryCache;
-        private readonly ISystemRouteService _systemRoute;
         private readonly ISystemUserService _systemUserService;
         private readonly ISystemRouteService _systemRouteService;
         private readonly ISystemNavigationMapService _systemNavigationMapService;
         private readonly ISystemNavigationMapTypeService _systemNavigationMapTypeService;
         private readonly ISystemSecurityUserPermissionService _systemSecurityUserPermissionService;
+        private readonly ISystemFunctionModelService _systemFunctionModelService;
 
-        public MemoryCacheEntryUpdater(IMemoryCache memoryCache, ISystemRouteService systemRoute, ISystemUserService systemUserService, ISystemRouteService systemRouteService, ISystemNavigationMapService systemNavigationMapService, ISystemNavigationMapTypeService systemNavigationMapTypeService, ISystemSecurityUserPermissionService systemSecurityUserPermissionService)
+        public MemoryCacheEntryUpdater(IMemoryCache memoryCache, ISystemUserService systemUserService, ISystemRouteService systemRouteService, ISystemNavigationMapService systemNavigationMapService, ISystemNavigationMapTypeService systemNavigationMapTypeService, ISystemSecurityUserPermissionService systemSecurityUserPermissionService, ISystemFunctionModelService systemFunctionModelService)
         {
             _memoryCache = memoryCache;
-            _systemRoute = systemRoute;
             _systemUserService = systemUserService;
             _systemRouteService = systemRouteService;
             _systemNavigationMapService = systemNavigationMapService;
             _systemNavigationMapTypeService = systemNavigationMapTypeService;
             _systemSecurityUserPermissionService = systemSecurityUserPermissionService;
+            _systemFunctionModelService = systemFunctionModelService;
         }
 
         public async Task UpdateNavigationMapTypeCache()
@@ -45,7 +45,7 @@ namespace MES.Application.Web.Services
 
         public async Task UpdateSecurityRouteWithFunctionCache(string languageName)
         {
-            _memoryCache.Set(MemoryCacheIds.SecurityRouteWithFunction.ToString() + languageName, await _systemRoute.SystemRouteWithFunction(languageName), new MemoryCacheEntryOptions
+            _memoryCache.Set(MemoryCacheIds.SecurityRouteWithFunction.ToString() + languageName, await _systemRouteService.SystemRouteWithFunction(languageName), new MemoryCacheEntryOptions
             {
                 SlidingExpiration = TimeSpan.FromHours(2),
                 Priority = CacheItemPriority.High
@@ -75,7 +75,7 @@ namespace MES.Application.Web.Services
 
         public async Task UpdateUserSecurityTree(string userId, string userName)
         {
-            await BuildSecurityTree.Build(_memoryCache, _systemRouteService, _systemSecurityUserPermissionService, userId, userName);
+            await BuildSecurityTree.Build(_memoryCache, _systemRouteService, _systemFunctionModelService, _systemSecurityUserPermissionService, userId, userName);
 
             string navigationMapTypeRowId = "";
             var navigationMapTypes = _memoryCache.Get<List<SystemNavigationMapTypeViewModel>>(MemoryCacheIds.NavigationMapTypes.ToString());

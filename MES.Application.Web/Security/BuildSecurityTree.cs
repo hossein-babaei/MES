@@ -25,7 +25,7 @@ namespace MES.Application.Web.Security
         /// <param name="userId">Current user id</param>
         /// <param name="userName"></param>
         /// <returns>void</returns>
-        public static async Task Build(IMemoryCache memoryCache, ISystemRouteService systemRouteService, ISystemSecurityUserPermissionService systemSecurityUserPermissionService, string userId, string userName)
+        public static async Task Build(IMemoryCache memoryCache, ISystemRouteService systemRouteService, ISystemFunctionModelService systemFunctionModelService, ISystemSecurityUserPermissionService systemSecurityUserPermissionService, string userId, string userName)
         {
             var userPermissions = await systemSecurityUserPermissionService.GetUserPermissionsForBuildSecurityTree(userId);
 
@@ -42,37 +42,50 @@ namespace MES.Application.Web.Security
                     userPermList.Add(new PermissionType(item.Id, type));
             }
 
-            var routes = await systemRouteService.Get();
+            var routes = await systemRouteService.GetSystemRouteWithFunctionName();
+            var models = await systemFunctionModelService.SystemFunctionModelWithModelViews();
+
             var finalList = new List<UserSecurityTreeModel>();
             foreach (var userPermission in userPermissions)
             {
                 var rolePerm = rolePermList.Where(a => a.UserPermissionId.Equals(userPermission.Id)).Select(a => a.Type).ToList();
                 var userPerm = userPermList.Where(a => a.UserPermissionId.Equals(userPermission.Id)).Select(a => a.Type).ToList();
 
-                var thisFunctionRoute = routes.Where(a => a.FunctionId.Equals(userPermission.FunctionId.Value)).ToList();
+                if (userPermission.FunctionId.HasValue)
+                {
+                    var thisFunctionRoute = routes.Where(a => a.FunctionId.Equals(userPermission.FunctionId.Value)).ToList();
 
-                if (userPerm.Any())
-                    foreach (var perm in userPerm)
-                        if (perm.Equals(SystemPermissionTypes.Full))
-                            foreach (var route in thisFunctionRoute)
-                                AddToFinalList(finalList, userPermission.FunctionId.Value, route);
-                        else
-                        {
-                            var route = thisFunctionRoute.SingleOrDefault(a => a.Type.Equals(perm));
-                            if (route != null)
-                                AddToFinalList(finalList, userPermission.FunctionId.Value, route);
-                        }
+                    if (userPerm.Any())
+                        foreach (var perm in userPerm)
+                            if (perm.Equals(SystemPermissionTypes.Full))
+                                foreach (var route in thisFunctionRoute)
+                                    AddToFinalList(finalList, userPermission.FunctionId.Value, route);
+                            else
+                            {
+                                var route = thisFunctionRoute.SingleOrDefault(a => a.Type.Equals(perm));
+                                if (route != null)
+                                    AddToFinalList(finalList, userPermission.FunctionId.Value, route);
+                            }
+                    else
+                        foreach (var perm in rolePerm)
+                            if (perm.Equals(SystemPermissionTypes.Full))
+                                foreach (var route in thisFunctionRoute)
+                                    AddToFinalList(finalList, userPermission.FunctionId.Value, route);
+                            else
+                            {
+                                var route = thisFunctionRoute.SingleOrDefault(a => a.Type.Equals(perm));
+                                if (route != null)
+                                    AddToFinalList(finalList, userPermission.FunctionId.Value, route);
+                            }
+                }
+                else if (userPermission.ModelId.HasValue)
+                {
+
+                }
                 else
-                    foreach (var perm in rolePerm)
-                        if (perm.Equals(SystemPermissionTypes.Full))
-                            foreach (var route in thisFunctionRoute)
-                                AddToFinalList(finalList, userPermission.FunctionId.Value, route);
-                        else
-                        {
-                            var route = thisFunctionRoute.SingleOrDefault(a => a.Type.Equals(perm));
-                            if (route != null)
-                                AddToFinalList(finalList, userPermission.FunctionId.Value, route);
-                        }
+                {
+
+                }
             }
 
             //set to cache
@@ -83,7 +96,7 @@ namespace MES.Application.Web.Security
             });
         }
 
-        private static void AddToFinalList(List<UserSecurityTreeModel> finalList, long functionId, SystemRouteViewModel route)
+        private static void AddToFinalList(List<UserSecurityTreeModel> finalList, long functionId, SystemRouteWithFunctionViewModel route)
         {
             finalList.Add(new UserSecurityTreeModel
             {

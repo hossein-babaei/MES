@@ -79,7 +79,7 @@ function typeChanged(t, id) {
             $('.select2-multiple').select2(
                 {
                     width: '100%',
-                    theme: 'bootstrap'
+                    
                 }
             );
 

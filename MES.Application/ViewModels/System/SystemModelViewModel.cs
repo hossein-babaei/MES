@@ -1,4 +1,5 @@
 ﻿using MES.Application.Library.Attributes;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace MES.Application.ViewModels.System
@@ -22,6 +23,19 @@ namespace MES.Application.ViewModels.System
         public string Namespace { get; set; }
         public bool IsSystemic { get; set; }
         public string DefaultSelectedProperty { get; set; }
+        public string RowId { get; set; }
+    }
+
+    public class SystemModelWithNavigationPropertiesViewModel
+    {
+        public long Id { get; set; }
+        public string Name { get; set; }
+        public string Path { get; set; }
+        public string Namespace { get; set; }
+        public bool IsSystemic { get; set; }
+        public string DefaultSelectedProperty { get; set; }
+        public List<SystemModelPropertyViewModel> SystemModelProperties { get; set; }
+        public List<SystemFunctionModelWithNavigationPropertiesViewModel> SystemFunctionModels { get; set; }
         public string RowId { get; set; }
     }
 }

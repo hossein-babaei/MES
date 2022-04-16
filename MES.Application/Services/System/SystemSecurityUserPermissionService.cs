@@ -90,7 +90,7 @@ namespace MES.Application.Services.System
 
         public async Task<List<SystemSecurityUserPermissionForBuildSecurityTreeViewModel>> GetUserPermissionsForBuildSecurityTree(string userId)
         {
-            return await _repository.Get().Include(a => a.Types_UserPermissionId).AsNoTracking().Where(a => a.UserId.Equals(userId) && a.FunctionId.HasValue)
+            return await _repository.Get().Include(a => a.Types_UserPermissionId).AsNoTracking().Where(a => a.UserId.Equals(userId) && (a.FunctionId.HasValue || a.ModelId.HasValue || a.ModelPropertyId.HasValue))
                  .ProjectTo<SystemSecurityUserPermissionForBuildSecurityTreeViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
 

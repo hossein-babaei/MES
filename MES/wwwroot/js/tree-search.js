@@ -31,7 +31,7 @@ function resetAdvancedSearch() {
                 $('.select2-multiple').select2(
                     {
                         width: '100%',
-                        theme: 'bootstrap'
+                        
                     }
                 );
                 $('.select2-multiple').on('select2:opening', function (e) {
@@ -715,7 +715,7 @@ function submitSearch(modelName) {
                         $('.select2-multiple').select2(
                             {
                                 width: '100%',
-                                theme: 'bootstrap'
+                                
                             }
                         );
                         $('.select2-multiple').on('select2:opening', function (e) {
@@ -818,7 +818,7 @@ function getTableData(modelName, input, editController) {
                     $('.select2-multiple').select2(
                         {
                             width: '100%',
-                            theme: 'bootstrap'
+                            
                         }
                     );
                     $('.select2-multiple').on('select2:opening', function (e) {

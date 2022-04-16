@@ -35,14 +35,14 @@ function getEdit(id) {
                 templateSelection: formatIconSelect,
                 templateResult: formatIcon,
                 width: '100%',
-                theme: 'bootstrap',
+                
                 dropdownParent: $('#edit-modal')
             }
         );
         $('.select2-single').select2(
             {
                 width: '100%',
-                theme: 'bootstrap',
+                
                 dropdownParent: $('#edit-modal')
             }
         );
@@ -66,14 +66,14 @@ function getCreate(parentId) {
                 templateSelection: formatIconSelect,
                 templateResult: formatIcon,
                 width: '100%',
-                theme: 'bootstrap',
+                
                 dropdownParent: $('#create-modal')
             }
         );
         $('.select2-single').select2(
             {
                 width: '100%',
-                theme: 'bootstrap',
+                
                 dropdownParent: $('#create-modal')
             }
         );
@@ -234,7 +234,7 @@ function formChangeHandler(t, modal, inputType) {
             $('#' + modal + ' #append-row .select2-single').select2(
                 {
                     width: '100%',
-                    theme: 'bootstrap',
+                    
                     dropdownParent: $('#' + modal)
                 }
             );

@@ -99,8 +99,6 @@ namespace MES.Application.AutoMapper
             CreateMap<SystemEnumValue, SystemEnumValueViewModel>();
             CreateMap<SystemEnumValue, SystemEnumValueModel>();
 
-            CreateMap<SystemFunction, SystemFunctionViewModel>();
-
             CreateMap<SystemHelp, SystemHelpViewModel>();
             CreateMap<SystemHelp, SystemHelpWithUserViewModel>()
                 .ForMember(dto => dto.UserFullname, conf => conf.MapFrom(a => a.ApplicationUser.Firstname + " " + a.ApplicationUser.Lastname));
@@ -116,6 +114,19 @@ namespace MES.Application.AutoMapper
             CreateMap<SystemFunction, SystemFunctionViewModel>();
             CreateMap<SystemFunction, FunctionIdTitlePairViewModel>()
                 .ForMember(dto => dto.Title, conf => conf.MapFrom(a => string.IsNullOrWhiteSpace(a.Code) ? a.Name : a.Name + " | " + a.Code));
+            CreateMap<SystemFunction, SystemFunctionWithNavigationPropertiesViewModel>()
+                .ForMember(dto => dto.SubModule, conf => conf.MapFrom(a => a.SystemSubModule))
+                .ForMember(dto => dto.FunctionModels, conf => conf.MapFrom(a => a.SystemFunctionModels_SystemFunctionId));
+
+            CreateMap<SystemFunctionModel, SystemFunctionModelViewModel>();
+            CreateMap<SystemFunctionModel, SystemFunctionModelWithNavigationPropertiesViewModel>()
+                .ForMember(dto => dto.SystemModel, conf => conf.MapFrom(a => a.SystemModel))
+                .ForMember(dto => dto.SystemFunction, conf => conf.MapFrom(a => a.SystemFunction));
+            CreateMap<SystemFunctionModel, SystemFunctionModelWithModelViewModel>()
+                .ForMember(dto => dto.FunctionId, conf => conf.MapFrom(a => a.SystemFunctionId))
+                .ForMember(dto => dto.ModelId, conf => conf.MapFrom(a => a.SystemModelId))
+                .ForMember(dto => dto.ModelName, conf => conf.MapFrom(a => a.SystemModel.Name))
+                .ForMember(dto => dto.Properties, conf => conf.MapFrom(a => a.SystemModel.Properties_SystemModelId));
 
             CreateMap<SystemModule, SystemModuleViewModel>();
 
@@ -132,6 +143,10 @@ namespace MES.Application.AutoMapper
             CreateMap<SystemModel, SystemModelViewModel>();
             CreateMap<SystemModel, SystemModelWithPropetiesForCacheModel>()
                 .ForMember(dto => dto.Properties, conf => conf.MapFrom(item => item.Properties_SystemModelId));
+
+            CreateMap<SystemModel, SystemModelWithNavigationPropertiesViewModel>()
+                .ForMember(dto => dto.SystemModelProperties, conf => conf.MapFrom(a => a.Properties_SystemModelId))
+                .ForMember(dto => dto.SystemFunctionModels, conf => conf.MapFrom(a => a.SystemFunctionModels_SystemModelId));
 
             CreateMap<SystemModelProperty, SystemModelPropertyViewModel>();
             CreateMap<SystemModelProperty, SystemModelPropertyForCacheModel>();
@@ -155,6 +170,9 @@ namespace MES.Application.AutoMapper
             CreateMap<SystemRoute, SystemRouteViewModel>();
             CreateMap<SystemRoute, FunctionRouteByTypeViewModel>()
                 .ForMember(dto => dto.Url, conf => conf.MapFrom(a => $"/{a.ControllerName}/{a.ActionName}{a.QueryString}"));
+            CreateMap<SystemRoute, SystemRouteWithFunctionViewModel>()
+                .ForMember(dto => dto.FunctionName, conf => conf.MapFrom(item => item.SystemFunction.Name));
+
 
             CreateMap<SystemSearchModel, SystemSearchModelViewModel>();
             CreateMap<SystemSearchModel, SystemSearchModelsCacheModel>()

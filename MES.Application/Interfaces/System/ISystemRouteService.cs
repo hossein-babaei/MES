@@ -11,6 +11,7 @@ namespace MES.Application.Interfaces.System
 {
     public interface ISystemRouteService : IService<SystemRoute, SystemRouteViewModel, CreateSystemRouteCommand, EditSystemRouteCommand, DeleteSystemRouteCommand>
     {
+        public Task<List<SystemRouteWithFunctionViewModel>> GetSystemRouteWithFunctionName();
         public Task<List<SystemRouteViewModel>> GetRoutesWithoutFunction();
         public Task<List<SystemRouteViewModel>> GetRoutesWithoutFunction(long[] selectedRoutes);
         public Task<SystemRouteFunctionRoutePairViewModel> FindFunctionIdAndRouteIdByRouteName(string displayName);

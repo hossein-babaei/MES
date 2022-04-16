@@ -24,6 +24,9 @@ namespace MES.Application.ViewModels.System
     {
         public long Id { get; set; }
         public long? FunctionId { get; set; }
+        public long? ModelId { get; set; }
+        public long? ModelPropertyId { get; set; }
+        public long? ParentId { get; set; }
         public string RolePermissionType { get; set; }
         public List<SystemPermissionTypes> Types { get; set; }
     }

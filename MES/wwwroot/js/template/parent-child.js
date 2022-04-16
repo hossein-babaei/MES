@@ -67,7 +67,7 @@ function getCreate(action, cacheId) {
             $(`${activeModalId} .select2-single`).select2(
                 {
                     width: '100%',
-                    theme: 'bootstrap',
+                    
                     dropdownParent: $(activeModalId)
                 }
             );
@@ -99,7 +99,7 @@ function getSystemHelpCreate(action, cacheId, translateRowId) {
             $(`${activeModalId} .select2-single`).select2(
                 {
                     width: '100%',
-                    theme: 'bootstrap',
+                    
                     dropdownParent: $(activeModalId)
                 }
             );
@@ -134,7 +134,7 @@ function getEdit(action, id) {
             $(`${activeModalId} .select2-single`).select2(
                 {
                     width: '100%',
-                    theme: 'bootstrap',
+                    
                     dropdownParent: $(activeModalId)
                 }
             );
@@ -165,7 +165,7 @@ function getSystemHelpEdit(action, rowId, cacheId) {
             $(`${activeModalId} .select2-single`).select2(
                 {
                     width: '100%',
-                    theme: 'bootstrap',
+                    
                     dropdownParent: $(activeModalId)
                 }
             );

@@ -3,13 +3,11 @@
     initializeDateTimePicker(DateTimePickerType.nullableDate, '#ValidToDateString');
     $('.select2-multiple').select2(
         {
-            width: '100%',
-            theme: 'bootstrap'
+            width: '100%'
         }
     );
     $('.dynamic-tag').select2({
         width: '100%',
-        theme: 'bootstrap',
         tags: true
     });
 });

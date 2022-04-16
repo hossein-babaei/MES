@@ -29,6 +29,7 @@ using MES.Domain.Commands.System.SystemDatabaseView;
 using MES.Domain.Commands.System.SystemEnum;
 using MES.Domain.Commands.System.SystemEnumValue;
 using MES.Domain.Commands.System.SystemFunction;
+using MES.Domain.Commands.System.SystemFunctionModel;
 using MES.Domain.Commands.System.SystemLanguage;
 using MES.Domain.Commands.System.SystemLoginSlider;
 using MES.Domain.Commands.System.SystemMail;
@@ -312,6 +313,13 @@ namespace MES.Application.AutoMapper
                 .ConstructUsing(c => new EditSystemFunctionCommand(c.Id, c.Name, c.TableName, c.TableId, c.Code, c.Predecessor, c.CreateDate, c.LastModifiedDate, c.ValidFrom, c.ValidTo, c.CreatorId, c.SubModuleId));
             CreateMap<SystemFunctionViewModel, DeleteSystemFunctionCommand>()
                 .ConstructUsing(c => new DeleteSystemFunctionCommand(c.Id));
+
+            CreateMap<SystemFunctionModelViewModel, CreateSystemFunctionModelCommand>()
+                .ConstructUsing(c => new CreateSystemFunctionModelCommand(c.SystemModelId, c.SystemFunctionId));
+            CreateMap<SystemFunctionModelViewModel, EditSystemFunctionModelCommand>()
+                .ConstructUsing(c => new EditSystemFunctionModelCommand(c.Id, c.SystemModelId, c.SystemFunctionId));
+            CreateMap<SystemFunctionModelViewModel, DeleteSystemFunctionModelCommand>()
+                .ConstructUsing(c => new DeleteSystemFunctionModelCommand(c.Id));
 
             CreateMap<SystemLanguageViewModel, CreateSystemLanguageCommand>()
                 .ConstructUsing(c => new CreateSystemLanguageCommand(c.Name, c.DisplayName, c.NativeName, c.LanguageShortName, c.RegionShortName, c.IsActive, c.IsSystemic));

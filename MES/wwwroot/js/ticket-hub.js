@@ -126,7 +126,7 @@ function getTicketDialog() {
                     $('.select2-single').select2(
                         {
                             width: '100%',
-                            theme: 'bootstrap'
+                            
                         }
                     );
                 }
@@ -191,7 +191,7 @@ dialog.on('click', '#new-ticket-from-dialog', function () {
                 $('.select2-single').select2(
                     {
                         width: '100%',
-                        theme: 'bootstrap'
+                        
                     }
                 );
 

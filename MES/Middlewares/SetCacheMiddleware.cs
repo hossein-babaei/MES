@@ -44,7 +44,8 @@ namespace MES.Mvc.Middlewares
             ISystemUserService systemUserService,
             ISystemSearchModelService systemSearchModelService,
             ISystemRouteService systemRouteService,
-            ISystemSecurityUserPermissionService systemSecurityUserPermissionService)
+            ISystemSecurityUserPermissionService systemSecurityUserPermissionService,
+            ISystemFunctionModelService systemFunctionModelService)
         {
             //getting all cache keys
             var cacheKeys = memoryCache.CacheKeys();
@@ -159,7 +160,7 @@ namespace MES.Mvc.Middlewares
                 //User Security Tree
                 if (!memoryCache.TryGetValue($"{MemoryCacheIds.UserPermissionTree}-{userName}", out List<UserSecurityTreeModel> securityTree))
                 {
-                    await BuildSecurityTree.Build(memoryCache, systemRouteService, systemSecurityUserPermissionService,
+                    await BuildSecurityTree.Build(memoryCache, systemRouteService, systemFunctionModelService, systemSecurityUserPermissionService,
                         httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier), userName);
                 }
 

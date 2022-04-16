@@ -1,4 +1,5 @@
 ﻿using MES.Application.Library.Enums;
+using System.Collections.Generic;
 
 namespace MES.Application.Web.Security.Models
 {
@@ -10,6 +11,23 @@ namespace MES.Application.Web.Security.Models
         public string Route { get; set; }
         public long RouteId { get; set; }
         public long FunctionId { get; set; }
+        public string FunctionName { get; set; }
+        public SystemPermissionTypes AccessType { get; set; }
+        public List<UserSecurityTreeModelModel> UserSecurityTreeModelModels { get; set; }
+    }
+
+    public class UserSecurityTreeModelModel
+    {
+        public long FunctionId { get; set; }
+        public long ModelId { get; set; }
+        public SystemPermissionTypes AccessType { get; set; }
+        public List<UserSecurityTreeModelPropertyModel> UserSecurityTreeModelPropertyModels { get; set; }
+    }
+
+    public class UserSecurityTreeModelPropertyModel
+    {
+        public long ModelId { get; set; }
+        public long ModelPropertyId { get; set; }
         public SystemPermissionTypes AccessType { get; set; }
     }
 }

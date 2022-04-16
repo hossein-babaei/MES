@@ -527,7 +527,7 @@ function wfForward(rowId) {
             $('.select2-multiple').select2(
                 {
                     width: '100%',
-                    theme: 'bootstrap',
+                    
                     dropdownParent: $('#forward-modal')
                 }
             );
