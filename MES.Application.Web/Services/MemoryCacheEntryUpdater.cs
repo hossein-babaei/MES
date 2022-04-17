@@ -75,20 +75,22 @@ namespace MES.Application.Web.Services
 
         public async Task UpdateUserSecurityTree(string userId, string userName)
         {
-            await BuildSecurityTree.Build(_memoryCache, _systemRouteService, _systemFunctionModelService, _systemSecurityUserPermissionService, userId, userName);
+            if (_memoryCache.TryGetValue($"{MemoryCacheIds.UserProfile}-{userId}", out UserProfileModel userProfile))
+            {
+                await BuildSecurityTree.Build(_memoryCache, _systemRouteService, _systemFunctionModelService, _systemSecurityUserPermissionService, userId, userName);
 
-            string navigationMapTypeRowId = "";
-            var navigationMapTypes = _memoryCache.Get<List<SystemNavigationMapTypeViewModel>>(MemoryCacheIds.NavigationMapTypes.ToString());
-            var userProfile = _memoryCache.Get<UserProfileModel>($"{MemoryCacheIds.UserProfile}-{userId}");
+                string navigationMapTypeRowId = "";
+                var navigationMapTypes = _memoryCache.Get<List<SystemNavigationMapTypeViewModel>>(MemoryCacheIds.NavigationMapTypes.ToString());
 
-            if (string.IsNullOrWhiteSpace(userProfile.NavigationMapTypeRowId))
-                navigationMapTypeRowId = navigationMapTypes.FirstOrDefault(a => a.IsSystemic).RowId;
-            else
-                navigationMapTypeRowId = userProfile.NavigationMapTypeRowId;
+                if (string.IsNullOrWhiteSpace(userProfile.NavigationMapTypeRowId))
+                    navigationMapTypeRowId = navigationMapTypes.FirstOrDefault(a => a.IsSystemic).RowId;
+                else
+                    navigationMapTypeRowId = userProfile.NavigationMapTypeRowId;
 
-            var navigationMapTypeId = navigationMapTypes.Single(a => a.RowId.Equals(navigationMapTypeRowId)).Id;
+                var navigationMapTypeId = navigationMapTypes.Single(a => a.RowId.Equals(navigationMapTypeRowId)).Id;
 
-            await BuildUserNavigationMap.Build(_memoryCache, _systemNavigationMapService, navigationMapTypeId, userName);
+                await BuildUserNavigationMap.Build(_memoryCache, _systemNavigationMapService, navigationMapTypeId, userName);
+            }
         }
     }
 }

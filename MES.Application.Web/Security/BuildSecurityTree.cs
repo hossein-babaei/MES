@@ -45,7 +45,8 @@ namespace MES.Application.Web.Security
             var routes = await systemRouteService.GetSystemRouteWithFunctionName();
             var models = await systemFunctionModelService.SystemFunctionModelWithModelViews();
 
-            var finalList = new List<UserSecurityTreeModel>();
+            var finalRouteFunctionList = new List<UserSecurityTreeModel>();
+            var modelAndPropertiesList = new List<UserSecurityTreeModelModel>();
             foreach (var userPermission in userPermissions)
             {
                 var rolePerm = rolePermList.Where(a => a.UserPermissionId.Equals(userPermission.Id)).Select(a => a.Type).ToList();
@@ -59,37 +60,76 @@ namespace MES.Application.Web.Security
                         foreach (var perm in userPerm)
                             if (perm.Equals(SystemPermissionTypes.Full))
                                 foreach (var route in thisFunctionRoute)
-                                    AddToFinalList(finalList, userPermission.FunctionId.Value, route);
+                                    AddToFinalList(finalRouteFunctionList, userPermission.FunctionId.Value, route);
                             else
                             {
                                 var route = thisFunctionRoute.SingleOrDefault(a => a.Type.Equals(perm));
                                 if (route != null)
-                                    AddToFinalList(finalList, userPermission.FunctionId.Value, route);
+                                    AddToFinalList(finalRouteFunctionList, userPermission.FunctionId.Value, route);
                             }
                     else
                         foreach (var perm in rolePerm)
                             if (perm.Equals(SystemPermissionTypes.Full))
                                 foreach (var route in thisFunctionRoute)
-                                    AddToFinalList(finalList, userPermission.FunctionId.Value, route);
+                                    AddToFinalList(finalRouteFunctionList, userPermission.FunctionId.Value, route);
                             else
                             {
                                 var route = thisFunctionRoute.SingleOrDefault(a => a.Type.Equals(perm));
                                 if (route != null)
-                                    AddToFinalList(finalList, userPermission.FunctionId.Value, route);
+                                    AddToFinalList(finalRouteFunctionList, userPermission.FunctionId.Value, route);
                             }
                 }
                 else if (userPermission.ModelId.HasValue)
                 {
+                    var parent = userPermissions.Single(a => a.Id.Equals(userPermission.ParentId.Value));
+                    var model = models.SingleOrDefault(a => a.FunctionId.Equals(parent.FunctionId.Value) && a.ModelId.Equals(userPermission.ModelId.Value));
 
+                    if (userPerm.Any())
+                    {
+                        var treeModel = new UserSecurityTreeModelModel
+                        {
+                            FunctionId = model.FunctionId,
+                            ModelId = model.ModelId,
+                            ModelName = model.ModelName,
+                            AccessType = userPerm.First(),
+                            UserSecurityTreeModelPropertyModels = new List<UserSecurityTreeModelPropertyModel>()
+                        };
+                        foreach (var item in model.Properties)
+                        {
+                            treeModel.UserSecurityTreeModelPropertyModels.Add(new UserSecurityTreeModelPropertyModel
+                            {
+                                AccessType = userPermissions.Single(a => a.ParentId.Equals(userPermission.Id) && a.ModelPropertyId.HasValue && a.ModelPropertyId.Value.Equals(item.Id)).Types.First(),
+                                ModelId = model.ModelId,
+                                ModelPropertyId = item.Id
+                            });
+                        }
+                        modelAndPropertiesList.Add(treeModel);
+                    }
+                    else
+                        foreach (var perm in rolePerm)
+                            modelAndPropertiesList.Add(new UserSecurityTreeModelModel
+                            {
+                                FunctionId = model.FunctionId,
+                                ModelId = model.ModelId,
+                                AccessType = perm,
+                                UserSecurityTreeModelPropertyModels = new List<UserSecurityTreeModelPropertyModel>()
+                            });
                 }
-                else
-                {
-
-                }
+                //else if (userPermission.ModelPropertyId.HasValue)
+                //{
+                //    var parent = userPermissions.Single(a => a.Id.Equals(userPermission.ParentId.Value));
+                //    var property = modelProperties.SingleOrDefault(a => a.SystemModelId.Equals(parent.ModelId.Value) && a.Id.Equals(userPermission.ModelPropertyId.Value));
+                //}
             }
 
             //set to cache
-            memoryCache.Set($"{MemoryCacheIds.UserPermissionTree}-{userName}", finalList, new MemoryCacheEntryOptions
+            memoryCache.Set($"{MemoryCacheIds.UserPermissionTree}-{userName}", finalRouteFunctionList, new MemoryCacheEntryOptions
+            {
+                SlidingExpiration = TimeSpan.FromMinutes(20),
+                Priority = CacheItemPriority.High,
+            });
+
+            memoryCache.Set($"{MemoryCacheIds.UserPermissionModels}-{userName}", modelAndPropertiesList, new MemoryCacheEntryOptions
             {
                 SlidingExpiration = TimeSpan.FromMinutes(20),
                 Priority = CacheItemPriority.High,
@@ -106,7 +146,8 @@ namespace MES.Application.Web.Security
                 Query = route.QueryString,
                 Route = $"/{route.ControllerName}/{route.ActionName}/{route.QueryString}",
                 RouteId = route.Id,
-                FunctionId = functionId
+                FunctionId = functionId,
+                FunctionName = route.FunctionName
             });
         }
     }

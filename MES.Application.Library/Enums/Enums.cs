@@ -249,6 +249,7 @@
         NavigationMap,
         NavigationMapTypes,
         UserPermissionTree,
+        UserPermissionModels,
         SecurityRouteWithFunction,
         UserProfileList,
         SystemSearchModel,

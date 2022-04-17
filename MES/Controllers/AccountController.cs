@@ -738,6 +738,7 @@ namespace MES.Controllers
                             try
                             {
                                 await _unitOfWork.CommitAsync();
+                                await _executeSqlRawAsyncService.CreateSecurityUserPermissionTreeId();
                             }
                             catch (Exception e)
                             {
@@ -994,7 +995,8 @@ namespace MES.Controllers
             var searchIds = searchData1.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "SystemSecurityUserPermissionTreeViewModel", enumList), param0).Select(o => o.Id).ToList();
             searchData1 = searchData1.GetSearchTree(searchIds).ToList();
 
-            _memoryCache.Set($"searchData-{request.CacheId}", request, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
+            var cacheOption = new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) };
+            _memoryCache.Set($"searchData-{request.CacheId}", request, cacheOption);
 
             ViewData["Request"] = request;
             return PartialView("_UserPermission", searchData1.Where(a => a.IsVisible).OrderBy(a => a.TreeId).ToList());

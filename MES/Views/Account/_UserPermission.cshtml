@@ -6,6 +6,8 @@
     int? level = (int?)ViewData["Level"];
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
     bool hasChanges = Model.Any(a => a.IsChanged);
+
+    var searchRequest = (MES.Application.Library.Models.TreeSearchDataModel)ViewData["Request"];
 }
 
 <style>
@@ -121,7 +123,7 @@
                         }
                     </td>
                     <td>
-                        <select class="select2-multiple" onchange="typeChanged(this, @item.Id)" multiple>
+                        <select class="select2-multiple" onchange="typeChanged(this, @item.Id)" multiple @if (searchRequest is not null) { <text>disabled</text> }>
                             <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.NotSet)) { <text> selected="selected" </text> }
                                      value="@((int)SystemPermissionTypes.NotSet)">
                                 @Localizer["NotSet"]
@@ -183,13 +185,13 @@
             }
         </tbody>
     </table>
-    @if (ViewData["Request"] is null)
+    @if (searchRequest is null)
     {
         <input type="hidden" value="" />
     }
     else
     {
-        string[] Input = ((MES.Application.Library.Models.TreeSearchDataModel)ViewData["Request"]).Input;
+        string[] Input = searchRequest.Input;
 
         <input type="hidden" value="@string.Join(";;;", Input)" />
     }
