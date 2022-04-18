@@ -1,5 +1,5 @@
-﻿using MES.Application.Interfaces;
-using MES.Application.Library.Enums;
+﻿using MES.Application.Library.Enums;
+using MES.Domain.Interfaces;
 using MES.Domain.Models;
 using MES.Infra.Data.Context;
 using Microsoft.EntityFrameworkCore;

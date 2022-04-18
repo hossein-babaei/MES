@@ -581,6 +581,9 @@ namespace MES.IoC
 
             services.AddScoped<IDatabaseViewsRepository, DatabaseViewsRepository>();
 
+            services.AddScoped<ISecurityPermissionFunctions, SecurityPermissionFunctions>();
+            services.AddScoped<ISecurityPermissionFunctionService, SecurityPermissionFunctionService>();
+
             //Other Helpers
             services.AddScoped<IExecuteSqlRawAsyncRepository, ExecuteSqlRawAsyncRepository>();
             services.AddScoped<IExecuteSqlRawAsyncService, ExecuteSqlRawAsyncService>();

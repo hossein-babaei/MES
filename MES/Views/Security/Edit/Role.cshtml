@@ -1,0 +1,32 @@
+﻿@model MES.Application.ViewModels.System.RoleManagementViewModel
+
+<div class="modal-dialog" role="document">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 class="modal-title">@Localizer["Edit role"]</h4>
+            <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form asp-action="EditRole" data-valid="1" method="post" id="edit-form" autocomplete="off">
+                <input asp-for="Id" type="hidden" />
+                <div class="container">
+                    <div class="row d-flex align-items-end">
+
+                        <div class="form-group col-12">
+                            <label asp-for="Name"></label>
+                            <input asp-for="Name" class="form-control">
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+            <button class="btn btn-primary submit-btn" type="button" onclick="submitGeneral('#edit-form')">@Localizer["Submit"]</button>
+        </div>
+    </div>
+</div>

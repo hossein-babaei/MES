@@ -1,4 +1,5 @@
 ﻿using MES.Application.Library.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace MES.Application.ViewModels.System
 {
@@ -36,6 +37,31 @@ namespace MES.Application.ViewModels.System
     public class FunctionRouteByTypeViewModel
     {
         public string Url { get; set; }
+        public string RowId { get; set; }
+    }
+
+    public class SystemRouteManagementViewModel
+    {
+        [Display(Name = "SystemRouteManagementViewModel**ControllerName")]
+        public string ControllerName { get; set; }
+
+        [Display(Name = "SystemRouteManagementViewModel**ActionName")]
+        public string ActionName { get; set; }
+
+        [Display(Name = "SystemRouteManagementViewModel**QueryString")]
+        public string QueryString { get; set; }
+
+        [Display(Name = "SystemRouteManagementViewModel**DisplayName")]
+        public string DisplayName { get; set; }
+
+        [Display(Name = "SystemRouteManagementViewModel**Type")]
+        [EnumDataType(typeof(SystemRouteTypes))]
+        public SystemRouteTypes Type { get; set; }
+
+        [Display(Name = "SystemRouteManagementViewModel**RelatedFunctionTitle")]
+        public string RelatedFunctionTitle { get; set; }
+
+        [Display(Name = "SystemRouteManagementViewModel**RowId")]
         public string RowId { get; set; }
     }
 }

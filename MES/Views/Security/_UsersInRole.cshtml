@@ -1,0 +1,62 @@
+﻿@using MES.Application.ViewModels.System
+@model UsersInRoleViewModel
+
+@{
+    var role = (ApplicationRole)ViewData["RoleInfo"];
+    var data = (IPagedList<UsersInRoleViewModel>)ViewData["Data"];
+
+    int i = 1;
+    int p = data.PageNumber;
+    if (p > 1)
+    {
+        i = (data.PageSize * p) - (data.PageSize - 1);
+    }
+}
+
+<div class="modal-dialog" role="document">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 class="modal-title">@Localizer["Users In {0} Role", role.Name]</h4>
+            <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div>
+                <table class="table table-sm table-responsive-sm table-bordered m-0">
+                    <thead>
+                        <tr>
+                            <th width="50">#</th>
+                            <th>@Html.DisplayNameFor(model => model.Fullname)</th>
+                            <th>@Localizer["Edit"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in data)
+                        {
+                            <tr data-row-id="@item.Id">
+                                <td>@i</td>
+                                <td>@item.Fullname</td>
+                                <td><button class="btn btn-danger btn-sm" data-user-id="@item.Id" onclick="removeFromRole(this)"><i class="fa fa-times"></i></button></td>
+                            </tr>
+                            i++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-2">
+                <div class="container">
+                    <div class="row overflow-auto">
+                        <div class="col-auto text-center mb-2 mb-sm-0">
+                            @Html.PagedListPager(data, page => Url.Action("GetUsersInRole", new { id = role.Id, p = page }), Bootstrap4PagedListRenderOptions.ClassicPlusFirstAndLast)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+        </div>
+    </div>
+</div>
+<input type="hidden" value="@role.Id" id="role-id" />

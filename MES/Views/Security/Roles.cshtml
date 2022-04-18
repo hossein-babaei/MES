@@ -1,0 +1,110 @@
+﻿@using MES.Application.ViewModels.System
+@model IEnumerable<RoleManagementViewModel>
+
+@{
+    ViewData["Title"] = PgLocalizer["Roles"];
+
+    int i = 1;
+}
+
+@section Scripts{
+    <script src="~/js/security/roles.min.js" asp-append-version="true"></script>
+}
+
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+</ol>
+
+<div class="container-fluid">
+    <div class="card" id="append">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-auto">
+                    <button class="btn btn-primary" data-toggle="modal" data-target="#create-modal">@Localizer["Create new"]</button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+
+            <table class="table table-sm table-responsive-sm table-bordered m-0">
+                <thead>
+                    <tr>
+                        <th width="50">#</th>
+                        <th>@Html.DisplayNameFor(model => model.Name)</th>
+                        <th>@Localizer["Permissons"]</th>
+                        <th>@Localizer["Users In Role"]</th>
+                        <th>@Localizer["Edit"]</th>
+                        <th>@Localizer["Extra"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr data-row-id="@item.Id">
+                            <td class="d-none">
+                                <div class="form-group form-check">
+                                    <input type="checkbox" value="@item.Id" class="form-check-input" />
+                                </div>
+                            </td>
+                            <td>@i</td>
+                            <td>@item.Name</td>
+                            <td><a class="btn btn-primary btn-sm" href="/Security/RolePermission/@item.Id"><i class="fa fa-user-secret"></i></a></td>
+                            <td><a class="btn btn-primary btn-sm pointer" onclick="getUsersInRole('@Url.Action("GetUsersInRole")', '@item.Id')"><i class="fa fa-users"></i></a></td>
+                            <td class="s-d-none">
+                                <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditRole")', '@item.Id')">
+                                    @Localizer["Edit"]
+                                </button>
+                            </td>
+                            <td class="s-d-none">
+                                <div class="dropdown">
+                                    <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        @Localizer["Extra"]
+                                    </button>
+                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                        <a class="dropdown-item" href="#">Print</a>
+                                        <a class="dropdown-item" href="#">Report</a>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        i++;
+                    }
+                </tbody>
+            </table>
+            <input type="hidden" value="" />
+
+        </div>
+    </div>
+</div>
+
+<partial name="~/Views/Security/Create/Role.cshtml" model="@new RoleManagementViewModel()" />
+<div class="modal fade" id="edit-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
+<div class="modal fade" id="remove-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">@Localizer["Delete"]</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form method="post" asp-action="RemoveFromRole">
+                    <input type="hidden" name="roleId" />
+                    <input type="hidden" name="userId" />
+                </form>
+                <h3>@Localizer["Are you sure you want to remove user from this role?"]</h3>
+                <p>@Localizer["This operation is not reversible."]</p>
+                <div class="text-center mt-3">
+                    <button class="btn btn-primary" onclick="submitRemoveFromRole()" type="button">@Localizer["Yes"]</button>
+                    <button class="btn btn-danger" type="button" data-dismiss="modal" aria-label="Close">@Localizer["No"]</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<input id="users-in-role-url" type="hidden" value="@Url.Action("GetUsersInRole")" />

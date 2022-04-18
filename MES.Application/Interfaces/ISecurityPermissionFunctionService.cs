@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 
 namespace MES.Application.Interfaces
 {
-    public interface ISecurityPermissionFunctions
+    public interface ISecurityPermissionFunctionService
     {
         public Task CreateDefaultSecurityRolePermission(string roleId);
         public Task CreateDefaultSecurityUserPermission(string userId);

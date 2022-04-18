@@ -1,41 +1,6 @@
-﻿var grid;
-var storageName = 'role-manager-grid-options';
-var kendoReqCounter = 1;
-
-function onKendoReqStart(arg) {
-    if (kendoReqCounter == 1 && localStorage[storageName] != undefined) {
-        kendoReqCounter++;
-        arg.preventDefault();
-        return false;
-    }
-}
-
-function resetFilter() {
-    $('form.k-filter-menu button[type="reset"]').trigger('click');
-}
-
-function onDataBound(arg) {
-    localStorage[storageName] = kendo.stringify(grid.getOptions());
-}
-
-$(document).ready(function () {
-    grid = $("#RoleManager").data("kendoGrid");
-    var options = JSON.parse(localStorage[storageName]);
-    if (options) {
-        var originalOptions = grid.getOptions();
-
-        options.columns[1].template = originalOptions.columns[1].template;
-        options.columns[2].template = originalOptions.columns[2].template;
-
-        grid.setOptions(options);
-    }
-
-});
-
-function getEdit(t) {
+﻿function getEdit(url, id) {
     preloader();
-    var id = $(t).data('id');
-    $.get($('#edit-url').val(), { 'id': id }, function (r) {
+    $.get(url, { 'id': id }, function (r) {
         $('#edit-modal').html(r);
         $('.select2-single').select2(
             {
@@ -51,10 +16,9 @@ function getEdit(t) {
     });
 }
 
-function getUsersInRole(t) {
-    var roleId = $(t).data('id');
+function getUsersInRole(url, id) {
     preloader();
-    $.get($('#users-in-role-url').val(), { 'id': roleId }, function (r) {
+    $.get(url, { 'id': id }, function (r) {
         $('#edit-modal').html(r);
     }, 'html').then(function () {
         preloader();

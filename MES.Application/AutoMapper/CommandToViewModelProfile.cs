@@ -8,6 +8,7 @@ using MES.Domain.DirectCommands.SupportTicketing.SupportTicketingRoom;
 using MES.Domain.DirectCommands.System.SystemFunction;
 using MES.Domain.DirectCommands.System.SystemHelp;
 using MES.Domain.DirectCommands.System.SystemNavigationMap;
+using MES.Domain.DirectCommands.System.SystemRole;
 using MES.Domain.DirectCommands.System.SystemRoute;
 using MES.Domain.DirectCommands.System.SystemUser;
 
@@ -29,6 +30,7 @@ namespace MES.Application.AutoMapper
             CreateMap<GetTicketDetailCommand, SupportTicketingDetailViewModel>();
             CreateMap<NavigationMapWithTranslateCommand, NavigationMapWithTranslateViewModel>();
             CreateMap<SupporterFunctionTreeCommand, SupporterFunctionTreeViewModel>();
+            CreateMap<UsersInRoleCommand, UsersInRoleViewModel>();
         }
     }
 }

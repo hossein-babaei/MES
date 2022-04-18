@@ -1,8 +1,4 @@
 ﻿using Helpers;
-using MES.Extenstions;
-using Helpers.Controller;
-using Kendo.Mvc.Extensions;
-using Kendo.Mvc.UI;
 using MES.Domain.Models;
 using MES.Infra.Data.Context;
 using MES.Mvc.Models;
@@ -18,22 +14,32 @@ using System.ComponentModel.DataAnnotations;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using config = MES.Mvc.Configurations;
 using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
+using MES.Mvc.Helpers;
+using MES.Application.ViewModels.System;
+using MES.Application.Web.Extensions;
+using MES.Application.Interfaces;
+using MES.Application.Interfaces.System;
+using MES.Application.Library.StaticContents;
+using Microsoft.AspNetCore.Authorization;
 
 namespace MES.Controllers
 {
-    public class SecurityController : Controller
+    [Authorize("Authorization")]
+    [Module("Administration")]
+    [SubModule("System", "SYS")]
+    public class SecurityController : BaseController
     {
         private readonly ApplicationDbContext db;
         private readonly IWebHostEnvironment _environment;
         private readonly GenerateViewNotification _notification;
         private readonly RoleManager<ApplicationRole> _roleManager;
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IStringLocalizer<MessageResource> _localizer;
+        private readonly ISystemRoleService _systemRoleService;
+        private readonly ISecurityPermissionFunctionService _securityPermissionFunctionService;
 
-        public SecurityController(ApplicationDbContext context, IWebHostEnvironment environment, GenerateViewNotification notification, RoleManager<ApplicationRole> roleManager, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer)
+        public SecurityController(ApplicationDbContext context, IWebHostEnvironment environment, GenerateViewNotification notification, RoleManager<ApplicationRole> roleManager, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, ISystemRoleService systemRoleService, ISecurityPermissionFunctionService securityPermissionFunctionService)
         {
             db = context;
             _environment = environment;
@@ -41,6 +47,8 @@ namespace MES.Controllers
             _roleManager = roleManager;
             _userManager = userManager;
             _localizer = localizer;
+            _systemRoleService = systemRoleService;
+            _securityPermissionFunctionService = securityPermissionFunctionService;
         }
 
         public IActionResult Index()
@@ -48,366 +56,27 @@ namespace MES.Controllers
             return View();
         }
 
-        #region Users
-        [HttpGet]
-        [ActionType(SystemRouteTypes.Read)]
-        [Display(Name = "User List")]
-        public IActionResult Users()
-        {
-            ViewData["DefaultPassword"] = config.ConfigurationManager.AppSetting["Config:DefaultPassword"];
-            return View();
-        }
-
-        public async Task<IActionResult> Users_Read([DataSourceRequest] DataSourceRequest request)
-        {
-            return Json(await _userManager.Users.AsNoTracking().OrderByDescending(a => a.RegisterDate).ToDataSourceResultAsync(request));
-        }
-
-        [HttpGet]
-        [Display(Name = "Create User")]
-        public async Task<IActionResult> CreateUser()
-        {
-            ViewData["Roles"] = await _roleManager.Roles.OrderBy(a => a.Name).ToListAsync();
-            return PartialView("~/Views/Security/Create/User.cshtml");
-        }
-
-        [HttpPost]
-        [ActionType(SystemRouteTypes.Create)]
-        [Display(Name = "Create User")]
-        public async Task<IActionResult> CreateUser(CreateUserVM input)
-        {
-            if (!ModelState.IsValid)
-            {
-                TempData.Put("Notification", _notification.GlobalFormInvalid());
-                return Redirect(Request.Headers["Referer"].ToString());
-            }
-
-            var user = new ApplicationUser
-            {
-                Firstname = input.Firstname,
-                Lastname = input.Lastname,
-                UserName = input.Username,
-                RegisterDate = DateTime.Now
-            };
-
-            if (!string.IsNullOrWhiteSpace(input.Email))
-            {
-                user.Email = input.Email;
-                user.EmailConfirmed = true;
-            }
-
-            if (!string.IsNullOrWhiteSpace(input.PhoneNumber))
-            {
-                user.PhoneNumber = input.PhoneNumber;
-                user.PhoneNumberConfirmed = true;
-            }
-
-            if (input.Avatar != null)
-            {
-                var validTypes = new string[] { "image/jpeg", "image/png" };
-                if (validTypes.Contains(input.Avatar.ContentType))
-                {
-                    var fileName = Path.GetRandomFileName() + Path.GetExtension(input.Avatar.FileName).ToLower();
-                    using (var stream = new FileStream(Path.Combine(_environment.WebRootPath, "img\\avatar", fileName), FileMode.Create))
-                    {
-                        await input.Avatar.CopyToAsync(stream);
-                    }
-                    user.Avatar = fileName;
-                }
-                else
-                {
-                    TempData.Put("Notification", _notification.CustomError(_localizer["This image type is not allowed. |danger"].ToString()));
-                    return Redirect(Request.Headers["Referer"].ToString());
-                }
-            }
-
-            var createResult = await _userManager.CreateAsync(user, string.IsNullOrWhiteSpace(input.Password) ? config.ConfigurationManager.AppSetting["Config:DefaultPassword"] : input.Password);
-            if (createResult.Succeeded)
-            {
-                bool isRoleSucceed = true;
-                foreach (var role in input.RoleName)
-                {
-                    var addToRoleResult = await _userManager.AddToRoleAsync(user, role);
-                    if (!addToRoleResult.Succeeded)
-                        isRoleSucceed = false;
-                }
-                if (isRoleSucceed)
-                {
-                    TempData.Put("Notification", _notification.GlobalSuccess());
-
-                    try
-                    {
-                        await Functions.CreateDefaultSecurityUserPermission(user.Id, db);
-                    }
-                    catch (Exception e)
-                    {
-                        TempData.Put("Notification", _notification.GlobalException(e));
-                        return Redirect(Request.Headers["Referer"].ToString());
-                    }
-                }
-                else
-                    TempData.Put("Notification", _notification.CustomError(_localizer["The user was successfully registered but an error occurred while assigning the role to the user."].ToString()));
-            }
-            else
-            {
-                TempData.Put("Notification", _notification.CustomError(_localizer["New user registration encountered an error."].ToString()));
-                if (createResult.Errors.Any())
-                {
-                    List<string> errorList = new();
-
-                    foreach (var err in createResult.Errors)
-                    {
-                        errorList.Add($"Code: {err.Code} | {err.Description}");
-                    }
-                    TempData.Put("Notification", _notification.CustomErrorList(errorList));
-                }
-            }
-
-            return Redirect(Request.Headers["Referer"].ToString());
-        }
-
-        [HttpGet]
-        [ActionType(SystemRouteTypes.GetUpdate)]
-        [Display(Name = "Edit User")]
-        public async Task<IActionResult> EditUser(string id)
-        {
-            var user = await _userManager.FindByIdAsync(id);
-
-            return View("~/Views/Security/Edit/User.cshtml", new EditUserVM
-            {
-                Avatar = user.Avatar,
-                Email = user.Email,
-                EmailConfirmed = user.EmailConfirmed,
-                Firstname = user.Firstname,
-                Id = user.Id,
-                Lastname = user.Lastname,
-                LockoutEnabled = user.LockoutEnabled,
-                LockoutEnd = user.LockoutEnd,
-                PhoneNumber = user.PhoneNumber,
-                PhoneNumberConfirmed = user.PhoneNumberConfirmed
-            });
-        }
-
-        [HttpPost]
-        [ActionType(SystemRouteTypes.PostUpdate)]
-        [Display(Name = "Save Edit User")]
-        public async Task<IActionResult> EditUser(EditUserVM u, IFormFile pic)
-        {
-            if (ModelState.IsValid)
-            {
-                u.PhoneNumber = u.PhoneNumber.PersianToEnglish();
-                if (!u.PhoneNumber.isNumber())
-                {
-                    TempData.Put("Notification", _notification.CustomError(_localizer["The entered mobile number must be a number."].ToString()));
-                    return Redirect(Request.Headers["Referer"].ToString());
-                }
-                if (await _userManager.Users.AnyAsync(a => a.PhoneNumber.Equals(u.PhoneNumber) && !a.Id.Equals(u.Id)))
-                {
-                    TempData.Put("Notification", _notification.CustomError(_localizer["The mobile number entered in the system is registered."].ToString()));
-                    return Redirect(Request.Headers["Referer"].ToString());
-                }
-
-                var user = await _userManager.FindByIdAsync(u.Id);
-
-                user.Firstname = u.Firstname;
-                user.Lastname = u.Lastname;
-                user.Email = u.Email;
-                user.EmailConfirmed = u.EmailConfirmed;
-                user.PhoneNumber = u.PhoneNumber;
-                user.PhoneNumberConfirmed = u.PhoneNumberConfirmed;
-
-                var validTypes = new string[] { "image/jpeg", "image/png" };
-                if (pic != null)
-                {
-                    if (validTypes.Contains(pic.ContentType))
-                    {
-                        var fileName = Path.GetRandomFileName() + Path.GetExtension(pic.FileName).ToLower();
-                        using (var stream = new FileStream(Path.Combine(_environment.WebRootPath, "img\\avatar", fileName), FileMode.Create))
-                        {
-                            await pic.CopyToAsync(stream);
-                        }
-                        if (!string.IsNullOrEmpty(user.Avatar))
-                        {
-                            try
-                            {
-                                System.IO.File.Delete(Path.Combine(_environment.WebRootPath, "img\\avatar", user.Avatar));
-                            }
-                            catch (Exception e)
-                            {
-                                TempData.Put("Notification", _notification.GlobalException(e));
-                                return Redirect(Request.Headers["Referer"].ToString());
-                            }
-                        }
-                        user.Avatar = fileName;
-                    }
-                    else
-                    {
-                        TempData.Put("Notification", _notification.CustomError(_localizer["This image type is not allowed. |danger"].ToString()));
-                        return Redirect(Request.Headers["Referer"].ToString());
-                    }
-                }
-
-                var update = await _userManager.UpdateAsync(user);
-                if (update.Succeeded)
-                {
-                    TempData.Put("Notification", _notification.GlobalSuccess());
-
-                    if (!await db.SystemSecurityUserPermissions.AnyAsync(a => a.UserId.Equals(user.Id)))
-                    {
-                        try
-                        {
-                            await Functions.CreateDefaultSecurityUserPermission(user.Id, db);
-                        }
-                        catch (Exception e)
-                        {
-                            TempData.Put("Notification", _notification.GlobalException(e));
-                            return Redirect(Request.Headers["Referer"].ToString());
-                        }
-                    }
-
-                    return RedirectToAction(nameof(Users));
-                }
-                else
-                {
-                    string error = "";
-                    foreach (var item in update.Errors)
-                    {
-                        if (item.Equals(update.Errors.Last()))
-                        {
-                            error = error + item.Code + " " + item.Description;
-                        }
-                        else
-                        {
-                            error = error + item.Code + " " + item.Description + " | ";
-                        }
-                    }
-                    TempData.Put("Notification", _notification.CustomError(_localizer["The operation was not successful. Details: {0} |danger", error].ToString()));
-                }
-            }
-            else
-                TempData.Put("Notification", _notification.GlobalFormInvalid());
-
-            return Redirect(Request.Headers["Referer"].ToString());
-        }
-
-        [HttpPost]
-        [ActionType(SystemRouteTypes.Execute)]
-        [Display(Name = "Edit User Role (Ajax)")]
-        public async Task<JsonResult> EditUserRole(string userId, string roleName, bool Value)
-        {
-            var appUser = await _userManager.FindByIdAsync(userId);
-            if (Value)
-            {
-                var result = await _userManager.AddToRoleAsync(appUser, roleName);
-                if (result.Succeeded)
-                    return Json(true);
-                else
-                    return Json(false);
-
-            }
-            else
-            {
-                var result = await _userManager.RemoveFromRoleAsync(appUser, roleName);
-                if (result.Succeeded)
-                    return Json(true);
-                else
-                    return Json(false);
-            }
-        }
-
-        [HttpGet]
-        [ActionType(SystemRouteTypes.Execute)]
-        [Display(Name = "Get User Role")]
-        public async Task<IActionResult> GetUserRoles(string id)
-        {
-            ViewData["UserInfo"] = await _userManager.FindByIdAsync(id);
-            return PartialView("~/Views/Security/_GetUserRoles.cshtml");
-        }
-
-        public async Task<IActionResult> GetUserRoles_Read([DataSourceRequest] DataSourceRequest request, string userId)
-        {
-            var currenRoles = await db.UserRoles.AsNoTracking().Where(a => a.UserId.Equals(userId)).Select(a => a.RoleId).ToListAsync();
-            var data = _roleManager.Roles.AsNoTracking().Select(a => new RoleVM
-            {
-                Id = a.Id,
-                Name = a.Name,
-                Selected = currenRoles.Contains(a.Id)
-            });
-            return Json(await data.ToDataSourceResultAsync(request));
-        }
-
-        [HttpPost]
-        [ActionType(SystemRouteTypes.Execute)]
-        [Display(Name = "Change User Role")]
-        public async Task<IActionResult> ChangeUserRole(string userId, string roleId, bool value)
-        {
-            var user = await _userManager.FindByIdAsync(userId);
-            var role = await _roleManager.FindByIdAsync(roleId);
-
-            IdentityResult result;
-            if (value)
-                result = await _userManager.AddToRoleAsync(user, role.Name);
-            else
-                result = await _userManager.RemoveFromRoleAsync(user, role.Name);
-
-            if (result.Succeeded)
-            {
-                try
-                {
-                    await Functions.UpdateRolePermissionTypeOnRoleChanged(userId, db);
-                }
-                catch (Exception e)
-                {
-                    return Json(new { msg = e.Message, status = "error" });
-                }
-
-                await HttpContext.RefreshLoginAsync();
-                return Json(new { msg = _localizer["The operation was successful."].ToString(), status = "success" });
-            }
-            else
-            {
-                string err = "";
-                foreach (var item in result.Errors)
-                {
-                    if (item.Equals(result.Errors.Last()))
-                        err += $"{item.Code} - {item.Description}";
-                    else
-                        err += $"{item.Code} - {item.Description} | ";
-                }
-                return Json(new { msg = err, status = "error" });
-            }
-        }
-        #endregion
-
         #region Roles
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Roles")]
+        [ActionFunction("System Role")]
         public async Task<IActionResult> Roles()
         {
-            var data = await _roleManager.Roles.AsNoTracking().Select(a => new RoleVM
+            var data = await _roleManager.Roles.AsNoTracking().Select(a => new RoleManagementViewModel
             {
                 Id = a.Id,
                 Name = a.Name
-            }).ToListAsync();
+            }).OrderBy(a => a.Name).ToListAsync();
 
             return View(data);
-        }
-
-        public async Task<IActionResult> Roles_Read([DataSourceRequest] DataSourceRequest request)
-        {
-            var data = await _roleManager.Roles.AsNoTracking().Select(a => new RoleVM
-            {
-                Id = a.Id,
-                Name = a.Name
-            }).OrderBy(a => a.Name).ToDataSourceResultAsync(request);
-            return Json(data);
         }
 
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Role")]
-        public async Task<IActionResult> CreateRole(RoleVM r)
+        [ActionFunction("System Role")]
+        public async Task<IActionResult> CreateRole(RoleManagementViewModel r)
         {
             if (ModelState.IsValid)
             {
@@ -418,7 +87,7 @@ namespace MES.Controllers
                 {
                     try
                     {
-                        await Functions.CreateDefaultSecurityRolePermission(role.Id, db);
+                        await _securityPermissionFunctionService.CreateDefaultSecurityRolePermission(role.Id);
                     }
                     catch (Exception e)
                     {
@@ -450,9 +119,10 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.GetUpdate)]
         [Display(Name = "Role Edit Form")]
+        [ActionFunction("System Role")]
         public async Task<IActionResult> EditRole(string id)
         {
-            return PartialView("~/Views/Security/Edit/Role.cshtml", await _roleManager.Roles.AsNoTracking().Select(a => new RoleVM
+            return PartialView("~/Views/Security/Edit/Role.cshtml", await _roleManager.Roles.AsNoTracking().Select(a => new RoleManagementViewModel
             {
                 Id = a.Id,
                 Name = a.Name
@@ -462,7 +132,8 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Role")]
-        public async Task<IActionResult> EditRole(RoleVM r)
+        [ActionFunction("System Role")]
+        public async Task<IActionResult> EditRole(RoleManagementViewModel r)
         {
             if (ModelState.IsValid)
             {
@@ -478,7 +149,7 @@ namespace MES.Controllers
                     {
                         try
                         {
-                            await Functions.CreateDefaultSecurityRolePermission(role.Id, db);
+                            await _securityPermissionFunctionService.CreateDefaultSecurityRolePermission(role.Id);
                         }
                         catch (Exception e)
                         {
@@ -511,28 +182,21 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Get Users In Specific Role")]
-        public async Task<IActionResult> GetUsersInRole(string id)
+        [ActionFunction("System Role")]
+        public async Task<IActionResult> GetUsersInRole(string id, int? p)
         {
             var role = await _roleManager.FindByIdAsync(id);
             ViewData["RoleInfo"] = role;
 
+            ViewData["Data"] = await _systemRoleService.UsersInRole(role.Name, p ?? 1, PagedListDefaults.GetPageSize());
+
             return PartialView("~/Views/Security/_UsersInRole.cshtml");
-        }
-
-        public async Task<IActionResult> GetUsersInRole_Read([DataSourceRequest] DataSourceRequest request, string roleName)
-        {
-            var data = from a in db.UserRoles
-                       join b in db.ApplicationRole on a.RoleId equals b.Id
-                       join c in db.ApplicationUser on a.UserId equals c.Id
-                       where b.Name.Equals(roleName)
-                       select new UsersInRoleVM { Id = c.Id, Fullname = c.Firstname + " " + c.Lastname };
-
-            return Json(await data.ToDataSourceResultAsync(request));
         }
 
         [HttpPost]
         [ActionType(SystemRouteTypes.Delete)]
         [Display(Name = "Remove User From Specific Role")]
+        [ActionFunction("System Role")]
         public async Task<IActionResult> RemoveFromRole(string roleId, string userId)
         {
             var role = await _roleManager.FindByIdAsync(roleId);
@@ -562,281 +226,163 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Security Route List")]
-        public IActionResult SecurityRoute()
+        public async Task<IActionResult> SecurityRoute(int? p, int? size)
         {
             return View();
         }
 
-        public async Task<IActionResult> SecurityRoute_Read([DataSourceRequest] DataSourceRequest request)
-        {
-            return Json(await db.SystemSecurityRoutes.Include(a => a.SystemFunction).AsNoTracking().Select(a => new SystemRouteDataGridVM
-            {
-                ActionName = a.ActionName,
-                ControllerName = a.ControllerName,
-                DisplayName = a.DisplayName,
-                QueryString = string.IsNullOrWhiteSpace(a.QueryString) ? "---" : a.QueryString,
-                RelatedFunctionTitle = a.FunctionId.HasValue ? $"{a.SystemFunction.Name} - {a.SystemFunction.Code}" : "---",
-                RowId = a.RowId,
-                Type = a.Type
-            }).OrderBy(a => a.DisplayName).ToDataSourceResultAsync(request));
-        }
+        //public async Task<IActionResult> SecurityRoute_Read([DataSourceRequest] DataSourceRequest request)
+        //{
+        //    return Json(await db.SystemSecurityRoutes.Include(a => a.SystemFunction).AsNoTracking().Select(a => new SystemRouteDataGridVM
+        //    {
+        //        ActionName = a.ActionName,
+        //        ControllerName = a.ControllerName,
+        //        DisplayName = a.DisplayName,
+        //        QueryString = string.IsNullOrWhiteSpace(a.QueryString) ? "---" : a.QueryString,
+        //        RelatedFunctionTitle = a.FunctionId.HasValue ? $"{a.SystemFunction.Name} - {a.SystemFunction.Code}" : "---",
+        //        RowId = a.RowId,
+        //        Type = a.Type
+        //    }).OrderBy(a => a.DisplayName).ToDataSourceResultAsync(request));
+        //}
 
-        [HttpGet]
-        [ActionType(SystemRouteTypes.GetUpdate)]
-        [Display(Name = "Edit Security Route")]
-        public async Task<IActionResult> EditSecurityRoute(string id)
-        {
-            return PartialView("~/Views/Security/Edit/SecurityRoute.cshtml", await db.SystemSecurityRoutes.AsNoTracking().FirstAsync(a => a.RowId.Equals(id)));
-        }
+        //[HttpGet]
+        //[ActionType(SystemRouteTypes.GetUpdate)]
+        //[Display(Name = "Edit Security Route")]
+        //public async Task<IActionResult> EditSecurityRoute(string id)
+        //{
+        //    return PartialView("~/Views/Security/Edit/SecurityRoute.cshtml", await db.SystemSecurityRoutes.AsNoTracking().FirstAsync(a => a.RowId.Equals(id)));
+        //}
 
-        [HttpPost]
-        [ActionType(SystemRouteTypes.PostUpdate)]
-        [Display(Name = "Save Edit Security Route")]
-        public async Task<IActionResult> EditSecurityRoute(SystemRoute s)
-        {
-            if (ModelState.IsValid)
-            {
-                var item = await db.SystemSecurityRoutes.SingleOrDefaultAsync(a => a.RowId.Equals(s.RowId));
-                if (item == null)
-                    return NotFound();
+        //[HttpPost]
+        //[ActionType(SystemRouteTypes.PostUpdate)]
+        //[Display(Name = "Save Edit Security Route")]
+        //public async Task<IActionResult> EditSecurityRoute(SystemRoute s)
+        //{
+        //    if (ModelState.IsValid)
+        //    {
+        //        var item = await db.SystemSecurityRoutes.SingleOrDefaultAsync(a => a.RowId.Equals(s.RowId));
+        //        if (item == null)
+        //            return NotFound();
 
-                item.QueryString = s.QueryString;
-                item.Type = s.Type;
+        //        item.QueryString = s.QueryString;
+        //        item.Type = s.Type;
 
-                db.Update(item);
+        //        db.Update(item);
 
-                try
-                {
-                    await db.SaveChangesAsync();
-                    TempData.Put("Notification", _notification.GlobalSuccess());
-                }
-                catch (Exception e)
-                {
-                    TempData.Put("Notification", _notification.GlobalException(e));
-                }
-            }
-            else
-                TempData.Put("Notification", _notification.GlobalFormInvalid());
+        //        try
+        //        {
+        //            await db.SaveChangesAsync();
+        //            TempData.Put("Notification", _notification.GlobalSuccess());
+        //        }
+        //        catch (Exception e)
+        //        {
+        //            TempData.Put("Notification", _notification.GlobalException(e));
+        //        }
+        //    }
+        //    else
+        //        TempData.Put("Notification", _notification.GlobalFormInvalid());
 
-            return Redirect(Request.Headers["Referer"].ToString());
-        }
+        //    return Redirect(Request.Headers["Referer"].ToString());
+        //}
         #endregion
 
-        #region UserPermission
-        [HttpGet]
-        [ActionType(SystemRouteTypes.GetUpdate)]
-        [Display(Name = "User Permission")]
-        public IActionResult UserPermission(string id)
-        {
-            ViewData["UserId"] = id;
-            return View();
-        }
+        //#region RolePermission
+        //[HttpGet]
+        //[ActionType(SystemRouteTypes.GetUpdate)]
+        //[Display(Name = "Role Permission")]
+        //public IActionResult RolePermission(string id)
+        //{
+        //    ViewData["RoleId"] = id;
+        //    return View();
+        //}
 
-        public async Task<IActionResult> UserPermission_Read([DataSourceRequest] DataSourceRequest request, string userId)
-        {
-            var data = await db.SystemSecurityUserPermissions.Include(a => a.Types_UserPermissionId).Include(a => a.SystemModule).Include(a => a.SystemSubModule).Include(a => a.SystemFunction)
-                .Where(a => a.UserId.Equals(userId))
-                .Select(a => new CreateSecurityUserPermissionTreeVM
-                {
-                    Id = a.Id,
-                    Type = a.ModuleId.HasValue ? (byte)PermissionVMRelationType.Module : a.SubModuleId.HasValue ? (byte)PermissionVMRelationType.Submodule : a.FunctionId.HasValue ? (byte)PermissionVMRelationType.Function : byte.MaxValue,
-                    ItemId = a.ModuleId.HasValue ? a.ModuleId.Value : a.SubModuleId.HasValue ? a.SubModuleId.Value : a.FunctionId.HasValue ? a.FunctionId.Value : 0,
-                    ParentId = a.ParentId,
-                    PermissionTypes = string.Join(',', a.Types_UserPermissionId.Select(a => a.Type)),
-                    expanded = !a.Types_UserPermissionId.Any(a => a.Type.Equals((byte)SystemPermissionTypes.Deny)),
-                    RolePermissionType = a.RolePermissionType,
-                    UserId = a.UserId,
-                    Title = a.ModuleId.HasValue ? a.SystemModule.Name : a.SubModuleId.HasValue ? a.SystemSubModule.Name : a.FunctionId.HasValue ? a.SystemFunction.Name : ""
-                }).ToTreeDataSourceResultAsync(request,
-                    e => e.Id,
-                    e => e.ParentId,
-                    e => e
-                );
+        //public async Task<IActionResult> RolePermission_Read([DataSourceRequest] DataSourceRequest request, string roleId)
+        //{
+        //    var data = await db.SystemSecurityRolePermissions.Include(a => a.Types_RolePermissionId).Include(a => a.SystemModule).Include(a => a.SystemSubModule).Include(a => a.SystemFunction)
+        //        .Where(a => a.RoleId.Equals(roleId))
+        //        .Select(a => new CreateSecurityPermissionTreeVM
+        //        {
+        //            Id = a.Id,
+        //            Type = a.ModuleId.HasValue ? (byte)PermissionVMRelationType.Module : a.SubModuleId.HasValue ? (byte)PermissionVMRelationType.Submodule : a.FunctionId.HasValue ? (byte)PermissionVMRelationType.Function : byte.MaxValue,
+        //            ItemId = a.ModuleId.HasValue ? a.ModuleId.Value : a.SubModuleId.HasValue ? a.SubModuleId.Value : a.FunctionId.HasValue ? a.FunctionId.Value : 0,
+        //            ParentId = a.ParentId,
+        //            PermissionTypes = string.Join(',', a.Types_RolePermissionId.Select(a => a.Type)),
+        //            expanded = !a.Types_RolePermissionId.Any(a => a.Type.Equals((byte)SystemPermissionTypes.Deny)),
+        //            Title = a.ModuleId.HasValue ? a.SystemModule.Name : a.SubModuleId.HasValue ? a.SystemSubModule.Name : a.FunctionId.HasValue ? a.SystemFunction.Name : ""
+        //        }).ToTreeDataSourceResultAsync(request,
+        //            e => e.Id,
+        //            e => e.ParentId,
+        //            e => e
+        //        );
 
-            if (data == null)
-                return NotFound();
+        //    if (data == null)
+        //        return NotFound();
 
-            return Json(data);
-        }
+        //    return Json(data);
+        //}
 
-        [HttpPost]
-        [ActionType(SystemRouteTypes.PostUpdate)]
-        [Display(Name = "Save User Permission")]
-        public async Task<IActionResult> SaveUserPermission(string UserId)
-        {
-            var inputData = Request.Form.Where(a => a.Key.Contains("item"));
-            if (!inputData.Any())
-            {
-                TempData.Put("Notification", _notification.GlobalSuccess());
-                return RedirectToAction(nameof(UserPermission), new { id = UserId });
-            }
-
-            var data = await db.SystemSecurityUserPermissions.Include(a => a.Types_UserPermissionId).Where(a => a.UserId.Equals(UserId)).ToListAsync();
-
-            foreach (var item in inputData)
-            {
-                long id = Convert.ToInt64(item.Key.Replace("item[", "").Replace("]", ""));
-
-                string permissionsStr = item.Value;
-
-                var dataItem = data.Single(a => a.Id.Equals(id));
-                var permissions = permissionsStr.Split(',');
-
-                if (dataItem.Types_UserPermissionId != null)
-                    db.RemoveRange(dataItem.Types_UserPermissionId.AsEnumerable());
-
-                foreach (var p in permissions)
-                {
-                    db.Add(new SystemSecurityUserPermissionType
-                    {
-                        Type = (SystemPermissionTypes)Convert.ToInt32(p),
-                        UserPermissionId = id
-                    });
-                }
-
-                //dataItem.PermissionType = permissions;
-            }
-
-            db.UpdateRange(data.AsEnumerable());
-
-            try
-            {
-                await db.SaveChangesAsync();
-                TempData.Put("Notification", _notification.GlobalSuccess());
-                return RedirectToAction(nameof(UserPermission), new { id = UserId });
-            }
-            catch (Exception e)
-            {
-                TempData.Put("Notification", _notification.GlobalException(e));
-            }
-
-            return Redirect(Request.Headers["Referer"].ToString());
-        }
-
-        public async Task<IActionResult> GetRelatedRolePermissions(string userId, byte itemType, long itemId)
-        {
-            var userRoles = await db.UserRoles.AsNoTracking().Where(a => a.UserId.Equals(userId)).Select(a => a.RoleId).ToListAsync();
-            if (!userRoles.Any())
-                return NotFound();
-
-            var rolePermissions = db.SystemSecurityRolePermissions.Include(a => a.Types_RolePermissionId).Include(a => a.ApplicationRole).AsNoTracking().Where(a => userRoles.Contains(a.RoleId));
-
-            switch (itemType)
-            {
-                case (byte)PermissionVMRelationType.Module:
-                    rolePermissions = rolePermissions.Where(a => a.ModuleId.HasValue && a.ModuleId.Value.Equals(itemId));
-                    break;
-                case (byte)PermissionVMRelationType.Submodule:
-                    rolePermissions = rolePermissions.Where(a => a.SubModuleId.HasValue && a.SubModuleId.Value.Equals(itemId));
-                    break;
-                case (byte)PermissionVMRelationType.Function:
-                    rolePermissions = rolePermissions.Where(a => a.FunctionId.HasValue && a.FunctionId.Value.Equals(itemId));
-                    break;
-                default:
-                    break;
-            }
-
-            return PartialView("_RelatedRolePermissions", await rolePermissions.ToListAsync());
-        }
-        #endregion
-
-        #region RolePermission
-        [HttpGet]
-        [ActionType(SystemRouteTypes.GetUpdate)]
-        [Display(Name = "Role Permission")]
-        public IActionResult RolePermission(string id)
-        {
-            ViewData["RoleId"] = id;
-            return View();
-        }
-
-        public async Task<IActionResult> RolePermission_Read([DataSourceRequest] DataSourceRequest request, string roleId)
-        {
-            var data = await db.SystemSecurityRolePermissions.Include(a => a.Types_RolePermissionId).Include(a => a.SystemModule).Include(a => a.SystemSubModule).Include(a => a.SystemFunction)
-                .Where(a => a.RoleId.Equals(roleId))
-                .Select(a => new CreateSecurityPermissionTreeVM
-                {
-                    Id = a.Id,
-                    Type = a.ModuleId.HasValue ? (byte)PermissionVMRelationType.Module : a.SubModuleId.HasValue ? (byte)PermissionVMRelationType.Submodule : a.FunctionId.HasValue ? (byte)PermissionVMRelationType.Function : byte.MaxValue,
-                    ItemId = a.ModuleId.HasValue ? a.ModuleId.Value : a.SubModuleId.HasValue ? a.SubModuleId.Value : a.FunctionId.HasValue ? a.FunctionId.Value : 0,
-                    ParentId = a.ParentId,
-                    PermissionTypes = string.Join(',', a.Types_RolePermissionId.Select(a => a.Type)),
-                    expanded = !a.Types_RolePermissionId.Any(a => a.Type.Equals((byte)SystemPermissionTypes.Deny)),
-                    Title = a.ModuleId.HasValue ? a.SystemModule.Name : a.SubModuleId.HasValue ? a.SystemSubModule.Name : a.FunctionId.HasValue ? a.SystemFunction.Name : ""
-                }).ToTreeDataSourceResultAsync(request,
-                    e => e.Id,
-                    e => e.ParentId,
-                    e => e
-                );
-
-            if (data == null)
-                return NotFound();
-
-            return Json(data);
-        }
-
-        [HttpPost]
-        [ActionType(SystemRouteTypes.PostUpdate)]
-        [Display(Name = "Save Role Permission")]
-        public async Task<IActionResult> SaveRolePermission(string RoleId)
-        {
-            var inputData = Request.Form.Where(a => a.Key.Contains("item"));
-            if (!inputData.Any())
-            {
-                TempData.Put("Notification", _notification.GlobalSuccess());
-                return RedirectToAction(nameof(RolePermission), new { id = RoleId });
-            }
+        //[HttpPost]
+        //[ActionType(SystemRouteTypes.PostUpdate)]
+        //[Display(Name = "Save Role Permission")]
+        //public async Task<IActionResult> SaveRolePermission(string RoleId)
+        //{
+        //    var inputData = Request.Form.Where(a => a.Key.Contains("item"));
+        //    if (!inputData.Any())
+        //    {
+        //        TempData.Put("Notification", _notification.GlobalSuccess());
+        //        return RedirectToAction(nameof(RolePermission), new { id = RoleId });
+        //    }
 
 
-            var idList = new List<long>();
-            foreach (var item in inputData)
-            {
-                long id = Convert.ToInt64(item.Key.Replace("item[", "").Replace("]", ""));
-                idList.Add(id);
-            }
+        //    var idList = new List<long>();
+        //    foreach (var item in inputData)
+        //    {
+        //        long id = Convert.ToInt64(item.Key.Replace("item[", "").Replace("]", ""));
+        //        idList.Add(id);
+        //    }
 
-            var data = await db.SystemSecurityRolePermissions.Include(a => a.Types_RolePermissionId).Where(a => a.RoleId.Equals(RoleId) && idList.Contains(a.Id)).ToListAsync();
+        //    var data = await db.SystemSecurityRolePermissions.Include(a => a.Types_RolePermissionId).Where(a => a.RoleId.Equals(RoleId) && idList.Contains(a.Id)).ToListAsync();
 
-            foreach (var item in inputData)
-            {
-                long id = Convert.ToInt64(item.Key.Replace("item[", "").Replace("]", ""));
+        //    foreach (var item in inputData)
+        //    {
+        //        long id = Convert.ToInt64(item.Key.Replace("item[", "").Replace("]", ""));
 
-                string permissionsStr = item.Value;
+        //        string permissionsStr = item.Value;
 
-                var dataItem = data.Single(a => a.Id.Equals(id));
-                var permissions = permissionsStr.Split(',');
+        //        var dataItem = data.Single(a => a.Id.Equals(id));
+        //        var permissions = permissionsStr.Split(',');
 
-                if (dataItem.Types_RolePermissionId != null)
-                    db.RemoveRange(dataItem.Types_RolePermissionId.AsEnumerable());
+        //        if (dataItem.Types_RolePermissionId != null)
+        //            db.RemoveRange(dataItem.Types_RolePermissionId.AsEnumerable());
 
-                foreach (var p in permissions)
-                {
-                    db.Add(new SystemSecurityRolePermissionType
-                    {
-                        Type = (SystemPermissionTypes)Convert.ToInt32(p),
-                        RolePermissionId = id
-                    });
-                }
-            }
+        //        foreach (var p in permissions)
+        //        {
+        //            db.Add(new SystemSecurityRolePermissionType
+        //            {
+        //                Type = (SystemPermissionTypes)Convert.ToInt32(p),
+        //                RolePermissionId = id
+        //            });
+        //        }
+        //    }
 
-            db.UpdateRange(data.AsEnumerable());
+        //    db.UpdateRange(data.AsEnumerable());
 
-            try
-            {
-                await db.SaveChangesAsync();
+        //    try
+        //    {
+        //        await db.SaveChangesAsync();
 
-                await Functions.UpdateRolePermissionTypeForUserPermission(RoleId, data, db);
+        //        await Functions.UpdateRolePermissionTypeForUserPermission(RoleId, data, db);
 
-                TempData.Put("Notification", _notification.GlobalSuccess());
-                return RedirectToAction(nameof(RolePermission), new { id = RoleId });
-            }
-            catch (Exception e)
-            {
-                TempData.Put("Notification", _notification.GlobalException(e));
-            }
+        //        TempData.Put("Notification", _notification.GlobalSuccess());
+        //        return RedirectToAction(nameof(RolePermission), new { id = RoleId });
+        //    }
+        //    catch (Exception e)
+        //    {
+        //        TempData.Put("Notification", _notification.GlobalException(e));
+        //    }
 
-            return Redirect(Request.Headers["Referer"].ToString());
-        }
-        #endregion
+        //    return Redirect(Request.Headers["Referer"].ToString());
+        //}
+        //#endregion
     }
 }

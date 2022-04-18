@@ -2,6 +2,7 @@
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.System;
 using MES.Application.Library.Enums;
+using MES.Application.Library.Extenstions;
 using MES.Application.Library.Models;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemRoute;
@@ -12,6 +13,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using X.PagedList;
 
 namespace MES.Application.Services.System
 {
@@ -41,6 +43,17 @@ namespace MES.Application.Services.System
         {
             return await _repository.Get().AsNoTracking().Where(a => a.FunctionId.Equals(functionId) && a.Type.Equals(type))
                 .ProjectTo<FunctionRouteByTypeViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();
+        }
+
+        public async Task<IPagedList<SystemRouteManagementViewModel>> GetAll(int pageNumber, int pageSize)
+        {
+            return await _repository.Get().Include(a => a.SystemFunction).AsNoTracking().ProjectTo<SystemRouteManagementViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.DisplayName).ToPagedListAsync(pageNumber, pageSize);
+        }
+
+        public async Task<IPagedList<SystemRouteManagementViewModel>> GetAll(PagedListRequestModel requestModel, string query)
+        {
+            return await _repository.RawSql(query).Include(a => a.SystemFunction).AsNoTracking()
+                .ProjectTo<SystemRouteManagementViewModel>(_autoMapper.ConfigurationProvider).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
 
         public async Task<List<SystemRouteViewModel>> GetRoutesWithoutFunction()
