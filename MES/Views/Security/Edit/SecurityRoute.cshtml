@@ -1,4 +1,4 @@
-﻿@model SystemRoute
+﻿@model MES.Application.ViewModels.System.SystemRouteViewModel
 
 <div class="modal-dialog" role="document">
     <div class="modal-content">
@@ -36,61 +36,61 @@
                             <label asp-for="Type"></label>
                             <select asp-for="Type" class="form-control select2-single">
                                 <!option value="@((byte)SystemRouteTypes.Read)"
-                                @if (Model.Type.Equals((byte)SystemRouteTypes.Read))
+                                @if (Model.Type.Equals(SystemRouteTypes.Read))
                                 {<text> selected="selected" </text>}>
                                 @Localizer["Read"]
                                 </!option>
 
                                 <!option value="@((byte)SystemRouteTypes.Create)"
-                                @if (Model.Type.Equals((byte)SystemRouteTypes.Create))
+                                @if (Model.Type.Equals(SystemRouteTypes.Create))
                                 {<text> selected="selected" </text>}>
                                 @Localizer["Create"]
                                 </!option>
 
                                 <!option value="@((byte)SystemRouteTypes.Delete)"
-                                @if (Model.Type.Equals((byte)SystemRouteTypes.Delete))
+                                @if (Model.Type.Equals(SystemRouteTypes.Delete))
                                 {<text> selected="selected" </text>}>
                                 @Localizer["Delete"]
                                 </!option>
 
                                 <!option value="@((byte)SystemRouteTypes.Email)"
-                                @if (Model.Type.Equals((byte)SystemRouteTypes.Email))
+                                @if (Model.Type.Equals(SystemRouteTypes.Email))
                                 {<text> selected="selected" </text>}>
                                 @Localizer["Email"]
                                 </!option>
 
                                 <!option value="@((byte)SystemRouteTypes.Execute)"
-                                @if (Model.Type.Equals((byte)SystemRouteTypes.Execute))
+                                @if (Model.Type.Equals(SystemRouteTypes.Execute))
                                 {<text> selected="selected" </text>}>
                                 @Localizer["Execute"]
                                 </!option>
 
                                 <!option value="@((byte)SystemRouteTypes.Export)"
-                                @if (Model.Type.Equals((byte)SystemRouteTypes.Export))
+                                @if (Model.Type.Equals(SystemRouteTypes.Export))
                                 {<text> selected="selected" </text>}>
                                 @Localizer["Export"]
                                 </!option>
 
                                 <!option value="@((byte)SystemRouteTypes.GetUpdate)"
-                                @if (Model.Type.Equals((byte)SystemRouteTypes.GetUpdate))
+                                @if (Model.Type.Equals(SystemRouteTypes.GetUpdate))
                                 {<text> selected="selected" </text>}>
                                 @Localizer["Update Form"]
                                 </!option>
 
                                 <!option value="@((byte)SystemRouteTypes.PostUpdate)"
-                                @if (Model.Type.Equals((byte)SystemRouteTypes.PostUpdate))
+                                @if (Model.Type.Equals(SystemRouteTypes.PostUpdate))
                                 {<text> selected="selected" </text>}>
                                 @Localizer["Save Update Form"]
                                 </!option>
 
                                 <!option value="@((byte)SystemRouteTypes.Other)"
-                                @if (Model.Type.Equals((byte)SystemRouteTypes.Other))
+                                @if (Model.Type.Equals(SystemRouteTypes.Other))
                                 {<text> selected="selected" </text>}>
                                 @Localizer["Other"]
                                 </!option>
 
                                 <!option value="@((byte)SystemRouteTypes.Print)"
-                                @if (Model.Type.Equals((byte)SystemRouteTypes.Print))
+                                @if (Model.Type.Equals(SystemRouteTypes.Print))
                                 {<text> selected="selected" </text>}>
                                 @Localizer["Print"]
                                 </!option>

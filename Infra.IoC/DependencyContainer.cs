@@ -68,6 +68,7 @@ using MES.Domain.CommandHandlers.System.SystemRole;
 using MES.Domain.CommandHandlers.System.SystemRoute;
 using MES.Domain.CommandHandlers.System.SystemSearchModel;
 using MES.Domain.CommandHandlers.System.SystemSearchModelProperty;
+using MES.Domain.CommandHandlers.System.SystemSecurityRolePermission;
 using MES.Domain.CommandHandlers.System.SystemSecurityUserPermission;
 using MES.Domain.CommandHandlers.System.SystemSecurityUserPermission.Custom;
 using MES.Domain.CommandHandlers.System.SystemSecurityUserPermissionType;
@@ -137,6 +138,7 @@ using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
 using MES.Domain.Commands.System.SystemSearchModel;
 using MES.Domain.Commands.System.SystemSearchModelProperty;
+using MES.Domain.Commands.System.SystemSecurityRolePermission;
 using MES.Domain.Commands.System.SystemSecurityUserPermission;
 using MES.Domain.Commands.System.SystemSecurityUserPermission.Custom;
 using MES.Domain.Commands.System.SystemSecurityUserPermissionType;
@@ -382,6 +384,10 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<EditSystemNavigationMapIconGalleryCommand, List<PresentationNotifierModel>>, EditSystemNavigationMapIconGalleryHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemNavigationMapIconGalleryCommand, List<PresentationNotifierModel>>, DeleteSystemNavigationMapIconGalleryHandler>();
 
+            services.AddScoped<IRequestHandler<CreateSystemSecurityRolePermissionCommand, List<PresentationNotifierModel>>, CreateSystemSecurityRolePermissionHandler>();
+            services.AddScoped<IRequestHandler<EditSystemSecurityRolePermissionCommand, List<PresentationNotifierModel>>, EditSystemSecurityRolePermissionHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemSecurityRolePermissionCommand, List<PresentationNotifierModel>>, DeleteSystemSecurityRolePermissionHandler>();
+
             services.AddScoped<IRequestHandler<CreateSystemSecurityUserPermissionCommand, List<PresentationNotifierModel>>, CreateSystemSecurityUserPermissionHandler>();
             services.AddScoped<IRequestHandler<EditSystemSecurityUserPermissionCommand, List<PresentationNotifierModel>>, EditSystemSecurityUserPermissionHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemSecurityUserPermissionCommand, List<PresentationNotifierModel>>, DeleteSystemSecurityUserPermissionHandler>();
@@ -505,6 +511,7 @@ namespace MES.IoC
             services.AddScoped<ISystemSearchModelPropertyService, SystemSearchModelPropertyService>();
             services.AddScoped<ISystemFunctionService, SystemFunctionService>();
             services.AddScoped<ISystemFunctionModelService, SystemFunctionModelService>();
+            services.AddScoped<ISystemSecurityRolePermissionService, SystemSecurityRolePermissionService>();
             services.AddScoped<ISystemSecurityUserPermissionService, SystemSecurityUserPermissionService>();
             services.AddScoped<ISystemSecurityUserPermissionTypeService, SystemSecurityUserPermissionTypeService>();
             services.AddScoped<ISystemTranslateService, SystemTranslateService>();
@@ -561,6 +568,7 @@ namespace MES.IoC
             services.AddScoped<ISystemNavigationMapRepository, SystemNavigationMapRepository>();
             services.AddScoped<ISystemNavigationMapTypeRepository, SystemNavigationMapTypeRepository>();
             services.AddScoped<ISystemNavigationMapIconGalleryRepository, SystemNavigationMapIconGalleryRepository>();
+            services.AddScoped<ISystemSecurityRolePermissionRepository, SystemSecurityRolePermissionRepository>();
             services.AddScoped<ISystemSecurityUserPermissionRepository, SystemSecurityUserPermissionRepository>();
             services.AddScoped<ISystemSecurityUserPermissionTypeRepository, SystemSecurityUserPermissionTypeRepository>();
             services.AddScoped<ISystemSearchModelRepository, SystemSearchModelRepository>();

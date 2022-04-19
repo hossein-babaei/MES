@@ -3,7 +3,6 @@ using MediatR;
 using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Commands.System.SystemSecurityUserPermission;
 using MES.Domain.Interfaces.System;
-using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;

@@ -25,7 +25,7 @@ namespace MES.Domain.CommandHandlers.System.SystemRoute
 
         public async Task<List<PresentationNotifierModel>> Handle(EditSystemRouteCommand request, CancellationToken cancellationToken)
         {
-            var item = await _repository.Get().AsNoTracking().FirstOrDefaultAsync(a => a.Id.Equals(request.Id));
+            var item = await _repository.Get().AsNoTracking().FirstOrDefaultAsync(a => a.RowId.Equals(request.RowId));
             _repository.Update((Models.SystemRoute)_mapper.Map(request, item, typeof(EditSystemRouteCommand), typeof(Models.SystemRoute)));
 
             return await Task.FromResult(_notifier.GetAll());

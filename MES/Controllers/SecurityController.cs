@@ -23,6 +23,10 @@ using MES.Application.Interfaces;
 using MES.Application.Interfaces.System;
 using MES.Application.Library.StaticContents;
 using Microsoft.AspNetCore.Authorization;
+using X.PagedList;
+using MES.Domain.Base.Interfaces;
+using Microsoft.Extensions.Caching.Memory;
+using MES.Application.Library.Models;
 
 namespace MES.Controllers
 {
@@ -37,9 +41,14 @@ namespace MES.Controllers
         private readonly RoleManager<ApplicationRole> _roleManager;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ISystemRoleService _systemRoleService;
+        private readonly ISystemRouteService _systemRouteService;
         private readonly ISecurityPermissionFunctionService _securityPermissionFunctionService;
+        private readonly IAdvancedSearchService _advancedSearch;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly IMemoryCache _memoryCache;
+        private readonly IExecuteSqlRawAsyncService _executeSqlRawAsyncService;
 
-        public SecurityController(ApplicationDbContext context, IWebHostEnvironment environment, GenerateViewNotification notification, RoleManager<ApplicationRole> roleManager, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, ISystemRoleService systemRoleService, ISecurityPermissionFunctionService securityPermissionFunctionService)
+        public SecurityController(ApplicationDbContext context, IWebHostEnvironment environment, GenerateViewNotification notification, RoleManager<ApplicationRole> roleManager, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, ISystemRoleService systemRoleService, ISystemRouteService systemRouteService, ISecurityPermissionFunctionService securityPermissionFunctionService, IAdvancedSearchService advancedSearch = null, IUnitOfWork unitOfWork = null, IMemoryCache memoryCache = null, IExecuteSqlRawAsyncService executeSqlRawAsyncService = null)
         {
             db = context;
             _environment = environment;
@@ -48,7 +57,12 @@ namespace MES.Controllers
             _userManager = userManager;
             _localizer = localizer;
             _systemRoleService = systemRoleService;
+            _systemRouteService = systemRouteService;
             _securityPermissionFunctionService = securityPermissionFunctionService;
+            _advancedSearch = advancedSearch;
+            _unitOfWork = unitOfWork;
+            _memoryCache = memoryCache;
+            _executeSqlRawAsyncService = executeSqlRawAsyncService;
         }
 
         public IActionResult Index()
@@ -75,7 +89,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create Role")]
-        [ActionFunction("System Role")]
+        [ActionFunction("System Role", "RoleManagementViewModel")]
         public async Task<IActionResult> CreateRole(RoleManagementViewModel r)
         {
             if (ModelState.IsValid)
@@ -132,7 +146,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit Role")]
-        [ActionFunction("System Role")]
+        [ActionFunction("System Role", "RoleManagementViewModel")]
         public async Task<IActionResult> EditRole(RoleManagementViewModel r)
         {
             if (ModelState.IsValid)
@@ -226,74 +240,109 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Security Route List")]
+        [ActionFunction("System Security Route")]
         public async Task<IActionResult> SecurityRoute(int? p, int? size)
         {
+            int pageNum = p ?? 1;
+            int pageSize = size ?? PagedListDefaults.GetPageSize();
+
+            ViewData["Data"] = await _systemRouteService.GetAll(pageNum, pageSize);
             return View();
         }
 
-        //public async Task<IActionResult> SecurityRoute_Read([DataSourceRequest] DataSourceRequest request)
-        //{
-        //    return Json(await db.SystemSecurityRoutes.Include(a => a.SystemFunction).AsNoTracking().Select(a => new SystemRouteDataGridVM
-        //    {
-        //        ActionName = a.ActionName,
-        //        ControllerName = a.ControllerName,
-        //        DisplayName = a.DisplayName,
-        //        QueryString = string.IsNullOrWhiteSpace(a.QueryString) ? "---" : a.QueryString,
-        //        RelatedFunctionTitle = a.FunctionId.HasValue ? $"{a.SystemFunction.Name} - {a.SystemFunction.Code}" : "---",
-        //        RowId = a.RowId,
-        //        Type = a.Type
-        //    }).OrderBy(a => a.DisplayName).ToDataSourceResultAsync(request));
-        //}
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Security Route List Search")]
+        [ActionFunction("System Security Route", "PagedListRequestModel")]
+        public async Task<IActionResult> SecurityRoute_Search(PagedListRequestModel request)
+        {
+            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
+            var data = await _systemRouteService.GetAll(request, _advancedSearch.MakeQuery(request.Input, "SystemSecurityRoutes"));
 
-        //[HttpGet]
-        //[ActionType(SystemRouteTypes.GetUpdate)]
-        //[Display(Name = "Edit Security Route")]
-        //public async Task<IActionResult> EditSecurityRoute(string id)
-        //{
-        //    return PartialView("~/Views/Security/Edit/SecurityRoute.cshtml", await db.SystemSecurityRoutes.AsNoTracking().FirstAsync(a => a.RowId.Equals(id)));
-        //}
+            ViewData["Data"] = data;
+            return View();
+        }
 
-        //[HttpPost]
-        //[ActionType(SystemRouteTypes.PostUpdate)]
-        //[Display(Name = "Save Edit Security Route")]
-        //public async Task<IActionResult> EditSecurityRoute(SystemRoute s)
-        //{
-        //    if (ModelState.IsValid)
-        //    {
-        //        var item = await db.SystemSecurityRoutes.SingleOrDefaultAsync(a => a.RowId.Equals(s.RowId));
-        //        if (item == null)
-        //            return NotFound();
+        [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
+        [Display(Name = "Edit Security Route")]
+        [ActionFunction("System Security Route")]
+        public async Task<IActionResult> EditSecurityRoute(string id)
+        {
+            return PartialView("~/Views/Security/Edit/SecurityRoute.cshtml", await _systemRouteService.Find(id));
+        }
 
-        //        item.QueryString = s.QueryString;
-        //        item.Type = s.Type;
+        [HttpPost]
+        [ActionType(SystemRouteTypes.PostUpdate)]
+        [Display(Name = "Save Edit Security Route")]
+        [ActionFunction("System Security Route", "SystemRoute")]
+        public async Task<IActionResult> EditSecurityRoute(SystemRouteViewModel s)
+        {
+            if (ModelState.IsValid)
+            {
+                var result = TranslateMessage(await _systemRouteService.Update(s));
+                try
+                {
+                    await _unitOfWork.CommitAsync();
+                    result.Add(SuccessMessage());
+                }
+                catch (Exception e)
+                {
+                    result.Add(ExceptionMessage(e.Message));
+                }
+                TempData.Put("NotificationList", result);
+            }
+            else
+                TempData.Put("Notification", _notification.GlobalFormInvalid());
 
-        //        db.Update(item);
-
-        //        try
-        //        {
-        //            await db.SaveChangesAsync();
-        //            TempData.Put("Notification", _notification.GlobalSuccess());
-        //        }
-        //        catch (Exception e)
-        //        {
-        //            TempData.Put("Notification", _notification.GlobalException(e));
-        //        }
-        //    }
-        //    else
-        //        TempData.Put("Notification", _notification.GlobalFormInvalid());
-
-        //    return Redirect(Request.Headers["Referer"].ToString());
-        //}
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
         #endregion
 
-        //#region RolePermission
-        //[HttpGet]
-        //[ActionType(SystemRouteTypes.GetUpdate)]
-        //[Display(Name = "Role Permission")]
-        //public IActionResult RolePermission(string id)
+        #region RolePermission
+        [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
+        [Display(Name = "Role Permission")]
+        [ActionFunction("System Role Permission")]
+        public IActionResult RolePermission(string id)
+        {
+            ViewData["RoleId"] = id;
+            return View();
+        }
+
+        //[ActionType(SystemRouteTypes.Other)]
+        //[Display(Name = "Role Permission Tree Data")]
+        //[ActionFunction("System Role Permission")]
+        //public async Task<IActionResult> RolePermission_Tree(string userId, long? itemId, int? level, string cacheId)
         //{
-        //    ViewData["RoleId"] = id;
-        //    return View();
+        //    if (_memoryCache.TryGetValue($"searchData-{cacheId}", out TreeSearchDataModel searchData))
+        //    {
+        //        return UserPermission_Search(searchData);
+        //    }
+        //    else
+        //    {
+        //        if (!_memoryCache.TryGetValue(cacheId, out List<SystemSecurityUserPermissionTreeViewModel> data))
+        //        {
+        //            data = await _userPermissionService.GetTreeByUserId(userId);
+        //            _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
+        //        }
+
+        //        if (level.HasValue)
+        //        {
+        //            data = data.GetTreeByLevel(level.Value).ToList();
+        //            _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
+        //        }
+        //        else if (itemId.HasValue)
+        //        {
+        //            data = data.GetTreeByParentId(itemId.Value).ToList();
+        //            _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
+        //        }
+
+
+        //        ViewData["Level"] = level;
+
+        //        return PartialView("_UserPermission", data.Where(a => a.IsVisible).OrderBy(a => a.TreeId));
+        //    }
         //}
 
         //public async Task<IActionResult> RolePermission_Read([DataSourceRequest] DataSourceRequest request, string roleId)
@@ -383,6 +432,6 @@ namespace MES.Controllers
 
         //    return Redirect(Request.Headers["Referer"].ToString());
         //}
-        //#endregion
+        #endregion
     }
 }

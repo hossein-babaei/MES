@@ -34,6 +34,11 @@ namespace MES.Infra.Data.Repository.Helpers
             return changes;
         }
 
+        public async Task<int> CreateSecurityRolePermissionTreeId()
+        {
+            return await _dbFactory.DbContext.Database.ExecuteSqlRawAsync($"Update SystemSecurityRolePermissions Set TreeId = dbo.CreateSecurityRolePermissionTreeId(Id) where TreeId='/'");
+        }
+
         public async Task<int> CreateSecurityUserPermissionTreeId()
         {
            return await _dbFactory.DbContext.Database.ExecuteSqlRawAsync($"Update SystemSecurityUserPermissions Set TreeId = dbo.CreateSecurityUserPermissionTreeId(Id) where TreeId='/'");

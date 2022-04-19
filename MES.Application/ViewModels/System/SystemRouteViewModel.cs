@@ -42,6 +42,8 @@ namespace MES.Application.ViewModels.System
 
     public class SystemRouteManagementViewModel
     {
+        public long Id { get; set; }
+
         [Display(Name = "SystemRouteManagementViewModel**ControllerName")]
         public string ControllerName { get; set; }
 

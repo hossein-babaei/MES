@@ -35,8 +35,9 @@ namespace MES.Mvc.Controllers
         private readonly ISystemModelPropertyService _systemModelPropertyService;
         private readonly ISupportTicketingSupporterService _supportTicketingSupporterService;
         private readonly ISupportTicketingTypeService _supportTicketingTypeService;
+        private readonly ISystemRouteService _systemRouteService;
 
-        public InlineEditController(IUnitOfWork unitOfWork, IMemoryCache memoryCache, ISystemUserService userService, ISystemTranslateService systemTranslateService, IMessageGroupService messageGroupService, ISystemNavigationMapTypeService systemNavigationMapTypeService, ISchedulerActionService schedulerActionService, ISchedulerPlanService schedulerPlanService, ISystemModelService systemModelService, ISystemModelPropertyService systemModelPropertyService, ISupportTicketingSupporterService supportTicketingSupporterService, ISupportTicketingTypeService supportTicketingTypeService)
+        public InlineEditController(IUnitOfWork unitOfWork, IMemoryCache memoryCache, ISystemUserService userService, ISystemTranslateService systemTranslateService, IMessageGroupService messageGroupService, ISystemNavigationMapTypeService systemNavigationMapTypeService, ISchedulerActionService schedulerActionService, ISchedulerPlanService schedulerPlanService, ISystemModelService systemModelService, ISystemModelPropertyService systemModelPropertyService, ISupportTicketingSupporterService supportTicketingSupporterService, ISupportTicketingTypeService supportTicketingTypeService, ISystemRouteService systemRouteService)
         {
             _unitOfWork = unitOfWork;
             _memoryCache = memoryCache;
@@ -50,6 +51,7 @@ namespace MES.Mvc.Controllers
             _systemModelPropertyService = systemModelPropertyService;
             _supportTicketingSupporterService = supportTicketingSupporterService;
             _supportTicketingTypeService = supportTicketingTypeService;
+            _systemRouteService = systemRouteService;
         }
 
         [HttpPost]
@@ -356,8 +358,6 @@ namespace MES.Mvc.Controllers
             return Json(true);
         }
 
-
-
         [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Save Inline Edit Support Ticketing Type")]
@@ -376,6 +376,37 @@ namespace MES.Mvc.Controllers
             try
             {
                 await _supportTicketingTypeService.Update(item);
+                await _unitOfWork.CommitAsync();
+            }
+            catch (Exception e)
+            {
+                return StatusCode(500, e.Message);
+            }
+            return Json(true);
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Security Route List")]
+        [ActionFunction("System Security Route", "InlineEditVM")]
+        public async Task<IActionResult> SystemRouteSearchModel(InlineEditVM input)
+        {
+            var item = await _systemRouteService.Find(input.RowId);
+            if (item == null)
+                return NotFound();
+
+            if (input.Column == "DisplayName")
+                item.DisplayName = input.Value;
+            else if (input.Column == "ControllerName")
+                item.ControllerName = input.Value;
+            else if (input.Column == "ActionName")
+                item.ActionName = input.Value;
+            else if (input.Column == "QueryString")
+                item.QueryString = input.Value;
+
+            try
+            {
+                await _systemRouteService.Update(item);
                 await _unitOfWork.CommitAsync();
             }
             catch (Exception e)

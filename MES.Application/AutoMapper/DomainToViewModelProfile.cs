@@ -172,6 +172,9 @@ namespace MES.Application.AutoMapper
                 .ForMember(dto => dto.Url, conf => conf.MapFrom(a => $"/{a.ControllerName}/{a.ActionName}{a.QueryString}"));
             CreateMap<SystemRoute, SystemRouteWithFunctionViewModel>()
                 .ForMember(dto => dto.FunctionName, conf => conf.MapFrom(item => item.SystemFunction.Name));
+            CreateMap<SystemRoute, SystemRouteManagementViewModel>()
+                .ForMember(dto => dto.RelatedFunctionTitle, conf => conf.MapFrom(item => item.FunctionId.HasValue ? $"{item.SystemFunction.Name} - {item.SystemFunction.Code}" : "---"))
+                .ForMember(dto => dto.QueryString, conf => conf.MapFrom(item => string.IsNullOrWhiteSpace(item.QueryString) ? "---" : item.QueryString));
 
 
             CreateMap<SystemSearchModel, SystemSearchModelViewModel>();

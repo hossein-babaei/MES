@@ -1,32 +1,24 @@
 ﻿
 @{
+    ViewData["ExcludeAdvancedSearch"] = true;
     ViewData["Title"] = PgLocalizer["Role Permission"];
+
     string roleId = ViewData["RoleId"].ToString();
-    var lang = CultureInfo.CurrentCulture.Name;
-    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
-}
 
-@section TelerikCss{
-    <link href="~/lib/kendo/css/web/kendo.bootstrap-v4.min.css" rel="stylesheet" />
-    @if (isRtl)
-    {
-        <link href="~/lib/kendo/css/web/kendo.rtl.min.css" rel="stylesheet" />
-    }
-}
-
-@section TelerikJs{
-    <script src="~/lib/kendo/js/kendo.all.min.js"></script>
-    <script src="~/lib/kendo/js/kendo.aspnetmvc.min.js"></script>
-    <script src="@Url.Content("~/lib/kendo/js/cultures/kendo.culture." + lang + ".min.js")"></script>
-    <script src="@Url.Content("~/lib/kendo/js/messages/kendo.messages." + lang + ".min.js")"></script>
-    <script type="text/javascript">
-        //set the Kendo UI culture
-        kendo.culture("@lang");
-    </script>
+    var treeRouteParam = "{ \"role\":" + "\"" + roleId + "\"}";
 }
 
 @section Scripts{
-    <script src="~/js/security/create-role-permission.min.js" asp-append-version="true"></script>
+    <environment include="Development">
+        <script src="~/js/tree.js" asp-append-version="true"></script>
+        <script src="~/js/tree-search.js" asp-append-version="true"></script>
+        <script src="~/js/security/create-role-permission.min.js" asp-append-version="true"></script>
+    </environment>
+    <environment exclude="Development">
+        <script src="~/js/tree.min.js" asp-append-version="true"></script>
+        <script src="~/js/tree-search.min.js" asp-append-version="true"></script>
+        <script src="~/js/security/create-role-permission.min.js" asp-append-version="true"></script>
+    </environment>
     <script type="text/x-kendo-template" id="PermissionTypeTemplate">
         #var typeArr = PermissionTypes.split(',');#
         <select class="select2-multiple" onchange="typeChanged(event, this)" multiple>
@@ -94,6 +86,10 @@
     </script>
 }
 
+@section Links{
+    <link href="~/core-ui/vendors/spinkit/css/spinkit.css" rel="stylesheet" />
+}
+
 <ol class="breadcrumb">
     <li class="breadcrumb-item">
         <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
@@ -103,6 +99,16 @@
     </li>
     <li class="breadcrumb-item active">@ViewData["Title"]</li>
 </ol>
+<div class="container-fluid">
+    <div class="card" id="tree-container" data-model="SystemSecurityUserPermissionTreeViewModel" data-source="@Url.Action("UserPermission_Tree")" data-route-params="@treeRouteParam">
+        <div class="sk-folding-cube my-5">
+            <div class="sk-cube1 sk-cube"></div>
+            <div class="sk-cube2 sk-cube"></div>
+            <div class="sk-cube4 sk-cube"></div>
+            <div class="sk-cube3 sk-cube"></div>
+        </div>
+    </div>
+</div>
 
 <div class="container-fluid">
     <div class="card">
@@ -111,36 +117,36 @@
             </div>
         </div>
         <div class="card-body">
-            <div @if (isRtl) { <text> class="k-rtl" </text> }>
+            <div>
                 @*@(Html.Kendo().TreeList<CreateSecurityPermissionTreeVM>()
-.Name("RolePermissionTree")
-.Columns(columns =>
-{
-    columns.Add().Field(f => f.Id);
-    columns.Add().Field(f => f.Title);
-    columns.Add().Field(f => f.PermissionTypes).TemplateId("PermissionTypeTemplate").Filterable(false);
-    columns.Add().Field(f => f.ParentId).Hidden(true).HtmlAttributes(new { @class = "parent-id" });
-})
-.Events(o => o.DataBound("treeListBound"))
-.Selectable(true)
-.Filterable()
-.DataSource(dataSource => dataSource
-.Batch(true)
-.Read(read => read.Action("RolePermission_Read", "Security", new { roleId }))
-.ServerOperation(true)
-.Events(events =>
-{
-    events.Error("error_handler");
-})
-.Model(m =>
-{
-    m.Id(f => f.Id);
-    m.ParentId(f => f.ParentId).Nullable(true).DefaultValue(null).Editable(false);
-})
-).HtmlAttributes(new { @class = "overflow-auto" })
-    //.Pageable(p => p.PageSize(15)
-    //.PageSizes(true))
-    )*@
+                    .Name("RolePermissionTree")
+                    .Columns(columns =>
+                    {
+                        columns.Add().Field(f => f.Id);
+                        columns.Add().Field(f => f.Title);
+                        columns.Add().Field(f => f.PermissionTypes).TemplateId("PermissionTypeTemplate").Filterable(false);
+                        columns.Add().Field(f => f.ParentId).Hidden(true).HtmlAttributes(new { @class = "parent-id" });
+                    })
+                    .Events(o => o.DataBound("treeListBound"))
+                    .Selectable(true)
+                    .Filterable()
+                    .DataSource(dataSource => dataSource
+                    .Batch(true)
+                    .Read(read => read.Action("RolePermission_Read", "Security", new { roleId }))
+                    .ServerOperation(true)
+                    .Events(events =>
+                    {
+                        events.Error("error_handler");
+                    })
+                    .Model(m =>
+                    {
+                        m.Id(f => f.Id);
+                        m.ParentId(f => f.ParentId).Nullable(true).DefaultValue(null).Editable(false);
+                    })
+                    ).HtmlAttributes(new { @class = "overflow-auto" })
+                        //.Pageable(p => p.PageSize(15)
+                        //.PageSizes(true))
+                        )*@
             </div>
 
         </div>

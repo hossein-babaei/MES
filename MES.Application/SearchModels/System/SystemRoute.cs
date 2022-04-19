@@ -1,13 +1,12 @@
-﻿using MES.Application.Library.Enums;
-using System.Collections.Generic;
+﻿using MES.Application.Library.Attributes;
+using MES.Application.Library.Enums;
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MES.Application.SearchModels
 {
+    [SearchModelPath("/Security/SecurityRoute", "")]
     public class SystemRouteSearchModel
     {
-        public long Id { get; set; }
         public string ControllerName { get; set; }
         public string ActionName { get; set; }
         public string QueryString { get; set; }
@@ -15,11 +14,5 @@ namespace MES.Application.SearchModels
 
         [EnumDataType(typeof(SystemRouteTypes))]
         public SystemRouteTypes Type { get; set; }
-
-        [ForeignKey(nameof(SystemFunction))]
-        public long? FunctionId { get; set; }
-        public SystemFunctionSearchModel SystemFunction { get; set; }
-
-        public ICollection<SystemNavigationMapSearchModel> SystemNavigationMaps_RouteId { get; set; }
     }
 }

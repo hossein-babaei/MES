@@ -45,6 +45,8 @@ namespace MES.Domain.Models
         public long? ParentId { get; set; }
         public SystemSecurityRolePermission Parent { get; set; }
 
+        public string TreeId { get; set; }
+
         /* public string PermissionType { get; set; }*/ //(byte)SystemPermissionTypes.Deny;
 
         public ICollection<SystemSecurityRolePermissionType> Types_RolePermissionId { get; set; }
