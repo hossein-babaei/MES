@@ -95,7 +95,7 @@ function typeChanged(t, id) {
             notify(e.responseText, 'error');
         },
         complete: function () {
-            blockUserAction();
+            setTimeout(() => { blockUserAction(); }, 150);
         }
     });
 }

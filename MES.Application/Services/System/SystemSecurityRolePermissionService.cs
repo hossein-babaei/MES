@@ -26,6 +26,11 @@ namespace MES.Application.Services.System
             _repository = repository;
         }
 
+        public async Task<bool> Any(string roleId)
+        {
+            return await _repository.Get().AnyAsync(a => a.RoleId.Equals(roleId));
+        }
+
         public async Task<List<SecurityRolePermissionTreeViewModel>> GetRolePermissionsForBuildSecurityTree(string roleId)
         {
             var data = await _repository.Get().Include(a => a.Types_RolePermissionId).Include(a => a.SystemModule).Include(a => a.SystemSubModule).Include(a => a.SystemFunction).Include(a => a.SystemModel).Include(a => a.SystemModelProperty)
@@ -43,7 +48,8 @@ namespace MES.Application.Services.System
                     HasChild = _repository.Get().AsNoTracking().Any(o => o.ParentId == a.Id) ? true : false,
                     ChildCount = 0,
                     TreeId = a.TreeId,
-                    IsChanged = false
+                    IsChanged = false,
+                    IsVisible = a.ModuleId.HasValue
                 }).AsNoTracking().ToListAsync();
 
             foreach (var item in data)

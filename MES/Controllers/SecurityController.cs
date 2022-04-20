@@ -1,8 +1,6 @@
 ﻿using Helpers;
 using MES.Domain.Models;
-using MES.Infra.Data.Context;
 using MES.Mvc.Models;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -11,7 +9,6 @@ using Microsoft.Extensions.Localization;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using MES.Application.Library.Attributes;
@@ -27,6 +24,10 @@ using X.PagedList;
 using MES.Domain.Base.Interfaces;
 using Microsoft.Extensions.Caching.Memory;
 using MES.Application.Library.Models;
+using MES.Application.Library.Extensions;
+using System.Linq.Expressions;
+using System.Linq.Dynamic.Core;
+using MES.Application.Library.PresentationNotifier;
 
 namespace MES.Controllers
 {
@@ -35,8 +36,6 @@ namespace MES.Controllers
     [SubModule("System", "SYS")]
     public class SecurityController : BaseController
     {
-        private readonly ApplicationDbContext db;
-        private readonly IWebHostEnvironment _environment;
         private readonly GenerateViewNotification _notification;
         private readonly RoleManager<ApplicationRole> _roleManager;
         private readonly UserManager<ApplicationUser> _userManager;
@@ -47,11 +46,11 @@ namespace MES.Controllers
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMemoryCache _memoryCache;
         private readonly IExecuteSqlRawAsyncService _executeSqlRawAsyncService;
+        private readonly ISystemSecurityRolePermissionService _systemSecurityRolePermissionService;
+        private readonly ISystemSecurityRolePermissionTypeService _systemSecurityRolePermissionTypeService;
 
-        public SecurityController(ApplicationDbContext context, IWebHostEnvironment environment, GenerateViewNotification notification, RoleManager<ApplicationRole> roleManager, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, ISystemRoleService systemRoleService, ISystemRouteService systemRouteService, ISecurityPermissionFunctionService securityPermissionFunctionService, IAdvancedSearchService advancedSearch = null, IUnitOfWork unitOfWork = null, IMemoryCache memoryCache = null, IExecuteSqlRawAsyncService executeSqlRawAsyncService = null)
+        public SecurityController(GenerateViewNotification notification, RoleManager<ApplicationRole> roleManager, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, ISystemRoleService systemRoleService, ISystemRouteService systemRouteService, ISecurityPermissionFunctionService securityPermissionFunctionService, IAdvancedSearchService advancedSearch = null, IUnitOfWork unitOfWork = null, IMemoryCache memoryCache = null, IExecuteSqlRawAsyncService executeSqlRawAsyncService = null, ISystemSecurityRolePermissionService systemSecurityRolePermissionService = null, ISystemSecurityRolePermissionTypeService systemSecurityRolePermissionTypeService = null)
         {
-            db = context;
-            _environment = environment;
             _notification = notification;
             _roleManager = roleManager;
             _userManager = userManager;
@@ -63,6 +62,8 @@ namespace MES.Controllers
             _unitOfWork = unitOfWork;
             _memoryCache = memoryCache;
             _executeSqlRawAsyncService = executeSqlRawAsyncService;
+            _systemSecurityRolePermissionService = systemSecurityRolePermissionService;
+            _systemSecurityRolePermissionTypeService = systemSecurityRolePermissionTypeService;
         }
 
         public IActionResult Index()
@@ -102,6 +103,7 @@ namespace MES.Controllers
                     try
                     {
                         await _securityPermissionFunctionService.CreateDefaultSecurityRolePermission(role.Id);
+                        await _executeSqlRawAsyncService.CreateSecurityRolePermissionTreeId();
                     }
                     catch (Exception e)
                     {
@@ -159,11 +161,12 @@ namespace MES.Controllers
 
                 if (result.Succeeded)
                 {
-                    if (!await db.SystemSecurityRolePermissions.AnyAsync(a => a.RoleId.Equals(role.Id)))
+                    if (!await _systemSecurityRolePermissionService.Any(role.Id))
                     {
                         try
                         {
                             await _securityPermissionFunctionService.CreateDefaultSecurityRolePermission(role.Id);
+                            await _executeSqlRawAsyncService.CreateSecurityRolePermissionTreeId();
                         }
                         catch (Exception e)
                         {
@@ -310,128 +313,140 @@ namespace MES.Controllers
             return View();
         }
 
-        //[ActionType(SystemRouteTypes.Other)]
-        //[Display(Name = "Role Permission Tree Data")]
-        //[ActionFunction("System Role Permission")]
-        //public async Task<IActionResult> RolePermission_Tree(string userId, long? itemId, int? level, string cacheId)
-        //{
-        //    if (_memoryCache.TryGetValue($"searchData-{cacheId}", out TreeSearchDataModel searchData))
-        //    {
-        //        return UserPermission_Search(searchData);
-        //    }
-        //    else
-        //    {
-        //        if (!_memoryCache.TryGetValue(cacheId, out List<SystemSecurityUserPermissionTreeViewModel> data))
-        //        {
-        //            data = await _userPermissionService.GetTreeByUserId(userId);
-        //            _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
-        //        }
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Role Permission Tree Data")]
+        [ActionFunction("System Role Permission")]
+        public async Task<IActionResult> RolePermission_Tree(string roleId, long? itemId, int? level, string cacheId)
+        {
+            if (_memoryCache.TryGetValue($"searchData-{cacheId}", out TreeSearchDataModel searchData))
+            {
+                return RolePermission_Search(searchData);
+            }
+            else
+            {
+                if (!_memoryCache.TryGetValue(cacheId, out List<SecurityRolePermissionTreeViewModel> data))
+                {
+                    data = await _systemSecurityRolePermissionService.GetRolePermissionsForBuildSecurityTree(roleId);
+                    _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
+                }
 
-        //        if (level.HasValue)
-        //        {
-        //            data = data.GetTreeByLevel(level.Value).ToList();
-        //            _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
-        //        }
-        //        else if (itemId.HasValue)
-        //        {
-        //            data = data.GetTreeByParentId(itemId.Value).ToList();
-        //            _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
-        //        }
-
-
-        //        ViewData["Level"] = level;
-
-        //        return PartialView("_UserPermission", data.Where(a => a.IsVisible).OrderBy(a => a.TreeId));
-        //    }
-        //}
-
-        //public async Task<IActionResult> RolePermission_Read([DataSourceRequest] DataSourceRequest request, string roleId)
-        //{
-        //    var data = await db.SystemSecurityRolePermissions.Include(a => a.Types_RolePermissionId).Include(a => a.SystemModule).Include(a => a.SystemSubModule).Include(a => a.SystemFunction)
-        //        .Where(a => a.RoleId.Equals(roleId))
-        //        .Select(a => new CreateSecurityPermissionTreeVM
-        //        {
-        //            Id = a.Id,
-        //            Type = a.ModuleId.HasValue ? (byte)PermissionVMRelationType.Module : a.SubModuleId.HasValue ? (byte)PermissionVMRelationType.Submodule : a.FunctionId.HasValue ? (byte)PermissionVMRelationType.Function : byte.MaxValue,
-        //            ItemId = a.ModuleId.HasValue ? a.ModuleId.Value : a.SubModuleId.HasValue ? a.SubModuleId.Value : a.FunctionId.HasValue ? a.FunctionId.Value : 0,
-        //            ParentId = a.ParentId,
-        //            PermissionTypes = string.Join(',', a.Types_RolePermissionId.Select(a => a.Type)),
-        //            expanded = !a.Types_RolePermissionId.Any(a => a.Type.Equals((byte)SystemPermissionTypes.Deny)),
-        //            Title = a.ModuleId.HasValue ? a.SystemModule.Name : a.SubModuleId.HasValue ? a.SystemSubModule.Name : a.FunctionId.HasValue ? a.SystemFunction.Name : ""
-        //        }).ToTreeDataSourceResultAsync(request,
-        //            e => e.Id,
-        //            e => e.ParentId,
-        //            e => e
-        //        );
-
-        //    if (data == null)
-        //        return NotFound();
-
-        //    return Json(data);
-        //}
-
-        //[HttpPost]
-        //[ActionType(SystemRouteTypes.PostUpdate)]
-        //[Display(Name = "Save Role Permission")]
-        //public async Task<IActionResult> SaveRolePermission(string RoleId)
-        //{
-        //    var inputData = Request.Form.Where(a => a.Key.Contains("item"));
-        //    if (!inputData.Any())
-        //    {
-        //        TempData.Put("Notification", _notification.GlobalSuccess());
-        //        return RedirectToAction(nameof(RolePermission), new { id = RoleId });
-        //    }
+                if (level.HasValue)
+                {
+                    data = data.GetTreeByLevel(level.Value).ToList();
+                    _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
+                }
+                else if (itemId.HasValue)
+                {
+                    data = data.GetTreeByParentId(itemId.Value).ToList();
+                    _memoryCache.Set(cacheId, data, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });
+                }
 
 
-        //    var idList = new List<long>();
-        //    foreach (var item in inputData)
-        //    {
-        //        long id = Convert.ToInt64(item.Key.Replace("item[", "").Replace("]", ""));
-        //        idList.Add(id);
-        //    }
+                ViewData["Level"] = level;
 
-        //    var data = await db.SystemSecurityRolePermissions.Include(a => a.Types_RolePermissionId).Where(a => a.RoleId.Equals(RoleId) && idList.Contains(a.Id)).ToListAsync();
+                return PartialView("_RolePermission", data.Where(a => a.IsVisible).OrderBy(a => a.TreeId));
+            }
+        }
 
-        //    foreach (var item in inputData)
-        //    {
-        //        long id = Convert.ToInt64(item.Key.Replace("item[", "").Replace("]", ""));
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Search In Role Permission Tree Cache")]
+        [ActionFunction("System Role Permission", "TreeSearchDataModel")]
+        public IActionResult RolePermission_Search(TreeSearchDataModel request)
+        {
+            if (string.IsNullOrEmpty(request.CacheId))
+                return BadRequest();
 
-        //        string permissionsStr = item.Value;
+            var searchData = (List<SecurityRolePermissionTreeViewModel>)_memoryCache.Get(request.CacheId);
+            List<SecurityRolePermissionTreeViewModel> searchData1 = searchData.Select(o => o.ShallowCopy()).ToList();
 
-        //        var dataItem = data.Single(a => a.Id.Equals(id));
-        //        var permissions = permissionsStr.Split(',');
+            var param0 = Expression.Parameter(typeof(SystemPermissionTypes));
+            List<(string EnumName, int Index)> enumList = new()
+            {
+                new("SystemPermissionTypes", 0)
+            };
 
-        //        if (dataItem.Types_RolePermissionId != null)
-        //            db.RemoveRange(dataItem.Types_RolePermissionId.AsEnumerable());
+            var searchIds = searchData1.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "SecurityRolePermissionTreeViewModel", enumList), param0).Select(o => o.Id).ToList();
+            searchData1 = searchData1.GetSearchTree(searchIds).ToList();
 
-        //        foreach (var p in permissions)
-        //        {
-        //            db.Add(new SystemSecurityRolePermissionType
-        //            {
-        //                Type = (SystemPermissionTypes)Convert.ToInt32(p),
-        //                RolePermissionId = id
-        //            });
-        //        }
-        //    }
+            var cacheOption = new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) };
+            _memoryCache.Set($"searchData-{request.CacheId}", request, cacheOption);
 
-        //    db.UpdateRange(data.AsEnumerable());
+            ViewData["Request"] = request;
+            return PartialView("_RolePermission", searchData1.Where(a => a.IsVisible).OrderBy(a => a.TreeId).ToList());
+        }
 
-        //    try
-        //    {
-        //        await db.SaveChangesAsync();
+        [HttpDelete]
+        public IActionResult Role_Search(string cacheId)
+        {
+            _memoryCache.Remove($"searchData-{cacheId}");
 
-        //        await Functions.UpdateRolePermissionTypeForUserPermission(RoleId, data, db);
+            return PartialView("_RolePermission", _memoryCache.Get<List<SecurityRolePermissionTreeViewModel>>(cacheId).Where(a => a.IsVisible).OrderBy(a => a.TreeId));
+        }
 
-        //        TempData.Put("Notification", _notification.GlobalSuccess());
-        //        return RedirectToAction(nameof(RolePermission), new { id = RoleId });
-        //    }
-        //    catch (Exception e)
-        //    {
-        //        TempData.Put("Notification", _notification.GlobalException(e));
-        //    }
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Change Role Permission In Tree Cache")]
+        [ActionFunction("System Role Permission")]
+        public IActionResult ChangeRolePermission(long id, List<SystemPermissionTypes> values, string cacheId)
+        {
+            //if cache is empty, user must be refresh the page
+            if (!_memoryCache.TryGetValue(cacheId, out List<SecurityRolePermissionTreeViewModel> data))
+                return NotFound();
 
-        //    return Redirect(Request.Headers["Referer"].ToString());
-        //}
+            var items = data.GetChilds(id).Select(a => a.Id);
+            foreach (var item in data.Where(a => items.Contains(a.Id)))
+            {
+                if (item.HasChild)
+                    item.IsExpanded = true;
+
+                item.IsVisible = true;
+                item.IsChanged = true;
+                item.PermissionTypes = values;
+            }
+
+            return PartialView("_RolePermission", data.Where(a => a.IsVisible).OrderBy(a => a.TreeId));
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Save Role Permission From Tree Cache")]
+        [ActionFunction("System Role Permission")]
+        public async Task<IActionResult> SaveRolePermissionChanges(string cacheId)
+        {
+            if (!_memoryCache.TryGetValue(cacheId, out List<SecurityRolePermissionTreeViewModel> data))
+                return NotFound();
+
+            var changedItems = data.Where(a => a.IsChanged).ToList();
+            var result = await _systemSecurityRolePermissionTypeService.EditRolePermissions(changedItems);
+
+            if (!result.Any(a => a.Type.Equals(ViewNotificationTypes.error)))
+            {
+                try
+                {
+                    await _unitOfWork.CommitAsync();
+
+                    result.Add(new PresentationNotifierModel
+                    {
+                        Description = _localizer[Application.Library.Messages.SuccessMessage.OperationSuccess],
+                        Title = _localizer["Success"],
+                        Type = ViewNotificationTypes.success
+                    });
+                }
+                catch (Exception ex)
+                {
+                    result.Add(new PresentationNotifierModel
+                    {
+                        Description = _localizer[ex.Message],
+                        Title = _localizer["Exception"],
+                        Type = ViewNotificationTypes.error
+                    });
+                }
+            }
+
+            TempData.Put("NotificationList", result);
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
         #endregion
     }
 }

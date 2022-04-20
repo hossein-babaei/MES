@@ -1,0 +1,172 @@
+﻿@using MES.Application.ViewModels.System
+
+@model IEnumerable<SecurityRolePermissionTreeViewModel>
+
+@{
+    int? level = (int?)ViewData["Level"];
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    bool hasChanges = Model.Any(a => a.IsChanged);
+
+    var searchRequest = (MES.Application.Library.Models.TreeSearchDataModel)ViewData["Request"];
+}
+
+<style>
+    td .badge.badge-info {
+        padding: 7px 10px;
+        cursor: pointer
+    }
+</style>
+
+<div class="card-header">
+    <div class="row">
+        <div class="col-auto">
+            <button class="btn btn-secondary search-btn" onclick="advancedSearch('SystemSecurityRolePermissionTreeSearchModel')">@Localizer["Search"]</button>
+        </div>
+    </div>
+</div>
+<div class="card-body overflow-auto">
+    <table id="UserPermissionTree" data-url="@Url.Action("RolePermission_Search")" class="searchable-tree table table-sm table-responsive-sm table-bordered m-0">
+        <thead>
+            <tr>
+                <th class="d-none">@Localizer["Select"]</th>
+                <th data-col="reset" title="@Localizer["Reset Sort"]">#</th>
+                <th data-col="Title">@Html.DisplayNameFor(model => model.Title)</th>
+                <th data-col="PermissionTypes">@Html.DisplayNameFor(model => model.PermissionTypes)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td class="d-none">
+                        <div class="form-group form-check">
+                            <input type="checkbox" value="@item.Id" class="form-check-input" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="@(isRtl ? "text-right" : "text-left")" style="@(isRtl ? $"padding-right: {10 * (item.LevelNo + 1)}px" : $"padding-left: {10 * (item.LevelNo + 1)}px")">
+                            @if (item.HasChild)
+                            {
+                                <span onclick="getTree(@item.Id)" class="toggle-tree pointer fa @(item.IsExpanded ? "fa-caret-down" : "fa-caret-right")"></span>
+                            }
+                            else
+                            {
+                                <span>&emsp;</span>
+                            }
+                            <span>
+                                @item.Id @if (item.HasChild)
+                            {<span class="font-xs">(@item.ChildCount)</span>}
+                            </span>
+                        </div>
+                    </td>
+                    <td>@item.Title</td>
+                    <td>
+                        <select class="select2-multiple" onchange="typeChanged(this, @item.Id)" multiple @if (searchRequest is not null) { <text> disabled</text> }>
+                            <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.NotSet)) { <text> selected="selected" </text> }
+                                     value="@((int)SystemPermissionTypes.NotSet)">
+                                @Localizer["NotSet"]
+                            </!option>
+                            <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Deny)) { <text> selected="selected" </text> }
+                                     value="@((int)SystemPermissionTypes.Deny)">
+                                @Localizer["Deny"]
+                            </!option>
+                            <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Full)) { <text> selected="selected" </text> }
+                                     value="@((int)SystemPermissionTypes.Full)">
+                                @Localizer["Full"]
+                            </!option>
+                            <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Read)) { <text> selected="selected" </text> }
+                                     value="@((int)SystemPermissionTypes.Read)">
+                                @Localizer["Read"]
+                            </!option>
+                            @if (item.Type == PermissionVMRelationType.Module || item.Type == PermissionVMRelationType.Submodule || item.Type == PermissionVMRelationType.Function)
+                            {
+                                <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Create)) { <text> selected="selected" </text> }
+                                         value="@((int)SystemPermissionTypes.Create)">
+                                    @Localizer["Create"]
+                                </!option>
+                                <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Delete)) { <text> selected="selected" </text> }
+                                         value="@((int)SystemPermissionTypes.Delete)">
+                                    @Localizer["Delete"]
+                                </!option>
+                                <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.GetUpdate)) { <text> selected="selected" </text> }
+                                         value="@((int)SystemPermissionTypes.GetUpdate)">
+                                    @Localizer["GetUpdate"]
+                                </!option>
+                                <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.PostUpdate)) { <text> selected="selected" </text> }
+                                         value="@((int)SystemPermissionTypes.PostUpdate)">
+                                    @Localizer["PostUpdate"]
+                                </!option>
+                                <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Email)) { <text> selected="selected" </text> }
+                                         value="@((int)SystemPermissionTypes.Email)">
+                                    @Localizer["Email"]
+                                </!option>
+                                <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Execute)) { <text> selected="selected" </text> }
+                                         value="@((int)SystemPermissionTypes.Execute)">
+                                    @Localizer["Execute"]
+                                </!option>
+                                <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Export)) { <text> selected="selected" </text> }
+                                         value="@((int)SystemPermissionTypes.Export)">
+                                    @Localizer["Export"]
+                                </!option>
+                                <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Other)) { <text> selected="selected" </text> }
+                                         value="@((int)SystemPermissionTypes.Other)">
+                                    @Localizer["Other"]
+                                </!option>
+                                <!option @if (item.PermissionTypes.Contains(SystemPermissionTypes.Print)) { <text> selected="selected" </text> }
+                                         value="@((int)SystemPermissionTypes.Print)">
+                                    @Localizer["Print"]
+                                </!option>
+                            }
+                        </select>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @if (searchRequest is null)
+    {
+        <input type="hidden" value="" />
+    }
+    else
+    {
+        string[] Input = searchRequest.Input;
+
+        <input type="hidden" value="@string.Join(";;;", Input)" />
+    }
+</div>
+<div class="card-footer">
+
+    <div class="row">
+        <div class="col">
+            <label>@Localizer["Show Level"]: </label>
+            <select class="form-control form-control-sm d-inline-block w-auto" onchange="getTree(null, parseInt($(this).val() - 1))">
+                @if (level.HasValue)
+                {
+                    for (int s = 1; s <= 3; s++)
+                    {
+                        <!option value="@s" @if (level.Value + 1 == s) { <text> selected="selected" </text> }>@s</!option>
+                    }
+                }
+                else
+                {
+                    for (int s = 1; s <= 3; s++)
+                    {
+                        <!option value="@s" @if (s == 1) { <text> selected="selected" </text> }>@s</!option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-auto">
+            @if (hasChanges)
+            {
+                <button class="btn btn-primary btn-sm" onclick="submitChanges()">@Localizer["Submit Changes"]</button>
+            }
+            else
+            {
+                <button class="btn btn-outline-primary btn-sm" disabled>@Localizer["Submit Changes"]</button>
+            }
+        </div>
+    </div>
+
+
+</div>

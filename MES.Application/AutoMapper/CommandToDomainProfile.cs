@@ -38,7 +38,10 @@ using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
 using MES.Domain.Commands.System.SystemSearchModel;
 using MES.Domain.Commands.System.SystemSearchModelProperty;
+using MES.Domain.Commands.System.SystemSecurityRolePermission;
+using MES.Domain.Commands.System.SystemSecurityRolePermissionType;
 using MES.Domain.Commands.System.SystemSecurityUserPermission;
+using MES.Domain.Commands.System.SystemSecurityUserPermissionType;
 using MES.Domain.Commands.System.SystemSubModule;
 using MES.Domain.Commands.System.SystemTranslate;
 using MES.Domain.Commands.System.SystemUser;
@@ -224,6 +227,18 @@ namespace MES.Application.AutoMapper
             CreateMap<CreateSystemRouteCommand, SystemRoute>();
             CreateMap<EditSystemRouteCommand, SystemRoute>();
             CreateMap<DeleteSystemRouteCommand, SystemRoute>();
+
+            CreateMap<CreateSystemSecurityRolePermissionCommand, SystemSecurityRolePermission>();
+            CreateMap<EditSystemSecurityRolePermissionCommand, SystemSecurityRolePermission>();
+            CreateMap<DeleteSystemSecurityRolePermissionCommand, SystemSecurityRolePermission>();
+
+            CreateMap<CreateSystemSecurityRolePermissionTypeCommand, SystemSecurityRolePermissionType>();
+            CreateMap<EditSystemSecurityRolePermissionTypeCommand, SystemSecurityRolePermissionType>();
+            CreateMap<DeleteSystemSecurityRolePermissionTypeCommand, SystemSecurityRolePermissionType>();
+
+            CreateMap<CreateSystemSecurityUserPermissionTypeCommand, SystemSecurityUserPermissionType>();
+            CreateMap<EditSystemSecurityUserPermissionTypeCommand, SystemSecurityUserPermissionType>();
+            CreateMap<DeleteSystemSecurityUserPermissionTypeCommand, SystemSecurityUserPermissionType>();
 
             CreateMap<CreateSystemSecurityUserPermissionCommand, SystemSecurityUserPermission>();
             CreateMap<EditSystemSecurityUserPermissionCommand, SystemSecurityUserPermission>();

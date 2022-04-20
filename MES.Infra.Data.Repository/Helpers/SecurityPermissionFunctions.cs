@@ -28,22 +28,36 @@ namespace MES.Infra.Data.Repository.Helpers
 
         public async Task CreateDefaultSecurityRolePermission(string roleId)
         {
-            var data = await (from a in db.SystemModule
-                              join b in db.SystemSubModule on a.Id equals b.ModuleId
-                              join c in db.SystemFunction on b.Id equals c.SubModuleId
-                              select new { a, b, c }).ToListAsync();
+            var query = await (from a in db.SystemModule
+                               join b in db.SystemSubModule on a.Id equals b.ModuleId
+                               join c in db.SystemFunction on b.Id equals c.SubModuleId
+                               join d in db.SystemFunctionModel on c.Id equals d.SystemFunctionId into dd
+                               from dx in dd.DefaultIfEmpty()
+                               join e in db.SystemModelProperties on dx.SystemModelId equals e.SystemModelId into ee
+                               from ex in ee.DefaultIfEmpty()
+                               select new
+                               {
+                                   moduleId = a.Id,
+                                   subModules = new { b.Id, b.ModuleId },
+                                   functions = new { c.Id, c.SubModuleId },
+                                   models = dx == null ? new { SystemModelId = 0L, SystemFunctionId = 0L } : new { dx.SystemModelId, dx.SystemFunctionId },
+                                   modelProperties = ex == null ? new { Id = 0L, SystemModelId = 0L } : new { ex.Id, ex.SystemModelId }
+                               }).ToListAsync();
 
-            var modules = data.Select(a => a.a).Distinct().ToList();
-            var subs = data.Select(a => a.b).Distinct().ToList();
-            var funcs = data.Select(a => a.c).Distinct().ToList();
+            var ModuleIds = query.Select(a => a.moduleId).Distinct().ToList();
+            var SubModules = query.Select(a => (a.subModules.Id, a.subModules.ModuleId)).Distinct().ToList();
+            var Functions = query.Select(a => (a.functions.Id, a.functions.SubModuleId)).Distinct().ToList();
+            var Models = query.Where(a => a.models.SystemFunctionId > 0 && a.models.SystemModelId > 0).Select(a => (a.models.SystemModelId, a.models.SystemFunctionId)).Distinct().ToList();
+            var ModelProperties = query.Where(a => a.modelProperties.Id > 0 && a.modelProperties.SystemModelId > 0).Select(a => (a.modelProperties.Id, a.modelProperties.SystemModelId)).Distinct().ToList();
 
-            List<SystemSecurityRolePermission> rolePermissionsToBeAdd = new();
-            foreach (var module in modules)
+            List<SystemSecurityRolePermission> moduleList = new();
+            foreach (var moduleId in ModuleIds)
             {
                 var rolePermission = new SystemSecurityRolePermission
                 {
-                    ModuleId = module.Id,
-                    RoleId = roleId
+                    ModuleId = moduleId,
+                    RoleId = roleId,
+                    TreeId = "/"
                 };
 
                 rolePermission.Types_RolePermissionId = new List<SystemSecurityRolePermissionType>
@@ -51,20 +65,21 @@ namespace MES.Infra.Data.Repository.Helpers
                     new SystemSecurityRolePermissionType
                     {
                         SystemSecurityRolePermission = rolePermission,
-                        Type = SystemPermissionTypes.Deny
+                        Type = SystemPermissionTypes.NotSet
                     }
                 };
-                rolePermissionsToBeAdd.Add(rolePermission);
+                moduleList.Add(rolePermission);
             }
 
-            foreach (var sub in subs)
+            foreach (var sub in SubModules)
             {
-                var module = rolePermissionsToBeAdd.Single(a => a.ModuleId.HasValue && a.ModuleId.Equals(sub.ModuleId));
+                var module = moduleList.Single(a => a.ModuleId.HasValue && a.ModuleId.Equals(sub.ModuleId));
                 var rolePermission = new SystemSecurityRolePermission
                 {
                     Parent = module,
                     SubModuleId = sub.Id,
-                    RoleId = roleId
+                    RoleId = roleId,
+                    TreeId = "/"
                 };
 
                 rolePermission.Types_RolePermissionId = new List<SystemSecurityRolePermissionType>
@@ -72,21 +87,22 @@ namespace MES.Infra.Data.Repository.Helpers
                     new SystemSecurityRolePermissionType
                     {
                         SystemSecurityRolePermission = rolePermission,
-                        Type = SystemPermissionTypes.Deny
+                        Type = SystemPermissionTypes.NotSet
                     }
                 };
-                rolePermissionsToBeAdd.Add(rolePermission);
+                moduleList.Add(rolePermission);
             }
 
-            foreach (var func in funcs)
+            foreach (var func in Functions)
             {
-                var subModule = rolePermissionsToBeAdd.Single(a => a.SubModuleId.HasValue && a.SubModuleId.Equals(func.SubModuleId));
+                var subModule = moduleList.Single(a => a.SubModuleId.HasValue && a.SubModuleId.Equals(func.SubModuleId));
 
                 var rolePermission = new SystemSecurityRolePermission
                 {
                     Parent = subModule,
                     FunctionId = func.Id,
-                    RoleId = roleId
+                    RoleId = roleId,
+                    TreeId = "/"
                 };
 
                 rolePermission.Types_RolePermissionId = new List<SystemSecurityRolePermissionType>
@@ -94,13 +110,62 @@ namespace MES.Infra.Data.Repository.Helpers
                     new SystemSecurityRolePermissionType
                     {
                         SystemSecurityRolePermission = rolePermission,
-                        Type = SystemPermissionTypes.Deny
+                        Type = SystemPermissionTypes.NotSet
                     }
                 };
-                rolePermissionsToBeAdd.Add(rolePermission);
+                moduleList.Add(rolePermission);
             }
 
-            db.AddRange(rolePermissionsToBeAdd.AsEnumerable());
+            foreach (var model in Models)
+            {
+                var function = moduleList.Single(a => a.FunctionId.HasValue && a.FunctionId.Equals(model.SystemFunctionId));
+
+                var rolePermission = new SystemSecurityRolePermission
+                {
+                    Parent = function,
+                    ModelId = model.SystemModelId,
+                    RoleId = roleId,
+                    TreeId = "/"
+                };
+
+                rolePermission.Types_RolePermissionId = new List<SystemSecurityRolePermissionType>
+                {
+                    new SystemSecurityRolePermissionType
+                    {
+                        SystemSecurityRolePermission = rolePermission,
+                        Type = SystemPermissionTypes.NotSet
+                    }
+                };
+                moduleList.Add(rolePermission);
+            }
+
+            foreach (var modelProperty in ModelProperties)
+            {
+                var models = moduleList.Where(a => a.ModelId.HasValue && a.ModelId.Equals(modelProperty.SystemModelId)).ToList();
+
+                foreach (var model in models)
+                {
+                    var rolePermission = new SystemSecurityRolePermission
+                    {
+                        Parent = model,
+                        ModelPropertyId = modelProperty.Id,
+                        RoleId = roleId,
+                        TreeId = "/"
+                    };
+
+                    rolePermission.Types_RolePermissionId = new List<SystemSecurityRolePermissionType>
+                {
+                    new SystemSecurityRolePermissionType
+                    {
+                        SystemSecurityRolePermission = rolePermission,
+                        Type = SystemPermissionTypes.NotSet
+                    }
+                };
+                    moduleList.Add(rolePermission);
+                }
+            }
+
+            db.AddRange(moduleList.AsEnumerable());
             try
             {
                 await db.SaveChangesAsync();

@@ -1,17 +1,10 @@
-﻿var tree;
+﻿var previouslySelected = [];
 
-function treeListBound(e) {
-
-    $('.select2-multiple').select2(
-        {
-            width: '100%',
-            
-        }
-    );
+function setPreviouslySelected(t) {
+    previouslySelected = $(t).val();
 }
 
-var previouslySelected = [];
-function typeChanged(e, t) {
+function typeChanged(t, id) {
 
     // Get newly selected elements
     var value = $(t).val();
@@ -25,19 +18,26 @@ function typeChanged(e, t) {
         var lastSelected = newSelections.reverse()[0];
     }
 
-    var node = tree.dataItem($(t).parents('tr'));
-
     if (value.length == 0) {
-        $(t).val('11');
+        $(t).val('12');
         $(t).trigger('change');
         return false;
     }
 
-    var indexOfDeny = value.indexOf('11');
-    var indexOfFull = value.indexOf('10');
+    const indexOfNotSet = value.indexOf('12'),
+        indexOfDeny = value.indexOf('11'),
+        indexOfFull = value.indexOf('10');
 
-    if (lastSelected !== undefined && (lastSelected == '10' || lastSelected == '11') && value.length > 1) {
+    if (lastSelected !== undefined && (lastSelected == '10' || lastSelected == '11' || lastSelected == '12') && value.length > 1) {
         $(t).val(lastSelected);
+        $(t).trigger('change');
+        return false;
+    }
+
+    if (indexOfNotSet > -1 && value.length > 1) {
+        value = arrayRemove(value, '12');
+
+        $(t).val(value);
         $(t).trigger('change');
         return false;
     }
@@ -64,56 +64,44 @@ function typeChanged(e, t) {
         return false;
     }
 
-    processTree(node, value);
-}
+    $.ajax({
+        type: 'POST',
+        url: '/Security/ChangeRolePermission',
+        data: { 'id': id, 'values': value, 'cacheId': sessionStorage.getItem('serverCacheId') },
+        dataType: 'html',
+        beforeSend: function () {
+            blockUserAction();
+        },
+        success: function (r) {
 
-function processTree(node, value) {
-    var id = node.Id;
-    var hasChild = node.hasChildren;
+            $('#tree-container').html(r);
 
-    if (hasChild) {
-        var childTags = [];
-        var childTagNodes = [];
-        var parentIdRows = $('#RolePermissionTree .parent-id');
+            $('.select2-multiple').select2(
+                {
+                    width: '100%',
 
-        parentIdRows.each(function (i, v) {
-            var parentId = $(v).text();
-            if (parentId == id) {
-                childTags.push($(v).parents('tr'));
-                childTagNodes.push(tree.dataItem($(v).parents('tr')));
-            }
-        });
+                }
+            );
 
-        $.each(childTags, function (i, v) {
-            v.find('select').val(value);
-            v.find('select').trigger('change');
-        });
-    }
+            $('.select2-multiple').on('select2:opening', function (e) {
+                setPreviouslySelected(e.target);
+            });
 
-    var form = $('#permission-form');
-    var input = form.find('#input-' + id);
+            $('.select2-results__options').slideUp(300);
+            setTimeout(() => { $('.select2-results__options').remove(); }, 301);
 
-    if (input.length > 0)
-        input.remove();
-
-    if (value != '11')
-        form.append('<input id="input-' + id + '" type="hidden" name="item[' + id + ']" value="' + value + '" />');
-
-    if (form.find('input').length > 2) 
-        $('#submit-btn').attr('disabled', false);
-    else
-        $('#submit-btn').attr('disabled', true);
-}
-
-$('#submit-btn').on('click', function () {
-    if ($('#permission-form').data('valid') == 1) {
-        if ($('#permission-form').valid() == true) {
-            preloader();
-            $('#permission-form').submit();
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            setTimeout(() => { blockUserAction(); }, 150);
         }
-    }
-});
+    });
+}
 
-$(document).ready(function () {
-    tree = $("#RolePermissionTree").data("kendoTreeList");
-});
+function submitChanges() {
+    blockUserAction();
+    $('body').append('<form id="temp-form" action="/Account/SaveRolePermission" method="post"><input name="cacheId" type="hidden" value="' + sessionStorage.getItem('serverCacheId') + '" /></form>');
+    $('#temp-form').submit();
+}

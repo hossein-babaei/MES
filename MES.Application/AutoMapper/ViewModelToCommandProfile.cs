@@ -43,7 +43,10 @@ using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
 using MES.Domain.Commands.System.SystemSearchModel;
 using MES.Domain.Commands.System.SystemSearchModelProperty;
+using MES.Domain.Commands.System.SystemSecurityRolePermission;
+using MES.Domain.Commands.System.SystemSecurityRolePermissionType;
 using MES.Domain.Commands.System.SystemSecurityUserPermission;
+using MES.Domain.Commands.System.SystemSecurityUserPermissionType;
 using MES.Domain.Commands.System.SystemSubModule;
 using MES.Domain.Commands.System.SystemTranslate;
 using MES.Domain.Commands.System.SystemUser;
@@ -356,12 +359,33 @@ namespace MES.Application.AutoMapper
             CreateMap<SystemSearchModelPropertyViewModel, DeleteSystemSearchModelPropertyCommand>()
                 .ConstructUsing(c => new DeleteSystemSearchModelPropertyCommand(c.Id));
 
+            CreateMap<SystemSecurityRolePermissionViewModel, CreateSystemSecurityRolePermissionCommand>()
+                .ConstructUsing(c => new CreateSystemSecurityRolePermissionCommand(c.RoleId, c.ModuleId, c.SubModuleId, c.FunctionId, c.ModelId, c.ModelPropertyId, c.TreeId));
+            CreateMap<SystemSecurityRolePermissionViewModel, EditSystemSecurityRolePermissionCommand>()
+                .ConstructUsing(c => new EditSystemSecurityRolePermissionCommand(c.Id, c.RoleId, c.ModuleId, c.SubModuleId, c.FunctionId, c.ModelId, c.ModelPropertyId, c.TreeId));
+            CreateMap<SystemSecurityRolePermissionViewModel, DeleteSystemSecurityRolePermissionCommand>()
+                .ConstructUsing(c => new DeleteSystemSecurityRolePermissionCommand(c.Id));
+
+            CreateMap<SystemSecurityRolePermissionTypeViewModel, CreateSystemSecurityRolePermissionTypeCommand>()
+                .ConstructUsing(c => new CreateSystemSecurityRolePermissionTypeCommand(c.Type, c.RolePermissionId));
+            CreateMap<SystemSecurityRolePermissionTypeViewModel, EditSystemSecurityRolePermissionTypeCommand>()
+                .ConstructUsing(c => new EditSystemSecurityRolePermissionTypeCommand(c.Id, c.Type, c.RolePermissionId));
+            CreateMap<SystemSecurityRolePermissionTypeViewModel, DeleteSystemSecurityRolePermissionTypeCommand>()
+                .ConstructUsing(c => new DeleteSystemSecurityRolePermissionTypeCommand(c.Id));
+
             CreateMap<SystemSecurityUserPermissionViewModel, CreateSystemSecurityUserPermissionCommand>()
                 .ConstructUsing(c => new CreateSystemSecurityUserPermissionCommand(c.UserId, c.ModuleId, c.SubModuleId, c.FunctionId, c.ModelId, c.ModelPropertyId, c.RolePermissionType));
             CreateMap<SystemSecurityUserPermissionViewModel, EditSystemSecurityUserPermissionCommand>()
                 .ConstructUsing(c => new EditSystemSecurityUserPermissionCommand(c.Id, c.UserId, c.ModuleId, c.SubModuleId, c.FunctionId, c.ModelId, c.ModelPropertyId, c.RolePermissionType));
             CreateMap<SystemSecurityUserPermissionViewModel, DeleteSystemSecurityUserPermissionCommand>()
                 .ConstructUsing(c => new DeleteSystemSecurityUserPermissionCommand(c.Id));
+
+            CreateMap<SystemSecurityUserPermissionTypeViewModel, CreateSystemSecurityUserPermissionTypeCommand>()
+                .ConstructUsing(c => new CreateSystemSecurityUserPermissionTypeCommand(c.Type, c.UserPermissionId));
+            CreateMap<SystemSecurityUserPermissionTypeViewModel, EditSystemSecurityUserPermissionTypeCommand>()
+                .ConstructUsing(c => new EditSystemSecurityUserPermissionTypeCommand(c.Id, c.Type, c.UserPermissionId));
+            CreateMap<SystemSecurityUserPermissionTypeViewModel, DeleteSystemSecurityUserPermissionTypeCommand>()
+                .ConstructUsing(c => new DeleteSystemSecurityUserPermissionTypeCommand(c.Id));
 
             CreateMap<SystemTranslateViewModel, CreateSystemTranslateCommand>()
                 .ConstructUsing(c => new CreateSystemTranslateCommand(c.Key, c.Value, c.Type, c.SystemType, c.LanguageId.Value));
