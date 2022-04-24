@@ -33,6 +33,15 @@ function getEdit(action, id) {
     });
 }
 
+$('#create-modal').on('hidden.bs.modal', function (event) {
+    $('#create-modal').html('');
+});
+
+$('#edit-modal').on('hidden.bs.modal', function (event) {
+    $('#edit-modal').html('');
+});
+
+
 function updateResources() {
     preloader();
     $('#update-resoureces-form').submit();

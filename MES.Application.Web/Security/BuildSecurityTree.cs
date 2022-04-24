@@ -89,6 +89,7 @@ namespace MES.Application.Web.Security
                         var treeModel = new UserSecurityTreeModelModel
                         {
                             FunctionId = model.FunctionId,
+                            FunctionName = routes.FirstOrDefault(a => a.FunctionId.Equals(parent.FunctionId.Value)).FunctionName,
                             ModelId = model.ModelId,
                             ModelName = model.ModelName,
                             AccessType = userPerm.First(),

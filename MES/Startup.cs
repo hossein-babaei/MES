@@ -31,6 +31,7 @@ using MES.Application.Web.Extensions;
 using MES.Application.Web.Security;
 using MES.Application.AutoMapper;
 using MES.Application.Library.Configurations;
+using MES.Application.Web;
 
 namespace MES
 {
@@ -168,6 +169,7 @@ namespace MES
             services.AddSingleton<GenerateViewNotification>();
 
             services.AddScoped<IAuthorizationHandler, PermissionHandler>();
+            services.AddScoped<ViewEngineService>();
 
             services.AddAuthorization(options =>
             {

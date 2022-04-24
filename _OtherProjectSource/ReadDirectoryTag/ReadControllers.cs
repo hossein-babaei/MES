@@ -19,7 +19,7 @@ namespace ReadDirectoryTag
         {
             // Process the list of files found in the directory.
             string[] fileEntries = Directory.GetFiles(targetDirectory);
-            foreach (string fileName in fileEntries.Where(o => !o.Contains("SecurityController")).AsParallel())
+            foreach (string fileName in fileEntries.AsParallel())
                 ProcessFile(fileName);
 
             // Recurse into subdirectories of this directory.

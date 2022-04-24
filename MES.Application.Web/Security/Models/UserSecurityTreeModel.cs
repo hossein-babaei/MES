@@ -18,6 +18,7 @@ namespace MES.Application.Web.Security.Models
     public class UserSecurityTreeModelModel
     {
         public long FunctionId { get; set; }
+        public string FunctionName { get; set; }
         public long ModelId { get; set; }
         public string ModelName { get; set; }
         public SystemPermissionTypes AccessType { get; set; }

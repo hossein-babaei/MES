@@ -1,0 +1,275 @@
+﻿@using Helpers
+@using MES.Application.Web.Extensions;
+
+@{
+    Layout = null;
+    var cookies = Context.Request.Cookies;
+    string lang = CultureInfo.CurrentCulture.Name;
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+<!DOCTYPE html>
+
+<html lang="@lang" @if (isRtl) { <text> dir="rtl" </text> }>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>@TempData["Title"]</title>
+    <!-- Icons-->
+    <link href="~/core-ui/vendors/coreui/icons/css/coreui-icons.min.css" rel="stylesheet">
+    <link href="~/core-ui/vendors/flag-icon-css/css/flag-icon.min.css" rel="stylesheet">
+    <link href="~/core-ui/vendors/font-awesome/css/font-awesome.min.css" rel="stylesheet">
+    <link href="~/core-ui/vendors/simple-line-icons/css/simple-line-icons.css" rel="stylesheet">
+    <!-- Main styles for this application-->
+    <link href="~/core-ui/css/style.css" rel="stylesheet" asp-append-version="true">
+    <link href="~/core-ui/vendors/pace-progress/css/pace.min.css" rel="stylesheet">
+    <link href="~/lib/toastr.js/toastr.css" rel="stylesheet" />
+    <link href="~/lib/select2/css/select2.min.css" rel="stylesheet" />
+    <link href="~/lib/persian-date/persian-datepicker.min.css" rel="stylesheet" />
+    @if (isRtl)
+    {
+        <link href="~/css/layout-rtl.min.css" rel="stylesheet" asp-append-version="true" />
+    }
+    else
+    {
+        <link href="~/css/layout.min.css" rel="stylesheet" asp-append-version="true" />
+    }
+    <script src="~/core-ui/vendors/jquery/js/jquery.min.js"></script>
+
+    [Links]
+
+    @*<link href="~/lib/uikit/css/uikit.min.css" rel="stylesheet" />
+        <script src="~/lib/uikit/js/uikit-core.min.js"></script>*@
+</head>
+<body data-search-source="db" class="app header-fixed sidebar-fixed aside-menu-fixed
+      @(string.IsNullOrEmpty(cookies["SidebarShow"]) ? "sidebar-lg-show" : cookies["SidebarShow"] == "1" ? "sidebar-lg-show" : "")
+      @(string.IsNullOrEmpty(cookies["SidebarMinimized"]) ? "" : cookies["SidebarMinimized"] == "1" ? "brand-minimized sidebar-minimized" : "")">
+
+    <partial name="_Header" />
+
+    <div class="app-body">
+
+        <partial name="_Sidebar" />
+
+        <main class="main">
+            [Body]
+        </main>
+
+        <partial name="_Aside" />
+
+    </div>
+
+    <footer class="app-footer">
+        <div>
+            <span>Powered by</span>
+            <a href="https://coreui.io/pro/">CoreUI Pro</a>
+        </div>
+    </footer>
+
+    <!--Delete modal-->
+    <div class="modal fade" id="delete-modal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">@Localizer["Delete"]</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="delete-form" method="post">
+                        <input type="hidden" name="id" />
+                    </form>
+                    <h3>@Localizer["Are you sure you want to delete this item?"]</h3>
+                    <p>@Localizer["This operation is not reversible."]</p>
+                    <div class="text-center mt-3">
+                        <button class="btn btn-primary" onclick="submitRemove()" type="button">@Localizer["Yes"]</button>
+                        <button class="btn btn-danger" type="button" data-dismiss="modal" aria-label="Close">@Localizer["No"]</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--Redirect To Function Modal-->
+    <div class="modal fade" id="redirect-to-function" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">@Localizer["System Function Shortcut"]</h4>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form asp-action="RedirectByCode" asp-controller="Function" method="post" autocomplete="off">
+                        <div class="mt-3 mb-3">
+                            <h5>
+                                @Localizer["Enter the relevant code below"]
+                            </h5>
+                            <input class="form-control" name="code" />
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+                    <button class="btn btn-primary" type="button" onclick="redirectToFunction()">@Localizer["Redirect"]</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-section"></div>
+
+    <!--Edit Advanced Search condition Modal-->
+    <div class="modal fade" id="edit-condition-modal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">@Localizer["Edit Condition"]</h4>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body"></div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Cancel"]</button>
+                    <button class="btn btn-primary" type="button" onclick="saveAdvancedSearchEditCondition()">@Localizer["Save"]</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="system-help-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
+
+    @if (TempData["NotificationList"] is not null)
+    {
+        var notifications = TempData.Get<List<MES.Application.Library.PresentationNotifier.PresentationNotifierModel>>("NotificationList");
+        if (notifications.Any())
+        {
+            <partial name="_NotificationModal" model="notifications" />
+        }
+    }
+
+    <partial name="_Preloader" />
+
+    <div id="support-button">
+        <span id="support-btn-badge">0</span>
+        <i class="icon-earphones-alt icons font-2xl"></i>
+    </div>
+
+    <section id="ticket-dialog" class="invisible"></section>
+
+    <div class="ctxmenu">
+        <ul>
+            <li class="menu-item">
+                <span>@Localizer["Go To Item"]</span>
+            </li>
+            <li class="menu-item">
+                <span>@Localizer["Delete"]</span>
+            </li>
+            <li class="menu-item">
+                <span>@Localizer["History"]</span>
+            </li>
+            <li class="menu-divider"><div></div></li>
+            <li class="menu-item">
+                <span>@Localizer["Move"]</span>
+                <span class="caret fa fa-caret-@(isRtl? "left" : "right")"></span>
+                <ul class="submenu">
+                    <li class="menu-item">
+                        <span>test</span>
+                    </li>
+                    <li class="menu-item">
+                        <span>test 2</span>
+                    </li>
+                    <li class="menu-divider"><div></div></li>
+                    <li class="menu-item">
+                        <span>test</span>
+                    </li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+
+    <input id="is-rtl" type="hidden" value="@Convert.ToInt32(isRtl)" />
+    <input id="current-year" type="hidden" value="@CultureInfo.CurrentCulture.Calendar.GetYear(DateTime.Now)" />
+    <input id="current-language" type="hidden" value="@CultureInfo.CurrentCulture.TwoLetterISOLanguageName" />
+
+    <audio src="~/msg.mp3" id="msg-sound"></audio>
+    <!-- Bootstrap and necessary plugins-->
+    <script src="~/core-ui/vendors/popper.js/js/popper.min.js"></script>
+    <script src="~/core-ui/vendors/bootstrap/js/bootstrap.min.js"></script>
+    <script src="~/lib/bs-custom-file-input/dist/bs-custom-file-input.min.js"></script>
+    <script>
+        window.paceOptions = { ajax: { ignoreURLs: ['/chatHub', '/system-hub', '/ticket-hub', '__browserLink', 'browserLinkSignalR'], trackWebSockets: false } }
+    </script>
+    <script src="~/core-ui/vendors/pace-progress/js/pace.min.js"></script>
+    <script src="~/core-ui/vendors/perfect-scrollbar/js/perfect-scrollbar.min.js"></script>
+    <script src="~/core-ui/vendors/coreui/coreui-pro/js/coreui.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-ajax-unobtrusive/dist/jquery.unobtrusive-ajax.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/lib/toastr.js/toastr.min.js"></script>
+    <script src="~/core-ui/vendors/jquery-ui-dist/js/jquery-ui.min.js"></script>
+    <script src="~/lib/js-cookie/src/js.cookie.min.js"></script>
+    <script src="~/lib/shortcut/shortcut.min.js"></script>
+    <script src="~/lib/select2/js/select2.min.js"></script>
+    <script src="~/lib/persian-date/persian-date.min.js"></script>
+    <script src="~/lib/persian-date/persian-datepicker.min.js"></script>
+    <environment include="Development">
+        <script src="~/js/enums.js" asp-append-version="true"></script>
+        <script src="~/js/layout.js" asp-append-version="true"></script>
+    </environment>
+    <environment exclude="Development">
+        <script src="~/js/enums.min.js" asp-append-version="true"></script>
+        <script src="~/js/layout.min.js" asp-append-version="true"></script>
+    </environment>
+    @if (ViewData["ExcludeAdvancedSearch"] is null)
+    {
+        <environment include="Development">
+            <script src="~/js/advanced-search.js" asp-append-version="true"></script>
+        </environment>
+        <environment exclude="Development">
+            <script src="~/js/advanced-search.min.js" asp-append-version="true"></script>
+        </environment>
+    }
+    <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js"></script>
+    <script src="~/js/system-hub.js" asp-append-version="true"></script>
+    <script src="~/js/ticket-hub.js" asp-append-version="true"></script>
+
+    @if (TempData["Notification"] is not null)
+    {
+        var notifications = TempData.Get<List<ViewNotification>>("Notification");
+        <script>
+            toastr.options = {
+                "closeButton": true,
+                "progressBar": true,
+                "timeOut": "8000",
+                "positionClass": "toast-bottom-right"
+            }
+        @if (isRtl)
+        {
+            <text>toastr.options.rtl = true; toastr.options.positionClass = "toast-bottom-left";</text>
+        }
+        @foreach (var notification in notifications)
+        {
+            switch (notification.Type)
+            {
+                case ViewNotificationTypes.success:
+                    <text>toastr.success('@notification.Description', '@notification.Title');</text>
+                    break;
+                case ViewNotificationTypes.error:
+                    <text>toastr.error('@notification.Description', '@notification.Title');</text>
+                    break;
+                default:
+                    <text>toastr.error('', '');</text>
+                    break;
+            }
+        }
+        </script>
+    }
+
+    [Scripts]
+</body>
+</html>

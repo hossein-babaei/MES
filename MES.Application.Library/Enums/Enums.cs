@@ -294,4 +294,10 @@
         SqlServer,
         MongoDB
     }
+
+    public enum ViewEngineType
+    {
+        Form,
+        Table
+    }
 }

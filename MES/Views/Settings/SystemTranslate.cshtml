@@ -2,7 +2,7 @@
 @model SystemTranslateManagementViewModel
 
 @{
-    ViewData["Title"] = PgLocalizer["System Translate"];
+    TempData["Title"] = PgLocalizer["System Translate"];
     var data = (IPagedList<SystemTranslateManagementViewModel>)ViewData["Data"];
     var languages = (List<SystemLanguageViewModel>)ViewData["Languages"];
 
@@ -21,16 +21,16 @@
     }
 }
 
-@section Scripts{
+<div class="scripts">
     <script src="~/js/table-inline-edit.js" asp-append-version="true"></script>
     <script src="~/js/settings/system-translate.min.js" asp-append-version="true"></script>
-}
+</div>
 
 <ol class="breadcrumb">
     <li class="breadcrumb-item">
         <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
     </li>
-    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+    <li class="breadcrumb-item active">@TempData["Title"]</li>
 </ol>
 
 <div class="container-fluid">
@@ -83,7 +83,7 @@
                                     <input type="checkbox" value="@item.Id" class="form-check-input" />
                                 </div>
                             </td>
-                            <td>@i</td>
+                            <td>@i</td>                            
                             <td title="@item.LanguageName"><i class="flag-icon flag-icon-@item.RegionShortName.ToLowerInvariant() h5 m-0"></i></td>
 
                             <td class="editable" data-initial-val="@((int)item.Type)" data-initial-text="@itemType" data-val="" data-text=""

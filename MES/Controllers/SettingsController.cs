@@ -31,6 +31,7 @@ using MES.Application.ViewModels.System;
 using MES.Mvc.Helpers;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.Interfaces;
+using MES.Application.Web;
 
 namespace MES.Controllers
 {
@@ -55,6 +56,7 @@ namespace MES.Controllers
         private readonly ISystemModelService _systemModelService;
         private readonly ISystemModelPropertyService _systemModelPropertyService;
         private readonly IAdvancedSearchService _advancedSearch;
+        private readonly ViewEngineService _viewEngineService;
 
 
         public SettingsController(
@@ -74,7 +76,7 @@ namespace MES.Controllers
             ISystemLoginSliderService systemLoginSliderService,
             ISystemModelService systemModelService,
             ISystemModelPropertyService systemModelPropertyService,
-            IAdvancedSearchService advancedSearch)
+            IAdvancedSearchService advancedSearch, ViewEngineService viewEngineService)
         {
             _rt = rt;
             _environment = environment;
@@ -93,6 +95,7 @@ namespace MES.Controllers
             _systemModelService = systemModelService;
             _systemModelPropertyService = systemModelPropertyService;
             _advancedSearch = advancedSearch;
+            _viewEngineService = viewEngineService;
         }
 
         [HttpPost]
@@ -273,7 +276,8 @@ namespace MES.Controllers
             int pageSize = size ?? PagedListDefaults.GetPageSize();
 
             ViewData["Data"] = await _systemTranslateService.GetManagementData(pageNum, pageSize);
-            return View();
+            ViewData["Html"] = await _viewEngineService.RenderViewToStringAsync(ControllerContext, ViewData, "~/Views/Settings/SystemTranslate.cshtml", new SystemTranslateManagementViewModel(), _userManager.GetUserName(User), ViewEngineType.Table);
+            return View("View");
         }
 
         [HttpGet]
@@ -281,7 +285,7 @@ namespace MES.Controllers
         public async Task<IActionResult> CreateSystemTranslate()
         {
             ViewData["Languages"] = await _systemLanguageService.GetActiveLanguages();
-            return PartialView("~/Views/Settings/Create/SystemTranslate.cshtml");
+            return Ok(await _viewEngineService.RenderPartialToStringAsync(ControllerContext, ViewData, "~/Views/Settings/Create/SystemTranslate.cshtml", null));
         }
 
         [HttpPost]
@@ -687,7 +691,7 @@ namespace MES.Controllers
             var result = TranslateMessage(await _systemHelpService.Delete(id.Value));
             try
             {
-                await _unitOfWork.CommitAsync(); 
+                await _unitOfWork.CommitAsync();
                 result.Add(SuccessMessage());
             }
             catch (Exception e)
@@ -767,7 +771,7 @@ namespace MES.Controllers
             var result = TranslateMessage(await _systemLoginSliderService.Create(s));
             try
             {
-                await _unitOfWork.CommitAsync(); 
+                await _unitOfWork.CommitAsync();
                 result.Add(SuccessMessage());
             }
             catch (Exception e)
@@ -970,7 +974,7 @@ namespace MES.Controllers
 
                 try
                 {
-                    await _unitOfWork.CommitAsync(); 
+                    await _unitOfWork.CommitAsync();
                     result.Add(SuccessMessage());
                 }
                 catch (Exception e)
@@ -1105,7 +1109,7 @@ namespace MES.Controllers
                 var result = TranslateMessage(await _systemModelPropertyService.Update(s));
                 try
                 {
-                    await _unitOfWork.CommitAsync(); 
+                    await _unitOfWork.CommitAsync();
                     result.Add(SuccessMessage());
                 }
                 catch (Exception e)
