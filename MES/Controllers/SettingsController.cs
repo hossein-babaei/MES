@@ -276,7 +276,7 @@ namespace MES.Controllers
             int pageSize = size ?? PagedListDefaults.GetPageSize();
 
             ViewData["Data"] = await _systemTranslateService.GetManagementData(pageNum, pageSize);
-            ViewData["Html"] = await _viewEngineService.RenderViewToStringAsync(ControllerContext, ViewData, "~/Views/Settings/SystemTranslate.cshtml", new SystemTranslateManagementViewModel(), _userManager.GetUserName(User), ViewEngineType.Table);
+            ViewData["Html"] = await _viewEngineService.RenderViewToStringAsync(ControllerContext, ViewData, "~/Views/Settings/SystemTranslate.cshtml", new SystemTranslateManagementViewModel(), _userManager.GetUserName(User));
             return View("View");
         }
 

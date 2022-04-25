@@ -29,6 +29,7 @@ namespace MES.Application.Web.Security.Models
     {
         public long ModelId { get; set; }
         public long ModelPropertyId { get; set; }
+        public string PropertyName { get; set; }
         public SystemPermissionTypes AccessType { get; set; }
     }
 }

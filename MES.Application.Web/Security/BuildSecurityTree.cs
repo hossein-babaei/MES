@@ -101,7 +101,8 @@ namespace MES.Application.Web.Security
                             {
                                 AccessType = userPermissions.Single(a => a.ParentId.Equals(userPermission.Id) && a.ModelPropertyId.HasValue && a.ModelPropertyId.Value.Equals(item.Id)).Types.First(),
                                 ModelId = model.ModelId,
-                                ModelPropertyId = item.Id
+                                ModelPropertyId = item.Id,
+                                PropertyName = item.Name
                             });
                         }
                         modelAndPropertiesList.Add(treeModel);
