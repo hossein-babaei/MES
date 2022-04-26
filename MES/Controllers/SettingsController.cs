@@ -164,7 +164,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "System Language List")]
-        [ActionFunction("System Language")]
+        [ActionFunction("System Language", "SystemLanguageViewModel")]
         public async Task<IActionResult> SystemLanguage()
         {
             return View(await _systemLanguageService.Get());
@@ -268,7 +268,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "System Translate List")]
-        [ActionFunction("System Translate")]
+        [ActionFunction("System Translate", "SystemTranslateManagementViewModel")]
         public async Task<IActionResult> SystemTranslate(int? p, int? size)
         {
             ViewData["Languages"] = await _systemLanguageService.GetActiveLanguages();
@@ -285,7 +285,7 @@ namespace MES.Controllers
         public async Task<IActionResult> CreateSystemTranslate()
         {
             ViewData["Languages"] = await _systemLanguageService.GetActiveLanguages();
-            return Ok(await _viewEngineService.RenderPartialToStringAsync(ControllerContext, ViewData, "~/Views/Settings/Create/SystemTranslate.cshtml", null));
+            return Ok(await _viewEngineService.RenderPartialToStringAsync(ControllerContext, ViewData, "~/Views/Settings/Create/SystemTranslate.cshtml", new SystemTranslateViewModel(), _userManager.GetUserName(User)));
         }
 
         [HttpPost]
@@ -566,7 +566,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "System Help List")]
-        [ActionFunction("System Help")]
+        [ActionFunction("System Help", "SystemHelpManagementViewModel")]
         public async Task<IActionResult> SystemHelp(int? p, int? size)
         {
             int pageNum = p ?? 1;
@@ -708,7 +708,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Login Page Slider")]
-        [ActionFunction("Login Page Slider Management")]
+        [ActionFunction("Login Page Slider Management", "SystemLoginSliderViewModel")]
         public async Task<IActionResult> LoginSlider()
         {
             var languages = await _systemLanguageService.GetActiveLanguages();
@@ -897,7 +897,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "System Models")]
-        [ActionFunction("System Models")]
+        [ActionFunction("System Models", "SystemModelViewModel")]
         public async Task<IActionResult> SystemModel(int? p, int? size)
         {
             int pageNum = p ?? 1;
@@ -1017,7 +1017,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "System Model Properties")]
-        [ActionFunction("System Model Properties")]
+        [ActionFunction("System Model Properties", "SystemModelPropertyViewModel")]
         public async Task<IActionResult> SystemModelProperties(string id, int? p, int? size)
         {
             if (string.IsNullOrWhiteSpace(id)) return NotFound();

@@ -31,7 +31,7 @@ namespace MES.Application.Web
             _memoryCache = memoryCache;
         }
 
-        public async Task<string> RenderPartialToStringAsync(ControllerContext actionContext, ViewDataDictionary viewData, string viewPath, object model)
+        public async Task<string> RenderPartialToStringAsync(ControllerContext actionContext, ViewDataDictionary viewData, string viewPath, object model, string userName)
         {
             var viewEngineResult = _razorViewEngine.GetView(viewPath, viewPath, false);
 
@@ -46,7 +46,14 @@ namespace MES.Application.Web
             using var stringWriter = new StringWriter();
             var viewContext = new ViewContext(actionContext, view, viewData, tempData, stringWriter, new HtmlHelperOptions());
             await view.RenderAsync(viewContext);
-            return stringWriter.ToString();
+            string html = stringWriter.ToString();
+
+            var sb = new StringBuilder();
+            var lines = html.Split(new[] { Environment.NewLine }, StringSplitOptions.RemoveEmptyEntries);
+
+            await HandleModelPermissions(actionContext, viewData, userName, tempData, lines, sb);
+
+            return sb.ToString();
         }
 
         public async Task<string> RenderViewToStringAsync(ControllerContext actionContext, ViewDataDictionary viewData, string viewPath, object model, string userName)
@@ -65,30 +72,66 @@ namespace MES.Application.Web
             var viewContext = new ViewContext(actionContext, view, viewData, tempData, stringWriter, new HtmlHelperOptions());
             await view.RenderAsync(viewContext);
             string viewHtml = stringWriter.ToString();
-            var lines = viewHtml.Split(new[] { Environment.NewLine }, StringSplitOptions.RemoveEmptyEntries);
 
 
             var sb = new StringBuilder();
+            var lines = viewHtml.Split(new[] { Environment.NewLine }, StringSplitOptions.RemoveEmptyEntries);
+
+            await HandleModelPermissions(actionContext, viewData, userName, tempData, lines, sb);
+
+            HandleViewSections(lines, out string scripts, out string links);
+
+            using var layoutStringWriter = new StringWriter();
+            var layout = _razorViewEngine.GetView("~/Views/Shared/_LayoutForRender.cshtml", "~/Views/Shared/_LayoutForRender.cshtml", true);
+            var layoutView = layout.View;
+            var layoutViewContext = new ViewContext(actionContext, layoutView, viewData, tempData, layoutStringWriter, new HtmlHelperOptions());
+            await layoutView.RenderAsync(layoutViewContext);
+            string layoutHtml = layoutStringWriter.ToString();
+
+            if (!string.IsNullOrEmpty(scripts))
+                layoutHtml = layoutHtml.Replace("[Scripts]", scripts);
+            else
+                layoutHtml = layoutHtml.Replace("[Scripts]", "");
+
+            if (!string.IsNullOrEmpty(links))
+                layoutHtml = layoutHtml.Replace("[Links]", links);
+            else
+                layoutHtml = layoutHtml.Replace("[Links]", "");
+
+            layoutHtml = layoutHtml.Replace("[Body]", sb.ToString());
+
+            return layoutHtml;
+        }
+
+        private async Task HandleModelPermissions(ControllerContext actionContext, ViewDataDictionary viewData, string userName, TempDataDictionary tempData, string[] lines, StringBuilder sb)
+        {
             var modelAccess = _memoryCache.Get<List<UserSecurityTreeModelModel>>($"{MemoryCacheIds.UserPermissionModels}-{userName}");
 
-            List<PageModels> modelsInPage = new();
-            bool modelFounded = false,
-                excludeStringBuilder = false;
+            int startIndex = -1, startLine = 0, endIndex = -1, endLine = 0;
+            string propName = "";
+            bool modelFounded = false, excludeStringBuilder = false;
+
             ViewEngineType type = ViewEngineType.Table;
             UserSecurityTreeModelModel modelDetail = new();
 
             for (int i = 0; i < lines.Length; i++)
             {
+                startLine = i;
+                endLine = i;
+
                 if (lines[i].Contains("<table") && lines[i].Contains("sortable"))
                 {
                     modelFounded = true;
 
-                    int startIndex = lines[i].IndexOf("id=\"") + 4;
+                    startIndex = lines[i].IndexOf("id=\"") + 4;
                     if (startIndex > -1)
                     {
-                        int endIndex = lines[i].IndexOf("\"", startIndex);
+                        endIndex = lines[i].IndexOf("\"", startIndex);
 
-                        modelDetail = modelAccess.First(a => a.ModelName.Equals(lines[i][startIndex..endIndex]));
+                        modelDetail = modelAccess.FirstOrDefault(a => a.ModelName.Equals(lines[i][startIndex..endIndex]));
+                        if (modelDetail is null)
+                            modelFounded = false;
+
                         type = ViewEngineType.Table;
                     }
                     else
@@ -101,21 +144,27 @@ namespace MES.Application.Web
                         }
                     }
 
-                    sb.AppendLine(lines[i]);
-                    continue;
+                    if (modelDetail is not null)
+                    {
+                        sb.AppendLine(lines[i]);
+                        continue;
+                    }
                 }
 
-                if (lines[i].Contains("<form"))
+                if (lines[i].Contains("<form data-model"))
                 {
                     modelFounded = true;
 
-                    int startIndex = lines[i].IndexOf("id=\"") + 4;
+                    startIndex = lines[i].IndexOf("data-model=\"") + 12;
                     if (startIndex > -1)
                     {
-                        int endIndex = lines[i].IndexOf("\"", startIndex);
+                        endIndex = lines[i].IndexOf("\"", startIndex);
 
-                        modelDetail = modelAccess.First(a => a.ModelName.Equals(lines[i][startIndex..endIndex]));
-                        type = ViewEngineType.Table;
+                        modelDetail = modelAccess.FirstOrDefault(a => a.ModelName.Equals(lines[i][startIndex..endIndex]));
+                        if (modelDetail is null)
+                            modelFounded = false;
+
+                        type = ViewEngineType.Form;
                     }
                     else
                     {
@@ -127,8 +176,11 @@ namespace MES.Application.Web
                         }
                     }
 
-                    sb.AppendLine(lines[i]);
-                    continue;
+                    if (modelDetail is not null)
+                    {
+                        sb.AppendLine(lines[i]);
+                        continue;
+                    }
                 }
 
                 if (modelFounded)
@@ -168,81 +220,92 @@ namespace MES.Application.Web
                         {
                             if (lines[i].Contains("<th data-col"))
                             {
-                                int startLine = i;
-                                int startIndex = lines[i].IndexOf("<th data-col=");
+                                startLine = i;
+                                startIndex = lines[i].IndexOf("<th data-col=");
 
-                                int endIndex = lines[i].IndexOf("</th>");
+                                endIndex = lines[i].IndexOf("</th>");
                                 if (endIndex <= 0)
                                     while (endIndex <= 0)
                                     {
                                         i++;
                                         endIndex = lines[i].IndexOf("</th>");
                                     }
-                                int endLine = i;
+                                endLine = i;
 
 
-                                string propertyName = lines[i][(startIndex + 14)..lines[i].IndexOf("\"", startIndex + 14)];
-                                var propertyAccessType = modelDetail.UserSecurityTreeModelPropertyModels.Single(a => a.PropertyName.Equals(propertyName)).AccessType;
-
-                                if (propertyAccessType == SystemPermissionTypes.Deny)
+                                propName = lines[i][(startIndex + 14)..lines[i].IndexOf("\"", startIndex + 14)];
+                                var propertyAccessType = modelDetail.UserSecurityTreeModelPropertyModels.SingleOrDefault(a => a.PropertyName.Equals(propName))?.AccessType;
+                                if (propertyAccessType.HasValue)
                                 {
-                                    if (startLine == endLine)
-                                        lines[startLine] = lines[startLine].Remove(startIndex, (endIndex + 5) - startIndex);
-                                    else
-                                        lines[endIndex] = lines[endIndex].Remove(0, endIndex + 5);
-                                }
-                                else
-                                {
-                                    if (startLine == endLine)
+                                    if (propertyAccessType == SystemPermissionTypes.Deny)
                                     {
-                                        string strToAppend = lines[startLine].Remove(endIndex + 5, lines[startLine].Length);
-                                        strToAppend = strToAppend.Remove(0, startIndex);
-
-                                        sb.AppendLine(strToAppend);
-
-                                        lines[startLine] = lines[startLine].Remove(startIndex, (endIndex + 5) - startIndex);
+                                        if (startLine == endLine)
+                                            lines[startLine] = lines[startLine].Remove(startIndex, (endIndex + 5) - startIndex);
+                                        else
+                                            lines[endIndex] = lines[endIndex].Remove(0, endIndex + 5);
                                     }
                                     else
                                     {
-                                        for (int j = startLine; j < endLine; j++)
-                                            sb.AppendLine(lines[j]);
+                                        if (startLine == endLine)
+                                        {
+                                            string strToAppend = lines[startLine];
 
-                                        sb.AppendLine(lines[endIndex].Remove(0, endIndex + 5));
+                                            if (endIndex + 5 != lines[startLine].Length)
+                                                strToAppend = strToAppend.Remove(endIndex + 5, lines[startLine].Length - 1);
 
-                                        lines[endIndex] = lines[endIndex].Remove(0, endIndex + 5);
+                                            strToAppend = strToAppend.Remove(0, startIndex);
+
+                                            sb.AppendLine(strToAppend);
+
+                                            lines[startLine] = lines[startLine].Remove(startIndex, (endIndex + 5) - startIndex);
+                                        }
+                                        else
+                                        {
+                                            for (int j = startLine; j < endLine; j++)
+                                                sb.AppendLine(lines[j]);
+
+                                            sb.AppendLine(lines[endIndex].Remove(0, endIndex + 5));
+
+                                            lines[endIndex] = lines[endIndex].Remove(0, endIndex + 5);
+                                        }
                                     }
-                                }
 
-                                i--;
-                                continue;
+                                    i--;
+                                    continue;
+                                }
                             }
                             else if (lines[i].Contains("<td data-td"))
                             {
-                                int startLine = i;
-                                int startIndex = lines[i].IndexOf("<td data-td=");
+                                startLine = i;
+                                startIndex = lines[i].IndexOf("<td data-td=");
 
-                                int endIndex = lines[i].IndexOf("</td>");
+                                propName = lines[i][(startIndex + 13)..lines[i].IndexOf("\"", startIndex + 13)];
+                                var propertyAccessType = modelDetail.UserSecurityTreeModelPropertyModels.Single(a => a.PropertyName.Equals(propName)).AccessType;
+
+                                endIndex = lines[i].IndexOf("</td>");
                                 if (endIndex <= 0)
                                     while (endIndex <= 0)
                                     {
                                         i++;
                                         endIndex = lines[i].IndexOf("</td>");
                                     }
-                                int endLine = i;
+                                endLine = i;
 
-
-                                string propertyName = lines[i][(startIndex + 13)..lines[i].IndexOf("\"", startIndex + 13)];
-                                var propertyAccessType = modelDetail.UserSecurityTreeModelPropertyModels.Single(a => a.PropertyName.Equals(propertyName)).AccessType;
 
                                 if (propertyAccessType == SystemPermissionTypes.Deny)
                                 {
                                     if (startLine == endLine)
                                         lines[startLine] = lines[startLine].Remove(startIndex, (endIndex + 5) - startIndex);
                                     else
-                                        lines[endIndex] = lines[endIndex].Remove(0, endIndex + 5);
+                                        lines[endLine] = lines[endLine].Remove(0, endIndex + 5);
 
                                     i--;
+                                    continue;
                                 }
+
+                                for (int j = startLine; j <= endLine; j++)
+                                    sb.AppendLine(lines[j]);
+
                                 continue;
                             }
                         }
@@ -250,7 +313,123 @@ namespace MES.Application.Web
                         {
                             if (lines[i].Contains("<input") || lines[i].Contains("<select"))
                             {
+                                if (lines[i].Contains("<input"))
+                                {
+                                    startIndex = lines[i].IndexOf("<input");
 
+                                    endIndex = lines[i].IndexOf(">");
+                                    while (!lines[i].Contains("id="))
+                                        i++;
+
+                                    propName = lines[i][(lines[i].IndexOf("id=") + 3)..lines[i][lines[i].IndexOf("\"", lines[i].IndexOf("id=") + 3)]];
+                                    i = startLine;
+
+                                    if (endIndex <= 0)
+                                        while (endIndex <= -1)
+                                        {
+                                            i++;
+                                            endIndex = lines[i].IndexOf(">");
+                                        }
+                                    endLine = i;
+
+                                    var propertyAccessType = modelDetail.UserSecurityTreeModelPropertyModels.Single(a => a.PropertyName.Equals(propName)).AccessType;
+                                    if (propertyAccessType == SystemPermissionTypes.Deny)
+                                    {
+                                        if (startLine == endLine)
+                                            lines[startLine] = lines[startLine].Remove(startIndex, (endIndex + 1) - startIndex);
+                                        else
+                                            lines[endIndex] = lines[endIndex].Remove(0, endIndex + 1);
+                                    }
+                                    else
+                                    {
+                                        string attr = "";
+                                        if (propertyAccessType == SystemPermissionTypes.Read)
+                                            attr = " readonly ";
+
+                                        if (startLine == endLine)
+                                        {
+                                            string strToAppend = lines[startLine].Remove(endIndex + 1, lines[startLine].Length - 1);
+                                            strToAppend = strToAppend.Remove(0, startIndex);
+                                            strToAppend = strToAppend[0..strToAppend.IndexOf("id=")] + attr + strToAppend[strToAppend.IndexOf("id=")..(strToAppend.Length - 1)];
+
+                                            sb.AppendLine(strToAppend);
+
+                                            lines[startLine] = lines[startLine].Remove(startIndex, (endIndex + 1) - startIndex);
+                                        }
+                                        else
+                                        {
+                                            for (int j = startLine; j < endLine; j++)
+                                                if (j == startLine)
+                                                    sb.AppendLine(lines[j][0..7] + attr + lines[j][7..(lines[j].Length - 1)]);
+                                                else
+                                                    sb.AppendLine(lines[j]);
+
+                                            sb.AppendLine(lines[endIndex].Remove(0, endIndex + 1));
+
+                                            lines[endIndex] = lines[endIndex].Remove(0, endIndex + 1);
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    startIndex = lines[i].IndexOf("<select");
+
+                                    endIndex = lines[i].IndexOf("</select>");
+                                    while (!lines[i].Contains("id="))
+                                        i++;
+
+                                    propName = lines[i][(lines[i].IndexOf("id=") + 3)..lines[i][lines[i].IndexOf("\"", lines[i].IndexOf("id=") + 3)]];
+                                    i = startLine;
+
+                                    if (endIndex <= 0)
+                                        while (endIndex <= -1)
+                                        {
+                                            i++;
+                                            endIndex = lines[i].IndexOf("</select>");
+                                        }
+                                    endLine = i;
+
+                                    var propertyAccessType = modelDetail.UserSecurityTreeModelPropertyModels.Single(a => a.PropertyName.Equals(propName)).AccessType;
+                                    if (propertyAccessType == SystemPermissionTypes.Deny)
+                                    {
+                                        if (startLine == endLine)
+                                            lines[startLine] = lines[startLine].Remove(startIndex, (endIndex + 9) - startIndex);
+                                        else
+                                            lines[endIndex] = lines[endIndex].Remove(0, endIndex + 9);
+                                    }
+                                    else
+                                    {
+                                        string attr = "";
+                                        if (propertyAccessType == SystemPermissionTypes.Read)
+                                            attr = " readonly ";
+
+                                        if (startLine == endLine)
+                                        {
+                                            string strToAppend = lines[startLine].Remove(endIndex + 9, lines[startLine].Length - 1);
+                                            strToAppend = strToAppend.Remove(0, startIndex);
+                                            strToAppend = strToAppend[0..strToAppend.IndexOf("id=")] + attr + strToAppend[strToAppend.IndexOf("id=")..(strToAppend.Length - 1)];
+
+                                            sb.AppendLine(strToAppend);
+
+                                            lines[startLine] = lines[startLine].Remove(startIndex, (endIndex + 9) - startIndex);
+                                        }
+                                        else
+                                        {
+                                            for (int j = startLine; j < endLine; j++)
+                                                if (j == startLine)
+                                                    sb.AppendLine(lines[j][0..8] + attr + lines[j][8..(lines[j].Length - 1)]);
+                                                else
+                                                    sb.AppendLine(lines[j]);
+
+                                            sb.AppendLine(lines[endIndex].Remove(0, endIndex + 9));
+
+                                            lines[endIndex] = lines[endIndex].Remove(0, endIndex + 9);
+                                        }
+                                    }
+                                }
+
+                                i--;
+                                continue;
                             }
                         }
                     }
@@ -262,42 +441,18 @@ namespace MES.Application.Web
                 }
 
 
-                if (!excludeStringBuilder)
+                if (!excludeStringBuilder && !string.IsNullOrWhiteSpace(lines[i].Trim()))
                     sb.AppendLine(lines[i]);
 
                 excludeStringBuilder = false;
             }
-
-
-            HandleViewSections(lines, out string scripts, out string links);
-
-            using var layoutStringWriter = new StringWriter();
-            var layout = _razorViewEngine.GetView("~/Views/Shared/_LayoutForRender.cshtml", "~/Views/Shared/_LayoutForRender.cshtml", true);
-            var layoutView = layout.View;
-            var layoutViewContext = new ViewContext(actionContext, layoutView, viewData, tempData, layoutStringWriter, new HtmlHelperOptions());
-            await layoutView.RenderAsync(layoutViewContext);
-            string layoutHtml = layoutStringWriter.ToString();
-
-            if (!string.IsNullOrEmpty(scripts))
-                layoutHtml = layoutHtml.Replace("[Scripts]", scripts);
-            else
-                layoutHtml = layoutHtml.Replace("[Scripts]", "");
-
-            if (!string.IsNullOrEmpty(links))
-                layoutHtml = layoutHtml.Replace("[Links]", links);
-            else
-                layoutHtml = layoutHtml.Replace("[Links]", "");
-
-            layoutHtml = layoutHtml.Replace("[Body]", sb.ToString());
-
-            return layoutHtml;
         }
 
         private static void HandleViewSections(string[] lines, out string scripts, out string links)
         {
             scripts = "";
             links = "";
-            var sb = new StringBuilder();
+            var stringBuilder = new StringBuilder();
             for (int i = 0; i < lines.Length; i++)
             {
                 if (lines[i].Contains("class=\"scripts\""))
@@ -322,23 +477,8 @@ namespace MES.Application.Web
                     i++;
                 }
 
-                sb.AppendLine(lines[i]);
+                stringBuilder.AppendLine(lines[i]);
             }
-        }
-
-        class PageModels
-        {
-            public string ModelName { get; set; }
-            public ViewEngineType Type { get; set; }
-        }
-
-        class ModelPropertyLocations
-        {
-            public int StartLine { get; set; }
-            public int StartIndex { get; set; }
-            public int EndLine { get; set; }
-            public int EndIndex { get; set; }
-            public string PropertyName { get; set; }
         }
     }
 }
