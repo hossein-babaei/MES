@@ -48,12 +48,11 @@ namespace MES.Application.Web
             await view.RenderAsync(viewContext);
             string html = stringWriter.ToString();
 
-            var sb = new StringBuilder();
             var lines = html.Split(new[] { Environment.NewLine }, StringSplitOptions.RemoveEmptyEntries);
 
-            await HandleModelPermissions(actionContext, viewData, userName, tempData, lines, sb);
+            var result = await HandleModelPermissions(actionContext, viewData, userName, tempData, lines);
 
-            return sb.ToString();
+            return result;
         }
 
         public async Task<string> RenderViewToStringAsync(ControllerContext actionContext, ViewDataDictionary viewData, string viewPath, object model, string userName)
@@ -73,11 +72,9 @@ namespace MES.Application.Web
             await view.RenderAsync(viewContext);
             string viewHtml = stringWriter.ToString();
 
-
-            var sb = new StringBuilder();
             var lines = viewHtml.Split(new[] { Environment.NewLine }, StringSplitOptions.RemoveEmptyEntries);
 
-            await HandleModelPermissions(actionContext, viewData, userName, tempData, lines, sb);
+            var body = await HandleModelPermissions(actionContext, viewData, userName, tempData, lines);
 
             HandleViewSections(lines, out string scripts, out string links);
 
@@ -98,18 +95,23 @@ namespace MES.Application.Web
             else
                 layoutHtml = layoutHtml.Replace("[Links]", "");
 
-            layoutHtml = layoutHtml.Replace("[Body]", sb.ToString());
+            layoutHtml = layoutHtml.Replace("[Body]", body);
 
             return layoutHtml;
         }
 
-        private async Task HandleModelPermissions(ControllerContext actionContext, ViewDataDictionary viewData, string userName, TempDataDictionary tempData, string[] lines, StringBuilder sb)
+        private async Task<string> HandleModelPermissions(ControllerContext actionContext, ViewDataDictionary viewData, string userName, TempDataDictionary tempData, string[] lines)
         {
+            var sb = new StringBuilder();
+            var sectionStringBuilder = new StringBuilder();
             var modelAccess = _memoryCache.Get<List<UserSecurityTreeModelModel>>($"{MemoryCacheIds.UserPermissionModels}-{userName}");
 
-            int startIndex = -1, startLine = 0, endIndex = -1, endLine = 0;
-            string propName = "";
-            bool modelFounded = false, excludeStringBuilder = false;
+            int startIndex = -1, startLine = 0, endIndex = -1, endLine = 0, firstOpeningContainerLine = 0, firstOpeningContainerIndex = 0, openingContainerCounter = 0, closingContainerCounter = 0;
+            string propName = "", containerTagType = "";
+            bool modelFounded = false, excludeStringBuilder = false, formSectionDenied = false;
+
+            List<(int lineNo, int sbLineNo, int lineNoIndex)> removeStringBuilderList = new();
+
 
             ViewEngineType type = ViewEngineType.Table;
             UserSecurityTreeModelModel modelDetail = new();
@@ -123,64 +125,63 @@ namespace MES.Application.Web
                 {
                     modelFounded = true;
 
-                    startIndex = lines[i].IndexOf("id=\"") + 4;
-                    if (startIndex > -1)
-                    {
-                        endIndex = lines[i].IndexOf("\"", startIndex);
-
-                        modelDetail = modelAccess.FirstOrDefault(a => a.ModelName.Equals(lines[i][startIndex..endIndex]));
-                        if (modelDetail is null)
-                            modelFounded = false;
-
-                        type = ViewEngineType.Table;
-                    }
-                    else
-                    {
+                    startIndex = lines[i].IndexOf("id=\"");
+                    if (startIndex == -1)
                         while (startIndex <= 0)
                         {
+
                             sb.AppendLine(lines[i]);
                             i++;
                             startIndex = lines[i].IndexOf("id=\"");
                         }
-                    }
+
+                    startIndex += 4;
+                    endIndex = lines[i].IndexOf("\"", startIndex);
+                    modelDetail = modelAccess.FirstOrDefault(a => a.ModelName.Equals(lines[i][startIndex..endIndex]));
+                    if (modelDetail is null)
+                        modelFounded = false;
+
+                    type = ViewEngineType.Table;
 
                     if (modelDetail is not null)
                     {
+
+
                         sb.AppendLine(lines[i]);
                         continue;
                     }
+                    else
+                        modelFounded = false;
                 }
 
                 if (lines[i].Contains("<form data-model"))
                 {
                     modelFounded = true;
 
-                    startIndex = lines[i].IndexOf("data-model=\"") + 12;
-                    if (startIndex > -1)
-                    {
-                        endIndex = lines[i].IndexOf("\"", startIndex);
-
-                        modelDetail = modelAccess.FirstOrDefault(a => a.ModelName.Equals(lines[i][startIndex..endIndex]));
-                        if (modelDetail is null)
-                            modelFounded = false;
-
-                        type = ViewEngineType.Form;
-                    }
-                    else
-                    {
+                    startIndex = lines[i].IndexOf("data-model=\"");
+                    if (startIndex == -1)
                         while (startIndex <= 0)
                         {
                             sb.AppendLine(lines[i]);
                             i++;
                             startIndex = lines[i].IndexOf("id=\"");
                         }
-                    }
+
+                    startIndex += 12;
+                    endIndex = lines[i].IndexOf("\"", startIndex);
+                    modelDetail = modelAccess.FirstOrDefault(a => a.ModelName.Equals(lines[i][startIndex..endIndex]));
+                    if (modelDetail is null)
+                        modelFounded = false;
+
+                    type = ViewEngineType.Form;
 
                     if (modelDetail is not null)
                     {
                         sb.AppendLine(lines[i]);
                         continue;
                     }
+                    else
+                        modelFounded = false;
                 }
 
                 if (modelFounded)
@@ -311,9 +312,51 @@ namespace MES.Application.Web
                         }
                         else
                         {
+                            if (lines[i].Contains("form-group"))
+                            {
+                                int indexOfFormGroup = lines[i].IndexOf("form-group");
+
+                                firstOpeningContainerLine = i;
+                                firstOpeningContainerIndex = lines[i][0..indexOfFormGroup].LastIndexOf('<');
+                                containerTagType = lines[i][(firstOpeningContainerIndex + 1)..lines[i].IndexOf(" ", firstOpeningContainerIndex)];
+                                openingContainerCounter = 1;
+                            }
+
+                            if (i != firstOpeningContainerLine && firstOpeningContainerLine > 0 && lines[i].Contains($"<{containerTagType}"))
+                                openingContainerCounter++;
+
+                            if (firstOpeningContainerLine > 0 && lines[i].Contains($"</{containerTagType}"))
+                            {
+                                closingContainerCounter++;
+                                if (closingContainerCounter == openingContainerCounter)
+                                {
+                                    if (!formSectionDenied)
+                                    {
+                                        sectionStringBuilder.AppendLine(lines[i][0..(lines[i].IndexOf($"</{containerTagType}") + containerTagType.Length + 3)]);
+                                        sb.AppendLine(sectionStringBuilder.ToString());
+                                        formSectionDenied = false;
+
+                                        lines[i] = lines[i].Remove(0, lines[i].IndexOf($"</{containerTagType}") + containerTagType.Length + 3);
+                                    }
+
+                                    sectionStringBuilder.Clear();
+                                    firstOpeningContainerLine = 0;
+                                    firstOpeningContainerIndex = 0;
+                                    openingContainerCounter = 0;
+                                    closingContainerCounter = 0;
+                                    containerTagType = "";
+
+                                    if (!string.IsNullOrWhiteSpace(lines[i].Trim()))
+                                    {
+                                        i--;
+                                        continue;
+                                    }
+                                }
+                            }
+
                             if (lines[i].Contains("<input") || lines[i].Contains("<select"))
                             {
-                                if (lines[i].Contains("<input"))
+                                if (lines[i].Contains("<input") && !lines[i].Contains("__RequestVerificationToken"))
                                 {
                                     startIndex = lines[i].IndexOf("<input");
 
@@ -321,7 +364,7 @@ namespace MES.Application.Web
                                     while (!lines[i].Contains("id="))
                                         i++;
 
-                                    propName = lines[i][(lines[i].IndexOf("id=") + 3)..lines[i][lines[i].IndexOf("\"", lines[i].IndexOf("id=") + 3)]];
+                                    propName = lines[i][(lines[i].IndexOf("id=") + 4)..lines[i].IndexOf("\"", lines[i].IndexOf("id=") + 4)];
                                     i = startLine;
 
                                     if (endIndex <= 0)
@@ -339,6 +382,8 @@ namespace MES.Application.Web
                                             lines[startLine] = lines[startLine].Remove(startIndex, (endIndex + 1) - startIndex);
                                         else
                                             lines[endIndex] = lines[endIndex].Remove(0, endIndex + 1);
+
+                                        formSectionDenied = true;
                                     }
                                     else
                                     {
@@ -348,29 +393,34 @@ namespace MES.Application.Web
 
                                         if (startLine == endLine)
                                         {
-                                            string strToAppend = lines[startLine].Remove(endIndex + 1, lines[startLine].Length - 1);
-                                            strToAppend = strToAppend.Remove(0, startIndex);
-                                            strToAppend = strToAppend[0..strToAppend.IndexOf("id=")] + attr + strToAppend[strToAppend.IndexOf("id=")..(strToAppend.Length - 1)];
+                                            string strToAppend = lines[startLine];
+                                            if (endIndex + 1 != lines[startLine].Length)
+                                                strToAppend = lines[startLine].Remove(endIndex + 1, lines[startLine].Length - 1);
 
-                                            sb.AppendLine(strToAppend);
+                                            strToAppend = strToAppend.Remove(0, startIndex);
+                                            strToAppend = strToAppend[0..strToAppend.IndexOf("id=")] + attr + strToAppend[strToAppend.IndexOf("id=")..strToAppend.Length];
+                                            sectionStringBuilder.AppendLine(strToAppend);
 
                                             lines[startLine] = lines[startLine].Remove(startIndex, (endIndex + 1) - startIndex);
                                         }
                                         else
                                         {
                                             for (int j = startLine; j < endLine; j++)
+                                            {
                                                 if (j == startLine)
-                                                    sb.AppendLine(lines[j][0..7] + attr + lines[j][7..(lines[j].Length - 1)]);
+                                                    sectionStringBuilder.AppendLine(lines[j][0..7] + attr + lines[j][7..(lines[j].Length - 1)]);
                                                 else
-                                                    sb.AppendLine(lines[j]);
-
-                                            sb.AppendLine(lines[endIndex].Remove(0, endIndex + 1));
+                                                    sectionStringBuilder.AppendLine(lines[j]);
+                                            }
+                                            sectionStringBuilder.AppendLine(lines[endIndex].Remove(0, endIndex + 1));
 
                                             lines[endIndex] = lines[endIndex].Remove(0, endIndex + 1);
                                         }
                                     }
+                                    i--;
+                                    continue;
                                 }
-                                else
+                                else if (lines[i].Contains("<select"))
                                 {
                                     startIndex = lines[i].IndexOf("<select");
 
@@ -378,7 +428,7 @@ namespace MES.Application.Web
                                     while (!lines[i].Contains("id="))
                                         i++;
 
-                                    propName = lines[i][(lines[i].IndexOf("id=") + 3)..lines[i][lines[i].IndexOf("\"", lines[i].IndexOf("id=") + 3)]];
+                                    propName = lines[i][(lines[i].IndexOf("id=") + 4)..lines[i].IndexOf("\"", lines[i].IndexOf("id=") + 4)];
                                     i = startLine;
 
                                     if (endIndex <= 0)
@@ -396,6 +446,8 @@ namespace MES.Application.Web
                                             lines[startLine] = lines[startLine].Remove(startIndex, (endIndex + 9) - startIndex);
                                         else
                                             lines[endIndex] = lines[endIndex].Remove(0, endIndex + 9);
+
+                                        formSectionDenied = true;
                                     }
                                     else
                                     {
@@ -405,11 +457,15 @@ namespace MES.Application.Web
 
                                         if (startLine == endLine)
                                         {
-                                            string strToAppend = lines[startLine].Remove(endIndex + 9, lines[startLine].Length - 1);
+
+                                            string strToAppend = lines[startLine];
+                                            if (endIndex + 9 != lines[startLine].Length)
+                                                strToAppend = lines[startLine].Remove(endIndex + 9, lines[startLine].Length - 1);
+
                                             strToAppend = strToAppend.Remove(0, startIndex);
                                             strToAppend = strToAppend[0..strToAppend.IndexOf("id=")] + attr + strToAppend[strToAppend.IndexOf("id=")..(strToAppend.Length - 1)];
 
-                                            sb.AppendLine(strToAppend);
+                                            sectionStringBuilder.AppendLine(strToAppend);
 
                                             lines[startLine] = lines[startLine].Remove(startIndex, (endIndex + 9) - startIndex);
                                         }
@@ -417,18 +473,23 @@ namespace MES.Application.Web
                                         {
                                             for (int j = startLine; j < endLine; j++)
                                                 if (j == startLine)
-                                                    sb.AppendLine(lines[j][0..8] + attr + lines[j][8..(lines[j].Length - 1)]);
+                                                    sectionStringBuilder.AppendLine(lines[j][startIndex..(startIndex + 8)] + attr + lines[j][(startIndex + 8)..lines[j].Length]);
                                                 else
-                                                    sb.AppendLine(lines[j]);
+                                                    sectionStringBuilder.AppendLine(lines[j]);
 
-                                            sb.AppendLine(lines[endIndex].Remove(0, endIndex + 9));
+                                            sectionStringBuilder.AppendLine(lines[endLine].Remove(endIndex + 9, lines[endLine].Length - (endIndex + 9)));
 
-                                            lines[endIndex] = lines[endIndex].Remove(0, endIndex + 9);
+                                            lines[endLine] = lines[endLine].Remove(0, endIndex + 9);
                                         }
                                     }
+                                    i--;
+                                    continue;
                                 }
+                            }
 
-                                i--;
+                            if (firstOpeningContainerLine > 0)
+                            {
+                                sectionStringBuilder.AppendLine(lines[i]);
                                 continue;
                             }
                         }
@@ -446,6 +507,10 @@ namespace MES.Application.Web
 
                 excludeStringBuilder = false;
             }
+
+
+
+            return sb.ToString();
         }
 
         private static void HandleViewSections(string[] lines, out string scripts, out string links)
