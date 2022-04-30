@@ -17,6 +17,7 @@ using MES.Application.Web.Extensions;
 using MES.Application.Web.Interfaces;
 using MES.Domain.Base.Interfaces;
 using MES.Domain.Models;
+using MES.Hubs;
 using MES.Infra.Data.Context;
 using MES.Mvc.Helpers;
 using MES.Mvc.Models;
@@ -25,6 +26,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Caching.Memory;
@@ -48,7 +50,6 @@ namespace MES.Controllers
     [SubModule("System", "SYS")]
     public class AccountController : BaseController
     {
-        private readonly IUnitOfWork _unitOfWork;
         private readonly IMemoryCache _memoryCache;
         private readonly ISystemUserService _userService;
         private readonly IWebHostEnvironment _environment;
@@ -66,6 +67,7 @@ namespace MES.Controllers
         private readonly IExecuteSqlRawAsyncService _executeSqlRawAsyncService;
 
         public AccountController(
+            IHubContext<SystemHub> systemHub,
             IUnitOfWork unitOfWork,
             IMemoryCache memoryCache,
             ISystemUserService userService,
@@ -79,12 +81,11 @@ namespace MES.Controllers
             ISystemCompanySmsTemplateService smsTemplateService,
             ISystemSecurityUserPermissionService userPermissionService,
             ISystemSecurityUserPermissionTypeService userPermissionTypeService,
-            IStringLocalizer<MessageResource> localizer,
             IAdvancedSearchService advancedSearch,
-            IMemoryCacheEntryUpdater memoryCacheEntryUpdater, 
-            IExecuteSqlRawAsyncService executeSqlRawAsyncService)
+            IStringLocalizer<MessageResource> localizer,
+            IMemoryCacheEntryUpdater memoryCacheEntryUpdater,
+            IExecuteSqlRawAsyncService executeSqlRawAsyncService) : base(unitOfWork, systemHub, localizer)
         {
-            _unitOfWork = unitOfWork;
             _memoryCache = memoryCache;
             _userService = userService;
             _environment = environment;
@@ -97,11 +98,12 @@ namespace MES.Controllers
             _smsTemplateService = smsTemplateService;
             _userPermissionService = userPermissionService;
             _userPermissionTypeService = userPermissionTypeService;
-            _localizer = localizer;
             _advancedSearch = advancedSearch;
             _memoryCacheEntryUpdater = memoryCacheEntryUpdater;
             _executeSqlRawAsyncService = executeSqlRawAsyncService;
         }
+
+
 
         [HttpGet]
         [ActionType(SystemRouteTypes.GetUpdate)]
@@ -390,7 +392,7 @@ namespace MES.Controllers
 
             return View();
         }
-        
+
         [AllowAnonymous]
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Send New Code")]
@@ -588,7 +590,7 @@ namespace MES.Controllers
                     {
                         try
                         {
-                            await _unitOfWork.CommitAsync();
+                            await SaveChanges();
                             await _executeSqlRawAsyncService.CreateSecurityUserPermissionTreeId();
                         }
                         catch (Exception e)
@@ -737,7 +739,7 @@ namespace MES.Controllers
                         {
                             try
                             {
-                                await _unitOfWork.CommitAsync();
+                                await SaveChanges();
                                 await _executeSqlRawAsyncService.CreateSecurityUserPermissionTreeId();
                             }
                             catch (Exception e)
@@ -1050,7 +1052,7 @@ namespace MES.Controllers
             {
                 try
                 {
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
 
                     //updating cache
                     var userIdList = data.Select(a => a.UserId).Distinct().ToList();

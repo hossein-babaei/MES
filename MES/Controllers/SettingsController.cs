@@ -32,6 +32,8 @@ using MES.Mvc.Helpers;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.Interfaces;
 using MES.Application.Web;
+using Microsoft.AspNetCore.SignalR;
+using MES.Hubs;
 
 namespace MES.Controllers
 {
@@ -44,7 +46,6 @@ namespace MES.Controllers
         private readonly IWebHostEnvironment _environment;
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IUnitOfWork _unitOfWork;
         private readonly ISystemLanguageService _systemLanguageService;
         private readonly ISystemRouteService _routeService;
         private readonly IWorkflowInfoService _workflowInfoService;
@@ -61,6 +62,7 @@ namespace MES.Controllers
 
         public SettingsController(
             IReadTranslates rt,
+            IHubContext<SystemHub> systemHub,
             IWebHostEnvironment environment,
             GenerateViewNotification notification,
             UserManager<ApplicationUser> userManager,
@@ -76,18 +78,16 @@ namespace MES.Controllers
             ISystemLoginSliderService systemLoginSliderService,
             ISystemModelService systemModelService,
             ISystemModelPropertyService systemModelPropertyService,
-            IAdvancedSearchService advancedSearch, ViewEngineService viewEngineService)
+            IAdvancedSearchService advancedSearch, ViewEngineService viewEngineService) : base(unitOfWork, systemHub, localizer)
         {
             _rt = rt;
             _environment = environment;
             _notification = notification;
             _userManager = userManager;
-            _unitOfWork = unitOfWork;
             _systemLanguageService = systemLanguageService;
             _routeService = routeService;
             _workflowInfoService = workflowInfoService;
             _workflowStepService = workflowStepService;
-            _localizer = localizer;
             _memoryCache = memoryCache;
             _systemTranslateService = systemTranslateService;
             _systemHelpService = systemHelpService;
@@ -206,7 +206,7 @@ namespace MES.Controllers
                 var result = TranslateMessage(await _systemLanguageService.Create(s));
                 try
                 {
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
 
                     result.AddRange(TranslateMessage(await _systemTranslateService.CreateSystemTranslateForNewLanguage(s.Id)));
                     result.Add(SuccessMessage());
@@ -249,7 +249,7 @@ namespace MES.Controllers
                 var result = TranslateMessage(await _systemLanguageService.Update(s));
                 try
                 {
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
                     result.Add(SuccessMessage());
                 }
                 catch (Exception e)
@@ -276,7 +276,7 @@ namespace MES.Controllers
             int pageSize = size ?? PagedListDefaults.GetPageSize();
 
             ViewData["Data"] = await _systemTranslateService.GetManagementData(pageNum, pageSize);
-            ViewData["Html"] = await _viewEngineService.RenderViewToStringAsync(ControllerContext, ViewData, "~/Views/Settings/SystemTranslate.cshtml", new SystemTranslateManagementViewModel(), _userManager.GetUserName(User));
+            ViewData["Html"] = await _viewEngineService.RenderViewToStringAsync(ControllerContext, ViewData, "~/Views/Settings/SystemTranslate.cshtml", new SystemTranslateManagementViewModel(), User);
             return View("View");
         }
 
@@ -285,7 +285,7 @@ namespace MES.Controllers
         public async Task<IActionResult> CreateSystemTranslate()
         {
             ViewData["Languages"] = await _systemLanguageService.GetActiveLanguages();
-            return Ok(await _viewEngineService.RenderPartialToStringAsync(ControllerContext, ViewData, "~/Views/Settings/Create/SystemTranslate.cshtml", new SystemTranslateViewModel(), _userManager.GetUserName(User)));
+            return Ok(await _viewEngineService.RenderPartialToStringAsync(ControllerContext, ViewData, "~/Views/Settings/Create/SystemTranslate.cshtml", new SystemTranslateViewModel(), User));
         }
 
         [HttpPost]
@@ -307,7 +307,7 @@ namespace MES.Controllers
                 var result = TranslateMessage(await _systemTranslateService.Create(t));
                 try
                 {
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
                     result.Add(SuccessMessage());
                 }
                 catch (Exception e)
@@ -346,7 +346,7 @@ namespace MES.Controllers
                     var result = TranslateMessage(await _systemTranslateService.Update(t));
                     try
                     {
-                        await _unitOfWork.CommitAsync();
+                        await SaveChanges();
                         result.Add(SuccessMessage());
 
                         //create workflow info and first step
@@ -385,7 +385,7 @@ namespace MES.Controllers
                         //close workflow
                         // await _workflowInfoService.CloseWorkflow("239", 3, _userManager.GetUserId(User), WorkflowStepStatus.Approve);
 
-                        //await _unitOfWork.CommitAsync();
+                        //await SaveChanges();
 
                     }
                     catch (Exception e)
@@ -661,7 +661,7 @@ namespace MES.Controllers
                 var result = await _systemHelpService.Update(h);
                 try
                 {
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
                     result.Add(SuccessMessage());
                 }
                 catch (Exception e)
@@ -691,7 +691,7 @@ namespace MES.Controllers
             var result = TranslateMessage(await _systemHelpService.Delete(id.Value));
             try
             {
-                await _unitOfWork.CommitAsync();
+                await SaveChanges();
                 result.Add(SuccessMessage());
             }
             catch (Exception e)
@@ -771,7 +771,7 @@ namespace MES.Controllers
             var result = TranslateMessage(await _systemLoginSliderService.Create(s));
             try
             {
-                await _unitOfWork.CommitAsync();
+                await SaveChanges();
                 result.Add(SuccessMessage());
             }
             catch (Exception e)
@@ -850,7 +850,7 @@ namespace MES.Controllers
 
             try
             {
-                await _unitOfWork.CommitAsync();
+                await SaveChanges();
                 result.Add(SuccessMessage());
             }
             catch (Exception e)
@@ -875,7 +875,7 @@ namespace MES.Controllers
             var result = TranslateMessage(await _systemLoginSliderService.Delete(id.Value));
             try
             {
-                await _unitOfWork.CommitAsync();
+                await SaveChanges();
 
                 string imgPath = Path.Combine(_environment.WebRootPath, "img\\slider", item.Image);
                 if (System.IO.File.Exists(imgPath))
@@ -933,7 +933,7 @@ namespace MES.Controllers
                 var result = TranslateMessage(await _systemModelService.Create(s));
                 try
                 {
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
                     result.Add(SuccessMessage());
                     TempData.Put("NotificationList", result);
                     return RedirectToAction(nameof(SystemModelProperties), new { id = s.RowId });
@@ -974,7 +974,7 @@ namespace MES.Controllers
 
                 try
                 {
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
                     result.Add(SuccessMessage());
                 }
                 catch (Exception e)
@@ -999,7 +999,7 @@ namespace MES.Controllers
             var result = TranslateMessage(await _systemModelService.Delete(id));
             try
             {
-                await _unitOfWork.CommitAsync();
+                await SaveChanges();
                 result.Add(SuccessMessage());
             }
             catch (Exception e)
@@ -1075,7 +1075,7 @@ namespace MES.Controllers
                 var result = TranslateMessage(await _systemModelPropertyService.Create(s));
                 try
                 {
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
                     result.Add(SuccessMessage());
                 }
                 catch (Exception e)
@@ -1109,7 +1109,7 @@ namespace MES.Controllers
                 var result = TranslateMessage(await _systemModelPropertyService.Update(s));
                 try
                 {
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
                     result.Add(SuccessMessage());
                 }
                 catch (Exception e)
@@ -1134,7 +1134,7 @@ namespace MES.Controllers
             var result = TranslateMessage(await _systemModelPropertyService.Delete(id));
             try
             {
-                await _unitOfWork.CommitAsync();
+                await SaveChanges();
                 result.Add(SuccessMessage());
             }
             catch (Exception e)

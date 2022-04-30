@@ -1,7 +1,9 @@
 ﻿using MES.Application.Library.Enums;
+using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models.System;
 using MES.Infra.Data.Base;
+using System.Collections.Generic;
 
 namespace MES.Infra.Data.Repository.System
 {
@@ -9,9 +11,9 @@ namespace MES.Infra.Data.Repository.System
     {
         public SystemCompanySmsSettingRepository(DbFactory dbFactory) : base(dbFactory) { _validation = Validation; }
 
-        private bool Validation(CommandType commandType, SystemCompanySmsSetting systemCompanySmsSetting)
+        private List<PresentationNotifierModel> Validation(CommandType commandType, SystemCompanySmsSetting systemCompanySmsSetting)
         {
-            return true;
+           return new List<PresentationNotifierModel>();
         }
     }
 }

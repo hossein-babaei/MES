@@ -1,4 +1,5 @@
 ﻿using MES.Application.Library.Enums;
+using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Base.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -15,7 +16,7 @@ namespace MES.Infra.Data.Base
         protected readonly DbFactory _dbFactory;
         private DbSet<T> _dbSet;
 
-        private delegate bool Validation(CommandType commandType, T entity);
+        private delegate List<PresentationNotifierModel> Validation(CommandType commandType, T entity);
         protected IRepository<T>.Validation _validation;
 
         protected DbSet<T> DbSet
@@ -43,40 +44,65 @@ namespace MES.Infra.Data.Base
             return DbSet.FromSqlRaw(sql);
         }
 
-        public virtual void Add(T entity)
+        public virtual List<PresentationNotifierModel> Add(T entity)
         {
-            if (_validation.Invoke(CommandType.Insert, entity))
+            List<PresentationNotifierModel> presentationNotifierModelList = new();
+
+            presentationNotifierModelList = _validation.Invoke(CommandType.Insert, entity);
+            if (!presentationNotifierModelList.Any())
                 DbSet.Add(entity);
+
+            return presentationNotifierModelList;
         }
 
-        public virtual void Update(T entity)
+        public virtual List<PresentationNotifierModel> Update(T entity)
         {
-            if (_validation.Invoke(CommandType.Update, entity))
+            List<PresentationNotifierModel> presentationNotifierModelList = new();
+
+            presentationNotifierModelList = _validation.Invoke(CommandType.Update, entity);
+            
+            if (!presentationNotifierModelList.Any())
                 DbSet.Update(entity);
+
+            return presentationNotifierModelList;
         }
 
-        public virtual void Delete(T entity)
+        public virtual List<PresentationNotifierModel> Delete(T entity)
         {
-            if (_validation.Invoke(CommandType.Delete, entity))
+            List<PresentationNotifierModel> presentationNotifierModelList = new();
+
+            presentationNotifierModelList = _validation.Invoke(CommandType.Delete, entity);
+
+            if(!presentationNotifierModelList.Any())
                 DbSet.Remove(entity);
+
+            return presentationNotifierModelList;
         }
 
-        public virtual void DeleteRange(IEnumerable<T> entities)
+        public virtual List<PresentationNotifierModel> DeleteRange(IEnumerable<T> entities)
         {
-            foreach (var entity in entities)
-                if (!_validation.Invoke(CommandType.Delete, entity))
-                    return;
+            List<PresentationNotifierModel> presentationNotifierModelList = new();
 
-            DbSet.RemoveRange(entities);
+            foreach (var entity in entities)
+                presentationNotifierModelList.AddRange(_validation.Invoke(CommandType.Delete, entity));
+
+            if (!presentationNotifierModelList.Any())
+                DbSet.RemoveRange(entities);
+
+            return presentationNotifierModelList;
         }
 
-        public virtual void AddRange(IEnumerable<T> entities)
+        public virtual List<PresentationNotifierModel> AddRange(IEnumerable<T> entities)
         {
-            foreach (var entity in entities)
-                if (!_validation.Invoke(CommandType.Insert, entity))
-                    return;
+            List<PresentationNotifierModel> presentationNotifierModelList = new();
 
-            DbSet.AddRange(entities);
+            foreach (var entity in entities)
+                presentationNotifierModelList.AddRange(_validation.Invoke(CommandType.Insert, entity));
+
+            if (!presentationNotifierModelList.Any())
+                DbSet.AddRange(entities);
+
+            return presentationNotifierModelList;
         }
     }
 }

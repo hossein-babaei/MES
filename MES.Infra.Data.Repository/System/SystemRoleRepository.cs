@@ -1,8 +1,10 @@
 ﻿using MES.Application.Library.Enums;
+using MES.Application.Library.PresentationNotifier;
 using MES.Domain.DirectCommands.System.SystemRole;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
 using MES.Infra.Data.Base;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace MES.Infra.Data.Repository.System
@@ -22,9 +24,9 @@ namespace MES.Infra.Data.Repository.System
                    select new UsersInRoleCommand { Id = c.Id, Fullname = c.Firstname + " " + c.Lastname };
         }
 
-        private bool Validation(CommandType commandType, ApplicationRole applicationRole)
+        private List<PresentationNotifierModel> Validation(CommandType commandType, ApplicationRole applicationRole)
         {
-            return true;
+           return new List<PresentationNotifierModel>();
         }
     }
 }

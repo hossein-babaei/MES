@@ -28,6 +28,8 @@ using MES.Application.Library.Extensions;
 using System.Linq.Expressions;
 using System.Linq.Dynamic.Core;
 using MES.Application.Library.PresentationNotifier;
+using Microsoft.AspNetCore.SignalR;
+using MES.Hubs;
 
 namespace MES.Controllers
 {
@@ -43,23 +45,21 @@ namespace MES.Controllers
         private readonly ISystemRouteService _systemRouteService;
         private readonly ISecurityPermissionFunctionService _securityPermissionFunctionService;
         private readonly IAdvancedSearchService _advancedSearch;
-        private readonly IUnitOfWork _unitOfWork;
         private readonly IMemoryCache _memoryCache;
         private readonly IExecuteSqlRawAsyncService _executeSqlRawAsyncService;
         private readonly ISystemSecurityRolePermissionService _systemSecurityRolePermissionService;
         private readonly ISystemSecurityRolePermissionTypeService _systemSecurityRolePermissionTypeService;
 
-        public SecurityController(GenerateViewNotification notification, RoleManager<ApplicationRole> roleManager, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, ISystemRoleService systemRoleService, ISystemRouteService systemRouteService, ISecurityPermissionFunctionService securityPermissionFunctionService, IAdvancedSearchService advancedSearch = null, IUnitOfWork unitOfWork = null, IMemoryCache memoryCache = null, IExecuteSqlRawAsyncService executeSqlRawAsyncService = null, ISystemSecurityRolePermissionService systemSecurityRolePermissionService = null, ISystemSecurityRolePermissionTypeService systemSecurityRolePermissionTypeService = null)
+        public SecurityController(IHubContext<SystemHub> systemHub, GenerateViewNotification notification, RoleManager<ApplicationRole> roleManager, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, ISystemRoleService systemRoleService, ISystemRouteService systemRouteService, ISecurityPermissionFunctionService securityPermissionFunctionService, IAdvancedSearchService advancedSearch = null, IUnitOfWork unitOfWork = null, IMemoryCache memoryCache = null, IExecuteSqlRawAsyncService executeSqlRawAsyncService = null, ISystemSecurityRolePermissionService systemSecurityRolePermissionService = null, ISystemSecurityRolePermissionTypeService systemSecurityRolePermissionTypeService = null)
+        : base(unitOfWork, systemHub, localizer)
         {
             _notification = notification;
             _roleManager = roleManager;
             _userManager = userManager;
-            _localizer = localizer;
             _systemRoleService = systemRoleService;
             _systemRouteService = systemRouteService;
             _securityPermissionFunctionService = securityPermissionFunctionService;
             _advancedSearch = advancedSearch;
-            _unitOfWork = unitOfWork;
             _memoryCache = memoryCache;
             _executeSqlRawAsyncService = executeSqlRawAsyncService;
             _systemSecurityRolePermissionService = systemSecurityRolePermissionService;
@@ -286,7 +286,7 @@ namespace MES.Controllers
                 var result = TranslateMessage(await _systemRouteService.Update(s));
                 try
                 {
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
                     result.Add(SuccessMessage());
                 }
                 catch (Exception e)
@@ -424,7 +424,7 @@ namespace MES.Controllers
             {
                 try
                 {
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
 
                     result.Add(new PresentationNotifierModel
                     {

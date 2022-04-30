@@ -1,8 +1,10 @@
 ﻿using MES.Application.Library.Enums;
+using MES.Application.Library.PresentationNotifier;
 using MES.Domain.DirectCommands.SupportTicketing.SupportTicketingRoom;
 using MES.Domain.Interfaces.SupportTicketing;
 using MES.Domain.Models;
 using MES.Infra.Data.Base;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace MES.Infra.Data.Repository.SupportTicketing
@@ -36,9 +38,9 @@ namespace MES.Infra.Data.Repository.SupportTicketing
                    };
         }
 
-        private bool Validation(CommandType commandType, SupportTicketingRoom SupportTicketingRoom)
+        private List<PresentationNotifierModel> Validation(CommandType commandType, SupportTicketingRoom SupportTicketingRoom)
         {
-            return true;
+           return new List<PresentationNotifierModel>();
         }
     }
 }

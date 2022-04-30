@@ -43,8 +43,6 @@ namespace MES.Controllers
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IWebHostEnvironment _environment;
-        private readonly IHubContext<SystemHub> _notificationHub;
-        private readonly IUnitOfWork _unitOfWork;
         private readonly IMessageService _messageService;
         private readonly IMessageRoomService _messageRoomService;
         private readonly IMessageRoomUserService _messageRoomUserService;
@@ -53,19 +51,17 @@ namespace MES.Controllers
         private readonly IAdvancedSearchService _advancedSearch;
         public static List<ChatRoomStatusModel> RoomStatuses = new();
 
-        public ChatController(ILogger<ChatController> logger, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IWebHostEnvironment environment, IHubContext<SystemHub> notificationHub, IMessageService messageService, IMessageRoomService messageRoomService, IMessageGroupService messageGroupService, IStringLocalizer<MessageResource> localizer, IMessageRecipientService messageRecipientService, IUnitOfWork unitOfWork, IMessageRoomUserService messageRoomUserService, IAdvancedSearchService advancedSearch)
+        public ChatController(ILogger<ChatController> logger, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IWebHostEnvironment environment, IHubContext<SystemHub> systemHub, IMessageService messageService, IMessageRoomService messageRoomService, IMessageGroupService messageGroupService, IStringLocalizer<MessageResource> localizer, IMessageRecipientService messageRecipientService, IUnitOfWork unitOfWork, IMessageRoomUserService messageRoomUserService, IAdvancedSearchService advancedSearch)
+         : base(unitOfWork, systemHub, localizer)
         {
             _logger = logger;
             _notification = notification;
             _userManager = userManager;
             _environment = environment;
-            _notificationHub = notificationHub;
             _messageService = messageService;
             _messageRoomService = messageRoomService;
             _messageGroupService = messageGroupService;
             _messageRecipientService = messageRecipientService;
-            _unitOfWork = unitOfWork;
-            _localizer = localizer;
             _messageRoomUserService = messageRoomUserService;
             _advancedSearch = advancedSearch;
         }
@@ -214,9 +210,9 @@ namespace MES.Controllers
 
             try
             {
-                await _unitOfWork.CommitAsync();
+                await SaveChanges();
 
-                await _notificationHub.Clients.Group(thisUserId).SendAsync("DecreaseUnreadMessageQuantity", unreads.Count);
+                await _systemHub.Clients.Group(thisUserId).SendAsync("DecreaseUnreadMessageQuantity", unreads.Count);
             }
             catch (Exception)
             {
@@ -306,7 +302,7 @@ namespace MES.Controllers
             }
 
             if (!result.IsRead)
-                await _notificationHub.Clients.Group(itemId).SendAsync("IncreaseUnreadMessageQuantity", 1);
+                await _systemHub.Clients.Group(itemId).SendAsync("IncreaseUnreadMessageQuantity", 1);
 
             return Json(new { result.RoomId, result.IsRead, result.MessageRowId });
         }
@@ -356,7 +352,7 @@ namespace MES.Controllers
             }
 
             if (!result.IsRead)
-                await _notificationHub.Clients.Group(itemId).SendAsync("IncreaseUnreadMessageQuantity", 1);
+                await _systemHub.Clients.Group(itemId).SendAsync("IncreaseUnreadMessageQuantity", 1);
 
             return Json(new { result.RoomId, result.IsRead, result.MessageRowId, downloadLink = Url.Action("MessageAttachment", "Download", new { id = result.MessageRowId }) });
         }
@@ -549,7 +545,7 @@ namespace MES.Controllers
             {
                 if (!result.Any(a => a.Type == ViewNotificationTypes.error))
                 {
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
                     result.Add(SuccessMessage());
                 }
             }
@@ -580,7 +576,7 @@ namespace MES.Controllers
 
             try
             {
-                await _unitOfWork.CommitAsync();
+                await SaveChanges();
                 return Json(new { rowId = rowId });
             }
             catch (Exception e)
@@ -616,7 +612,7 @@ namespace MES.Controllers
             {
                 if (!result.Any(a => a.Type == ViewNotificationTypes.error))
                 {
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
                     result.Add(SuccessMessage());
                 }
 
@@ -644,7 +640,7 @@ namespace MES.Controllers
             var result = TranslateMessage(await _messageGroupService.Update(group));
             try
             {
-                await _unitOfWork.CommitAsync();
+                await SaveChanges();
                 result.Add(SuccessMessage());
                 TempData.Put("NotificationList", result);
                 return RedirectToAction(nameof(UserGroups));
@@ -792,7 +788,7 @@ namespace MES.Controllers
             {
                 if (!result.Any(a => a.Type == ViewNotificationTypes.error))
                 {
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
                     result.Add(SuccessMessage());
                 }
 

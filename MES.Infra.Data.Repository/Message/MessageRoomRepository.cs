@@ -1,10 +1,12 @@
 ﻿using MES.Application.Library.Enums;
+using MES.Application.Library.PresentationNotifier;
 using MES.Domain.DirectCommands.Message.MessageRoom;
 using MES.Domain.Interfaces.Message;
 using MES.Domain.Models.Message;
 using MES.Infra.Data.Base;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -119,9 +121,9 @@ namespace MES.Infra.Data.Repository.Message
                           select c).AnyAsync();
         }
 
-        private bool Validation(CommandType commandType, MessageRoom MessageRoom)
+        private List<PresentationNotifierModel> Validation(CommandType commandType, MessageRoom MessageRoom)
         {
-           return true;
+          return new List<PresentationNotifierModel>();
         }
     }
 }

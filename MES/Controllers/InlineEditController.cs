@@ -6,11 +6,14 @@ using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Extenstions;
 using MES.Domain.Base.Interfaces;
+using MES.Hubs;
 using MES.Mvc.Helpers;
 using MES.Mvc.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Localization;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
@@ -23,7 +26,6 @@ namespace MES.Mvc.Controllers
     [SubModule("System", "SYS")]
     public class InlineEditController : BaseController
     {
-        private readonly IUnitOfWork _unitOfWork;
         private readonly IMemoryCache _memoryCache;
         private readonly ISystemUserService _userService;
         private readonly ISystemTranslateService _systemTranslateService;
@@ -37,9 +39,9 @@ namespace MES.Mvc.Controllers
         private readonly ISupportTicketingTypeService _supportTicketingTypeService;
         private readonly ISystemRouteService _systemRouteService;
 
-        public InlineEditController(IUnitOfWork unitOfWork, IMemoryCache memoryCache, ISystemUserService userService, ISystemTranslateService systemTranslateService, IMessageGroupService messageGroupService, ISystemNavigationMapTypeService systemNavigationMapTypeService, ISchedulerActionService schedulerActionService, ISchedulerPlanService schedulerPlanService, ISystemModelService systemModelService, ISystemModelPropertyService systemModelPropertyService, ISupportTicketingSupporterService supportTicketingSupporterService, ISupportTicketingTypeService supportTicketingTypeService, ISystemRouteService systemRouteService)
+        public InlineEditController(IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, IStringLocalizer<MessageResource> localizer, IMemoryCache memoryCache, ISystemUserService userService, ISystemTranslateService systemTranslateService, IMessageGroupService messageGroupService, ISystemNavigationMapTypeService systemNavigationMapTypeService, ISchedulerActionService schedulerActionService, ISchedulerPlanService schedulerPlanService, ISystemModelService systemModelService, ISystemModelPropertyService systemModelPropertyService, ISupportTicketingSupporterService supportTicketingSupporterService, ISupportTicketingTypeService supportTicketingTypeService, ISystemRouteService systemRouteService)
+        : base(unitOfWork, systemHub, localizer)
         {
-            _unitOfWork = unitOfWork;
             _memoryCache = memoryCache;
             _userService = userService;
             _systemTranslateService = systemTranslateService;
@@ -78,7 +80,7 @@ namespace MES.Mvc.Controllers
                 try
                 {
                     await _userService.Update(item);
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
                 }
                 catch (Exception e)
                 {
@@ -130,7 +132,7 @@ namespace MES.Mvc.Controllers
                 try
                 {
                     await _systemTranslateService.Update(item);
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
                 }
                 catch (Exception e)
                 {
@@ -174,7 +176,7 @@ namespace MES.Mvc.Controllers
             try
             {
                 await _messageGroupService.Update(item);
-                await _unitOfWork.CommitAsync();
+                await SaveChanges();
             }
             catch (Exception e)
             {
@@ -199,7 +201,7 @@ namespace MES.Mvc.Controllers
             try
             {
                 await _messageGroupService.Update(item);
-                await _unitOfWork.CommitAsync();
+                await SaveChanges();
             }
             catch (Exception e)
             {
@@ -224,7 +226,7 @@ namespace MES.Mvc.Controllers
             try
             {
                 await _systemNavigationMapTypeService.Update(item);
-                await _unitOfWork.CommitAsync();
+                await SaveChanges();
             }
             catch (Exception e)
             {
@@ -249,7 +251,7 @@ namespace MES.Mvc.Controllers
             try
             {
                 await _schedulerActionService.Update(item);
-                await _unitOfWork.CommitAsync();
+                await SaveChanges();
             }
             catch (Exception e)
             {
@@ -274,7 +276,7 @@ namespace MES.Mvc.Controllers
             try
             {
                 await _schedulerPlanService.Update(item);
-                await _unitOfWork.CommitAsync();
+                await SaveChanges();
             }
             catch (Exception e)
             {
@@ -299,7 +301,7 @@ namespace MES.Mvc.Controllers
             try
             {
                 await _systemModelService.Update(item);
-                await _unitOfWork.CommitAsync();
+                await SaveChanges();
             }
             catch (Exception e)
             {
@@ -324,7 +326,7 @@ namespace MES.Mvc.Controllers
             try
             {
                 await _systemModelPropertyService.Update(item);
-                await _unitOfWork.CommitAsync();
+                await SaveChanges();
             }
             catch (Exception e)
             {
@@ -349,7 +351,7 @@ namespace MES.Mvc.Controllers
             try
             {
                 await _supportTicketingSupporterService.Update(item);
-                await _unitOfWork.CommitAsync();
+                await SaveChanges();
             }
             catch (Exception e)
             {
@@ -376,7 +378,7 @@ namespace MES.Mvc.Controllers
             try
             {
                 await _supportTicketingTypeService.Update(item);
-                await _unitOfWork.CommitAsync();
+                await SaveChanges();
             }
             catch (Exception e)
             {
@@ -407,7 +409,7 @@ namespace MES.Mvc.Controllers
             try
             {
                 await _systemRouteService.Update(item);
-                await _unitOfWork.CommitAsync();
+                await SaveChanges();
             }
             catch (Exception e)
             {

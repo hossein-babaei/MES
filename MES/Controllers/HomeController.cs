@@ -46,6 +46,7 @@ using MongoDB.Bson;
 using MES.Application.Web.Security;
 using MES.Application.Web.Extensions;
 using MES.Mvc.Helpers;
+using Microsoft.Extensions.Localization;
 
 namespace MES.Controllers
 {
@@ -54,26 +55,23 @@ namespace MES.Controllers
     public class HomeController : BaseController
     {
 
-        private readonly IUnitOfWork _unitOfWork;
         private readonly ApplicationDbContext db;
         private readonly IDistributedCache _distributedCache;
         private readonly IMemoryCache _memoryCache;
         private readonly ILogger<HomeController> _logger;
-        private readonly IHubContext<SystemHub> _systemHub;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly LogDetailService _logMonitorService;
         private readonly SystemSubModuleMongoService _systemSubModuleMongoService;
         private readonly ISystemHelpService _systemHelpService;
         private readonly ISystemLanguageService _systemLanguageService;
 
-        public HomeController(IUnitOfWork unitOfWork, ApplicationDbContext context, IDistributedCache distributedCache, IMemoryCache memoryCache, ILogger<HomeController> logger, IHubContext<SystemHub> systemHub, UserManager<ApplicationUser> userManager, LogDetailService logMonitorService, SystemSubModuleMongoService systemSubModuleMongoService, ISystemHelpService systemHelpService, ISystemLanguageService systemLanguageService)
+        public HomeController(IUnitOfWork unitOfWork, IStringLocalizer<MessageResource> localizer, ApplicationDbContext context, IDistributedCache distributedCache, IMemoryCache memoryCache, ILogger<HomeController> logger, IHubContext<SystemHub> systemHub, UserManager<ApplicationUser> userManager, LogDetailService logMonitorService, SystemSubModuleMongoService systemSubModuleMongoService, ISystemHelpService systemHelpService, ISystemLanguageService systemLanguageService)
+             : base(unitOfWork, systemHub, localizer)
         {
-            _unitOfWork = unitOfWork;
             db = context;
             _distributedCache = distributedCache;
             _memoryCache = memoryCache;
             _logger = logger;
-            _systemHub = systemHub;
             _userManager = userManager;
             _logMonitorService = logMonitorService;
             _systemSubModuleMongoService = systemSubModuleMongoService;

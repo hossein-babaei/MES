@@ -7,6 +7,7 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using MES.Application.Library.PresentationNotifier;
 
 namespace MES.Infra.Data.Repository.System
 {
@@ -148,9 +149,9 @@ namespace MES.Infra.Data.Repository.System
             return data;
         }
 
-        private bool Validation(CommandType commandType, SystemFunction systemFunction)
+        private List<PresentationNotifierModel> Validation(CommandType commandType, SystemFunction systemFunction)
         {
-           return true;
+          return new List<PresentationNotifierModel>();
         }
     }
 }

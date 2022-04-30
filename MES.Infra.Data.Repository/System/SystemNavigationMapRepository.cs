@@ -1,4 +1,5 @@
 ﻿using MES.Application.Library.Enums;
+using MES.Application.Library.PresentationNotifier;
 using MES.Domain.DirectCommands.System.SystemNavigationMap;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
@@ -65,9 +66,9 @@ namespace MES.Infra.Data.Repository.System
                    };
         }
 
-        private bool Validation(CommandType commandType, SystemNavigationMap systemNavigationMap)
+        private List<PresentationNotifierModel> Validation(CommandType commandType, SystemNavigationMap systemNavigationMap)
         {
-           return true;
+          return new List<PresentationNotifierModel>();
         }
     }
 }

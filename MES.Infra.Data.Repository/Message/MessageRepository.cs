@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
+using MES.Application.Library.PresentationNotifier;
 
 namespace MES.Infra.Data.Repository.Message
 {
@@ -23,9 +24,9 @@ namespace MES.Infra.Data.Repository.Message
                           select b.Id).OrderBy(a => a).ToListAsync();
         }
 
-        private bool Validation(CommandType commandType, Domain.Models.Message.Message Message)
+        private List<PresentationNotifierModel> Validation(CommandType commandType, Domain.Models.Message.Message Message)
         {
-           return true;
+           return new List<PresentationNotifierModel>();
         }
     }
 }

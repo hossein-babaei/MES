@@ -27,6 +27,8 @@ using MES.Application.Library.StaticContents;
 using MES.Application.Interfaces;
 using X.PagedList;
 using MES.Application.ViewModels.System;
+using Microsoft.AspNetCore.SignalR;
+using MES.Hubs;
 
 namespace MES.Controllers
 {
@@ -38,7 +40,6 @@ namespace MES.Controllers
         private readonly IWebHostEnvironment _environment;
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IUnitOfWork _unitOfWork;
         private readonly ISystemSubModuleService _systemSubModuleService;
         private readonly ISystemFunctionService _systemFunctionService;
         private readonly ISupportTicketingTypeService _supportTicketingTypeService;
@@ -48,18 +49,17 @@ namespace MES.Controllers
         private readonly ISupportTicketingSupporterAccessService _supportTicketingSupporterAccessService;
         private readonly IAdvancedSearchService _advancedSearch;
 
-        public SupportTicketingController(IWebHostEnvironment environment, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, ISupportTicketingTypeService supportTicketingTypeService, ISupportTicketingRoomService supportTicketingRoomService, ISupportTicketingMessageService supportTicketingMessageService, ISupportTicketingSupporterService supportTicketingSupporterService, ISupportTicketingSupporterAccessService supportTicketingSupporterAccessService, IUnitOfWork unitOfWork, ISystemSubModuleService systemSubModuleService, ISystemFunctionService systemFunctionService, IAdvancedSearchService advancedSearch)
+        public SupportTicketingController(IHubContext<SystemHub> systemHub, IWebHostEnvironment environment, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, ISupportTicketingTypeService supportTicketingTypeService, ISupportTicketingRoomService supportTicketingRoomService, ISupportTicketingMessageService supportTicketingMessageService, ISupportTicketingSupporterService supportTicketingSupporterService, ISupportTicketingSupporterAccessService supportTicketingSupporterAccessService, IUnitOfWork unitOfWork, ISystemSubModuleService systemSubModuleService, ISystemFunctionService systemFunctionService, IAdvancedSearchService advancedSearch)
+        : base(unitOfWork, systemHub, localizer)
         {
             _environment = environment;
             _notification = notification;
             _userManager = userManager;
-            _localizer = localizer;
             _supportTicketingTypeService = supportTicketingTypeService;
             _supportTicketingRoomService = supportTicketingRoomService;
             _supportTicketingMessageService = supportTicketingMessageService;
             _supportTicketingSupporterService = supportTicketingSupporterService;
             _supportTicketingSupporterAccessService = supportTicketingSupporterAccessService;
-            _unitOfWork = unitOfWork;
             _systemSubModuleService = systemSubModuleService;
             _systemFunctionService = systemFunctionService;
             _advancedSearch = advancedSearch;
@@ -155,7 +155,7 @@ namespace MES.Controllers
 
             try
             {
-                await _unitOfWork.CommitAsync();
+                await SaveChanges();
             }
             catch (Exception e)
             {
@@ -202,7 +202,7 @@ namespace MES.Controllers
 
             try
             {
-                await _unitOfWork.CommitAsync();
+                await SaveChanges();
             }
             catch (Exception e)
             {
@@ -310,7 +310,7 @@ namespace MES.Controllers
                 var result = TranslateMessage(await _supportTicketingRoomService.Update(roomInfo));
                 if (!result.Any(a => a.Type == ViewNotificationTypes.error))
                 {
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
                 }
                 return Json(new { msg = _localizer["Your ticket has been closed."].ToString(), status = "success" });
             }
@@ -437,7 +437,7 @@ namespace MES.Controllers
             var result = TranslateMessage(await _supportTicketingRoomService.Update(roomInfo));
             try
             {
-                await _unitOfWork.CommitAsync();
+                await SaveChanges();
                 result.Add(SuccessMessage());
             }
             catch (Exception e)
@@ -572,7 +572,7 @@ namespace MES.Controllers
             if (!result.Any(a => a.Type == ViewNotificationTypes.error))
                 try
                 {
-                    await _unitOfWork.CommitAsync(); 
+                    await SaveChanges(); 
                     result.Add(SuccessMessage());
                     TempData.Put("NotificationList", result);
                     return RedirectToAction(nameof(Supporters));
@@ -596,7 +596,7 @@ namespace MES.Controllers
             if (!result.Any(a => a.Type == ViewNotificationTypes.error))
                 try
                 {
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
                     result.Add(SuccessMessage());
                 }
                 catch (Exception e)
@@ -654,7 +654,7 @@ namespace MES.Controllers
             if (!result.Any(a => a.Type == ViewNotificationTypes.error))
                 try
                 {
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
                     result.Add(SuccessMessage());
                 }
                 catch (Exception e)
@@ -692,7 +692,7 @@ namespace MES.Controllers
             if (!result.Any(a => a.Type == ViewNotificationTypes.error))
                 try
                 {
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
                     result.Add(SuccessMessage());
                 }
                 catch (Exception e)
@@ -714,7 +714,7 @@ namespace MES.Controllers
             if (!result.Any(a => a.Type == ViewNotificationTypes.error))
                 try
                 {
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
                     result.Add(SuccessMessage());
                 }
                 catch (Exception e)

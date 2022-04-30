@@ -7,6 +7,7 @@ using System.Linq;
 using MES.Application.Library.Enums;
 using MES.Domain.DirectCommands.Workflow.WorkflowMessage;
 using Microsoft.EntityFrameworkCore;
+using MES.Application.Library.PresentationNotifier;
 
 namespace MES.Infra.Data.Repository.Workflow
 {
@@ -14,9 +15,9 @@ namespace MES.Infra.Data.Repository.Workflow
     {
         public WorkflowMessageRepository(DbFactory dbFactory) : base(dbFactory) { _validation = Validation; }
 
-        private bool Validation(CommandType commandType, WorkflowMessage workflowMessage)
+        private List<PresentationNotifierModel> Validation(CommandType commandType, WorkflowMessage workflowMessage)
         {
-            return true;
+           return new List<PresentationNotifierModel>();
         }
 
         public IQueryable<GetWorkflowMessageSidebarCommand> GetWorkflowSidebarMessages(string userId, string requestType, string categoryRowId, string status, bool isDone)

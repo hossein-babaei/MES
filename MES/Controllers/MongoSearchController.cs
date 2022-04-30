@@ -4,6 +4,8 @@ using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Models;
 using MES.Application.ViewModels.System;
+using MES.Domain.Base.Interfaces;
+using MES.Hubs;
 using MES.Infra.Data.MongoClient;
 using MES.Infra.Data.MongoClient.Models;
 using MES.Infra.Data.MongoClient.SearchModels;
@@ -12,8 +14,10 @@ using MES.Mvc.Helpers;
 using MES.Mvc.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Localization;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using Newtonsoft.Json;
@@ -37,7 +41,8 @@ namespace MES.Mvc.Controllers
         private readonly ISystemLanguageService _systemLanguageService;
         private readonly ISystemTranslateService _systemTranslateService;
 
-        public MongoSearchController(IMapper autoMapper, IDistributedCache distributedCache, IMemoryCache memoryCache, LogMonitorService logMonitorService, ISystemLanguageService systemLanguageService, ISystemTranslateService systemTranslateService)
+        public MongoSearchController(IUnitOfWork unitOfWork, IStringLocalizer<MessageResource> localizer, IHubContext<SystemHub> systemHub, IMapper autoMapper, IDistributedCache distributedCache, IMemoryCache memoryCache, LogMonitorService logMonitorService, ISystemLanguageService systemLanguageService, ISystemTranslateService systemTranslateService)
+        : base(unitOfWork, systemHub, localizer)
         {
             _autoMapper = autoMapper;
             _distributedCache = distributedCache;

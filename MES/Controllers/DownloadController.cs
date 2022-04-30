@@ -3,10 +3,15 @@ using MES.Application.Interfaces.SupportTicketing;
 using MES.Application.Interfaces.System;
 using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
+using MES.Domain.Base.Interfaces;
+using MES.Hubs;
 using MES.Mvc.Helpers;
+using MES.Mvc.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.Localization;
 using System.ComponentModel.DataAnnotations;
 using System.IO;
 using System.Threading.Tasks;
@@ -23,7 +28,8 @@ namespace MES.Controllers
         private readonly IMessageService _messageService;
         private readonly ISupportTicketingMessageService _supportTicketingMessageService;
 
-        public DownloadController(IWebHostEnvironment environment, ISystemAttachmentService attachmentService, IMessageService messageService, ISupportTicketingMessageService supportTicketingMessageService)
+        public DownloadController(IUnitOfWork unitOfWork, IStringLocalizer<MessageResource> localizer, IHubContext<SystemHub> systemHub, IWebHostEnvironment environment, ISystemAttachmentService attachmentService, IMessageService messageService, ISupportTicketingMessageService supportTicketingMessageService)
+        : base(unitOfWork, systemHub, localizer)
         {
             _environment = environment;
             _attachmentService = attachmentService;

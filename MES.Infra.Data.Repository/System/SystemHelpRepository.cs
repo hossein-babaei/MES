@@ -1,8 +1,10 @@
 ﻿using MES.Application.Library.Enums;
+using MES.Application.Library.PresentationNotifier;
 using MES.Domain.DirectCommands.System.SystemHelp;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
 using MES.Infra.Data.Base;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace MES.Infra.Data.Repository.System
@@ -26,9 +28,9 @@ namespace MES.Infra.Data.Repository.System
             return query;
         }
 
-        private bool Validation(CommandType commandType, SystemHelp systemHelp)
+        private List<PresentationNotifierModel> Validation(CommandType commandType, SystemHelp systemHelp)
         {
-           return true;
+          return new List<PresentationNotifierModel>();
         }
     }
 }

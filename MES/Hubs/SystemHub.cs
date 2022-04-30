@@ -17,6 +17,16 @@ namespace MES.Hubs
             _userManager = userManager;
         }
 
+        public async Task JoinGroup(string groupName)
+        {
+            await Groups.AddToGroupAsync(Context.ConnectionId, groupName);
+        }
+
+        public async Task LeaveGroup(string groupName)
+        {
+            await Groups.RemoveFromGroupAsync(Context.ConnectionId, groupName);
+        }
+
         public override async Task OnDisconnectedAsync(Exception exception)
         {
             await Groups.RemoveFromGroupAsync(Context.ConnectionId, _userManager.GetUserId(Context.User));
@@ -24,7 +34,9 @@ namespace MES.Hubs
             var httpcontext = Context.GetHttpContext();
             var pname = httpcontext.Request.Query["path"]; 
             if (pname.Equals("/Account/UsersMonitor"))
-                await Groups.RemoveFromGroupAsync(Context.ConnectionId, "UsersMonitor");
+                await LeaveGroup("UsersMonitor");
+
+            await LeaveGroup(pname);
 
             await base.OnDisconnectedAsync(exception);
         }
@@ -36,7 +48,9 @@ namespace MES.Hubs
             var httpcontext = Context.GetHttpContext();
             var pname = httpcontext.Request.Query["path"];
             if (pname.Equals("/Account/UsersMonitor"))
-                await Groups.AddToGroupAsync(Context.ConnectionId, "UsersMonitor");
+                await JoinGroup("UsersMonitor");
+
+            await JoinGroup(pname);
 
             await base.OnConnectedAsync();
         }

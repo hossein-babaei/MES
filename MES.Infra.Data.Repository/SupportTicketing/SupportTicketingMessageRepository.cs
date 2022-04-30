@@ -1,7 +1,9 @@
 ﻿using MES.Application.Library.Enums;
+using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Interfaces.SupportTicketing;
 using MES.Domain.Models;
 using MES.Infra.Data.Base;
+using System.Collections.Generic;
 
 namespace MES.Infra.Data.Repository.SupportTicketing
 {
@@ -9,9 +11,9 @@ namespace MES.Infra.Data.Repository.SupportTicketing
     {
         public SupportTicketingMessageRepository(DbFactory dbFactory) : base(dbFactory) { _validation = Validation; }
 
-        private bool Validation(CommandType commandType, SupportTicketingMessage SupportTicketingMessage)
+        private List<PresentationNotifierModel> Validation(CommandType commandType, SupportTicketingMessage SupportTicketingMessage)
         {
-            return true;
+           return new List<PresentationNotifierModel>();
         }
     }
 }

@@ -25,6 +25,8 @@ using MES.Application.Library.StaticContents;
 using MES.Application.Interfaces;
 using Microsoft.Extensions.Caching.Memory;
 using MES.Application.Library.Extensions;
+using Microsoft.AspNetCore.SignalR;
+using MES.Hubs;
 
 namespace MES.Controllers
 {
@@ -33,7 +35,6 @@ namespace MES.Controllers
     [SubModule("System", "SYS")]
     public class FunctionController : BaseController
     {
-        private readonly IUnitOfWork _unitOfWork;
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IMemoryCacheEntryUpdater _memoryCacheEntryUpdater;
@@ -44,12 +45,11 @@ namespace MES.Controllers
         private readonly IAdvancedSearchService _advancedSearch;
         private readonly IMemoryCache _memoryCache;
 
-        public FunctionController(IUnitOfWork unitOfWork, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IMemoryCacheEntryUpdater memoryCacheEntryUpdater, ISystemRouteService systemRouteService, ISystemSubModuleService systemSubModuleService, ISystemFunctionService systemFunctionService, ISystemLanguageService systemLanguageService, IAdvancedSearchService advancedSearch, IMemoryCache memoryCache)
+        public FunctionController(IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IMemoryCacheEntryUpdater memoryCacheEntryUpdater, ISystemRouteService systemRouteService, ISystemSubModuleService systemSubModuleService, ISystemFunctionService systemFunctionService, ISystemLanguageService systemLanguageService, IAdvancedSearchService advancedSearch, IMemoryCache memoryCache)
+        : base(unitOfWork, systemHub, localizer)
         {
-            _unitOfWork = unitOfWork;
             _notification = notification;
             _userManager = userManager;
-            _localizer = localizer;
             _memoryCacheEntryUpdater = memoryCacheEntryUpdater;
             _systemRouteService = systemRouteService;
             _systemSubModuleService = systemSubModuleService;
@@ -172,7 +172,7 @@ namespace MES.Controllers
                 var result = _systemFunctionService.EditSystemFunctionWithTranslate(f, culture);
                 try
                 {
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
 
                     //updating cache
                     await _memoryCacheEntryUpdater.UpdateSecurityRouteWithFunctionCache(culture);

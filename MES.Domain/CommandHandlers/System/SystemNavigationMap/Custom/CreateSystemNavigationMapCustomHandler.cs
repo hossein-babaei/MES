@@ -116,10 +116,9 @@ namespace MES.Domain.CommandHandlers.System.SystemNavigationMap.Custom
 
                 await _executeSqlRawAsync.CreateNavigationMapTreeId(nMap.Id);
             }
-            catch (global::System.Exception)
+            catch (global::System.Exception ex)
             {
-
-                throw;
+                throw new global::System.Exception(ex.Message, ex.InnerException);
             }
             //end of translation section
             return await Task.FromResult(_notifier.GetAll());

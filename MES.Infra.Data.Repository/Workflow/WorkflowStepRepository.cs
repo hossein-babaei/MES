@@ -1,10 +1,12 @@
 ﻿using MES.Application.Library.Enums;
+using MES.Application.Library.PresentationNotifier;
 using MES.Domain.DirectCommands.Workflow.WorkflowStep;
 using MES.Domain.Interfaces.Workflow;
 using MES.Domain.Models.Workflow;
 using MES.Infra.Data.Base;
 using Microsoft.EntityFrameworkCore;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace MES.Infra.Data.Repository.Workflow
@@ -56,9 +58,9 @@ namespace MES.Infra.Data.Repository.Workflow
                    };
         }
 
-        private bool Validation(CommandType commandType, WorkflowStep workflowStep)
+        private List<PresentationNotifierModel> Validation(CommandType commandType, WorkflowStep workflowStep)
         {
-            return true;
+           return new List<PresentationNotifierModel>();
         }
     }
 }

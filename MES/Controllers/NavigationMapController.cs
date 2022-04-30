@@ -34,6 +34,8 @@ using MES.Application.Interfaces;
 using MES.Application.Library.Extensions;
 using System.Linq.Expressions;
 using System.Linq.Dynamic.Core;
+using Microsoft.AspNetCore.SignalR;
+using MES.Hubs;
 
 namespace MES.Controllers
 {
@@ -52,7 +54,6 @@ namespace MES.Controllers
         private readonly ISystemNavigationMapService _systemNavigationMapService;
         private readonly ISystemNavigationMapIconGalleryService _systemNavigationMapIconGalleryService;
         private readonly ISystemLanguageService _systemLanguageService;
-        private readonly IUnitOfWork _unitOfWork;
         private readonly IAdvancedSearchService _advancedSearch;
 
         public NavigationMapController(
@@ -66,9 +67,10 @@ namespace MES.Controllers
             ISystemNavigationMapTypeService systemNavigationMapTypeService,
             ISystemLanguageService systemLanguageService,
             IUnitOfWork unitOfWork,
+            IHubContext<SystemHub> systemHub,
             ISystemNavigationMapService systemNavigationMapService,
             ISystemNavigationMapIconGalleryService systemNavigationMapIconGalleryService, 
-            IAdvancedSearchService advancedSearch)
+            IAdvancedSearchService advancedSearch) : base(unitOfWork, systemHub, localizer)
         {
             db = context;
             _memoryCache = memoryCache;
@@ -79,7 +81,6 @@ namespace MES.Controllers
             _memoryCacheEntryUpdater = memoryCacheEntryUpdater;
             _systemNavigationMapTypeService = systemNavigationMapTypeService;
             _systemLanguageService = systemLanguageService;
-            _unitOfWork = unitOfWork;
             _systemNavigationMapService = systemNavigationMapService;
             _systemNavigationMapIconGalleryService = systemNavigationMapIconGalleryService;
             _advancedSearch = advancedSearch;
@@ -453,7 +454,7 @@ namespace MES.Controllers
 
                 try
                 {
-                    await _unitOfWork.CommitAsync(); 
+                    await SaveChanges();; 
 
                     //updating cache
                     await _memoryCacheEntryUpdater.UpdateNavigationMapTypeCache();
@@ -494,7 +495,7 @@ namespace MES.Controllers
 
                 try
                 {
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();;
 
                     //updating cache
                     await _memoryCacheEntryUpdater.UpdateNavigationMapTypeCache();
@@ -585,7 +586,7 @@ namespace MES.Controllers
             var result = TranslateMessage(await _systemNavigationMapIconGalleryService.Create(new SystemNavigationMapIconGalleryViewModel { IconName = fileName }));
             try
             {
-                await _unitOfWork.CommitAsync();
+                await SaveChanges();;
 
                 result.Add(SuccessMessage());
             }

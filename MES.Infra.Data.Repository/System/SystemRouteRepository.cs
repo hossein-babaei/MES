@@ -1,10 +1,12 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Library.Enums;
+using MES.Application.Library.PresentationNotifier;
 using MES.Domain.DirectCommands.System.SystemRoute;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
 using MES.Infra.Data.Base;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace MES.Infra.Data.Repository.System
@@ -25,9 +27,9 @@ namespace MES.Infra.Data.Repository.System
             return db.SystemSecurityRoutesView.ProjectTo<SystemRouteWithFunctionCommand>(_autoMapper.ConfigurationProvider);
         }
 
-        private bool Validation(CommandType commandType, SystemRoute systemRoute)
+        private List<PresentationNotifierModel> Validation(CommandType commandType, SystemRoute systemRoute)
         {
-           return true;
+          return new List<PresentationNotifierModel>();
         }
     }
 }

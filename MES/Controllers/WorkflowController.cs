@@ -7,11 +7,14 @@ using MES.Application.Library.Extenstions;
 using MES.Application.ViewModels.System;
 using MES.Domain.Base.Interfaces;
 using MES.Domain.Models;
+using MES.Hubs;
+using MES.Mvc.Helpers;
 using MES.Mvc.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using RestSharp;
@@ -26,24 +29,21 @@ namespace MES.Mvc.Controllers
     [Authorize("Authorization")]
     [Module("Administration")]
     [SubModule("System", "SYS")]
-    public class WorkflowController : Controller
+    public class WorkflowController : BaseController
     {
         private readonly IWebHostEnvironment _environment;
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IStringLocalizer<MessageResource> _localizer;
-        private readonly IUnitOfWork _unitOfWork;
         private readonly IWorkflowStepService _stepService;
         private readonly ISystemAttachmentService _systemAttachmentService;
         private readonly IWorkflowMessageService _messageService;
         private readonly IWorkflowRecipientService _recipientService;
         private readonly IWorkflowMessageCategoryService _messageCategoryService;
 
-        public WorkflowController(IWebHostEnvironment environment, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, IWorkflowStepService stepService, ISystemAttachmentService systemAttachmentService, IWorkflowMessageService messageService, IWorkflowRecipientService recipientService, IWorkflowMessageCategoryService messageCategoryService)
+        public WorkflowController(IHubContext<SystemHub> systemHub, IWebHostEnvironment environment, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, IWorkflowStepService stepService, ISystemAttachmentService systemAttachmentService, IWorkflowMessageService messageService, IWorkflowRecipientService recipientService, IWorkflowMessageCategoryService messageCategoryService)
+        : base(unitOfWork, systemHub, localizer)
         {
             _environment = environment;
             _userManager = userManager;
-            _localizer = localizer;
-            _unitOfWork = unitOfWork;
             _stepService = stepService;
             _systemAttachmentService = systemAttachmentService;
             _messageService = messageService;
@@ -98,7 +98,7 @@ namespace MES.Mvc.Controllers
                 if (await _recipientService.CheckUserIdInReceivers(rowId, userId))
                 {
                     await _recipientService.UpdateIsReadByMessageRowId(rowId, userId);
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
                 }
             }
 
@@ -122,7 +122,7 @@ namespace MES.Mvc.Controllers
             try
             {
                 await _recipientService.UpdateIsDeletedByMessageRowId(rowId, _userManager.GetUserId(User));
-                await _unitOfWork.CommitAsync();
+                await SaveChanges();
                 return Json(new { Message = _localizer["The operation was successful."].ToString(), Status = "success" });
             }
             catch (System.Exception e)
@@ -197,7 +197,7 @@ namespace MES.Mvc.Controllers
                 }
                 try
                 {
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
                 }
                 catch (Exception)
                 {
@@ -211,7 +211,7 @@ namespace MES.Mvc.Controllers
             if (!result.Any(a => a.Type.Equals(ViewNotificationTypes.error)))
                 try
                 {
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
                     result.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
                     {
                         Description = _localizer[Application.Library.Messages.SuccessMessage.OperationSuccess],
@@ -228,7 +228,7 @@ namespace MES.Mvc.Controllers
                         foreach (var item in fileRowIds)
                             await _systemAttachmentService.Delete(item);
 
-                        await _unitOfWork.CommitAsync();
+                        await SaveChanges();
                     }
 
                     result.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
@@ -318,7 +318,7 @@ namespace MES.Mvc.Controllers
                 }
                 try
                 {
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
                 }
                 catch (Exception)
                 {
@@ -332,7 +332,7 @@ namespace MES.Mvc.Controllers
             if (!result.Any(a => a.Type.Equals(ViewNotificationTypes.error)))
                 try
                 {
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
                     result.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
                     {
                         Description = _localizer[Application.Library.Messages.SuccessMessage.OperationSuccess],
@@ -349,7 +349,7 @@ namespace MES.Mvc.Controllers
                         foreach (var item in fileRowIds)
                             await _systemAttachmentService.Delete(item);
 
-                        await _unitOfWork.CommitAsync();
+                        await SaveChanges();
                     }
 
                     result.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
@@ -391,7 +391,7 @@ namespace MES.Mvc.Controllers
             if (!result.Any(a => a.Type.Equals(ViewNotificationTypes.error)))
                 try
                 {
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
                 }
                 catch (Exception ex)
                 {
@@ -422,7 +422,7 @@ namespace MES.Mvc.Controllers
             if (!result.Any(a => a.Type.Equals(ViewNotificationTypes.error)))
                 try
                 {
-                    await _unitOfWork.CommitAsync();
+                    await SaveChanges();
                 }
                 catch (Exception ex)
                 {

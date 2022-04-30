@@ -1,16 +1,19 @@
-﻿using MES.Mvc.Helpers;
+﻿using MES.Domain.Base.Interfaces;
+using MES.Hubs;
+using MES.Mvc.Helpers;
 using MES.Mvc.Models;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Localization;
 
 namespace MES.Controllers
 {
     public class ErrorController : BaseController
     {
-        public ErrorController(IStringLocalizer<MessageResource> localizer)
+        public ErrorController(IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, IStringLocalizer<MessageResource> localizer)
+        : base(unitOfWork, systemHub, localizer)
         {
-            _localizer = localizer;
         }
 
         [Route("error/{statusCode}")]

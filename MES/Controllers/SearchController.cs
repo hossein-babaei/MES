@@ -17,6 +17,9 @@ using MES.Application.Library.Models;
 using MES.Application.Web.Extensions;
 using Microsoft.Extensions.Localization;
 using MES.Mvc.Helpers;
+using MES.Domain.Base.Interfaces;
+using Microsoft.AspNetCore.SignalR;
+using MES.Hubs;
 
 namespace MES.Mvc.Controllers
 {
@@ -33,14 +36,14 @@ namespace MES.Mvc.Controllers
 
         private readonly IStringLocalizer<ViewResource> _viewLocalizer;
 
-        public SearchController(IMemoryCache memoryCache, IDistributedCache distributedCache, ISystemUserService userService, IAdvancedSearchService advancedSearch, IMapper autoMapper, IStringLocalizer<MessageResource> localizer, ISystemLoginSliderService loginSliderService, ISystemLanguageService systemLanguageService, ISystemTranslateService systemTranslateService, IStringLocalizer<ViewResource> viewLocalizer)
+        public SearchController(IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, IMemoryCache memoryCache, IDistributedCache distributedCache, ISystemUserService userService, IAdvancedSearchService advancedSearch, IMapper autoMapper, IStringLocalizer<MessageResource> localizer, ISystemLoginSliderService loginSliderService, ISystemLanguageService systemLanguageService, ISystemTranslateService systemTranslateService, IStringLocalizer<ViewResource> viewLocalizer)
+        : base(unitOfWork, systemHub, localizer)
         {
             _memoryCache = memoryCache;
             _distributedCache = distributedCache;
             _userService = userService;
             _advancedSearch = advancedSearch;
             _autoMapper = autoMapper;
-            _localizer = localizer;
             _loginSliderService = loginSliderService;
             _systemLanguageService = systemLanguageService;
             _systemTranslateService = systemTranslateService;

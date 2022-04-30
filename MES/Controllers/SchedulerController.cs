@@ -23,6 +23,8 @@ using MES.Application.Library.PresentationNotifier;
 using MES.Application.Library.StaticContents;
 using X.PagedList;
 using MES.Application.Interfaces;
+using Microsoft.AspNetCore.SignalR;
+using MES.Hubs;
 
 namespace MES.Controllers
 {
@@ -35,20 +37,18 @@ namespace MES.Controllers
         private readonly ISchedulerFactory _scheduler;
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IUnitOfWork _unitOfWork;
         private readonly ISchedulerActionService _schedulerActionService;
         private readonly ISchedulerPlanService _schedulerPlanService;
         private readonly ISchedulerActionPlanService _schedulerActionPlanService;
         private readonly IAdvancedSearchService _advancedSearch;
 
 
-        public SchedulerController(ISchedulerFactory scheduler, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, ISchedulerActionService schedulerActionService, ISchedulerPlanService schedulerPlanService, ISchedulerActionPlanService schedulerActionPlanService, IAdvancedSearchService advancedSearch)
+        public SchedulerController(IHubContext<SystemHub> systemHub, ISchedulerFactory scheduler, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, ISchedulerActionService schedulerActionService, ISchedulerPlanService schedulerPlanService, ISchedulerActionPlanService schedulerActionPlanService, IAdvancedSearchService advancedSearch)
+        : base(unitOfWork, systemHub, localizer)
         {
             _scheduler = scheduler;
             _notification = notification;
             _userManager = userManager;
-            _localizer = localizer;
-            _unitOfWork = unitOfWork;
             _schedulerActionService = schedulerActionService;
             _schedulerPlanService = schedulerPlanService;
             _schedulerActionPlanService = schedulerActionPlanService;

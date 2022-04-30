@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -31,7 +32,7 @@ namespace MES.Application.Web
             _memoryCache = memoryCache;
         }
 
-        public async Task<string> RenderPartialToStringAsync(ControllerContext actionContext, ViewDataDictionary viewData, string viewPath, object model, string userName)
+        public async Task<string> RenderPartialToStringAsync(ControllerContext actionContext, ViewDataDictionary viewData, string viewPath, object model, ClaimsPrincipal user)
         {
             var viewEngineResult = _razorViewEngine.GetView(viewPath, viewPath, false);
 
@@ -50,12 +51,22 @@ namespace MES.Application.Web
 
             var lines = html.Split(new[] { Environment.NewLine }, StringSplitOptions.RemoveEmptyEntries);
 
-            var result = await HandleModelPermissions(actionContext, viewData, userName, tempData, lines);
+            var result = await HandleModelPermissions(actionContext, viewData, user.Identity.Name, tempData, lines);
 
-            return result;
+            //if (result.Contains("<form data-model"))
+            //{
+            //    int startIndex = result.IndexOf("data-model=\"");
+            //    startIndex += 12;
+            //    int endIndex = result.IndexOf("\"", startIndex);
+            //    string modelName = result[startIndex..endIndex];
+
+            //    int idInputStartIndex = 
+            //}
+
+            return result.Result;
         }
 
-        public async Task<string> RenderViewToStringAsync(ControllerContext actionContext, ViewDataDictionary viewData, string viewPath, object model, string userName)
+        public async Task<string> RenderViewToStringAsync(ControllerContext actionContext, ViewDataDictionary viewData, string viewPath, object model, ClaimsPrincipal user)
         {
             var viewEngineResult = _razorViewEngine.GetView(viewPath, viewPath, false);
 
@@ -74,7 +85,8 @@ namespace MES.Application.Web
 
             var lines = viewHtml.Split(new[] { Environment.NewLine }, StringSplitOptions.RemoveEmptyEntries);
 
-            var body = await HandleModelPermissions(actionContext, viewData, userName, tempData, lines);
+            var r = await HandleModelPermissions(actionContext, viewData, user.Identity.Name, tempData, lines);
+            var body = r.Result;
 
             HandleViewSections(lines, out string scripts, out string links);
 
@@ -100,7 +112,7 @@ namespace MES.Application.Web
             return layoutHtml;
         }
 
-        private async Task<string> HandleModelPermissions(ControllerContext actionContext, ViewDataDictionary viewData, string userName, TempDataDictionary tempData, string[] lines)
+        private async Task<(string Result, string DataChangeKey)> HandleModelPermissions(ControllerContext actionContext, ViewDataDictionary viewData, string userName, TempDataDictionary tempData, string[] lines)
         {
             var sb = new StringBuilder();
             var sectionStringBuilder = new StringBuilder();
@@ -335,9 +347,9 @@ namespace MES.Application.Web
                                         sectionStringBuilder.AppendLine(lines[i][0..(lines[i].IndexOf($"</{containerTagType}") + containerTagType.Length + 3)]);
                                         sb.AppendLine(sectionStringBuilder.ToString());
                                         formSectionDenied = false;
-
-                                        lines[i] = lines[i].Remove(0, lines[i].IndexOf($"</{containerTagType}") + containerTagType.Length + 3);
                                     }
+
+                                    lines[i] = lines[i].Remove(0, lines[i].IndexOf($"</{containerTagType}") + containerTagType.Length + 3);
 
                                     sectionStringBuilder.Clear();
                                     firstOpeningContainerLine = 0;
@@ -395,7 +407,7 @@ namespace MES.Application.Web
                                         {
                                             string strToAppend = lines[startLine];
                                             if (endIndex + 1 != lines[startLine].Length)
-                                                strToAppend = lines[startLine].Remove(endIndex + 1, lines[startLine].Length - 1);
+                                                strToAppend = lines[startLine].Remove(endIndex + 1, lines[startLine].Length);
 
                                             strToAppend = strToAppend.Remove(0, startIndex);
                                             strToAppend = strToAppend[0..strToAppend.IndexOf("id=")] + attr + strToAppend[strToAppend.IndexOf("id=")..strToAppend.Length];
@@ -460,10 +472,10 @@ namespace MES.Application.Web
 
                                             string strToAppend = lines[startLine];
                                             if (endIndex + 9 != lines[startLine].Length)
-                                                strToAppend = lines[startLine].Remove(endIndex + 9, lines[startLine].Length - 1);
+                                                strToAppend = lines[startLine].Remove(endIndex + 9, lines[startLine].Length);
 
                                             strToAppend = strToAppend.Remove(0, startIndex);
-                                            strToAppend = strToAppend[0..strToAppend.IndexOf("id=")] + attr + strToAppend[strToAppend.IndexOf("id=")..(strToAppend.Length - 1)];
+                                            strToAppend = strToAppend[0..strToAppend.IndexOf("id=")] + attr + strToAppend[strToAppend.IndexOf("id=")..strToAppend.Length];
 
                                             sectionStringBuilder.AppendLine(strToAppend);
 
@@ -489,7 +501,9 @@ namespace MES.Application.Web
 
                             if (firstOpeningContainerLine > 0)
                             {
-                                sectionStringBuilder.AppendLine(lines[i]);
+                                if (!string.IsNullOrWhiteSpace(lines[i].Trim()))
+                                    sectionStringBuilder.AppendLine(lines[i]);
+
                                 continue;
                             }
                         }

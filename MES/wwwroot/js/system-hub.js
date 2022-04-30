@@ -34,6 +34,10 @@ systemHubConnection.on("DecreaseUnreadWorkflowMessageQuantity", function (quanti
     }
 });
 
+systemHubConnection.on("DataChangesMade", function () {
+    alert('Changed');
+});
+
 async function start() {
     try {
         await systemHubConnection.start().catch(function (err) {
@@ -50,3 +54,19 @@ async function start() {
 systemHubConnection.onclose(async () => { await start(); });
 
 start();
+
+$('.system-hub').on('hidden.bs.modal', async function (event) {
+    try {
+        await systemHubConnection.invoke('LeaveGroup', pathName);
+    } catch (e) {
+        console.error(e);
+    }
+});
+
+async function addToSystemHubGroup(url) {
+    try {
+        await systemHubConnection.invoke('JoinGroup', url);
+    } catch (e) {
+        console.error(e);
+    }
+}

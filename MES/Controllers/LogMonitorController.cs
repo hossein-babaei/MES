@@ -4,13 +4,18 @@ using MES.Application.Library.Extenstions;
 using MES.Application.Library.Models;
 using MES.Application.ViewModels;
 using MES.Application.ViewModels.System;
+using MES.Domain.Base.Interfaces;
+using MES.Hubs;
 using MES.Infra.Data.MongoClient.Models;
 using MES.Infra.Data.MongoClient.Services;
 using MES.Infra.Data.MongoClient.ViewModels;
 using MES.Mvc.Helpers;
+using MES.Mvc.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Localization;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -29,7 +34,8 @@ namespace MES.Mvc.Controllers
         private readonly LogMonitorService _logMonitorService;
         private readonly LogMonitorItemDetailService _logMonitorItemDetailService;
 
-        public LogMonitorController(IMemoryCache memoryCache, LogMonitorService logMonitorService, LogMonitorItemDetailService logMonitorItemDetailService)
+        public LogMonitorController(IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, IStringLocalizer<MessageResource> localizer, IMemoryCache memoryCache, LogMonitorService logMonitorService, LogMonitorItemDetailService logMonitorItemDetailService)
+        : base(unitOfWork, systemHub, localizer)
         {
             _memoryCache = memoryCache;
             _logMonitorService = logMonitorService;

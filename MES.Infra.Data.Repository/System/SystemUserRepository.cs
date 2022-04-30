@@ -1,11 +1,13 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Library.Enums;
+using MES.Application.Library.PresentationNotifier;
 using MES.Domain.DirectCommands.System.SystemUser;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
 using MES.Infra.Data.Base;
 using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace MES.Infra.Data.Repository.System
@@ -58,9 +60,9 @@ namespace MES.Infra.Data.Repository.System
             return db.SystemUserListView.FromSqlRaw(sqlQuery).ProjectTo<SystemUserListSearchCommand>(_autoMapper.ConfigurationProvider);
         }
 
-        private bool Validation(CommandType commandType, ApplicationUser applicationUser)
+        private List<PresentationNotifierModel> Validation(CommandType commandType, ApplicationUser applicationUser)
         {
-            return true;
+           return new List<PresentationNotifierModel>();
         }
     }
 }
