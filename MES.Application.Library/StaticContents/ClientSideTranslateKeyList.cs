@@ -49,7 +49,11 @@ namespace MES.Application.Library.StaticContents
                 "Normal",
                 "Antonym (!)",
                 "Status",
-                "Edit Condition"
+                "Edit Condition",
+                "Alert",
+                "Changes to the data you were editing were applied by the server.",
+                "This page will refresh in",
+                "seconds"
             };
         }
     }

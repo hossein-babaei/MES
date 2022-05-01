@@ -14,7 +14,7 @@
             </button>
         </div>
         <div class="modal-body">
-            <form asp-action="EditSystemTranslate" data-valid="1" method="post" id="edit-form" autocomplete="off">
+            <form data-model="SystemTranslateViewModel" asp-action="EditSystemTranslate" data-valid="1" method="post" id="edit-form" autocomplete="off">
                 <input asp-for="Id" type="hidden" name="Id" value="@Model.Id" />
                 <div class="container">
                     <div class="row d-flex align-items-end">
@@ -32,11 +32,11 @@
                         <div class="form-group col-12">
                             <label asp-for="Type"></label>
                             <select asp-for="Type" class="form-control select2-single">
-                                <!option value="@((byte)SystemTranslateTypes.ViewsAndContents)" @if (Model.Type.Equals((byte)SystemTranslateTypes.ViewsAndContents)) { <text> selected="selected" </text> }>@Localizer["Contents"]</!option>
-                                <!option value="@((byte)SystemTranslateTypes.ControllerMessages)" @if (Model.Type.Equals((byte)SystemTranslateTypes.ControllerMessages)) { <text> selected="selected" </text> }>@Localizer["System messages"]</!option>
-                                <!option value="@((byte)SystemTranslateTypes.DataAnnotations)" @if (Model.Type.Equals((byte)SystemTranslateTypes.DataAnnotations)) { <text> selected="selected" </text> }>@Localizer["Data annotations"]</!option>
-                                <!option value="@((byte)SystemTranslateTypes.PageTitle)" @if (Model.Type.Equals((byte)SystemTranslateTypes.PageTitle)) { <text> selected="selected" </text> }>@Localizer["Page title"]</!option>
-                                <!option value="@((byte)SystemTranslateTypes.NavigationMap)" @if (Model.Type.Equals((byte)SystemTranslateTypes.NavigationMap)) { <text> selected="selected" </text> }>@Localizer["Navigation map"]</!option>
+                                <!option value="@((byte)SystemTranslateTypes.ViewsAndContents)" @if (Model.Type.Equals(SystemTranslateTypes.ViewsAndContents)) { <text> selected="selected" </text> }>@Localizer["Contents"]</!option>
+                                <!option value="@((byte)SystemTranslateTypes.ControllerMessages)" @if (Model.Type.Equals(SystemTranslateTypes.ControllerMessages)) { <text> selected="selected" </text> }>@Localizer["System messages"]</!option>
+                                <!option value="@((byte)SystemTranslateTypes.DataAnnotations)" @if (Model.Type.Equals(SystemTranslateTypes.DataAnnotations)) { <text> selected="selected" </text> }>@Localizer["Data annotations"]</!option>
+                                <!option value="@((byte)SystemTranslateTypes.PageTitle)" @if (Model.Type.Equals(SystemTranslateTypes.PageTitle)) { <text> selected="selected" </text> }>@Localizer["Page title"]</!option>
+                                <!option value="@((byte)SystemTranslateTypes.NavigationMap)" @if (Model.Type.Equals(SystemTranslateTypes.NavigationMap)) { <text> selected="selected" </text> }>@Localizer["Navigation map"]</!option>
                             </select>
                             <span asp-validation-for="Type" class="text-danger"></span>
                         </div>

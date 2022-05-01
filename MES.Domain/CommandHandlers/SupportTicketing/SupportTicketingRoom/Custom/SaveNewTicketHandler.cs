@@ -53,15 +53,6 @@ namespace MES.Domain.CommandHandlers.SupportTicketing.SupportTicketingRoom.Custo
 
             _supportTicketingRoomRepository.Add(ticketRoom);
 
-            try
-            {
-                await _unitOfWork.CommitAsync();
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-
             return await Task.FromResult(_notifier.GetAll());
         }
     }

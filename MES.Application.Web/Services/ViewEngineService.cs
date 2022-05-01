@@ -53,17 +53,8 @@ namespace MES.Application.Web
 
             var result = await HandleModelPermissions(actionContext, viewData, user.Identity.Name, tempData, lines);
 
-            //if (result.Contains("<form data-model"))
-            //{
-            //    int startIndex = result.IndexOf("data-model=\"");
-            //    startIndex += 12;
-            //    int endIndex = result.IndexOf("\"", startIndex);
-            //    string modelName = result[startIndex..endIndex];
-
-            //    int idInputStartIndex = 
-            //}
-
-            return result.Result;
+            return result.Result.Insert(result.Result.IndexOf("<div class=\"modal-body\">") + 24,
+                $"<input type=\"hidden\" value=\"{result.DataChangeKey}\" id=\"DataChangeKey\" />");
         }
 
         public async Task<string> RenderViewToStringAsync(ControllerContext actionContext, ViewDataDictionary viewData, string viewPath, object model, ClaimsPrincipal user)
@@ -77,7 +68,7 @@ namespace MES.Application.Web
 
             var view = viewEngineResult.View;
             var tempData = new TempDataDictionary(actionContext.HttpContext, _tempDataProvider);
-
+   
             using var stringWriter = new StringWriter();
             var viewContext = new ViewContext(actionContext, view, viewData, tempData, stringWriter, new HtmlHelperOptions());
             await view.RenderAsync(viewContext);
@@ -119,7 +110,7 @@ namespace MES.Application.Web
             var modelAccess = _memoryCache.Get<List<UserSecurityTreeModelModel>>($"{MemoryCacheIds.UserPermissionModels}-{userName}");
 
             int startIndex = -1, startLine = 0, endIndex = -1, endLine = 0, firstOpeningContainerLine = 0, firstOpeningContainerIndex = 0, openingContainerCounter = 0, closingContainerCounter = 0;
-            string propName = "", containerTagType = "";
+            string propName = "", containerTagType = "", modelName = "", dataChangeKey = "";
             bool modelFounded = false, excludeStringBuilder = false, formSectionDenied = false;
 
             List<(int lineNo, int sbLineNo, int lineNoIndex)> removeStringBuilderList = new();
@@ -181,7 +172,8 @@ namespace MES.Application.Web
 
                     startIndex += 12;
                     endIndex = lines[i].IndexOf("\"", startIndex);
-                    modelDetail = modelAccess.FirstOrDefault(a => a.ModelName.Equals(lines[i][startIndex..endIndex]));
+                    modelName = lines[i][startIndex..endIndex];
+                    modelDetail = modelAccess.FirstOrDefault(a => a.ModelName.Equals(modelName));
                     if (modelDetail is null)
                         modelFounded = false;
 
@@ -370,6 +362,12 @@ namespace MES.Application.Web
                             {
                                 if (lines[i].Contains("<input") && !lines[i].Contains("__RequestVerificationToken"))
                                 {
+                                    if (lines[i].Contains("name=\"Id\""))
+                                    {
+                                        int indexOfValue = lines[i].IndexOf("value=");
+                                        dataChangeKey = $"{modelName}-{lines[i][(indexOfValue + 7)..lines[i].IndexOf('"', indexOfValue + 7)]}";
+                                    }
+
                                     startIndex = lines[i].IndexOf("<input");
 
                                     endIndex = lines[i].IndexOf(">");
@@ -524,7 +522,7 @@ namespace MES.Application.Web
 
 
 
-            return sb.ToString();
+            return new(sb.ToString(), dataChangeKey);
         }
 
         private static void HandleViewSections(string[] lines, out string scripts, out string links)

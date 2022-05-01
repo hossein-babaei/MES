@@ -58,6 +58,7 @@ namespace MES.Controllers
         private readonly ISystemModelPropertyService _systemModelPropertyService;
         private readonly IAdvancedSearchService _advancedSearch;
         private readonly ViewEngineService _viewEngineService;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
 
         public SettingsController(
@@ -209,6 +210,8 @@ namespace MES.Controllers
                     await SaveChanges();
 
                     result.AddRange(TranslateMessage(await _systemTranslateService.CreateSystemTranslateForNewLanguage(s.Id)));
+                    await SaveChanges();
+
                     result.Add(SuccessMessage());
                 }
                 catch (Exception e)
@@ -329,7 +332,9 @@ namespace MES.Controllers
         public async Task<IActionResult> EditSystemTranslate(string id)
         {
             ViewData["Languages"] = await _systemLanguageService.GetActiveLanguages();
-            return PartialView("~/Views/Settings/Edit/SystemTranslate.cshtml", await _systemTranslateService.Find(id));
+            
+            return Ok(await _viewEngineService.RenderPartialToStringAsync
+                (ControllerContext, ViewData, "~/Views/Settings/Edit/SystemTranslate.cshtml", await _systemTranslateService.Find(id), User));
         }
 
         [HttpPost]
@@ -346,7 +351,7 @@ namespace MES.Controllers
                     var result = TranslateMessage(await _systemTranslateService.Update(t));
                     try
                     {
-                        await SaveChanges();
+                        await SaveChanges($"{nameof(SystemTranslateViewModel)}-{t.Id}");
                         result.Add(SuccessMessage());
 
                         //create workflow info and first step
@@ -544,11 +549,11 @@ namespace MES.Controllers
         [ActionFunction("System Translate")]
         public async Task<IActionResult> SaveGroupAnnotationTranslate(string idList, string newTranslate)
         {
-            var result = new List<PresentationNotifierModel>();
+            var result = TranslateMessage(await _systemTranslateService.SaveGroupTranslate(idList, newTranslate));
 
             try
             {
-                result = TranslateMessage(await _systemTranslateService.SaveGroupTranslate(idList, newTranslate));
+                await SaveChanges();
 
                 result.Add(SuccessMessage());
             }
@@ -623,9 +628,17 @@ namespace MES.Controllers
         {
             if (ModelState.IsValid)
             {
+                h.UserId = _userManager.GetUserId(User);
                 var result = TranslateMessage(await _systemHelpService.CreateWithLastCheck(h));
-                if (!result.Any(a => a.Type == ViewNotificationTypes.error))
+                try
+                {
+                    await SaveChanges();
                     result.Add(SuccessMessage());
+                }
+                catch (Exception e)
+                {
+                    result.Add(ExceptionMessage(e.Message));
+                }
 
                 TempData.Put("NotificationList", result);
             }

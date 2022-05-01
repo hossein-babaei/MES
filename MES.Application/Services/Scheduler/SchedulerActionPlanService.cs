@@ -8,6 +8,7 @@ using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces;
 using MES.Domain.Interfaces.Scheduler;
 using MES.Domain.Models.Scheduler;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Threading.Tasks;
@@ -20,7 +21,7 @@ namespace MES.Application.Services.Scheduler
         private readonly IMapper _autoMapper;
         private readonly IDatabaseViewsRepository _viewsRepository;
 
-        public SchedulerActionPlanService(ISchedulerActionPlanRepository repository, IMediatorHandler bus, IMapper autoMapper, IDatabaseViewsRepository viewsRepository) : base(repository, bus, autoMapper, new CreateSchedulerActionPlanCommand(), new EditSchedulerActionPlanCommand(), new DeleteSchedulerActionPlanCommand())
+        public SchedulerActionPlanService(IHttpContextAccessor httpContextAccessor, ISchedulerActionPlanRepository repository, IMediatorHandler bus, IMapper autoMapper, IDatabaseViewsRepository viewsRepository) : base(httpContextAccessor, repository, bus, autoMapper, new CreateSchedulerActionPlanCommand(), new EditSchedulerActionPlanCommand(), new DeleteSchedulerActionPlanCommand())
         {
             _autoMapper = autoMapper;
             _viewsRepository = viewsRepository;

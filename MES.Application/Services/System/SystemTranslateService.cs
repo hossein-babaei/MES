@@ -16,6 +16,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using X.PagedList;
+using Microsoft.AspNetCore.Http;
 
 namespace MES.Application.Services.System
 {
@@ -24,12 +25,14 @@ namespace MES.Application.Services.System
         private readonly IMapper _autoMapper;
         private readonly IMediatorHandler _bus;
         private readonly ISystemTranslateRepository _repository;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public SystemTranslateService(ISystemTranslateRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSystemTranslateCommand(), new EditSystemTranslateCommand(), new DeleteSystemTranslateCommand())
+        public SystemTranslateService(IHttpContextAccessor httpContextAccessor, ISystemTranslateRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSystemTranslateCommand(), new EditSystemTranslateCommand(), new DeleteSystemTranslateCommand())
         {
             _bus = bus;
             _autoMapper = autoMapper;
             _repository = repository;
+            _httpContextAccessor = httpContextAccessor;
         }
 
         public async Task<bool> Any(string key, SystemTranslateTypes type, long languageId)

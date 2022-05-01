@@ -10,6 +10,7 @@ using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces;
 using MES.Domain.Interfaces.Message;
 using MES.Domain.Models.Message;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,7 +26,8 @@ namespace MES.Application.Services.Message
         private readonly IMessageGroupRepository _repository;
         private readonly IDatabaseViewsRepository _viewsRepository;
 
-        public MessageGroupService(IMessageGroupRepository repository, IMediatorHandler bus, IMapper autoMapper, IDatabaseViewsRepository viewsRepository) : base(repository, bus, autoMapper, new CreateMessageGroupCommand(), new EditMessageGroupCommand(), new DeleteMessageGroupCommand())
+
+        public MessageGroupService(IHttpContextAccessor httpContextAccessor, IMessageGroupRepository repository, IMediatorHandler bus, IMapper autoMapper, IDatabaseViewsRepository viewsRepository) : base(httpContextAccessor, repository, bus, autoMapper, new CreateMessageGroupCommand(), new EditMessageGroupCommand(), new DeleteMessageGroupCommand())
         {
             _bus = bus;
             _autoMapper = autoMapper;

@@ -127,15 +127,6 @@ namespace MES.Domain.CommandHandlers.Scheduler.SchedulerPlan.Custom
 
                 _repository.Add(plan);
             }
-
-            try
-            {
-                await _unitOfWork.CommitAsync();
-            }
-            catch (Exception)
-            {
-                throw;
-            }
             return await Task.FromResult(_notifier.GetAll());
         }
     }

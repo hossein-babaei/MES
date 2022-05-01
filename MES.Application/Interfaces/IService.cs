@@ -12,6 +12,7 @@ namespace MES.Application.Interfaces
                                                             where CreateCommand : Command
                                                             where EditCommand : Command
                                                             where DeleteCommand : Command
+        
     {
         Task<ViewModel> Find(long id);
         Task<ViewModel> Find(string rowId);

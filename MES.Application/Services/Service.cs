@@ -5,6 +5,7 @@ using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Base.Interfaces;
 using MES.Domain.Core.Bus;
 using MES.Domain.Core.Commands;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -41,17 +42,17 @@ namespace MES.Application.Services
                                                                                                                                         where ViewModel : class
                                                                                                                                         where CreateCommand : Command
                                                                                                                                         where EditCommand : Command
-                                                                                                                                        where DeleteCommand : Command                                            
+                                                                                                                                        where DeleteCommand : Command
     {
         private readonly IMediatorHandler _bus;
         private readonly IMapper _autoMapper;
         private readonly IRepository<DataModel> _repository;
+        private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly Command _createCommand;
         private readonly Command _editCommand;
         private readonly Command _deleteCommand;
 
-
-        public Service(IRepository<DataModel> repository, IMediatorHandler bus, IMapper autoMapper, CreateCommand createCommand, EditCommand editCommand, DeleteCommand deleteCommand)
+        public Service(IHttpContextAccessor httpContextAccessor, IRepository<DataModel> repository, IMediatorHandler bus, IMapper autoMapper, CreateCommand createCommand, EditCommand editCommand, DeleteCommand deleteCommand)
         {
             _repository = repository;
             _bus = bus;
@@ -59,6 +60,7 @@ namespace MES.Application.Services
             _createCommand = createCommand;
             _editCommand = editCommand;
             _deleteCommand = deleteCommand;
+            _httpContextAccessor = httpContextAccessor;
         }
 
         public async Task<ViewModel> Find(long id)

@@ -48,10 +48,11 @@ namespace MES
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddHttpClient();
-            services.Configure<CookieTempDataProviderOptions>(options =>
-            {
-                options.Cookie.IsEssential = true;
-            });
+            //services.Configure<CookieTempDataProviderOptions>(options =>
+            //{
+            //    options.Cookie.IsEssential = true;
+
+            //});
 
             services.AddDbContext<ApplicationDbContext>((sp, options) =>
             {
@@ -99,7 +100,7 @@ namespace MES
                     options.SerializerSettings.ContractResolver = new DefaultContractResolver();
                     //options.SerializerSettings.Formatting = Formatting.Indented;
                     //options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
-                });
+                }).AddSessionStateTempDataProvider();
 
             services.AddSignalR(opt =>
             {

@@ -54,6 +54,7 @@ using MES.Domain.CommandHandlers.System.SystemFunction;
 using MES.Domain.CommandHandlers.System.SystemFunction.Custom;
 using MES.Domain.CommandHandlers.System.SystemFunctionModel;
 using MES.Domain.CommandHandlers.System.SystemHelp;
+using MES.Domain.CommandHandlers.System.SystemHelp.Custom;
 using MES.Domain.CommandHandlers.System.SystemLanguage;
 using MES.Domain.CommandHandlers.System.SystemLoginSlider;
 using MES.Domain.CommandHandlers.System.SystemMail;
@@ -126,6 +127,7 @@ using MES.Domain.Commands.System.SystemFunction;
 using MES.Domain.Commands.System.SystemFunction.Custom;
 using MES.Domain.Commands.System.SystemFunctionModel;
 using MES.Domain.Commands.System.SystemHelp;
+using MES.Domain.Commands.System.SystemHelp.Custom;
 using MES.Domain.Commands.System.SystemLanguage;
 using MES.Domain.Commands.System.SystemLoginSlider;
 using MES.Domain.Commands.System.SystemMail;
@@ -428,6 +430,7 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<CreateSystemHelpCommand, List<PresentationNotifierModel>>, CreateSystemHelpHandler>();
             services.AddScoped<IRequestHandler<EditSystemHelpCommand, List<PresentationNotifierModel>>, EditSystemHelpHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemHelpCommand, List<PresentationNotifierModel>>, DeleteSystemHelpHandler>();
+            services.AddScoped<IRequestHandler<CreateSystemHelpCustomCommand, List<PresentationNotifierModel>>, CreateSystemHelpCustomHandler>();
 
             services.AddScoped<IRequestHandler<CreateSystemRoleCommand, List<PresentationNotifierModel>>, CreateSystemRoleHandler>();
             services.AddScoped<IRequestHandler<EditSystemRoleCommand, List<PresentationNotifierModel>>, EditSystemRoleHandler>();

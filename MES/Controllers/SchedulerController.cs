@@ -169,6 +169,8 @@ namespace MES.Controllers
                     return Redirect(Request.Headers["Referer"].ToString());
                 }
 
+                await SaveChanges();
+
                 result.Add(SuccessMessage());
 
                 TempData.Put("NotificationList", result);
@@ -253,6 +255,8 @@ namespace MES.Controllers
                     return Redirect(Request.Headers["Referer"].ToString());
                 }
 
+                await SaveChanges();
+
                 result.Add(SuccessMessage());
 
                 TempData.Put("NotificationList", result);
@@ -315,16 +319,16 @@ namespace MES.Controllers
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
-            var result = new List<PresentationNotifierModel>();
+            var result = TranslateMessage(await _schedulerPlanService.CreatePlan(s));
             try
             {
-                result = TranslateMessage(await _schedulerPlanService.CreatePlan(s));
-
                 if (result.Any(a => a.Type == ViewNotificationTypes.error))
                 {
                     TempData.Put("NotificationList", result);
                     return Redirect(Request.Headers["Referer"].ToString());
                 }
+
+                await SaveChanges();
 
                 result.Add(SuccessMessage());
 

@@ -1,10 +1,8 @@
 ﻿using MediatR;
 using MES.Application.Library.PresentationNotifier;
-using MES.Domain.Base.Interfaces;
 using MES.Domain.Commands.System.SystemTranslate.Custom;
 using MES.Domain.Interfaces.System;
 using Microsoft.EntityFrameworkCore;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -14,14 +12,12 @@ namespace MES.Domain.CommandHandlers.System.SystemTranslate.Custom
 {
     public class CreateSystemTranslateForNewLanguageHandler : IRequestHandler<CreateSystemTranslateForNewLanguageCommand, List<PresentationNotifierModel>>
     {
-        private readonly IUnitOfWork _unitOfWork;
         private readonly IPresentationNotifier _notifier;
         private readonly ISystemLanguageRepository _systemLanguageRepository;
         private readonly ISystemTranslateRepository _systemTranslateRepository;
 
-        public CreateSystemTranslateForNewLanguageHandler(IUnitOfWork unitOfWork, IPresentationNotifier notifier, ISystemLanguageRepository systemLanguageRepository, ISystemTranslateRepository systemTranslateRepository)
+        public CreateSystemTranslateForNewLanguageHandler(IPresentationNotifier notifier, ISystemLanguageRepository systemLanguageRepository, ISystemTranslateRepository systemTranslateRepository)
         {
-            _unitOfWork = unitOfWork;
             _notifier = notifier;
             _systemLanguageRepository = systemLanguageRepository;
             _systemTranslateRepository = systemTranslateRepository;
@@ -43,15 +39,6 @@ namespace MES.Domain.CommandHandlers.System.SystemTranslate.Custom
                     Type = t.Type,
                     Value = t.Value
                 });
-            }
-
-            try
-            {
-                await _unitOfWork.CommitAsync();
-            }
-            catch (Exception)
-            {
-                throw;
             }
             return await Task.FromResult(_notifier.GetAll());
         }

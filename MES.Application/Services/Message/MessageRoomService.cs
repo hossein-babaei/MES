@@ -8,6 +8,7 @@ using MES.Domain.Commands.Message.MessageRoom.Custom;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.Message;
 using MES.Domain.Models.Message;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,7 +22,7 @@ namespace MES.Application.Services.Message
         private readonly IMediatorHandler _bus;
         private readonly IMessageRoomRepository _repository;
 
-        public MessageRoomService(IMessageRoomRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateMessageRoomCommand(), new EditMessageRoomCommand(), new DeleteMessageRoomCommand())
+        public MessageRoomService(IHttpContextAccessor httpContextAccessor, IMessageRoomRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(httpContextAccessor, repository, bus, autoMapper, new CreateMessageRoomCommand(), new EditMessageRoomCommand(), new DeleteMessageRoomCommand())
         {
             _autoMapper = autoMapper;
             _bus = bus;

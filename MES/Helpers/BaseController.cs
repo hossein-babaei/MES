@@ -34,7 +34,25 @@ namespace MES.Mvc.Helpers
             {
                 await _unitOfWork.CommitAsync();
 
-                await _systemHub.Clients.Group(HttpContext.Request.Query["path"]).SendAsync("DataChangesMade");
+                var path = HttpContext.Request.Headers["Referer"].ToString();
+                path = path.Remove(path.IndexOf('?'));
+                path = path.Replace($"{HttpContext.Request.Scheme}://{HttpContext.Request.Host}", "");
+
+                await _systemHub.Clients.Group(path).SendAsync("DataChangesMade");
+            }
+            catch (System.Exception ex)
+            {
+                throw new System.Exception(ex.Message, ex.InnerException);
+            }
+        }
+
+        public async Task SaveChanges(string dataChangeKey)
+        {
+            try
+            {
+                await _unitOfWork.CommitAsync();
+
+                await _systemHub.Clients.Group(dataChangeKey).SendAsync("DataChangesMadeInModal", _localizer["Changes to the data you were editing were applied by the server."].ToString());
             }
             catch (System.Exception ex)
             {

@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Reflection;
 
 namespace MES.Infra.Data.Base
 {
@@ -59,6 +60,16 @@ namespace MES.Infra.Data.Base
         {
             List<PresentationNotifierModel> presentationNotifierModelList = new();
 
+            PropertyInfo[] props = typeof(T).GetProperties();
+            foreach (PropertyInfo prop in props)
+            {
+                object[] attrs = prop.GetCustomAttributes(true);
+                foreach (object attr in attrs)
+                {
+
+                }
+            }
+
             presentationNotifierModelList = _validation.Invoke(CommandType.Update, entity);
             
             if (!presentationNotifierModelList.Any())
@@ -71,7 +82,7 @@ namespace MES.Infra.Data.Base
         {
             List<PresentationNotifierModel> presentationNotifierModelList = new();
 
-            presentationNotifierModelList = _validation.Invoke(CommandType.Delete, entity);
+                       presentationNotifierModelList = _validation.Invoke(CommandType.Delete, entity);
 
             if(!presentationNotifierModelList.Any())
                 DbSet.Remove(entity);

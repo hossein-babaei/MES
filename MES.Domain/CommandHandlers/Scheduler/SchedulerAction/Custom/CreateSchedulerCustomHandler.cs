@@ -55,15 +55,6 @@ namespace MES.Domain.CommandHandlers.Scheduler.SchedulerAction.Custom
             }
 
             _schedulerActionRepository.Add(item);
-
-            try
-            {
-                await _unitOfWork.CommitAsync();
-            }
-            catch (Exception)
-            {
-                throw;
-            }
             return await Task.FromResult(_notifier.GetAll());
         }
     }

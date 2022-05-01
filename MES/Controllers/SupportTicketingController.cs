@@ -254,9 +254,10 @@ namespace MES.Controllers
 
             string userId = _userManager.GetUserId(User);
             string roomRowId = Guid.NewGuid().ToString();
+            var result = TranslateMessage(await _supportTicketingRoomService.SaveNewTicket(input, userId, supporterId, roomRowId, "", ""));
             try
             {
-                var result = TranslateMessage(await _supportTicketingRoomService.SaveNewTicket(input, userId, supporterId, roomRowId, "", ""));
+                await SaveChanges();
                 string defaultMessage = await _supportTicketingTypeService.GetDefaultMessage(input.SupportTicketingTypeId);
                 string supporterUserId = await _supportTicketingSupporterService.GetSupporterUserId(supporterId);
 
@@ -403,9 +404,10 @@ namespace MES.Controllers
             }
 
             string roomRowId = Guid.NewGuid().ToString();
+            var result = TranslateMessage(await _supportTicketingRoomService.SaveNewTicket(input, userId, supporterId, roomRowId, attachmentName, attachmentRealName));
             try
             {
-                var result = TranslateMessage(await _supportTicketingRoomService.SaveNewTicket(input, userId, supporterId, roomRowId, attachmentName, attachmentRealName));
+                await SaveChanges();
                 result.Add(SuccessMessage());
                 TempData.Put("NotificationList", result);
 
@@ -413,7 +415,6 @@ namespace MES.Controllers
             }
             catch (Exception e)
             {
-                var result = new List<PresentationNotifierModel>();
                 result.Add(ExceptionMessage(e.Message));
                 TempData.Put("NotificationList", result);
             }
@@ -524,11 +525,11 @@ namespace MES.Controllers
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 
-            var result = new List<PresentationNotifierModel>();
+            var result = TranslateMessage(await _supportTicketingSupporterService.CreateSupporterCustom(s));
 
             try
             {
-                result = TranslateMessage(await _supportTicketingSupporterService.CreateSupporterCustom(s));
+                await SaveChanges();
                 if (!result.Any(a => a.Type == ViewNotificationTypes.error))
                     result.Add(SuccessMessage());
             }

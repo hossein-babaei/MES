@@ -16,15 +16,13 @@ namespace MES.Domain.CommandHandlers.SupportTicketing.SupportTicketingSupporter.
 {
     public class CreateSupportTicketingSupporterCustomHandler : IRequestHandler<CreateSupportTicketingSupporterCustomCommand, List<PresentationNotifierModel>>
     {
-        private readonly IUnitOfWork _unitOfWork;
         private readonly IPresentationNotifier _notifier;
         private readonly ISupportTicketingSupporterRepository _repository;
         private readonly ISystemUserRepository _userRepository;
         private readonly ISystemFunctionRepository _systemFunctionRepository;
 
-        public CreateSupportTicketingSupporterCustomHandler(IUnitOfWork unitOfWork, IPresentationNotifier notifier, ISupportTicketingSupporterRepository repository, ISystemUserRepository userRepository, ISystemFunctionRepository systemFunctionRepository)
+        public CreateSupportTicketingSupporterCustomHandler(IPresentationNotifier notifier, ISupportTicketingSupporterRepository repository, ISystemUserRepository userRepository, ISystemFunctionRepository systemFunctionRepository)
         {
-            _unitOfWork = unitOfWork;
             _notifier = notifier;
             _repository = repository;
             _userRepository = userRepository;
@@ -35,7 +33,7 @@ namespace MES.Domain.CommandHandlers.SupportTicketing.SupportTicketingSupporter.
         {
             var user = await _userRepository.Get().AsNoTracking().FirstOrDefaultAsync(a => a.Id.Equals(request.UserId));
 
-            if (user == null) 
+            if (user == null)
             {
                 _notifier.RaiseError("Error", string.Format(ErrorMessage.ItemNotFoundWithItemName, "User"));
                 return await Task.FromResult(_notifier.GetAll());
@@ -66,15 +64,6 @@ namespace MES.Domain.CommandHandlers.SupportTicketing.SupportTicketingSupporter.
             }
 
             _repository.Add(supporter);
-
-            try
-            {
-                await _unitOfWork.CommitAsync();
-            }
-            catch (Exception)
-            {
-                throw;
-            }
 
             return await Task.FromResult(_notifier.GetAll());
         }

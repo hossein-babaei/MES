@@ -7,6 +7,7 @@ using MES.Domain.Commands.Message.Message;
 using MES.Domain.Commands.Message.Message.Custom;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.Message;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,7 +21,7 @@ namespace MES.Application.Services.Message
         private readonly IMediatorHandler _bus;
         private readonly IMessageRepository _repository;
 
-        public MessageService(IMessageRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateMessageCommand(), new EditMessageCommand(), new DeleteMessageCommand())
+        public MessageService(IHttpContextAccessor httpContextAccessor, IMessageRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(httpContextAccessor, repository, bus, autoMapper, new CreateMessageCommand(), new EditMessageCommand(), new DeleteMessageCommand())
         {
             _autoMapper = autoMapper;
             _bus = bus;
