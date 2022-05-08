@@ -10,7 +10,9 @@ using MES.Domain.Commands.Workflow.WorkflowStep.Custom;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.Workflow;
 using MES.Domain.Models.Workflow;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -24,7 +26,7 @@ namespace MES.Application.Services.Workflow
         private readonly IMediatorHandler _bus;
         private readonly IWorkflowStepRepository _repository;
 
-        public WorkflowStepService(IWorkflowStepRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateWorkflowStepCommand(), new EditWorkflowStepCommand(), new DeleteWorkflowStepCommand())
+        public WorkflowStepService(IWorkflowStepRepository repository, IMediatorHandler bus, IMapper autoMapper, IHttpContextAccessor httpContextAccessor, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateWorkflowStepCommand(), new EditWorkflowStepCommand(), new DeleteWorkflowStepCommand())
         {
             _bus = bus;
             _autoMapper = autoMapper;

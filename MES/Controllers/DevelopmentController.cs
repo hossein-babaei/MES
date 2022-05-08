@@ -554,6 +554,7 @@ namespace MES.Controllers
             foreach (var item in freshData)
             {
                 long functionId = currentFunctions.Single(a => a.Name == item.FunctionName).Id;
+                string modelName = string.Empty;
 
                 #region SystemModel
                 if (!string.IsNullOrWhiteSpace(item.ModelName))
@@ -564,6 +565,8 @@ namespace MES.Controllers
 
                     if (!freshFunctionModels.Any(a => a.SystemFunctionId.Equals(functionId) && a.SystemModelId.Equals(modelInfo.Id)))
                         freshFunctionModels.Add(new SystemFunctionModel { SystemFunctionId = functionId, SystemModelId = modelInfo.Id });
+
+                    modelName = modelInfo.Name;
                 }
                 #endregion
 
@@ -577,6 +580,9 @@ namespace MES.Controllers
                     else if (!currentItem.FunctionId.Value.Equals(functionId))
                         currentItem.FunctionId = functionId;
 
+                    if (string.IsNullOrWhiteSpace(currentItem.ModelName) && !string.IsNullOrWhiteSpace(modelName))
+                        currentItem.ModelName = modelName;
+
                     routesToBeUpdate.Add(currentItem);
 
                     currentData.Remove(currentItem);
@@ -589,7 +595,8 @@ namespace MES.Controllers
                         ControllerName = item.ControllerName,
                         DisplayName = item.DisplayName,
                         Type = item.Type,
-                        FunctionId = functionId
+                        FunctionId = functionId,
+                        ModelName = modelName
                     };
 
                     db.Add(itemToAdd);

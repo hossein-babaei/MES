@@ -14,6 +14,7 @@ using System.IO;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace MES.Application.Services.System
 {
@@ -22,7 +23,7 @@ namespace MES.Application.Services.System
         private readonly IMediatorHandler _bus;
         private readonly ISystemAttachmentRepository _repository;
 
-        public SystemAttachmentService(ISystemAttachmentRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSystemAttachmentCommand(), new EditSystemAttachmentCommand(), new DeleteSystemAttachmentCommand())
+        public SystemAttachmentService(ISystemAttachmentRepository repository, IMediatorHandler bus, IMapper autoMapper, IHttpContextAccessor httpContextAccessor, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateSystemAttachmentCommand(), new EditSystemAttachmentCommand(), new DeleteSystemAttachmentCommand())
         {
             _bus = bus;
             _repository = repository;

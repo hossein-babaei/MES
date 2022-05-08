@@ -7,13 +7,16 @@ using MES.Domain.Core.Bus;
 using MES.Domain.Core.Commands;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Linq.Expressions;
+using System.Reflection;
 using System.Threading.Tasks;
 using X.PagedList;
+using ComponentModel = System.ComponentModel;
 
 namespace MES.Application.Services
 {
@@ -52,7 +55,9 @@ namespace MES.Application.Services
         private readonly Command _editCommand;
         private readonly Command _deleteCommand;
 
-        public Service(IHttpContextAccessor httpContextAccessor, IRepository<DataModel> repository, IMediatorHandler bus, IMapper autoMapper, CreateCommand createCommand, EditCommand editCommand, DeleteCommand deleteCommand)
+        private readonly IMemoryCache _memoryCache;
+
+        public Service(IMemoryCache memoryCache, IHttpContextAccessor httpContextAccessor, IRepository<DataModel> repository, IMediatorHandler bus, IMapper autoMapper, CreateCommand createCommand, EditCommand editCommand, DeleteCommand deleteCommand)
         {
             _repository = repository;
             _bus = bus;
@@ -61,6 +66,7 @@ namespace MES.Application.Services
             _editCommand = editCommand;
             _deleteCommand = deleteCommand;
             _httpContextAccessor = httpContextAccessor;
+            _memoryCache = memoryCache;
         }
 
         public async Task<ViewModel> Find(long id)
@@ -90,6 +96,26 @@ namespace MES.Application.Services
 
         public async Task<List<PresentationNotifierModel>> Update(ViewModel item)
         {
+            dynamic dynamicItem = (dynamic)item;
+            var id = dynamicItem.Id;
+
+            var memoryCacheData = _memoryCache.Get<ViewModel>($"{_httpContextAccessor.HttpContext.User.Identity.Name}-{item.GetType().Name}-{id}");
+
+            PropertyInfo[] props = typeof(ViewModel).GetProperties();
+            foreach (PropertyInfo prop in props)
+            {
+                var attrs = prop.GetCustomAttributes(true);
+                foreach (var attr in attrs)
+                {
+                    if (attr is ComponentModel.DataAnnotations.DisplayAttribute)
+                    {
+
+                    }
+                }
+                //if (readOnly)
+                prop.SetValue(item, typeof(ViewModel).GetProperty(prop.Name).GetValue(memoryCacheData));
+            }
+
             return await _bus.SendCommand((Command)_autoMapper.Map(item, item.GetType(), _editCommand.GetType()));
         }
 

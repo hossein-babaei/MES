@@ -29,7 +29,7 @@ namespace MES.Domain.CommandHandlers.System.SystemHelp.Custom
             {
                 if (lastItem.Content.Equals(request.Content))
                 {
-                    _notifier.RaiseError("Error", string.Format(ErrorMessage.ItemDuplicate, "Content"));
+                    _notifier.RaiseError("Error", ErrorMessage.ItemDuplicate, new List<string> { "Content" });
                     return await Task.FromResult(_notifier.GetAll());
                 }
 

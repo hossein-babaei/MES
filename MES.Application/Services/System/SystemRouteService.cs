@@ -9,7 +9,9 @@ using MES.Domain.Commands.System.SystemRoute;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -23,7 +25,7 @@ namespace MES.Application.Services.System
         private readonly ISystemRouteRepository _repository;
         private readonly ISystemLanguageRepository _systemLanguageRepository;
 
-        public SystemRouteService(ISystemRouteRepository repository, IMediatorHandler bus, IMapper autoMapper, ISystemLanguageRepository systemLanguageRepository) : base(repository, bus, autoMapper, new CreateSystemRouteCommand(), new EditSystemRouteCommand(), new DeleteSystemRouteCommand())
+        public SystemRouteService(ISystemRouteRepository repository, IMediatorHandler bus, IMapper autoMapper, ISystemLanguageRepository systemLanguageRepository, IHttpContextAccessor httpContextAccessor, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateSystemRouteCommand(), new EditSystemRouteCommand(), new DeleteSystemRouteCommand())
         {
             _repository = repository;
             _autoMapper = autoMapper;

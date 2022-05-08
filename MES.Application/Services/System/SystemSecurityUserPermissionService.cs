@@ -16,6 +16,8 @@ using MES.Domain.Commands.System.SystemSecurityUserPermission.Custom;
 using MES.Application.Library.PresentationNotifier;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Library.Extensions;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace MES.Application.Services.System
 {
@@ -24,12 +26,14 @@ namespace MES.Application.Services.System
         private readonly IMapper _autoMapper;
         private readonly IMediatorHandler _bus;
         private readonly ISystemSecurityUserPermissionRepository _repository;
+        private readonly ISystemRouteRepository _systemRouteRepository;
 
-        public SystemSecurityUserPermissionService(ISystemSecurityUserPermissionRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSystemSecurityUserPermissionCommand(), new EditSystemSecurityUserPermissionCommand(), new DeleteSystemSecurityUserPermissionCommand())
+        public SystemSecurityUserPermissionService(ISystemSecurityUserPermissionRepository repository, IMediatorHandler bus, IMapper autoMapper, IHttpContextAccessor httpContextAccessor, ISystemRouteRepository systemRouteRepository, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateSystemSecurityUserPermissionCommand(), new EditSystemSecurityUserPermissionCommand(), new DeleteSystemSecurityUserPermissionCommand())
         {
             _autoMapper = autoMapper;
             _bus = bus;
             _repository = repository;
+            _systemRouteRepository = systemRouteRepository;
         }
 
         public async Task<List<PresentationNotifierModel>> CreateSecurityUserPermissionDefaultsForUser(string userId)
@@ -61,10 +65,36 @@ namespace MES.Application.Services.System
                     IsChanged = false
                 }).AsNoTracking().ToListAsync();
 
+            var routes = await _systemRouteRepository.Get().AsNoTracking().Where(a => a.FunctionId.HasValue && !string.IsNullOrWhiteSpace(a.ModelName))
+                .Select(a => new { a.FunctionId, a.ModelName, a.DisplayName, a.Type }).ToListAsync();
+
             foreach (var item in data)
             {
                 if (item.HasChild)
                     item.ChildCount = TreeIdExtension.GetNodeNextLevelChildCount(data, item.Id, item.LevelNo);
+
+                if (item.Type == PermissionVMRelationType.Model)
+                {
+                    long? functionId = data.Where(a => a.Id.Equals(item.ParentId)).Select(a => a.ItemId).Single();
+                    var routeList = routes.Where(a => a.FunctionId.Equals(functionId) && a.ModelName.Equals(item.Title)).ToList();
+
+                    if (routeList.Any())
+                    {
+                        if (routeList.Count == 1)
+                            item.Subtitle = routeList.First().DisplayName;
+                        else
+                        {
+                            if (routeList.Any(a => a.Type == SystemRouteTypes.Read))
+                                item.Subtitle = routeList.Single(a => a.Type == SystemRouteTypes.Read).DisplayName;
+                            else if (routeList.Any(a => a.Type == SystemRouteTypes.PostUpdate))
+                                item.Subtitle = routeList.Single(a => a.Type == SystemRouteTypes.PostUpdate).DisplayName;
+                            else if (routeList.Any(a => a.Type == SystemRouteTypes.Create))
+                                item.Subtitle = routeList.Single(a => a.Type == SystemRouteTypes.Create).DisplayName;
+                            else
+                                item.Subtitle = routeList.OrderBy(a => a.Type).First().DisplayName;
+                        }
+                    }
+                }
 
                 foreach (var rolePerm in item.RolePermissionTypeString.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToList())
                     item.RolePermissionType.Add((SystemPermissionTypes)rolePerm);

@@ -6,7 +6,9 @@ using MES.Domain.Commands.System.SystemFunctionModel;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models.System;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -17,7 +19,7 @@ namespace MES.Application.Services.System
         private readonly IMapper _autoMapper;
         private readonly ISystemFunctionModelRepository _repository;
 
-        public SystemFunctionModelService(ISystemFunctionModelRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSystemFunctionModelCommand(), new EditSystemFunctionModelCommand(), new DeleteSystemFunctionModelCommand())
+        public SystemFunctionModelService(ISystemFunctionModelRepository repository, IMediatorHandler bus, IMapper autoMapper, IHttpContextAccessor httpContextAccessor, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateSystemFunctionModelCommand(), new EditSystemFunctionModelCommand(), new DeleteSystemFunctionModelCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

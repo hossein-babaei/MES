@@ -58,10 +58,10 @@
                                 <span>&emsp;</span>
                             }
                             <span>@item.Id @if (item.HasChild)
-                            {<span class="font-xs">(@item.ChildCount)</span>}</span>
+                            {<span class="font-sm">(@item.ChildCount)</span>}</span>
                         </div>
                     </td>
-                    <td>@item.Title</td>
+                    <td>@item.Title @if (!string.IsNullOrEmpty(item.Subtitle)) { <br /><span class="font-xs font-weight-light">@item.Subtitle</span> }</td>
                     <td>
                         @if (item.RolePermissionType == null)
                         {

@@ -6,7 +6,9 @@ using MES.Domain.Commands.SupportTicketing.SupportTicketingMessage;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.SupportTicketing;
 using MES.Domain.Models;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -17,7 +19,7 @@ namespace MES.Application.Services.SupportTicketing
     {
         private readonly IMapper _autoMapper;
         private readonly ISupportTicketingMessageRepository _repository;
-        public SupportTicketingMessageService(ISupportTicketingMessageRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSupportTicketingMessageCommand(), new EditSupportTicketingMessageCommand(), new DeleteSupportTicketingMessageCommand())
+        public SupportTicketingMessageService(ISupportTicketingMessageRepository repository, IMediatorHandler bus, IMapper autoMapper, IHttpContextAccessor httpContextAccessor, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateSupportTicketingMessageCommand(), new EditSupportTicketingMessageCommand(), new DeleteSupportTicketingMessageCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

@@ -7,7 +7,9 @@ using MES.Domain.Commands.System.SystemSecurityRolePermission;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,7 +22,7 @@ namespace MES.Application.Services.System
         private readonly IMapper _autoMapper;
         private readonly ISystemSecurityRolePermissionRepository _repository;
 
-        public SystemSecurityRolePermissionService(ISystemSecurityRolePermissionRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSystemSecurityRolePermissionCommand(), new EditSystemSecurityRolePermissionCommand(), new DeleteSystemSecurityRolePermissionCommand())
+        public SystemSecurityRolePermissionService(ISystemSecurityRolePermissionRepository repository, IMediatorHandler bus, IMapper autoMapper, IHttpContextAccessor httpContextAccessor, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateSystemSecurityRolePermissionCommand(), new EditSystemSecurityRolePermissionCommand(), new DeleteSystemSecurityRolePermissionCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

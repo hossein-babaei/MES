@@ -42,6 +42,8 @@ namespace MES.Domain.Models
         public long? FunctionId { get; set; }
         public SystemFunction SystemFunction { get; set; }
 
+        public string ModelName { get; set; }
+
         public ICollection<WorkflowStep> WorkflowSteps_RouteId { get; set; }
         public ICollection<SystemNavigationMap> SystemNavigationMaps_RouteId { get; set; }
 

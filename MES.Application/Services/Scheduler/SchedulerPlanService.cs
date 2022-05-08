@@ -16,6 +16,8 @@ using System.Threading.Tasks;
 using AutoMapper.QueryableExtensions;
 using System;
 using X.PagedList;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace MES.Application.Services.Scheduler
 {
@@ -27,7 +29,7 @@ namespace MES.Application.Services.Scheduler
         private readonly ISchedulerActionRepository _schedulerActionRepository;
         private readonly ISchedulerActionPlanRepository _schedulerActionPlanRepository;
 
-        public SchedulerPlanService(ISchedulerPlanRepository repository, IMediatorHandler bus, IMapper autoMapper, ISchedulerActionRepository schedulerActionRepository, ISchedulerActionPlanRepository schedulerActionPlanRepository) : base(repository, bus, autoMapper, new CreateSchedulerPlanCommand(), new EditSchedulerPlanCommand(), new DeleteSchedulerPlanCommand())
+        public SchedulerPlanService(ISchedulerPlanRepository repository, IMediatorHandler bus, IMapper autoMapper, ISchedulerActionRepository schedulerActionRepository, ISchedulerActionPlanRepository schedulerActionPlanRepository, IHttpContextAccessor httpContextAccessor, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateSchedulerPlanCommand(), new EditSchedulerPlanCommand(), new DeleteSchedulerPlanCommand())
         {
             _autoMapper = autoMapper;
             _bus = bus;

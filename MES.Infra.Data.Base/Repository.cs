@@ -60,15 +60,7 @@ namespace MES.Infra.Data.Base
         {
             List<PresentationNotifierModel> presentationNotifierModelList = new();
 
-            PropertyInfo[] props = typeof(T).GetProperties();
-            foreach (PropertyInfo prop in props)
-            {
-                object[] attrs = prop.GetCustomAttributes(true);
-                foreach (object attr in attrs)
-                {
-
-                }
-            }
+          
 
             presentationNotifierModelList = _validation.Invoke(CommandType.Update, entity);
             

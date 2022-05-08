@@ -7,7 +7,9 @@ using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models.System;
 using MES.Infra.Data.MongoClient;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using MongoDB.Bson;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,7 +22,7 @@ namespace MES.Application.Services.System
         private readonly IMediatorHandler _bus;
         private readonly ISystemDatabaseViewRepository _repository;
 
-        public SystemDatabaseViewService(ISystemDatabaseViewRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSystemDatabaseViewCommand(), new EditSystemDatabaseViewCommand(), new DeleteSystemDatabaseViewCommand())
+        public SystemDatabaseViewService(ISystemDatabaseViewRepository repository, IMediatorHandler bus, IMapper autoMapper, IHttpContextAccessor httpContextAccessor, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateSystemDatabaseViewCommand(), new EditSystemDatabaseViewCommand(), new DeleteSystemDatabaseViewCommand())
         {
             _bus = bus;
             _repository = repository;

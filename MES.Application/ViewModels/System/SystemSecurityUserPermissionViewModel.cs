@@ -42,6 +42,9 @@ namespace MES.Application.ViewModels.System
         [Display(Name = "SystemSecurityUserPermissionTreeViewModel**Title")]
         public string Title { get; set; }
 
+        [Display(Name = "SystemSecurityUserPermissionTreeViewModel**Subtitle")]
+        public string Subtitle { get; set; }
+
         [Display(Name = "SystemSecurityUserPermissionTreeViewModel**Id")]
         public long Id { get; set; }
 

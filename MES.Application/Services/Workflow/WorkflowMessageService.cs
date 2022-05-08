@@ -9,7 +9,9 @@ using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Interfaces.Workflow;
 using MES.Domain.Models.Workflow;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -24,7 +26,7 @@ namespace MES.Application.Services.Workflow
         private readonly IWorkflowMessageRepository _repository;
         private readonly ISystemAttachmentRepository _attachmentRepository;
 
-        public WorkflowMessageService(IWorkflowMessageRepository repository, ISystemAttachmentRepository attachmentRepository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateWorkflowMessageCommand(), new EditWorkflowMessageCommand(), new DeleteWorkflowMessageCommand())
+        public WorkflowMessageService(IWorkflowMessageRepository repository, ISystemAttachmentRepository attachmentRepository, IMediatorHandler bus, IMapper autoMapper, IHttpContextAccessor httpContextAccessor, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateWorkflowMessageCommand(), new EditWorkflowMessageCommand(), new DeleteWorkflowMessageCommand())
         {
             _bus = bus;
             _repository = repository;

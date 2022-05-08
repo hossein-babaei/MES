@@ -7,6 +7,8 @@ using MES.Domain.Commands.System.SystemSecurityUserPermissionType.Custom;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Caching.Memory;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -18,7 +20,7 @@ namespace MES.Application.Services.System
         private readonly IMediatorHandler _bus;
         private readonly ISystemSecurityUserPermissionTypeRepository _repository;
 
-        public SystemSecurityUserPermissionTypeService(ISystemSecurityUserPermissionTypeRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSystemSecurityUserPermissionTypeCommand(), new EditSystemSecurityUserPermissionTypeCommand(), new DeleteSystemSecurityUserPermissionTypeCommand())
+        public SystemSecurityUserPermissionTypeService(ISystemSecurityUserPermissionTypeRepository repository, IMediatorHandler bus, IMapper autoMapper, IHttpContextAccessor httpContextAccessor, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateSystemSecurityUserPermissionTypeCommand(), new EditSystemSecurityUserPermissionTypeCommand(), new DeleteSystemSecurityUserPermissionTypeCommand())
         {
             _bus = bus;
             _repository = repository;

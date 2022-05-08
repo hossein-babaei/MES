@@ -1,4 +1,5 @@
 ﻿using MES.Application.Library.Enums;
+using MES.Application.Web.Interfaces;
 using MES.Application.Web.Security.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -16,7 +17,7 @@ using System.Threading.Tasks;
 
 namespace MES.Application.Web
 {
-    public class ViewEngineService
+    public class ViewEngineService : IViewEngineService
     {
         private readonly IRazorViewEngine _razorViewEngine;
         private readonly ITempDataProvider _tempDataProvider;

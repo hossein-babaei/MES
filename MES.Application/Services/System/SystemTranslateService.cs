@@ -17,6 +17,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using X.PagedList;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace MES.Application.Services.System
 {
@@ -27,7 +28,7 @@ namespace MES.Application.Services.System
         private readonly ISystemTranslateRepository _repository;
         private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public SystemTranslateService(IHttpContextAccessor httpContextAccessor, ISystemTranslateRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSystemTranslateCommand(), new EditSystemTranslateCommand(), new DeleteSystemTranslateCommand())
+        public SystemTranslateService(IHttpContextAccessor httpContextAccessor, ISystemTranslateRepository repository, IMediatorHandler bus, IMapper autoMapper, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateSystemTranslateCommand(), new EditSystemTranslateCommand(), new DeleteSystemTranslateCommand())
         {
             _bus = bus;
             _autoMapper = autoMapper;

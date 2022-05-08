@@ -6,7 +6,9 @@ using MES.Domain.Commands.System.SystemCompanySmsTemplate;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models.System;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -16,7 +18,7 @@ namespace MES.Application.Services.System
     {
         private readonly ISystemCompanySmsTemplateRepository _repository;
 
-        public SystemCompanySmsTemplateService(ISystemCompanySmsTemplateRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateSystemCompanySmsTemplateCommand(), new EditSystemCompanySmsTemplateCommand(), new DeleteSystemCompanySmsTemplateCommand())
+        public SystemCompanySmsTemplateService(ISystemCompanySmsTemplateRepository repository, IMediatorHandler bus, IMapper autoMapper, IHttpContextAccessor httpContextAccessor, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateSystemCompanySmsTemplateCommand(), new EditSystemCompanySmsTemplateCommand(), new DeleteSystemCompanySmsTemplateCommand())
         {
             _repository = repository;
         }

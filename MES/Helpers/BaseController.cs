@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Localization;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace MES.Mvc.Helpers
@@ -96,6 +97,9 @@ namespace MES.Mvc.Helpers
             {
                 presentationNotifierModel.Description = _localizer[presentationNotifierModel.Description];
                 presentationNotifierModel.Title= _localizer[presentationNotifierModel.Title];
+
+                if (presentationNotifierModel.ParameterValue.Any())
+                    presentationNotifierModel.Description = string.Format(presentationNotifierModel.Description, presentationNotifierModel.ParameterValue);
             }
             return presentationNotifiers;
         }

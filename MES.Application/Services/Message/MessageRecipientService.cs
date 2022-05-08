@@ -6,7 +6,9 @@ using MES.Domain.Commands.Message.MessageRecipient;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.Message;
 using MES.Domain.Models.Message;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,7 +21,7 @@ namespace MES.Application.Services.Message
         private readonly IMapper _autoMapper;
         private readonly IMessageRecipientRepository _repository;
 
-        public MessageRecipientService(IMessageRecipientRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(repository, bus, autoMapper, new CreateMessageRecipientCommand(), new EditMessageRecipientCommand(), new DeleteMessageRecipientCommand())
+        public MessageRecipientService(IMessageRecipientRepository repository, IMediatorHandler bus, IMapper autoMapper, IHttpContextAccessor httpContextAccessor, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateMessageRecipientCommand(), new EditMessageRecipientCommand(), new DeleteMessageRecipientCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

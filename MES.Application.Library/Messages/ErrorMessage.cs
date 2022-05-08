@@ -18,5 +18,6 @@
         public static readonly string TheStartDateMustBeSmallerThanEndDate = "The start date must be smaller than end date";
 
         public static readonly string ThereIsNoChangesDetected = "There is no changes detected";
+        public static readonly string ReloadPageDueToUserChanges = "Please refresh the page. Suspicious changes have been detected.";
     }
 }

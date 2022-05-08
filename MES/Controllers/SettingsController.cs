@@ -57,8 +57,7 @@ namespace MES.Controllers
         private readonly ISystemModelService _systemModelService;
         private readonly ISystemModelPropertyService _systemModelPropertyService;
         private readonly IAdvancedSearchService _advancedSearch;
-        private readonly ViewEngineService _viewEngineService;
-        private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly IViewEngineService _viewEngineService;
 
 
         public SettingsController(
@@ -79,7 +78,8 @@ namespace MES.Controllers
             ISystemLoginSliderService systemLoginSliderService,
             ISystemModelService systemModelService,
             ISystemModelPropertyService systemModelPropertyService,
-            IAdvancedSearchService advancedSearch, ViewEngineService viewEngineService) : base(unitOfWork, systemHub, localizer)
+            IAdvancedSearchService advancedSearch,
+            IViewEngineService viewEngineService) : base(unitOfWork, systemHub, localizer)
         {
             _rt = rt;
             _environment = environment;
@@ -233,10 +233,14 @@ namespace MES.Controllers
         public async Task<IActionResult> EditSystemLanguage(string id)
         {
             var currentLanguages = await _systemLanguageService.Get();
+
             currentLanguages = currentLanguages.Where(a => !a.RowId.Equals(id)).ToList();
 
             GetCultures cultures = new();
             ViewData["CultureList"] = cultures.GetAll().Where(a => !currentLanguages.Select(a => a.Name).Contains(a.Name)).OrderBy(a => a.Name).ToList();
+
+            var result = await _systemLanguageService.Find(id);
+            _memoryCache.Set($"{HttpContext.User.Identity.Name}-{result.GetType().Name}-{result.Id}", result);
 
             return PartialView("~/Views/Settings/Edit/SystemLanguage.cshtml", await _systemLanguageService.Find(id));
         }
@@ -249,6 +253,7 @@ namespace MES.Controllers
         {
             if (ModelState.IsValid)
             {
+
                 var result = TranslateMessage(await _systemLanguageService.Update(s));
                 try
                 {
@@ -332,7 +337,7 @@ namespace MES.Controllers
         public async Task<IActionResult> EditSystemTranslate(string id)
         {
             ViewData["Languages"] = await _systemLanguageService.GetActiveLanguages();
-            
+
             return Ok(await _viewEngineService.RenderPartialToStringAsync
                 (ControllerContext, ViewData, "~/Views/Settings/Edit/SystemTranslate.cshtml", await _systemTranslateService.Find(id), User));
         }
