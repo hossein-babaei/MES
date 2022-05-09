@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.Message;
+using MES.Application.Library.ModelValidator;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.Message;
 using MES.Domain.Commands.Message.MessageRoom;
@@ -8,9 +9,7 @@ using MES.Domain.Commands.Message.MessageRoom.Custom;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.Message;
 using MES.Domain.Models.Message;
-using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -23,7 +22,7 @@ namespace MES.Application.Services.Message
         private readonly IMediatorHandler _bus;
         private readonly IMessageRoomRepository _repository;
 
-        public MessageRoomService(IHttpContextAccessor httpContextAccessor, IMessageRoomRepository repository, IMediatorHandler bus, IMapper autoMapper, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateMessageRoomCommand(), new EditMessageRoomCommand(), new DeleteMessageRoomCommand())
+        public MessageRoomService( IMessageRoomRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateMessageRoomCommand(), new EditMessageRoomCommand(), new DeleteMessageRoomCommand())
         {
             _autoMapper = autoMapper;
             _bus = bus;

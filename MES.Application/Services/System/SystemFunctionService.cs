@@ -3,6 +3,7 @@ using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.System;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Extenstions;
+using MES.Application.Library.ModelValidator;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemFunction;
@@ -11,9 +12,7 @@ using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
-using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -32,7 +31,7 @@ namespace MES.Application.Services.System
         private readonly IMapper _autoMapper;
         private readonly IDatabaseViewsRepository _viewsRepository;
 
-        public SystemFunctionService(ISystemFunctionRepository repository, IMediatorHandler bus, IMapper autoMapper, ISystemTranslateRepository translateRepository, ISystemLanguageRepository languageRepository, ISystemRouteRepository systemRouteRepository, IDatabaseViewsRepository viewsRepository, IHttpContextAccessor httpContextAccessor, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateSystemFunctionCommand(), new EditSystemFunctionCommand(), new DeleteSystemFunctionCommand())
+        public SystemFunctionService(ISystemFunctionRepository repository, IMediatorHandler bus, IMapper autoMapper, ISystemTranslateRepository translateRepository, ISystemLanguageRepository languageRepository, ISystemRouteRepository systemRouteRepository, IDatabaseViewsRepository viewsRepository, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemFunctionCommand(), new EditSystemFunctionCommand(), new DeleteSystemFunctionCommand())
         {
             _bus = bus;
             _repository = repository;

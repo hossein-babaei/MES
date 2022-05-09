@@ -1,8 +1,8 @@
 ﻿using MES.Application.Library.Enums;
+using MES.Application.Library.Models;
 using MES.Application.Web.Interfaces;
-using MES.Application.Web.Security.Models;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.Razor;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
@@ -11,7 +11,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -22,25 +21,32 @@ namespace MES.Application.Web
         private readonly IRazorViewEngine _razorViewEngine;
         private readonly ITempDataProvider _tempDataProvider;
         private readonly IMemoryCache _memoryCache;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
         public ViewEngineService(
             IRazorViewEngine razorViewEngine,
             ITempDataProvider tempDataProvider,
-            IMemoryCache memoryCache)
+            IMemoryCache memoryCache,
+            IHttpContextAccessor httpContextAccessor)
         {
             _razorViewEngine = razorViewEngine;
             _tempDataProvider = tempDataProvider;
             _memoryCache = memoryCache;
+            _httpContextAccessor = httpContextAccessor;
         }
 
-        public async Task<string> RenderPartialToStringAsync(ControllerContext actionContext, ViewDataDictionary viewData, string viewPath, object model, ClaimsPrincipal user)
+        public async Task<string> RenderPartialToStringAsync(ControllerContext actionContext, ViewDataDictionary viewData, string viewPath, object model, ViewEngineDataCacheLocation cacheLocation)
         {
+            string userName = _httpContextAccessor.HttpContext.User.Identity.Name;
+
             var viewEngineResult = _razorViewEngine.GetView(viewPath, viewPath, false);
 
             if (viewEngineResult.View == null || (!viewEngineResult.Success))
                 throw new ArgumentNullException($"Unable to find view '{viewPath}'");
 
             viewData.Model = model;
+
+            SetFormCache(viewData, cacheLocation, userName);
 
             var view = viewEngineResult.View;
             var tempData = new TempDataDictionary(actionContext.HttpContext, _tempDataProvider);
@@ -52,20 +58,23 @@ namespace MES.Application.Web
 
             var lines = html.Split(new[] { Environment.NewLine }, StringSplitOptions.RemoveEmptyEntries);
 
-            var result = await HandleModelPermissions(actionContext, viewData, user.Identity.Name, tempData, lines);
+            var result = await HandleModelPermissions(actionContext, viewData, tempData, lines, cacheLocation, userName);
 
             return result.Result.Insert(result.Result.IndexOf("<div class=\"modal-body\">") + 24,
                 $"<input type=\"hidden\" value=\"{result.DataChangeKey}\" id=\"DataChangeKey\" />");
         }
 
-        public async Task<string> RenderViewToStringAsync(ControllerContext actionContext, ViewDataDictionary viewData, string viewPath, object model, ClaimsPrincipal user)
+        public async Task<string> RenderViewToStringAsync(ControllerContext actionContext, ViewDataDictionary viewData, string viewPath, object model, ViewEngineDataCacheLocation cacheLocation)
         {
+            string userName = _httpContextAccessor.HttpContext.User.Identity.Name;
             var viewEngineResult = _razorViewEngine.GetView(viewPath, viewPath, false);
 
             if (viewEngineResult.View == null || (!viewEngineResult.Success))
                 throw new ArgumentNullException($"Unable to find view '{viewPath}'");
 
             viewData.Model = model;
+
+            SetFormCache(viewData, cacheLocation, userName);
 
             var view = viewEngineResult.View;
             var tempData = new TempDataDictionary(actionContext.HttpContext, _tempDataProvider);
@@ -77,7 +86,7 @@ namespace MES.Application.Web
 
             var lines = viewHtml.Split(new[] { Environment.NewLine }, StringSplitOptions.RemoveEmptyEntries);
 
-            var r = await HandleModelPermissions(actionContext, viewData, user.Identity.Name, tempData, lines);
+            var r = await HandleModelPermissions(actionContext, viewData, tempData, lines, cacheLocation, userName);
             var body = r.Result;
 
             HandleViewSections(lines, out string scripts, out string links);
@@ -104,7 +113,38 @@ namespace MES.Application.Web
             return layoutHtml;
         }
 
-        private async Task<(string Result, string DataChangeKey)> HandleModelPermissions(ControllerContext actionContext, ViewDataDictionary viewData, string userName, TempDataDictionary tempData, string[] lines)
+        private void SetFormCache(ViewDataDictionary viewData, ViewEngineDataCacheLocation cacheLocation, string userName)
+        {
+            if (cacheLocation != ViewEngineDataCacheLocation.None)
+            {
+                if (cacheLocation == ViewEngineDataCacheLocation.Model)
+                {
+                    dynamic dynamicData = (dynamic)viewData.Model;
+                    _memoryCache.Set($"{userName}-{viewData.Model.GetType().Name}-{dynamicData.Id}", viewData.Model);
+                }
+                else
+                {
+                    if (viewData.Keys.Contains("Data"))
+                    {
+                        var keysArray = viewData.Keys.ToArray();
+                        var valuesArray = viewData.Values.ToArray();
+                        int indexOfData = 0;
+
+                        for (int i = 0; i < viewData.Keys.Count; i++)
+                            if (keysArray[i] == "Data")
+                                indexOfData = i;
+
+                        var data = valuesArray[indexOfData];
+
+                        dynamic dynamicData = (dynamic)data;
+                        _memoryCache.Set($"{userName}-{data.GetType().Name}-{dynamicData.Id}", viewData.Model);
+                    }
+
+                }
+            }
+        }
+
+        private async Task<(string Result, string DataChangeKey)> HandleModelPermissions(ControllerContext actionContext, ViewDataDictionary viewData, TempDataDictionary tempData, string[] lines, ViewEngineDataCacheLocation cacheLocation, string userName)
         {
             var sb = new StringBuilder();
             var sectionStringBuilder = new StringBuilder();

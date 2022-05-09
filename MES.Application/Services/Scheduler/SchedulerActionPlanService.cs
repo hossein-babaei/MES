@@ -2,15 +2,14 @@
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.Scheduler;
 using MES.Application.Library.Extenstions;
+using MES.Application.Library.ModelValidator;
 using MES.Application.ViewModels.Scheduler;
 using MES.Domain.Commands.Scheduler.SchedulerActionPlan;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces;
 using MES.Domain.Interfaces.Scheduler;
 using MES.Domain.Models.Scheduler;
-using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
 using System.Linq;
 using System.Threading.Tasks;
 using X.PagedList;
@@ -22,7 +21,7 @@ namespace MES.Application.Services.Scheduler
         private readonly IMapper _autoMapper;
         private readonly IDatabaseViewsRepository _viewsRepository;
 
-        public SchedulerActionPlanService(IHttpContextAccessor httpContextAccessor, ISchedulerActionPlanRepository repository, IMediatorHandler bus, IMapper autoMapper, IDatabaseViewsRepository viewsRepository, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateSchedulerActionPlanCommand(), new EditSchedulerActionPlanCommand(), new DeleteSchedulerActionPlanCommand())
+        public SchedulerActionPlanService( ISchedulerActionPlanRepository repository, IMediatorHandler bus, IMapper autoMapper, IDatabaseViewsRepository viewsRepository, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSchedulerActionPlanCommand(), new EditSchedulerActionPlanCommand(), new DeleteSchedulerActionPlanCommand())
         {
             _autoMapper = autoMapper;
             _viewsRepository = viewsRepository;

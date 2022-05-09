@@ -2,6 +2,7 @@
 using MES.Application.Interfaces.Workflow;
 using MES.Application.Library.DTO;
 using MES.Application.Library.Enums;
+using MES.Application.Library.ModelValidator;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.Workflow;
 using MES.Domain.Commands.Workflow.WorkflowInfo;
@@ -9,8 +10,6 @@ using MES.Domain.Commands.Workflow.WorkflowInfo.Custom;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.Workflow;
 using MES.Domain.Models.Workflow;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Caching.Memory;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -20,7 +19,7 @@ namespace MES.Application.Services.Workflow
     {
         private readonly IMediatorHandler _bus;
 
-        public WorkflowInfoService(IWorkflowInfoRepository repository, IMediatorHandler bus, IMapper autoMapper, IHttpContextAccessor httpContextAccessor, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateWorkflowInfoCommand(), new EditWorkflowInfoCommand(), new DeleteWorkflowInfoCommand())
+        public WorkflowInfoService(IWorkflowInfoRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateWorkflowInfoCommand(), new EditWorkflowInfoCommand(), new DeleteWorkflowInfoCommand())
         {
             _bus = bus;
         }

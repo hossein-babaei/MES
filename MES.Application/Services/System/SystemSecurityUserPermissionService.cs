@@ -16,8 +16,7 @@ using MES.Domain.Commands.System.SystemSecurityUserPermission.Custom;
 using MES.Application.Library.PresentationNotifier;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Library.Extensions;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Caching.Memory;
+using MES.Application.Library.ModelValidator;
 
 namespace MES.Application.Services.System
 {
@@ -28,7 +27,7 @@ namespace MES.Application.Services.System
         private readonly ISystemSecurityUserPermissionRepository _repository;
         private readonly ISystemRouteRepository _systemRouteRepository;
 
-        public SystemSecurityUserPermissionService(ISystemSecurityUserPermissionRepository repository, IMediatorHandler bus, IMapper autoMapper, IHttpContextAccessor httpContextAccessor, ISystemRouteRepository systemRouteRepository, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateSystemSecurityUserPermissionCommand(), new EditSystemSecurityUserPermissionCommand(), new DeleteSystemSecurityUserPermissionCommand())
+        public SystemSecurityUserPermissionService(ISystemSecurityUserPermissionRepository repository, IMediatorHandler bus, IMapper autoMapper,  ISystemRouteRepository systemRouteRepository, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemSecurityUserPermissionCommand(), new EditSystemSecurityUserPermissionCommand(), new DeleteSystemSecurityUserPermissionCommand())
         {
             _autoMapper = autoMapper;
             _bus = bus;

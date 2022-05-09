@@ -1,14 +1,13 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.Workflow;
+using MES.Application.Library.ModelValidator;
 using MES.Application.ViewModels.Workflow;
 using MES.Domain.Commands.Workflow.WorkflowMessageCategory;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.Workflow;
 using MES.Domain.Models.Workflow;
-using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -21,7 +20,7 @@ namespace MES.Application.Services.Workflow
         private readonly IMapper _autoMapper;
         private readonly IWorkflowMessageCategoryRepository _repository;
 
-        public WorkflowMessageCategoryService(IWorkflowMessageCategoryRepository repository, IMediatorHandler bus, IMapper autoMapper, IHttpContextAccessor httpContextAccessor, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateWorkflowMessageCategoryCommand(), new EditWorkflowMessageCategoryCommand(), new DeleteWorkflowMessageCategoryCommand())
+        public WorkflowMessageCategoryService(IWorkflowMessageCategoryRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateWorkflowMessageCategoryCommand(), new EditWorkflowMessageCategoryCommand(), new DeleteWorkflowMessageCategoryCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

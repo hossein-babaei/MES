@@ -2,6 +2,7 @@
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.Message;
 using MES.Application.Library.Extenstions;
+using MES.Application.Library.ModelValidator;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.Message;
 using MES.Domain.Commands.Message.MessageGroup;
@@ -10,9 +11,7 @@ using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces;
 using MES.Domain.Interfaces.Message;
 using MES.Domain.Models.Message;
-using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -28,7 +27,7 @@ namespace MES.Application.Services.Message
         private readonly IDatabaseViewsRepository _viewsRepository;
 
 
-        public MessageGroupService(IHttpContextAccessor httpContextAccessor, IMessageGroupRepository repository, IMediatorHandler bus, IMapper autoMapper, IDatabaseViewsRepository viewsRepository, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateMessageGroupCommand(), new EditMessageGroupCommand(), new DeleteMessageGroupCommand())
+        public MessageGroupService( IMessageGroupRepository repository, IMediatorHandler bus, IMapper autoMapper, IDatabaseViewsRepository viewsRepository, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateMessageGroupCommand(), new EditMessageGroupCommand(), new DeleteMessageGroupCommand())
         {
             _bus = bus;
             _autoMapper = autoMapper;

@@ -8,6 +8,7 @@ using MES.Application.Interfaces.Workflow;
 using MES.Application.Interfaces.WorkflowProcess;
 using MES.Application.Library.Localizer;
 using MES.Application.Library.Models;
+using MES.Application.Library.ModelValidator;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.Services;
 using MES.Application.Services.Message;
@@ -612,6 +613,7 @@ namespace MES.IoC
             services.AddScoped<IExecuteSqlRawAsyncService, ExecuteSqlRawAsyncService>();
             services.AddScoped<IReadTranslates, ReadTranslates>();
             services.AddScoped<IMemoryCacheEntryUpdater, MemoryCacheEntryUpdater>();
+            services.AddSingleton<IModelStateValidator, ModelStateValidator>();
         }
     }
 

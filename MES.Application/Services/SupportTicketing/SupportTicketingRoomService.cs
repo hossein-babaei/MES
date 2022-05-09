@@ -3,6 +3,7 @@ using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.SupportTicketing;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Extenstions;
+using MES.Application.Library.ModelValidator;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.SupportTicketing;
 using MES.Domain.Commands.SupportTicketing.SupportTicketingRoom;
@@ -11,9 +12,7 @@ using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces;
 using MES.Domain.Interfaces.SupportTicketing;
 using MES.Domain.Models;
-using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -30,7 +29,7 @@ namespace MES.Application.Services.SupportTicketing
         private readonly ISupportTicketingSupporterRepository _supportTicketingSupporterRepository;
         private readonly IDatabaseViewsRepository _viewsRepository;
 
-        public SupportTicketingRoomService(ISupportTicketingRoomRepository repository, IMediatorHandler bus, IMapper autoMapper, ISupportTicketingMessageRepository supportTicketingMessageRepository, ISupportTicketingSupporterRepository supportTicketingSupporterRepository, IDatabaseViewsRepository viewsRepository, IHttpContextAccessor httpContextAccessor, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateSupportTicketingRoomCommand(), new EditSupportTicketingRoomCommand(), new DeleteSupportTicketingRoomCommand())
+        public SupportTicketingRoomService(ISupportTicketingRoomRepository repository, IMediatorHandler bus, IMapper autoMapper, ISupportTicketingMessageRepository supportTicketingMessageRepository, ISupportTicketingSupporterRepository supportTicketingSupporterRepository, IDatabaseViewsRepository viewsRepository, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSupportTicketingRoomCommand(), new EditSupportTicketingRoomCommand(), new DeleteSupportTicketingRoomCommand())
         {
             _bus = bus;
             _autoMapper = autoMapper;

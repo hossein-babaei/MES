@@ -300,4 +300,11 @@
         Form,
         Table
     }
+
+    public enum ViewEngineDataCacheLocation
+    {
+        None,
+        ViewData,
+        Model
+    }
 }

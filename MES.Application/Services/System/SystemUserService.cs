@@ -15,8 +15,7 @@ using X.PagedList;
 using MES.Domain.Interfaces.Helpers;
 using System.Collections.Generic;
 using MES.Application.Library.Models;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Caching.Memory;
+using MES.Application.Library.ModelValidator;
 
 namespace MES.Application.Services.System
 {
@@ -26,7 +25,7 @@ namespace MES.Application.Services.System
         private readonly IAdvancedSearch _advancedSearch;
         private readonly ISystemUserRepository _repository;
 
-        public SystemUserService(IAdvancedSearch advancedSearch, ISystemUserRepository repository, IMediatorHandler bus, IMapper autoMapper, IHttpContextAccessor httpContextAccessor, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateSystemUserCommand(), new EditSystemUserCommand(), new DeleteSystemUserCommand())
+        public SystemUserService(IAdvancedSearch advancedSearch, ISystemUserRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemUserCommand(), new EditSystemUserCommand(), new DeleteSystemUserCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

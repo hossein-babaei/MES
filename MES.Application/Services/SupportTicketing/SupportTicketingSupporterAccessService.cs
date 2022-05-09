@@ -10,8 +10,7 @@ using System.Threading.Tasks;
 using System.Linq;
 using AutoMapper.QueryableExtensions;
 using System.Collections.Generic;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Caching.Memory;
+using MES.Application.Library.ModelValidator;
 
 namespace MES.Application.Services.SupportTicketing
 {
@@ -20,7 +19,7 @@ namespace MES.Application.Services.SupportTicketing
         private readonly IMapper _autoMapper;
         private readonly ISupportTicketingSupporterAccessRepository _repository;
 
-        public SupportTicketingSupporterAccessService(ISupportTicketingSupporterAccessRepository repository, IMediatorHandler bus, IMapper autoMapper, IHttpContextAccessor httpContextAccessor, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateSupportTicketingSupporterAccessCommand(), new EditSupportTicketingSupporterAccessCommand(), new DeleteSupportTicketingSupporterAccessCommand())
+        public SupportTicketingSupporterAccessService(ISupportTicketingSupporterAccessRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSupportTicketingSupporterAccessCommand(), new EditSupportTicketingSupporterAccessCommand(), new DeleteSupportTicketingSupporterAccessCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

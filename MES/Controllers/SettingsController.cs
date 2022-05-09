@@ -239,10 +239,8 @@ namespace MES.Controllers
             GetCultures cultures = new();
             ViewData["CultureList"] = cultures.GetAll().Where(a => !currentLanguages.Select(a => a.Name).Contains(a.Name)).OrderBy(a => a.Name).ToList();
 
-            var result = await _systemLanguageService.Find(id);
-            _memoryCache.Set($"{HttpContext.User.Identity.Name}-{result.GetType().Name}-{result.Id}", result);
-
-            return PartialView("~/Views/Settings/Edit/SystemLanguage.cshtml", await _systemLanguageService.Find(id));
+            return Ok(await _viewEngineService.RenderPartialToStringAsync
+                (ControllerContext, ViewData, "~/Views/Settings/Edit/SystemLanguage.cshtml", await _systemLanguageService.Find(id), ViewEngineDataCacheLocation.Model));
         }
 
         [HttpPost]
@@ -251,22 +249,16 @@ namespace MES.Controllers
         [ActionFunction("System Language", "SystemLanguageViewModel")]
         public async Task<IActionResult> EditSystemLanguage(SystemLanguageViewModel s)
         {
-            if (ModelState.IsValid)
+            var result = TranslateMessage(await _systemLanguageService.Update(s));
+            try
             {
-
-                var result = TranslateMessage(await _systemLanguageService.Update(s));
-                try
-                {
-                    await SaveChanges();
-                    result.Add(SuccessMessage());
-                }
-                catch (Exception e)
-                {
-                    result.Add(ExceptionMessage(e.Message));
-                }
+                await SaveChanges();
+                result.Add(SuccessMessage());
             }
-            else
-                TempData.Put("Notification", _notification.GlobalFormInvalid());
+            catch (Exception e)
+            {
+                result.Add(ExceptionMessage(e.Message));
+            }
 
             return RedirectToAction(nameof(SystemLanguage));
         }
@@ -284,7 +276,7 @@ namespace MES.Controllers
             int pageSize = size ?? PagedListDefaults.GetPageSize();
 
             ViewData["Data"] = await _systemTranslateService.GetManagementData(pageNum, pageSize);
-            ViewData["Html"] = await _viewEngineService.RenderViewToStringAsync(ControllerContext, ViewData, "~/Views/Settings/SystemTranslate.cshtml", new SystemTranslateManagementViewModel(), User);
+            ViewData["Html"] = await _viewEngineService.RenderViewToStringAsync(ControllerContext, ViewData, "~/Views/Settings/SystemTranslate.cshtml", new SystemTranslateManagementViewModel(), ViewEngineDataCacheLocation.None);
             return View("View");
         }
 
@@ -293,7 +285,7 @@ namespace MES.Controllers
         public async Task<IActionResult> CreateSystemTranslate()
         {
             ViewData["Languages"] = await _systemLanguageService.GetActiveLanguages();
-            return Ok(await _viewEngineService.RenderPartialToStringAsync(ControllerContext, ViewData, "~/Views/Settings/Create/SystemTranslate.cshtml", new SystemTranslateViewModel(), User));
+            return Ok(await _viewEngineService.RenderPartialToStringAsync(ControllerContext, ViewData, "~/Views/Settings/Create/SystemTranslate.cshtml", new SystemTranslateViewModel(), ViewEngineDataCacheLocation.None));
         }
 
         [HttpPost]
@@ -339,7 +331,7 @@ namespace MES.Controllers
             ViewData["Languages"] = await _systemLanguageService.GetActiveLanguages();
 
             return Ok(await _viewEngineService.RenderPartialToStringAsync
-                (ControllerContext, ViewData, "~/Views/Settings/Edit/SystemTranslate.cshtml", await _systemTranslateService.Find(id), User));
+                (ControllerContext, ViewData, "~/Views/Settings/Edit/SystemTranslate.cshtml", await _systemTranslateService.Find(id), ViewEngineDataCacheLocation.Model));
         }
 
         [HttpPost]
@@ -348,67 +340,23 @@ namespace MES.Controllers
         [ActionFunction("System Translate", "SystemTranslateViewModel")]
         public async Task<IActionResult> EditSystemTranslate(SystemTranslateViewModel t)
         {
-            if (ModelState.IsValid)
+            // checking duplicate
+            if (!await _systemTranslateService.Any(t.Id, t.Key, t.Type, t.LanguageId.Value))
             {
-                // checking duplicate
-                if (!await _systemTranslateService.Any(t.Id, t.Key, t.Type, t.LanguageId.Value))
+                var result = TranslateMessage(await _systemTranslateService.Update(t));
+                try
                 {
-                    var result = TranslateMessage(await _systemTranslateService.Update(t));
-                    try
-                    {
-                        await SaveChanges($"{nameof(SystemTranslateViewModel)}-{t.Id}");
-                        result.Add(SuccessMessage());
-
-                        //create workflow info and first step
-                        //var routeInfo = await _routeService.FindFunctionIdAndRouteIdByRouteName("Save Edit System Translate");
-                        //await _workflowInfoService.CreateWorkflow(3, _userManager.GetUserId(User), "Initial Step", routeInfo.FunctionId.Value, routeInfo.RouteId,
-                        //    "Test from controller", "<h2>Created from settings controller<h2/>", string.Empty, new List<string> { _userManager.GetUserId(User) },
-                        //    new List<Application.Library.DTO.WorkflowStepDataDTO>
-                        //    {
-                        //        new Application.Library.DTO.WorkflowStepDataDTO
-                        //        {
-                        //            PropertyName = "Id", PropertyType = WorkflowStepDataPropType.PrimaryKey, PropertyValue = i.Id.ToString()
-                        //        },
-                        //        new Application.Library.DTO.WorkflowStepDataDTO
-                        //        {
-                        //             PropertyName = "SystemTranslateRowId", PropertyType = WorkflowStepDataPropType.RowId, PropertyValue = i.RowId
-                        //        }
-                        //    });
-
-                        //create next step
-
-                        //await _workflowStepService.UpdateStatus("bdb9eab1-74d4-40ab-ad6d-8f7159777ad2", 3, _userManager.GetUserId(User), 1, WorkflowStepStatus.Approve);
-
-                        //await _workflowStepService.CreateNextStep("bdb9eab1-74d4-40ab-ad6d-8f7159777ad2", 3, _userManager.GetUserId(User), 2, "Step 2", "Step 2 message", "<h2>Created from settings controller<h2/>", string.Empty, new List<string> { _userManager.GetUserId(User) },
-                        //    new List<Application.Library.DTO.WorkflowStepDataDTO>
-                        //    {
-                        //        new Application.Library.DTO.WorkflowStepDataDTO
-                        //        {
-                        //            PropertyName = "Id", PropertyType = WorkflowStepDataPropType.PrimaryKey, PropertyValue = i.Id.ToString()
-                        //        },
-                        //        new Application.Library.DTO.WorkflowStepDataDTO
-                        //        {
-                        //             PropertyName = "SystemTranslateRowId", PropertyType = WorkflowStepDataPropType.RowId, PropertyValue = i.RowId
-                        //        }
-                        //    }, null);
-
-                        //close workflow
-                        // await _workflowInfoService.CloseWorkflow("239", 3, _userManager.GetUserId(User), WorkflowStepStatus.Approve);
-
-                        //await SaveChanges();
-
-                    }
-                    catch (Exception e)
-                    {
-                        result.Add(ExceptionMessage(e.Message));
-                    }
-                    TempData.Put("NotificationList", result);
+                    await SaveChanges($"{nameof(SystemTranslateViewModel)}-{t.Id}");
+                    result.Add(SuccessMessage());
                 }
-                else
-                    TempData.Put("Notification", _notification.CustomError(_localizer["This translation has already been inserted."].ToString()));
+                catch (Exception e)
+                {
+                    result.Add(ExceptionMessage(e.Message));
+                }
+                TempData.Put("NotificationList", result);
             }
             else
-                TempData.Put("Notification", _notification.GlobalFormInvalid());
+                TempData.Put("Notification", _notification.CustomError(_localizer["This translation has already been inserted."].ToString()));
 
             return Redirect(Request.Headers["Referer"].ToString());
         }

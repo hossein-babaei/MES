@@ -9,8 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
 using System.Linq;
 using AutoMapper.QueryableExtensions;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Caching.Memory;
+using MES.Application.Library.ModelValidator;
 
 namespace MES.Application.Services.System
 {
@@ -19,7 +18,7 @@ namespace MES.Application.Services.System
         private readonly IMapper _autoMapper;
         private readonly ISystemCompanySmsSettingRepository _repository;
 
-        public SystemCompanySmsSettingService(ISystemCompanySmsSettingRepository repository, IMediatorHandler bus, IMapper autoMapper, IHttpContextAccessor httpContextAccessor, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateSystemCompanySmsSettingCommand(), new EditSystemCompanySmsSettingCommand(), new DeleteSystemCompanySmsSettingCommand())
+        public SystemCompanySmsSettingService(ISystemCompanySmsSettingRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemCompanySmsSettingCommand(), new EditSystemCompanySmsSettingCommand(), new DeleteSystemCompanySmsSettingCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

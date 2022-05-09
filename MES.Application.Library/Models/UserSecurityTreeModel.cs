@@ -1,7 +1,7 @@
 ﻿using MES.Application.Library.Enums;
 using System.Collections.Generic;
 
-namespace MES.Application.Web.Security.Models
+namespace MES.Application.Library.Models
 {
     public class UserSecurityTreeModel
     {

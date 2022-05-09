@@ -13,10 +13,8 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Linq;
 using AutoMapper.QueryableExtensions;
-using System;
 using X.PagedList;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Caching.Memory;
+using MES.Application.Library.ModelValidator;
 
 namespace MES.Application.Services.Scheduler
 {
@@ -28,7 +26,7 @@ namespace MES.Application.Services.Scheduler
         private readonly ISchedulerActionPlanRepository _schedulerActionPlanRepository;
         private readonly ISchedulerPlanRepository _schedulerPlanRepository;
 
-        public SchedulerActionService(ISchedulerActionRepository repository, IMediatorHandler bus, IMapper autoMapper, ISchedulerActionPlanRepository schedulerActionPlanRepository, ISchedulerPlanRepository schedulerPlanRepository, IHttpContextAccessor httpContextAccessor, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateSchedulerActionCommand(), new EditSchedulerActionCommand(), new DeleteSchedulerActionCommand())
+        public SchedulerActionService(ISchedulerActionRepository repository, IMediatorHandler bus, IMapper autoMapper, ISchedulerActionPlanRepository schedulerActionPlanRepository, ISchedulerPlanRepository schedulerPlanRepository,  IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSchedulerActionCommand(), new EditSchedulerActionCommand(), new DeleteSchedulerActionCommand())
         {
             _autoMapper = autoMapper;
             _bus = bus;

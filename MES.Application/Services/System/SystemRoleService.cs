@@ -1,13 +1,12 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.System;
+using MES.Application.Library.ModelValidator;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Caching.Memory;
 using System.Linq;
 using System.Threading.Tasks;
 using X.PagedList;
@@ -19,7 +18,7 @@ namespace MES.Application.Services.System
         private readonly IMapper _autoMapper;
         private readonly ISystemRoleRepository _repository;
 
-        public SystemRoleService(ISystemRoleRepository repository, IMediatorHandler bus, IMapper autoMapper, IHttpContextAccessor httpContextAccessor, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateSystemRoleCommand(), new EditSystemRoleCommand(), new DeleteSystemRoleCommand())
+        public SystemRoleService(ISystemRoleRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemRoleCommand(), new EditSystemRoleCommand(), new DeleteSystemRoleCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

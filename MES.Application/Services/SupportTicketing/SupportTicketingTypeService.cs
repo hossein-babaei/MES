@@ -2,6 +2,7 @@
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.SupportTicketing;
 using MES.Application.Library.Extenstions;
+using MES.Application.Library.ModelValidator;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.SupportTicketing;
 using MES.Domain.Commands.SupportTicketing.SupportTicketingType;
@@ -9,9 +10,7 @@ using MES.Domain.Commands.SupportTicketing.SupportTicketingType.Custom;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.SupportTicketing;
 using MES.Domain.Models;
-using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -25,7 +24,7 @@ namespace MES.Application.Services.SupportTicketing
         private readonly IMapper _autoMapper;
         private readonly ISupportTicketingTypeRepository _repository;
 
-        public SupportTicketingTypeService(ISupportTicketingTypeRepository repository, IMediatorHandler bus, IMapper autoMapper, IHttpContextAccessor httpContextAccessor, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateSupportTicketingTypeCommand(), new EditSupportTicketingTypeCommand(), new DeleteSupportTicketingTypeCommand())
+        public SupportTicketingTypeService(ISupportTicketingTypeRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSupportTicketingTypeCommand(), new EditSupportTicketingTypeCommand(), new DeleteSupportTicketingTypeCommand())
         {
             _bus = bus;
             _autoMapper = autoMapper;

@@ -17,8 +17,7 @@ using MES.Application.Library.Enums;
 using MES.Domain.Commands.System.SystemHelp.Custom;
 using X.PagedList;
 using MES.Domain.Interfaces;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Caching.Memory;
+using MES.Application.Library.ModelValidator;
 
 namespace MES.Application.Services.System
 {
@@ -29,7 +28,7 @@ namespace MES.Application.Services.System
         private readonly IMapper _autoMapper;
         private readonly IDatabaseViewsRepository _viewsRepository;
 
-        public SystemHelpService(ISystemHelpRepository repository, IMediatorHandler bus, IMapper autoMapper, IDatabaseViewsRepository viewsRepository, IHttpContextAccessor httpContextAccessor, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateSystemHelpCommand(), new EditSystemHelpCommand(), new DeleteSystemHelpCommand())
+        public SystemHelpService(ISystemHelpRepository repository, IMediatorHandler bus, IMapper autoMapper, IDatabaseViewsRepository viewsRepository, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemHelpCommand(), new EditSystemHelpCommand(), new DeleteSystemHelpCommand())
         {
             _bus = bus;
             _repository = repository;

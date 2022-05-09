@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using MES.Application.Interfaces.System;
+using MES.Application.Library.ModelValidator;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemSecurityRolePermissionType;
@@ -7,8 +8,6 @@ using MES.Domain.Commands.System.SystemSecurityRolePermissionType.Custom;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Caching.Memory;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -20,7 +19,7 @@ namespace MES.Application.Services.System
         private readonly IMediatorHandler _bus;
         private readonly ISystemSecurityRolePermissionTypeRepository _repository;
 
-        public SystemSecurityRolePermissionTypeService(ISystemSecurityRolePermissionTypeRepository repository, IMediatorHandler bus, IMapper autoMapper, IHttpContextAccessor httpContextAccessor, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateSystemSecurityRolePermissionTypeCommand(), new EditSystemSecurityRolePermissionTypeCommand(), new DeleteSystemSecurityRolePermissionTypeCommand())
+        public SystemSecurityRolePermissionTypeService(ISystemSecurityRolePermissionTypeRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemSecurityRolePermissionTypeCommand(), new EditSystemSecurityRolePermissionTypeCommand(), new DeleteSystemSecurityRolePermissionTypeCommand())
         {
             _bus = bus;
             _repository = repository;

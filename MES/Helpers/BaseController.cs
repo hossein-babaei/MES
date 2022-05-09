@@ -36,7 +36,10 @@ namespace MES.Mvc.Helpers
                 await _unitOfWork.CommitAsync();
 
                 var path = HttpContext.Request.Headers["Referer"].ToString();
-                path = path.Remove(path.IndexOf('?'));
+
+                if (path.IndexOf('?') > -1)
+                    path = path.Remove(path.IndexOf('?'));
+
                 path = path.Replace($"{HttpContext.Request.Scheme}://{HttpContext.Request.Host}", "");
 
                 await _systemHub.Clients.Group(path).SendAsync("DataChangesMade");

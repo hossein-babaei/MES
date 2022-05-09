@@ -5,18 +5,15 @@ using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Base.Interfaces;
 using MES.Domain.Core.Bus;
 using MES.Domain.Core.Commands;
-using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Linq.Expressions;
-using System.Reflection;
 using System.Threading.Tasks;
 using X.PagedList;
-using ComponentModel = System.ComponentModel;
+using MES.Application.Library.ModelValidator;
 
 namespace MES.Application.Services
 {
@@ -50,14 +47,13 @@ namespace MES.Application.Services
         private readonly IMediatorHandler _bus;
         private readonly IMapper _autoMapper;
         private readonly IRepository<DataModel> _repository;
-        private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly Command _createCommand;
         private readonly Command _editCommand;
         private readonly Command _deleteCommand;
 
-        private readonly IMemoryCache _memoryCache;
+        private readonly IModelStateValidator _modelValidator;
 
-        public Service(IMemoryCache memoryCache, IHttpContextAccessor httpContextAccessor, IRepository<DataModel> repository, IMediatorHandler bus, IMapper autoMapper, CreateCommand createCommand, EditCommand editCommand, DeleteCommand deleteCommand)
+        public Service(IModelStateValidator modelValidator, IRepository<DataModel> repository, IMediatorHandler bus, IMapper autoMapper, CreateCommand createCommand, EditCommand editCommand, DeleteCommand deleteCommand)
         {
             _repository = repository;
             _bus = bus;
@@ -65,8 +61,7 @@ namespace MES.Application.Services
             _createCommand = createCommand;
             _editCommand = editCommand;
             _deleteCommand = deleteCommand;
-            _httpContextAccessor = httpContextAccessor;
-            _memoryCache = memoryCache;
+            _modelValidator = modelValidator;
         }
 
         public async Task<ViewModel> Find(long id)
@@ -91,30 +86,18 @@ namespace MES.Application.Services
 
         public async Task<List<PresentationNotifierModel>> Create(ViewModel item)
         {
+            List<PresentationNotifierModel> notifications = _modelValidator.ValidateCreate(item);
+            if (notifications.Any())
+                return notifications;
+
             return await _bus.SendCommand((Command)_autoMapper.Map(item, item.GetType(), _createCommand.GetType()));
         }
 
         public async Task<List<PresentationNotifierModel>> Update(ViewModel item)
         {
-            dynamic dynamicItem = (dynamic)item;
-            var id = dynamicItem.Id;
-
-            var memoryCacheData = _memoryCache.Get<ViewModel>($"{_httpContextAccessor.HttpContext.User.Identity.Name}-{item.GetType().Name}-{id}");
-
-            PropertyInfo[] props = typeof(ViewModel).GetProperties();
-            foreach (PropertyInfo prop in props)
-            {
-                var attrs = prop.GetCustomAttributes(true);
-                foreach (var attr in attrs)
-                {
-                    if (attr is ComponentModel.DataAnnotations.DisplayAttribute)
-                    {
-
-                    }
-                }
-                //if (readOnly)
-                prop.SetValue(item, typeof(ViewModel).GetProperty(prop.Name).GetValue(memoryCacheData));
-            }
+            List<PresentationNotifierModel> notifications = _modelValidator.ValidateUpdate(item);
+            if (notifications.Any())
+                return notifications;
 
             return await _bus.SendCommand((Command)_autoMapper.Map(item, item.GetType(), _editCommand.GetType()));
         }

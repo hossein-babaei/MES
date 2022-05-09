@@ -10,8 +10,7 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using AutoMapper.QueryableExtensions;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Caching.Memory;
+using MES.Application.Library.ModelValidator;
 
 namespace MES.Application.Services.System
 {
@@ -20,7 +19,7 @@ namespace MES.Application.Services.System
         private readonly IMapper _autoMapper;
         private readonly ISystemSubModuleRepository _repository;
 
-        public SystemSubModuleService(ISystemSubModuleRepository repository, IMediatorHandler bus, IMapper autoMapper, IHttpContextAccessor httpContextAccessor, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateSystemSubModuleCommand(), new EditSystemSubModuleCommand(), new DeleteSystemSubModuleCommand())
+        public SystemSubModuleService(ISystemSubModuleRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemSubModuleCommand(), new EditSystemSubModuleCommand(), new DeleteSystemSubModuleCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

@@ -1,15 +1,13 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.Message;
+using MES.Application.Library.ModelValidator;
 using MES.Application.ViewModels.Message;
 using MES.Domain.Commands.Message.MessageRecipient;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.Message;
 using MES.Domain.Models.Message;
-using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -21,7 +19,7 @@ namespace MES.Application.Services.Message
         private readonly IMapper _autoMapper;
         private readonly IMessageRecipientRepository _repository;
 
-        public MessageRecipientService(IMessageRecipientRepository repository, IMediatorHandler bus, IMapper autoMapper, IHttpContextAccessor httpContextAccessor, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateMessageRecipientCommand(), new EditMessageRecipientCommand(), new DeleteMessageRecipientCommand())
+        public MessageRecipientService(IMessageRecipientRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateMessageRecipientCommand(), new EditMessageRecipientCommand(), new DeleteMessageRecipientCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

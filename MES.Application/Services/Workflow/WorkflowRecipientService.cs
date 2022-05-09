@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using MES.Application.Interfaces.Workflow;
+using MES.Application.Library.ModelValidator;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.Workflow;
 using MES.Domain.Commands.Workflow.WorkflowRecipient;
@@ -7,12 +8,9 @@ using MES.Domain.Commands.Workflow.WorkflowRecipient.Custom;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.Workflow;
 using MES.Domain.Models.Workflow;
-using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace MES.Application.Services.Workflow
@@ -22,7 +20,7 @@ namespace MES.Application.Services.Workflow
         private readonly IMediatorHandler _bus;
         private readonly IWorkflowRecipientRepository _repository;
         private readonly IWorkflowMessageRepository _messageRepository;
-        public WorkflowRecipientService(IWorkflowRecipientRepository repository, IWorkflowMessageRepository messageRepository, IMediatorHandler bus, IMapper autoMapper, IHttpContextAccessor httpContextAccessor, IMemoryCache memoryCache) : base(memoryCache, httpContextAccessor, repository, bus, autoMapper, new CreateWorkflowRecipientCommand(), new EditWorkflowRecipientCommand(), new DeleteWorkflowRecipientCommand())
+        public WorkflowRecipientService(IWorkflowRecipientRepository repository, IWorkflowMessageRepository messageRepository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateWorkflowRecipientCommand(), new EditWorkflowRecipientCommand(), new DeleteWorkflowRecipientCommand())
         {
             _bus = bus;
             _repository = repository;
