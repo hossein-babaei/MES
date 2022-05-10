@@ -13,6 +13,7 @@ namespace MES.Application.Interfaces.System
     {
         Task<bool> Any(string key, SystemTranslateTypes type, long languageId);
         Task<bool> Any(long id, string key, SystemTranslateTypes type, long languageId);
+        Task<List<PresentationNotifierModel>> EditMassTranslation(MassTranslationViewModel input);
         Task<List<(string Key, string Translate)>> GetTranslatesByKeys(List<string> translateKeys, SystemTranslateTypes type, long languageId, string keySalt = "");
         Task<List<ClientSideTranslatesVM>> GetClientSideTranslates(List<string> translateKeys);
         Task<List<SystemTranslateViewModel>> GetSystemTranslates(long languageId);
@@ -23,6 +24,10 @@ namespace MES.Application.Interfaces.System
         Task<SystemTranslateManagementViewModel> GetManagementItem(string rowId);
         Task<IPagedList<SystemTranslateManagementViewModel>> GetManagementData(int pageNumber, int pageSize);
         Task<IPagedList<SystemTranslateManagementViewModel>> GetManagementData(PagedListRequestModel requestModel, string query);
+        Task<MassTranslationViewModel> GetMassEditItem(string rowId);
+        Task<List<SystemTranslateViewModel>> GetMassEditData(string key, long languageId);
+        Task<IPagedList<MassTranslationViewModel>> GetMassTranslationData(int pageNumber, int pageSize);
+        Task<IPagedList<MassTranslationViewModel>> GetMassTranslationData(PagedListRequestModel requestModel, string query);
         Task<List<GroupTranslateViewModel>> GetGroupTranslateData(string keyword, long languageId);
         Task<List<PresentationNotifierModel>> SaveGroupTranslate(string idList, string newTranslate);
     }

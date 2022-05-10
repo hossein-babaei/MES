@@ -72,7 +72,13 @@ namespace MES.Application.Library.ModelValidator
             string action = routeData.GetActionName();
 
             dynamic postedData = (dynamic)item;
-            var id = postedData.Id;
+
+            object id;
+            if (item.GetType().GetProperty("Id") == null)
+                id = postedData.RowId;
+            else
+                id = postedData.Id;
+
             string userName = _httpContextAccessor.HttpContext.User.Identity.Name;
 
             // - getting permission tree to extract function

@@ -1,0 +1,125 @@
+﻿@using MES.Application.ViewModels.System
+@model MassTranslationViewModel
+
+@{
+    TempData["Title"] = PgLocalizer["Mass Translation"];
+    var data = (IPagedList<MassTranslationViewModel>)ViewData["Data"];
+
+    int i = 1;
+    int p = data.PageNumber;
+    if (p > 1)
+        i = (data.PageSize * p) - (data.PageSize - 1);
+
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    string mAuto = "ml-auto";
+    if (isRtl)
+        mAuto = "mr-auto";
+}
+
+<div class="scripts">
+    <script src="~/js/table-inline-edit.js" asp-append-version="true"></script>
+    <script src="~/js/settings/mass-translation.min.js" asp-append-version="true"></script>
+</div>
+
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item active">@TempData["Title"]</li>
+</ol>
+
+<div class="container-fluid">
+    <div class="card" id="append">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-auto">
+                    <button class="btn btn-primary" onclick="getCreate('@Url.Action("CreateSystemTranslate")')">@Localizer["Create new"]</button>
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-secondary search-btn" onclick="advancedSearch('MassTranslationSearchModel')">@Localizer["Search"]</button>
+                    @*<button class="btn btn-dark" data-toggle="modal" data-target="#search-modal">@Localizer["Search"]</button>*@
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="MassTranslationViewModel"
+                   data-url="@Url.Action("MassTranslation_Search")" data-model="MassTranslationSearchModel" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="Settings">
+                <thead>
+                    <tr>
+                        <th class="d-none">@Localizer["Select"]</th>
+                        <th data-col="reset" title="@Localizer["Reset Sort"]" width="50">#</th>
+                        <th data-col="LanguageName" width="70">@Html.DisplayNameFor(model => model.LanguageName)</th>
+                        <th data-col="Key">@Html.DisplayNameFor(model => model.Key)</th>
+                        <th data-col="Value">@Html.DisplayNameFor(model => model.Value)</th>
+                        <th class="s-d-none">@Localizer["Edit"]</th>
+                        <th class="s-d-none">@Localizer["Extra"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in data)
+                    {
+                        <tr data-row-id="@item.RowId">
+                            <td class="d-none">
+                                <div class="form-group form-check">
+                                    <input type="checkbox" value="@item.RowId" class="form-check-input" />
+                                </div>
+                            </td>
+                            <td>@i</td>
+                            <td data-td="LanguageName" title="@item.LanguageName"><i class="flag-icon flag-icon-@item.RegionShortName.ToLowerInvariant() h5 m-0"></i></td>
+
+                            <td data-td="Key" class="h6 editable" data-initial-val="@item.Key" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Key">@item.Key</td>
+                            @if (string.IsNullOrWhiteSpace(item.Value))
+                            {
+                                <td data-td="Value" class="h6 editable" data-initial-val="@item.Value" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Value">---</td>
+                            }
+                            else
+                            {
+                                <td data-td="Value" class="h6 editable" data-initial-val="@item.Value" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Value">@item.Value</td>
+                            }
+                            <td class="s-d-none">
+                                <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditMassTranslate", "Settings")', '@item.RowId')">
+                                    @Localizer["Edit"]
+                                </button>
+                            </td>
+                            <td class="s-d-none">
+                                <div class="dropdown">
+                                    <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        @Localizer["Extra"]
+                                    </button>
+                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                        <a class="dropdown-item" href="#">Print</a>
+                                        <a class="dropdown-item" href="#">Report</a>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        i++;
+                    }
+                </tbody>
+            </table>
+            <input type="hidden" value="" />
+        </div>
+        <div class="card-footer">
+
+            <div class="container">
+                <div class="row overflow-auto">
+                    <div class="col-auto text-md-center mb-2 mb-sm-0">
+                        @Html.PagedListPager(data, page => Url.Action("MassTranslation", new { p = page, size = data.PageSize }), Bootstrap4PagedListRenderOptions.ClassicPlusFirstAndLast)
+                    </div>
+                    <div class="col-auto @mAuto text-center">
+                        <label>@Localizer["Page size"]: </label>
+                        <select class="form-control w-50 d-inline-block" onchange="changePageSize(this)">
+                            @for (int s = 15; s <= 50; s += 5)
+                            {
+                                <!option value="@s" @if (data.PageSize.Equals(s)) { <text> selected="selected" </text> }>@s</!option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<div class="modal fade system-hub" id="create-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
+<div class="modal fade system-hub" id="edit-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>

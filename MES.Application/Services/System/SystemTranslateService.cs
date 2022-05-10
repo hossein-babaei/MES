@@ -46,7 +46,6 @@ namespace MES.Application.Services.System
 
         public async Task<List<PresentationNotifierModel>> CreateSystemTranslateForNewLanguage(long newLanguageId)
         {
-
             return await _bus.SendCommand(new CreateSystemTranslateForNewLanguageCommand { LanguageId = newLanguageId });
         }
 
@@ -92,12 +91,62 @@ namespace MES.Application.Services.System
         {
             return await _repository.RawSql(query).Include(a => a.SystemLanguage).AsNoTracking()
                 .ProjectTo<SystemTranslateManagementViewModel>(_autoMapper.ConfigurationProvider)
-                .OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel.PageNumber.Value, requestModel.PageSize.Value);
+                .OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
 
         public async Task<SystemTranslateManagementViewModel> GetManagementItem(string rowId)
         {
             return await _repository.Get().AsNoTracking().Where(a => a.RowId.Equals(rowId)).ProjectTo<SystemTranslateManagementViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();
+        }
+
+        public async Task<MassTranslationViewModel> GetMassEditItem(string rowId)
+        {
+            return await _repository.Get().AsNoTracking().Where(a => a.RowId.Equals(rowId)).ProjectTo<MassTranslationViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();
+        }
+
+        public async Task<List<PresentationNotifierModel>> EditMassTranslation(MassTranslationViewModel input)
+        {
+            return await _bus.SendCommand(new EditMassTranslationCommand { Key = input.Key, RowId = input.RowId, Value = input.Value });
+        }
+
+        public async Task<IPagedList<MassTranslationViewModel>> GetMassTranslationData(int pageNumber, int pageSize)
+        {
+            return await _repository.Get().Include(a => a.SystemLanguage).AsNoTracking()
+                   .Select(a => new
+                   {
+                       Key = a.Key.IndexOf("**") < 0 ? a.Key : a.Key.Substring(a.Key.IndexOf("**") + 2, a.Key.Length - (a.Key.IndexOf("**") + 2)),
+                       LanguageId = a.LanguageId,
+                       LanguageName = a.SystemLanguage.Name,
+                       RegionShortName = a.SystemLanguage.RegionShortName
+                   }).Distinct()
+                .Select(a => new MassTranslationViewModel
+                {
+                    Key = a.Key,
+                    LanguageName = a.LanguageName,
+                    RegionShortName = a.RegionShortName,
+                    Value = _repository.Get().Where(b => b.Key.Equals(a.Key) && b.LanguageId == a.LanguageId).Select(b => b.Value).First(),
+                    RowId = _repository.Get().Where(b => b.Key.Equals(a.Key) && b.LanguageId == a.LanguageId).Select(b => b.RowId).First(),
+                }).OrderByDescending(a => a.Key).ToPagedListAsync(pageNumber, pageSize);
+        }
+
+        public async Task<IPagedList<MassTranslationViewModel>> GetMassTranslationData(PagedListRequestModel requestModel, string query)
+        {
+            return await _repository.RawSql(query).Include(a => a.SystemLanguage).AsNoTracking()
+                   .Select(a => new
+                   {
+                       Key = a.Key.IndexOf("**") < 0 ? a.Key : a.Key.Substring(a.Key.IndexOf("**") + 2, a.Key.Length - (a.Key.IndexOf("**") + 2)),
+                       LanguageId = a.LanguageId,
+                       LanguageName = a.SystemLanguage.Name,
+                       RegionShortName = a.SystemLanguage.RegionShortName
+                   }).Distinct()
+                .Select(a => new MassTranslationViewModel
+                {
+                    Key = a.Key,
+                    LanguageName = a.LanguageName,
+                    RegionShortName = a.RegionShortName,
+                    Value = _repository.Get().Where(b => b.Key.Equals(a.Key) && b.LanguageId == a.LanguageId).Select(b => b.Value).First(),
+                    RowId = _repository.Get().Where(b => b.Key.Equals(a.Key) && b.LanguageId == a.LanguageId).Select(b => b.RowId).First(),
+                }).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
 
         public async Task<List<SystemTranslateViewModel>> GetSystemTranslates(List<long> systemTranslateIdList)
@@ -149,6 +198,13 @@ namespace MES.Application.Services.System
                     messages.AddRange(modelState);
             }
             return messages;
+        }
+
+        public async Task<List<SystemTranslateViewModel>> GetMassEditData(string key, long languageId)
+        {
+            return await _repository.Get().AsNoTracking()
+                .Where(a => a.Key.Contains($"**{key}") || a.Key.Equals(key) && a.LanguageId.Equals(languageId))
+                .ProjectTo<SystemTranslateViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
     }
 }

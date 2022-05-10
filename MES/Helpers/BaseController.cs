@@ -101,7 +101,7 @@ namespace MES.Mvc.Helpers
                 presentationNotifierModel.Description = _localizer[presentationNotifierModel.Description];
                 presentationNotifierModel.Title= _localizer[presentationNotifierModel.Title];
 
-                if (presentationNotifierModel.ParameterValue.Any())
+                if (presentationNotifierModel.ParameterValue is not null && presentationNotifierModel.ParameterValue.Any())
                     presentationNotifierModel.Description = string.Format(presentationNotifierModel.Description, presentationNotifierModel.ParameterValue);
             }
             return presentationNotifiers;

@@ -162,6 +162,47 @@ namespace MES.Mvc.Controllers
 
         [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Save Inline Edit Mass Translation")]
+        [ActionFunction("System Translate", "InlineEditVM")]
+        public async Task<IActionResult> MassTranslationSearchModel(InlineEditVM input)
+        {
+            var previousItem = await _systemTranslateService.Find(input.RowId);
+            if (previousItem == null)
+                return NotFound();
+
+            var data = await _systemTranslateService.GetMassEditData(previousItem.Key, previousItem.LanguageId.Value);
+
+            foreach (var item in data)
+            {
+                if (input.Column == "Key")
+                {
+                    if (item.Key.Contains("**"))
+                    {
+                        item.Key = item.Key.Remove(item.Key.IndexOf("**") + 2);
+                        item.Key += input.Value;
+                    }
+                    else
+                        item.Key = input.Value;
+                }
+                else if (input.Column == "Value")
+                    item.Value = input.Value;
+
+                await _systemTranslateService.Update(item);
+            }
+
+            try
+            {
+                await SaveChanges();
+            }
+            catch (Exception e)
+            {
+                return StatusCode(500, e.Message);
+            }
+            return Json(true);
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Save Inline Edit Chat Group Management")]
         [ActionFunction("User Online Chat Group Management", "InlineEditVM")]
         public async Task<IActionResult> MessageGroupSearchModel(InlineEditVM input)

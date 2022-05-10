@@ -424,5 +424,11 @@
     "inputFiles": [
       "wwwroot/js/workflow/process-item.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/settings/mass-translation.min.js",
+    "inputFiles": [
+      "wwwroot/js/settings/mass-translation.js"
+    ]
   }
 ]

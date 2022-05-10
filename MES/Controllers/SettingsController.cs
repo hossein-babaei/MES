@@ -520,6 +520,71 @@ namespace MES.Controllers
         }
         #endregion
 
+        #region MassTranslation
+        [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
+        [Display(Name = "Mass Translation List")]
+        [ActionFunction("System Translate", "MassTranslationViewModel")]
+        public async Task<IActionResult> MassTranslation(int? p, int? size)
+        {
+            ViewData["Languages"] = await _systemLanguageService.GetActiveLanguages();
+            int pageNum = p ?? 1;
+            int pageSize = size ?? PagedListDefaults.GetPageSize();
+
+            ViewData["Data"] = await _systemTranslateService.GetMassTranslationData(pageNum, pageSize);
+            ViewData["Html"] = await _viewEngineService.RenderViewToStringAsync(ControllerContext, ViewData, "~/Views/Settings/MassTranslation.cshtml", new MassTranslationViewModel(), ViewEngineDataCacheLocation.None);
+            return View("View");
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Mass Translation Serach")]
+        [ActionFunction("System Translate", "MassTranslationViewModel")]
+        public async Task<IActionResult> MassTranslation_Search(PagedListRequestModel request)
+        {
+            request = _advancedSearch.ProccessRequest(request, "Key", "desc");
+            var data = await _systemTranslateService.GetMassTranslationData(request, _advancedSearch.MakeQuery(request.Input, "SystemTranslate"));
+
+            ViewData["Data"] = data;
+            //return PartialView();
+            return Ok(await _viewEngineService.RenderPartialToStringAsync
+                (ControllerContext, ViewData, "~/Views/Settings/MassTranslation_Search.cshtml", new MassTranslationViewModel(), ViewEngineDataCacheLocation.None));
+        }
+
+        [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
+        [Display(Name = "Edit System Translate")]
+        [ActionFunction("System Translate")]
+        public async Task<IActionResult> EditMassTranslate(string id)
+        {
+            return Ok(await _viewEngineService.RenderPartialToStringAsync
+                (ControllerContext, ViewData, "~/Views/Settings/Edit/MassTranslation.cshtml", await _systemTranslateService.GetMassEditItem(id), ViewEngineDataCacheLocation.Model));
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.PostUpdate)]
+        [Display(Name = "Save Edit System Translate")]
+        [ActionFunction("System Translate", "SystemTranslateViewModel")]
+        public async Task<IActionResult> EditMassTranslate(MassTranslationViewModel t)
+        {
+            var result = TranslateMessage(await _systemTranslateService.EditMassTranslation(t));
+            if (!result.Any(a => a.Type == ViewNotificationTypes.error))
+                try
+                {
+                    await SaveChanges($"{nameof(MassTranslationViewModel)}-{t.RowId}");
+                    result.Add(SuccessMessage());
+                }
+                catch (Exception e)
+                {
+                    result.Add(ExceptionMessage(e.Message));
+                }
+
+            TempData.Put("NotificationList", result);
+
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+        #endregion
+
         #region SystemHelp
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]

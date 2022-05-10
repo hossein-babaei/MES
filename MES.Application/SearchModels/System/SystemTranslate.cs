@@ -34,4 +34,12 @@ namespace MES.Application.SearchModels
 
         public ICollection<SystemHelpSearchModel> SystemHelps_SystemTranslateId { get; set; }
     }
+
+    [SearchModelPath("/Settings/MassTranslation_Search", "")]
+    public class MassTranslationSearchModel
+    {
+        [SelectedByDefaultForSearch]
+        public string Key { get; set; }
+        public string Value { get; set; }
+    }
 }

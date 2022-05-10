@@ -321,6 +321,7 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<DeleteSystemFunctionCommand, List<PresentationNotifierModel>>, DeleteSystemFunctionHandler>();
             services.AddScoped<IRequestHandler<CreateSystemFunctionWithTranslateCommand, List<PresentationNotifierModel>>, CreateSystemFunctionWithTranslateHandler>();
             services.AddScoped<IRequestHandler<EditSystemFunctionWithTranslateCommand, List<PresentationNotifierModel>>, EditSystemFunctionWithTranslateHandler>();
+            services.AddScoped<IRequestHandler<EditMassTranslationCommand, List<PresentationNotifierModel>>, EditMassTranslationHandler>();
 
             services.AddScoped<IRequestHandler<CreateSystemFunctionModelCommand, List<PresentationNotifierModel>>, CreateSystemFunctionModelHandler>();
             services.AddScoped<IRequestHandler<EditSystemFunctionModelCommand, List<PresentationNotifierModel>>, EditSystemFunctionModelHandler>();

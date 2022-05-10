@@ -78,7 +78,7 @@ namespace MES.Application.Web
 
             var view = viewEngineResult.View;
             var tempData = new TempDataDictionary(actionContext.HttpContext, _tempDataProvider);
-   
+
             using var stringWriter = new StringWriter();
             var viewContext = new ViewContext(actionContext, view, viewData, tempData, stringWriter, new HtmlHelperOptions());
             await view.RenderAsync(viewContext);
@@ -120,7 +120,12 @@ namespace MES.Application.Web
                 if (cacheLocation == ViewEngineDataCacheLocation.Model)
                 {
                     dynamic dynamicData = (dynamic)viewData.Model;
-                    _memoryCache.Set($"{userName}-{viewData.Model.GetType().Name}-{dynamicData.Id}", viewData.Model);
+
+                    if (viewData.Model.GetType().GetProperty("Id") == null)
+                        _memoryCache.Set($"{userName}-{viewData.Model.GetType().Name}-{dynamicData.RowId}", viewData.Model);
+                    else
+                        _memoryCache.Set($"{userName}-{viewData.Model.GetType().Name}-{dynamicData.Id}", viewData.Model);
+
                 }
                 else
                 {
@@ -137,9 +142,12 @@ namespace MES.Application.Web
                         var data = valuesArray[indexOfData];
 
                         dynamic dynamicData = (dynamic)data;
-                        _memoryCache.Set($"{userName}-{data.GetType().Name}-{dynamicData.Id}", viewData.Model);
-                    }
 
+                        if (data.GetType().GetProperty("Id") == null)
+                            _memoryCache.Set($"{userName}-{data.GetType().Name}-{dynamicData.RowId}", data);
+                        else
+                            _memoryCache.Set($"{userName}-{data.GetType().Name}-{dynamicData.Id}", data);
+                    }
                 }
             }
         }

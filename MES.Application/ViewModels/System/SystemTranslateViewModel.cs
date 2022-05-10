@@ -54,6 +54,26 @@ namespace MES.Application.ViewModels.System
         public string RowId { get; set; }
     }
 
+    public class MassTranslationViewModel
+    {
+        [Display(Name = "SystemTranslateManagementViewModel**Key")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string Key { get; set; }
+
+        [Display(Name = "SystemTranslateManagementViewModel**Value")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string Value { get; set; }
+
+        [Display(Name = "SystemTranslateManagementViewModel**LanguageName")]
+        public string LanguageName { get; set; }
+
+        [Display(Name = "SystemTranslateManagementViewModel**RegionShortName")]
+        public string RegionShortName { get; set; }
+
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string RowId { get; set; }
+    }
+
     public class GroupTranslateViewModel
     {
         public long Id { get; set; }
