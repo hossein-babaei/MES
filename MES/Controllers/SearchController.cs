@@ -20,6 +20,7 @@ using MES.Mvc.Helpers;
 using MES.Domain.Base.Interfaces;
 using Microsoft.AspNetCore.SignalR;
 using MES.Hubs;
+using MES.Application.ViewModels.Template;
 
 namespace MES.Mvc.Controllers
 {
@@ -174,6 +175,7 @@ namespace MES.Mvc.Controllers
         [HttpPost]
         public async Task<IActionResult> SystemTranslateSearchModel(PagedListRequestModel request)
         {
+            request = _advancedSearch.ProccessRequest(request, "Key", "desc");
             var data = await _systemTranslateService.GetManagementData(request, _advancedSearch.MakeQuery(request.Input, "SystemTranslate"));
 
             ViewData["Data"] = data;
@@ -200,25 +202,6 @@ namespace MES.Mvc.Controllers
         }
 
         #endregion
-
-        [HttpPost]
-        public IActionResult TemplateSystemTranslateVMCache(PagedListRequestModel request, string cacheId)
-        {
-            if (string.IsNullOrEmpty(request.CacheId))
-                return BadRequest();
-
-            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-
-            var cachedData = _memoryCache.Get<ParentChildViewModel>(request.CacheId);
-
-            var data = cachedData.SystemTranslateList.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "SystemTranslate"))
-                .OrderBy(request.SortBy, request.SortType).ToPagedList(request);
-
-            ViewData["Data"] = data;
-            ViewData["CacheId"] = cacheId;
-
-            return PartialView();
-        }
 
         [HttpPost]
         public IActionResult TemplateSystemHelpVMCache(PagedListRequestModel request, string cacheId)

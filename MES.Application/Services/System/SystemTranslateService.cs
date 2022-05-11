@@ -164,9 +164,9 @@ namespace MES.Application.Services.System
             return await query.ProjectTo<SystemTranslateViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
 
-        public async Task<List<TemplateSystemTranslateVM>> GetSystemTranslatesVM()
+        public async Task<List<TemplateSystemTranslateViewModel>> GetSystemTranslatesVM()
         {
-            return await _repository.Get().Include(a => a.SystemLanguage).AsNoTracking().ProjectTo<TemplateSystemTranslateVM>(_autoMapper.ConfigurationProvider).ToListAsync();
+            return await _repository.Get().Include(a => a.SystemLanguage).AsNoTracking().ProjectTo<TemplateSystemTranslateViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
 
         public async Task<List<(string Key, string Translate)>> GetTranslatesByKeys(List<string> translateKeys, SystemTranslateTypes type, long languageId, string keySalt = "")

@@ -1,8 +1,9 @@
 ﻿@using MES.Application.ViewModels.System
-@model TemplateSystemTranslateVM
+@using MES.Application.SearchModels.Template
+@model TemplateSystemTranslateViewModel
 
 @{
-    var viewModel = (ParentChildViewModel)ViewData["ViewModel"];
+    var viewModel = (MES.Application.ViewModels.Template.ParentChildViewModel)ViewData["ViewModel"];
     var data = viewModel.SystemTranslates;
 
     int i = 1;
@@ -38,7 +39,7 @@
                 <button class="btn btn-primary btn-sm" onclick="getCreate('@Url.Action("CreateSystemTranslateVM")', '@viewModel.CacheId')">@Localizer["Create new"]</button>
             </div>
             <div class="col-auto">
-                <button class="btn btn-secondary btn-sm search-btn" onclick="advancedSearch('TemplateSystemTranslateVM')">@Localizer["Search"]</button>
+                <button class="btn btn-secondary btn-sm search-btn" onclick="advancedSearch('@nameof(TemplateSystemTranslateSearchModel)')">@Localizer["Search"]</button>
             </div>
 
             <div class="col"></div>
@@ -68,8 +69,8 @@
         </div>
     </div>
     <div class="card-body">
-        <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="SystemTranslateTable"
-               data-model="TemplateSystemTranslateVM" data-sort-column="@data.SearchDataResponse.SortBy" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="@data.SearchDataResponse.SortType" data-edit-controller="@data.SearchDataResponse.TargetControllerForEditUrl">
+        <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="@nameof(TemplateSystemTranslateViewModel)"
+               data-url="@Url.Action("ParentChildSystemTranslate_Search")" data-model="@nameof(TemplateSystemTranslateSearchModel)" data-sort-column="@data.SearchDataResponse.SortBy" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="@data.SearchDataResponse.SortType" data-edit-controller="@data.SearchDataResponse.TargetControllerForEditUrl">
             <thead>
                 <tr>
                     <th class="d-none">@Localizer["Select"]</th>
@@ -102,16 +103,16 @@
                             </div>
                         </td>
                         <td>@i</td>
-                        <td title="@item.LanguageName"><i class="flag-icon flag-icon-@item.RegionShortName.ToLowerInvariant() h5 m-0"></i></td>
-                        <td class="editable" data-initial-val="@item.Type" data-val="" data-input-type="@((int)InlineEditDataType.Enum)" data-enum-name="SystemTranslateTypes" data-col-name="Type">@itemType</td>
-                        <td class="h6 editable" data-initial-val="@item.Key" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Key">@item.Key</td>
+                        <td data-td="LanguageName" title="@item.LanguageName"><i class="flag-icon flag-icon-@item.RegionShortName.ToLowerInvariant() h5 m-0"></i></td>
+                        <td data-td="Type" class="editable" data-initial-val="@item.Type" data-val="" data-input-type="@((int)InlineEditDataType.Enum)" data-enum-name="SystemTranslateTypes" data-col-name="Type">@itemType</td>
+                        <td data-td="Key" class="h6 editable" data-initial-val="@item.Key" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Key">@item.Key</td>
                         @if (string.IsNullOrWhiteSpace(item.Value))
                         {
-                            <td class="h6 editable" data-initial-val="@item.Value" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Value">---</td>
+                            <td data-td="Value" class="h6 editable" data-initial-val="@item.Value" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Value">---</td>
                         }
                         else
                         {
-                            <td class="h6 editable" data-initial-val="@item.Value" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Value">@item.Value</td>
+                            <td data-td="Value" class="h6 editable" data-initial-val="@item.Value" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Value">@item.Value</td>
                         }
                         <td class="s-d-none">
                             <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemTranslateVM", "Template")', '@item.RowId')">

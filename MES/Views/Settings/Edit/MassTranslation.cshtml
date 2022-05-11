@@ -10,7 +10,7 @@
             </button>
         </div>
         <div class="modal-body">
-            <form data-model="MassTranslationViewModel" asp-action="EditMassTranslate" data-valid="1" method="post" id="edit-form" autocomplete="off">
+            <form data-model="@(nameof(MassTranslationViewModel))" asp-action="EditMassTranslate" data-valid="1" method="post" id="edit-form" autocomplete="off">
                 <input asp-for="RowId" type="hidden" name="RowId" value="@Model.RowId" />
                 <div class="container">
                     <div class="row d-flex align-items-end">

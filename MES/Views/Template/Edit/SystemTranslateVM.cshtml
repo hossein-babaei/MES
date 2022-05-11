@@ -1,5 +1,5 @@
 ﻿@using MES.Application.ViewModels.System
-@model TemplateSystemTranslateVM
+@model TemplateSystemTranslateViewModel
 
 <div class="modal-dialog modal-xl" role="document">
     <div class="modal-content">
@@ -10,7 +10,7 @@
             </button>
         </div>
         <div class="modal-body">
-            <form asp-action="EditSystemTranslateVM" data-valid="1" method="post" id="edit-form" autocomplete="off">
+            <form data-model="@(nameof(TemplateSystemTranslateViewModel))" asp-action="EditSystemTranslateVM" data-valid="1" method="post" id="edit-form" autocomplete="off">
                 <input asp-for="Id" type="hidden" />
                 <input asp-for="RowId" type="hidden" />
                 <input asp-for="LanguageId" type="hidden" />

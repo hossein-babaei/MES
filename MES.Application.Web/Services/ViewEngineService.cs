@@ -58,10 +58,13 @@ namespace MES.Application.Web
 
             var lines = html.Split(new[] { Environment.NewLine }, StringSplitOptions.RemoveEmptyEntries);
 
-            var result = await HandleModelPermissions(actionContext, viewData, tempData, lines, cacheLocation, userName);
+            var (Result, DataChangeKey) = await HandleModelPermissions(actionContext, viewData, tempData, lines, cacheLocation, userName);
 
-            return result.Result.Insert(result.Result.IndexOf("<div class=\"modal-body\">") + 24,
-                $"<input type=\"hidden\" value=\"{result.DataChangeKey}\" id=\"DataChangeKey\" />");
+            if (Result.IndexOf("<div class=\"modal-body\">") > -1)
+                return Result.Insert(Result.IndexOf("<div class=\"modal-body\">") + 24,
+                    $"<input type=\"hidden\" value=\"{DataChangeKey}\" id=\"DataChangeKey\" />");
+            else
+                return Result;
         }
 
         public async Task<string> RenderViewToStringAsync(ControllerContext actionContext, ViewDataDictionary viewData, string viewPath, object model, ViewEngineDataCacheLocation cacheLocation)
@@ -86,8 +89,13 @@ namespace MES.Application.Web
 
             var lines = viewHtml.Split(new[] { Environment.NewLine }, StringSplitOptions.RemoveEmptyEntries);
 
-            var r = await HandleModelPermissions(actionContext, viewData, tempData, lines, cacheLocation, userName);
-            var body = r.Result;
+            //excluding Template controller
+            if (!viewPath.Contains("Template"))
+            {
+                var (Result, DataChangeKey) = await HandleModelPermissions(actionContext, viewData, tempData, lines, cacheLocation, userName);
+                viewHtml = Result;
+            }
+            var body = viewHtml;
 
             HandleViewSections(lines, out string scripts, out string links);
 

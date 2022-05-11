@@ -63,7 +63,7 @@
         </div>
     </div>
     <div class="card-body">
-        <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="TemplateSystemHelpTable"
+        <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="TemplateSystemHelpVM"
                data-model="TemplateSystemHelpVM" data-sort-column="@data.SearchDataResponse.SortBy" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="@data.SearchDataResponse.SortType" data-edit-controller="@data.SearchDataResponse.TargetControllerForEditUrl">
             <thead>
                 <tr>
@@ -85,8 +85,8 @@
                             </div>
                         </td>
                         <td>@i</td>
-                        <td>@item.ValidFrom.ToString("yyyy/MM/dd")</td>
-                        <td>@(item.ValidTo.HasValue ? item.ValidTo.Value.ToString("yyyy/MM/dd") : "---")</td>
+                        <td data-td="ValidFrom">@item.ValidFrom.ToString("yyyy/MM/dd")</td>
+                        <td data-td="ValidTo">@(item.ValidTo.HasValue ? item.ValidTo.Value.ToString("yyyy/MM/dd") : "---")</td>
                         <td>
                             <button class="btn btn-info btn-sm" onclick="getSystemHelpEdit('@Url.Action("EditSystemHelp", "Template")', '@item.RowId', '@cacheId')">
                                 @Localizer["Edit"]

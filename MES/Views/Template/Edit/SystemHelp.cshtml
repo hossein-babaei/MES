@@ -10,7 +10,7 @@
             </button>
         </div>
         <div class="modal-body">
-            <form asp-action="EditSystemHelp" data-valid="1" method="post" id="edit-form" autocomplete="off">
+            <form data-model="@(nameof(TemplateSystemHelpVM))" asp-action="EditSystemHelp" data-valid="1" method="post" id="edit-form" autocomplete="off">
                 <input asp-for="Id" type="hidden" />
                 <input asp-for="SystemTranslateId" type="hidden" />
                 <input name="cacheId" value="@ViewData["CacheId"].ToString()" type="hidden" />

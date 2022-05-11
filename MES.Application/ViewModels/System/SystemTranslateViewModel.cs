@@ -90,7 +90,7 @@ namespace MES.Application.ViewModels.System
         public string LanguageName { get; set; }
     }
 
-    public class TemplateSystemTranslateVM
+    public class TemplateSystemTranslateViewModel
     {
         public long Id { get; set; }
         public string Key { get; set; }

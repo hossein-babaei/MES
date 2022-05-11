@@ -197,7 +197,7 @@ namespace MES.Application.AutoMapper
             CreateMap<SystemTranslate, SystemTranslateManagementViewModel>()
                 .ForMember(dto => dto.LanguageName, conf => conf.MapFrom(item => item.SystemLanguage.Name))
                 .ForMember(dto => dto.RegionShortName, conf => conf.MapFrom(item => item.SystemLanguage.RegionShortName));
-            CreateMap<SystemTranslate, TemplateSystemTranslateVM>()
+            CreateMap<SystemTranslate, TemplateSystemTranslateViewModel>()
                 .ForMember(dto => dto.LanguageName, conf => conf.MapFrom(item => item.SystemLanguage.Name))
                 .ForMember(dto => dto.RegionShortName, conf => conf.MapFrom(item => item.SystemLanguage.RegionShortName))
                 .ForMember(dto => dto.RowState, conf => conf.MapFrom (item => Library.Enums.ChangeTrackerState.None));

@@ -4,8 +4,10 @@ using MES.Application.Interfaces.System;
 using MES.Application.Library.Enums;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.System;
+using MES.Application.ViewModels.Template;
 using MES.Application.Web.Extensions;
 using MES.Application.Web.Helpers;
+using MES.Application.Web.Interfaces;
 using MES.Domain.Base.Interfaces;
 using MES.Domain.Models;
 using MES.Infra.Data.Context;
@@ -18,6 +20,7 @@ using Microsoft.Extensions.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Dynamic.Core;
 using System.Threading.Tasks;
 using X.PagedList;
 
@@ -35,6 +38,7 @@ namespace MES.Mvc.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IStringLocalizer<MessageResource> _localizer;
         private readonly IAdvancedSearchService _advancedSearch;
+        private readonly IViewEngineService _viewEngineService;
         private readonly MemoryCacheEntryOptions options = new() { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(20) };
 
         public TemplateController(
@@ -46,8 +50,9 @@ namespace MES.Mvc.Controllers
             IMemoryCache memoryCache,
             GenerateViewNotification notification,
             UserManager<ApplicationUser> userManager,
-            IStringLocalizer<MessageResource> localizer, 
-            IAdvancedSearchService advancedSearch)
+            IStringLocalizer<MessageResource> localizer,
+            IAdvancedSearchService advancedSearch, 
+            IViewEngineService viewEngineService)
         {
             db = context;
             _uow = uow;
@@ -59,6 +64,7 @@ namespace MES.Mvc.Controllers
             _userManager = userManager;
             _localizer = localizer;
             _advancedSearch = advancedSearch;
+            _viewEngineService = viewEngineService;
         }
 
         public IActionResult DiscardEditForm(string id)
@@ -74,155 +80,156 @@ namespace MES.Mvc.Controllers
             var pageNumber = p ?? 1;
             var pageSize = size ?? 15;
 
-            ViewData["Data"] = await _languageService.Get(pageNumber, pageSize);
-            return View();
+            ViewData["Data"] = await _languageService.Get(pageNumber, pageSize); 
+            ViewData["Html"] = await _viewEngineService.RenderViewToStringAsync(ControllerContext, ViewData, "~/Views/Template/List.cshtml", new SystemLanguageViewModel(), ViewEngineDataCacheLocation.None);
+            return View("View");
         }
 
-        #region EditForm
-        [HttpGet("{controller}/{action}/{rowId}")]
-        public async Task<IActionResult> EditForm(string rowId)
-        {
-            if (string.IsNullOrWhiteSpace(rowId))
-                return BadRequest();
+        //#region EditForm
+        //[HttpGet("{controller}/{action}/{rowId}")]
+        //public async Task<IActionResult> EditForm(string rowId)
+        //{
+        //    if (string.IsNullOrWhiteSpace(rowId))
+        //        return BadRequest();
 
-            var item = await db.SystemLanguage.FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
+        //    var item = await db.SystemLanguage.FirstOrDefaultAsync(a => a.RowId.Equals(rowId));
 
-            if (item == null)
-                return NotFound();
+        //    if (item == null)
+        //        return NotFound();
 
-            //checking cached data existance
-            string cacheId = rowId + "-edit-form";
-            if (_memoryCache.TryGetValue(cacheId, out FormViewModel cachedData))
-            {
-                ViewData["ViewModel"] = cachedData;
-                return View(cachedData.SystemLanguage);
-            }
+        //    //checking cached data existance
+        //    string cacheId = rowId + "-edit-form";
+        //    if (_memoryCache.TryGetValue(cacheId, out FormViewModel cachedData))
+        //    {
+        //        ViewData["ViewModel"] = cachedData;
+        //        return View(cachedData.SystemLanguage);
+        //    }
 
-            GetCultures cultures = new();
+        //    GetCultures cultures = new();
 
-            var model = new FormViewModel
-            {
-                CacheId = cacheId,
-                Cultures = cultures.GetAll().OrderBy(a => a.Name).ToList(),
-                SystemLanguage = item,
-                SystemTranslatesChangedId = new List<long>(),
-                SystemTranslateList = await db.SystemTranslate.Include(a => a.SystemLanguage).ToListAsync()
-            };
+        //    var model = new FormViewModel
+        //    {
+        //        CacheId = cacheId,
+        //        Cultures = cultures.GetAll().OrderBy(a => a.Name).ToList(),
+        //        SystemLanguage = item,
+        //        SystemTranslatesChangedId = new List<long>(),
+        //        SystemTranslateList = await db.SystemTranslate.Include(a => a.SystemLanguage).ToListAsync()
+        //    };
 
-            model.SystemTranslates = model.SystemTranslateList.Where(a => a.LanguageId.Equals(item.Id)).OrderByDescending(a => a.Id).ToPagedList(1, 15);
-            model.SystemTranslates.SearchDataResponse = new SearchDataResponseModel
-            {
-                SortBy = "Id",
-                SortType = "desc",
-                Input = _advancedSearch.MakeSearchString(AdvancedSearchGlue.Initial, "readonly", "SystemLanguage", SystemModelPropertyRelationType.One, "SystemLanguage", true, "eq", item.Id.ToString()),
-                TargetControllerForEditUrl = "Template"
-            };
+        //    model.SystemTranslates = model.SystemTranslateList.Where(a => a.LanguageId.Equals(item.Id)).OrderByDescending(a => a.Id).ToPagedList(1, 15);
+        //    model.SystemTranslates.SearchDataResponse = new SearchDataResponseModel
+        //    {
+        //        SortBy = "Id",
+        //        SortType = "desc",
+        //        Input = _advancedSearch.MakeSearchString(AdvancedSearchGlue.Initial, "readonly", "SystemLanguage", SystemModelPropertyRelationType.One, "SystemLanguage", true, "eq", item.Id.ToString()),
+        //        TargetControllerForEditUrl = "Template"
+        //    };
 
-            ViewData["ViewModel"] = model;
+        //    ViewData["ViewModel"] = model;
 
-            _memoryCache.Set(model.CacheId, model, options);
+        //    _memoryCache.Set(model.CacheId, model, options);
 
-            return View(model.SystemLanguage);
-        }
+        //    return View(model.SystemLanguage);
+        //}
 
-        [HttpPost]
-        public async Task<IActionResult> EditForm(SystemLanguage input, string CacheId)
-        {
-            if (!ModelState.IsValid)
-                return BadRequest(_localizer["The operation was not successful. Details: Form validation error, please review posted data."].ToString());
+        //[HttpPost]
+        //public async Task<IActionResult> EditForm(SystemLanguage input, string CacheId)
+        //{
+        //    if (!ModelState.IsValid)
+        //        return BadRequest(_localizer["The operation was not successful. Details: Form validation error, please review posted data."].ToString());
 
-            var item = await db.SystemLanguage.FindAsync(input.Id);
-            item.Name = input.Name;
-            item.NativeName = input.NativeName;
-            item.RegionShortName = input.RegionShortName;
-            item.IsActive = input.IsActive;
+        //    var item = await db.SystemLanguage.FindAsync(input.Id);
+        //    item.Name = input.Name;
+        //    item.NativeName = input.NativeName;
+        //    item.RegionShortName = input.RegionShortName;
+        //    item.IsActive = input.IsActive;
 
-            if (_memoryCache.TryGetValue(CacheId, out FormViewModel cachedData))
-            {
-                if (cachedData.SystemTranslatesChangedId.Any())
-                {
-                    var cachedSystemTranslates = cachedData.SystemTranslateList;
-                    var data = await db.SystemTranslate.Where(a => cachedData.SystemTranslatesChangedId.Distinct().Contains(a.Id)).ToListAsync();
-                    foreach (var systemTranslate in data)
-                    {
-                        var cachedSystemTranslate = cachedSystemTranslates.Single(a => a.Id.Equals(systemTranslate.Id));
-                        systemTranslate.Key = cachedSystemTranslate.Key;
-                        systemTranslate.Value = cachedSystemTranslate.Value;
-                        systemTranslate.LastModifiedDateTime = DateTime.Now;
-                    }
-                }
-            }
+        //    if (_memoryCache.TryGetValue(CacheId, out FormViewModel cachedData))
+        //    {
+        //        if (cachedData.SystemTranslatesChangedId.Any())
+        //        {
+        //            var cachedSystemTranslates = cachedData.SystemTranslateList;
+        //            var data = await db.SystemTranslate.Where(a => cachedData.SystemTranslatesChangedId.Distinct().Contains(a.Id)).ToListAsync();
+        //            foreach (var systemTranslate in data)
+        //            {
+        //                var cachedSystemTranslate = cachedSystemTranslates.Single(a => a.Id.Equals(systemTranslate.Id));
+        //                systemTranslate.Key = cachedSystemTranslate.Key;
+        //                systemTranslate.Value = cachedSystemTranslate.Value;
+        //                systemTranslate.LastModifiedDateTime = DateTime.Now;
+        //            }
+        //        }
+        //    }
 
-            //try
-            //{
-            //    await db.SaveChangesAsync();
-            //}
-            //catch (Exception e)
-            //{
-            //    return StatusCode(500, e.Message);
-            //}
+        //    //try
+        //    //{
+        //    //    await db.SaveChangesAsync();
+        //    //}
+        //    //catch (Exception e)
+        //    //{
+        //    //    return StatusCode(500, e.Message);
+        //    //}
 
-            return Ok(_localizer["The operation was successful."].ToString());
-        }
+        //    return Ok(_localizer["The operation was successful."].ToString());
+        //}
 
-        [HttpGet]
-        public IActionResult CreateSystemTranslate(long id)
-        {
-            ViewData["LanguageId"] = id;
-            return PartialView("~/Views/Template/Create/SystemTranslate.cshtml");
-        }
+        //[HttpGet]
+        //public IActionResult CreateSystemTranslate(long id)
+        //{
+        //    ViewData["LanguageId"] = id;
+        //    return PartialView("~/Views/Template/Create/SystemTranslate.cshtml");
+        //}
 
-        [HttpPost]
-        public IActionResult CreateSystemTranslate(SystemTranslate s)
-        {
-            if (!ModelState.IsValid)
-                return BadRequest(_localizer["The operation was not successful. Details: Form validation error, please review posted data."].ToString());
+        //[HttpPost]
+        //public IActionResult CreateSystemTranslate(SystemTranslate s)
+        //{
+        //    if (!ModelState.IsValid)
+        //        return BadRequest(_localizer["The operation was not successful. Details: Form validation error, please review posted data."].ToString());
 
-            db.Add(s);
+        //    db.Add(s);
 
-            //try
-            //{
-            //    await db.SaveChangesAsync();
-            //}
-            //catch (Exception e)
-            //{
-            //    return StatusCode(500, e.Message);
-            //}
+        //    //try
+        //    //{
+        //    //    await db.SaveChangesAsync();
+        //    //}
+        //    //catch (Exception e)
+        //    //{
+        //    //    return StatusCode(500, e.Message);
+        //    //}
 
-            return Ok(_localizer["The operation was successful."].ToString());
-        }
+        //    return Ok(_localizer["The operation was successful."].ToString());
+        //}
 
-        [HttpGet]
-        public IActionResult EditSystemTranslate(string id, string cacheId)
-        {
-            ViewData["CacheId"] = cacheId;
-            var cachedData = _memoryCache.Get<FormViewModel>(cacheId);
+        //[HttpGet]
+        //public IActionResult EditSystemTranslate(string id, string cacheId)
+        //{
+        //    ViewData["CacheId"] = cacheId;
+        //    var cachedData = _memoryCache.Get<FormViewModel>(cacheId);
 
-            return PartialView("~/Views/Template/Edit/SystemTranslate.cshtml", cachedData.SystemTranslateList.FirstOrDefault(a => a.RowId.Equals(id)));
-        }
+        //    return PartialView("~/Views/Template/Edit/SystemTranslate.cshtml", cachedData.SystemTranslateList.FirstOrDefault(a => a.RowId.Equals(id)));
+        //}
 
-        [HttpPost]
-        public IActionResult EditSystemTranslate(SystemTranslate s, string CacheId)
-        {
-            if (!ModelState.IsValid)
-                return BadRequest(_localizer["The operation was not successful. Details: Form validation error, please review posted data."].ToString());
+        //[HttpPost]
+        //public IActionResult EditSystemTranslate(SystemTranslate s, string CacheId)
+        //{
+        //    if (!ModelState.IsValid)
+        //        return BadRequest(_localizer["The operation was not successful. Details: Form validation error, please review posted data."].ToString());
 
-            var cachedData = _memoryCache.Get<FormViewModel>(CacheId);
+        //    var cachedData = _memoryCache.Get<FormViewModel>(CacheId);
 
-            var item = cachedData.SystemTranslateList.Single(a => a.Id.Equals(s.Id));
+        //    var item = cachedData.SystemTranslateList.Single(a => a.Id.Equals(s.Id));
 
-            item.Key = s.Key;
-            item.LastModifiedDateTime = DateTime.Now;
-            item.Type = s.Type;
-            item.Value = s.Value;
+        //    item.Key = s.Key;
+        //    item.LastModifiedDateTime = DateTime.Now;
+        //    item.Type = s.Type;
+        //    item.Value = s.Value;
 
-            cachedData.SystemTranslatesChangedId.Add(item.Id);
+        //    cachedData.SystemTranslatesChangedId.Add(item.Id);
 
-            _memoryCache.Set(CacheId, cachedData);
+        //    _memoryCache.Set(CacheId, cachedData);
 
-            return Json(new { message = _localizer["The operation was successful."].ToString(), status = "success" });
-        }
-        #endregion
+        //    return Json(new { message = _localizer["The operation was successful."].ToString(), status = "success" });
+        //}
+        //#endregion
 
         public IActionResult TabbedForm()
         {
@@ -251,23 +258,35 @@ namespace MES.Mvc.Controllers
                 return View(cachedData.SystemLanguage);
             }
 
-            GetCultures cultures = new();
-
             var model = new ParentChildViewModel
             {
                 CacheId = cacheId,
-                Cultures = cultures.GetAll().OrderBy(a => a.Name).ToList(),
+                Cultures = new List<TemplateCultureModel>(),
                 SystemLanguage = item,
                 SystemTranslateList = await _translateService.GetSystemTranslatesVM(),
                 SystemHelpList = await _helpService.GetSystemHelpVMs()
             };
+
+            GetCultures cultures = new();
+            foreach (var culture in cultures.GetAll())
+            {
+                model.Cultures.Add(new TemplateCultureModel
+                {
+                    DisplayName = culture.DisplayName,
+                    EnglishName = culture.EnglishName,
+                    Name = culture.Name,
+                    NativeName = culture.NativeName,
+                    TwoLetterISOLanguageName = culture.TwoLetterISORegionName,
+                    TwoLetterISORegionName = culture.TwoLetterISORegionName
+                });
+            }
 
             model.SystemTranslates = model.SystemTranslateList.Where(a => a.LanguageId.Equals(item.Id)).OrderByDescending(a => a.Id).ToPagedList(1, 15);
             model.SystemTranslates.SearchDataResponse = new SearchDataResponseModel
             {
                 SortBy = "Id",
                 SortType = "desc",
-                Input = _advancedSearch.MakeSearchString(AdvancedSearchGlue.Initial, "readonly", "SystemLanguage", SystemModelPropertyRelationType.One, "SystemLanguage", true, "eq", item.Id.ToString()),
+                Input = _advancedSearch.MakeSearchString(AdvancedSearchGlue.Initial, "readonly", "long", SystemModelPropertyRelationType.None, "LanguageId", true, "eq", item.Id.ToString()),
                 TargetControllerForEditUrl = "Template"
             };
 
@@ -275,7 +294,8 @@ namespace MES.Mvc.Controllers
 
             _memoryCache.Set(model.CacheId, model, options);
 
-            return View(model.SystemLanguage);
+            ViewData["Html"] = await _viewEngineService.RenderViewToStringAsync(ControllerContext, ViewData, "~/Views/Template/ParentChild.cshtml", model.SystemLanguage, ViewEngineDataCacheLocation.None);
+            return View("View");
         }
 
         [HttpPost]
@@ -371,27 +391,27 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpGet]
-        public IActionResult CreateSystemTranslateVM(string cacheId)
+        public async Task<IActionResult> CreateSystemTranslateVM(string cacheId)
         {
             var cachedData = _memoryCache.Get<ParentChildViewModel>(cacheId);
             ViewData["CacheId"] = cacheId;
-            return PartialView("~/Views/Template/Create/SystemTranslateVM.cshtml", new TemplateSystemTranslateVM
+            return Ok(await _viewEngineService.RenderPartialToStringAsync(ControllerContext, ViewData, "~/Views/Template/Create/SystemTranslateVM.cshtml", new TemplateSystemTranslateViewModel
             {
                 LanguageId = cachedData.SystemLanguage.Id,
                 LanguageName = cachedData.SystemLanguage.Name,
                 RegionShortName = cachedData.SystemLanguage.RegionShortName
-            });
+            }, ViewEngineDataCacheLocation.None));
         }
 
         [HttpPost]
-        public IActionResult CreateSystemTranslateVM(TemplateSystemTranslateVM s, string cacheId)
+        public IActionResult CreateSystemTranslateVM(TemplateSystemTranslateViewModel s, string cacheId)
         {
             if (!ModelState.IsValid)
                 return BadRequest(_localizer["The operation was not successful. Details: Form validation error, please review posted data."].ToString());
 
             var cachedData = _memoryCache.Get<ParentChildViewModel>(cacheId);
 
-            var item = new TemplateSystemTranslateVM
+            var item = new TemplateSystemTranslateViewModel
             {
                 Id = cachedData.SystemTranslateList.Max(a => a.Id) + 1,
                 Key = s.Key,
@@ -416,7 +436,7 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpGet]
-        public IActionResult EditSystemTranslateVM(string cacheId, string rowId)
+        public async Task<IActionResult> EditSystemTranslateVM(string cacheId, string rowId)
         {
             ViewData["CacheId"] = cacheId;
             var cachedData = _memoryCache.Get<ParentChildViewModel>(cacheId);
@@ -432,11 +452,11 @@ namespace MES.Mvc.Controllers
             };
             ViewData["SystemHelps"] = help;
 
-            return PartialView("~/Views/Template/Edit/SystemTranslateVM.cshtml", item);
+            return Ok(await _viewEngineService.RenderPartialToStringAsync(ControllerContext, ViewData, "~/Views/Template/Edit/SystemTranslateVM.cshtml", item, ViewEngineDataCacheLocation.None));
         }
 
         [HttpPost]
-        public IActionResult EditSystemTranslateVM(TemplateSystemTranslateVM s, string cacheId)
+        public IActionResult EditSystemTranslateVM(TemplateSystemTranslateViewModel s, string cacheId)
         {
             if (!ModelState.IsValid)
                 return BadRequest(_localizer["The operation was not successful. Details: Form validation error, please review posted data."].ToString());
@@ -466,16 +486,16 @@ namespace MES.Mvc.Controllers
         //}
 
         [HttpGet]
-        public IActionResult CreateSystemHelp(string cacheId, string translateRowId)
+        public async Task<IActionResult> CreateSystemHelp(string cacheId, string translateRowId)
         {
             ViewData["CacheId"] = cacheId;
             var cachedData = _memoryCache.Get<ParentChildViewModel>(cacheId);
 
             var systemTranslate = cachedData.SystemTranslateList.FirstOrDefault(a => a.RowId.Equals(translateRowId));
-            return PartialView("~/Views/Template/Create/SystemHelp.cshtml", new TemplateSystemHelpVM
+            return Ok(await _viewEngineService.RenderPartialToStringAsync(ControllerContext, ViewData, "~/Views/Template/Create/SystemHelp.cshtml", new TemplateSystemHelpVM
             {
                 SystemTranslateId = systemTranslate.Id
-            });
+            }, ViewEngineDataCacheLocation.None));
         }
 
         [HttpPost]
@@ -523,12 +543,13 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpGet]
-        public IActionResult EditSystemHelp(string cacheId, string rowId)
+        public async Task<IActionResult> EditSystemHelp(string cacheId, string rowId)
         {
             ViewData["CacheId"] = cacheId;
             var cachedData = _memoryCache.Get<ParentChildViewModel>(cacheId);
 
-            return PartialView("~/Views/Template/Edit/SystemHelp.cshtml", cachedData.SystemHelpList.FirstOrDefault(a => a.RowId.Equals(rowId)));
+            return Ok(await _viewEngineService.RenderPartialToStringAsync(ControllerContext, ViewData, "~/Views/Template/Edit/SystemHelp.cshtml",
+                cachedData.SystemHelpList.FirstOrDefault(a => a.RowId.Equals(rowId)), ViewEngineDataCacheLocation.None));
         }
 
         [HttpPost]
@@ -548,6 +569,25 @@ namespace MES.Mvc.Controllers
             _memoryCache.Set(cacheId, cachedData);
 
             return Json(new { message = _localizer["The operation was successful."].ToString(), status = "success" });
+        }
+
+        [HttpPost]
+        public IActionResult ParentChildSystemTranslate_Search(PagedListRequestModel request, string cacheId)
+        {
+            if (string.IsNullOrEmpty(request.CacheId))
+                return BadRequest();
+
+            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
+
+            var cachedData = _memoryCache.Get<ParentChildViewModel>(request.CacheId);
+
+            var data = cachedData.SystemTranslateList.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "TemplateSystemTranslateSearchModel"))
+                .OrderBy(request.SortBy, request.SortType).ToPagedList(request);
+
+            ViewData["Data"] = data;
+            ViewData["CacheId"] = cacheId;
+
+            return PartialView();
         }
     }
 }

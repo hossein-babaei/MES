@@ -546,7 +546,7 @@ namespace MES.Controllers
             var data = await _systemTranslateService.GetMassTranslationData(request, _advancedSearch.MakeQuery(request.Input, "SystemTranslate"));
 
             ViewData["Data"] = data;
-            //return PartialView();
+
             return Ok(await _viewEngineService.RenderPartialToStringAsync
                 (ControllerContext, ViewData, "~/Views/Settings/MassTranslation_Search.cshtml", new MassTranslationViewModel(), ViewEngineDataCacheLocation.None));
         }

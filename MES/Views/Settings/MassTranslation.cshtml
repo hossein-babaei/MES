@@ -42,8 +42,8 @@
             </div>
         </div>
         <div class="card-body">
-            <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="MassTranslationViewModel"
-                   data-url="@Url.Action("MassTranslation_Search")" data-model="MassTranslationSearchModel" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="Settings">
+            <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="@(nameof(MassTranslationViewModel))"
+                   data-url="@Url.Action("MassTranslation_Search")" data-model="@nameof(MES.Application.SearchModels.MassTranslationSearchModel)" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="Settings">
                 <thead>
                     <tr>
                         <th class="d-none">@Localizer["Select"]</th>

@@ -708,7 +708,7 @@ function submitSearch(modelName) {
         if (url == '' || url == undefined)
             url = `/Search/${modelName}`;
 
-        if (dataSource == 'cache')
+        if (dataSource == 'cache' && (url == '' || url == undefined))
             url = `${url}Cache`;
 
         $.ajax({
@@ -864,7 +864,7 @@ function getTableData(modelName, input, pageNumber, pageSize, colName, sortType,
     if (url == '' || url == undefined)
         url = `/Search/${modelName}`;
 
-    if (dataSource == 'cache')
+    if (dataSource == 'cache' && (url == '' || url == undefined))
         url = `${url}Cache`;
 
     $.ajax({

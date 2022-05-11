@@ -18,7 +18,7 @@ namespace MES.Application.Interfaces.System
         Task<List<ClientSideTranslatesVM>> GetClientSideTranslates(List<string> translateKeys);
         Task<List<SystemTranslateViewModel>> GetSystemTranslates(long languageId);
         Task<List<SystemTranslateViewModel>> GetSystemTranslates(List<long> systemTranslateIdList);
-        Task<List<TemplateSystemTranslateVM>> GetSystemTranslatesVM();
+        Task<List<TemplateSystemTranslateViewModel>> GetSystemTranslatesVM();
         Task<List<PresentationNotifierModel>> UpdateRange(IEnumerable<SystemTranslateViewModel> list);
         Task<List<PresentationNotifierModel>> CreateSystemTranslateForNewLanguage(long newLanguageId);
         Task<SystemTranslateManagementViewModel> GetManagementItem(string rowId);

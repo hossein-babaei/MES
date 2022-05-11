@@ -1,9 +1,10 @@
-﻿@model SystemLanguage
+﻿@using MES.Application.ViewModels.System
+@model SystemLanguageViewModel
 
 @{
-    ViewData["Title"] = PgLocalizer["Page Title"];
+    TempData["Title"] = PgLocalizer["Page Title"];
 
-    var data = (IPagedList<MES.Application.ViewModels.System.SystemLanguageViewModel>)ViewData["Data"];
+    var data = (IPagedList<SystemLanguageViewModel>)ViewData["Data"];
 
     int i = 1;
     int p = data.PageNumber;
@@ -22,7 +23,7 @@
     <li class="breadcrumb-item">
         <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
     </li>
-    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+    <li class="breadcrumb-item active">@TempData["Title"]</li>
 </ol>
 
 <div class="container-fluid">
@@ -63,13 +64,13 @@
             </div>
         </div>
         <div class="card-body">
-            <table class="table table-sm table-responsive-sm table-bordered m-0 sortable"
-                   data-model="SystemLanguage" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc">
+            <table id="SystemLanguageViewModel" class="table table-sm table-responsive-sm table-bordered m-0 sortable"
+                   data-model="SystemLanguageViewModel" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc">
                 <thead>
                     <tr>
                         <th class="d-none">@Localizer["Select"]</th>
                         <th>#</th>
-                        <th>@Localizer["Flag"]</th>
+                        <th data-col="RegionShortName">@Localizer["Flag"]</th>
                         <th data-col="Name" class="pointer">@Html.DisplayNameFor(a => a.Name)</th>
                         <th data-col="DisplayName" class="pointer">@Html.DisplayNameFor(a => a.DisplayName)</th>
                         <th data-col="NativeName" class="pointer">@Html.DisplayNameFor(a => a.NativeName)</th>
@@ -89,12 +90,12 @@
                                 </div>
                             </td>
                             <td>@i</td>
-                            <td><i class="flag-icon flag-icon-@item.RegionShortName.ToLowerInvariant() h5"></i></td>
-                            <td>@item.Name</td>
-                            <td>@item.DisplayName</td>
-                            <td>@item.NativeName</td>
-                            <td>@item.LanguageShortName</td>
-                            <td>
+                            <td data-td="RegionShortName"><i class="flag-icon flag-icon-@item.RegionShortName.ToLowerInvariant() h5"></i></td>
+                            <td data-td="Name">@item.Name</td>
+                            <td data-td="DisplayName">@item.DisplayName</td>
+                            <td data-td="NativeName">@item.NativeName</td>
+                            <td data-td="LanguageShortName">@item.LanguageShortName</td>
+                            <td data-td="IsActive">
                                 @if (item.IsActive)
                                 {
                                     <span class="badge badge-success">@Localizer["Active"]</span>

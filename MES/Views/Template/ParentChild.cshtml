@@ -2,15 +2,15 @@
 @model SystemLanguageViewModel
 
 @{
-    ViewData["Title"] = PgLocalizer["ParentChild"];
-    var viewModel = (ParentChildViewModel)ViewData["ViewModel"];
+    TempData["Title"] = PgLocalizer["Parent Child"];
+    var viewModel = (MES.Application.ViewModels.Template.ParentChildViewModel)ViewData["ViewModel"];
 }
 
-@section Scripts{
+<div class="scripts">
     <script src="~/lib/ckeditor/ckeditor.js"></script>
     <script src="~/js/table-inline-edit.min.js" asp-append-version="true"></script>
     <script src="~/js/template/parent-child.js" asp-append-version="true"></script>
-}
+</div>
 
 <ol class="breadcrumb">
     <li class="breadcrumb-item">
@@ -19,7 +19,7 @@
     <li class="breadcrumb-item">
         <a asp-action="List" asp-controller="Template">Parent List</a>
     </li>
-    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+    <li class="breadcrumb-item active">@TempData["Title"]</li>
 </ol>
 
 <div class="container-fluid">
@@ -34,7 +34,7 @@
                 </h5>
 
                 <div class="card-body">
-                    <form asp-action="ParentChild" data-valid="1" method="post" id="edit-form" autocomplete="off">
+                    <form data-model="@(nameof(SystemLanguageViewModel))" asp-action="ParentChild" data-valid="1" method="post" id="edit-form" autocomplete="off">
 
                         <input type="hidden" asp-for="Id" />
                         <input type="hidden" asp-for="RowId" />
@@ -113,7 +113,7 @@
 
         <div class="col-12">
             @{
-                var partialModel1 = new TemplateSystemTranslateVM();
+                var partialModel1 = new TemplateSystemTranslateViewModel();
             }
             <partial name="~/Views/Template/_ParentChildSystemTranslateList.cshtml" view-data="ViewData" model="@partialModel1" />
         </div>
