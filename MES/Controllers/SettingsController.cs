@@ -280,6 +280,21 @@ namespace MES.Controllers
             return View("View");
         }
 
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "System Translate Search")]
+        [ActionFunction("System Translate", "SystemTranslateManagementViewModel")]
+        public async Task<IActionResult> SystemTranslate_Search(PagedListRequestModel request)
+        {
+             request = _advancedSearch.ProccessRequest(request, "Key", "desc");
+            var data = await _systemTranslateService.GetManagementData(request, _advancedSearch.MakeQuery(request.Input, "SystemTranslate"));
+
+            ViewData["Data"] = data;
+
+            return Ok(await _viewEngineService.RenderPartialToStringAsync
+                (ControllerContext, ViewData, "~/Views/Settings/SystemTranslate_Search.cshtml", new SystemTranslateManagementViewModel(), ViewEngineDataCacheLocation.None));
+        }
+
         [HttpGet]
         [Display(Name = "Create System Translate")]
         public async Task<IActionResult> CreateSystemTranslate()

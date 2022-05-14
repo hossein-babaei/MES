@@ -99,7 +99,7 @@
   </resheader>
   <data name="Click the button below to read and insert new translation keys into the database." xml:space="preserve">
     <value>برای خواندن و درج کلید های جدید ترجمه در پایگاه داده دکمه زیر را کلیک کنید.</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="MES" xml:space="preserve">
     <value>MES</value>
@@ -115,15 +115,15 @@
   </data>
   <data name="System Translate" xml:space="preserve">
     <value>ترجمه سیستم</value>
-    <comment>Type = 4</comment>
+    <comment>Type = NavigationMap</comment>
   </data>
   <data name="System Function" xml:space="preserve">
     <value>عملکردهای سیستم</value>
-    <comment>Type = 4</comment>
+    <comment>Type = NavigationMap</comment>
   </data>
   <data name="System Help" xml:space="preserve">
     <value>راهنمای سیستم</value>
-    <comment>Type = 4</comment>
+    <comment>Type = NavigationMap</comment>
   </data>
   <data name="Navigation map" xml:space="preserve">
     <value>منوی سیستم</value>
@@ -131,31 +131,31 @@
   </data>
   <data name="SystemHelp" xml:space="preserve">
     <value>راهنمای سیستم</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Create new" xml:space="preserve">
     <value>جدید / ایجاد</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Operations" xml:space="preserve">
     <value>عملیات</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Search" xml:space="preserve">
     <value>جستجو</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Days ago" xml:space="preserve">
     <value>روز پیش</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Type your message here..." xml:space="preserve">
     <value>پیام خود را اینجا تایپ کنید ...</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Has help?" xml:space="preserve">
     <value>راهنما دارد؟</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Online Chat" xml:space="preserve">
     <value>چت آنلاین</value>
@@ -655,11 +655,11 @@
   </data>
   <data name="System Navigation Map" xml:space="preserve">
     <value>System Navigation Map</value>
-    <comment>Type = 5</comment>
+    <comment>Type = NavigationMap</comment>
   </data>
   <data name="System Online Chat" xml:space="preserve">
     <value>System Online Chat</value>
-    <comment>Type = 5</comment>
+    <comment>Type = NavigationMap</comment>
   </data>
   <data name="System Phrase Translation" xml:space="preserve">
     <value>System Phrase Translation</value>
@@ -1478,8 +1478,8 @@
     <comment>Type = 4</comment>
   </data>
   <data name="System Navigation Type" xml:space="preserve">
-    <value>نوع منو</value>
-    <comment>Type = 5</comment>
+    <value>System Navigation Type</value>
+    <comment>Type = NavigationMap</comment>
   </data>
   <data name="System NavigationType" xml:space="preserve">
     <value>تعریف نوع منو</value>
@@ -1656,5 +1656,17 @@
   <data name="Search in scheduler action titles" xml:space="preserve">
     <value>جستجوی اقدام های برنامه ریز</value>
     <comment>Type = 2</comment>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>امروز</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Inbox" xml:space="preserve">
+    <value>صندوق ورودی</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="There is no changes detected" xml:space="preserve">
+    <value>تغییری شناسایی نشد</value>
+    <comment>Type = ViewsAndContents</comment>
   </data>
 </root>

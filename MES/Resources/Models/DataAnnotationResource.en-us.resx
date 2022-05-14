@@ -111,31 +111,31 @@
   </data>
   <data name="SystemTranslate**Key" xml:space="preserve">
     <value>Key</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemTranslate**Value" xml:space="preserve">
     <value>Value</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemTranslate**Type" xml:space="preserve">
     <value>Type</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemTranslate**Language" xml:space="preserve">
     <value>Language</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Filling {0} is required." xml:space="preserve">
     <value>Filling {0} is required.</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="{0} must be between {2} and {1} characters." xml:space="preserve">
     <value>{0} must be between {2} and {1} characters.</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="{0} can be up to {1} characters long." xml:space="preserve">
     <value>{0} can be up to {1} characters long.</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemLanguage**Native Name" xml:space="preserve">
     <value>Native Name</value>
@@ -171,259 +171,259 @@
   </data>
   <data name="NavigationMap**Sequence" xml:space="preserve">
     <value>Sequence</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="NavigationMap**Url" xml:space="preserve">
     <value>Url</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="NavigationMap**Icon" xml:space="preserve">
     <value>Icon</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="NavigationMap**SystemFunction" xml:space="preserve">
     <value>SystemFunction</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="NavigationMapType**Title" xml:space="preserve">
     <value>Title</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="NavigationMap**Type" xml:space="preserve">
     <value>Type</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="NavigationMapType**IsSystemic" xml:space="preserve">
     <value>IsSystemic</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemColumn**Name" xml:space="preserve">
     <value>Name</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemColumn**Type" xml:space="preserve">
     <value>Type</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemColumn**IsDbRequired" xml:space="preserve">
     <value>IsDbRequired</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemColumn**Length" xml:space="preserve">
     <value>Length</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemColumn**SystemFunction" xml:space="preserve">
     <value>SystemFunction</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemFunction**Name" xml:space="preserve">
     <value>Name</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="NavigationMap**Title" xml:space="preserve">
     <value>Title</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemFunction**TableName" xml:space="preserve">
     <value>TableName</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemFunction**TableId" xml:space="preserve">
     <value>TableId</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemModule**Code" xml:space="preserve">
     <value>Code</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemSubModule**Name" xml:space="preserve">
     <value>Name</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemSubModule**ShortName" xml:space="preserve">
     <value>ShortName</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemSubModule**Code" xml:space="preserve">
     <value>Code</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemSubModule**Note" xml:space="preserve">
     <value>Note</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Login**Username" xml:space="preserve">
     <value>Username</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Login**TrustThisDevice" xml:space="preserve">
     <value>TrustThisDevice</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="NavigationMap**TranslatedTitle" xml:space="preserve">
     <value>TranslatedTitle</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemFunction**TranslatedName" xml:space="preserve">
     <value>TranslatedName</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Login**Password" xml:space="preserve">
     <value>Password</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemModule**ShortName" xml:space="preserve">
     <value>ShortName</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemModule**Name" xml:space="preserve">
     <value>Name</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemFunction**Url" xml:space="preserve">
     <value>Url</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemFunction**Code" xml:space="preserve">
     <value>Code</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemFunction**Predecessor" xml:space="preserve">
     <value>Predecessor</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemFunction**SubModule" xml:space="preserve">
     <value>SubModule</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemHelp**ValidFrom" xml:space="preserve">
     <value>ValidFrom</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemHelp**ValidTo" xml:space="preserve">
     <value>ValidTo</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemLanguage**IsoSign" xml:space="preserve">
     <value>IsoSign</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemLanguage**LanguageName" xml:space="preserve">
     <value>LanguageName</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemLanguage**NativeName" xml:space="preserve">
     <value>NativeName</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemLanguage**LanguageShort Name" xml:space="preserve">
     <value>LanguageShort Name</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemLanguage**RegionShortName" xml:space="preserve">
     <value>RegionShortName</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemLanguage**IsActive?" xml:space="preserve">
     <value>IsActive?</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="LoginSlider**Description" xml:space="preserve">
     <value>Description</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="LoginSlider**Title" xml:space="preserve">
     <value>Title</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="MessageUsersStatus**ConnectionId" xml:space="preserve">
     <value>ConnectionId</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="LoginSlider**Url" xml:space="preserve">
     <value>Url</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="MessageUsersStatus**IsOnline" xml:space="preserve">
     <value>IsOnline</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Message**Content" xml:space="preserve">
     <value>Content</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="MessageUsersStatus**LastSeen" xml:space="preserve">
     <value>LastSeen</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="LoginSlider**Image" xml:space="preserve">
     <value>Image</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemFunction**TranslateNavigationMap" xml:space="preserve">
     <value>TranslateNavigationMap</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="LoginSlider**Language" xml:space="preserve">
     <value>Language</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="LoginSlider**Sequence" xml:space="preserve">
     <value>Sequence</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="LoginVM**Username" xml:space="preserve">
     <value>Username</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="LoginVM**Password" xml:space="preserve">
     <value>Password</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="LoginVM**TrustThisDevice" xml:space="preserve">
     <value>TrustThisDevice</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="ProfileVM**FirstName" xml:space="preserve">
     <value>FirstName</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="ProfileVM**LastName" xml:space="preserve">
     <value>LastName</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="ProfileVM**PhoneNumber" xml:space="preserve">
     <value>PhoneNumber</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="ProfileVM**Email" xml:space="preserve">
     <value>Email</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="ChangePasswordVM**CurrentPassword" xml:space="preserve">
     <value>CurrentPassword</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="ChangePasswordVM**NewPassword" xml:space="preserve">
     <value>NewPassword</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="ChangePasswordVM**ConfirmNewPassword" xml:space="preserve">
     <value>ConfirmNewPassword</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditUserVM**FirstName" xml:space="preserve">
     <value>FirstName</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditUserVM**LastName" xml:space="preserve">
     <value>LastName</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditUserVM**PhoneNumber" xml:space="preserve">
     <value>PhoneNumber</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemSecurityRoute**Type" xml:space="preserve">
     <value>Type</value>
@@ -431,7 +431,7 @@
   </data>
   <data name="EditUserVM**PhoneNumberConfirmed" xml:space="preserve">
     <value>PhoneNumberConfirmed</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SupportTicketingSupporterAccess**ValidFrom" xml:space="preserve">
     <value>ValidFrom</value>
@@ -495,123 +495,123 @@
   </data>
   <data name="SchedulerActionPlanVM**LastRun" xml:space="preserve">
     <value>LastRun</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SchedulerActionPlanVM**IsActive" xml:space="preserve">
     <value>IsActive</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSchedulerActionVM**SelectedPlansId" xml:space="preserve">
     <value>SelectedPlansId</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSchedulerActionVM**BaseUrl" xml:space="preserve">
     <value>BaseUrl</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSchedulerActionVM**ActionName" xml:space="preserve">
     <value>ActionName</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSchedulerActionVM**QueryString" xml:space="preserve">
     <value>QueryString</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSchedulerActionVM**IsActive" xml:space="preserve">
     <value>IsActive</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSchedulerActionVM**IsSystemic" xml:space="preserve">
     <value>IsSystemic</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSchedulerActionVM**ActionType" xml:space="preserve">
     <value>ActionType</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSchedulerActionVM**SelectedPlansId" xml:space="preserve">
     <value>SelectedPlansId</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSchedulerActionVM**BaseUrl" xml:space="preserve">
     <value>BaseUrl</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSchedulerActionVM**ActionName" xml:space="preserve">
     <value>ActionName</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSchedulerActionVM**QueryString" xml:space="preserve">
     <value>QueryString</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SchedulerActionPlanVM**ActionType" xml:space="preserve">
     <value>ActionType</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditUserVM**Email" xml:space="preserve">
     <value>Email</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditUserVM**EmailConfirmed" xml:space="preserve">
     <value>EmailConfirmed</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditUserVM**ProfileAvatar" xml:space="preserve">
     <value>ProfileAvatar</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateUserVM**UserRole" xml:space="preserve">
     <value>UserRole</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateUserVM**UserName" xml:space="preserve">
     <value>UserName</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateUserVM**FirstName" xml:space="preserve">
     <value>FirstName</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateUserVM**LastName" xml:space="preserve">
     <value>LastName</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateUserVM**PhoneNumber" xml:space="preserve">
     <value>PhoneNumber</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateUserVM**Email" xml:space="preserve">
     <value>Email</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateUserVM**Password" xml:space="preserve">
     <value>Password</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="NavigationMap**FunctionRouteType" xml:space="preserve">
     <value>FunctionRouteType</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="NavigationMap**FunctionRouteQueryString" xml:space="preserve">
     <value>FunctionRouteQueryString</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SchedulerActionPlanVM**ActionRowId" xml:space="preserve">
     <value>ActionRowId</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SchedulerActionPlanVM**PlanRowId" xml:space="preserve">
     <value>PlanRowId</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SchedulerActionPlanVM**ActionName" xml:space="preserve">
     <value>ActionName</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SchedulerActionPlanVM**PlanName" xml:space="preserve">
     <value>PlanName</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SupportTicketingSupporter**ValidTo" xml:space="preserve">
     <value>ValidTo</value>
@@ -623,27 +623,27 @@
   </data>
   <data name="Get New Ticket Form For Dialog (Ajax)" xml:space="preserve">
     <value>Get New Ticket Form For Dialog (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Save New Ticket From Dialog (Ajax)" xml:space="preserve">
     <value>Save New Ticket From Dialog (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Ticket Conversation (Ajax)" xml:space="preserve">
     <value>Ticket Conversation (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Ticket Conversation With Page (Ajax)" xml:space="preserve">
     <value>Ticket Conversation With Page (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Close Ticket (Ajax)" xml:space="preserve">
     <value>Close Ticket (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Create New Ticket" xml:space="preserve">
     <value>Create New Ticket</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Get Function List As Json (Ajax)" xml:space="preserve">
     <value>Get Function List As Json (Ajax)</value>
@@ -651,99 +651,99 @@
   </data>
   <data name="Ticket Supporters" xml:space="preserve">
     <value>Ticket Supporters</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Supporter History" xml:space="preserve">
     <value>Supporter History</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Filter Users By AutoComplete" xml:space="preserve">
     <value>Filter Users By AutoComplete</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Create Supporter" xml:space="preserve">
     <value>Create Supporter</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Edit Supporter" xml:space="preserve">
     <value>Edit Supporter</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Save Edit Supporter" xml:space="preserve">
     <value>Save Edit Supporter</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Delete Supporter" xml:space="preserve">
     <value>Delete Supporter</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Get Ticket Dialog (Ajax)" xml:space="preserve">
     <value>Get Ticket Dialog (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Save Ticket With Attachment (Ajax)" xml:space="preserve">
     <value>Save Ticket With Attachment (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Search Translate" xml:space="preserve">
     <value>Search Translate</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="System Help List" xml:space="preserve">
     <value>System Help List</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Get Help History (Ajax)" xml:space="preserve">
     <value>Get Help History (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Save Edit System Help" xml:space="preserve">
     <value>Save Edit System Help</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Delete System Help" xml:space="preserve">
     <value>Delete System Help</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Login Page Slider" xml:space="preserve">
     <value>Login Page Slider</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Create Login Page Slide" xml:space="preserve">
     <value>Create Login Page Slide</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Edit Login Page Slide" xml:space="preserve">
     <value>Edit Login Page Slide</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Save Edit Login Page Slide" xml:space="preserve">
     <value>Save Edit Login Page Slide</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Delete Login Slide" xml:space="preserve">
     <value>Delete Login Slide</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="User Ticket List" xml:space="preserve">
     <value>User Ticket List</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Get Ticket Detail With Page (Ajax)" xml:space="preserve">
     <value>Get Ticket Detail With Page (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Save Ticket Text (Ajax)" xml:space="preserve">
     <value>Save Ticket Text (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Ticket Types" xml:space="preserve">
     <value>Ticket Types</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Create Ticket Type" xml:space="preserve">
     <value>Create Ticket Type</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SchedulerPlan**Frequency" xml:space="preserve">
     <value>Frequency</value>
@@ -795,7 +795,7 @@
   </data>
   <data name="SupportTicketingSupporter**NickName" xml:space="preserve">
     <value>NickName</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SchedulerPlan**Type" xml:space="preserve">
     <value>Type</value>
@@ -807,15 +807,15 @@
   </data>
   <data name="Edit Ticket Type" xml:space="preserve">
     <value>Edit Ticket Type</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Save Edit Ticket Type" xml:space="preserve">
     <value>Save Edit Ticket Type</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Delete Ticket Type" xml:space="preserve">
     <value>Delete Ticket Type</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Message**File" xml:space="preserve">
     <value>File</value>
@@ -831,7 +831,7 @@
   </data>
   <data name="CreateSchedulerActionVM**IsActive" xml:space="preserve">
     <value>IsActive</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="MessageGroup**Avatar" xml:space="preserve">
     <value>Avatar</value>
@@ -867,275 +867,275 @@
   </data>
   <data name="CreateSchedulerActionVM**IsSystemic" xml:space="preserve">
     <value>IsSystemic</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SupportTicketingListVM**UpdatedAt" xml:space="preserve">
     <value>UpdatedAt</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SupportTicketingDetailVM**TicketCode" xml:space="preserve">
     <value>TicketCode</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SupportTicketingDetailVM**Subject" xml:space="preserve">
     <value>Subject</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SupportTicketingDetailVM**Status" xml:space="preserve">
     <value>Status</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SupportTicketingDetailVM**SupportTicketingTypeTitle" xml:space="preserve">
     <value>SupportTicketingTypeTitle</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SupportTicketingDetailVM**FunctionName" xml:space="preserve">
     <value>FunctionName</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SupportTicketingDetailVM**CreatedAt" xml:space="preserve">
     <value>CreatedAt</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SupportTicketingDetailVM**UpdatedAt" xml:space="preserve">
     <value>UpdatedAt</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Select User" xml:space="preserve">
     <value>Select User</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SystemFunction**Routes" xml:space="preserve">
     <value>Routes</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateGroupChatVM**Title" xml:space="preserve">
     <value>Title</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateGroupChatVM**Avatar" xml:space="preserve">
     <value>Avatar</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateGroupChatVM**Users" xml:space="preserve">
     <value>Users</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditGroupChatVM**Title" xml:space="preserve">
     <value>Title</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SupportTicketingListVM**FunctionName" xml:space="preserve">
     <value>FunctionName</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SupportTicketingListVM**SubModuleName" xml:space="preserve">
     <value>SubModuleName</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="MyTicketListVM**TicketCode" xml:space="preserve">
     <value>TicketCode</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="MyTicketListVM**Subject" xml:space="preserve">
     <value>Subject</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="MyTicketListVM**Status" xml:space="preserve">
     <value>Status</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="MyTicketListVM**SupporterNickName" xml:space="preserve">
     <value>SupporterNickName</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="MyTicketListVM**SupportTicketingTypeTitle" xml:space="preserve">
     <value>SupportTicketingTypeTitle</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="MyTicketListVM**SubModuleName" xml:space="preserve">
     <value>SubModuleName</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="MyTicketListVM**FunctionName" xml:space="preserve">
     <value>FunctionName</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="MyTicketListVM**UpdatedAt" xml:space="preserve">
     <value>UpdatedAt</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SupportTicketingListVM**TicketCode" xml:space="preserve">
     <value>TicketCode</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SupportTicketingListVM**Subject" xml:space="preserve">
     <value>Subject</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SupportTicketingListVM**Status" xml:space="preserve">
     <value>Status</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SupportTicketingListVM**StarterName" xml:space="preserve">
     <value>StarterName</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SupportTicketingListVM**SupportTicketingTypeTitle" xml:space="preserve">
     <value>SupportTicketingTypeTitle</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditGroupChatVM**Avatar" xml:space="preserve">
     <value>Avatar</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="{0} must be {1} digits." xml:space="preserve">
     <value>{0} must be {1} digits.</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="NewTicketVM**Attachment" xml:space="preserve">
     <value>Attachment</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Save Group Annotation Translate" xml:space="preserve">
     <value>Save Group Annotation Translate</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSchedulerPlanVM**EndDate" xml:space="preserve">
     <value>EndDate</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSchedulerPlanVM**IsActive" xml:space="preserve">
     <value>IsActive</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSchedulerPlanVM**SelectedeActionIds" xml:space="preserve">
     <value>SelectedeActionIds</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSchedulerPlanVM**Title" xml:space="preserve">
     <value>Title</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSchedulerPlanVM**Type" xml:space="preserve">
     <value>Type</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSchedulerPlanVM**Frequency" xml:space="preserve">
     <value>Frequency</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSchedulerPlanVM**OneTimeOccurrenceDate" xml:space="preserve">
     <value>OneTimeOccurrenceDate</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSchedulerPlanVM**OneTimeOccurrenceTime" xml:space="preserve">
     <value>OneTimeOccurrenceTime</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSchedulerPlanVM**RecursEvery" xml:space="preserve">
     <value>RecursEvery</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSchedulerPlanVM**Weekdays" xml:space="preserve">
     <value>Weekdays</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSchedulerPlanVM**DayOfMonth" xml:space="preserve">
     <value>DayOfMonth</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSchedulerPlanVM**DailyFrequenceType" xml:space="preserve">
     <value>DailyFrequenceType</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSchedulerPlanVM**DailyOnceTime" xml:space="preserve">
     <value>DailyOnceTime</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSchedulerPlanVM**StartDate" xml:space="preserve">
     <value>StartDate</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSchedulerPlanVM**DailyEveryTime" xml:space="preserve">
     <value>DailyEveryTime</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSchedulerActionVM**ActionType" xml:space="preserve">
     <value>ActionType</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSchedulerPlanVM**Title" xml:space="preserve">
     <value>Title</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSchedulerPlanVM**Type" xml:space="preserve">
     <value>Type</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSchedulerPlanVM**Frequency" xml:space="preserve">
     <value>Frequency</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSchedulerPlanVM**OneTimeOccurrenceDate" xml:space="preserve">
     <value>OneTimeOccurrenceDate</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSchedulerPlanVM**OneTimeOccurrenceTime" xml:space="preserve">
     <value>OneTimeOccurrenceTime</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSchedulerPlanVM**RecursEvery" xml:space="preserve">
     <value>RecursEvery</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSchedulerPlanVM**Weekdays" xml:space="preserve">
     <value>Weekdays</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSchedulerPlanVM**DayOfMonth" xml:space="preserve">
     <value>DayOfMonth</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSchedulerPlanVM**DailyFrequenceType" xml:space="preserve">
     <value>DailyFrequenceType</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSchedulerPlanVM**DailyOnceTime" xml:space="preserve">
     <value>DailyOnceTime</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSchedulerPlanVM**DailyEveryTime" xml:space="preserve">
     <value>DailyEveryTime</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSchedulerPlanVM**DailyEveryType" xml:space="preserve">
     <value>DailyEveryType</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSchedulerPlanVM**DailyEveryStartingAtTime" xml:space="preserve">
     <value>DailyEveryStartingAtTime</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSchedulerPlanVM**DailyEveryEndingAtTime" xml:space="preserve">
     <value>DailyEveryEndingAtTime</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSchedulerPlanVM**DailyEveryType" xml:space="preserve">
     <value>DailyEveryType</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSecurityPermissionTreeVM**Id" xml:space="preserve">
     <value>Id</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSecurityPermissionTreeVM**Type" xml:space="preserve">
     <value>Type</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSecurityPermissionTreeVM**ParentId" xml:space="preserve">
     <value>ParentId</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSecurityPermissionTreeVM**PermissionTypeTitle" xml:space="preserve">
     <value>PermissionTypeTitle</value>
@@ -1143,83 +1143,83 @@
   </data>
   <data name="EditSecurityPermissionVM**ItemId" xml:space="preserve">
     <value>ItemId</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSecurityPermissionTreeVM**Title" xml:space="preserve">
     <value>Title</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSecurityPermissionTreeVM**Id" xml:space="preserve">
     <value>Id</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSecurityPermissionTreeVM**Type" xml:space="preserve">
     <value>Type</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSecurityPermissionTreeVM**ParentId" xml:space="preserve">
     <value>ParentId</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="EditSecurityPermissionTreeVM**PermissionTypeTitle" xml:space="preserve">
     <value>PermissionTypeTitle</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="NewTicketVM**Subject" xml:space="preserve">
     <value>Subject</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="NewTicketVM**SupportTicketingTypeId" xml:space="preserve">
     <value>SupportTicketingTypeId</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="NewTicketVM**SubModuleId" xml:space="preserve">
     <value>SubModuleId</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="NewTicketVM**FunctionId" xml:space="preserve">
     <value>FunctionId</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSecurityPermissionTreeVM**Title" xml:space="preserve">
     <value>Title</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSecurityPermissionVM**ItemId" xml:space="preserve">
     <value>ItemId</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSchedulerPlanVM**DailyEveryStartingAtTime" xml:space="preserve">
     <value>DailyEveryStartingAtTime</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSchedulerPlanVM**DailyEveryEndingAtTime" xml:space="preserve">
     <value>DailyEveryEndingAtTime</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSchedulerPlanVM**StartDate" xml:space="preserve">
     <value>StartDate</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSchedulerPlanVM**EndDate" xml:space="preserve">
     <value>EndDate</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="CreateSchedulerPlanVM**IsActive" xml:space="preserve">
     <value>IsActive</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SchedulerReportVM**Title" xml:space="preserve">
     <value>Title</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SchedulerReportVM**NextRunDateTime" xml:space="preserve">
     <value>NextRunDateTime</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="NewTicketVM**Content" xml:space="preserve">
     <value>Content</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="SecurityRouteDataGridVM**ActionName" xml:space="preserve">
     <value>ActionName</value>
@@ -1251,55 +1251,55 @@
   </data>
   <data name="Get Group Annotation Translate (Ajax)" xml:space="preserve">
     <value>Get Group Annotation Translate (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Save Edit System Function" xml:space="preserve">
     <value>Save Edit System Function</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Redirect To Function Route By Code (Ajax)" xml:space="preserve">
     <value>Redirect To Function Route By Code (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Home Page" xml:space="preserve">
     <value>Home Page</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="User List" xml:space="preserve">
     <value>User List</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Create User" xml:space="preserve">
     <value>Create User</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Save Edit User" xml:space="preserve">
     <value>Save Edit User</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Edit User Role (Ajax)" xml:space="preserve">
     <value>Edit User Role (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="User Lock (Ajax)" xml:space="preserve">
     <value>User Lock (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="User Unlock (Ajax)" xml:space="preserve">
     <value>User Unlock (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Reset Password (Ajax)" xml:space="preserve">
     <value>Reset Password (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Navigation Map Tree" xml:space="preserve">
     <value>Navigation Map Tree</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Create Navigation Map" xml:space="preserve">
     <value>Create Navigation Map</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Get System Functions As Json (Ajax)" xml:space="preserve">
     <value>Get System Functions As Json (Ajax)</value>
@@ -1307,274 +1307,1918 @@
   </data>
   <data name="Edit System Function" xml:space="preserve">
     <value>Edit System Function</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Edit Navigation Map" xml:space="preserve">
     <value>Edit Navigation Map</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Edit Chat Group" xml:space="preserve">
     <value>Edit Chat Group</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Delete Member From Chat Group" xml:space="preserve">
     <value>Delete Member From Chat Group</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Create Chat Group Member" xml:space="preserve">
     <value>Create Chat Group Member</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Save Edit Chat Group" xml:space="preserve">
     <value>Save Edit Chat Group</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Delete Chat Group" xml:space="preserve">
     <value>Delete Chat Group</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Chat Group Manager" xml:space="preserve">
     <value>Chat Group Manager</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Create Public Group Page" xml:space="preserve">
     <value>Create Public Group Page</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Create Public Chat Group" xml:space="preserve">
     <value>Create Public Chat Group</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Edit Public Chat Group Page" xml:space="preserve">
     <value>Edit Public Chat Group Page</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Save Edit Public Chat Group" xml:space="preserve">
     <value>Save Edit Public Chat Group</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Update System Security Route" xml:space="preserve">
     <value>Update System Security Route</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Download Message Attachment" xml:space="preserve">
     <value>Download Message Attachment</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Download Ticket Attachment" xml:space="preserve">
     <value>Download Ticket Attachment</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="System Functions" xml:space="preserve">
     <value>System Functions</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Create System Function" xml:space="preserve">
     <value>Create System Function</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Save Edit Navigation Map" xml:space="preserve">
     <value>Save Edit Navigation Map</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Scheduler Action Plan List" xml:space="preserve">
     <value>Scheduler Action Plan List</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Security Route List" xml:space="preserve">
     <value>Security Route List</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Edit Security Route" xml:space="preserve">
     <value>Edit Security Route</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Save Edit Security Route" xml:space="preserve">
     <value>Save Edit Security Route</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="System Language List" xml:space="preserve">
     <value>System Language List</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Create System Language" xml:space="preserve">
     <value>Create System Language</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Edit System Language" xml:space="preserve">
     <value>Edit System Language</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Save Edit System Language" xml:space="preserve">
     <value>Save Edit System Language</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="System Translate List" xml:space="preserve">
     <value>System Translate List</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Create System Translate" xml:space="preserve">
     <value>Create System Translate</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Edit System Translate" xml:space="preserve">
     <value>Edit System Translate</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Save Edit System Translate" xml:space="preserve">
     <value>Save Edit System Translate</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Update System Translate Keys " xml:space="preserve">
     <value>Update System Translate Keys </value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Update Language Resource Files" xml:space="preserve">
     <value>Update Language Resource Files</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Get Actions Related To Plan (Ajax)" xml:space="preserve">
     <value>Get Actions Related To Plan (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Save Edit Scheduler Plan" xml:space="preserve">
     <value>Save Edit Scheduler Plan</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Delete Navigation Map" xml:space="preserve">
     <value>Delete Navigation Map</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Navigation Map List" xml:space="preserve">
     <value>Navigation Map List</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Navigation Map List Children (Ajax)" xml:space="preserve">
     <value>Navigation Map List Children (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Search Navigation Map (Ajax)" xml:space="preserve">
     <value>Search Navigation Map (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Navigation Map Type List" xml:space="preserve">
     <value>Navigation Map Type List</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Create Navigation Map Type" xml:space="preserve">
     <value>Create Navigation Map Type</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Edit Navigation Map Type" xml:space="preserve">
     <value>Edit Navigation Map Type</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Create Navigation Map Icon" xml:space="preserve">
     <value>Create Navigation Map Icon</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Edit Navigation Map Icon" xml:space="preserve">
     <value>Edit Navigation Map Icon</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Scheduler Action List" xml:space="preserve">
     <value>Scheduler Action List</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Edit Scheduler" xml:space="preserve">
     <value>Edit Scheduler</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Save Edit Scheduler" xml:space="preserve">
     <value>Save Edit Scheduler</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Scheduler Plan List" xml:space="preserve">
     <value>Scheduler Plan List</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Save Edit Navigation Map Type" xml:space="preserve">
     <value>Save Edit Navigation Map Type</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Filter Users From Create Chat Group Form (Ajax)" xml:space="preserve">
     <value>Filter Users From Create Chat Group Form (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Create New Chat Group" xml:space="preserve">
     <value>Create New Chat Group</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Change Password Form" xml:space="preserve">
     <value>Change Password Form</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Change Password Operation" xml:space="preserve">
     <value>Change Password Operation</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Search User Or Group From Chat Sidebar (Ajax)" xml:space="preserve">
     <value>Search User Or Group From Chat Sidebar (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Is User Exist In Chat (Ajax)" xml:space="preserve">
     <value>Is User Exist In Chat (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Is Group Exist In Chat (Ajax)" xml:space="preserve">
     <value>Is Group Exist In Chat (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Chat History (Ajax)" xml:space="preserve">
     <value>Chat History (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Find Message In Chat History (Ajax)" xml:space="preserve">
     <value>Find Message In Chat History (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Get User Info For New Room (Ajax)" xml:space="preserve">
     <value>Get User Info For New Room (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Save Text Only Message (Ajax)" xml:space="preserve">
     <value>Save Text Only Message (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Save Message With Attachment (Ajax)" xml:space="preserve">
     <value>Save Message With Attachment (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Get User Names For Chat (Ajax)" xml:space="preserve">
     <value>Get User Names For Chat (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Get User Room Status (Ajax)" xml:space="preserve">
     <value>Get User Room Status (Ajax)</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="User Group Chat List" xml:space="preserve">
     <value>User Group Chat List</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Login Operation" xml:space="preserve">
     <value>Login Operation</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Login Form" xml:space="preserve">
     <value>Login Form</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Edit User Info" xml:space="preserve">
     <value>Edit User Info</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Upload Avatar" xml:space="preserve">
     <value>Upload Avatar</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
   </data>
   <data name="Save Edit User Info" xml:space="preserve">
     <value>Save Edit User Info</value>
-    <comment>Type = 0</comment>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Control" xml:space="preserve">
+    <value>Control</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Ticket Supporters Kendo Grid" xml:space="preserve">
+    <value>Ticket Supporters Kendo Grid</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Ticket Types Kendo Grid" xml:space="preserve">
+    <value>Ticket Types Kendo Grid</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Delete Workflow Message" xml:space="preserve">
+    <value>Delete Workflow Message</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Workflow Message Content" xml:space="preserve">
+    <value>Workflow Message Content</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Workflow Sidebar Search" xml:space="preserve">
+    <value>Workflow Sidebar Search</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Workflow List" xml:space="preserve">
+    <value>Workflow List</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Workflow Message Reply" xml:space="preserve">
+    <value>Workflow Message Reply</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="My Tickets Kendo Grid" xml:space="preserve">
+    <value>My Tickets Kendo Grid</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Delete System Model Property" xml:space="preserve">
+    <value>Delete System Model Property</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Save Edit System Model Property" xml:space="preserve">
+    <value>Save Edit System Model Property</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Edit System Model Property" xml:space="preserve">
+    <value>Edit System Model Property</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Create System Model Property" xml:space="preserve">
+    <value>Create System Model Property</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="System Model Properties Kendo Grid" xml:space="preserve">
+    <value>System Model Properties Kendo Grid</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Delete System Model" xml:space="preserve">
+    <value>Delete System Model</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Save Edit System Model" xml:space="preserve">
+    <value>Save Edit System Model</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Edit System Model" xml:space="preserve">
+    <value>Edit System Model</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Create System Model" xml:space="preserve">
+    <value>Create System Model</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="User Ticket Kendo Grid" xml:space="preserve">
+    <value>User Ticket Kendo Grid</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Workflow Message Forward" xml:space="preserve">
+    <value>Workflow Message Forward</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Workflow Message Move To Folder (Category)" xml:space="preserve">
+    <value>Workflow Message Move To Folder (Category)</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Change Message IsRead Status" xml:space="preserve">
+    <value>Change Message IsRead Status</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Workflow Step Diagram" xml:space="preserve">
+    <value>Workflow Step Diagram</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="System Models Kendo Grid" xml:space="preserve">
+    <value>System Models Kendo Grid</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="System Models" xml:space="preserve">
+    <value>System Models</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Navigation Map Type Kendo Grid" xml:space="preserve">
+    <value>Navigation Map Type Kendo Grid</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Edit Navigation Map Kendo" xml:space="preserve">
+    <value>Edit Navigation Map Kendo</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Scheduler Plan Kendo Grid" xml:space="preserve">
+    <value>Scheduler Plan Kendo Grid</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Scheduler Action Kendo Grid" xml:space="preserve">
+    <value>Scheduler Action Kendo Grid</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Navigation Map Icon Gallery Kendo Grid" xml:space="preserve">
+    <value>Navigation Map Icon Gallery Kendo Grid</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="System Function Kendo Tree For Edit Supporter" xml:space="preserve">
+    <value>System Function Kendo Tree For Edit Supporter</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="System Function Kendo Tree For Create Supporter" xml:space="preserve">
+    <value>System Function Kendo Tree For Create Supporter</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Get System Functions As Json For New Ticket (Ajax)" xml:space="preserve">
+    <value>Get System Functions As Json For New Ticket (Ajax)</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Get System Function Route By Type For Navigation Map (Ajax)" xml:space="preserve">
+    <value>Get System Function Route By Type For Navigation Map (Ajax)</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Get System Functions As Json For Navigation Map (Ajax)" xml:space="preserve">
+    <value>Get System Functions As Json For Navigation Map (Ajax)</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Create User Activity" xml:space="preserve">
+    <value>Create User Activity</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Navigation Map Kendo Tree" xml:space="preserve">
+    <value>Navigation Map Kendo Tree</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Change Navigation Map Sidebar Type" xml:space="preserve">
+    <value>Change Navigation Map Sidebar Type</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Log Monitor Search" xml:space="preserve">
+    <value>Log Monitor Search</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Get MongoDb Based Search Modal" xml:space="preserve">
+    <value>Get MongoDb Based Search Modal</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Log Monitor Item Detail" xml:space="preserve">
+    <value>Log Monitor Item Detail</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Save Inline Edit System Translate" xml:space="preserve">
+    <value>Save Inline Edit System Translate</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Save Inline Edit User" xml:space="preserve">
+    <value>Save Inline Edit User</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Delete User Activity" xml:space="preserve">
+    <value>Delete User Activity</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="System Help Kendo Grid" xml:space="preserve">
+    <value>System Help Kendo Grid</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Create Role" xml:space="preserve">
+    <value>Create Role</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Change User Role" xml:space="preserve">
+    <value>Change User Role</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Get User Role" xml:space="preserve">
+    <value>Get User Role</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Scheduler Action Plan Kendo Grid" xml:space="preserve">
+    <value>Scheduler Action Plan Kendo Grid</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Role Edit Form" xml:space="preserve">
+    <value>Role Edit Form</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Save Edit Role" xml:space="preserve">
+    <value>Save Edit Role</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Save Role Permission" xml:space="preserve">
+    <value>Save Role Permission</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Save User Permission" xml:space="preserve">
+    <value>Save User Permission</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Remove User From Specific Role" xml:space="preserve">
+    <value>Remove User From Specific Role</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Get Users In Specific Role" xml:space="preserve">
+    <value>Get Users In Specific Role</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSecurityUserPermissionTreeVM**RolePermissionType" xml:space="preserve">
+    <value>RolePermissionType</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSecurityUserPermissionTreeVM**PermissionTypes" xml:space="preserve">
+    <value>PermissionTypes</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSecurityUserPermissionTreeVM**ParentId" xml:space="preserve">
+    <value>ParentId</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemRouteDataGridVM**Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemRouteDataGridVM**DisplayName" xml:space="preserve">
+    <value>DisplayName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemRouteDataGridVM**QueryString" xml:space="preserve">
+    <value>QueryString</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemRouteDataGridVM**ActionName" xml:space="preserve">
+    <value>ActionName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemRouteDataGridVM**ControllerName" xml:space="preserve">
+    <value>ControllerName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="RoleVM**Selected" xml:space="preserve">
+    <value>Selected</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="RoleVM**Name" xml:space="preserve">
+    <value>Name</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemRouteDataGridVM**RelatedFunctionTitle" xml:space="preserve">
+    <value>RelatedFunctionTitle</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemRouteDataGridVM**RowId" xml:space="preserve">
+    <value>RowId</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSecurityUserPermissionTreeVM**Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSecurityUserPermissionTreeVM**Id" xml:space="preserve">
+    <value>Id</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSecurityUserPermissionTreeVM**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSecurityPermissionTreeVM**PermissionTypes" xml:space="preserve">
+    <value>PermissionTypes</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Log Out" xml:space="preserve">
+    <value>Log Out</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Send New Code" xml:space="preserve">
+    <value>Send New Code</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Confirm Phone Number" xml:space="preserve">
+    <value>Confirm Phone Number</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="User Roles Management" xml:space="preserve">
+    <value>User Roles Management</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Get Edit User" xml:space="preserve">
+    <value>Get Edit User</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="System User Management List" xml:space="preserve">
+    <value>System User Management List</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Register User" xml:space="preserve">
+    <value>Register User</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Set Role To User" xml:space="preserve">
+    <value>Set Role To User</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="RemoveRoleFromUser" xml:space="preserve">
+    <value>RemoveRoleFromUser</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Chat Group Manager Kendo Grid" xml:space="preserve">
+    <value>Chat Group Manager Kendo Grid</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="System Functions Kendo Grid" xml:space="preserve">
+    <value>System Functions Kendo Grid</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Download System Attachment" xml:space="preserve">
+    <value>Download System Attachment</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Update Models" xml:space="preserve">
+    <value>Update Models</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Update Search Models" xml:space="preserve">
+    <value>Update Search Models</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Update Enums" xml:space="preserve">
+    <value>Update Enums</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Get Message Dropdown Content (Ajax)" xml:space="preserve">
+    <value>Get Message Dropdown Content (Ajax)</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Users Monitor Item Detail" xml:space="preserve">
+    <value>Users Monitor Item Detail</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Users Monitoring Page" xml:space="preserve">
+    <value>Users Monitoring Page</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Save User Permission From Tree Cache" xml:space="preserve">
+    <value>Save User Permission From Tree Cache</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Change User Permission In Tree Cache" xml:space="preserve">
+    <value>Change User Permission In Tree Cache</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Search In User Permission Tree Cache" xml:space="preserve">
+    <value>Search In User Permission Tree Cache</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="User Permission Tree Data" xml:space="preserve">
+    <value>User Permission Tree Data</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="User Group Chat Kendo Grid" xml:space="preserve">
+    <value>User Group Chat Kendo Grid</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Change Role Permission In Tree Cache" xml:space="preserve">
+    <value>Change Role Permission In Tree Cache</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Search In Role Permission Tree Cache" xml:space="preserve">
+    <value>Search In Role Permission Tree Cache</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Role Permission Tree Data" xml:space="preserve">
+    <value>Role Permission Tree Data</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Security Route List Search" xml:space="preserve">
+    <value>Security Route List Search</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Scheduler Action Plan Search" xml:space="preserve">
+    <value>Scheduler Action Plan Search</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Scheduler Plan Search" xml:space="preserve">
+    <value>Scheduler Plan Search</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Scheduler Action Search" xml:space="preserve">
+    <value>Scheduler Action Search</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Navigation Map Icon Gallery Serach" xml:space="preserve">
+    <value>Navigation Map Icon Gallery Serach</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Navigation Map Type Search" xml:space="preserve">
+    <value>Navigation Map Type Search</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Navigation Map Tree Drag And Drop" xml:space="preserve">
+    <value>Navigation Map Tree Drag And Drop</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Search In Navigation Map Tree Cache" xml:space="preserve">
+    <value>Search In Navigation Map Tree Cache</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Save Inline Edit Support Ticketing Type" xml:space="preserve">
+    <value>Save Inline Edit Support Ticketing Type</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Save Inline Edit Support Ticketing Supporter" xml:space="preserve">
+    <value>Save Inline Edit Support Ticketing Supporter</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Save Role Permission From Tree Cache" xml:space="preserve">
+    <value>Save Role Permission From Tree Cache</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Update System Translate Keys" xml:space="preserve">
+    <value>Update System Translate Keys</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Save Inline Edit System Model Properties" xml:space="preserve">
+    <value>Save Inline Edit System Model Properties</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Ticket Types Search" xml:space="preserve">
+    <value>Ticket Types Search</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Ticket Supporters Search" xml:space="preserve">
+    <value>Ticket Supporters Search</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="My Tickets Search" xml:space="preserve">
+    <value>My Tickets Search</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="User Ticket Kendo Search" xml:space="preserve">
+    <value>User Ticket Kendo Search</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="System Model Properties Search" xml:space="preserve">
+    <value>System Model Properties Search</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="System Models Search" xml:space="preserve">
+    <value>System Models Search</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="System Help Search" xml:space="preserve">
+    <value>System Help Search</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Mass Translation List" xml:space="preserve">
+    <value>Mass Translation List</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Save Inline Edit System Models" xml:space="preserve">
+    <value>Save Inline Edit System Models</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Save Inline Edit Scheduler Plan" xml:space="preserve">
+    <value>Save Inline Edit Scheduler Plan</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Save Inline Edit Scheduler Action" xml:space="preserve">
+    <value>Save Inline Edit Scheduler Action</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Save Inline Edit System Navigation Type" xml:space="preserve">
+    <value>Save Inline Edit System Navigation Type</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Save Inline Edit Chat Group Management" xml:space="preserve">
+    <value>Save Inline Edit Chat Group Management</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="System Function Tree For Edit Supporter" xml:space="preserve">
+    <value>System Function Tree For Edit Supporter</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Search In System Function Tree Cache For Create Supporter" xml:space="preserve">
+    <value>Search In System Function Tree Cache For Create Supporter</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="System Function Tree For Create Supporter" xml:space="preserve">
+    <value>System Function Tree For Create Supporter</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Chat Group Manager Search" xml:space="preserve">
+    <value>Chat Group Manager Search</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="User Group Chat Search" xml:space="preserve">
+    <value>User Group Chat Search</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="User Permission" xml:space="preserve">
+    <value>User Permission</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="System Functions Search" xml:space="preserve">
+    <value>System Functions Search</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Save Inline Edit Mass Translation" xml:space="preserve">
+    <value>Save Inline Edit Mass Translation</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="System Translate Search" xml:space="preserve">
+    <value>System Translate Search</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Mass Translation Serach" xml:space="preserve">
+    <value>Mass Translation Serach</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemUserListSearchModel**UserName" xml:space="preserve">
+    <value>UserName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateNavigationMapViewModel**SystemFunction" xml:space="preserve">
+    <value>SystemFunction</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateNavigationMapViewModel**Sequence" xml:space="preserve">
+    <value>Sequence</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateNavigationMapViewModel**Url" xml:space="preserve">
+    <value>Url</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateNavigationMapViewModel**Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateNavigationMapViewModel**TranslatedTitle" xml:space="preserve">
+    <value>TranslatedTitle</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateNavigationMapViewModel**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="NavigationMapWithTranslateViewModel**Icon" xml:space="preserve">
+    <value>Icon</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateNavigationMapViewModel**Icon" xml:space="preserve">
+    <value>Icon</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="NavigationMapWithTranslateViewModel**Url" xml:space="preserve">
+    <value>Url</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="NavigationMapWithTranslateViewModel**Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="NavigationMapWithTranslateViewModel**TranslatedTitle" xml:space="preserve">
+    <value>TranslatedTitle</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="NavigationMapWithTranslateViewModel**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemNavigationMapTypeViewModel**IsSystemic" xml:space="preserve">
+    <value>IsSystemic</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemNavigationMapTypeViewModel**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemNavigationMapIconGalleryViewModel**IconName" xml:space="preserve">
+    <value>IconName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="NavigationMapWithTranslateViewModel**Sequence" xml:space="preserve">
+    <value>Sequence</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateNavigationMapViewModel**FunctionRouteType" xml:space="preserve">
+    <value>FunctionRouteType</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemRouteManagementViewModel**DisplayName" xml:space="preserve">
+    <value>DisplayName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemRouteManagementViewModel**QueryString" xml:space="preserve">
+    <value>QueryString</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemRouteManagementViewModel**ActionName" xml:space="preserve">
+    <value>ActionName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemRouteManagementViewModel**ControllerName" xml:space="preserve">
+    <value>ControllerName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="RoleManagementViewModel**Selected" xml:space="preserve">
+    <value>Selected</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="RoleManagementViewModel**Name" xml:space="preserve">
+    <value>Name</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditNavigationMapViewModel**FunctionRouteQueryString" xml:space="preserve">
+    <value>FunctionRouteQueryString</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditNavigationMapViewModel**FunctionRouteType" xml:space="preserve">
+    <value>FunctionRouteType</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditNavigationMapViewModel**Icon" xml:space="preserve">
+    <value>Icon</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateNavigationMapViewModel**FunctionRouteQueryString" xml:space="preserve">
+    <value>FunctionRouteQueryString</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditNavigationMapViewModel**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditNavigationMapViewModel**TranslatedTitle" xml:space="preserve">
+    <value>TranslatedTitle</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditNavigationMapViewModel**Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditNavigationMapViewModel**Url" xml:space="preserve">
+    <value>Url</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditNavigationMapViewModel**Sequence" xml:space="preserve">
+    <value>Sequence</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditNavigationMapViewModel**SystemFunction" xml:space="preserve">
+    <value>SystemFunction</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemModelViewModel**Namespace" xml:space="preserve">
+    <value>Namespace</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemModelViewModel**Path" xml:space="preserve">
+    <value>Path</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemHelpWithUserViewModel**UserFullname" xml:space="preserve">
+    <value>UserFullname</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemHelpWithUserViewModel**ValidTo" xml:space="preserve">
+    <value>ValidTo</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemHelpWithUserViewModel**ValidFrom" xml:space="preserve">
+    <value>ValidFrom</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemHelpWithUserViewModel**Content" xml:space="preserve">
+    <value>Content</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemHelpViewModel**Content" xml:space="preserve">
+    <value>Content</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSystemFunctionViewModel**SubModule" xml:space="preserve">
+    <value>SubModule</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSystemFunctionViewModel**Predecessor" xml:space="preserve">
+    <value>Predecessor</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSystemFunctionViewModel**Code" xml:space="preserve">
+    <value>Code</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSystemFunctionViewModel**Routes" xml:space="preserve">
+    <value>Routes</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSystemFunctionViewModel**Predecessor" xml:space="preserve">
+    <value>Predecessor</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSystemFunctionViewModel**SubModule" xml:space="preserve">
+    <value>SubModule</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSystemFunctionViewModel**Name" xml:space="preserve">
+    <value>Name</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSystemFunctionViewModel**TranslatedName" xml:space="preserve">
+    <value>TranslatedName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSystemFunctionViewModel**TranslateNavigationMap" xml:space="preserve">
+    <value>TranslateNavigationMap</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSystemFunctionViewModel**TableName" xml:space="preserve">
+    <value>TableName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSystemFunctionViewModel**TableId" xml:space="preserve">
+    <value>TableId</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="TemplateSystemHelpVM**Content" xml:space="preserve">
+    <value>Content</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="TemplateSystemHelpVM**ValidFrom" xml:space="preserve">
+    <value>ValidFrom</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemModelViewModel**Name" xml:space="preserve">
+    <value>Name</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemModelPropertyViewModel**RelationType" xml:space="preserve">
+    <value>RelationType</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemModelPropertyViewModel**Name" xml:space="preserve">
+    <value>Name</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemModelPropertyViewModel**Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemLanguageViewModel**IsActive?" xml:space="preserve">
+    <value>IsActive?</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemLanguageViewModel**RegionShortName" xml:space="preserve">
+    <value>RegionShortName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemLanguageViewModel**LanguageShort Name" xml:space="preserve">
+    <value>LanguageShort Name</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemLanguageViewModel**NativeName" xml:space="preserve">
+    <value>NativeName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="TemplateSystemHelpVM**ValidTo" xml:space="preserve">
+    <value>ValidTo</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemHelpManagementViewModel**ValidFrom" xml:space="preserve">
+    <value>ValidFrom</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemHelpManagementViewModel**RegionShortName" xml:space="preserve">
+    <value>RegionShortName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemHelpManagementViewModel**AdminName" xml:space="preserve">
+    <value>AdminName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemLanguageViewModel**IsoSign" xml:space="preserve">
+    <value>IsoSign</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemLanguageViewModel**LanguageName" xml:space="preserve">
+    <value>LanguageName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemHelpManagementViewModel**ValidTo" xml:space="preserve">
+    <value>ValidTo</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemRouteManagementViewModel**Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemRouteManagementViewModel**RelatedFunctionTitle" xml:space="preserve">
+    <value>RelatedFunctionTitle</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditUserViewModel**PhoneNumberConfirmed" xml:space="preserve">
+    <value>PhoneNumberConfirmed</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditUserViewModel**PhoneNumber" xml:space="preserve">
+    <value>PhoneNumber</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditUserViewModel**Email" xml:space="preserve">
+    <value>Email</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditUserViewModel**UserName" xml:space="preserve">
+    <value>UserName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateUserViewModel**Avatar" xml:space="preserve">
+    <value>Avatar</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateUserViewModel**AccessibleFromIpAddesses" xml:space="preserve">
+    <value>AccessibleFromIpAddesses</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateUserViewModel**AccessibleFromPcNames" xml:space="preserve">
+    <value>AccessibleFromPcNames</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateUserViewModel**ValidToDateString" xml:space="preserve">
+    <value>ValidToDateString</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateUserViewModel**ValidFromDateString" xml:space="preserve">
+    <value>ValidFromDateString</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateUserViewModel**Lastname" xml:space="preserve">
+    <value>Lastname</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateUserViewModel**Firstname" xml:space="preserve">
+    <value>Firstname</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateUserViewModel**Password" xml:space="preserve">
+    <value>Password</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateUserViewModel**PhoneNumber" xml:space="preserve">
+    <value>PhoneNumber</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateUserViewModel**Email" xml:space="preserve">
+    <value>Email</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateUserViewModel**UserName" xml:space="preserve">
+    <value>UserName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditUserViewModel**Firstname" xml:space="preserve">
+    <value>Firstname</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditUserViewModel**Lastname" xml:space="preserve">
+    <value>Lastname</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="ChangePasswordViewModel**NewPassword" xml:space="preserve">
+    <value>NewPassword</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="ChangePasswordViewModel**CurrentPassword" xml:space="preserve">
+    <value>CurrentPassword</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="ProfileViewModel**Email" xml:space="preserve">
+    <value>Email</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="ProfileViewModel**PhoneNumber" xml:space="preserve">
+    <value>PhoneNumber</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="ProfileViewModel**LastName" xml:space="preserve">
+    <value>LastName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="ProfileViewModel**FirstName" xml:space="preserve">
+    <value>FirstName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="LoginViewModel**Password" xml:space="preserve">
+    <value>Password</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="LoginViewModel**Username" xml:space="preserve">
+    <value>Username</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditUserViewModel**ValidFromDateString" xml:space="preserve">
+    <value>ValidFromDateString</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditUserViewModel**ValidToDateString" xml:space="preserve">
+    <value>ValidToDateString</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditUserViewModel**AccessibleFromPcNames" xml:space="preserve">
+    <value>AccessibleFromPcNames</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateUserViewModel**RoleName" xml:space="preserve">
+    <value>RoleName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditUserViewModel**Avatar" xml:space="preserve">
+    <value>Avatar</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="ConfirmPhoneNumberViewModel**Code" xml:space="preserve">
+    <value>Code</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SendNewCodeViewModel**UserName" xml:space="preserve">
+    <value>UserName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditUserViewModel**AccessibleFromIpAddesses" xml:space="preserve">
+    <value>AccessibleFromIpAddesses</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemUserRolesViewModel**Name" xml:space="preserve">
+    <value>Name</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemTranslateViewModel**Value" xml:space="preserve">
+    <value>Value</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemTranslateViewModel**Key" xml:space="preserve">
+    <value>Key</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemSecurityUserPermissionTreeViewModel**RolePermissionType" xml:space="preserve">
+    <value>RolePermissionType</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemSecurityUserPermissionTreeViewModel**PermissionTypes" xml:space="preserve">
+    <value>PermissionTypes</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemSecurityUserPermissionTreeViewModel**ParentId" xml:space="preserve">
+    <value>ParentId</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemSecurityUserPermissionTreeViewModel**Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemSecurityUserPermissionTreeViewModel**Id" xml:space="preserve">
+    <value>Id</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemSecurityUserPermissionTreeViewModel**Subtitle" xml:space="preserve">
+    <value>Subtitle</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemRouteManagementViewModel**RowId" xml:space="preserve">
+    <value>RowId</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SecurityRolePermissionTreeViewModel**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SecurityRolePermissionTreeViewModel**Id" xml:space="preserve">
+    <value>Id</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemTranslateViewModel**Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SecurityRolePermissionTreeViewModel**ParentId" xml:space="preserve">
+    <value>ParentId</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SecurityRolePermissionTreeViewModel**PermissionTypes" xml:space="preserve">
+    <value>PermissionTypes</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemSecurityUserPermissionTreeViewModel**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SecurityRolePermissionTreeViewModel**Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemUserListViewModel**RegisterDate" xml:space="preserve">
+    <value>RegisterDate</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemUserListViewModel**HasRole" xml:space="preserve">
+    <value>HasRole</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemUserListViewModel**Avatar" xml:space="preserve">
+    <value>Avatar</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemUserListViewModel**Lastname" xml:space="preserve">
+    <value>Lastname</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemUserListViewModel**Firstname" xml:space="preserve">
+    <value>Firstname</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemUserListViewModel**PhoneNumber" xml:space="preserve">
+    <value>PhoneNumber</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemUserListViewModel**Email" xml:space="preserve">
+    <value>Email</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemUserListViewModel**UserName" xml:space="preserve">
+    <value>UserName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="TemplateSystemTranslateVM**Language" xml:space="preserve">
+    <value>Language</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemTranslateManagementViewModel**Key" xml:space="preserve">
+    <value>Key</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemTranslateManagementViewModel**Value" xml:space="preserve">
+    <value>Value</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemTranslateManagementViewModel**Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemTranslateViewModel**Language" xml:space="preserve">
+    <value>Language</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemTranslateManagementViewModel**LanguageName" xml:space="preserve">
+    <value>LanguageName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemTranslateManagementViewModel**RegionShortName" xml:space="preserve">
+    <value>RegionShortName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="TemplateSystemTranslateVM**Value" xml:space="preserve">
+    <value>Value</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="TemplateSystemTranslateVM**Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSystemFunctionViewModel**Code" xml:space="preserve">
+    <value>Code</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSystemFunctionViewModel**Routes" xml:space="preserve">
+    <value>Routes</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SchedulerPlanManagementViewModel**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SchedulerPlanViewModel**IsActive" xml:space="preserve">
+    <value>IsActive</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SchedulerPlanViewModel**Frequency" xml:space="preserve">
+    <value>Frequency</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SchedulerPlanViewModel**Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SchedulerPlanViewModel**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SchedulerReportViewModel**NextRunDateTime" xml:space="preserve">
+    <value>NextRunDateTime</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SchedulerReportViewModel**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSchedulerActionViewModel**ActionType" xml:space="preserve">
+    <value>ActionType</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSchedulerActionViewModel**IsSystemic" xml:space="preserve">
+    <value>IsSystemic</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSchedulerActionViewModel**IsActive" xml:space="preserve">
+    <value>IsActive</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSchedulerActionViewModel**QueryString" xml:space="preserve">
+    <value>QueryString</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSchedulerActionViewModel**ActionName" xml:space="preserve">
+    <value>ActionName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSchedulerActionViewModel**BaseUrl" xml:space="preserve">
+    <value>BaseUrl</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSchedulerActionViewModel**SelectedPlansId" xml:space="preserve">
+    <value>SelectedPlansId</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSchedulerActionViewModel**ActionType" xml:space="preserve">
+    <value>ActionType</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SchedulerPlanManagementViewModel**Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SchedulerPlanManagementViewModel**Frequency" xml:space="preserve">
+    <value>Frequency</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSchedulerPlanViewModel**DailyEveryEndingAtTime" xml:space="preserve">
+    <value>DailyEveryEndingAtTime</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSchedulerPlanViewModel**DailyEveryStartingAtTime" xml:space="preserve">
+    <value>DailyEveryStartingAtTime</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSchedulerPlanViewModel**DailyEveryType" xml:space="preserve">
+    <value>DailyEveryType</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSchedulerPlanViewModel**DailyEveryTime" xml:space="preserve">
+    <value>DailyEveryTime</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSchedulerPlanViewModel**DailyOnceTime" xml:space="preserve">
+    <value>DailyOnceTime</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSchedulerPlanViewModel**DailyFrequenceType" xml:space="preserve">
+    <value>DailyFrequenceType</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSchedulerPlanViewModel**DayOfMonth" xml:space="preserve">
+    <value>DayOfMonth</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSchedulerPlanViewModel**Weekdays" xml:space="preserve">
+    <value>Weekdays</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SchedulerPlanManagementViewModel**IsActive" xml:space="preserve">
+    <value>IsActive</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSchedulerPlanViewModel**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSchedulerPlanViewModel**Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSchedulerActionViewModel**IsSystemic" xml:space="preserve">
+    <value>IsSystemic</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSchedulerPlanViewModel**OneTimeOccurrenceDate" xml:space="preserve">
+    <value>OneTimeOccurrenceDate</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSchedulerPlanViewModel**OneTimeOccurrenceTime" xml:space="preserve">
+    <value>OneTimeOccurrenceTime</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSchedulerPlanViewModel**RecursEvery" xml:space="preserve">
+    <value>RecursEvery</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSchedulerPlanViewModel**Frequency" xml:space="preserve">
+    <value>Frequency</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSchedulerActionViewModel**IsActive" xml:space="preserve">
+    <value>IsActive</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="MessageGroupViewModel**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="UsersMonitorViewModel**Time" xml:space="preserve">
+    <value>Time</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="UsersMonitorViewModel**FunctionName" xml:space="preserve">
+    <value>FunctionName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="UsersMonitorViewModel**Path" xml:space="preserve">
+    <value>Path</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="UsersMonitorViewModel**DeviceName" xml:space="preserve">
+    <value>DeviceName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="UsersMonitorViewModel**IpAddress" xml:space="preserve">
+    <value>IpAddress</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="UsersMonitorViewModel**Avatar" xml:space="preserve">
+    <value>Avatar</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="UsersMonitorViewModel**Fullname" xml:space="preserve">
+    <value>Fullname</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemUserListSearchModel**Email" xml:space="preserve">
+    <value>Email</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemUserListSearchModel**PhoneNumber" xml:space="preserve">
+    <value>PhoneNumber</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemUserListSearchModel**Firstname" xml:space="preserve">
+    <value>Firstname</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="MessageGroupViewModel**Avatar" xml:space="preserve">
+    <value>Avatar</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemUserListSearchModel**HasRole" xml:space="preserve">
+    <value>HasRole</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemUserListSearchModel**RegisterDate" xml:space="preserve">
+    <value>RegisterDate</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="UsersMonitorViewModel**SessionId" xml:space="preserve">
+    <value>SessionId</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemUserListSearchModel**Lastname" xml:space="preserve">
+    <value>Lastname</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSchedulerPlanViewModel**StartDate" xml:space="preserve">
+    <value>StartDate</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSchedulerActionViewModel**QueryString" xml:space="preserve">
+    <value>QueryString</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSchedulerActionViewModel**ActionName" xml:space="preserve">
+    <value>ActionName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSchedulerActionViewModel**BaseUrl" xml:space="preserve">
+    <value>BaseUrl</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSchedulerActionViewModel**SelectedPlansId" xml:space="preserve">
+    <value>SelectedPlansId</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SchedulerActionViewModel**IsSystemic" xml:space="preserve">
+    <value>IsSystemic</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SchedulerActionViewModel**IsActive" xml:space="preserve">
+    <value>IsActive</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SchedulerActionViewModel**ActionName" xml:space="preserve">
+    <value>ActionName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SchedulerActionViewModel**Id" xml:space="preserve">
+    <value>Id</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SchedulerActionPlanManagementViewModel**IsActive" xml:space="preserve">
+    <value>IsActive</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="MessageGroupManagementViewModel**Avatar" xml:space="preserve">
+    <value>Avatar</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="MessageGroupManagementViewModel**OwnerName" xml:space="preserve">
+    <value>OwnerName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="MessageGroupManagementViewModel**ValidFrom" xml:space="preserve">
+    <value>ValidFrom</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="MessageGroupManagementViewModel**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SchedulerActionPlanManagementViewModel**ActionName" xml:space="preserve">
+    <value>ActionName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SchedulerActionPlanManagementViewModel**PlanName" xml:space="preserve">
+    <value>PlanName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SchedulerActionPlanManagementViewModel**ActionType" xml:space="preserve">
+    <value>ActionType</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SchedulerActionPlanManagementViewModel**LastRun" xml:space="preserve">
+    <value>LastRun</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSchedulerPlanViewModel**EndDate" xml:space="preserve">
+    <value>EndDate</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SupportTicketingSupporterViewModel**ValidTo" xml:space="preserve">
+    <value>ValidTo</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SupportTicketingSupporterViewModel**ValidFrom" xml:space="preserve">
+    <value>ValidFrom</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SupportTicketingSupporterViewModel**NickName" xml:space="preserve">
+    <value>NickName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="UserSupportTicketingListViewModel**UpdatedAt" xml:space="preserve">
+    <value>UpdatedAt</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="UserSupportTicketingListViewModel**FunctionName" xml:space="preserve">
+    <value>FunctionName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="UserSupportTicketingListViewModel**SubModuleName" xml:space="preserve">
+    <value>SubModuleName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="UserSupportTicketingListViewModel**SupportTicketingTypeTitle" xml:space="preserve">
+    <value>SupportTicketingTypeTitle</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="UserSupportTicketingListViewModel**SupporterNickName" xml:space="preserve">
+    <value>SupporterNickName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="UserSupportTicketingListViewModel**Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SupportTicketingListViewModel**StarterName" xml:space="preserve">
+    <value>StarterName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SupportTicketingListViewModel**SupportTicketingTypeTitle" xml:space="preserve">
+    <value>SupportTicketingTypeTitle</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SupportTicketingListViewModel**SubModuleName" xml:space="preserve">
+    <value>SubModuleName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SupportTicketingListViewModel**FunctionName" xml:space="preserve">
+    <value>FunctionName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SupportTicketingListViewModel**UpdatedAt" xml:space="preserve">
+    <value>UpdatedAt</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="UserSupportTicketingListViewModel**TicketCode" xml:space="preserve">
+    <value>TicketCode</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="UserSupportTicketingListViewModel**Subject" xml:space="preserve">
+    <value>Subject</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SupportTicketingSupporterViewModel**UserId" xml:space="preserve">
+    <value>UserId</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSupporterViewModel**NickName" xml:space="preserve">
+    <value>NickName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSystemFunctionViewModel**TableId" xml:space="preserve">
+    <value>TableId</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSystemFunctionViewModel**TableName" xml:space="preserve">
+    <value>TableName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSystemFunctionViewModel**TranslateNavigationMap" xml:space="preserve">
+    <value>TranslateNavigationMap</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSystemFunctionViewModel**TranslatedName" xml:space="preserve">
+    <value>TranslatedName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSystemFunctionViewModel**Name" xml:space="preserve">
+    <value>Name</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemFunctionWithTranslateViewModel**Predecessor" xml:space="preserve">
+    <value>Predecessor</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemFunctionWithTranslateViewModel**Code" xml:space="preserve">
+    <value>Code</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemFunctionWithTranslateViewModel**Url" xml:space="preserve">
+    <value>Url</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSupporterViewModel**NickName" xml:space="preserve">
+    <value>NickName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SupportTicketingTypeViewModel**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SupportTicketingTypeViewModel**DefaultMessage" xml:space="preserve">
+    <value>DefaultMessage</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SupportTicketingTypeViewModel**ValidFrom" xml:space="preserve">
+    <value>ValidFrom</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SupportTicketingTypeViewModel**ValidTo" xml:space="preserve">
+    <value>ValidTo</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemFunctionWithTranslateViewModel**Name" xml:space="preserve">
+    <value>Name</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SupportTicketingTypeViewModel**CloseTicketAfterHours" xml:space="preserve">
+    <value>CloseTicketAfterHours</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="ChangePasswordViewModel**ConfirmNewPassword" xml:space="preserve">
+    <value>ConfirmNewPassword</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SupportTicketingListViewModel**Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SupportTicketingListViewModel**Subject" xml:space="preserve">
+    <value>Subject</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSchedulerPlanViewModel**StartDate" xml:space="preserve">
+    <value>StartDate</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSchedulerPlanViewModel**DailyEveryEndingAtTime" xml:space="preserve">
+    <value>DailyEveryEndingAtTime</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSchedulerPlanViewModel**DailyEveryStartingAtTime" xml:space="preserve">
+    <value>DailyEveryStartingAtTime</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSchedulerPlanViewModel**DailyEveryType" xml:space="preserve">
+    <value>DailyEveryType</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSchedulerPlanViewModel**DailyEveryTime" xml:space="preserve">
+    <value>DailyEveryTime</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSchedulerPlanViewModel**DailyOnceTime" xml:space="preserve">
+    <value>DailyOnceTime</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSchedulerPlanViewModel**DailyFrequenceType" xml:space="preserve">
+    <value>DailyFrequenceType</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSchedulerPlanViewModel**DayOfMonth" xml:space="preserve">
+    <value>DayOfMonth</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSchedulerPlanViewModel**Weekdays" xml:space="preserve">
+    <value>Weekdays</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSchedulerPlanViewModel**IsActive" xml:space="preserve">
+    <value>IsActive</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSchedulerPlanViewModel**Title" xml:space="preserve">
+    <value>Title</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSchedulerPlanViewModel**Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSchedulerPlanViewModel**Frequency" xml:space="preserve">
+    <value>Frequency</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSchedulerPlanViewModel**OneTimeOccurrenceDate" xml:space="preserve">
+    <value>OneTimeOccurrenceDate</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSchedulerPlanViewModel**OneTimeOccurrenceTime" xml:space="preserve">
+    <value>OneTimeOccurrenceTime</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSchedulerPlanViewModel**RecursEvery" xml:space="preserve">
+    <value>RecursEvery</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSchedulerPlanViewModel**EndDate" xml:space="preserve">
+    <value>EndDate</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSchedulerPlanViewModel**IsActive" xml:space="preserve">
+    <value>IsActive</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SupportTicketingListViewModel**TicketCode" xml:space="preserve">
+    <value>TicketCode</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="NewTicketViewModel**Attachment" xml:space="preserve">
+    <value>Attachment</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="NewTicketViewModel**Content" xml:space="preserve">
+    <value>Content</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="NewTicketViewModel**FunctionId" xml:space="preserve">
+    <value>FunctionId</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="NewTicketViewModel**SubModuleId" xml:space="preserve">
+    <value>SubModuleId</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="NewTicketViewModel**SupportTicketingTypeId" xml:space="preserve">
+    <value>SupportTicketingTypeId</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="NewTicketViewModel**Subject" xml:space="preserve">
+    <value>Subject</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SupportTicketingDetailViewModel**UpdatedAt" xml:space="preserve">
+    <value>UpdatedAt</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSchedulerPlanViewModel**SelectedeActionIds" xml:space="preserve">
+    <value>SelectedeActionIds</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SupportTicketingDetailViewModel**TicketCode" xml:space="preserve">
+    <value>TicketCode</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SupportTicketingDetailViewModel**Subject" xml:space="preserve">
+    <value>Subject</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SupportTicketingDetailViewModel**SupportTicketingTypeTitle" xml:space="preserve">
+    <value>SupportTicketingTypeTitle</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SupportTicketingDetailViewModel**FunctionName" xml:space="preserve">
+    <value>FunctionName</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SupportTicketingDetailViewModel**CreatedAt" xml:space="preserve">
+    <value>CreatedAt</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SupportTicketingDetailViewModel**Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>Type = DataAnnotations</comment>
   </data>
 </root>

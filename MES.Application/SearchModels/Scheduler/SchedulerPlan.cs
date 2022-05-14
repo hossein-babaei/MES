@@ -7,6 +7,7 @@ namespace MES.Application.SearchModels.Scheduler
     [SearchModelPath("/Scheduler/SchedulerPlan_Search", "")]
     public class SchedulerPlanSearchModel
     {
+        [SelectedByDefaultForSearch]
         public string Title { get; set; }
 
         [EnumDataType(typeof(SchedulerPlanTypes))]

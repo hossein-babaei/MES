@@ -3,8 +3,7 @@
 @model TemplateSystemTranslateViewModel
 
 @{
-    var viewModel = (MES.Application.ViewModels.Template.ParentChildViewModel)ViewData["ViewModel"];
-    var data = viewModel.SystemTranslates;
+    var data = (IPagedList<TemplateSystemTranslateViewModel>)ViewData["Data"];
 
     int i = 1;
     int p = data.PageNumber;

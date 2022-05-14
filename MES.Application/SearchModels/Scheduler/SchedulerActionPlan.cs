@@ -13,6 +13,8 @@ namespace MES.Application.SearchModels.Scheduler
         public string ActionRowId { get; set; }
         public string PlanRowId { get; set; }
         public string ActionName { get; set; }
+
+        [SelectedByDefaultForSearch]
         public string PlanName { get; set; }
 
         [EnumDataType(typeof(SchedulerActionTypes))]

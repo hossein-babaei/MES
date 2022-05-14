@@ -173,17 +173,6 @@ namespace MES.Mvc.Controllers
         //}
 
         [HttpPost]
-        public async Task<IActionResult> SystemTranslateSearchModel(PagedListRequestModel request)
-        {
-            request = _advancedSearch.ProccessRequest(request, "Key", "desc");
-            var data = await _systemTranslateService.GetManagementData(request, _advancedSearch.MakeQuery(request.Input, "SystemTranslate"));
-
-            ViewData["Data"] = data;
-
-            return PartialView("SystemTranslate");
-        }
-
-        [HttpPost]
         public IActionResult SystemTranslateCache(PagedListRequestModel request, string cacheId)
         {
             if (string.IsNullOrEmpty(cacheId))

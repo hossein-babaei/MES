@@ -514,6 +514,10 @@ namespace MES.Infra.Data.Repository.Helpers
 
                 condition += $"{tableColumn}.Contains(@{paramIndex}.{enumValName})";
             }
+            else if (columnType.Contains("|enum"))
+            {
+                condition += $"{tableColumn} = {keyword}";
+            }
             else
             {
                 keyword = keyword.ToLower();

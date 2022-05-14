@@ -42,6 +42,8 @@ namespace MES.Application.SearchModels
     public class SupportTicketingListSearchModel
     {
         public string TicketCode { get; set; }
+
+        [SelectedByDefaultForSearch]
         public string Subject { get; set; }
 
         [EnumDataType(typeof(SupportTicketingStatus))]
@@ -57,6 +59,8 @@ namespace MES.Application.SearchModels
     public class UserSupportTicketingListSearchModel
     {
         public string TicketCode { get; set; }
+
+        [SelectedByDefaultForSearch]
         public string Subject { get; set; }
 
         [EnumDataType(typeof(SupportTicketingStatus))]

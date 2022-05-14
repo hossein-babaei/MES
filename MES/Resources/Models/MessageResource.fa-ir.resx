@@ -99,11 +99,11 @@
   </resheader>
   <data name="System message" xml:space="preserve">
     <value>پیغام سیستم</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="The sequence field is duplicate." xml:space="preserve">
     <value>فیلد ترتیب تکراری می باشد، لطفا عدد دیگری را انتخاب نمایید.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="The operation was not successful. Details: {0} |danger" xml:space="preserve">
     <value>عملیات با موفقیت انجام نشد. جزئیات {0} |danger</value>
@@ -156,5 +156,13 @@
   <data name="There is no changes detected" xml:space="preserve">
     <value>تغییر جدیدی مشاهده نشد.</value>
     <comment>Type = 1</comment>
+  </data>
+  <data name="Your ticket has been closed." xml:space="preserve">
+    <value>تیکت شما بسته شده است.</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Your username has been expired" xml:space="preserve">
+    <value>نام کاربری شما منقضی شده است</value>
+    <comment>Type = ControllerMessages</comment>
   </data>
 </root>

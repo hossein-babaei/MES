@@ -9,6 +9,8 @@ namespace MES.Application.SearchModels
     public class SystemModelPropertySearchModel
     {
         public string Type { get; set; }
+
+        [SelectedByDefaultForSearch]
         public string Name { get; set; }
 
         [EnumDataType(typeof(SystemModelPropertyRelationType))]

@@ -1,4 +1,5 @@
-﻿using MES.Application.Library.Enums;
+﻿using MES.Application.Library.Attributes;
+using MES.Application.Library.Enums;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -34,6 +35,7 @@ namespace MES.Application.SearchModels
 
     public class NavigationMapWithTranslateSearchModel
     {
+        [SelectedByDefaultForSearch]
         public string Title { get; set; }
         public NavigationMapTypes Type { get; set; }
         public string Url { get; set; }

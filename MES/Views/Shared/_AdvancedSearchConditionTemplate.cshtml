@@ -27,7 +27,7 @@
                                 {
                                     <!option value="@prop.Name" data-type="@prop.Type" data-rel-type="@prop.RelationType"
                                              @if (Model.DefaultSelectedProperty.Equals(prop.Name)) { <text> selected="selected" </text> }>
-                                        @DataLocalizer[$"{Model.Name}**{prop.Name}"]
+                                        @DataLocalizer[$"{Model.Name.Replace("SearchModel", "")}**{prop.Name}"]
                                     </!option>
                                 }
                             </select>

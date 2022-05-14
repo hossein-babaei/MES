@@ -10,6 +10,8 @@ namespace MES.Application.SearchModels
         public string ControllerName { get; set; }
         public string ActionName { get; set; }
         public string QueryString { get; set; }
+
+        [SelectedByDefaultForSearch]
         public string DisplayName { get; set; }
 
         [EnumDataType(typeof(SystemRouteTypes))]

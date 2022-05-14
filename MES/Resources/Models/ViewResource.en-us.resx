@@ -99,119 +99,119 @@
   </resheader>
   <data name="Dashboard" xml:space="preserve">
     <value>Dashboard</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Flag" xml:space="preserve">
     <value>Flag</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Edit" xml:space="preserve">
     <value>Edit</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Active" xml:space="preserve">
     <value>Active</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Inactive" xml:space="preserve">
     <value>Inactive</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Change language" xml:space="preserve">
     <value>Change language</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Change theme" xml:space="preserve">
     <value>Change theme</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
-  <data name="System language" xml:space="preserve">
-    <value>System language</value>
-    <comment>Type = 2</comment>
+  <data name="System Language" xml:space="preserve">
+    <value>System Language</value>
+    <comment>Type = NavigationMap</comment>
   </data>
   <data name="Create new" xml:space="preserve">
     <value>Create new</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Create system language" xml:space="preserve">
     <value>Create system language</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Close" xml:space="preserve">
     <value>Close</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Submit" xml:space="preserve">
     <value>Submit</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Languages" xml:space="preserve">
     <value>Languages</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Choose language" xml:space="preserve">
     <value>Choose language</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="All" xml:space="preserve">
     <value>All</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Create system translate" xml:space="preserve">
     <value>Create system translate</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Contents" xml:space="preserve">
     <value>Contents</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="System messages" xml:space="preserve">
     <value>System messages</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Data annotations" xml:space="preserve">
     <value>Data annotations</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Page title" xml:space="preserve">
     <value>Page title</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Edit system translate" xml:space="preserve">
     <value>Edit system translate</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="To do this, select your language and tap the submit button." xml:space="preserve">
     <value>To do this, select your language and tap the submit button.</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Whenever you make changes to translations (insert a new translation or edit an existing translation), you must update the translations." xml:space="preserve">
     <value>Whenever you make changes to translations (insert a new translation or edit an existing translation), you must update the translations.</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Operations" xml:space="preserve">
     <value>Operations</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Page size" xml:space="preserve">
     <value>Page size</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Translate opreations" xml:space="preserve">
     <value>Translate opreations</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Updating translation keys" xml:space="preserve">
     <value>Updating translation keys</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Click the button below to read and insert new translation keys into the database." xml:space="preserve">
     <value>Click the button below to read and insert new translation keys into the database.</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Updating translation resources" xml:space="preserve">
     <value>Updating translation resources</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="MES" xml:space="preserve">
     <value>MES</value>
@@ -223,255 +223,255 @@
   </data>
   <data name="System help item history" xml:space="preserve">
     <value>System help item history</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="There is no result to display" xml:space="preserve">
     <value>There is no result to display</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="SystemHelp" xml:space="preserve">
     <value>SystemHelp</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Translate info" xml:space="preserve">
     <value>Translate info</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Help history" xml:space="preserve">
     <value>Help history</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Content" xml:space="preserve">
     <value>Content</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Change navigation map" xml:space="preserve">
     <value>Change navigation map</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Are you sure you want to delete this item?" xml:space="preserve">
     <value>Are you sure you want to delete this item?</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="This operation is not reversible." xml:space="preserve">
     <value>This operation is not reversible.</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Search..." xml:space="preserve">
     <value>Search...</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Systemic" xml:space="preserve">
     <value>Systemic</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
-  <data name="Navigation Map" xml:space="preserve">
-    <value>Navigation Map</value>
-    <comment>Type = 4</comment>
+  <data name="Navigation map" xml:space="preserve">
+    <value>Navigation map</value>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Or" xml:space="preserve">
     <value>Or</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="And" xml:space="preserve">
     <value>And</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="No" xml:space="preserve">
     <value>No</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Create system function" xml:space="preserve">
     <value>Create system function</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Edit system function" xml:space="preserve">
     <value>Edit system function</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Click here to load this nav" xml:space="preserve">
     <value>Click here to load this nav</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Url" xml:space="preserve">
     <value>Url</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Folder" xml:space="preserve">
     <value>Folder</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Create new branch" xml:space="preserve">
     <value>Create new branch</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Change type" xml:space="preserve">
     <value>Change type</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Create navigation map type" xml:space="preserve">
     <value>Create navigation map type</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Edit navigation map type" xml:space="preserve">
     <value>Edit navigation map type</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Related Translate" xml:space="preserve">
     <value>Related Translate</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Function" xml:space="preserve">
     <value>Function</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Yes" xml:space="preserve">
     <value>Yes</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Navigate to" xml:space="preserve">
     <value>Navigate to</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Login to continue" xml:space="preserve">
     <value>Login to continue</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Login" xml:space="preserve">
     <value>Login</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="All rights reserved" xml:space="preserve">
     <value>All rights reserved</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Version" xml:space="preserve">
     <value>Version</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Has help?" xml:space="preserve">
     <value>Has help?</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Help" xml:space="preserve">
     <value>Help</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Admin" xml:space="preserve">
     <value>Admin</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Value" xml:space="preserve">
     <value>Value</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Status" xml:space="preserve">
     <value>Status</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Normal" xml:space="preserve">
     <value>Normal</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Antonym (!)" xml:space="preserve">
     <value>Antonym (!)</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Type" xml:space="preserve">
     <value>Type</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Key" xml:space="preserve">
     <value>Key</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Contains" xml:space="preserve">
     <value>Contains</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Start with" xml:space="preserve">
     <value>Start with</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="End with" xml:space="preserve">
     <value>End with</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Equals to" xml:space="preserve">
     <value>Equals to</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Type here..." xml:space="preserve">
     <value>Type here...</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Reset search" xml:space="preserve">
     <value>Reset search</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Query glue" xml:space="preserve">
     <value>Query glue</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Table column" xml:space="preserve">
     <value>Table column</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Delete" xml:space="preserve">
     <value>Delete</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Current" xml:space="preserve">
     <value>Current</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Search" xml:space="preserve">
     <value>Search</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Group model translation" xml:space="preserve">
     <value>Group model translation</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Enter your keyword to search in data annotaions." xml:space="preserve">
     <value>Enter your keyword to search in data annotaions.</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="No results found." xml:space="preserve">
     <value>No results found.</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Keyword" xml:space="preserve">
     <value>Keyword</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Search result" xml:space="preserve">
     <value>Search result</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Enter new translate" xml:space="preserve">
     <value>Enter new translate</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Search Translates" xml:space="preserve">
     <value>Search Translates</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Language" xml:space="preserve">
     <value>Language</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Translate type" xml:space="preserve">
     <value>Translate type</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Add condition" xml:space="preserve">
     <value>Add condition</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="History" xml:space="preserve">
     <value>History</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Settings" xml:space="preserve">
     <value>Settings</value>
@@ -479,79 +479,79 @@
   </data>
   <data name="System Translate" xml:space="preserve">
     <value>System Translate</value>
-    <comment>Type = 4</comment>
+    <comment>Type = NavigationMap</comment>
   </data>
   <data name="System Function" xml:space="preserve">
     <value>System Function</value>
-    <comment>Type = 4</comment>
+    <comment>Type = NavigationMap</comment>
   </data>
   <data name="System Help" xml:space="preserve">
     <value>System Help</value>
-    <comment>Type = 4</comment>
+    <comment>Type = NavigationMap</comment>
   </data>
   <data name="Search users" xml:space="preserve">
     <value>Search users</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="If you do not want to change the slide image, leave the bottom blank." xml:space="preserve">
     <value>If you do not want to change the slide image, leave the bottom blank.</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Edit slide" xml:space="preserve">
     <value>Edit slide</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="days ago" xml:space="preserve">
     <value>days ago</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="hours ago" xml:space="preserve">
     <value>hours ago</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="minutes ago" xml:space="preserve">
     <value>minutes ago</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Just now" xml:space="preserve">
     <value>Just now</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Chats" xml:space="preserve">
     <value>Chats</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Attention" xml:space="preserve">
     <value>Attention</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Looks like you haven't contacted another user yet." xml:space="preserve">
     <value>Looks like you haven't contacted another user yet.</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Back" xml:space="preserve">
     <value>Back</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Create new slide" xml:space="preserve">
     <value>Create new slide</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Load more" xml:space="preserve">
     <value>Load more</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Type your message here..." xml:space="preserve">
     <value>Type your message here...</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Select or create new chat from sidebar" xml:space="preserve">
     <value>Select or create new chat from sidebar</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="To send a message from the top of the sidebar and select the search section of the recipient users." xml:space="preserve">
     <value>To send a message from the top of the sidebar and select the search section of the recipient users.</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Online Chat" xml:space="preserve">
     <value>Online Chat</value>
@@ -1051,11 +1051,11 @@
   </data>
   <data name="System Navigation Map" xml:space="preserve">
     <value>System Navigation Map</value>
-    <comment>Type = 5</comment>
+    <comment>Type = NavigationMap</comment>
   </data>
   <data name="System Online Chat" xml:space="preserve">
     <value>System Online Chat</value>
-    <comment>Type = 5</comment>
+    <comment>Type = NavigationMap</comment>
   </data>
   <data name="System Phrase Translation" xml:space="preserve">
     <value>System Phrase Translation</value>
@@ -1483,7 +1483,7 @@
   </data>
   <data name="System Navigation Type" xml:space="preserve">
     <value>System Navigation Type</value>
-    <comment>Type = 5</comment>
+    <comment>Type = NavigationMap</comment>
   </data>
   <data name="System NavigationType" xml:space="preserve">
     <value>System NavigationType</value>
@@ -1495,91 +1495,91 @@
   </data>
   <data name="Execute" xml:space="preserve">
     <value>Execute</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Create" xml:space="preserve">
     <value>Create</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Rules of query string:" xml:space="preserve">
     <value>Rules of query string:</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="If you want to pass a query with id name you can write it like this: /{your id}" xml:space="preserve">
     <value>If you want to pass a query with id name you can write it like this: /{your id}</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="If the url in top has an id (3 slash like : /controller/action/id) you can not pass a scond id with slash" xml:space="preserve">
     <value>If the url in top has an id (3 slash like : /controller/action/id) you can not pass a scond id with slash</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Other query strings after id or action must start with one question mark (?) with name=value pair format and must seprate with (&amp;) like this: ?a=1&amp;b=2&amp;c=3 . we have three parameters here." xml:space="preserve">
     <value>Other query strings after id or action must start with one question mark (?) with name=value pair format and must seprate with (&amp;) like this: ?a=1&amp;b=2&amp;c=3 . we have three parameters here.</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="One Time" xml:space="preserve">
     <value>One Time</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Recurring" xml:space="preserve">
     <value>Recurring</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Daily" xml:space="preserve">
     <value>Daily</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Weekly" xml:space="preserve">
     <value>Weekly</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Monthly" xml:space="preserve">
     <value>Monthly</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Scheduler Actions" xml:space="preserve">
     <value>Scheduler Actions</value>
-    <comment>Type = 2</comment>
+    <comment>Type = NavigationMap</comment>
   </data>
   <data name="Refresh" xml:space="preserve">
     <value>Refresh</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Read" xml:space="preserve">
     <value>Read</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Title" xml:space="preserve">
     <value>Title</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Confirmed" xml:space="preserve">
     <value>Confirmed</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Unconfirmed" xml:space="preserve">
     <value>Unconfirmed</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Email (Confirmed)" xml:space="preserve">
     <value>Email (Confirmed)</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Email (Unconfirmed)" xml:space="preserve">
     <value>Email (Unconfirmed)</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="To change your profile picture, you can replace the new image from this section." xml:space="preserve">
     <value>To change your profile picture, you can replace the new image from this section.</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Block account" xml:space="preserve">
     <value>Block account</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Lockout reason" xml:space="preserve">
     <value>Lockout reason</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="User roles" xml:space="preserve">
     <value>User roles</value>
@@ -1587,462 +1587,1062 @@
   </data>
   <data name="The user role change was successful." xml:space="preserve">
     <value>The user role change was successful.</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="User role change was not successful. Be sure to refresh the page." xml:space="preserve">
     <value>User role change was not successful. Be sure to refresh the page.</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Enable Drag" xml:space="preserve">
     <value>Enable Drag</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Create navigation map icon" xml:space="preserve">
     <value>Create navigation map icon</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Edit navigation map icon" xml:space="preserve">
     <value>Edit navigation map icon</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Click here" xml:space="preserve">
     <value>Click here</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="to manage icons" xml:space="preserve">
     <value>to manage icons</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="NextRunDate" xml:space="preserve">
     <value>NextRunDate</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Saturday" xml:space="preserve">
     <value>Saturday</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Sunday" xml:space="preserve">
     <value>Sunday</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Monday" xml:space="preserve">
     <value>Monday</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Tuesday" xml:space="preserve">
     <value>Tuesday</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Wednesday" xml:space="preserve">
     <value>Wednesday</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Thursday" xml:space="preserve">
     <value>Thursday</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Friday" xml:space="preserve">
     <value>Friday</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Day" xml:space="preserve">
     <value>Day</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="of every" xml:space="preserve">
     <value>of every</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="month (s)" xml:space="preserve">
     <value>month (s)</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Email" xml:space="preserve">
     <value>Email</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Export" xml:space="preserve">
     <value>Export</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Update Form" xml:space="preserve">
     <value>Update Form</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Save Update Form" xml:space="preserve">
     <value>Save Update Form</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Recurs every weeks on" xml:space="preserve">
     <value>Recurs every weeks on</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Seconds" xml:space="preserve">
     <value>Seconds</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Api Call" xml:space="preserve">
     <value>Api Call</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Execute Query" xml:space="preserve">
     <value>Execute Query</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Url Parameter Name" xml:space="preserve">
     <value>Url Parameter Name</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Url Parameter Value" xml:space="preserve">
     <value>Url Parameter Value</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Add Parameter" xml:space="preserve">
     <value>Add Parameter</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Url Parameter(s) List" xml:space="preserve">
     <value>Url Parameter(s) List</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Use the above to add a parameter." xml:space="preserve">
     <value>Use the above to add a parameter.</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Parameter name" xml:space="preserve">
     <value>Parameter name</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Parameter value" xml:space="preserve">
     <value>Parameter value</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Occurs Once" xml:space="preserve">
     <value>Occurs Once</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Occurs Every" xml:space="preserve">
     <value>Occurs Every</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Hours" xml:space="preserve">
     <value>Hours</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Minutes" xml:space="preserve">
     <value>Minutes</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Phone number (Unconfirmed)" xml:space="preserve">
     <value>Phone number (Unconfirmed)</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Phone number (Confirmed)" xml:space="preserve">
     <value>Phone number (Confirmed)</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Avatar management" xml:space="preserve">
     <value>Avatar management</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Notice" xml:space="preserve">
     <value>Notice</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="No image has been uploaded as a profile picture yet" xml:space="preserve">
     <value>No image has been uploaded as a profile picture yet</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="To change user profile picture, you can replace the new image from this section." xml:space="preserve">
     <value>To change user profile picture, you can replace the new image from this section.</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Select your image" xml:space="preserve">
     <value>Select your image</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Upload</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Remove" xml:space="preserve">
     <value>Remove</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="You can see the current image of the group here. If you want to change it, select an image from the below." xml:space="preserve">
     <value>You can see the current image of the group here. If you want to change it, select an image from the below.</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Select user" xml:space="preserve">
     <value>Select user</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Reset user password" xml:space="preserve">
     <value>Reset user password</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="If you want to reset the user password, click the reset button." xml:space="preserve">
     <value>If you want to reset the user password, click the reset button.</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="The user password will change to {defaultPassword}." xml:space="preserve">
     <value>The user password will change to {defaultPassword}.</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Reset" xml:space="preserve">
     <value>Reset</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="You must select at least one role for the new user." xml:space="preserve">
     <value>You must select at least one role for the new user.</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Create new user" xml:space="preserve">
     <value>Create new user</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Select user avatar" xml:space="preserve">
     <value>Select user avatar</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="User role manager" xml:space="preserve">
     <value>User role manager</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Unblock user" xml:space="preserve">
     <value>Unblock user</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Lock user" xml:space="preserve">
     <value>Lock user</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Name" xml:space="preserve">
     <value>Name</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Selected users" xml:space="preserve">
     <value>Selected users</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Recommended size is width: {0} and height: {1}" xml:space="preserve">
     <value>Recommended size is width: {0} and height: {1}</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Edit information" xml:space="preserve">
     <value>Edit information</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="User" xml:space="preserve">
     <value>User</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Group" xml:space="preserve">
     <value>Group</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Seen Status" xml:space="preserve">
     <value>Seen Status</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="has seen this message" xml:space="preserve">
     <value>has seen this message</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="has not yet seen this message" xml:space="preserve">
     <value>has not yet seen this message</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="has been selected" xml:space="preserve">
     <value>has been selected</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Your file has been uploaded successfully" xml:space="preserve">
     <value>Your file has been uploaded successfully</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="An error occurred while transferring the file" xml:space="preserve">
     <value>An error occurred while transferring the file</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Reset filter" xml:space="preserve">
     <value>Reset filter</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Unread messages" xml:space="preserve">
     <value>Unread messages</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="You are now replying to:" xml:space="preserve">
     <value>You are now replying to:</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Other" xml:space="preserve">
     <value>Other</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Print" xml:space="preserve">
     <value>Print</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="You have not sent a support ticket yet." xml:space="preserve">
     <value>You have not sent a support ticket yet.</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Open" xml:space="preserve">
     <value>Open</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="New ticket" xml:space="preserve">
     <value>New ticket</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Closed" xml:space="preserve">
     <value>Closed</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Close Ticket" xml:space="preserve">
     <value>Close Ticket</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Are you sure you want to close this ticket?" xml:space="preserve">
     <value>Are you sure you want to close this ticket?</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Please write your message then press submit button again." xml:space="preserve">
     <value>Please write your message then press submit button again.</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Ticket details" xml:space="preserve">
     <value>Ticket details</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="said" xml:space="preserve">
     <value>said</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Support ticketing supporter history" xml:space="preserve">
     <value>Support ticketing supporter history</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Please select user" xml:space="preserve">
     <value>Please select user</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Please select at least one function" xml:space="preserve">
     <value>Please select at least one function</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Create support ticketing type" xml:space="preserve">
     <value>Create support ticketing type</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Edit support ticketing type" xml:space="preserve">
     <value>Edit support ticketing type</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Open tickets" xml:space="preserve">
     <value>Open tickets</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Are you sure to close this ticket?" xml:space="preserve">
     <value>Are you sure to close this ticket?</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Update Routes" xml:space="preserve">
     <value>Update Routes</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Edit route" xml:space="preserve">
     <value>Edit route</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Change password" xml:space="preserve">
     <value>Change password</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
-  <data name="My tickets" xml:space="preserve">
-    <value>My tickets</value>
-    <comment>Type = 2</comment>
+  <data name="My Tickets" xml:space="preserve">
+    <value>My Tickets</value>
+    <comment>Type = NavigationMap</comment>
   </data>
   <data name="Profile" xml:space="preserve">
     <value>Profile</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Logout" xml:space="preserve">
     <value>Logout</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="You have {0} new messages" xml:space="preserve">
     <value>You have {0} new messages</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="You do not have a new message" xml:space="preserve">
     <value>You do not have a new message</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="View all messages" xml:space="preserve">
     <value>View all messages</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="System Function Shortcut" xml:space="preserve">
     <value>System Function Shortcut</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Enter the relevant code below" xml:space="preserve">
     <value>Enter the relevant code below</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Redirect" xml:space="preserve">
     <value>Redirect</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Search users or groups" xml:space="preserve">
     <value>Search users or groups</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Does not contain" xml:space="preserve">
     <value>Does not contain</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Is equal to" xml:space="preserve">
     <value>Is equal to</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Is not equals to" xml:space="preserve">
     <value>Is not equals to</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Starts with" xml:space="preserve">
     <value>Starts with</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Reset Password" xml:space="preserve">
     <value>Reset Password</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Actions" xml:space="preserve">
     <value>Actions</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Search in scheduler plan titles" xml:space="preserve">
     <value>Search in scheduler plan titles</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Search in scheduler action titles" xml:space="preserve">
     <value>Search in scheduler action titles</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Region" xml:space="preserve">
     <value>Region</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Show" xml:space="preserve">
     <value>Show</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
   </data>
   <data name="Details" xml:space="preserve">
     <value>Details</value>
-    <comment>Type = 2</comment>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Key is empty" xml:space="preserve">
+    <value>Key is empty</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="See More" xml:space="preserve">
+    <value>See More</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="No workflow messages found" xml:space="preserve">
+    <value>No workflow messages found</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Move" xml:space="preserve">
+    <value>Move</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Mark As Unread" xml:space="preserve">
+    <value>Mark As Unread</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Mark As Read" xml:space="preserve">
+    <value>Mark As Read</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Go To Item" xml:space="preserve">
+    <value>Go To Item</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Form validation was failed. Please review your information." xml:space="preserve">
+    <value>Form validation was failed. Please review your information.</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>Today</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Has Changed" xml:space="preserve">
+    <value>Has Changed</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Current Value" xml:space="preserve">
+    <value>Current Value</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Original Value" xml:space="preserve">
+    <value>Original Value</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Content Type" xml:space="preserve">
+    <value>Content Type</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="File Size" xml:space="preserve">
+    <value>File Size</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="File Name" xml:space="preserve">
+    <value>File Name</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Show Only Changed" xml:space="preserve">
+    <value>Show Only Changed</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Form Data" xml:space="preserve">
+    <value>Form Data</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Log Detail" xml:space="preserve">
+    <value>Log Detail</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Detail" xml:space="preserve">
+    <value>Detail</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Are you sure you want to remove user from this role?" xml:space="preserve">
+    <value>Are you sure you want to remove user from this role?</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Save Edit" xml:space="preserve">
+    <value>Save Edit</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Edit role" xml:space="preserve">
+    <value>Edit role</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Create new role" xml:space="preserve">
+    <value>Create new role</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Users In {0} Role" xml:space="preserve">
+    <value>Users In {0} Role</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Related Role Permissions" xml:space="preserve">
+    <value>Related Role Permissions</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="{0} Roles" xml:space="preserve">
+    <value>{0} Roles</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Confirm phone number" xml:space="preserve">
+    <value>Confirm phone number</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Full" xml:space="preserve">
+    <value>Full</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Deny" xml:space="preserve">
+    <value>Deny</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Not Set" xml:space="preserve">
+    <value>Not Set</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Activity List" xml:space="preserve">
+    <value>Activity List</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Available Roles" xml:space="preserve">
+    <value>Available Roles</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Manage User Roles" xml:space="preserve">
+    <value>Manage User Roles</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Back to list" xml:space="preserve">
+    <value>Back to list</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Submit Changes" xml:space="preserve">
+    <value>Submit Changes</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Show Level" xml:space="preserve">
+    <value>Show Level</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="NotSet" xml:space="preserve">
+    <value>NotSet</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="PostUpdate" xml:space="preserve">
+    <value>PostUpdate</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="GetUpdate" xml:space="preserve">
+    <value>GetUpdate</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Select" xml:space="preserve">
+    <value>Select</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Send new code" xml:space="preserve">
+    <value>Send new code</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Reset Sort" xml:space="preserve">
+    <value>Reset Sort</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Extra" xml:space="preserve">
+    <value>Extra</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Permissions" xml:space="preserve">
+    <value>Permissions</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Block" xml:space="preserve">
+    <value>Block</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Unblock" xml:space="preserve">
+    <value>Unblock</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="{Model.Name}**{prop.Name}" xml:space="preserve">
+    <value>{prop.Name}</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Update Item Not Found" xml:space="preserve">
+    <value>Update Item Not Found</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Get Item Not Found" xml:space="preserve">
+    <value>Get Item Not Found</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Test Item" xml:space="preserve">
+    <value>Test Item</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Action Executed" xml:space="preserve">
+    <value>Action Executed</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Action Executing" xml:space="preserve">
+    <value>Action Executing</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Delete Item" xml:space="preserve">
+    <value>Delete Item</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Update Item" xml:space="preserve">
+    <value>Update Item</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Add Item" xml:space="preserve">
+    <value>Add Item</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Get Item" xml:space="preserve">
+    <value>Get Item</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Delete Item Not Found" xml:space="preserve">
+    <value>Delete Item Not Found</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Database Exception" xml:space="preserve">
+    <value>Database Exception</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Properties" xml:space="preserve">
+    <value>Properties</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Users In Role" xml:space="preserve">
+    <value>Users In Role</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Permissons" xml:space="preserve">
+    <value>Permissons</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="List Items" xml:space="preserve">
+    <value>List Items</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Generate Items" xml:space="preserve">
+    <value>Generate Items</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Edit Condition" xml:space="preserve">
+    <value>Edit Condition</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Search Modal" xml:space="preserve">
+    <value>Search Modal</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Error Categories" xml:space="preserve">
+    <value>Error Categories</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Please select an option..." xml:space="preserve">
+    <value>Please select an option...</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Success Categories" xml:space="preserve">
+    <value>Success Categories</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>Notifications</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>None</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Create system model property" xml:space="preserve">
+    <value>Create system model property</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Create system model" xml:space="preserve">
+    <value>Create system model</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="You can not delete systemic item." xml:space="preserve">
+    <value>You can not delete systemic item.</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="One" xml:space="preserve">
+    <value>One</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Many" xml:space="preserve">
+    <value>Many</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>Done</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Advanced Search" xml:space="preserve">
+    <value>Advanced Search</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Retry</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Back To System" xml:space="preserve">
+    <value>Back To System</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Edit system model property" xml:space="preserve">
+    <value>Edit system model property</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Edit system model" xml:space="preserve">
+    <value>Edit system model</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Hidden" xml:space="preserve">
+    <value>Hidden</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Visible" xml:space="preserve">
+    <value>Visible</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="More Messages" xml:space="preserve">
+    <value>More Messages</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Related messages" xml:space="preserve">
+    <value>Related messages</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Forward" xml:space="preserve">
+    <value>Forward</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Reply" xml:space="preserve">
+    <value>Reply</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Back To Items" xml:space="preserve">
+    <value>Back To Items</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>Send</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Discard" xml:space="preserve">
+    <value>Discard</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Attachments" xml:space="preserve">
+    <value>Attachments</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Subject" xml:space="preserve">
+    <value>Subject</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Items" xml:space="preserve">
+    <value>Items</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Unreads" xml:space="preserve">
+    <value>Unreads</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Workflow steps" xml:space="preserve">
+    <value>Workflow steps</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Reply to {0}" xml:space="preserve">
+    <value>Reply to {0}</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="No sent mail found" xml:space="preserve">
+    <value>No sent mail found</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>To</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Forward {0}" xml:space="preserve">
+    <value>Forward {0}</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Create system help" xml:space="preserve">
+    <value>Create system help</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Is Done?" xml:space="preserve">
+    <value>Is Done?</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Unread" xml:space="preserve">
+    <value>Unread</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="All items" xml:space="preserve">
+    <value>All items</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Current folder" xml:space="preserve">
+    <value>Current folder</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Deleted Items" xml:space="preserve">
+    <value>Deleted Items</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Sent Items" xml:space="preserve">
+    <value>Sent Items</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Inbox" xml:space="preserve">
+    <value>Inbox</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Edit system help" xml:space="preserve">
+    <value>Edit system help</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Workflow Messages" xml:space="preserve">
+    <value>Workflow Messages</value>
+    <comment>Type = NavigationMap</comment>
+  </data>
+  <data name="Scheduler Plans" xml:space="preserve">
+    <value>Scheduler Plans</value>
+    <comment>Type = NavigationMap</comment>
+  </data>
+  <data name="System Dashboard" xml:space="preserve">
+    <value>System Dashboard</value>
+    <comment>Type = NavigationMap</comment>
+  </data>
+  <data name="System Support Ticket" xml:space="preserve">
+    <value>System Support Ticket</value>
+    <comment>Type = NavigationMap</comment>
+  </data>
+  <data name="System Messaging" xml:space="preserve">
+    <value>System Messaging</value>
+    <comment>Type = NavigationMap</comment>
+  </data>
+  <data name="System Attachment" xml:space="preserve">
+    <value>System Attachment</value>
+    <comment>Type = NavigationMap</comment>
+  </data>
+  <data name="System Online Chat Group Management" xml:space="preserve">
+    <value>System Online Chat Group Management</value>
+    <comment>Type = NavigationMap</comment>
+  </data>
+  <data name="User Online Chat Group Management" xml:space="preserve">
+    <value>User Online Chat Group Management</value>
+    <comment>Type = NavigationMap</comment>
+  </data>
+  <data name="System Users Monitor" xml:space="preserve">
+    <value>System Users Monitor</value>
+    <comment>Type = NavigationMap</comment>
+  </data>
+  <data name="System User Permission" xml:space="preserve">
+    <value>System User Permission</value>
+    <comment>Type = NavigationMap</comment>
+  </data>
+  <data name="System User Management" xml:space="preserve">
+    <value>System User Management</value>
+    <comment>Type = NavigationMap</comment>
+  </data>
+  <data name="System Models" xml:space="preserve">
+    <value>System Models</value>
+    <comment>Type = NavigationMap</comment>
+  </data>
+  <data name="System Model Properties" xml:space="preserve">
+    <value>System Model Properties</value>
+    <comment>Type = NavigationMap</comment>
+  </data>
+  <data name="Support Ticketing Dialog" xml:space="preserve">
+    <value>Support Ticketing Dialog</value>
+    <comment>Type = NavigationMap</comment>
+  </data>
+  <data name="Support Ticketing Management" xml:space="preserve">
+    <value>Support Ticketing Management</value>
+    <comment>Type = NavigationMap</comment>
+  </data>
+  <data name="Login Page Slider Management" xml:space="preserve">
+    <value>Login Page Slider Management</value>
+    <comment>Type = NavigationMap</comment>
+  </data>
+  <data name="Scheduler Action Plans" xml:space="preserve">
+    <value>Scheduler Action Plans</value>
+    <comment>Type = NavigationMap</comment>
+  </data>
+  <data name="Scheduler Report" xml:space="preserve">
+    <value>Scheduler Report</value>
+    <comment>Type = NavigationMap</comment>
+  </data>
+  <data name="System Navigation Map Icon Gallery" xml:space="preserve">
+    <value>System Navigation Map Icon Gallery</value>
+    <comment>Type = NavigationMap</comment>
+  </data>
+  <data name="MongoDb Advanced Search" xml:space="preserve">
+    <value>MongoDb Advanced Search</value>
+    <comment>Type = NavigationMap</comment>
+  </data>
+  <data name="System Log" xml:space="preserve">
+    <value>System Log</value>
+    <comment>Type = NavigationMap</comment>
+  </data>
+  <data name="Support Ticketing Types" xml:space="preserve">
+    <value>Support Ticketing Types</value>
+    <comment>Type = NavigationMap</comment>
+  </data>
+  <data name="Ticket Supporters" xml:space="preserve">
+    <value>Ticket Supporters</value>
+    <comment>Type = NavigationMap</comment>
+  </data>
+  <data name="User Profile" xml:space="preserve">
+    <value>User Profile</value>
+    <comment>Type = NavigationMap</comment>
+  </data>
+  <data name="System Security Route" xml:space="preserve">
+    <value>System Security Route</value>
+    <comment>Type = NavigationMap</comment>
+  </data>
+  <data name="System Role Permission" xml:space="preserve">
+    <value>System Role Permission</value>
+    <comment>Type = NavigationMap</comment>
+  </data>
+  <data name="System Role" xml:space="preserve">
+    <value>System Role</value>
+    <comment>Type = NavigationMap</comment>
+  </data>
+  <data name="Rendered Form" xml:space="preserve">
+    <value>Rendered Form</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Select an option..." xml:space="preserve">
+    <value>Select an option...</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="You do not have access to this section" xml:space="preserve">
+    <value>You do not have access to this section</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="View Action" xml:space="preserve">
+    <value>View Action</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="View Plan" xml:space="preserve">
+    <value>View Plan</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Create Child" xml:space="preserve">
+    <value>Create Child</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Never" xml:space="preserve">
+    <value>Never</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="ControllerMessages" xml:space="preserve">
+    <value>ControllerMessages</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="DataAnnotations" xml:space="preserve">
+    <value>DataAnnotations</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="NavigationMap" xml:space="preserve">
+    <value>NavigationMap</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="PageTitle" xml:space="preserve">
+    <value>PageTitle</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="ViewsAndContents" xml:space="preserve">
+    <value>ViewsAndContents</value>
+    <comment>Type = ViewsAndContents</comment>
+  </data>
+  <data name="Mass translation edit" xml:space="preserve">
+    <value>Mass translation edit</value>
+    <comment>Type = ViewsAndContents</comment>
   </data>
 </root>

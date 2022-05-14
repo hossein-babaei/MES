@@ -99,190 +99,342 @@
   </resheader>
   <data name="Opration was successful. |success" xml:space="preserve">
     <value>Opration was successful. |success</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="The operation was not successful. Details: {0} |danger" xml:space="preserve">
     <value>The operation was not successful. Details: {0} |danger</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="The operation was not successful. Details: Form validation error, please review posted data. |danger" xml:space="preserve">
     <value>The operation was not successful. Details: Form validation error, please review posted data. |danger</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="System message" xml:space="preserve">
     <value>System message</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="The operation was successful." xml:space="preserve">
     <value>The operation was successful.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="The operation was not successful. Details: Form validation error, please review posted data." xml:space="preserve">
     <value>The operation was not successful. Details: Form validation error, please review posted data.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="The operation was not successful. Details: exception" xml:space="preserve">
     <value>The operation was not successful. Details: exception</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="The operation was not successful. Details: {0}" xml:space="preserve">
     <value>The operation was not successful. Details: {0}</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="This translation has already been inserted." xml:space="preserve">
     <value>This translation has already been inserted.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="Your entered code is duplicate." xml:space="preserve">
     <value>Your entered code is duplicate.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="Keyword is null." xml:space="preserve">
     <value>Keyword is null.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="Your content is duplicate." xml:space="preserve">
     <value>Your content is duplicate.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="This image type is not allowed." xml:space="preserve">
     <value>This image type is not allowed.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="The maximum size allowed for this image is 1 MB." xml:space="preserve">
     <value>The maximum size allowed for this image is 1 MB.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="Please select an image." xml:space="preserve">
     <value>Please select an image.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="You have successfully logged out." xml:space="preserve">
     <value>You have successfully logged out.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="The sequence field is duplicate." xml:space="preserve">
     <value>The sequence field is duplicate.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="Please insert at least one item in the plans before adding a new action." xml:space="preserve">
     <value>Please insert at least one item in the plans before adding a new action.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="Base url filling is required." xml:space="preserve">
     <value>Base url filling is required.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="Query filling is required." xml:space="preserve">
     <value>Query filling is required.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="Please enter the title" xml:space="preserve">
     <value>Please enter the title</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="Please enter valid date and time" xml:space="preserve">
     <value>Please enter valid date and time</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="Recurs step must be a positive number and greater than zero" xml:space="preserve">
     <value>Recurs step must be a positive number and greater than zero</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="The daily occurs time must be a positive number and greater than zero" xml:space="preserve">
     <value>The daily occurs time must be a positive number and greater than zero</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="The day of the month must be between 1 and 12" xml:space="preserve">
     <value>The day of the month must be between 1 and 12</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="The Daily start time must be smaller than daily end time" xml:space="preserve">
     <value>The Daily start time must be smaller than daily end time</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="The start date must be smaller than end date" xml:space="preserve">
     <value>The start date must be smaller than end date</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="Deactive" xml:space="preserve">
     <value>Deactive</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="Your new ticket has been sent." xml:space="preserve">
     <value>Your new ticket has been sent.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="Your ticket has been closed." xml:space="preserve">
     <value>Your ticket has been closed.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="Your selected system function has no url with this type." xml:space="preserve">
     <value>Your selected system function has no url with this type.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="The selected function has no route." xml:space="preserve">
     <value>The selected function has no route.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="Your request is not valid." xml:space="preserve">
     <value>Your request is not valid.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="The opration was not successful." xml:space="preserve">
     <value>The opration was not successful.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="Please select at least one route." xml:space="preserve">
     <value>Please select at least one route.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="The code entered did not contain any results." xml:space="preserve">
     <value>The code entered did not contain any results.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="This image type is not allowed. |danger" xml:space="preserve">
     <value>This image type is not allowed. |danger</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="The user was successfully registered but an error occurred while assigning the role to the user." xml:space="preserve">
     <value>The user was successfully registered but an error occurred while assigning the role to the user.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="New user registration encountered an error." xml:space="preserve">
     <value>New user registration encountered an error.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="The entered mobile number must be a number." xml:space="preserve">
     <value>The entered mobile number must be a number.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="The mobile number entered in the system is registered." xml:space="preserve">
     <value>The mobile number entered in the system is registered.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="The operation was not successful. Error in note update." xml:space="preserve">
     <value>The operation was not successful. Error in note update.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="The operation was not successful." xml:space="preserve">
     <value>The operation was not successful.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="The user not found." xml:space="preserve">
     <value>The user not found.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="The request not valid." xml:space="preserve">
     <value>The request not valid.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="The opration was successful." xml:space="preserve">
     <value>The opration was successful.</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
   </data>
   <data name="There is no changes detected" xml:space="preserve">
     <value>There is no changes detected</value>
-    <comment>Type = 1</comment>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Exception" xml:space="preserve">
+    <value>Exception</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Login error! You may have entered your username or password incorrectly." xml:space="preserve">
+    <value>Login error! You may have entered your username or password incorrectly.</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Your phone number is not confirmed" xml:space="preserve">
+    <value>Your phone number is not confirmed</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Code is not valid" xml:space="preserve">
+    <value>Code is not valid</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Success" xml:space="preserve">
+    <value>Success</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Your request is not valid" xml:space="preserve">
+    <value>Your request is not valid</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Anonymous" xml:space="preserve">
+    <value>Anonymous</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Unhandled error occured." xml:space="preserve">
+    <value>Unhandled error occured.</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Unhandled Error" xml:space="preserve">
+    <value>Unhandled Error</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="The server, while acting as a gateway or proxy, did not receive a timely response from an upstream server it needed to access in order to complete the request." xml:space="preserve">
+    <value>The server, while acting as a gateway or proxy, did not receive a timely response from an upstream server it needed to access in order to complete the request.</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="The server understood the request but refuses to authorize it." xml:space="preserve">
+    <value>The server understood the request but refuses to authorize it.</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Forbidden" xml:space="preserve">
+    <value>Forbidden</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Reserved for future use." xml:space="preserve">
+    <value>Reserved for future use.</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Payment Required" xml:space="preserve">
+    <value>Payment Required</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="The request has not been applied because it lacks valid authentication credentials for the target resource." xml:space="preserve">
+    <value>The request has not been applied because it lacks valid authentication credentials for the target resource.</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Unauthorized" xml:space="preserve">
+    <value>Unauthorized</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="The server could not understand the request due to invalid syntax." xml:space="preserve">
+    <value>The server could not understand the request due to invalid syntax.</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Bad Request" xml:space="preserve">
+    <value>Bad Request</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Not Found" xml:space="preserve">
+    <value>Not Found</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="The origin server did not find a current representation for the target resource or is not willing to disclose that one exists." xml:space="preserve">
+    <value>The origin server did not find a current representation for the target resource or is not willing to disclose that one exists.</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Gateway Timeout" xml:space="preserve">
+    <value>Gateway Timeout</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="The server is currently unable to handle the request due to a temporary overload or scheduled maintenance, which will likely be alleviated after some delay." xml:space="preserve">
+    <value>The server is currently unable to handle the request due to a temporary overload or scheduled maintenance, which will likely be alleviated after some delay.</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Server Unavailable" xml:space="preserve">
+    <value>Server Unavailable</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="The server, while acting as a gateway or proxy, received an invalid response from an inbound server it accessed while attempting to fulfill the request." xml:space="preserve">
+    <value>The server, while acting as a gateway or proxy, received an invalid response from an inbound server it accessed while attempting to fulfill the request.</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="The server encountered an unexpected condition that prevented it from fulfilling the request." xml:space="preserve">
+    <value>The server encountered an unexpected condition that prevented it from fulfilling the request.</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Internal Server Error" xml:space="preserve">
+    <value>Internal Server Error</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="The method received in the request-line is known by the origin server but not supported by the target resource." xml:space="preserve">
+    <value>The method received in the request-line is known by the origin server but not supported by the target resource.</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Method Not Allowed" xml:space="preserve">
+    <value>Method Not Allowed</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Bad Gateway" xml:space="preserve">
+    <value>Bad Gateway</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Your mobile number is not registered. So you can not login." xml:space="preserve">
+    <value>Your mobile number is not registered. So you can not login.</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Your username has been expired" xml:space="preserve">
+    <value>Your username has been expired</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="There is currently no supporter" xml:space="preserve">
+    <value>There is currently no supporter</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="There is currently no supporter." xml:space="preserve">
+    <value>There is currently no supporter.</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Language</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Last Message Id not Found." xml:space="preserve">
+    <value>Last Message Id not Found.</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Message Id not Found." xml:space="preserve">
+    <value>Message Id not Found.</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Room Id not Found." xml:space="preserve">
+    <value>Room Id not Found.</value>
+    <comment>Type = ControllerMessages</comment>
+  </data>
+  <data name="Changes to the data you were editing were applied by the server." xml:space="preserve">
+    <value>Changes to the data you were editing were applied by the server.</value>
+    <comment>Type = ControllerMessages</comment>
   </data>
 </root>

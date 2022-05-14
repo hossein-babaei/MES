@@ -104,6 +104,36 @@ namespace MES.Application.Web.Services
                 } ,
                 new ReadAndInsertTag.InputData()
             {
+                DirectoryPath = _environment.ContentRootPath.Remove(_environment.ContentRootPath.Length - 4) + "\\MES.Application",
+                FileSuffix = "cs",
+                TagName = "Display(Name =",
+                OpenTag = "\"",
+                CloseTag = "\"",
+                PhraseType = (byte)SystemTranslateTypes.DataAnnotations,
+                SystemType = (byte)SystemTranslateSystemTypes.AnnotationDisplayName
+            } ,
+                new ReadAndInsertTag.InputData()
+            {
+                DirectoryPath = _environment.ContentRootPath.Remove(_environment.ContentRootPath.Length - 4) + "\\MES.Application",
+                FileSuffix = "cs",
+                TagName = "Required(ErrorMessage =",
+                OpenTag = "\"",
+                CloseTag = "\"",
+                PhraseType = (byte)SystemTranslateTypes.DataAnnotations,
+                SystemType = (byte)SystemTranslateSystemTypes.AnnotationErrorMessage
+            } ,
+                new ReadAndInsertTag.InputData()
+                {
+                    DirectoryPath = _environment.ContentRootPath.Remove(_environment.ContentRootPath.Length - 4) + "\\MES.Application",
+                    FileSuffix = "cs",
+                    TagName = "[StringLength(%ErrorMessage =",
+                    OpenTag = "\"",
+                    CloseTag = "\"",
+                    PhraseType = (byte)SystemTranslateTypes.DataAnnotations,
+                    SystemType = (byte)SystemTranslateSystemTypes.AnnotationErrorMessage
+                } ,
+                new ReadAndInsertTag.InputData()
+            {
                 DirectoryPath = _environment.ContentRootPath,
                 FileSuffix = "cs",
                 TagName = "_localizer",

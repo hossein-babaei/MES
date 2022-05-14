@@ -99,47 +99,47 @@
   </resheader>
   <data name="System Language" xml:space="preserve">
     <value>System Language</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="System Translage" xml:space="preserve">
     <value>System Translage</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="System Function" xml:space="preserve">
     <value>System Function</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Navigation Map" xml:space="preserve">
     <value>Navigation Map</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Navigation Map Type" xml:space="preserve">
     <value>Navigation Map Type</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="System Help" xml:space="preserve">
     <value>System Help</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="System Translate" xml:space="preserve">
     <value>System Translate</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Create System Help" xml:space="preserve">
     <value>Create System Help</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Edit System Help" xml:space="preserve">
     <value>Edit System Help</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Login slider" xml:space="preserve">
     <value>Login slider</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Chat" xml:space="preserve">
     <value>Chat</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Accounts Payable Vendor" xml:space="preserve">
     <value>Accounts Payable Vendor</value>
@@ -167,7 +167,7 @@
   </data>
   <data name="Bill Of Material Tree" xml:space="preserve">
     <value>Bill Of Material Tree</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Budgeting Bussinness Account Summary" xml:space="preserve">
     <value>Budgeting Bussinness Account Summary</value>
@@ -507,7 +507,7 @@
   </data>
   <data name="Shop Floor Routing Tools Requirement" xml:space="preserve">
     <value>Shop Floor Routing Tools Requirement</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Shop Floor Routing Type" xml:space="preserve">
     <value>Shop Floor Routing Type</value>
@@ -603,7 +603,7 @@
   </data>
   <data name="System Help Module" xml:space="preserve">
     <value>System Help Module</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="System Help Translation" xml:space="preserve">
     <value>System Help Translation</value>
@@ -635,11 +635,11 @@
   </data>
   <data name="System Navigation Map" xml:space="preserve">
     <value>System Navigation Map</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="System Online Chat" xml:space="preserve">
     <value>System Online Chat</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="System Phrase Translation" xml:space="preserve">
     <value>System Phrase Translation</value>
@@ -759,7 +759,7 @@
   </data>
   <data name="Warehouse Item Group Data" xml:space="preserve">
     <value>Warehouse Item Group Data</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Warehouse Item Group Default Attribute" xml:space="preserve">
     <value>Warehouse Item Group Default Attribute</value>
@@ -767,7 +767,7 @@
   </data>
   <data name="Warehouse Item Group Default Data" xml:space="preserve">
     <value>Warehouse Item Group Default Data</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Warehouse Item Language Dependent Title" xml:space="preserve">
     <value>Warehouse Item Language Dependent Title</value>
@@ -775,7 +775,7 @@
   </data>
   <data name="Warehouse Item Master Data" xml:space="preserve">
     <value>Warehouse Item Master Data</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Warehouse Item Planning" xml:space="preserve">
     <value>Warehouse Item Planning</value>
@@ -855,7 +855,7 @@
   </data>
   <data name="Warehouse Settings" xml:space="preserve">
     <value>Warehouse Settings</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Warehouse Shortage" xml:space="preserve">
     <value>Warehouse Shortage</value>
@@ -915,15 +915,15 @@
   </data>
   <data name="Work Order Adjustement" xml:space="preserve">
     <value>Work Order Adjustement</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Work Order Closing" xml:space="preserve">
     <value>Work Order Closing</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Work Order Entry" xml:space="preserve">
     <value>Work Order Entry</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Work Order Maintenance Order Master" xml:space="preserve">
     <value>Work Order Maintenance Order Master</value>
@@ -931,7 +931,7 @@
   </data>
   <data name="Work Order Manufacturing Order Master" xml:space="preserve">
     <value>Work Order Manufacturing Order Master</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Work Order Manufacturing Order Operations" xml:space="preserve">
     <value>Work Order Manufacturing Order Operations</value>
@@ -947,31 +947,31 @@
   </data>
   <data name="Work Order Manufacturing Quality Order" xml:space="preserve">
     <value>Work Order Manufacturing Quality Order</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Work Order Manufacturing Related Work Order" xml:space="preserve">
     <value>Work Order Manufacturing Related Work Order</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Work Order Master" xml:space="preserve">
     <value>Work Order Master</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Work Order Master Responsible Position" xml:space="preserve">
     <value>Work Order Master Responsible Position</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Work Order Operation Stoppage" xml:space="preserve">
     <value>Work Order Operation Stoppage</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Work Order Picking List" xml:space="preserve">
     <value>Work Order Picking List</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Work Order Picking List Serial" xml:space="preserve">
     <value>Work Order Picking List Serial</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Work Order Purchasing Quality Order" xml:space="preserve">
     <value>Work Order Purchasing Quality Order</value>
@@ -991,23 +991,23 @@
   </data>
   <data name="Work Order Release" xml:space="preserve">
     <value>Work Order Release</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Work Order Rescheduling" xml:space="preserve">
     <value>Work Order Rescheduling</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Work Order Status Entry" xml:space="preserve">
     <value>Work Order Status Entry</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Work Order Stoppage Reason" xml:space="preserve">
     <value>Work Order Stoppage Reason</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Work Order Stoppage Reason Type" xml:space="preserve">
     <value>Work Order Stoppage Reason Type</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Work Order Task Master" xml:space="preserve">
     <value>Work Order Task Master</value>
@@ -1019,7 +1019,7 @@
   </data>
   <data name="Work Order Transfer" xml:space="preserve">
     <value>Work Order Transfer</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="آیتم های درخت محصول" xml:space="preserve">
     <value>آیتم های درخت محصول</value>
@@ -1031,23 +1031,23 @@
   </data>
   <data name="User Groups" xml:space="preserve">
     <value>User Groups</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Create Scheduler Action" xml:space="preserve">
     <value>Create Scheduler Action</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Create Scheduler Plan" xml:space="preserve">
     <value>Create Scheduler Plan</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Edit Scheduler Action" xml:space="preserve">
     <value>Edit Scheduler Action</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Edit Scheduler Plan" xml:space="preserve">
     <value>Edit Scheduler Plan</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="System Security Route" xml:space="preserve">
     <value>System Security Route</value>
@@ -1055,82 +1055,158 @@
   </data>
   <data name="Support Ticketing" xml:space="preserve">
     <value>Support Ticketing</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="New Ticket" xml:space="preserve">
     <value>New Ticket</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Ticket Detail" xml:space="preserve">
     <value>Ticket Detail</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Create Support Ticketing Supporter" xml:space="preserve">
     <value>Create Support Ticketing Supporter</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Edit Support Ticketing Supporter" xml:space="preserve">
     <value>Edit Support Ticketing Supporter</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Scheduler Report" xml:space="preserve">
     <value>Scheduler Report</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Scheduler Action Plan" xml:space="preserve">
     <value>Scheduler Action Plan</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Group Manager" xml:space="preserve">
     <value>Group Manager</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="User Management" xml:space="preserve">
     <value>User Management</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Scheduler Action" xml:space="preserve">
     <value>Scheduler Action</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Scheduler Plan" xml:space="preserve">
     <value>Scheduler Plan</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="My Tickets" xml:space="preserve">
     <value>My Tickets</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Support Ticketing Supporters" xml:space="preserve">
     <value>Support Ticketing Supporters</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Change Password" xml:space="preserve">
     <value>Change Password</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Profile Info" xml:space="preserve">
     <value>Profile Info</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Create New Group" xml:space="preserve">
     <value>Create New Group</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Create New Public Group" xml:space="preserve">
     <value>Create New Public Group</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Edit Group" xml:space="preserve">
     <value>Edit Group</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Edit User" xml:space="preserve">
     <value>Edit User</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
   </data>
   <data name="Navigation Map Icon Gallery" xml:space="preserve">
     <value>Navigation Map Icon Gallery</value>
-    <comment>Type = 3</comment>
+    <comment>Type = PageTitle</comment>
+  </data>
+  <data name="System User" xml:space="preserve">
+    <value>System User</value>
+    <comment>Type = PageTitle</comment>
+  </data>
+  <data name="System Route" xml:space="preserve">
+    <value>System Route</value>
+    <comment>Type = PageTitle</comment>
+  </data>
+  <data name="Roles" xml:space="preserve">
+    <value>Roles</value>
+    <comment>Type = PageTitle</comment>
+  </data>
+  <data name="Role Permission" xml:space="preserve">
+    <value>Role Permission</value>
+    <comment>Type = PageTitle</comment>
+  </data>
+  <data name="User Permission" xml:space="preserve">
+    <value>User Permission</value>
+    <comment>Type = PageTitle</comment>
+  </data>
+  <data name="System Model Properties" xml:space="preserve">
+    <value>System Model Properties</value>
+    <comment>Type = PageTitle</comment>
+  </data>
+  <data name="ParentChild" xml:space="preserve">
+    <value>ParentChild</value>
+    <comment>Type = PageTitle</comment>
+  </data>
+  <data name="Page Title" xml:space="preserve">
+    <value>Page Title</value>
+    <comment>Type = PageTitle</comment>
+  </data>
+  <data name="Edit Form" xml:space="preserve">
+    <value>Edit Form</value>
+    <comment>Type = PageTitle</comment>
+  </data>
+  <data name="Log Monitor" xml:space="preserve">
+    <value>Log Monitor</value>
+    <comment>Type = PageTitle</comment>
+  </data>
+  <data name="System Model" xml:space="preserve">
+    <value>System Model</value>
+    <comment>Type = PageTitle</comment>
+  </data>
+  <data name="Role Management" xml:space="preserve">
+    <value>Role Management</value>
+    <comment>Type = PageTitle</comment>
+  </data>
+  <data name="Users Monitor" xml:space="preserve">
+    <value>Users Monitor</value>
+    <comment>Type = PageTitle</comment>
+  </data>
+  <data name="System User roles" xml:space="preserve">
+    <value>System User roles</value>
+    <comment>Type = PageTitle</comment>
+  </data>
+  <data name="User Permissions" xml:space="preserve">
+    <value>User Permissions</value>
+    <comment>Type = PageTitle</comment>
+  </data>
+  <data name="Register" xml:space="preserve">
+    <value>Register</value>
+    <comment>Type = PageTitle</comment>
+  </data>
+  <data name="Support Ticketing Types" xml:space="preserve">
+    <value>Support Ticketing Types</value>
+    <comment>Type = PageTitle</comment>
+  </data>
+  <data name="Mass Translation" xml:space="preserve">
+    <value>Mass Translation</value>
+    <comment>Type = PageTitle</comment>
+  </data>
+  <data name="Parent Child" xml:space="preserve">
+    <value>Parent Child</value>
+    <comment>Type = PageTitle</comment>
   </data>
 </root>
