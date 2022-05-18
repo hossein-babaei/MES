@@ -1,0 +1,464 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+		Microsoft ResX Schema
+
+		Version 1.3
+
+		The primary goals of this format is to allow a simple XML format 
+		that is mostly human readable. The generation and parsing of the 
+		various data types are done through the TypeConverter classes 
+		associated with the data types.
+
+		Example:
+
+		... ado.net/XML headers & schema ...
+		<resheader name="resmimetype">text/microsoft-resx</resheader>
+		<resheader name="version">1.3</resheader>
+		<resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+		<resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+		<data name="Name1">this is my long string</data>
+		<data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+		<data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+			[base64 mime encoded serialized .NET Framework object]
+		</data>
+		<data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+			[base64 mime encoded string representing a byte array form of the .NET Framework object]
+		</data>
+
+		There are any number of "resheader" rows that contain simple 
+		name/value pairs.
+
+		Each data row contains a name, and value. The row also contains a 
+		type or mimetype. Type corresponds to a .NET class that support 
+		text/value conversion through the TypeConverter architecture. 
+		Classes that don't support this are serialized and stored with the 
+		mimetype set.
+
+		The mimetype is used for serialized objects, and tells the 
+		ResXResourceReader how to depersist the object. This is currently not 
+		extensible. For a given mimetype the value must be set accordingly:
+
+		Note - application/x-microsoft.net.object.binary.base64 is the format 
+		that the ResXResourceWriter will generate, however the reader can 
+		read any of the formats listed below.
+
+		mimetype: application/x-microsoft.net.object.binary.base64
+		value   : The object must be serialized with 
+			: System.Serialization.Formatters.Binary.BinaryFormatter
+			: and then encoded with base64 encoding.
+
+		mimetype: application/x-microsoft.net.object.soap.base64
+		value   : The object must be serialized with 
+			: System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+			: and then encoded with base64 encoding.
+
+		mimetype: application/x-microsoft.net.object.bytearray.base64
+		value   : The object must be serialized into a byte array 
+			: using a System.ComponentModel.TypeConverter
+			: and then encoded with base64 encoding.
+	-->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>1.3</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="SystemTranslate**Language" xml:space="preserve">
+    <value>زبان</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="NavigationMap**Sequence" xml:space="preserve">
+    <value>ترتیب</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemModule**Code" xml:space="preserve">
+    <value>کد ماژول</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemSubModule**Name" xml:space="preserve">
+    <value>نام زیر سیستم</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemSubModule**ShortName" xml:space="preserve">
+    <value>نام اختصاری زیر سیستم</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemSubModule**Code" xml:space="preserve">
+    <value>کد زیر سیستم</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemSubModule**Note" xml:space="preserve">
+    <value>یادداشت</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemModule**ShortName" xml:space="preserve">
+    <value>نام کوتاه ماژول</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemModule**Name" xml:space="preserve">
+    <value>نام ماژول</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemFunction**SubModule" xml:space="preserve">
+    <value>زیر سیستم</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="NavigationMap**SystemFunction" xml:space="preserve">
+    <value>شناسه عملکرد</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemColumn**SystemFunction" xml:space="preserve">
+    <value>شناسه عملکرد</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemFunction**Name" xml:space="preserve">
+    <value>نام عملکرد</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemFunction**TableName" xml:space="preserve">
+    <value>نام جدول دیتابیسی</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemFunction**TranslatedName" xml:space="preserve">
+    <value>نام ترجمه شده</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemFunction**TableId" xml:space="preserve">
+    <value>شناسه جدول دیتابیسی</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemFunction**Url" xml:space="preserve">
+    <value>آدرس وب عملکرد</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemFunction**Code" xml:space="preserve">
+    <value>کد عملکرد</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemFunction**Predecessor" xml:space="preserve">
+    <value>ترتیب پیش نیاز</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemFunction**TranslateNavigationMap" xml:space="preserve">
+    <value>آیا منوی سیستم نیز بر این اساس ترجمه گردد؟</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemTranslate**Type" xml:space="preserve">
+    <value>نوع</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemTranslate**Value" xml:space="preserve">
+    <value>ترجمه</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="SystemTranslate**Key" xml:space="preserve">
+    <value>کلید ترجمه</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="Last Name" xml:space="preserve">
+    <value>نام خانوادگی</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Native Name" xml:space="preserve">
+    <value>نام بومی</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Language Short Name" xml:space="preserve">
+    <value>نام مختصر زبان</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Region Short Name" xml:space="preserve">
+    <value>نام مختصر منطقه</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Is Active?" xml:space="preserve">
+    <value>فعال است؟</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Key" xml:space="preserve">
+    <value>کلید</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>مقدار</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>نوع</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Filling {0} is required." xml:space="preserve">
+    <value>پر کردن فیلد {0} اجباری است.</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="{0} must be between {2} and {1} characters." xml:space="preserve">
+    <value>مقدار فیلد {0} باید بین {2} و {1} باشد.</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Language Name" xml:space="preserve">
+    <value>نام زبان</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Iso Sign" xml:space="preserve">
+    <value>علامت استاندارد</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="First Name" xml:space="preserve">
+    <value>نام</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Content" xml:space="preserve">
+    <value>محتوا</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Valid From" xml:space="preserve">
+    <value>معتبر از تاریخ</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Valid To" xml:space="preserve">
+    <value>معتبر تا تاریخ</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="NavigationMap**Type" xml:space="preserve">
+    <value>نوع</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="NavigationMap**Url" xml:space="preserve">
+    <value>آدرس وب</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="NavigationMap**Icon" xml:space="preserve">
+    <value>آیکون</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="NavigationMapType**Title" xml:space="preserve">
+    <value>عنوان</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemColumn**Name" xml:space="preserve">
+    <value>نام</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemColumn**Type" xml:space="preserve">
+    <value>نوع</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemColumn**IsDbRequired" xml:space="preserve">
+    <value>نیاز دیتابیسی؟</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemColumn**Length" xml:space="preserve">
+    <value>اندازه</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="NavigationMapType**IsSystemic" xml:space="preserve">
+    <value>سیستمی است؟</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="NavigationMap**Title" xml:space="preserve">
+    <value>عنوان منو</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Login**Username" xml:space="preserve">
+    <value>نام کاربری</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Login**Password" xml:space="preserve">
+    <value>رمز عبور</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Login**TrustThisDevice" xml:space="preserve">
+    <value>به این سیستم اطمینان کن.</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="NavigationMap**TranslatedTitle" xml:space="preserve">
+    <value>عنوان ترجمه</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemHelp**ValidFrom" xml:space="preserve">
+    <value>معتبر از تاریخ</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemHelp**ValidTo" xml:space="preserve">
+    <value>معتبر تا تاریخ</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemLanguage**IsoSign" xml:space="preserve">
+    <value>علامت ایزو</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemLanguage**LanguageName" xml:space="preserve">
+    <value>نام زبان</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemLanguage**NativeName" xml:space="preserve">
+    <value>نام بومی زبان</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemLanguage**LanguageShort Name" xml:space="preserve">
+    <value>نام مختصر زبان</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemLanguage**RegionShortName" xml:space="preserve">
+    <value>نام مختصر منطقه</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="SystemLanguage**IsActive?" xml:space="preserve">
+    <value>فعال است؟</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="LoginSlider**Description" xml:space="preserve">
+    <value>شرح</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="LoginSlider**Title" xml:space="preserve">
+    <value>عنوان اسلاید</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="MessageUsersStatus**ConnectionId" xml:space="preserve">
+    <value>شناسه ارتباط</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="MessageUsersStatus**LastSeen" xml:space="preserve">
+    <value>آخرین مشاهده</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="MessageUsersStatus**IsOnline" xml:space="preserve">
+    <value>آنلاین است؟</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Message**Content" xml:space="preserve">
+    <value>محتوا</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="LoginSlider**Url" xml:space="preserve">
+    <value>آدرس تصویر</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="LoginSlider**Image" xml:space="preserve">
+    <value>تصویر</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="LoginSlider**Language" xml:space="preserve">
+    <value>زبان</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="LoginSlider**Sequence" xml:space="preserve">
+    <value>ترتیب</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Edit Navigation Map Icon" xml:space="preserve">
+    <value>ویرایش آیکون های منو</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Scheduler Action List" xml:space="preserve">
+    <value>ویرایش اقدام های برنامه ریز</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Edit Scheduler" xml:space="preserve">
+    <value>ویرایش برنامه ریز</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Save Edit Scheduler" xml:space="preserve">
+    <value>ویرایش برنامه ریز</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Scheduler Plan List" xml:space="preserve">
+    <value>لیست برنامه های برنامه ریز</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Login Operation" xml:space="preserve">
+    <value>عملیات ورود</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Change Password Form" xml:space="preserve">
+    <value>فرم تغییر رمز عبور</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Change Password Operation" xml:space="preserve">
+    <value>تغییر رمز عبور</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Chat History (Ajax)" xml:space="preserve">
+    <value>تاریخچه چت</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Save Message With Attachment (Ajax)" xml:space="preserve">
+    <value>ذخیره پیغام با فایل پیوست</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="User Group Chat List" xml:space="preserve">
+    <value>لیست گروه های چت کاربر</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Login Form" xml:space="preserve">
+    <value>فرم ورود کاربری</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Save Edit User Info" xml:space="preserve">
+    <value>ذخیره اطلاعات کاربر</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Create New Chat Group" xml:space="preserve">
+    <value>ایجاد گروه چت جدید</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Edit User Info" xml:space="preserve">
+    <value>ویرایش کاربر</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Upload Avatar" xml:space="preserve">
+    <value>آپلود آواتار</value>
+    <comment>Type = 0</comment>
+  </data>
+  <data name="Control" xml:space="preserve">
+    <value>کنترل</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="EditSecurityPermissionTreeVM**Id" xml:space="preserve">
+    <value>شناسه</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSecurityUserPermissionTreeVM**Id" xml:space="preserve">
+    <value>شناسه</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+  <data name="CreateSecurityPermissionTreeVM**Id" xml:space="preserve">
+    <value>شناسه</value>
+    <comment>Type = DataAnnotations</comment>
+  </data>
+</root>

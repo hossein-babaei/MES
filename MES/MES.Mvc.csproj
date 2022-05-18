@@ -70,7 +70,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Resources\Models\" />
     <Folder Include="wwwroot\img\avatar\" />
     <Folder Include="wwwroot\img\chat-groups\" />
     <Folder Include="wwwroot\img\navigation-map\" />
@@ -78,6 +77,30 @@
 
   <ItemGroup>
     <None Include="bundleconfig.json" />
+    <Resource Include="Resources\Models\DataAnnotationResource.en-us.resx">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Resources\Models\DataAnnotationResource.fa-ir.resx">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Resources\Models\MessageResource.en-us.resx">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Resources\Models\MessageResource.fa-ir.resx">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Resources\Models\PageTitleResource.en-us.resx">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Resources\Models\PageTitleResource.fa-ir.resx">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Resources\Models\ViewResource.en-us.resx">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Resources\Models\ViewResource.fa-ir.resx">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
     <None Include="wwwroot\js\account\user-permission.min.js" />
     <None Include="wwwroot\js\layout.min.js" />
     <None Include="wwwroot\js\log-monitor\index.min.js" />
@@ -112,6 +135,33 @@
     <Content Update="wwwroot\css\custom-error - Copy.min.css">
       <DependentUpon>custom-error.min.css</DependentUpon>
     </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="Resources\Models\DataAnnotationResource.en-us.resx">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Models\DataAnnotationResource.fa-ir.resx">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Models\MessageResource.en-us.resx">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Models\MessageResource.fa-ir.resx">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Models\PageTitleResource.en-us.resx">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Models\PageTitleResource.fa-ir.resx">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Models\ViewResource.en-us.resx">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Models\ViewResource.fa-ir.resx">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
   </ItemGroup>
 
 </Project>

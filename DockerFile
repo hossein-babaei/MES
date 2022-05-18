@@ -1,0 +1,44 @@
+﻿# Get base sdk image from microsoft
+FROM mcr.microsoft.com/dotnet/sdk:5.0 AS build-env
+WORKDIR /app
+
+# Copy csproj file and restore any dependencies via nuget
+
+COPY /_OtherProjectSource/X.PagedList/*.csproj ./_OtherProjectSource/X.PagedList/
+
+COPY /MES.Application.Library/MES.Application.Library.csproj ./MES.Application.Library/
+
+COPY /MES.Domain.Core/*.csproj ./MES.Domain.Core/
+
+COPY /MES.Application.Scheduler/*.csproj ./MES.Application.Scheduler/
+
+COPY /MES.Domain/*.csproj ./MES.Domain/
+
+COPY /Infra.Data/*.csproj ./Infra.Data/
+
+COPY /MES.Api/*.csproj ./MES.Api/
+RUN dotnet restore ./MES.Api/*.csproj 
+
+# Copy project file and build our release
+
+COPY /_OtherProjectSource/X.PagedList/. ./_OtherProjectSource/X.PagedList/
+
+COPY /MES.Application.Library/. ./MES.Application.Library/
+
+COPY /MES.Domain.Core/. ./MES.Domain.Core/
+
+COPY /MES.Application.Scheduler/. ./MES.Application.Scheduler/
+
+COPY /MES.Domain/. ./MES.Domain/
+
+COPY /Infra.Data/. ./Infra.Data/
+
+COPY /MES.Api/. ./MES.Api/
+RUN dotnet publish ./MES.Api -c Release -o out
+
+# Generate runtime image
+FROM mcr.microsoft.com/dotnet/aspnet:5.0
+WORKDIR /app
+EXPOSE 80
+COPY --from=build-env /app/out .
+ENTRYPOINT ["dotnet", "MES.Api.dll"]
