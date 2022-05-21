@@ -1,11 +1,44 @@
 ﻿using MES.Application.Library.Enums;
 using Microsoft.AspNetCore.Http;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace MES.Mvc.Models
 {
+    [JsonObject(MemberSerialization.OptIn)]
+    public class SheetModel
+    {
+        [JsonProperty]
+        public int R { get; set; }
+        [JsonProperty]
+        public int C { get; set; }
+        [JsonProperty]
+        public SheetCellValueModel V { get; set; }
+
+    }
+
+    [JsonObject(MemberSerialization.OptIn)]
+    public class SheetCellValueModel
+    {
+        [JsonProperty]
+        public string M { get; set; }
+        [JsonProperty]
+        public string V { get; set; }
+        [JsonProperty]
+        public SheetCellFormatModel Ct { get; set; }
+    }
+
+    [JsonObject(MemberSerialization.OptIn)]
+    public class SheetCellFormatModel
+    {
+        [JsonProperty]
+        public string Fa { get; set; }
+        [JsonProperty]
+        public string T { get; set; }
+    }
+
     public class InlineEditVM
     {
         public string RowId { get; set; }

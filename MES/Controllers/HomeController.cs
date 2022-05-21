@@ -208,6 +208,60 @@ namespace MES.Controllers
             return View();
         }
 
+        public async Task<IActionResult> Sheet()
+        {
+            var data = await db.SystemTranslate.AsNoTracking().Select(a => new {
+                a.Key,
+                a.Value
+            }).ToListAsync();
+
+            var dataModel = new List<SheetModel>();
+            for (int i = 1; i < data.Count; i++)
+            {
+                var key = data[i].Key;
+                key = key == "" ? "---" : key;
+
+                var value = data[i].Value;
+                value = value == "" ? "---" : value;
+
+                dataModel.AddRange(new List<SheetModel>
+                {
+                    new SheetModel
+                    {
+                        C = 0,
+                        R = i,
+                        V = new SheetCellValueModel
+                        {
+                            V = key,
+                            M = key,
+                            Ct = new SheetCellFormatModel
+                            {
+                                Fa = "General",
+                                T = "g"
+                            }
+                        }
+                    },
+                    new SheetModel
+                    {
+                        C = 1,
+                        R = i,
+                        V = new SheetCellValueModel
+                        {
+                            V = value,
+                            M = value,
+                            Ct = new SheetCellFormatModel
+                            {
+                                Fa = "General",
+                                T = "g"
+                            }
+                        }
+                    }
+                });
+            }
+           
+            return View(dataModel);
+        }
+
         [HttpPost]
         public async Task<IActionResult> GetSystemHelpByKey(string key, string type)
         {

@@ -45,6 +45,11 @@
     {
       "library": "jquery.countdown@2.2.0",
       "destination": "wwwroot/lib/jquery.countdown/"
+    },
+    {
+      "provider": "jsdelivr",
+      "library": "luckysheet@2.1.13",
+      "destination": "wwwroot/lib/luckysheet/"
     }
   ]
 }
