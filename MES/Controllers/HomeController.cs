@@ -208,58 +208,281 @@ namespace MES.Controllers
             return View();
         }
 
-        public async Task<IActionResult> Sheet()
+        public IActionResult Sheet()
         {
-            var data = await db.SystemTranslate.AsNoTracking().Select(a => new {
+            //var data = await db.SystemTranslate.AsNoTracking().Select(a => new
+            //{
+            //    a.Key,
+            //    a.Value
+            //}).ToListAsync();
+
+            //var dataModel = new List<SheetCellDataModel>();
+            //for (int i = 0; i < data.Count; i++)
+            //{
+            //    var key = data[i].Key;
+            //    key = key == "" ? "---" : key;
+
+            //    var value = data[i].Value;
+            //    value = value == "" ? "---" : value;
+
+            //    dataModel.AddRange(new List<SheetCellDataModel>
+            //    {
+            //        new SheetCellDataModel
+            //        {
+            //            c = 0,
+            //            r = i,
+            //            v = new SheetCellValueModel
+            //            {
+            //                v = key,
+            //                m = key,
+            //                ct = new SheetCellFormatModel
+            //                {
+            //                    fa = "General",
+            //                    t = "g"
+            //                }
+            //            }
+            //        },
+            //        new SheetCellDataModel
+            //        {
+            //            c = 1,
+            //            r = i,
+            //            v = new SheetCellValueModel
+            //            {
+            //                v = value,
+            //                m = value,
+            //                ct = new SheetCellFormatModel
+            //                {
+            //                    fa = "General",
+            //                    t = "g"
+            //                }
+            //            }
+            //        }
+            //    });
+            //}
+
+            return View();
+        }
+
+        public async Task<IActionResult> SheetData()
+        {
+            var data = await db.SystemTranslate.AsNoTracking().Include(a => a.SystemLanguage).Select(a => new
+            {
+                a.Id,
                 a.Key,
-                a.Value
+                a.Value,
+                a.CreateDateTime,
+                a.SystemLanguage.Name,
+                a.LastModifiedDateTime,
+                a.Type
             }).ToListAsync();
 
-            var dataModel = new List<SheetModel>();
-            for (int i = 1; i < data.Count; i++)
+            var dataModel = new SheetModel
             {
-                var key = data[i].Key;
-                key = key == "" ? "---" : key;
-
-                var value = data[i].Value;
-                value = value == "" ? "---" : value;
-
-                dataModel.AddRange(new List<SheetModel>
+                index = 0,
+                order = 0,
+                status = 1,
+                name = "System Translates",
+                celldata = new List<SheetCellDataModel>
                 {
-                    new SheetModel
+                    new SheetCellDataModel
                     {
-                        C = 0,
-                        R = i,
-                        V = new SheetCellValueModel
-                        {
-                            V = key,
-                            M = key,
-                            Ct = new SheetCellFormatModel
+                        c = 0,
+                        r = 0,
+                        v = new SheetCellValueModel{
+                           v = _localizer["Id"],
+                           m = _localizer["Id"],
+                           ct = new SheetCellFormatModel
                             {
-                                Fa = "General",
-                                T = "g"
+                                fa = "General",
+                                t = "g"
                             }
                         }
                     },
-                    new SheetModel
+                    new SheetCellDataModel
                     {
-                        C = 1,
-                        R = i,
-                        V = new SheetCellValueModel
-                        {
-                            V = value,
-                            M = value,
-                            Ct = new SheetCellFormatModel
+                        c = 1,
+                        r = 0,
+                        v = new SheetCellValueModel{
+                           v = _localizer["Key"],
+                           m = _localizer["Key"],
+                           ct = new SheetCellFormatModel
                             {
-                                Fa = "General",
-                                T = "g"
+                                fa = "General",
+                                t = "g"
                             }
+                        }
+                    },
+                    new SheetCellDataModel
+                    {
+                        c = 2,
+                        r = 0,
+                        v = new SheetCellValueModel{
+                           v = _localizer["Value"],
+                           m = _localizer["Value"],
+                           ct = new SheetCellFormatModel
+                            {
+                                fa = "General",
+                                t = "g"
+                            }
+                        }
+                    },
+                    new SheetCellDataModel
+                    {
+                        c = 3,
+                        r = 0,
+                        v = new SheetCellValueModel{
+                           v = _localizer["Create Date"],
+                           m = _localizer["Create Date"],
+                           ct = new SheetCellFormatModel
+                            {
+                                fa = "General",
+                                t = "g"
+                            }
+                        }
+                    },
+                    new SheetCellDataModel
+                    {
+                        c = 4,
+                        r = 0,
+                        v = new SheetCellValueModel{
+                           v = _localizer["Modify Date"],
+                           m = _localizer["Modify Date"],
+                           ct = new SheetCellFormatModel
+                            {
+                                fa = "General",
+                                t = "g"
+                            }
+                        }
+                    },
+                    new SheetCellDataModel
+                    {
+                        c = 5,
+                        r = 0,
+                        v = new SheetCellValueModel{
+                           v = _localizer["Language Name"],
+                           m = _localizer["Language Name"],
+                           ct = new SheetCellFormatModel
+                            {
+                                fa = "General",
+                                t = "g"
+                            }
+                        }
+                    },
+                    new SheetCellDataModel
+                    {
+                        c = 6,
+                        r = 0,
+                        v = new SheetCellValueModel{
+                           v = _localizer["Type"],
+                           m = _localizer["Type"],
+                           ct = new SheetCellFormatModel
+                            {
+                                fa = "General",
+                                t = "g"
+                            }
+                        }
+                    }
+                }
+            };
+
+            var sheetCellFormatModel = new SheetCellFormatModel
+            {
+                fa = "General",
+                t = "g"
+            };
+            foreach (var item in data.AsParallel())
+            {
+                int i = data.IndexOf(item);
+                var key = item.Key;
+                key = string.IsNullOrEmpty(key) ? "---" : key;
+
+                var value = item.Value;
+                value = string.IsNullOrEmpty(value) ? "---" : value;
+
+                dataModel.celldata.AddRange(new List<SheetCellDataModel>
+                {
+                    new SheetCellDataModel
+                    {
+                        c = 0,
+                        r = i+1,
+                        v = new SheetCellValueModel
+                        {
+                            v = item.Id.ToString(),
+                            m = item.Id.ToString(),
+                            ct = sheetCellFormatModel
+                        }
+                    },
+                    new SheetCellDataModel
+                    {
+                        c = 1,
+                        r = i+1,
+                        v = new SheetCellValueModel
+                        {
+                            v = key,
+                            m = key,
+                            ct = sheetCellFormatModel
+                        }
+                    },
+                    new SheetCellDataModel
+                    {
+                        c = 2,
+                        r = i+1,
+                        v = new SheetCellValueModel
+                        {
+                            v = value,
+                            m = value,
+                            ct = sheetCellFormatModel
+                        }
+                    },
+                    new SheetCellDataModel
+                    {
+                        c = 3,
+                        r = i+1,
+                        v = new SheetCellValueModel
+                        {
+                            v = item.CreateDateTime.ToString("yyyy/MM/dd", CultureInfo.CurrentCulture.DateTimeFormat),
+                            m = item.CreateDateTime.ToString("yyyy/MM/dd", CultureInfo.CurrentCulture.DateTimeFormat),
+                            ct = sheetCellFormatModel
+                        }
+                    },
+                    new SheetCellDataModel
+                    {
+                        c = 4,
+                        r = i+1,
+                        v = new SheetCellValueModel
+                        {
+                            v = item.LastModifiedDateTime.ToString("yyyy/MM/dd", CultureInfo.CurrentCulture.DateTimeFormat),
+                            m = item.LastModifiedDateTime.ToString("yyyy/MM/dd", CultureInfo.CurrentCulture.DateTimeFormat),
+                            ct = sheetCellFormatModel
+                        }
+                    },
+                    new SheetCellDataModel
+                    {
+                        c = 5,
+                        r = i+1,
+                        v = new SheetCellValueModel
+                        {
+                            v = item.Name,
+                            m = item.Name,
+                            ct = sheetCellFormatModel
+                        }
+                    },
+                    new SheetCellDataModel
+                    {
+                        c = 6,
+                        r = i+1,
+                        v = new SheetCellValueModel
+                        {
+                            v = item.Type.ToString(),
+                            m = item.Type.ToString(),
+                            ct = sheetCellFormatModel
                         }
                     }
                 });
             }
-           
-            return View(dataModel);
+
+            return Content($"[{JsonConvert.SerializeObject(dataModel)}]");
+            //return Json(dataModel);
         }
 
         [HttpPost]

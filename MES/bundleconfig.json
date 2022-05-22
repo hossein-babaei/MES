@@ -430,5 +430,11 @@
     "inputFiles": [
       "wwwroot/js/settings/mass-translation.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/lib/luckysheet/dist/luckysheet.min.js",
+    "inputFiles": [
+      "wwwroot/lib/luckysheet/dist/luckysheet.js"
+    ]
   }
 ]

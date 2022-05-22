@@ -11,11 +11,47 @@ namespace MES.Mvc.Models
     public class SheetModel
     {
         [JsonProperty]
-        public int R { get; set; }
+#pragma warning disable IDE1006 // Naming Styles
+        public string name { get; set; }
+#pragma warning restore IDE1006 // Naming Styles
+
         [JsonProperty]
-        public int C { get; set; }
+#pragma warning disable IDE1006 // Naming Styles
+        public int index { get; set; }
+#pragma warning restore IDE1006 // Naming Styles
+
         [JsonProperty]
-        public SheetCellValueModel V { get; set; }
+#pragma warning disable IDE1006 // Naming Styles
+        public int order { get; set; }
+#pragma warning restore IDE1006 // Naming Styles
+
+        [JsonProperty]
+#pragma warning disable IDE1006 // Naming Styles
+        public int status { get; set; }
+#pragma warning restore IDE1006 // Naming Styles
+
+        [JsonProperty]
+#pragma warning disable IDE1006 // Naming Styles
+        public List<SheetCellDataModel> celldata { get; set; }
+#pragma warning restore IDE1006 // Naming Styles
+
+    }
+
+    [JsonObject(MemberSerialization.OptIn)]
+    public class SheetCellDataModel
+    {
+        [JsonProperty]
+#pragma warning disable IDE1006 // Naming Styles
+        public int r { get; set; }
+#pragma warning restore IDE1006 // Naming Styles
+        [JsonProperty]
+#pragma warning disable IDE1006 // Naming Styles
+        public int c { get; set; }
+#pragma warning restore IDE1006 // Naming Styles
+        [JsonProperty]
+#pragma warning disable IDE1006 // Naming Styles
+        public SheetCellValueModel v { get; set; }
+#pragma warning restore IDE1006 // Naming Styles
 
     }
 
@@ -23,20 +59,30 @@ namespace MES.Mvc.Models
     public class SheetCellValueModel
     {
         [JsonProperty]
-        public string M { get; set; }
+#pragma warning disable IDE1006 // Naming Styles
+        public string m { get; set; }
+#pragma warning restore IDE1006 // Naming Styles
         [JsonProperty]
-        public string V { get; set; }
+#pragma warning disable IDE1006 // Naming Styles
+        public string v { get; set; }
+#pragma warning restore IDE1006 // Naming Styles
         [JsonProperty]
-        public SheetCellFormatModel Ct { get; set; }
+#pragma warning disable IDE1006 // Naming Styles
+        public SheetCellFormatModel ct { get; set; }
+#pragma warning restore IDE1006 // Naming Styles
     }
 
     [JsonObject(MemberSerialization.OptIn)]
     public class SheetCellFormatModel
     {
         [JsonProperty]
-        public string Fa { get; set; }
+#pragma warning disable IDE1006 // Naming Styles
+        public string fa { get; set; }
+#pragma warning restore IDE1006 // Naming Styles
         [JsonProperty]
-        public string T { get; set; }
+#pragma warning disable IDE1006 // Naming Styles
+        public string t { get; set; }
+#pragma warning restore IDE1006 // Naming Styles
     }
 
     public class InlineEditVM
