@@ -47,6 +47,7 @@ using MES.Application.Web.Security;
 using MES.Application.Web.Extensions;
 using MES.Mvc.Helpers;
 using Microsoft.Extensions.Localization;
+using MES.Application.Library.Extender;
 
 namespace MES.Controllers
 {
@@ -262,9 +263,26 @@ namespace MES.Controllers
 
             return View();
         }
+        //public class JsonProperty : Attribute
+        //{
+        //    public JsonProperty(string value)
+        //    {
+        //        this.Value = value;
+        //    }
+
+        //    public string Value { get; set; }
+        //}
+
+
+
+
+
+
 
         public async Task<IActionResult> SheetData()
         {
+            //maximun col width: 250px
+            //maximum character in cell : 36
             var data = await db.SystemTranslate.AsNoTracking().Include(a => a.SystemLanguage).Select(a => new
             {
                 a.Id,
@@ -276,12 +294,52 @@ namespace MES.Controllers
                 a.Type
             }).ToListAsync();
 
+            SheetConfigColumnLengthModel MakeSheetColumnLengthData(List<(int columnIndex, int columnValue)> columnInfo)
+            {
+                var sheetConfigColumnlenModel = new SheetConfigColumnLengthModel();
+                var reflectedSheet = sheetConfigColumnlenModel.GetType();
+
+                var typeExtender = new TypeExtender(reflectedSheet.Name, reflectedSheet);
+
+                foreach (var t in columnInfo)
+                {
+                    List<Tuple<Type, object[]>> a = new() { new Tuple<Type, object[]>(typeof(JsonPropertyAttribute), new object[] { t.columnIndex.ToString() }) };
+
+                    typeExtender.AddProperty($"columnlength{t.columnIndex}", typeof(int), attributesWithValues: a);
+                }
+
+                var returnedClass = typeExtender.FetchType();
+                var obj = Activator.CreateInstance(returnedClass);
+
+                foreach (var t in columnInfo)
+                    obj.GetType().GetProperty($"columnlength{t.columnIndex}").SetValue(obj, t.columnValue);
+
+                return (SheetConfigColumnLengthModel)obj;
+            }
+
             var dataModel = new SheetModel
             {
                 index = 0,
                 order = 0,
                 status = 1,
                 name = "System Translates",
+                filter_select = new SheetFilterSelectModel
+                {
+                    column= new List<int> { 0, 6 },
+                    row = new List<int> { 0, data.Count }
+                },
+                frozen = new SheetFrozenConfigModel
+                {
+                    type = "rangeRow",
+                    range = new SheetFrozenRangeConfigModel { row_focus = 0, column_focus = 6 }
+                },
+                config = new SheetConfigModel
+                {
+                    columnlen = MakeSheetColumnLengthData(new List<(int columnIndex, int columnValue)>()
+                    {
+                        new(0,50),new(1,250), new(2, 250), new(3, 100), new(4, 100), new(5, 100), new(6, 100)
+                    })
+                },
                 celldata = new List<SheetCellDataModel>
                 {
                     new SheetCellDataModel
@@ -291,6 +349,8 @@ namespace MES.Controllers
                         v = new SheetCellValueModel{
                            v = _localizer["Id"],
                            m = _localizer["Id"],
+                           bg = "#ccc",
+                           bl = 1,
                            ct = new SheetCellFormatModel
                             {
                                 fa = "General",
@@ -305,6 +365,8 @@ namespace MES.Controllers
                         v = new SheetCellValueModel{
                            v = _localizer["Key"],
                            m = _localizer["Key"],
+                           bg = "#ccc",
+                           bl = 1,
                            ct = new SheetCellFormatModel
                             {
                                 fa = "General",
@@ -319,6 +381,8 @@ namespace MES.Controllers
                         v = new SheetCellValueModel{
                            v = _localizer["Value"],
                            m = _localizer["Value"],
+                           bg = "#ccc",
+                           bl = 1,
                            ct = new SheetCellFormatModel
                             {
                                 fa = "General",
@@ -333,6 +397,8 @@ namespace MES.Controllers
                         v = new SheetCellValueModel{
                            v = _localizer["Create Date"],
                            m = _localizer["Create Date"],
+                           bg = "#ccc",
+                           bl = 1,
                            ct = new SheetCellFormatModel
                             {
                                 fa = "General",
@@ -347,6 +413,8 @@ namespace MES.Controllers
                         v = new SheetCellValueModel{
                            v = _localizer["Modify Date"],
                            m = _localizer["Modify Date"],
+                           bg = "#ccc",
+                           bl = 1,
                            ct = new SheetCellFormatModel
                             {
                                 fa = "General",
@@ -361,6 +429,8 @@ namespace MES.Controllers
                         v = new SheetCellValueModel{
                            v = _localizer["Language Name"],
                            m = _localizer["Language Name"],
+                           bg = "#ccc",
+                           bl = 1,
                            ct = new SheetCellFormatModel
                             {
                                 fa = "General",
@@ -375,6 +445,8 @@ namespace MES.Controllers
                         v = new SheetCellValueModel{
                            v = _localizer["Type"],
                            m = _localizer["Type"],
+                           bg = "#ccc",
+                           bl = 1,
                            ct = new SheetCellFormatModel
                             {
                                 fa = "General",
@@ -420,6 +492,7 @@ namespace MES.Controllers
                         {
                             v = key,
                             m = key,
+                            tb = 2,
                             ct = sheetCellFormatModel
                         }
                     },
@@ -431,6 +504,7 @@ namespace MES.Controllers
                         {
                             v = value,
                             m = value,
+                            tb = 2,
                             ct = sheetCellFormatModel
                         }
                     },
@@ -481,7 +555,7 @@ namespace MES.Controllers
                 });
             }
 
-            return Content($"[{JsonConvert.SerializeObject(dataModel)}]");
+            return Content($"[{JsonConvert.SerializeObject(dataModel).Replace("@type", "type")}]");
             //return Json(dataModel);
         }
 
