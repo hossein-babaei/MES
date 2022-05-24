@@ -48,6 +48,8 @@ using MES.Application.Web.Extensions;
 using MES.Mvc.Helpers;
 using Microsoft.Extensions.Localization;
 using MES.Application.Library.Extender;
+using MES.Application.Web.Interfaces;
+using MES.Application.DataSheetModels.System;
 
 namespace MES.Controllers
 {
@@ -65,8 +67,9 @@ namespace MES.Controllers
         private readonly SystemSubModuleMongoService _systemSubModuleMongoService;
         private readonly ISystemHelpService _systemHelpService;
         private readonly ISystemLanguageService _systemLanguageService;
+        private readonly ILuckySheetService _luckySheetService;
 
-        public HomeController(IUnitOfWork unitOfWork, IStringLocalizer<MessageResource> localizer, ApplicationDbContext context, IDistributedCache distributedCache, IMemoryCache memoryCache, ILogger<HomeController> logger, IHubContext<SystemHub> systemHub, UserManager<ApplicationUser> userManager, LogDetailService logMonitorService, SystemSubModuleMongoService systemSubModuleMongoService, ISystemHelpService systemHelpService, ISystemLanguageService systemLanguageService)
+        public HomeController(IUnitOfWork unitOfWork, IStringLocalizer<MessageResource> localizer, ApplicationDbContext context, IDistributedCache distributedCache, IMemoryCache memoryCache, ILogger<HomeController> logger, IHubContext<SystemHub> systemHub, UserManager<ApplicationUser> userManager, LogDetailService logMonitorService, SystemSubModuleMongoService systemSubModuleMongoService, ISystemHelpService systemHelpService, ISystemLanguageService systemLanguageService, ILuckySheetService luckySheetService)
              : base(unitOfWork, systemHub, localizer)
         {
             db = context;
@@ -78,6 +81,7 @@ namespace MES.Controllers
             _systemSubModuleMongoService = systemSubModuleMongoService;
             _systemHelpService = systemHelpService;
             _systemLanguageService = systemLanguageService;
+            _luckySheetService = luckySheetService;
         }
 
         [Authorize("Authorization")]
@@ -283,279 +287,286 @@ namespace MES.Controllers
         {
             //maximun col width: 250px
             //maximum character in cell : 36
-            var data = await db.SystemTranslate.AsNoTracking().Include(a => a.SystemLanguage).Select(a => new
+            var data = await db.SystemTranslate.AsNoTracking().Include(a => a.SystemLanguage).Select(a => new SystemTranslateSheetModel
             {
-                a.Id,
-                a.Key,
-                a.Value,
-                a.CreateDateTime,
-                a.SystemLanguage.Name,
-                a.LastModifiedDateTime,
-                a.Type
+                CreateDateTime = a.CreateDateTime.ToString("yyyy/MM/dd", CultureInfo.CurrentCulture.DateTimeFormat),
+                LastModifiedDate = a.LastModifiedDateTime.ToString("yyyy/MM/dd", CultureInfo.CurrentCulture.DateTimeFormat),
+                Id = a.Id,
+                Key = a.Key,
+                Type = a.Type.ToString(),
+                Value = a.Value,
+                LanguageName = a.SystemLanguage.Name
             }).ToListAsync();
 
-            SheetConfigColumnLengthModel MakeSheetColumnLengthData(List<(int columnIndex, int columnValue)> columnInfo)
+            string jsonData = _luckySheetService.MakeSheetData(data, new MakeSheetDataInputModel
             {
-                var sheetConfigColumnlenModel = new SheetConfigColumnLengthModel();
-                var reflectedSheet = sheetConfigColumnlenModel.GetType();
+                SheetName = "System Translates",
+                Index = 0,
+                Order = 0
+            });
 
-                var typeExtender = new TypeExtender(reflectedSheet.Name, reflectedSheet);
+            //SheetConfigColumnLengthModel MakeSheetColumnLengthData(List<(int columnIndex, int columnValue)> columnInfo)
+            //{
+            //    var sheetConfigColumnlenModel = new SheetConfigColumnLengthModel();
+            //    var reflectedSheet = sheetConfigColumnlenModel.GetType();
 
-                foreach (var t in columnInfo)
-                {
-                    List<Tuple<Type, object[]>> a = new() { new Tuple<Type, object[]>(typeof(JsonPropertyAttribute), new object[] { t.columnIndex.ToString() }) };
+            //    var typeExtender = new TypeExtender(reflectedSheet.Name, reflectedSheet);
 
-                    typeExtender.AddProperty($"columnlength{t.columnIndex}", typeof(int), attributesWithValues: a);
-                }
+            //    foreach (var t in columnInfo)
+            //    {
+            //        List<Tuple<Type, object[]>> a = new() { new Tuple<Type, object[]>(typeof(JsonPropertyAttribute), new object[] { t.columnIndex.ToString() }) };
 
-                var returnedClass = typeExtender.FetchType();
-                var obj = Activator.CreateInstance(returnedClass);
+            //        typeExtender.AddProperty($"columnlength{t.columnIndex}", typeof(int), attributesWithValues: a);
+            //    }
 
-                foreach (var t in columnInfo)
-                    obj.GetType().GetProperty($"columnlength{t.columnIndex}").SetValue(obj, t.columnValue);
+            //    var returnedClass = typeExtender.FetchType();
+            //    var obj = Activator.CreateInstance(returnedClass);
 
-                return (SheetConfigColumnLengthModel)obj;
-            }
+            //    foreach (var t in columnInfo)
+            //        obj.GetType().GetProperty($"columnlength{t.columnIndex}").SetValue(obj, t.columnValue);
 
-            var dataModel = new SheetModel
-            {
-                index = 0,
-                order = 0,
-                status = 1,
-                name = "System Translates",
-                filter_select = new SheetFilterSelectModel
-                {
-                    column= new List<int> { 0, 6 },
-                    row = new List<int> { 0, data.Count }
-                },
-                frozen = new SheetFrozenConfigModel
-                {
-                    type = "rangeRow",
-                    range = new SheetFrozenRangeConfigModel { row_focus = 0, column_focus = 6 }
-                },
-                config = new SheetConfigModel
-                {
-                    columnlen = MakeSheetColumnLengthData(new List<(int columnIndex, int columnValue)>()
-                    {
-                        new(0,50),new(1,250), new(2, 250), new(3, 100), new(4, 100), new(5, 100), new(6, 100)
-                    })
-                },
-                celldata = new List<SheetCellDataModel>
-                {
-                    new SheetCellDataModel
-                    {
-                        c = 0,
-                        r = 0,
-                        v = new SheetCellValueModel{
-                           v = _localizer["Id"],
-                           m = _localizer["Id"],
-                           bg = "#ccc",
-                           bl = 1,
-                           ct = new SheetCellFormatModel
-                            {
-                                fa = "General",
-                                t = "g"
-                            }
-                        }
-                    },
-                    new SheetCellDataModel
-                    {
-                        c = 1,
-                        r = 0,
-                        v = new SheetCellValueModel{
-                           v = _localizer["Key"],
-                           m = _localizer["Key"],
-                           bg = "#ccc",
-                           bl = 1,
-                           ct = new SheetCellFormatModel
-                            {
-                                fa = "General",
-                                t = "g"
-                            }
-                        }
-                    },
-                    new SheetCellDataModel
-                    {
-                        c = 2,
-                        r = 0,
-                        v = new SheetCellValueModel{
-                           v = _localizer["Value"],
-                           m = _localizer["Value"],
-                           bg = "#ccc",
-                           bl = 1,
-                           ct = new SheetCellFormatModel
-                            {
-                                fa = "General",
-                                t = "g"
-                            }
-                        }
-                    },
-                    new SheetCellDataModel
-                    {
-                        c = 3,
-                        r = 0,
-                        v = new SheetCellValueModel{
-                           v = _localizer["Create Date"],
-                           m = _localizer["Create Date"],
-                           bg = "#ccc",
-                           bl = 1,
-                           ct = new SheetCellFormatModel
-                            {
-                                fa = "General",
-                                t = "g"
-                            }
-                        }
-                    },
-                    new SheetCellDataModel
-                    {
-                        c = 4,
-                        r = 0,
-                        v = new SheetCellValueModel{
-                           v = _localizer["Modify Date"],
-                           m = _localizer["Modify Date"],
-                           bg = "#ccc",
-                           bl = 1,
-                           ct = new SheetCellFormatModel
-                            {
-                                fa = "General",
-                                t = "g"
-                            }
-                        }
-                    },
-                    new SheetCellDataModel
-                    {
-                        c = 5,
-                        r = 0,
-                        v = new SheetCellValueModel{
-                           v = _localizer["Language Name"],
-                           m = _localizer["Language Name"],
-                           bg = "#ccc",
-                           bl = 1,
-                           ct = new SheetCellFormatModel
-                            {
-                                fa = "General",
-                                t = "g"
-                            }
-                        }
-                    },
-                    new SheetCellDataModel
-                    {
-                        c = 6,
-                        r = 0,
-                        v = new SheetCellValueModel{
-                           v = _localizer["Type"],
-                           m = _localizer["Type"],
-                           bg = "#ccc",
-                           bl = 1,
-                           ct = new SheetCellFormatModel
-                            {
-                                fa = "General",
-                                t = "g"
-                            }
-                        }
-                    }
-                }
-            };
+            //    return (SheetConfigColumnLengthModel)obj;
+            //}
 
-            var sheetCellFormatModel = new SheetCellFormatModel
-            {
-                fa = "General",
-                t = "g"
-            };
-            foreach (var item in data.AsParallel())
-            {
-                int i = data.IndexOf(item);
-                var key = item.Key;
-                key = string.IsNullOrEmpty(key) ? "---" : key;
+            //var dataModel = new SheetModel
+            //{
+            //    index = 0,
+            //    order = 0,
+            //    status = 1,
+            //    name = "System Translates",
+            //    filter_select = new SheetFilterSelectModel
+            //    {
+            //        column = new List<int> { 0, 6 },
+            //        row = new List<int> { 0, data.Count }
+            //    },
+            //    frozen = new SheetFrozenConfigModel
+            //    {
+            //        type = "rangeRow",
+            //        range = new SheetFrozenRangeConfigModel { row_focus = 0, column_focus = 6 }
+            //    },
+            //    config = new SheetConfigModel
+            //    {
+            //        columnlen = MakeSheetColumnLengthData(new List<(int columnIndex, int columnValue)>()
+            //        {
+            //            new(0,50),new(1,250), new(2, 250), new(3, 100), new(4, 100), new(5, 100), new(6, 100)
+            //        })
+            //    },
+            //    celldata = new List<SheetCellDataModel>
+            //    {
+            //        new SheetCellDataModel
+            //        {
+            //            c = 0,
+            //            r = 0,
+            //            v = new SheetCellValueModel{
+            //               v = _localizer["Id"],
+            //               m = _localizer["Id"],
+            //               bg = "#ccc",
+            //               bl = 1,
+            //               ct = new SheetCellFormatModel
+            //                {
+            //                    fa = "General",
+            //                    t = "g"
+            //                }
+            //            }
+            //        },
+            //        new SheetCellDataModel
+            //        {
+            //            c = 1,
+            //            r = 0,
+            //            v = new SheetCellValueModel{
+            //               v = _localizer["Key"],
+            //               m = _localizer["Key"],
+            //               bg = "#ccc",
+            //               bl = 1,
+            //               ct = new SheetCellFormatModel
+            //                {
+            //                    fa = "General",
+            //                    t = "g"
+            //                }
+            //            }
+            //        },
+            //        new SheetCellDataModel
+            //        {
+            //            c = 2,
+            //            r = 0,
+            //            v = new SheetCellValueModel{
+            //               v = _localizer["Value"],
+            //               m = _localizer["Value"],
+            //               bg = "#ccc",
+            //               bl = 1,
+            //               ct = new SheetCellFormatModel
+            //                {
+            //                    fa = "General",
+            //                    t = "g"
+            //                }
+            //            }
+            //        },
+            //        new SheetCellDataModel
+            //        {
+            //            c = 3,
+            //            r = 0,
+            //            v = new SheetCellValueModel{
+            //               v = _localizer["Create Date"],
+            //               m = _localizer["Create Date"],
+            //               bg = "#ccc",
+            //               bl = 1,
+            //               ct = new SheetCellFormatModel
+            //                {
+            //                    fa = "General",
+            //                    t = "g"
+            //                }
+            //            }
+            //        },
+            //        new SheetCellDataModel
+            //        {
+            //            c = 4,
+            //            r = 0,
+            //            v = new SheetCellValueModel{
+            //               v = _localizer["Modify Date"],
+            //               m = _localizer["Modify Date"],
+            //               bg = "#ccc",
+            //               bl = 1,
+            //               ct = new SheetCellFormatModel
+            //                {
+            //                    fa = "General",
+            //                    t = "g"
+            //                }
+            //            }
+            //        },
+            //        new SheetCellDataModel
+            //        {
+            //            c = 5,
+            //            r = 0,
+            //            v = new SheetCellValueModel{
+            //               v = _localizer["Language Name"],
+            //               m = _localizer["Language Name"],
+            //               bg = "#ccc",
+            //               bl = 1,
+            //               ct = new SheetCellFormatModel
+            //                {
+            //                    fa = "General",
+            //                    t = "g"
+            //                }
+            //            }
+            //        },
+            //        new SheetCellDataModel
+            //        {
+            //            c = 6,
+            //            r = 0,
+            //            v = new SheetCellValueModel{
+            //               v = _localizer["Type"],
+            //               m = _localizer["Type"],
+            //               bg = "#ccc",
+            //               bl = 1,
+            //               ct = new SheetCellFormatModel
+            //                {
+            //                    fa = "General",
+            //                    t = "g"
+            //                }
+            //            }
+            //        }
+            //    }
+            //};
 
-                var value = item.Value;
-                value = string.IsNullOrEmpty(value) ? "---" : value;
+            //var sheetCellFormatModel = new SheetCellFormatModel
+            //{
+            //    fa = "General",
+            //    t = "g"
+            //};
+            //foreach (var item in data.AsParallel())
+            //{
+            //    int i = data.IndexOf(item);
+            //    var key = item.Key;
+            //    key = string.IsNullOrEmpty(key) ? "---" : key;
 
-                dataModel.celldata.AddRange(new List<SheetCellDataModel>
-                {
-                    new SheetCellDataModel
-                    {
-                        c = 0,
-                        r = i+1,
-                        v = new SheetCellValueModel
-                        {
-                            v = item.Id.ToString(),
-                            m = item.Id.ToString(),
-                            ct = sheetCellFormatModel
-                        }
-                    },
-                    new SheetCellDataModel
-                    {
-                        c = 1,
-                        r = i+1,
-                        v = new SheetCellValueModel
-                        {
-                            v = key,
-                            m = key,
-                            tb = 2,
-                            ct = sheetCellFormatModel
-                        }
-                    },
-                    new SheetCellDataModel
-                    {
-                        c = 2,
-                        r = i+1,
-                        v = new SheetCellValueModel
-                        {
-                            v = value,
-                            m = value,
-                            tb = 2,
-                            ct = sheetCellFormatModel
-                        }
-                    },
-                    new SheetCellDataModel
-                    {
-                        c = 3,
-                        r = i+1,
-                        v = new SheetCellValueModel
-                        {
-                            v = item.CreateDateTime.ToString("yyyy/MM/dd", CultureInfo.CurrentCulture.DateTimeFormat),
-                            m = item.CreateDateTime.ToString("yyyy/MM/dd", CultureInfo.CurrentCulture.DateTimeFormat),
-                            ct = sheetCellFormatModel
-                        }
-                    },
-                    new SheetCellDataModel
-                    {
-                        c = 4,
-                        r = i+1,
-                        v = new SheetCellValueModel
-                        {
-                            v = item.LastModifiedDateTime.ToString("yyyy/MM/dd", CultureInfo.CurrentCulture.DateTimeFormat),
-                            m = item.LastModifiedDateTime.ToString("yyyy/MM/dd", CultureInfo.CurrentCulture.DateTimeFormat),
-                            ct = sheetCellFormatModel
-                        }
-                    },
-                    new SheetCellDataModel
-                    {
-                        c = 5,
-                        r = i+1,
-                        v = new SheetCellValueModel
-                        {
-                            v = item.Name,
-                            m = item.Name,
-                            ct = sheetCellFormatModel
-                        }
-                    },
-                    new SheetCellDataModel
-                    {
-                        c = 6,
-                        r = i+1,
-                        v = new SheetCellValueModel
-                        {
-                            v = item.Type.ToString(),
-                            m = item.Type.ToString(),
-                            ct = sheetCellFormatModel
-                        }
-                    }
-                });
-            }
+            //    var value = item.Value;
+            //    value = string.IsNullOrEmpty(value) ? "---" : value;
 
-            return Content($"[{JsonConvert.SerializeObject(dataModel).Replace("@type", "type")}]");
+            //    dataModel.celldata.AddRange(new List<SheetCellDataModel>
+            //    {
+            //        new SheetCellDataModel
+            //        {
+            //            c = 0,
+            //            r = i+1,
+            //            v = new SheetCellValueModel
+            //            {
+            //                v = item.Id.ToString(),
+            //                m = item.Id.ToString(),
+            //                ct = sheetCellFormatModel
+            //            }
+            //        },
+            //        new SheetCellDataModel
+            //        {
+            //            c = 1,
+            //            r = i+1,
+            //            v = new SheetCellValueModel
+            //            {
+            //                v = key,
+            //                m = key,
+            //                tb = 2,
+            //                ct = sheetCellFormatModel
+            //            }
+            //        },
+            //        new SheetCellDataModel
+            //        {
+            //            c = 2,
+            //            r = i+1,
+            //            v = new SheetCellValueModel
+            //            {
+            //                v = value,
+            //                m = value,
+            //                tb = 2,
+            //                ct = sheetCellFormatModel
+            //            }
+            //        },
+            //        new SheetCellDataModel
+            //        {
+            //            c = 3,
+            //            r = i+1,
+            //            v = new SheetCellValueModel
+            //            {
+            //                v = item.CreateDateTime,
+            //                m = item.CreateDateTime,
+            //                ct = sheetCellFormatModel
+            //            }
+            //        },
+            //        new SheetCellDataModel
+            //        {
+            //            c = 4,
+            //            r = i+1,
+            //            v = new SheetCellValueModel
+            //            {
+            //                v = item.LastModifiedDate,
+            //                m = item.LastModifiedDate,
+            //                ct = sheetCellFormatModel
+            //            }
+            //        },
+            //        new SheetCellDataModel
+            //        {
+            //            c = 5,
+            //            r = i+1,
+            //            v = new SheetCellValueModel
+            //            {
+            //                v = item.LanguageName,
+            //                m = item.LanguageName,
+            //                ct = sheetCellFormatModel
+            //            }
+            //        },
+            //        new SheetCellDataModel
+            //        {
+            //            c = 6,
+            //            r = i+1,
+            //            v = new SheetCellValueModel
+            //            {
+            //                v = item.Type,
+            //                m = item.Type,
+            //                ct = sheetCellFormatModel
+            //            }
+            //        }
+            //    });
+            //}
+
+            return Content(jsonData);
             //return Json(dataModel);
         }
 

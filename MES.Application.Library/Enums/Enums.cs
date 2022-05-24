@@ -307,4 +307,18 @@
         ViewData,
         Model
     }
+
+    public enum SheetDataFormatEnum
+    {
+        String,
+        Integer,
+        Number
+    }
+
+    public enum SheetTextWrapEnum
+    {
+        Truncation,
+        Overflow,
+        WordWrap
+    }
 }

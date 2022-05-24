@@ -615,6 +615,7 @@ namespace MES.IoC
             services.AddScoped<IReadTranslates, ReadTranslates>();
             services.AddScoped<IMemoryCacheEntryUpdater, MemoryCacheEntryUpdater>();
             services.AddSingleton<IModelStateValidator, ModelStateValidator>();
+            services.AddSingleton<ILuckySheetService, LuckySheetService>();
         }
     }
 
