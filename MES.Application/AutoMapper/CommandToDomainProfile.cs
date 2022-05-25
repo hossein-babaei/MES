@@ -34,6 +34,7 @@ using MES.Domain.Commands.System.SystemModule;
 using MES.Domain.Commands.System.SystemNavigationMap;
 using MES.Domain.Commands.System.SystemNavigationMapIconGallery;
 using MES.Domain.Commands.System.SystemNavigationMapType;
+using MES.Domain.Commands.System.SystemReportConnection;
 using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
 using MES.Domain.Commands.System.SystemSearchModel;
@@ -183,6 +184,10 @@ namespace MES.Application.AutoMapper
             CreateMap<CreateSystemNavigationMapTypeCommand, SystemNavigationMapType>();
             CreateMap<EditSystemNavigationMapTypeCommand, SystemNavigationMapType>();
             CreateMap<DeleteSystemNavigationMapTypeCommand, SystemNavigationMapType>();
+
+            CreateMap<CreateSystemReportConnectionCommand, SystemReportConnection>();
+            CreateMap<EditSystemReportConnectionCommand, SystemReportConnection>();
+            CreateMap<DeleteSystemReportConnectionCommand, SystemReportConnection>();
 
             CreateMap<CreateSystemFunctionCommand, SystemFunction>();
             CreateMap<EditSystemFunctionCommand, SystemFunction>();

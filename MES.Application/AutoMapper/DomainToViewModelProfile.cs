@@ -163,6 +163,8 @@ namespace MES.Application.AutoMapper
 
             CreateMap<SystemNavigationMapType, SystemNavigationMapTypeViewModel>();
 
+            CreateMap<SystemReportConnection, SystemReportConnectionViewModel>();
+
             CreateMap<SystemSecurityRolePermission, SystemSecurityRolePermissionViewModel>();
 
             CreateMap<SystemSecurityRolePermissionType, SystemSecurityRolePermissionTypeViewModel>();

@@ -31,5 +31,5 @@ namespace MES.Domain.Views
 //    ) AS [t]
 //    WHERE [t].[row] <= 1
 //) AS [t0] ON [s].[Id] = [t0].[FunctionId]
-//WHERE (([s0].[Type] = 5)) AND ([s1].[Id] IS NULL OR [s1].[ValidTo] IS NULL)"
+//WHERE (([s0].[Type] = 4)) AND ([s1].[Id] IS NULL OR [s1].[ValidTo] IS NULL)"
 }

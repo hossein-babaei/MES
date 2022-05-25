@@ -9,12 +9,12 @@ namespace MES.Application.DataSheetModels.System
         [SheetDataFormat(SheetDataFormatEnum.Integer)]
         public long Id { get; set; }
 
-        [SheetMaxDataSize(250)]
+        [SheetMaxDataSize(300)]
         [SheetDataFormat(SheetDataFormatEnum.String)]
         [SheetCellTextWrap(SheetTextWrapEnum.WordWrap)]
         public string Key { get; set; }
 
-        [SheetMaxDataSize(250)]
+        [SheetMaxDataSize(300)]
         [SheetDataFormat(SheetDataFormatEnum.String)]
         [SheetCellTextWrap(SheetTextWrapEnum.WordWrap)]
         public string Value { get; set; }

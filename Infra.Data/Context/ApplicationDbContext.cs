@@ -70,6 +70,7 @@ namespace MES.Infra.Data.Context
         public DbSet<SystemSecurityRolePermissionType> SystemSecurityRolePermissionType { get; set; }
         public DbSet<SystemSecurityUserPermission> SystemSecurityUserPermissions { get; set; }
         public DbSet<SystemSecurityUserPermissionType> SystemSecurityUserPermissionType { get; set; }
+        public DbSet<SystemReportConnection> SystemReportConnection { get; set; }
         public DbSet<WorkflowInfo> WorkflowInfo { get; set; }
         public DbSet<WorkflowMessage> WorkflowMessage { get; set; }
         public DbSet<WorkflowMessageCategory> WorkflowMessageCategory { get; set; }

@@ -1,0 +1,132 @@
+﻿@using MES.Application.ViewModels.System
+@model SystemReportConnectionViewModel
+
+@{
+    TempData["Title"] = PgLocalizer["System Report Connection"];
+    var data = (IPagedList<SystemReportConnectionViewModel>)ViewData["Data"];
+
+    int i = 1;
+    int p = data.PageNumber;
+    if (p > 1)
+        i = (data.PageSize * p) - (data.PageSize - 1);
+
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    string mAuto = "ml-auto";
+    if (isRtl)
+        mAuto = "mr-auto";
+}
+
+<div class="scripts">
+    <script src="~/js/table-inline-edit.js" asp-append-version="true"></script>
+    <script src="~/js/settings/system-translate.min.js" asp-append-version="true"></script>
+</div>
+
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item active">@TempData["Title"]</li>
+</ol>
+
+<div class="container-fluid">
+    <div class="card" id="append">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-auto">
+                    <button class="btn btn-primary" onclick="getCreate('@Url.Action("CreateSystemTranslate")')">@Localizer["Create new"]</button>
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-secondary search-btn" onclick="advancedSearch('SystemTranslateSearchModel')">@Localizer["Search"]</button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="SystemReportConnectionViewModel"
+                   data-url="@Url.Action("SystemReportConnection_Search")" data-model="SystemReportConnectionSearchModel" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="Report">
+                <thead>
+                    <tr>
+                        <th class="d-none">@Localizer["Select"]</th>
+                        <th data-col="reset" title="@Localizer["Reset Sort"]" width="50">#</th>
+                        <th data-col="Title" width="70">@Html.DisplayNameFor(model => model.Title)</th>
+                        <th data-col="DatabaseType" width="70">@Html.DisplayNameFor(model => model.DatabaseType)</th>
+                        <th data-col="ConnectionString">@Html.DisplayNameFor(model => model.ConnectionString)</th>
+                        <th class="s-d-none">@Localizer["Edit"]</th>
+                        <th class="s-d-none">@Localizer["Extra"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in data)
+                    {
+                        string itemType;
+                        itemType = (item.DatabaseType) switch
+                        {
+                            SystemReportDatabaseType.Sql => Localizer["Sql"],
+                            SystemReportDatabaseType.Mongo => Localizer["Mongo"],
+                            SystemReportDatabaseType.Excel => Localizer["Excel"],
+                            _ => "",
+                        };
+                    <tr data-row-id="@item.RowId">
+                        <td class="d-none">
+                            <div class="form-group form-check">
+                                <input type="checkbox" value="@item.Id" class="form-check-input" />
+                            </div>
+                        </td>
+                        <td>@i</td>
+
+                        <td data-td="Title" class="h6 editable" data-initial-val="@item.Title" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Key">@item.Title</td>
+
+                        <td data-td="DatabaseType" class="editable" data-initial-val="@((int)item.DatabaseType)" data-initial-text="@itemType" data-val="" data-text=""
+                            data-input-type="@((int)InlineEditDataType.Enum)" data-enum-name="SystemReportDatabaseType" data-col-name="DatabaseType">
+                            @itemType
+                        </td>
+
+                        <td data-td="ConnectionString" class="h6 editable" data-initial-val="@item.ConnectionString" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="ConnectionString">@item.ConnectionString</td>
+                       
+                        <td class="s-d-none">
+                            <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemTranslate", "Settings")', '@item.RowId')">
+                                @Localizer["Edit"]
+                            </button>
+                        </td>
+                        <td class="s-d-none">
+                            <div class="dropdown">
+                                <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    @Localizer["Extra"]
+                                </button>
+                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                    <a class="dropdown-item" asp-controller="Settings" asp-action="CreateSystemHelp" asp-route-translateId="@item.RowId" asp-route-returnUrl="@Url.Action("SystemTranslate", "Settings")">@Localizer["Help"]</a>
+                                    <a class="dropdown-item" href="#">Print</a>
+                                    <a class="dropdown-item" href="#">Report</a>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                        i++;
+                    }
+                </tbody>
+            </table>
+            <input type="hidden" value="" />
+        </div>
+        <div class="card-footer">
+
+            <div class="container">
+                <div class="row overflow-auto">
+                    <div class="col-auto text-md-center mb-2 mb-sm-0">
+                        @Html.PagedListPager(data, page => Url.Action("SystemTranslate", new { p = page, size = data.PageSize }), Bootstrap4PagedListRenderOptions.ClassicPlusFirstAndLast)
+                    </div>
+                    <div class="col-auto @mAuto text-center">
+                        <label>@Localizer["Page size"]: </label>
+                        <select class="form-control w-50 d-inline-block" onchange="changePageSize(this)">
+                            @for (int s = 15; s <= 50; s += 5)
+                            {
+                                <!option value="@s" @if (data.PageSize.Equals(s)) { <text> selected="selected" </text> }>@s</!option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<div class="modal fade system-hub" id="create-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
+<div class="modal fade system-hub" id="edit-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>

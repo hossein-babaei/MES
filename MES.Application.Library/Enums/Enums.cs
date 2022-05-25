@@ -321,4 +321,11 @@
         Overflow,
         WordWrap
     }
+
+    public enum SystemReportDatabaseType
+    {
+        Sql,
+        Mongo,
+        Excel
+    }
 }

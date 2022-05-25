@@ -31,5 +31,5 @@
 //                         dbo.SystemFunction ON dbo.SystemSubModule.Id = dbo.SystemFunction.SubModuleId FULL OUTER JOIN
 //                         dbo.SystemSecurityRoutes ON dbo.SystemFunction.Id = dbo.SystemSecurityRoutes.FunctionId FULL OUTER JOIN
 //                         dbo.SystemTranslate ON dbo.SystemFunction.Name = dbo.SystemTranslate.[Key]
-//WHERE        (ISNULL(dbo.SystemTranslate.Type, 5) = 5)"
+//WHERE        (ISNULL(dbo.SystemTranslate.Type, 4) = 4)"
 }

@@ -12,29 +12,6 @@ namespace MES.Application.Web.Services
 {
     public class LuckySheetService : ILuckySheetService
     {
-        public SheetConfigColumnLengthModel MakeSheetColumnLengthData(List<(int columnIndex, int columnValue)> columnInfo)
-        {
-            var sheetConfigColumnlenModel = new SheetConfigColumnLengthModel();
-            var reflectedSheet = sheetConfigColumnlenModel.GetType();
-
-            var typeExtender = new TypeExtender(reflectedSheet.Name, reflectedSheet);
-
-            foreach (var t in columnInfo)
-            {
-                List<Tuple<Type, object[]>> a = new() { new Tuple<Type, object[]>(typeof(JsonPropertyAttribute), new object[] { t.columnIndex.ToString() }) };
-
-                typeExtender.AddProperty($"columnlength{t.columnIndex}", typeof(int), attributesWithValues: a);
-            }
-
-            var returnedClass = typeExtender.FetchType();
-            var obj = Activator.CreateInstance(returnedClass);
-
-            foreach (var t in columnInfo)
-                obj.GetType().GetProperty($"columnlength{t.columnIndex}").SetValue(obj, t.columnValue);
-
-            return (SheetConfigColumnLengthModel)obj;
-        }
-
         public string MakeSheetData<Model>(List<Model> data, MakeSheetDataInputModel input) where Model : class
         { 
             Type itemType = typeof(Model);
@@ -42,6 +19,7 @@ namespace MES.Application.Web.Services
             int propCount = props.Length;
             int[] maximumColumnLength = new int[propCount];
             int[] dataColumnLength = new int[propCount];
+            int[] textWraps = new int[propCount];
             SheetDataFormatEnum[] formats = new SheetDataFormatEnum[propCount];
 
             var dataModel = new SheetModel
@@ -68,6 +46,7 @@ namespace MES.Application.Web.Services
             {
                 foreach (var attr in props[i].GetCustomAttributes(true))
                 {
+                    textWraps[i] = -1;
                     if (attr is SheetMaxDataSizeAttribute)
                     {
                         SheetMaxDataSizeAttribute dataSize = attr as SheetMaxDataSizeAttribute;
@@ -77,6 +56,11 @@ namespace MES.Application.Web.Services
                     {
                         SheetDataFormatAttribute dataFormat = attr as SheetDataFormatAttribute;
                         formats[i] = dataFormat.Format;
+                    }
+                    else if(attr is SheetCellTextWrapAttribute)
+                    {
+                        SheetCellTextWrapAttribute textWrap = attr as SheetCellTextWrapAttribute;
+                        textWraps[i] = (int)textWrap.TextWrap;
                     }
                 }
                 dataModel.celldata.Add(new SheetCellDataModel
@@ -152,6 +136,10 @@ namespace MES.Application.Web.Services
                             ct = ct
                         }
                     };
+
+                    if (textWraps[i] > -1)
+                        cellData.v.tb = textWraps[i];
+
                     dataModel.celldata.Add(cellData);
                 }
             }
@@ -172,6 +160,29 @@ namespace MES.Application.Web.Services
             int averageCharLengthInPixel = 8;
             int length = value.Length;
             return length * averageCharLengthInPixel;
+        }
+
+        private SheetConfigColumnLengthModel MakeSheetColumnLengthData(List<(int columnIndex, int columnValue)> columnInfo)
+        {
+            var sheetConfigColumnlenModel = new SheetConfigColumnLengthModel();
+            var reflectedSheet = sheetConfigColumnlenModel.GetType();
+
+            var typeExtender = new TypeExtender(reflectedSheet.Name, reflectedSheet);
+
+            foreach (var t in columnInfo)
+            {
+                List<Tuple<Type, object[]>> a = new() { new Tuple<Type, object[]>(typeof(JsonPropertyAttribute), new object[] { t.columnIndex.ToString() }) };
+
+                typeExtender.AddProperty($"columnlength{t.columnIndex}", typeof(int), attributesWithValues: a);
+            }
+
+            var returnedClass = typeExtender.FetchType();
+            var obj = Activator.CreateInstance(returnedClass);
+
+            foreach (var t in columnInfo)
+                obj.GetType().GetProperty($"columnlength{t.columnIndex}").SetValue(obj, t.columnValue);
+
+            return (SheetConfigColumnLengthModel)obj;
         }
     }
 }
