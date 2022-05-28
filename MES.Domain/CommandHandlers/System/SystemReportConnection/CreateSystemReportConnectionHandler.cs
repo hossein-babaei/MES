@@ -1,5 +1,8 @@
 ﻿using AutoMapper;
 using MediatR;
+using MES.Application.Library.Enums;
+using MES.Application.Library.Helpers;
+using MES.Application.Library.Messages;
 using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Commands.System.SystemReportConnection;
 using MES.Domain.Interfaces.System;
@@ -24,7 +27,27 @@ namespace MES.Domain.CommandHandlers.System.SystemReportConnection
 
         public async Task<List<PresentationNotifierModel>> Handle(CreateSystemReportConnectionCommand request, CancellationToken cancellationToken)
         {
-            _repository.Add(_mapper.Map<Models.System.SystemReportConnection>(request));
+            bool connectionIsValid = false;
+            switch (request.DatabaseType)
+            {
+                case SystemReportDatabaseType.Sql:
+                    connectionIsValid = ConnectionStringValidator.Sql(request.ConnectionString);
+                    break;
+                case SystemReportDatabaseType.Mongo:
+                    connectionIsValid = ConnectionStringValidator.Mongo(request.ConnectionString);
+                    break;
+                case SystemReportDatabaseType.Excel:
+                    connectionIsValid = ConnectionStringValidator.Excel(request.ConnectionString);
+                    break;
+                default:
+                    break;
+            }
+
+            if (connectionIsValid)
+                _repository.Add(_mapper.Map<Models.System.SystemReportConnection>(request));
+            else
+                _notifier.RaiseError("Error", ErrorMessage.ConnectionStringIsNotValid);
+
 
             return await Task.FromResult(_notifier.GetAll());
         }

@@ -1315,6 +1315,50 @@ namespace MES.Infra.Data.Migrations
                     b.ToTable("SystemModelRelation");
                 });
 
+            modelBuilder.Entity("MES.Domain.Models.System.SystemReport", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int>("ReportDataType")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ReportType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RowId")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<long>("SystemReportConnectionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("SystemReportQueryDataId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SystemReportConnectionId");
+
+                    b.HasIndex("SystemReportQueryDataId");
+
+                    b.ToTable("SystemReport");
+                });
+
             modelBuilder.Entity("MES.Domain.Models.System.SystemReportConnection", b =>
                 {
                     b.Property<long>("Id")
@@ -1348,6 +1392,144 @@ namespace MES.Infra.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("SystemReportConnection");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.System.SystemReportDataParameter", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("DefaultValue")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("RowId")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<long>("SystemReportId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("SystemReportParameterId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SystemReportId");
+
+                    b.HasIndex("SystemReportParameterId");
+
+                    b.ToTable("SystemReportDataParameter");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.System.SystemReportListParameter", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("ListKey")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ListValue")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RowId")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SystemReportListParameter");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.System.SystemReportParameter", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int>("ParameterType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RowId")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<long?>("SystemReportListParameterId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SystemReportListParameterId");
+
+                    b.ToTable("SystemReportParameter");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.System.SystemReportQueryData", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("QueryString")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("RowId")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SystemReportQueryData");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.System.SystemSearchModel", b =>
@@ -1745,7 +1927,7 @@ namespace MES.Infra.Data.Migrations
                             NativeName = "English (United States)",
                             RegionShortName = "US",
                             RowId = "409f398b-5efd-4ab2-bd0c-36106b069fa6",
-                            RowVersion = new byte[] { 125 }
+                            RowVersion = new byte[] { 180 }
                         },
                         new
                         {
@@ -1758,7 +1940,7 @@ namespace MES.Infra.Data.Migrations
                             NativeName = "فارسی (ایران)",
                             RegionShortName = "IR",
                             RowId = "3f41223e-8e23-4d04-b2f4-cd109acf7ae8",
-                            RowVersion = new byte[] { 53 }
+                            RowVersion = new byte[] { 189 }
                         });
                 });
 
@@ -2127,7 +2309,7 @@ namespace MES.Infra.Data.Migrations
                             Id = 1L,
                             IsSystemic = true,
                             RowId = "072256ca-ff84-4b8f-814e-c5c6f994f19a",
-                            RowVersion = new byte[] { 156 },
+                            RowVersion = new byte[] { 139 },
                             Title = "Default"
                         });
                 });
@@ -3707,6 +3889,53 @@ namespace MES.Infra.Data.Migrations
                     b.Navigation("SystemModel");
                 });
 
+            modelBuilder.Entity("MES.Domain.Models.System.SystemReport", b =>
+                {
+                    b.HasOne("MES.Domain.Models.System.SystemReportConnection", "SystemReportConnection")
+                        .WithMany("SystemReports_SystemReportConnectionId")
+                        .HasForeignKey("SystemReportConnectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MES.Domain.Models.System.SystemReportQueryData", "SystemReportQueryData")
+                        .WithMany("SystemReports_SystemReportQueryDataId")
+                        .HasForeignKey("SystemReportQueryDataId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SystemReportConnection");
+
+                    b.Navigation("SystemReportQueryData");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.System.SystemReportDataParameter", b =>
+                {
+                    b.HasOne("MES.Domain.Models.System.SystemReport", "SystemReport")
+                        .WithMany("SystemReportDataParameters_SystemReportId")
+                        .HasForeignKey("SystemReportId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MES.Domain.Models.System.SystemReportParameter", "SystemReportParameter")
+                        .WithMany("ReportDataParameters_SystemReportParameterId")
+                        .HasForeignKey("SystemReportParameterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SystemReport");
+
+                    b.Navigation("SystemReportParameter");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.System.SystemReportParameter", b =>
+                {
+                    b.HasOne("MES.Domain.Models.System.SystemReportListParameter", "SystemReportListParameter")
+                        .WithMany("SystemReportParameters")
+                        .HasForeignKey("SystemReportListParameterId");
+
+                    b.Navigation("SystemReportListParameter");
+                });
+
             modelBuilder.Entity("MES.Domain.Models.System.SystemSearchModelProperty", b =>
                 {
                     b.HasOne("MES.Domain.Models.System.SystemSearchModel", "SystemSearchModel")
@@ -4325,6 +4554,31 @@ namespace MES.Infra.Data.Migrations
             modelBuilder.Entity("MES.Domain.Models.System.SystemMail", b =>
                 {
                     b.Navigation("SystemMailReceivers_SystemMailId");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.System.SystemReport", b =>
+                {
+                    b.Navigation("SystemReportDataParameters_SystemReportId");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.System.SystemReportConnection", b =>
+                {
+                    b.Navigation("SystemReports_SystemReportConnectionId");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.System.SystemReportListParameter", b =>
+                {
+                    b.Navigation("SystemReportParameters");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.System.SystemReportParameter", b =>
+                {
+                    b.Navigation("ReportDataParameters_SystemReportParameterId");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.System.SystemReportQueryData", b =>
+                {
+                    b.Navigation("SystemReports_SystemReportQueryDataId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.System.SystemSearchModel", b =>

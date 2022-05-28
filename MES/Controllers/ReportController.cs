@@ -11,6 +11,7 @@ using MES.Domain.Interfaces.Helpers;
 using MES.Hubs;
 using MES.Mvc.Helpers;
 using MES.Mvc.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Localization;
@@ -23,9 +24,11 @@ using X.PagedList;
 
 namespace MES.Mvc.Controllers
 {
+    [Authorize("Authorization")]
+    [Module("Administration")]
+    [SubModule("System", "SYS")]
     public class ReportController : BaseController
     {
-        private readonly IUnitOfWork _unitOfWork;
         private readonly IAdvancedSearch _advancedSearch;
         private readonly ISystemReportConnectionService _reportConnectionService;
         private readonly GenerateViewNotification _notification;
@@ -34,7 +37,6 @@ namespace MES.Mvc.Controllers
         public ReportController(IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, IAdvancedSearch advancedSearch, IHubContext<SystemHub> systemHub, ISystemReportConnectionService reportConnectionService, GenerateViewNotification notification, IViewEngineService viewEngineService)
             : base(unitOfWork, systemHub, localizer)
         {
-            _unitOfWork = unitOfWork;
             _advancedSearch = advancedSearch;
             _reportConnectionService = reportConnectionService;
             _notification = notification;
@@ -71,29 +73,32 @@ namespace MES.Mvc.Controllers
                 (ControllerContext, ViewData, "~/Views/Report/SystemReportConnection_Search.cshtml", new SystemReportConnectionViewModel(), ViewEngineDataCacheLocation.None));
         }
 
+        [HttpGet]
+        [Display(Name = "Create System Report Connection")]
+        public async Task<IActionResult> CreateSystemReportConnection()
+        {
+            return Ok(await _viewEngineService.RenderPartialToStringAsync(ControllerContext, ViewData, "~/Views/Report/Create/SystemReportConnection.cshtml", new SystemReportConnectionViewModel(), ViewEngineDataCacheLocation.None));
+        }
+
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Report Connection")]
         [ActionFunction("System Report Connection", "SystemReportConnectionViewModel")]
         public async Task<IActionResult> CreateSystemReportConnection(SystemReportConnectionViewModel s)
         {
-            if (ModelState.IsValid)
+            var result = TranslateMessage(await _reportConnectionService.Create(s));
+            try
             {
-                var result = TranslateMessage(await _reportConnectionService.Create(s));
-                try
-                {
-                    await SaveChanges();
-                    result.Add(SuccessMessage());
-                    TempData.Put("NotificationList", result);
-                }
-                catch (Exception e)
-                {
-                    result.Add(ExceptionMessage(e.Message));
-                    TempData.Put("NotificationList", result);
-                }
+                await SaveChanges();
+                result.Add(SuccessMessage());
+                TempData.Put("NotificationList", result);
             }
-            else
-                TempData.Put("Notification", _notification.GlobalFormInvalid());
+            catch (Exception e)
+            {
+                result.Add(ExceptionMessage(e.Message));
+                TempData.Put("NotificationList", result);
+            }
+
             return Redirect(Request.Headers["Referer"].ToString());
         }
 
@@ -106,7 +111,7 @@ namespace MES.Mvc.Controllers
             var item = await _reportConnectionService.Find(id);
 
             return Ok(await _viewEngineService.RenderPartialToStringAsync
-                (ControllerContext, ViewData, "~/Views/Report/Create/SystemReportConnection.cshtml", new SystemReportConnectionViewModel(), ViewEngineDataCacheLocation.Model));
+                (ControllerContext, ViewData, "~/Views/Report/Edit/SystemReportConnection.cshtml", item, ViewEngineDataCacheLocation.Model));
         }
 
         [HttpPost]

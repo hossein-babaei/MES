@@ -579,7 +579,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
         [Display(Name = "Save Edit System Translate")]
-        [ActionFunction("System Translate", "SystemTranslateViewModel")]
+        [ActionFunction("System Translate", "MassTranslationViewModel")]
         public async Task<IActionResult> EditMassTranslate(MassTranslationViewModel t)
         {
             var result = TranslateMessage(await _systemTranslateService.EditMassTranslation(t));

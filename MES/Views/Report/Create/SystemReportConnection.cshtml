@@ -1,0 +1,49 @@
+﻿@using MES.Application.ViewModels.System
+@using MES.Application.Library.Enums
+@model SystemReportConnectionViewModel
+
+<div class="modal-dialog" role="document">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 class="modal-title">@Localizer["Create system report connection"]</h4>
+            <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form data-model="@nameof(SystemReportConnectionViewModel)" asp-action="CreateSystemReportConnection" data-valid="1" method="post" id="create-form" autocomplete="off">
+                <div class="container">
+                    <div class="row d-flex align-items-end">
+
+                        <div class="form-group col-12">
+                            <label asp-for="Title"></label>
+                            <input asp-for="Title" class="form-control">
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-12">
+                            <label asp-for="DatabaseType"></label>
+                            <select asp-for="DatabaseType" class="form-control">
+                                <!option value="@((int)SystemReportDatabaseType.Sql)">@Localizer["Sql"]</!option>
+                                <!option value="@((int)SystemReportDatabaseType.Mongo)">@Localizer["Mongo Db"]</!option>
+                                <!option value="@((int)SystemReportDatabaseType.Excel)">@Localizer["Excel"]</!option>
+                            </select>
+                            <span asp-validation-for="DatabaseType" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-12">
+                            <label asp-for="ConnectionString"></label>
+                            <textarea asp-for="ConnectionString" rows="2" class="form-control"></textarea>
+                            <span asp-validation-for="ConnectionString" class="text-danger"></span>
+                        </div>
+
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+            <button class="btn btn-primary submit-btn" type="button" onclick="submitGeneral('#create-form')">@Localizer["Submit"]</button>
+        </div>
+    </div>
+</div>

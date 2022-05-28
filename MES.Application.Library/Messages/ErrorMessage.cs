@@ -8,6 +8,7 @@
         public static readonly string ItemDuplicate = "{0} Is Duplicate";
 
         public static readonly string FunctionHasNoRoute = "The selected function has no route";
+        public static readonly string ConnectionStringIsNotValid = "Connection string is not valid";
 
         public static readonly string PleaseEnterTheTitle = "Please enter the title";
         public static readonly string PleaseEnterValidDateAndTime = "Please enter valid date and time";

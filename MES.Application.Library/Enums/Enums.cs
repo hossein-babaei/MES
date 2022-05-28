@@ -328,4 +328,25 @@
         Mongo,
         Excel
     }
+
+    public enum SystemReportType
+    {
+        DataSheet
+    }
+
+    public enum SystemReportDataType
+    {
+        Query,
+        StoredProcedures,
+        Model
+    }
+
+    public enum SystemReportParameterType
+    {
+        List,
+        Numberbox,
+        Datepicker,
+        Lookup,
+        Textbox
+    }
 }

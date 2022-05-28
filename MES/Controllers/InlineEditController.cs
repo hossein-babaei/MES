@@ -39,8 +39,9 @@ namespace MES.Mvc.Controllers
         private readonly ISupportTicketingSupporterService _supportTicketingSupporterService;
         private readonly ISupportTicketingTypeService _supportTicketingTypeService;
         private readonly ISystemRouteService _systemRouteService;
+        private readonly ISystemReportConnectionService _systemReportConnection;
 
-        public InlineEditController(IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, IStringLocalizer<MessageResource> localizer, IMemoryCache memoryCache, ISystemUserService userService, ISystemTranslateService systemTranslateService, IMessageGroupService messageGroupService, ISystemNavigationMapTypeService systemNavigationMapTypeService, ISchedulerActionService schedulerActionService, ISchedulerPlanService schedulerPlanService, ISystemModelService systemModelService, ISystemModelPropertyService systemModelPropertyService, ISupportTicketingSupporterService supportTicketingSupporterService, ISupportTicketingTypeService supportTicketingTypeService, ISystemRouteService systemRouteService)
+        public InlineEditController(IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, IStringLocalizer<MessageResource> localizer, IMemoryCache memoryCache, ISystemUserService userService, ISystemTranslateService systemTranslateService, IMessageGroupService messageGroupService, ISystemNavigationMapTypeService systemNavigationMapTypeService, ISchedulerActionService schedulerActionService, ISchedulerPlanService schedulerPlanService, ISystemModelService systemModelService, ISystemModelPropertyService systemModelPropertyService, ISupportTicketingSupporterService supportTicketingSupporterService, ISupportTicketingTypeService supportTicketingTypeService, ISystemRouteService systemRouteService, ISystemReportConnectionService systemReportConnection)
         : base(unitOfWork, systemHub, localizer)
         {
             _memoryCache = memoryCache;
@@ -55,6 +56,7 @@ namespace MES.Mvc.Controllers
             _supportTicketingSupporterService = supportTicketingSupporterService;
             _supportTicketingTypeService = supportTicketingTypeService;
             _systemRouteService = systemRouteService;
+            _systemReportConnection = systemReportConnection;
         }
 
         [HttpPost]
@@ -451,6 +453,35 @@ namespace MES.Mvc.Controllers
             try
             {
                 await _systemRouteService.Update(item);
+                await SaveChanges();
+            }
+            catch (Exception e)
+            {
+                return StatusCode(500, e.Message);
+            }
+            return Json(true);
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Save Inline Edit System Report Connection")]
+        [ActionFunction("System Report Connection", "InlineEditVM")]
+        public async Task<IActionResult> SystemReportConnectionSearchModel(InlineEditVM input)
+        {
+            var item = await _systemReportConnection.Find(input.RowId);
+            if (item == null)
+                return NotFound();
+
+            if (input.Column == "Title")
+                item.Title = input.Value;
+            else if (input.Column == "DatabaseType")
+                item.DatabaseType = Convert.ToInt32(input.Value).GetEnumValue<SystemReportDatabaseType>();
+            else if (input.Column == "ConnectionString")
+                item.ConnectionString = input.Value;
+
+            try
+            {
+                await _systemReportConnection.Update(item);
                 await SaveChanges();
             }
             catch (Exception e)

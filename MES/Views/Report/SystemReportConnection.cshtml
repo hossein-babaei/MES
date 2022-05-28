@@ -1,4 +1,5 @@
 ﻿@using MES.Application.ViewModels.System
+@using MES.Application.SearchModels.System
 @model SystemReportConnectionViewModel
 
 @{
@@ -18,7 +19,7 @@
 
 <div class="scripts">
     <script src="~/js/table-inline-edit.js" asp-append-version="true"></script>
-    <script src="~/js/settings/system-translate.min.js" asp-append-version="true"></script>
+    <script src="~/js/report/system-report-connection.min.js" asp-append-version="true"></script>
 </div>
 
 <ol class="breadcrumb">
@@ -33,16 +34,16 @@
         <div class="card-header">
             <div class="row">
                 <div class="col-auto">
-                    <button class="btn btn-primary" onclick="getCreate('@Url.Action("CreateSystemTranslate")')">@Localizer["Create new"]</button>
+                    <button class="btn btn-primary" onclick="getCreate('@Url.Action("CreateSystemReportConnection")')">@Localizer["Create new"]</button>
                 </div>
                 <div class="col-auto">
-                    <button class="btn btn-secondary search-btn" onclick="advancedSearch('SystemTranslateSearchModel')">@Localizer["Search"]</button>
+                    <button class="btn btn-secondary search-btn" onclick="advancedSearch('@nameof(SystemReportConnectionSearchModel)')">@Localizer["Search"]</button>
                 </div>
             </div>
         </div>
         <div class="card-body">
-            <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="SystemReportConnectionViewModel"
-                   data-url="@Url.Action("SystemReportConnection_Search")" data-model="SystemReportConnectionSearchModel" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="Report">
+            <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="@nameof(SystemReportConnectionViewModel)"
+                   data-url="@Url.Action("SystemReportConnection_Search")" data-model="@nameof(SystemReportConnectionSearchModel)" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="Report">
                 <thead>
                     <tr>
                         <th class="d-none">@Localizer["Select"]</th>
@@ -83,7 +84,7 @@
                         <td data-td="ConnectionString" class="h6 editable" data-initial-val="@item.ConnectionString" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="ConnectionString">@item.ConnectionString</td>
                        
                         <td class="s-d-none">
-                            <button class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditSystemTranslate", "Settings")', '@item.RowId')">
+                            <button class="btn btn-info btn-sm" onclick="getEdit('@item.RowId')">
                                 @Localizer["Edit"]
                             </button>
                         </td>
@@ -93,7 +94,6 @@
                                     @Localizer["Extra"]
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                    <a class="dropdown-item" asp-controller="Settings" asp-action="CreateSystemHelp" asp-route-translateId="@item.RowId" asp-route-returnUrl="@Url.Action("SystemTranslate", "Settings")">@Localizer["Help"]</a>
                                     <a class="dropdown-item" href="#">Print</a>
                                     <a class="dropdown-item" href="#">Report</a>
                                 </div>
@@ -111,7 +111,7 @@
             <div class="container">
                 <div class="row overflow-auto">
                     <div class="col-auto text-md-center mb-2 mb-sm-0">
-                        @Html.PagedListPager(data, page => Url.Action("SystemTranslate", new { p = page, size = data.PageSize }), Bootstrap4PagedListRenderOptions.ClassicPlusFirstAndLast)
+                        @Html.PagedListPager(data, page => Url.Action("SystemReportConnection", new { p = page, size = data.PageSize }), Bootstrap4PagedListRenderOptions.ClassicPlusFirstAndLast)
                     </div>
                     <div class="col-auto @mAuto text-center">
                         <label>@Localizer["Page size"]: </label>

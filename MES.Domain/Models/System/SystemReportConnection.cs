@@ -1,6 +1,7 @@
 ﻿using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace MES.Domain.Models.System
@@ -22,6 +23,8 @@ namespace MES.Domain.Models.System
         [Display(Name = "SystemReportConnection**DatabaseType")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public SystemReportDatabaseType DatabaseType { get; set; }
+
+        public ICollection<SystemReport> SystemReports_SystemReportConnectionId { get; set; }
 
         [Required]
         [IgnoreProperty]

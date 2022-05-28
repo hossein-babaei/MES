@@ -436,5 +436,11 @@
     "inputFiles": [
       "wwwroot/lib/luckysheet/dist/luckysheet.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/report/system-report-connection.min.js",
+    "inputFiles": [
+      "wwwroot/js/report/system-report-connection.js"
+    ]
   }
 ]

@@ -9,6 +9,5 @@ namespace MES.Domain.Commands.System.SystemReportConnection
         public string Title { get; set; }
         public string ConnectionString { get; set; }
         public SystemReportDatabaseType DatabaseType { get; set; }
-        public string RowId { get; set; }
     }
 }

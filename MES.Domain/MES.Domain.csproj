@@ -21,6 +21,11 @@
     <Folder Include="CommandHandlers\System\SystemNavigationMapType\" />
     <Folder Include="CommandHandlers\System\SystemSearchModelProperty\" />
     <Folder Include="CommandHandlers\System\SystemSearchModel\" />
+    <Folder Include="Commands\System\SystemReportListParameter\" />
+    <Folder Include="Commands\System\SystemReportDataParameter\" />
+    <Folder Include="Commands\System\SystemReportQueryData\" />
+    <Folder Include="Commands\System\SystemReportParameter\" />
+    <Folder Include="Commands\System\SystemReport\" />
     <Folder Include="Commands\System\SystemSearchModelProperty\" />
     <Folder Include="Commands\System\SystemSearchModel\" />
   </ItemGroup>

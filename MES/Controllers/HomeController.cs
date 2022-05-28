@@ -50,6 +50,7 @@ using Microsoft.Extensions.Localization;
 using MES.Application.Library.Extender;
 using MES.Application.Web.Interfaces;
 using MES.Application.DataSheetModels.System;
+using MES.Application.Library.Helpers;
 
 namespace MES.Controllers
 {
@@ -91,6 +92,9 @@ namespace MES.Controllers
         [ActionFunction("System Dashboard")]
         public async Task<IActionResult> Index()
         {
+            //var x1 = ConnectionStringValidator.Sql("Server=.;Database=MES;Trusted_Connection=True;MultipleActiveResultSets=true");
+            //var x2 = ConnectionStringValidator.Sql("Server=.;Database=MES;User Id=sa;Password=123;MultipleActiveResultSets=true");
+            //var x3 = ConnectionStringValidator.Mongo("mongodb://app:user@db1.example.net,app:user@db2.example.net:2500/?replicaSet=test&connectTimeoutMS=300000");
             //var mongoViews = MongoViews.LogMonitor_View();
             //var mongoDriver = new MongoDriver();
 
