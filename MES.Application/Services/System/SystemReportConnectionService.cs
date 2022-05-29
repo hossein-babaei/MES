@@ -12,18 +12,33 @@ using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
 using System.Linq;
 using X.PagedList;
+using System.Collections.Generic;
+using MES.Application.Library.PresentationNotifier;
+using MES.Domain.Commands.System.SystemReportConnection.Custom;
 
 namespace MES.Application.Services.System
 {
     public class SystemReportConnectionService : Service<SystemReportConnection, SystemReportConnectionViewModel, CreateSystemReportConnectionCommand, EditSystemReportConnectionCommand, DeleteSystemReportConnectionCommand>, ISystemReportConnectionService
     {
         private readonly IMapper _autoMapper;
+        private readonly IMediatorHandler _bus;
         private readonly ISystemReportConnectionRepository _repository;
 
         public SystemReportConnectionService(ISystemReportConnectionRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemReportConnectionCommand(), new EditSystemReportConnectionCommand(), new DeleteSystemReportConnectionCommand())
         {
             _autoMapper = autoMapper;
+            _bus = bus;
             _repository = repository;
+        }
+
+        public async Task<List<PresentationNotifierModel>> CreateWithConnectionStringValidation(SystemReportConnectionViewModel input)
+        {
+            return await _bus.SendCommand(new CreateSystemReportConnectionCustomCommand(input.Title, input.ConnectionString, input.DatabaseType));
+        }
+
+        public async Task<List<PresentationNotifierModel>> EditWithConnectionStringValidation(SystemReportConnectionViewModel input)
+        {
+            return await _bus.SendCommand(new EditSystemReportConnectionCustomCommand(input.Id, input.Title, input.ConnectionString, input.DatabaseType));
         }
 
         public async Task<IPagedList<SystemReportConnectionViewModel>> GetAll(int pageNumber, int pageSize)

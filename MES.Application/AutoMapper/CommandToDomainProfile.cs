@@ -34,7 +34,13 @@ using MES.Domain.Commands.System.SystemModule;
 using MES.Domain.Commands.System.SystemNavigationMap;
 using MES.Domain.Commands.System.SystemNavigationMapIconGallery;
 using MES.Domain.Commands.System.SystemNavigationMapType;
+using MES.Domain.Commands.System.SystemReport;
 using MES.Domain.Commands.System.SystemReportConnection;
+using MES.Domain.Commands.System.SystemReportConnection.Custom;
+using MES.Domain.Commands.System.SystemReportDataParameter;
+using MES.Domain.Commands.System.SystemReportListParameter;
+using MES.Domain.Commands.System.SystemReportParameter;
+using MES.Domain.Commands.System.SystemReportQueryData;
 using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
 using MES.Domain.Commands.System.SystemSearchModel;
@@ -188,6 +194,28 @@ namespace MES.Application.AutoMapper
             CreateMap<CreateSystemReportConnectionCommand, SystemReportConnection>();
             CreateMap<EditSystemReportConnectionCommand, SystemReportConnection>();
             CreateMap<DeleteSystemReportConnectionCommand, SystemReportConnection>();
+            CreateMap<CreateSystemReportConnectionCustomCommand, SystemReportConnection>();
+            CreateMap<EditSystemReportConnectionCustomCommand, SystemReportConnection>();
+
+            CreateMap<CreateSystemReportDataParameterCommand, SystemReportDataParameter>();
+            CreateMap<EditSystemReportDataParameterCommand, SystemReportDataParameter>();
+            CreateMap<DeleteSystemReportDataParameterCommand, SystemReportDataParameter>();
+
+            CreateMap<CreateSystemReportListParameterCommand, SystemReportListParameter>();
+            CreateMap<EditSystemReportListParameterCommand, SystemReportListParameter>();
+            CreateMap<DeleteSystemReportListParameterCommand, SystemReportListParameter>();
+
+            CreateMap<CreateSystemReportParameterCommand, SystemReportParameter>();
+            CreateMap<EditSystemReportParameterCommand, SystemReportParameter>();
+            CreateMap<DeleteSystemReportParameterCommand, SystemReportParameter>();
+
+            CreateMap<CreateSystemReportQueryDataCommand, SystemReportQueryData>();
+            CreateMap<EditSystemReportQueryDataCommand, SystemReportQueryData>();
+            CreateMap<DeleteSystemReportQueryDataCommand, SystemReportQueryData>();
+
+            CreateMap<CreateSystemReportCommand, SystemReport>();
+            CreateMap<EditSystemReportCommand, SystemReport>();
+            CreateMap<DeleteSystemReportCommand, SystemReport>();
 
             CreateMap<CreateSystemFunctionCommand, SystemFunction>();
             CreateMap<EditSystemFunctionCommand, SystemFunction>();

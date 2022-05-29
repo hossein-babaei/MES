@@ -39,7 +39,12 @@ using MES.Domain.Commands.System.SystemModule;
 using MES.Domain.Commands.System.SystemNavigationMap;
 using MES.Domain.Commands.System.SystemNavigationMapIconGallery;
 using MES.Domain.Commands.System.SystemNavigationMapType;
+using MES.Domain.Commands.System.SystemReport;
 using MES.Domain.Commands.System.SystemReportConnection;
+using MES.Domain.Commands.System.SystemReportDataParameter;
+using MES.Domain.Commands.System.SystemReportListParameter;
+using MES.Domain.Commands.System.SystemReportParameter;
+using MES.Domain.Commands.System.SystemReportQueryData;
 using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
 using MES.Domain.Commands.System.SystemSearchModel;
@@ -318,6 +323,41 @@ namespace MES.Application.AutoMapper
             CreateMap<SystemReportConnectionViewModel, DeleteSystemReportConnectionCommand>()
                 .ConstructUsing(c => new DeleteSystemReportConnectionCommand(c.Id));
 
+            CreateMap<SystemReportDataParameterViewModel, CreateSystemReportDataParameterCommand>()
+                .ConstructUsing(c => new CreateSystemReportDataParameterCommand(c.SystemReportId, c.SystemReportParameterId, c.DefaultValue));
+            CreateMap<SystemReportDataParameterViewModel, EditSystemReportDataParameterCommand>()
+                .ConstructUsing(c => new EditSystemReportDataParameterCommand(c.Id, c.SystemReportId, c.SystemReportParameterId, c.DefaultValue));
+            CreateMap<SystemReportDataParameterViewModel, DeleteSystemReportDataParameterCommand>()
+                .ConstructUsing(c => new DeleteSystemReportDataParameterCommand(c.Id));
+
+            CreateMap<SystemReportListParameterViewModel, CreateSystemReportListParameterCommand>()
+                .ConstructUsing(c => new CreateSystemReportListParameterCommand(c.ListKey, c.ListValue));
+            CreateMap<SystemReportListParameterViewModel, EditSystemReportListParameterCommand>()
+                .ConstructUsing(c => new EditSystemReportListParameterCommand(c.Id, c.ListKey, c.ListValue));
+            CreateMap<SystemReportListParameterViewModel, DeleteSystemReportListParameterCommand>()
+                .ConstructUsing(c => new DeleteSystemReportListParameterCommand(c.Id));
+
+            CreateMap<SystemReportParameterViewModel, CreateSystemReportParameterCommand>()
+                .ConstructUsing(c => new CreateSystemReportParameterCommand(c.Title, c.ParameterType, c.SystemReportListParameterId));
+            CreateMap<SystemReportParameterViewModel, EditSystemReportParameterCommand>()
+                .ConstructUsing(c => new EditSystemReportParameterCommand(c.Id, c.Title, c.ParameterType, c.SystemReportListParameterId));
+            CreateMap<SystemReportParameterViewModel, DeleteSystemReportParameterCommand>()
+                .ConstructUsing(c => new DeleteSystemReportParameterCommand(c.Id));
+
+            CreateMap<SystemReportQueryDataViewModel, CreateSystemReportQueryDataCommand>()
+                .ConstructUsing(c => new CreateSystemReportQueryDataCommand(c.Title, c.QueryString));
+            CreateMap<SystemReportQueryDataViewModel, EditSystemReportQueryDataCommand>()
+                .ConstructUsing(c => new EditSystemReportQueryDataCommand(c.Id, c.Title, c.QueryString));
+            CreateMap<SystemReportQueryDataViewModel, DeleteSystemReportQueryDataCommand>()
+                .ConstructUsing(c => new DeleteSystemReportQueryDataCommand(c.Id));
+
+            CreateMap<SystemReportViewModel, CreateSystemReportCommand>()
+                .ConstructUsing(c => new CreateSystemReportCommand(c.Title, c.ReportDataType, c.SystemReportConnectionId, c.SystemReportQueryDataId));
+            CreateMap<SystemReportViewModel, EditSystemReportCommand>()
+                .ConstructUsing(c => new EditSystemReportCommand(c.Id, c.Title, c.ReportDataType, c.SystemReportConnectionId, c.SystemReportQueryDataId));
+            CreateMap<SystemReportViewModel, DeleteSystemReportCommand>()
+                .ConstructUsing(c => new DeleteSystemReportCommand(c.Id));
+
             CreateMap<SystemFunctionViewModel, CreateSystemFunctionCommand>()
                 .ConstructUsing(c => new CreateSystemFunctionCommand(c.Name, c.TableName, c.TableId, c.Code, c.Predecessor, c.CreateDate, c.LastModifiedDate, c.CreatorId, c.SubModuleId));
             CreateMap<SystemFunctionViewModel, EditSystemFunctionCommand>()
@@ -414,8 +454,6 @@ namespace MES.Application.AutoMapper
                 .ConstructUsing(c => new EditWorkflowMessageCommand(c.Id, c.Title, c.MessageContent, c.IsDone, c.Type, c.TreeId, c.RelatedMessageId, c.WorkflowStepId));
             CreateMap<WorkflowMessageViewModel, DeleteWorkflowMessageCommand>()
                 .ConstructUsing(c => new DeleteWorkflowMessageCommand(c.Id));
-            CreateMap<GetWorkflowMessageSidebarCommand, WorkflowMessageSidebarViewModel>();
-            CreateMap<GetWorkflowMessageContentCommand, WorkflowMessageContentViewModel>();
 
 
             CreateMap<WorkflowMessageCategoryViewModel, CreateWorkflowMessageCategoryCommand>()
@@ -441,7 +479,6 @@ namespace MES.Application.AutoMapper
                 .ConstructUsing(c => new EditWorkflowStepCommand(c.Id, c.Title, c.EntrySequence, c.ReturnToStepSequence, c.Status, c.WorkflowInfoId, c.FunctionId, c.RouteId, c.PreviousStepId, c.CreateDateTime, c.CreatorId, c.ModifierId));
             CreateMap<WorkflowStepViewModel, DeleteWorkflowStepCommand>()
                 .ConstructUsing(c => new DeleteWorkflowStepCommand(c.Id));
-            CreateMap<MakeCategoryFromFunctionsCommand, MakeCategoryFromFunctionsViewModel>();
 
             CreateMap<WorkflowStepDataViewModel, CreateWorkflowStepDataCommand>()
                 .ConstructUsing(c => new CreateWorkflowStepDataCommand(c.PropertyName, c.PropertyValue, c.PropertyType, c.WorkflowStepId));

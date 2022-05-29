@@ -66,7 +66,13 @@ using MES.Domain.CommandHandlers.System.SystemNavigationMap;
 using MES.Domain.CommandHandlers.System.SystemNavigationMap.Custom;
 using MES.Domain.CommandHandlers.System.SystemNavigationMapIconGallery;
 using MES.Domain.CommandHandlers.System.SystemNavigationMapType;
+using MES.Domain.CommandHandlers.System.SystemReport;
 using MES.Domain.CommandHandlers.System.SystemReportConnection;
+using MES.Domain.CommandHandlers.System.SystemReportConnection.Custom;
+using MES.Domain.CommandHandlers.System.SystemReportDataParameter;
+using MES.Domain.CommandHandlers.System.SystemReportListParameter;
+using MES.Domain.CommandHandlers.System.SystemReportParameter;
+using MES.Domain.CommandHandlers.System.SystemReportQueryData;
 using MES.Domain.CommandHandlers.System.SystemRole;
 using MES.Domain.CommandHandlers.System.SystemRoute;
 using MES.Domain.CommandHandlers.System.SystemSearchModel;
@@ -140,7 +146,13 @@ using MES.Domain.Commands.System.SystemNavigationMap;
 using MES.Domain.Commands.System.SystemNavigationMap.Custom;
 using MES.Domain.Commands.System.SystemNavigationMapIconGallery;
 using MES.Domain.Commands.System.SystemNavigationMapType;
+using MES.Domain.Commands.System.SystemReport;
 using MES.Domain.Commands.System.SystemReportConnection;
+using MES.Domain.Commands.System.SystemReportConnection.Custom;
+using MES.Domain.Commands.System.SystemReportDataParameter;
+using MES.Domain.Commands.System.SystemReportListParameter;
+using MES.Domain.Commands.System.SystemReportParameter;
+using MES.Domain.Commands.System.SystemReportQueryData;
 using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
 using MES.Domain.Commands.System.SystemSearchModel;
@@ -397,6 +409,28 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<CreateSystemReportConnectionCommand, List<PresentationNotifierModel>>, CreateSystemReportConnectionHandler>();
             services.AddScoped<IRequestHandler<EditSystemReportConnectionCommand, List<PresentationNotifierModel>>, EditSystemReportConnectionHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemReportConnectionCommand, List<PresentationNotifierModel>>, DeleteSystemReportConnectionHandler>();
+            services.AddScoped<IRequestHandler<CreateSystemReportConnectionCustomCommand, List<PresentationNotifierModel>>, CreateSystemReportConnectionCustomHandler>();
+            services.AddScoped<IRequestHandler<EditSystemReportConnectionCustomCommand, List<PresentationNotifierModel>>, EditSystemReportConnectionCustomHandler>();
+
+            services.AddScoped<IRequestHandler<CreateSystemReportDataParameterCommand, List<PresentationNotifierModel>>, CreateSystemReportDataParameterHandler>();
+            services.AddScoped<IRequestHandler<EditSystemReportDataParameterCommand, List<PresentationNotifierModel>>, EditSystemReportDataParameterHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemReportDataParameterCommand, List<PresentationNotifierModel>>, DeleteSystemReportDataParameterHandler>();
+
+            services.AddScoped<IRequestHandler<CreateSystemReportListParameterCommand, List<PresentationNotifierModel>>, CreateSystemReportListParameterHandler>();
+            services.AddScoped<IRequestHandler<EditSystemReportListParameterCommand, List<PresentationNotifierModel>>, EditSystemReportListParameterHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemReportListParameterCommand, List<PresentationNotifierModel>>, DeleteSystemReportListParameterHandler>();
+
+            services.AddScoped<IRequestHandler<CreateSystemReportParameterCommand, List<PresentationNotifierModel>>, CreateSystemReportParameterHandler>();
+            services.AddScoped<IRequestHandler<EditSystemReportParameterCommand, List<PresentationNotifierModel>>, EditSystemReportParameterHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemReportParameterCommand, List<PresentationNotifierModel>>, DeleteSystemReportParameterHandler>();
+
+            services.AddScoped<IRequestHandler<CreateSystemReportQueryDataCommand, List<PresentationNotifierModel>>, CreateSystemReportQueryDataHandler>();
+            services.AddScoped<IRequestHandler<EditSystemReportQueryDataCommand, List<PresentationNotifierModel>>, EditSystemReportQueryDataHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemReportQueryDataCommand, List<PresentationNotifierModel>>, DeleteSystemReportQueryDataHandler>();
+
+            services.AddScoped<IRequestHandler<CreateSystemReportCommand, List<PresentationNotifierModel>>, CreateSystemReportHandler>();
+            services.AddScoped<IRequestHandler<EditSystemReportCommand, List<PresentationNotifierModel>>, EditSystemReportHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemReportCommand, List<PresentationNotifierModel>>, DeleteSystemReportHandler>();
 
             services.AddScoped<IRequestHandler<CreateSystemSecurityRolePermissionCommand, List<PresentationNotifierModel>>, CreateSystemSecurityRolePermissionHandler>();
             services.AddScoped<IRequestHandler<EditSystemSecurityRolePermissionCommand, List<PresentationNotifierModel>>, EditSystemSecurityRolePermissionHandler>();
@@ -528,7 +562,12 @@ namespace MES.IoC
             services.AddScoped<ISystemNavigationMapService, SystemNavigationMapService>();
             services.AddScoped<ISystemNavigationMapTypeService, SystemNavigationMapTypeService>();
             services.AddScoped<ISystemNavigationMapIconGalleryService, SystemNavigationMapIconGalleryService>();
-            services.AddScoped<ISystemReportConnectionService, SystemReportConnectionService>();
+            services.AddScoped<ISystemReportConnectionService, SystemReportConnectionService>(); 
+            services.AddScoped<ISystemReportDataParameterService, SystemReportDataParameterService>();
+            services.AddScoped<ISystemReportListParameterService, SystemReportListParameterService>();
+            services.AddScoped<ISystemReportParameterService, SystemReportParameterService>();
+            services.AddScoped<ISystemReportQueryDataService, SystemReportQueryDataService>();
+            services.AddScoped<ISystemReportService, SystemReportService>();
             services.AddScoped<ISystemSearchModelService, SystemSearchModelService>();
             services.AddScoped<ISystemSearchModelPropertyService, SystemSearchModelPropertyService>();
             services.AddScoped<ISystemFunctionService, SystemFunctionService>();
@@ -592,6 +631,11 @@ namespace MES.IoC
             services.AddScoped<ISystemNavigationMapTypeRepository, SystemNavigationMapTypeRepository>();
             services.AddScoped<ISystemNavigationMapIconGalleryRepository, SystemNavigationMapIconGalleryRepository>();
             services.AddScoped<ISystemReportConnectionRepository, SystemReportConnectionRepository>();
+            services.AddScoped<ISystemReportDataParameterRepository, SystemReportDataParameterRepository>();
+            services.AddScoped<ISystemReportListParameterRepository, SystemReportListParameterRepository>();
+            services.AddScoped<ISystemReportParameterRepository, SystemReportParameterRepository>();
+            services.AddScoped<ISystemReportQueryDataRepository, SystemReportQueryDataRepository>();
+            services.AddScoped<ISystemReportRepository, SystemReportRepository>();
             services.AddScoped<ISystemSecurityRolePermissionRepository, SystemSecurityRolePermissionRepository>();
             services.AddScoped<ISystemSecurityRolePermissionTypeRepository, SystemSecurityRolePermissionTypeRepository>();
             services.AddScoped<ISystemSecurityUserPermissionRepository, SystemSecurityUserPermissionRepository>();

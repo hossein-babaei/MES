@@ -1,0 +1,14 @@
+﻿using MES.Application.Library.Enums;
+using MES.Domain.Core.Commands;
+
+namespace MES.Domain.Commands.System.SystemReport
+{
+    public class SystemReportCommand : Command
+    {
+        public long Id { get; set; }
+        public string Title { get; set; }
+        public SystemReportDataType ReportDataType { get; set; }
+        public long SystemReportConnectionId { get; set; }
+        public long SystemReportQueryDataId { get; set; }
+    }
+}

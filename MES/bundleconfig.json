@@ -442,5 +442,11 @@
     "inputFiles": [
       "wwwroot/js/report/system-report-connection.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/report/system-report-query-data.min.js",
+    "inputFiles": [
+      "wwwroot/js/report/system-report-query-data.js"
+    ]
   }
 ]

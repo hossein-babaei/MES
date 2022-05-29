@@ -1,0 +1,15 @@
+﻿using MES.Application.ViewModels.System;
+using MES.Domain.Commands.System.SystemReportDataParameter;
+using MES.Domain.Models.System;
+using System.Threading.Tasks;
+using X.PagedList;
+
+namespace MES.Application.Interfaces.System
+{
+    public interface ISystemReportDataParameterService : IService<SystemReportDataParameter, SystemReportDataParameterViewModel, CreateSystemReportDataParameterCommand, EditSystemReportDataParameterCommand, DeleteSystemReportDataParameterCommand>
+    {
+        public Task<IPagedList<SystemReportDataParameterViewModel>> GetAll(int pageNumber, int pageSize);
+
+        public Task<IPagedList<SystemReportDataParameterViewModel>> GetAll(PagedListRequestModel requestModel, string query);
+    }
+}

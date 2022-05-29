@@ -165,6 +165,16 @@ namespace MES.Application.AutoMapper
 
             CreateMap<SystemReportConnection, SystemReportConnectionViewModel>();
 
+            CreateMap<SystemReportDataParameter, SystemReportDataParameterViewModel>();
+
+            CreateMap<SystemReportListParameter, SystemReportListParameterViewModel>();
+
+            CreateMap<SystemReportParameter, SystemReportParameterViewModel>();
+
+            CreateMap<SystemReportQueryData, SystemReportQueryDataViewModel>();
+
+            CreateMap<SystemReport, SystemReportViewModel>();
+
             CreateMap<SystemSecurityRolePermission, SystemSecurityRolePermissionViewModel>();
 
             CreateMap<SystemSecurityRolePermissionType, SystemSecurityRolePermissionTypeViewModel>();
