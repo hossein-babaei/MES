@@ -1,0 +1,47 @@
+﻿@using MES.Application.ViewModels.System
+@using MES.Application.Library.Enums
+@model SystemReportParameterViewModel
+
+<div class="modal-dialog" role="document">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 class="modal-title">@Localizer["Create system report parameter"]</h4>
+            <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form data-model="@nameof(SystemReportParameterViewModel)" asp-action="CreateSystemReportParameter" data-valid="1" method="post" id="create-form" autocomplete="off">
+                <div class="container">
+                    <div class="row d-flex align-items-end">
+
+                        <div class="form-group col-12">
+                            <label asp-for="Title"></label>
+                            <input asp-for="Title" class="form-control">
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-12">
+                            <label asp-for="ParameterType"></label>
+                            <select asp-for="ParameterType" class="form-control" 
+                                    onchange="createFormParameterHandler(this)" data-list-type="@((int)SystemReportParameterType.List)">
+                                <!option value="@((int)SystemReportParameterType.Lookup)" selected>@Localizer["Lookup"]</!option>
+                                <!option value="@((int)SystemReportParameterType.Textbox)">@Localizer["Textbox"]</!option>
+                                <!option value="@((int)SystemReportParameterType.Numberbox)">@Localizer["Numberbox"]</!option>
+                                <!option value="@((int)SystemReportParameterType.Datepicker)">@Localizer["Datepicker"]</!option>
+                                <!option value="@((int)SystemReportParameterType.List)">@Localizer["List"]</!option>
+                            </select>
+                            <span asp-validation-for="ParameterType" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-12" id="list-select"></div>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" type="button" data-dismiss="modal">@Localizer["Close"]</button>
+            <button class="btn btn-primary submit-btn" type="button" onclick="submitGeneral('#create-form')">@Localizer["Submit"]</button>
+        </div>
+    </div>
+</div>

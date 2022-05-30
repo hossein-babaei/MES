@@ -43,7 +43,7 @@
         </div>
         <div class="card-body">
             <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="@nameof(SystemReportQueryDataViewModel)"
-                   data-url="@Url.Action("SystemReportConnection_Search")" data-model="@nameof(SystemReportQueryDataSearchModel)" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="Report">
+                   data-url="@Url.Action("SystemReportQueryData_Search")" data-model="@nameof(SystemReportQueryDataSearchModel)" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="Report">
                 <thead>
                     <tr>
                         <th class="d-none">@Localizer["Select"]</th>
@@ -65,7 +65,7 @@
                             </td>
                             <td>@i</td>
 
-                            <td data-td="Title" class="h6 editable" data-initial-val="@item.Title" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Key">@item.Title</td>
+                            <td data-td="Title" class="h6 editable" data-initial-val="@item.Title" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Title">@item.Title</td>
 
                             <td data-td="QueryString" class="h6 editable" data-initial-val="@item.QueryString" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="QueryString">@item.QueryString</td>
 

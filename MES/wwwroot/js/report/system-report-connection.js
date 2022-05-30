@@ -6,7 +6,7 @@
         preloader();
         parseValidator('#create-form');
         $('#create-modal').modal('show');
-    });;
+    });
 }
 
 function getEdit(id) {

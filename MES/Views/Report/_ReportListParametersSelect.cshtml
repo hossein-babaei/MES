@@ -1,0 +1,24 @@
+﻿@model List<MES.Application.ViewModels.System.SystemReportListParameterViewModel>
+
+@{ 
+    long? selectedId = (long?)ViewData["SelectedId"];
+}
+<div class="form-group">
+    <label>@Localizer["List parameters"]</label>
+    <select name="SystemReportListParameterId">
+        @if (selectedId.HasValue)
+        {
+            foreach (var item in Model)
+            {
+                <!option value="@item.Id" @if (selectedId.Value == item.Id) {<text>selected="selected"</text>}>@item.ListKey: @item.ListValue</!option>
+            }
+        }
+        else
+        {
+            foreach (var item in Model)
+            {
+                <option value="@item.Id">@item.ListKey: @item.ListValue</option>
+            }
+        }
+    </select>
+</div>

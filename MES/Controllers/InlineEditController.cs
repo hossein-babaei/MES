@@ -40,8 +40,11 @@ namespace MES.Mvc.Controllers
         private readonly ISupportTicketingTypeService _supportTicketingTypeService;
         private readonly ISystemRouteService _systemRouteService;
         private readonly ISystemReportConnectionService _systemReportConnection;
+        private readonly ISystemReportQueryDataService _systemReportQueryDataService;
+        private readonly ISystemReportListParameterService _systemReportListParameterService;
+        private readonly ISystemReportParameterService _systemReportParameterService;
 
-        public InlineEditController(IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, IStringLocalizer<MessageResource> localizer, IMemoryCache memoryCache, ISystemUserService userService, ISystemTranslateService systemTranslateService, IMessageGroupService messageGroupService, ISystemNavigationMapTypeService systemNavigationMapTypeService, ISchedulerActionService schedulerActionService, ISchedulerPlanService schedulerPlanService, ISystemModelService systemModelService, ISystemModelPropertyService systemModelPropertyService, ISupportTicketingSupporterService supportTicketingSupporterService, ISupportTicketingTypeService supportTicketingTypeService, ISystemRouteService systemRouteService, ISystemReportConnectionService systemReportConnection)
+        public InlineEditController(IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, IStringLocalizer<MessageResource> localizer, IMemoryCache memoryCache, ISystemUserService userService, ISystemTranslateService systemTranslateService, IMessageGroupService messageGroupService, ISystemNavigationMapTypeService systemNavigationMapTypeService, ISchedulerActionService schedulerActionService, ISchedulerPlanService schedulerPlanService, ISystemModelService systemModelService, ISystemModelPropertyService systemModelPropertyService, ISupportTicketingSupporterService supportTicketingSupporterService, ISupportTicketingTypeService supportTicketingTypeService, ISystemRouteService systemRouteService, ISystemReportConnectionService systemReportConnection, ISystemReportQueryDataService systemReportQueryDataService, ISystemReportListParameterService systemReportListParameterService, ISystemReportParameterService systemReportParameterService)
         : base(unitOfWork, systemHub, localizer)
         {
             _memoryCache = memoryCache;
@@ -57,6 +60,9 @@ namespace MES.Mvc.Controllers
             _supportTicketingTypeService = supportTicketingTypeService;
             _systemRouteService = systemRouteService;
             _systemReportConnection = systemReportConnection;
+            _systemReportQueryDataService = systemReportQueryDataService;
+            _systemReportListParameterService = systemReportListParameterService;
+            _systemReportParameterService = systemReportParameterService;
         }
 
         [HttpPost]
@@ -490,5 +496,87 @@ namespace MES.Mvc.Controllers
             }
             return Json(true);
         }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Save Inline Edit System Report Query Data")]
+        [ActionFunction("System Report Query Data", "InlineEditVM")]
+        public async Task<IActionResult> SystemReportQueryDataSearchModel(InlineEditVM input)
+        {
+            var item = await _systemReportQueryDataService.Find(input.RowId);
+            if (item == null)
+                return NotFound();
+
+            if (input.Column == "Title")
+                item.Title = input.Value;
+            else if (input.Column == "QueryString")
+                item.QueryString = input.Value;
+
+            try
+            {
+                await _systemReportQueryDataService.Update(item);
+                await SaveChanges();
+            }
+            catch (Exception e)
+            {
+                return StatusCode(500, e.Message);
+            }
+            return Json(true);
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Save Inline Edit System Report List Parameter")]
+        [ActionFunction("System Report List Parameter", "InlineEditVM")]
+        public async Task<IActionResult> SystemReportListParameterSearchModel(InlineEditVM input)
+        {
+            var item = await _systemReportListParameterService.Find(input.RowId);
+            if (item == null)
+                return NotFound();
+
+            if (input.Column == "ListKey")
+                item.ListKey = input.Value;
+            else if (input.Column == "ListValue")
+                item.ListValue = input.Value;
+
+            try
+            {
+                await _systemReportListParameterService.Update(item);
+                await SaveChanges();
+            }
+            catch (Exception e)
+            {
+                return StatusCode(500, e.Message);
+            }
+            return Json(true);
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Save Inline Edit System Report Parameter")]
+        [ActionFunction("System Report Parameter", "InlineEditVM")]
+        public async Task<IActionResult> SystemReportParameterSearchModel(InlineEditVM input)
+        {
+            var item = await _systemReportParameterService.Find(input.RowId);
+            if (item == null)
+                return NotFound();
+
+            if (input.Column == "Title")
+                item.Title = input.Value;
+            else if (input.Column == "ParameterType")
+                item.ParameterType = Convert.ToInt32(input.Value).GetEnumValue<SystemReportParameterType>();
+
+            try
+            {
+                await _systemReportParameterService.Update(item);
+                await SaveChanges();
+            }
+            catch (Exception e)
+            {
+                return StatusCode(500, e.Message);
+            }
+            return Json(true);
+        }
+
     }
 }

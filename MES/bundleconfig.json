@@ -448,5 +448,17 @@
     "inputFiles": [
       "wwwroot/js/report/system-report-query-data.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/report/system-report-list-parameter.min.js",
+    "inputFiles": [
+      "wwwroot/js/report/system-report-list-parameter.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/report/system-report-parameter.min.js",
+    "inputFiles": [
+      "wwwroot/js/report/system-report-parameter.js"
+    ]
   }
 ]

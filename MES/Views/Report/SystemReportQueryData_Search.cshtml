@@ -30,7 +30,7 @@
 <div>
     <div class="card-body">
         <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="@nameof(SystemReportQueryDataViewModel)"
-               data-url="@Url.Action("SystemReportConnection_Search")" data-model="@nameof(SystemReportQueryDataSearchModel)" data-sort-column="@data.SearchDataResponse.SortBy" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="@data.SearchDataResponse.SortType" data-edit-controller="@data.SearchDataResponse.TargetControllerForEditUrl">
+               data-url="@Url.Action("SystemReportQueryData_Search")" data-model="@nameof(SystemReportQueryDataSearchModel)" data-sort-column="@data.SearchDataResponse.SortBy" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="@data.SearchDataResponse.SortType" data-edit-controller="@data.SearchDataResponse.TargetControllerForEditUrl">
             <thead>
                 <tr>
                     <th class="d-none">@Localizer["Select"]</th>
@@ -52,7 +52,7 @@
                         </td>
                         <td>@i</td>
 
-                        <td data-td="Title" class="h6 editable" data-initial-val="@item.Title" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Key">@item.Title</td>
+                        <td data-td="Title" class="h6 editable" data-initial-val="@item.Title" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Title">@item.Title</td>
 
                         <td data-td="QueryString" class="h6 editable" data-initial-val="@item.QueryString" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="QueryString">@item.QueryString</td>
 
@@ -84,7 +84,7 @@
         <div class="container">
             <div class="row overflow-auto">
                 <div class="col-auto text-md-center mb-2 mb-sm-0">
-                    @Html.PagedListPager(data, page => Url.Action("SystemReportQueryString_Search", new PagedListRequestModel
+                    @Html.PagedListPager(data, page => Url.Action("SystemReportQueryData_Search", new PagedListRequestModel
             {
                 Input = string.IsNullOrWhiteSpace(data.SearchDataResponse.Input) ? null : data.SearchDataResponse.Input.Split(";;;"),
                 PageNumber = page,

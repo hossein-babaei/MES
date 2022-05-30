@@ -32,8 +32,10 @@ namespace MES.Mvc.Controllers
         private readonly GenerateViewNotification _notification;
         private readonly IViewEngineService _viewEngineService;
         private readonly ISystemReportQueryDataService _systemReportQueryDataService;
+        private readonly ISystemReportListParameterService _systemReportListParameterService;
+        private readonly ISystemReportParameterService _systemReportParameterService;
 
-        public ReportController(IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, IAdvancedSearch advancedSearch, IHubContext<SystemHub> systemHub, ISystemReportConnectionService reportConnectionService, GenerateViewNotification notification, IViewEngineService viewEngineService, ISystemReportQueryDataService systemReportQueryDataService)
+        public ReportController(IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, IAdvancedSearch advancedSearch, IHubContext<SystemHub> systemHub, ISystemReportConnectionService reportConnectionService, GenerateViewNotification notification, IViewEngineService viewEngineService, ISystemReportQueryDataService systemReportQueryDataService, ISystemReportListParameterService systemReportListParameterService, ISystemReportParameterService systemReportParameterService)
             : base(unitOfWork, systemHub, localizer)
         {
             _advancedSearch = advancedSearch;
@@ -41,6 +43,8 @@ namespace MES.Mvc.Controllers
             _notification = notification;
             _viewEngineService = viewEngineService;
             _systemReportQueryDataService = systemReportQueryDataService;
+            _systemReportListParameterService = systemReportListParameterService;
+            _systemReportParameterService = systemReportParameterService;
         }
 
         #region SystemReportConnection
@@ -238,6 +242,204 @@ namespace MES.Mvc.Controllers
         public async Task<IActionResult> EditSystemReportQueryData(SystemReportQueryDataViewModel s)
         {
             var result = TranslateMessage(await _systemReportQueryDataService.Update(s));
+
+            try
+            {
+                await SaveChanges();
+                result.Add(SuccessMessage());
+            }
+            catch (Exception e)
+            {
+                result.Add(ExceptionMessage(e.Message));
+            }
+            TempData.Put("NotificationList", result);
+
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+        #endregion
+
+        #region SystemReportListParameter
+        [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
+        [Display(Name = "System Report List Parameter")]
+        [ActionFunction("System Report List Parameter", "SystemReportListParameterViewModel")]
+        public async Task<IActionResult> SystemReportListParameter(int? p, int? size)
+        {
+            int pageNum = p ?? 1;
+            int pageSize = size ?? PagedListDefaults.GetPageSize();
+
+            ViewData["Data"] = await _systemReportListParameterService.GetAll(pageNum, pageSize);
+
+            ViewData["Html"] = await _viewEngineService.RenderViewToStringAsync(ControllerContext, ViewData, "~/Views/Report/SystemReportListParameter.cshtml", new SystemReportListParameterViewModel(), ViewEngineDataCacheLocation.None);
+            return View("View");
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "System Report List Parameter")]
+        [ActionFunction("System Report List Parameter", "PagedListRequestModel")]
+        public async Task<IActionResult> SystemReportListParameter_Search(PagedListRequestModel request)
+        {
+            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
+            var data = await _systemReportListParameterService.GetAll(request, _advancedSearch.MakeQuery(request.Input, "SystemReportListParameter"));
+
+            ViewData["Data"] = data;
+            return Ok(await _viewEngineService.RenderPartialToStringAsync
+                (ControllerContext, ViewData, "~/Views/Report/SystemReportListParameter_Search.cshtml", new SystemReportListParameterViewModel(), ViewEngineDataCacheLocation.None));
+        }
+
+        [HttpGet]
+        [Display(Name = "Create System Report List Parameter")]
+        public async Task<IActionResult> CreateSystemReportListParameter()
+        {
+            return Ok(await _viewEngineService.RenderPartialToStringAsync(ControllerContext, ViewData, "~/Views/Report/Create/SystemReportListParameter.cshtml", new SystemReportListParameterViewModel(), ViewEngineDataCacheLocation.None));
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Create)]
+        [Display(Name = "Create System Report List Parameter")]
+        [ActionFunction("System Report List Parameter", "SystemReportListParameterViewModel")]
+        public async Task<IActionResult> CreateSystemReportListParameter(SystemReportListParameterViewModel s)
+        {
+            var result = TranslateMessage(await _systemReportListParameterService.Create(s));
+            try
+            {
+                await SaveChanges();
+                result.Add(SuccessMessage());
+                TempData.Put("NotificationList", result);
+            }
+            catch (Exception e)
+            {
+                result.Add(ExceptionMessage(e.Message));
+                TempData.Put("NotificationList", result);
+            }
+
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
+        [Display(Name = "Edit System Report List Parameter")]
+        [ActionFunction("System Report List Parameter")]
+        public async Task<IActionResult> EditSystemReportListParameter(string id)
+        {
+            var item = await _systemReportListParameterService.Find(id);
+
+            return Ok(await _viewEngineService.RenderPartialToStringAsync
+                (ControllerContext, ViewData, "~/Views/Report/Edit/SystemReportListParameter.cshtml", item, ViewEngineDataCacheLocation.Model));
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.PostUpdate)]
+        [Display(Name = "Save Edit System Report List Parameter")]
+        [ActionFunction("System Report List Parameter", "SystemReportListParameterViewModel")]
+        public async Task<IActionResult> EditSystemReportListParameter(SystemReportListParameterViewModel s)
+        {
+            var result = TranslateMessage(await _systemReportListParameterService.Update(s));
+
+            try
+            {
+                await SaveChanges();
+                result.Add(SuccessMessage());
+            }
+            catch (Exception e)
+            {
+                result.Add(ExceptionMessage(e.Message));
+            }
+            TempData.Put("NotificationList", result);
+
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Get Report List Parameters Partial")]
+        [ActionFunction("System Report List Parameter")]
+        public async Task<IActionResult> GetReportListParametersPartial(long? selected)
+        {
+            ViewData["SelectedId"] = selected;
+            return PartialView("_ReportListParametersSelect", await _systemReportListParameterService.Get());
+        }
+        #endregion
+
+        #region SystemReportParameter
+        [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
+        [Display(Name = "System Report Parameter")]
+        [ActionFunction("System Report Parameter", "SystemReportParameterViewModel")]
+        public async Task<IActionResult> SystemReportParameter(int? p, int? size)
+        {
+            int pageNum = p ?? 1;
+            int pageSize = size ?? PagedListDefaults.GetPageSize();
+
+            ViewData["Data"] = await _systemReportParameterService.GetAll(pageNum, pageSize);
+
+            ViewData["Html"] = await _viewEngineService.RenderViewToStringAsync(ControllerContext, ViewData, "~/Views/Report/SystemReportParameter.cshtml", new SystemReportParameterViewModel(), ViewEngineDataCacheLocation.None);
+            return View("View");
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "System Report Query Data")]
+        [ActionFunction("System Report Query Data", "PagedListRequestModel")]
+        public async Task<IActionResult> SystemReportParameter_Search(PagedListRequestModel request)
+        {
+            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
+            var data = await _systemReportParameterService.GetAll(request, _advancedSearch.MakeQuery(request.Input, "SystemReportParameter"));
+
+            ViewData["Data"] = data;
+            return Ok(await _viewEngineService.RenderPartialToStringAsync
+                (ControllerContext, ViewData, "~/Views/Report/SystemReportParameter_Search.cshtml", new SystemReportParameterViewModel(), ViewEngineDataCacheLocation.None));
+        }
+
+        [HttpGet]
+        [Display(Name = "Create System Report Parameter")]
+        public async Task<IActionResult> CreateSystemReportParameter()
+        {
+            return Ok(await _viewEngineService.RenderPartialToStringAsync(ControllerContext, ViewData, "~/Views/Report/Create/SystemReportParameter.cshtml", new SystemReportParameterViewModel(), ViewEngineDataCacheLocation.None));
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Create)]
+        [Display(Name = "Create System Report Parameter")]
+        [ActionFunction("System Report Parameter", "SystemReportParameterViewModel")]
+        public async Task<IActionResult> CreateSystemReportParameter(SystemReportParameterViewModel s)
+        {
+            var result = TranslateMessage(await _systemReportParameterService.Create(s));
+            try
+            {
+                await SaveChanges();
+                result.Add(SuccessMessage());
+                TempData.Put("NotificationList", result);
+            }
+            catch (Exception e)
+            {
+                result.Add(ExceptionMessage(e.Message));
+                TempData.Put("NotificationList", result);
+            }
+
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
+        [Display(Name = "Edit System Report Parameter")]
+        [ActionFunction("System Report Parameter")]
+        public async Task<IActionResult> EditSystemReportParameter(string id)
+        {
+            var item = await _systemReportParameterService.Find(id);
+
+            return Ok(await _viewEngineService.RenderPartialToStringAsync
+                (ControllerContext, ViewData, "~/Views/Report/Edit/SystemReportParameter.cshtml", item, ViewEngineDataCacheLocation.Model));
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.PostUpdate)]
+        [Display(Name = "Save Edit System Report Parameter")]
+        [ActionFunction("System Report Parameter", "SystemReportParameterViewModel")]
+        public async Task<IActionResult> EditSystemReportParameter(SystemReportParameterViewModel s)
+        {
+            var result = TranslateMessage(await _systemReportParameterService.Update(s));
 
             try
             {
