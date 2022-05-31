@@ -226,7 +226,7 @@
         <script src="~/js/enums.min.js" asp-append-version="true"></script>
         <script src="~/js/layout.min.js" asp-append-version="true"></script>
     </environment>
-    @if (ViewData["ExcludeAdvancedSearch"] is null)
+    @*@if (TempData["ExcludeAdvancedSearch"] is null)
     {
         <environment include="Development">
             <script src="~/js/advanced-search.js" asp-append-version="true"></script>
@@ -234,7 +234,7 @@
         <environment exclude="Development">
             <script src="~/js/advanced-search.min.js" asp-append-version="true"></script>
         </environment>
-    }
+    }*@
     <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js"></script>
     <script src="~/js/system-hub.js" asp-append-version="true"></script>
     <script src="~/js/ticket-hub.js" asp-append-version="true"></script>

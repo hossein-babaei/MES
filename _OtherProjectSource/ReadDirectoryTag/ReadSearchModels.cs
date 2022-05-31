@@ -199,8 +199,8 @@ namespace ReadDirectoryTag
                         {
                             if (isEnum)
                             {
-                                relType = SystemModelPropertyRelationType.None;
-                                type = $"{enumName}|enumList";
+                                relType = SystemModelPropertyRelationType.EnumList;
+                                type = enumName;
                                 isEnum = false;
                             }
                             else
@@ -210,8 +210,8 @@ namespace ReadDirectoryTag
                         {
                             if (isEnum)
                             {
-                                relType = SystemModelPropertyRelationType.None;
-                                type = $"{type.Replace("?", "")}|enum";
+                                relType = SystemModelPropertyRelationType.Enum;
+                                type = type.Replace("?", "");
                                 isEnum = false;
                             }
                             else

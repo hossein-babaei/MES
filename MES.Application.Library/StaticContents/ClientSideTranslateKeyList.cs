@@ -53,7 +53,8 @@ namespace MES.Application.Library.StaticContents
                 "Alert",
                 "Changes to the data you were editing were applied by the server.",
                 "This page will refresh in",
-                "seconds"
+                "seconds",
+                "Global Search"
             };
         }
     }

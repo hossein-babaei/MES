@@ -26,22 +26,24 @@ Object.freeze(SortType);
 const SystemModelPropertyRelationType = {
     'none': 0,
     'one': 1,
-    'many': 2
+    'many': 2,
+    'enum': 3,
+    'enumList': 4
 }
 Object.freeze(SystemModelPropertyRelationType);
 
-const MongoSearchType = {
+const GlobalSearchType = {
     'initial': 0,
     'notInitial': 1
 };
-Object.freeze(MongoSearchType);
+Object.freeze(GlobalSearchType);
 
-const MongoSearchTemplateType = {
+const GlobalSearchTemplateType = {
     'full': 0,
     'partial': 1,
     'fullWithGlue': 2
 }
-Object.freeze(MongoSearchTemplateType);
+Object.freeze(GlobalSearchTemplateType);
 
 const NavigationMapTypes =
 {

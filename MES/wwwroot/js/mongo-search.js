@@ -66,8 +66,8 @@ function showSearchModal() {
     $(modalName).modal('show');
 }
 
-//type of template is MongoSearchTemplateType in enums.js
-//search type is MongoSearchType in enums.js
+//type of template is GlobalSearchTemplateType in enums.js
+//search type is GlobalSearchType in enums.js
 async function makeModalTemplate(modelName, templateType, searchType) {
     let data,
         outputData = { 'Template': '', 'ModalName': '' },
@@ -111,7 +111,7 @@ async function makeModalTemplate(modelName, templateType, searchType) {
         let modalName = '';
 
         let template = '';
-        if (templateType == MongoSearchTemplateType.full || templateType == MongoSearchTemplateType.fullWithGlue) {
+        if (templateType == GlobalSearchTemplateType.full || templateType == GlobalSearchTemplateType.fullWithGlue) {
 
             activeModalCount++;
             modalName = `advanced-search-modal${activeModalCount}`;
@@ -162,7 +162,7 @@ async function makeModalTemplate(modelName, templateType, searchType) {
 </div>
 </div>`;
 
-            if (searchType == MongoSearchType.notInitial) {
+            if (searchType == GlobalSearchType.notInitial) {
                 template = template.replace('[Footer]', `
                     <div class="col-auto">
                         <button class="btn btn-secondary" type="button" data-dismiss="modal" onclick="moveResult(this)">${translate('Done')}</button>
@@ -203,7 +203,7 @@ async function makeModalTemplate(modelName, templateType, searchType) {
 
         //making [FormContent1] html
         let formContentTemplate = '';
-        if (templateType == MongoSearchTemplateType.full) {
+        if (templateType == GlobalSearchTemplateType.full) {
             formContentTemplate = `
                     <div class="col-4">
                         <div class="form-group">
@@ -260,7 +260,7 @@ async function makeModalTemplate(modelName, templateType, searchType) {
         formContentTemplate = formContentTemplate.replace('[SelectOptions]', options);
 
         let divClass = 'col-3';
-        if (templateType == MongoSearchTemplateType.full)
+        if (templateType == GlobalSearchTemplateType.full)
             divClass = 'col-4';
         formContentTemplate += ` 
                 <div class="${divClass}">
@@ -403,9 +403,9 @@ async function getSearchModal(model) {
     let data,
         inputData = $(`#${currentTableId}`).next().val();
     if (inputData == '')
-        data = await makeModalTemplate(model, MongoSearchTemplateType.full, MongoSearchType.initial);
+        data = await makeModalTemplate(model, GlobalSearchTemplateType.full, GlobalSearchType.initial);
     else
-        data = await makeModalTemplate(model, MongoSearchTemplateType.fullWithGlue, MongoSearchType.initial);
+        data = await makeModalTemplate(model, GlobalSearchTemplateType.fullWithGlue, GlobalSearchType.initial);
 
 
     $('body').append(data.Template);
@@ -880,7 +880,7 @@ async function newSearchCondition() {
         //remove old form
         $(lastForm).parent().remove();
         //get new condition template
-        let template = await (await makeModalTemplate(activeModal.data('model'), MongoSearchTemplateType.partial, MongoSearchType.notInitial)).Template;
+        let template = await (await makeModalTemplate(activeModal.data('model'), GlobalSearchTemplateType.partial, GlobalSearchType.notInitial)).Template;
         activeModal.find('.modal-body').append(template);
     } else {
         $(lastForm).find('input[name=Keyword]').focus();
@@ -945,7 +945,7 @@ async function searchInRelation(t) {
     const columnType = $(t).parents('form').find('input[name=ColumnType]').val(),
         columnName = columnType.replace('ICollection<', '').replace('>', '').replace('List<', '');
 
-    const data = await makeModalTemplate(columnName, MongoSearchTemplateType.full, MongoSearchType.notInitial);
+    const data = await makeModalTemplate(columnName, GlobalSearchTemplateType.full, GlobalSearchType.notInitial);
 
     $('body').append(data.Template);
     modalName = '#' + data.ModalName;

@@ -6,10 +6,15 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="obj\**" />
     <Compile Remove="wwwroot\js\management\**" />
+    <Content Remove="obj\**" />
     <Content Remove="wwwroot\js\management\**" />
+    <EmbeddedResource Remove="obj\**" />
     <EmbeddedResource Remove="wwwroot\js\management\**" />
+    <None Remove="obj\**" />
     <None Remove="wwwroot\js\management\**" />
+    <TypeScriptCompile Remove="obj\**" />
   </ItemGroup>
 
   <ItemGroup>

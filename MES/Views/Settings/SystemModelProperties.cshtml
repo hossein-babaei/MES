@@ -65,6 +65,10 @@
                             relationType = Localizer["One"];
                         else if (item.RelationType == SystemModelPropertyRelationType.Many)
                             relationType = Localizer["Many"];
+                        else if (item.RelationType == SystemModelPropertyRelationType.Enum)
+                            relationType = Localizer["Enum"];
+                        else if (item.RelationType == SystemModelPropertyRelationType.EnumList)
+                            relationType = Localizer["Enum List"];
 
                         <tr data-row-id="@item.RowId">
                             <td class="d-none">

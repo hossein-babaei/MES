@@ -2,6 +2,7 @@
 @model SystemTranslateManagementViewModel
 
 @{
+    TempData["ExcludeAdvancedSearch"] = true;
     TempData["Title"] = PgLocalizer["System Translate"];
     var data = (IPagedList<SystemTranslateManagementViewModel>)ViewData["Data"];
     var languages = (List<SystemLanguageViewModel>)ViewData["Languages"];
@@ -22,6 +23,7 @@
 }
 
 <div class="scripts">
+    <script src="~/js/global-search.js" asp-append-version="true"></script>
     <script src="~/js/table-inline-edit.js" asp-append-version="true"></script>
     <script src="~/js/settings/system-translate.min.js" asp-append-version="true"></script>
 </div>
@@ -44,7 +46,7 @@
                     <button class="btn btn-secondary" data-toggle="modal" data-target="#op-modal">@Localizer["Operations"]</button>
                 </div>
                 <div class="col-auto">
-                    <button class="btn btn-secondary search-btn" onclick="advancedSearch('SystemTranslateSearchModel')">@Localizer["Search"]</button>
+                    <button class="btn btn-secondary search-btn" onclick="globalSearch('SystemTranslateSearchModel')">@Localizer["Search"]</button>
                     @*<button class="btn btn-dark" data-toggle="modal" data-target="#search-modal">@Localizer["Search"]</button>*@
                 </div>
             </div>

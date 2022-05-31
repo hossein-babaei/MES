@@ -43,6 +43,14 @@
                                          @if (Model.RelationType.Equals((byte)SystemModelPropertyRelationType.Many)) { <text> selected="selected" </text> }>
                                     @Localizer["Many"]
                                 </!option>
+                                <!option value="@((byte)SystemModelPropertyRelationType.Enum)"
+                                         @if (Model.RelationType.Equals((byte)SystemModelPropertyRelationType.Enum)) { <text> selected="selected" </text> }>
+                                    @Localizer["Enum"]
+                                </!option>
+                                <!option value="@((byte)SystemModelPropertyRelationType.EnumList)"
+                                         @if (Model.RelationType.Equals((byte)SystemModelPropertyRelationType.EnumList)) { <text> selected="selected" </text> }>
+                                    @Localizer["EnumList"]
+                                </!option>
                             </select>
                             <span asp-validation-for="RelationType" class="text-danger"></span>
                         </div>

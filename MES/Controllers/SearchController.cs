@@ -21,6 +21,7 @@ using MES.Domain.Base.Interfaces;
 using Microsoft.AspNetCore.SignalR;
 using MES.Hubs;
 using MES.Application.ViewModels.Template;
+using System.Globalization;
 
 namespace MES.Mvc.Controllers
 {
@@ -70,6 +71,73 @@ namespace MES.Mvc.Controllers
             return Json(res.OrderBy(a => a.Value));
         }
 
+        [HttpPost("/global-search")]
+        public async Task<IActionResult> GlobalSearchContent(string modelName)
+        {
+            var models = _memoryCache.Get<List<SystemSearchModelsCacheModel>>(MemoryCacheIds.SystemSearchModel.ToString());
+            var model = models.Where(a => a.Name.ToLower().Equals(modelName.ToLower())).FirstOrDefault();
+
+            if (model == null) return NotFound();
+
+            #region Handling model properties permissions
+            var modelProperties = new List<SystemSearchModelPropertyCacheModel>();
+            var userPermissions = _memoryCache.Get<List<UserSecurityTreeModelModel>>($"{MemoryCacheIds.UserPermissionModels}-{User.Identity.Name}");
+            string searchName = model.Name.Replace("SearchModel", "");
+            var modelPermission = userPermissions.Where(a => a.ModelName.Equals(searchName + "ViewModel") || a.ModelName.Equals(searchName)).ToList();
+
+            foreach (var item in model.Properties)
+            {
+                var isDeny = false;
+                var propertyAccess = modelPermission.Select(a => a.UserSecurityTreeModelPropertyModels.Where(a => a.PropertyName.Equals(item.Name)).SingleOrDefault()).ToList();
+                if (propertyAccess.Any())
+                {
+                    foreach (var access in propertyAccess.Where(a => a is not null))
+                    {
+                        if (access.AccessType == SystemPermissionTypes.Deny)
+                        {
+                            isDeny = true;
+                            break;
+                        }
+                    }
+
+                    if (!isDeny)
+                        modelProperties.Add(item);
+                }
+            }
+            model.Properties = modelProperties;
+            #endregion
+
+            List<string> translateKeys = new();
+            foreach (var prop in model.Properties)
+                translateKeys.Add(model.Name + "**" + prop.Name);
+
+            model.Properties = model.Properties.ToList();
+            var defaultColumn = model.Properties.Single(a => a.Name.Equals(model.DefaultSelectedProperty));
+            var enumValues = new List<EnumNameValuePairViewModel>();
+
+            if (defaultColumn.RelationType == SystemModelPropertyRelationType.Enum || defaultColumn.RelationType == SystemModelPropertyRelationType.EnumList)
+            {
+                var cachedEnumDataString = await _distributedCache.GetStringAsync(DistributedCacheIds.SystemEnums.ToString());
+                var cachedEnumData = JsonConvert.DeserializeObject<List<EnumWithValueCollectionModel>>(cachedEnumDataString);
+                var enumData = cachedEnumData.Where(a => a.Name.Equals(defaultColumn.Type)).Select(a => a.EnumValues).FirstOrDefault();
+
+                enumValues = _autoMapper.Map<List<SystemEnumValueModel>, List<EnumNameValuePairViewModel>>(enumData);
+            }
+
+            var currentLanguageId = await _systemLanguageService.GetLanguageIdByCultureName(CultureInfo.CurrentCulture.Name);
+            var translates = await _systemTranslateService.GetTranslatesByKeys(translateKeys, SystemTranslateTypes.DataAnnotations, currentLanguageId.Value, $"{model.Name}**");
+            if (translates.Count == 0)
+            {
+                var translateList = new List<(string Key, string Translate)>();
+                foreach (var key in translateKeys)
+                    translateList.Add(new(key, key.Split("**")[1]));
+
+                return Json(new { Model = model, Translates = translateList, EnumValues = enumValues });
+            }
+            else
+                return Json(new { Model = model, Translates = translates, EnumValues = enumValues });
+        }
+
         [HttpPost("/advanced-search")]
         public async Task<IActionResult> AdvancedSearchContent(string modelName, string type)
         {
@@ -80,11 +148,12 @@ namespace MES.Mvc.Controllers
 
             data.Properties = data.Properties.ToList();
             var defaultColumn = data.Properties.Single(a => a.Name.Equals(data.DefaultSelectedProperty));
-            if (defaultColumn.RelationType.Equals(SystemModelPropertyRelationType.None) && (defaultColumn.Type.ToLower().Contains("|enum") || defaultColumn.Type.ToLower().Contains("|commaseparatedenum")))
+
+            if (defaultColumn.RelationType == SystemModelPropertyRelationType.Enum || defaultColumn.RelationType == SystemModelPropertyRelationType.EnumList)
             {
                 var cachedEnumDataString = await _distributedCache.GetStringAsync(DistributedCacheIds.SystemEnums.ToString());
                 var cachedEnumData = JsonConvert.DeserializeObject<List<EnumWithValueCollectionModel>>(cachedEnumDataString);
-                var enumData = cachedEnumData.Where(a => a.Name.Equals(defaultColumn.Type.Replace("|enum", ""))).Select(a => a.EnumValues).FirstOrDefault();
+                var enumData = cachedEnumData.Where(a => a.Name.Equals(defaultColumn.Type)).Select(a => a.EnumValues).FirstOrDefault();
 
                 var enumValues = _autoMapper.Map<List<SystemEnumValueModel>, List<EnumNameValuePairViewModel>>(enumData);
 

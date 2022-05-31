@@ -150,7 +150,9 @@
     {
         None,
         One,
-        Many
+        Many,
+        Enum,
+        EnumList
     }
 
     public enum AdvancedSearchGlue
