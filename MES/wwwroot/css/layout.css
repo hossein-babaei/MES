@@ -56,6 +56,78 @@
     }
 }
 
+.pulsate-bck {
+    -webkit-animation: pulsate-bck 1000ms ease-in-out infinite both;
+    animation: pulsate-bck 1000ms ease-in-out infinite both;
+}
+
+@-webkit-keyframes pulsate-bck {
+    0% {
+        -webkit-transform: scale(1);
+        transform: scale(1);
+    }
+
+    50% {
+        -webkit-transform: scale(0.9);
+        transform: scale(0.9);
+    }
+
+    100% {
+        -webkit-transform: scale(1);
+        transform: scale(1);
+    }
+}
+
+@keyframes pulsate-bck {
+    0% {
+        -webkit-transform: scale(1);
+        transform: scale(1);
+    }
+
+    50% {
+        -webkit-transform: scale(0.9);
+        transform: scale(0.9);
+    }
+
+    100% {
+        -webkit-transform: scale(1);
+        transform: scale(1);
+    }
+}
+
+.blink-2 {
+    -webkit-animation: blink-2 1000ms infinite both;
+    animation: blink-2 1000ms infinite both;
+}
+
+@-webkit-keyframes blink-2 {
+    0% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.2;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+@keyframes blink-2 {
+    0% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.2;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
 .xxs {
     font-size: 0.675rem
 }
@@ -161,6 +233,10 @@
 
 .pointer, th[data-col] {
     cursor: pointer
+}
+
+.move {
+    cursor: move
 }
 
 .font-xxs {
@@ -1138,8 +1214,27 @@ table.sortable td.edited::after {
         padding:10px
     }
 
+.h-container{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
 
+.h-container-center{
+    align-items: center;
+}
 
+.h-container-stretch{
+    align-items: stretch
+}
+
+.h-container-content-center{
+    align-content: center
+}
+
+.h-container-content-space{
+    align-content: space-between
+}
 
 
 

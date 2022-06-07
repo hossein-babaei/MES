@@ -115,7 +115,7 @@ async function makeModalTemplate(modelName, templateType, searchType) {
                 </form>
             </div>
             <div id="playground">
-                <div class="row"></div>
+                <div class="h-container"></div>
             </div>
             <div id="append-result"></div>
         </div>
@@ -861,7 +861,7 @@ async function newSearchCondition(event) {
         let newId = `condition-${Date.now()}`,
             minimizedConditionTitle = generateMinimizedConditionTitle(colName, status, queryType, keyword);
 
-        let minimizedConditionTemplate = `<div class="col-auto min-con-container" id="${newId}">
+        let minimizedConditionTemplate = `<div class="min-con-container" id="${newId}">
                                             <div class="minimized-condition">
                                                 <span class="condition-title">${minimizedConditionTitle}</span>
                                                 <span class="fa fa-times" title="Remove" onclick="removeMinimizedSearchCondition(this)"></span>
@@ -896,15 +896,15 @@ async function searchInRelation(t) {
 }
 
 function addToPlayGround(item) {
-    let pgArea = activeModal.find('#playground .row'),
+    let pgArea = activeModal.find('#playground .h-container'),
         currentItemCount = pgArea.find('.min-con-container').length,
-        gsContainer = `<div class="col-auto">
+        gsContainer = `<div>
 <div class="gs-condition-container">
     <div class="gs-head">
             <div class="gs-glue" data-glue="and" onclick="changeGlue(this)">${translate('and')}</div>
     </div>
     <div class="gs-body">
-        <div class="row">
+        <div class="h-container">
             [Content]
         </div>
     </div>
@@ -918,13 +918,87 @@ function addToPlayGround(item) {
         let lastCondition = pgArea.html();
         pgArea.html(gsContainer.replace('[Content]', lastCondition + item));
     } else {
-        $(pgArea.find('.gs-condition-container')[0]).append(item);
+        $(pgArea.find('.gs-condition-container .gs-body .h-container')[0]).prepend(item);
+        pgArea.find('.condition-title').not('move').addClass('move').attr('draggable', true).attr('ondragstart', 'dragItem(event)').attr('ondragend', 'dragEndHandler(event)');
     }
     //if (currentItemCount == 0)
     //    pgArea.append(item);
     //else {
 
     //}
+}
+
+function dragItem(e) {
+    let itemParent = $(e.currentTarget).parents('.min-con-container'),
+        itemGsContainer = $(e.currentTarget).closest('.gs-condition-container').parent(),
+        parentGsContainer = $(e.currentTarget).parents('.gs-condition-container').parent(),
+        otherItems = $('#playground .min-con-container').not(itemParent),
+        otherGsContainers = $('#playground .gs-condition-container').parent().not(parentGsContainer).find('.gs-head');
+
+    if (itemGsContainer.find('.min-con-container').length == 2) 
+        otherItems = otherItems.not(itemGsContainer.find('.min-con-container'));
+
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('item-id', itemParent.attr('id'));
+
+    otherGsContainers.attr('ondrop', `dropItem(event, 'container')`).attr('ondragover', `allowItemDrop(event)`).addClass('blink-2');
+    otherItems.attr('ondrop', `dropItem(event, 'item')`).attr('ondragover', `allowItemDrop(event)`).addClass('pulsate-bck');
+
+    logThis(e);
+
+    
+}
+
+function dragEndHandler(e) {
+    $('.blink-2').removeClass('blink-2').attr('ondrop', '').attr('ondragover', '');
+    $('.pulsate-bck').removeClass('pulsate-bck').attr('ondrop', '').attr('ondragover', '');
+}
+
+function allowItemDrop(e) {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move'
+}
+/*$(dropped).detach().css({ top: 0, left: 0 }).appendTo(ruleBoxContainer)*/
+function dropItem(e, type) {
+    let itemId = e.dataTransfer.getData('item-id'),
+        itemObj = $(`#${itemId}`),
+        itemParentGsContainer = itemObj.closest('.gs-condition-container').parent(),
+        itemParentGsContainerBody = $(`#${itemId}`).closest('.gs-body > div');
+
+    if (type == 'item') {
+        let targetItem = $(e.currentTarget),
+            targetParentGsContainer = $(e.currentTarget).closest('.gs-condition-container').parent();
+
+        makeNewGsConditionContainer(itemObj.prop('outerHTML'), targetItem);
+
+        itemObj.remove();
+        targetItem.remove();
+        //if (itemParentGsContainer.find('.min-con-container').length == 1) {
+        //    itemParentGsContainer.replaceWith(itemParentGsContainer.find('.min-con-container').prop('outerHTML'));
+        //}
+        if (itemParentGsContainerBody.children().length == 1) {
+            itemParentGsContainer.replaceWith(itemParentGsContainerBody.children().prop('outerHTML'));
+        }
+    } else {
+
+    }
+}
+
+function makeNewGsConditionContainer(item, targetItem) {
+    targetParentGsContainer = targetItem.closest('.gs-condition-container .gs-body > div');
+    targetParentGsContainer.append(`<div>
+<div class="gs-condition-container">
+    <div class="gs-head">
+            <div class="gs-glue" data-glue="and" onclick="changeGlue(this)">${translate('and')}</div>
+    </div>
+    <div class="gs-body">
+        <div class="h-container">
+            ${targetItem.prop('outerHTML') + item}
+        </div>
+    </div>
+</div>
+</div>`);
+    targetParentGsContainer.find('.condition-title').not('move').addClass('move').attr('draggable', true).attr('ondragstart', 'dragItem(event)').attr('ondragend', 'dragEndHandler(event)');
 }
 
 function changeGlue(tag) {
