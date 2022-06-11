@@ -3,7 +3,7 @@
 
 let activeModal, activeModalCount = 0, zIndex = 1050, lastSortColumn = '', currentTableId = '', tableCacheName = '', tableColumns = [];
 
-function showSearchModal() {
+async function showSearchModal() {
     activeModal.on('hidden.bs.modal', function (event) {
         activeModalCount--;
         zIndex--;
@@ -32,11 +32,19 @@ function showSearchModal() {
     });
 
     $(modalName).modal('show');
+
+    //prevent form from submitting with enter key
+    activeModal.find('form').on('submit', async (e) => {
+        e.preventDefault();
+        await newSearchCondition();
+    });
+
+    setTimeout(() => { activeModal.find('.keyword input').focus(); }, 600);
 }
 
 //type of template is GlobalSearchTemplateType in enums.js
 //search type is GlobalSearchType in enums.js
-async function makeModalTemplate(modelName, templateType, searchType) {
+async function makeModalTemplate(modelName, templateType, searchType, defaultColParam = '', defaultConditionType = '') {
     let data,
         outputData = { 'Template': '', 'ModalName': '' },
         tableColumnDataIndex = -1;
@@ -168,7 +176,11 @@ async function makeModalTemplate(modelName, templateType, searchType) {
         }
 
 
-        let defaultColumn = data.Model.Properties[data.Model.Properties.findIndex(a => a.Name == data.Model.DefaultSelectedProperty)];
+        let defaultColumn;
+        if (defaultColParam != '') 
+            defaultColumn = data.Model.Properties[data.Model.Properties.findIndex(a => a.Name == defaultColParam)];
+        else 
+            defaultColumn = data.Model.Properties[data.Model.Properties.findIndex(a => a.Name == data.Model.DefaultSelectedProperty)];
 
         let selectedColumnType = defaultColumn.Type,
             selectedRelationType = defaultColumn.RelationType;
@@ -187,7 +199,7 @@ async function makeModalTemplate(modelName, templateType, searchType) {
         let options = '';
         $.each(data.Model.Properties, (i, v) => {
             let selected = '';
-            if (data.Model.DefaultSelectedProperty == v.Name)
+            if (defaultColumn.Name == v.Name)
                 selected = 'selected="selected"';
 
             //finding translate
@@ -226,26 +238,27 @@ async function makeModalTemplate(modelName, templateType, searchType) {
                                 <option value="%a%">${translate('Contains')}</option>
                                 <option value="a%">${translate('Start with')}</option>
                                 <option value="%a">${translate('End with')}</option>
+                                <option value="null">${translate('Equals to Null')}</option>
                                 <option value=">">></option>
                                 <option value="<">&lt;</option>
                                 <option value=">eq">>=</option>
                                 <option value="<eq">&lt;=</option>`;
         } else if (selectedColumnType == "int" || selectedColumnType == "long" || selectedColumnType == "DateTime") {
             options = `<option value="eq">${translate('Equals to')}</option>
+                                <option value="null">${translate('Equals to Null')}</option>
                                 <option value=">">></option>
                                 <option value="<">&lt;</option>
                                 <option value=">eq">>=</option>
                                 <option value="<eq">&lt;=</option>`;
+
         } else if (selectedColumnType == "bool") {
             options = `<option value="%a%">${translate('Contains')}</option>`;
         } else {
-            options = `<option value="eq">${translate('Equals to')}</option>`;
-
-            if (selectedRelationType == SystemModelPropertyRelationType.none)
-                options += `<option value="%a%">${translate('Contains')}</option>`;
-
-            options += `<option value="a%">${translate('Start with')}</option>
+            options = `<option value="eq">${translate('Equals to')}</option>
+                                ${selectedRelationType == SystemModelPropertyRelationType.none ? '<option value="%a%">' + translate('Contains') + '</option>' : ''}
+                                <option value="a%">${translate('Start with')}</option>
                                 <option value="%a">${translate('End with')}</option>
+                                <option value="null">${translate('Equals to Null')}</option>
                                 <option value=">">></option>
                                 <option value="<">&lt;</option>
                                 <option value=">eq">>=</option>
@@ -356,7 +369,7 @@ async function globalSearch(model) {
     if (inputData != '')
         makeSearchConditions();
 
-    showSearchModal();
+    await showSearchModal();
 }
 
 function makeSearchConditions() {
@@ -874,11 +887,17 @@ async function newSearchCondition(event) {
         //remove old form
         form.remove();
         //get new condition template
-        let template = await (await makeModalTemplate(activeModal.data('model'), GlobalSearchTemplateType.partial, GlobalSearchType.notInitial)).Template;
+        let template = await (await makeModalTemplate(activeModal.data('model'), GlobalSearchTemplateType.partial, GlobalSearchType.notInitial, propertyData.Name)).Template;
         activeModal.find('.modal-body .new-row').append(template);
         activeModal.find('.keyword input').focus();
+
+        //prevent form from submitting with enter key
+        activeModal.find('form').on('submit', async (e) => {
+            e.preventDefault();
+            await newSearchCondition();
+        });
     } else {
-        form.find('[name=Keyword]').focus();
+        activeModal.find('.keyword input').focus();
         notify(translate('Form validation was failed. Please review your information.'), 'error');
     }
 }
@@ -893,7 +912,7 @@ async function searchInRelation(t) {
     modalName = '#' + data.ModalName;
     activeModal = $(modalName);
 
-    showSearchModal();
+    await showSearchModal();
 }
 
 function makeNewGsConditionContainer(item, targetItem) {
@@ -910,6 +929,7 @@ function makeNewGsConditionContainer(item, targetItem) {
         </div>
     </div>
 </div>`);
+    containerRemoveButtonHandler();
     targetParentGsContainer.find('.condition-title').not('move').addClass('move').attr('draggable', true).attr('ondragstart', 'dragItem(event)').attr('ondragend', 'itemDragEndHandler(event)');
 }
 
@@ -935,15 +955,15 @@ function addToPlayGround(item) {
     } else if (currentItemCount == 1) {
         let lastCondition = pgArea.html();
         pgArea.html(gsContainer.replace('[Content]', item + lastCondition));
+
+        activeContainerHandler();
     } else {
-        $(pgArea.find('.gs-condition-container .gs-body .h-container')[0]).prepend(item);
+        let activeContainer = $('.gs-head.active').closest('.gs-condition-container').find('> .gs-body > div');
+        activeContainer.prepend(item);
         pgArea.find('.condition-title').not('move').addClass('move').attr('draggable', true).attr('ondragstart', 'dragItem(event)').attr('ondragend', 'itemDragEndHandler(event)');
     }
-    //if (currentItemCount == 0)
-    //    pgArea.append(item);
-    //else {
 
-    //}
+    containerRemoveButtonHandler();
 }
 
 function allowDrop(e) {
@@ -995,14 +1015,19 @@ function dropContainer(e) {
 
     if (!targetItemBody.children().hasClass('gs-condition-container')) {
         let itemId = `gs-container-${Date.now()}`,
+            targetItemConditionGlue = targetItem.find('> .gs-head > .gs-glue').data('glue'),
             newContainer = `
 <div class="gs-condition-container" id="${itemId}">
     <div class="gs-head" draggable="true" ondragstart="dragContainer(event, '${itemId}')" ondragend="containerDragEndHandler(event)">
-            <div class="gs-glue" data-glue="and" onclick="changeGlue(this)">${translate('and')}</div>
+        ${
+                targetItemConditionGlue == 'and' ?
+                '<div class="gs-glue" data-glue="and" onclick="changeGlue(this)">' + translate('and') + '</div>' :
+                '<div class="gs-glue" data-glue="or" onclick="changeGlue(this)">' + translate('or') + '</div>'
+         }
     </div>
     <div class="gs-body">
         <div class="h-container">
-            ${targetItem} ${containerObj.prop('outerHTML')}
+            ${targetItem.prop('outerHTML')} ${containerObj.prop('outerHTML')}
         </div>
     </div>
 </div>`;
@@ -1014,9 +1039,12 @@ function dropContainer(e) {
 
     if (containerParentContainer.find('> .gs-body > div').children().length == 1) 
         containerParentContainer.replaceWith(containerParentContainer.find('> .gs-body > div').children().prop('outerHTML'));
+
+    sortPlaygroundItems()
+    activeContainerHandler();
+    containerRemoveButtonHandler();
 }
 
-/*$(dropped).detach().css({ top: 0, left: 0 }).appendTo(ruleBoxContainer)*/
 function dropItem(e, type) {
     let itemId = e.dataTransfer.getData('item-id'),
         itemObj = $(`#${itemId}`),
@@ -1038,8 +1066,13 @@ function dropItem(e, type) {
 
     }
 
-    if (itemParentGsContainerBody.children().length == 1)
+    if (itemParentGsContainerBody.children().length == 1) {
         itemParentGsContainer.replaceWith(itemParentGsContainerBody.children().prop('outerHTML'));
+        activeContainerHandler();
+    }
+
+    sortPlaygroundItems()
+    containerRemoveButtonHandler();
 }
 
 function containerDragEndHandler(e) {
@@ -1051,6 +1084,64 @@ function itemDragEndHandler(e) {
     $('.blink-2').removeClass('blink-2');
 
     $('.pulsate-bck').attr('ondrop', '').attr('ondragover', '').removeClass('pulsate-bck');
+}
+
+function removeContainer(removeBtn) {
+
+    let container = $(removeBtn).closest('.gs-condition-container');
+    container.replaceWith(container.find('> .gs-body > div').html());
+
+    sortPlaygroundItems()
+    activeContainerHandler();
+}
+
+//to review all containers and check remove button
+function containerRemoveButtonHandler() {
+    $.each($('#playground .gs-condition-container'), (i, v) => {
+        let containerHead = $(v).find('> .gs-head');
+
+        if (i > 0) {
+            if (containerHead.find('.gs-remove').length == 0)
+                containerHead.append(`<div class="gs-remove" onclick="removeContainer(this)"><i class="fa fa-trash"></i></div>`);
+        } else if (i == 0 && containerHead.find('.gs-remove').length > 0) {
+            containerHead.find('.gs-remove').remove();
+        }
+    });
+}
+
+//make last container head active
+function activeContainerHandler() {
+   
+    let containerHeads = $('.gs-head');
+
+    if ($('.gs-head.clicked').length == 0) {
+        containerHeads.removeClass('active');
+        $(containerHeads[0]).addClass('active');
+    }
+
+    if ($('.gs-head.active').length == 0)
+        $(containerHeads[0]).addClass('active');
+}
+
+//switch active container
+$(document).on('click', '.gs-head', function (e) {
+    if ($(e.target).hasClass('gs-head')) {
+        $('.gs-head').removeClass('active').removeClass('clicked');
+        $(this).addClass('active').addClass('clicked');
+    }
+});
+
+function sortPlaygroundItems() {
+    let itemContainers = $('.gs-body > div');
+    $.each(itemContainers, (i, v) => {
+        let items = $(v).find('> .min-con-container'),
+            containers = $(v).find('> .gs-condition-container');
+
+        if (containers.length > 0) {
+            $(v).html(items);
+            $(v).append(containers);
+        }
+    });
 }
 
 function changeGlue(tag) {
