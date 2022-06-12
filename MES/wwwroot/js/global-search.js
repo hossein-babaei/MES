@@ -1,6 +1,38 @@
 ﻿const ascIcon = '<i class="text-primary fa fa-long-arrow-up sort-icon"></i>',
     descIcon = '<i class="text-primary fa fa-long-arrow-down sort-icon"></i>';
 
+//class DocumentSearchModel {
+//    constructor(modalIndex, containers = []) {
+//        this.ModalIndex = modalIndex;
+//        this.Containers = containers;
+//    }
+//}
+
+//class ContainersModel {
+//    constructor(id, containers = [], items = []) {
+//        this.Id = id;
+//        this.Containers = containers;
+//        this.Items = items;
+//    }
+
+//    //type of containers must be ContainersModel
+//}
+
+//class ItemsModel {
+//    constructor(id, parentId, column, columnType, status, operator, keyword, year = '0', month = '0', day = '0') {
+//        this.Id = id;
+//        this.ParentId = parentId;
+//        this.Column = column;
+//        this.ColumnType = columnType;
+//        this.Status = status;
+//        this.operator = operator;
+//        this.Keyword = keyword;
+//        this.Year = year;
+//        this.Month = month;
+//        this.Day = day;
+//    }
+//}
+
 let activeModal, activeModalCount = 0, zIndex = 1050, lastSortColumn = '', currentTableId = '', tableCacheName = '', tableColumns = [];
 
 async function showSearchModal() {
@@ -227,7 +259,7 @@ async function makeModalTemplate(modelName, templateType, searchType, defaultCol
                 <div class="col-4">
                     <div class="form-group">
                         <label class="label-sm">${translate('Type')}</label>
-                        <select name="Type" class="form-control form-control-sm">
+                        <select name="Type" class="form-control form-control-sm" onchange="searchoperatorChangeHandler(this, ${SearchFormContentType.SearchForm})">
                             [SelectOptions]
                         </select>
                     </div>
@@ -238,14 +270,14 @@ async function makeModalTemplate(modelName, templateType, searchType, defaultCol
                                 <option value="%a%">${translate('Contains')}</option>
                                 <option value="a%">${translate('Start with')}</option>
                                 <option value="%a">${translate('End with')}</option>
-                                <option value="null">${translate('Equals to Null')}</option>
+                                <option value="null">${translate('Equals to Empty')}</option>
                                 <option value=">">></option>
                                 <option value="<">&lt;</option>
                                 <option value=">eq">>=</option>
                                 <option value="<eq">&lt;=</option>`;
         } else if (selectedColumnType == "int" || selectedColumnType == "long" || selectedColumnType == "DateTime") {
             options = `<option value="eq">${translate('Equals to')}</option>
-                                <option value="null">${translate('Equals to Null')}</option>
+                                ${selectedColumnType != 'DateTime' ? `<option value="null">${translate('Equals to Empty')}</option>` : ''}
                                 <option value=">">></option>
                                 <option value="<">&lt;</option>
                                 <option value=">eq">>=</option>
@@ -258,7 +290,7 @@ async function makeModalTemplate(modelName, templateType, searchType, defaultCol
                                 ${selectedRelationType == SystemModelPropertyRelationType.none ? '<option value="%a%">' + translate('Contains') + '</option>' : ''}
                                 <option value="a%">${translate('Start with')}</option>
                                 <option value="%a">${translate('End with')}</option>
-                                <option value="null">${translate('Equals to Null')}</option>
+                                <option value="null">${translate('Equals to Empty')}</option>
                                 <option value=">">></option>
                                 <option value="<">&lt;</option>
                                 <option value=">eq">>=</option>
@@ -434,13 +466,14 @@ function makeSearchConditions() {
             //appending minimized condition
             $(modalName).find('.head-row .row').append('<div class="col-auto min-con-container" id="' + newId + '"><div class="minimized-condition"><div class="d-none">' + readOnlyForm + '</div><span class="condition-title">' + minimizedConditionTitle + '</span></div></div>');
         } else
-            minimizedConditionTemplate = '<div class="col-auto min-con-container" id="' + newId + '"><div class="minimized-condition"><div class="d-none">' + makeFormContent(glue, conditionType, colType, colRelType, colName, status, queryType, v.Keyword, year, month, day, enumList) + '</div><span class="condition-title">' + minimizedConditionTitle + '</span><span class="fa fa-times" title="Remove" onclick="removeMinimizedSearchCondition(this)"></span><span class="fa fa-pencil" title="Edit" onclick="editMinimizedSearchCondition(this)"></span></div></div>';
+            minimizedConditionTemplate = '<div class="col-auto min-con-container" id="' + newId + '"><div class="minimized-condition"><div class="d-none">' + makeFormContent(colName, status, queryType, v.Keyword, enumList) + '</div><span class="condition-title">' + minimizedConditionTitle + '</span><span class="fa fa-times" title="Remove" onclick="removeMinimizedSearchCondition(this)"></span><span class="fa fa-pencil" title="Edit" onclick="editMinimizedSearchCondition(this)"></span></div></div>';
 
         activeModal.find('.head-row .row').append(minimizedConditionTemplate);
     })
 }
 
-function makeFormContent(glue, conditionType, columnType, relationType, column, status, type, keyword, year, month, day, enumList) {
+//formType is SearchFormContentType in enum.js
+function makeFormContent(column, status, type, keyword, enumList, formType) {
     template = `
                 <form class="form-row position-relative main-form">
                     <div class="col-12">
@@ -449,21 +482,24 @@ function makeFormContent(glue, conditionType, columnType, relationType, column, 
                         </div>
                     </div>
                     <div class="col-12 keyword">
-                        <div class="row">
+${
+        formType == SearchFormContentType.SearchForm ?
+        `<div class="row">
                             <div class="col">
                                 [FormContent2]
                             </div>
                             <div class="col-auto">
                                 <button type="button" class="btn btn-primary btn-sm" onclick="newSearchCondition()">${translate('Add condition')}</button>
                             </div>
-                        </div>
+                        </div>`
+        :
+        `<div>[FormContent2]</div>`
+}
                     </div>
                 </form>`;
 
     //making [FormContent1] html
-    let formContentTemplate = '';
-    if (glue == 'initial') {
-        formContentTemplate = `
+    let formContentTemplate = `
                     <div class="col-4">
                         <div class="form-group">
                             <label class="label-sm">${translate('Table column')}</label>
@@ -472,29 +508,13 @@ function makeFormContent(glue, conditionType, columnType, relationType, column, 
                             </select>
                         </div>
                     </div>`;
-    } else {
-        formContentTemplate = `
-                    <div class="col-2">
-                        <div class="form-group">
-                            <label class="label-sm">${translate('Query glue')}</label>
-                            <select name="Glue" class="form-control form-control-sm">
-                                <option value="and" ${glue == 'and' ? 'selected="selected"' : ''}>${translate('And')}</option>
-                                <option value="or" ${glue == 'or' ? 'selected="selected"' : ''}>${translate('Or')}</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="col-3">
-                        <div class="form-group">
-                            <label class="label-sm">${translate('Table column')}</label>
-                            <select name="Column" class="form-control form-control-sm" onchange="searchColumnChange(this)">
-                                [SelectOptions]
-                            </select>
-                        </div>
-                    </div>`;
-    }
 
-    let data = tableColumns.find(a => a.Model.Name == activeModal.data('model'));
-    let options = '';
+    let data = tableColumns.find(a => a.Model.Name == activeModal.data('model')),
+        columnData = data.Model.Properties.find(a => a.Name == column),
+        columnType = columnData.Type,
+        relationType = columnData.RelationType,
+        options = '';
+
     $.each(data.Model.Properties, (i, v) => {
         let selected = '';
         if (v.Name == column)
@@ -512,11 +532,8 @@ function makeFormContent(glue, conditionType, columnType, relationType, column, 
 
     formContentTemplate = formContentTemplate.replace('[SelectOptions]', options);
 
-    let divClass = 'col-3';
-    if (glue == 'initial')
-        divClass = 'col-4';
     formContentTemplate += ` 
-                <div class="${divClass}">
+                <div class="col-4">
                     <div class="form-group">
                         <label class="label-sm">${translate('Status')}</label>
                         <select name="Status" class="form-control form-control-sm">
@@ -528,7 +545,7 @@ function makeFormContent(glue, conditionType, columnType, relationType, column, 
                 <div class="col-4">
                     <div class="form-group">
                         <label class="label-sm">${translate('Type')}</label>
-                        <select name="Type" class="form-control form-control-sm">
+                        <select name="Type" class="form-control form-control-sm" onchange="searchoperatorChangeHandler(this, ${formType})">
                             [SelectOptions]
                         </select>
                     </div>
@@ -540,12 +557,14 @@ function makeFormContent(glue, conditionType, columnType, relationType, column, 
                                 <option value="%a%" ${type == '%a%' ? 'selected="selected"' : ''}>${translate('Contains')}</option>
                                 <option value="a%" ${type == 'a%' ? 'selected="selected"' : ''}>${translate('Start with')}</option>
                                 <option value="%a" ${type == '%a' ? 'selected="selected"' : ''}>${translate('End with')}</option>
+                                <option value="null" ${type == 'null' ? 'selected="selected"' : ''}>${translate('Equals to Empty')}</option>
                                 <option value=">" ${type == '>' ? 'selected="selected"' : ''}>></option>
                                 <option value="<" ${type == '<' ? 'selected="selected"' : ''}>&lt;</option>
                                 <option value=">eq" ${type == '>eq' ? 'selected="selected"' : ''}>>=</option>
                                 <option value="<eq" ${type == '<eq' ? 'selected="selected"' : ''}>&lt;=</option>`;
     } else if (columnType == "int" || columnType == "long" || columnType == "DateTime") {
         options = `<option value="eq" ${type == 'eq' ? 'selected="selected"' : ''}>${translate('Equals to')}</option>
+                                ${columnType != 'DateTime' ? `<option value="null" ${type == 'null' ? 'selected="selected"' : ''}>${translate('Equals to Empty')}</option>` : ''}
                                 <option value=">" ${type == '>' ? 'selected="selected"' : ''}>></option>
                                 <option value="<" ${type == '<' ? 'selected="selected"' : ''}>&lt;</option>
                                 <option value=">eq" ${type == '>eq' ? 'selected="selected"' : ''}>>=</option>
@@ -553,7 +572,8 @@ function makeFormContent(glue, conditionType, columnType, relationType, column, 
     } else if (columnType == "bool") {
         options = `<option value="%a%" ${type == '%a%' ? 'selected="selected"' : ''}>${translate('Contains')}</option>`;
     } else {
-        options = `<option value="eq" ${type == 'eq' ? 'selected="selected"' : ''}>${translate('Equals to')}</option>`;
+        options = `<option value="eq" ${type == 'eq' ? 'selected="selected"' : ''}>${translate('Equals to')}</option>
+                                <option value="null" ${type == 'null' ? 'selected="selected"' : ''}>${translate('Equals to Empty')}</option>`;
 
         if (relationType == SystemModelPropertyRelationType.none)
             options += `<option value="%a%" ${type == '%a%' ? 'selected="selected"' : ''}>${translate('Contains')}</option>`;
@@ -581,7 +601,23 @@ function makeFormContent(glue, conditionType, columnType, relationType, column, 
                     <input class="form-check-input" type="radio" name="Keyword" value="0" ${keyword == 0 ? 'checked' : ''}><label class="form-check-label">False</label>
                 </div>`;
     } else if (columnType == "DateTime") {
-        let years = [];
+        let years = [],
+            keywordArr = keyword.split('/'),
+            year = 0,
+            month = 0,
+            day = 0;
+
+        if (keywordArr.length == 1) {
+            year = keywordArr[0];
+        } else if (keywordArr.length == 2) {
+            year = keywordArr[0];
+            month = keywordArr[1];
+        } else {
+            year = keywordArr[0];
+            month = keywordArr[1];
+            day = keywordArr[2];
+        }
+
         for (var i = currentYear - 30; i <= currentYear; i++)
             years.push(i);
 
@@ -675,6 +711,9 @@ function setTodayForAdvancedSearchDate(t) {
 }
 
 function validateGlobalSearchForm(form) {
+    if ($(form).find('select[name=Type]').val() == 'null')
+        return true;
+
     let modelData = tableColumns.find(a => a.Model.Name == activeModal.data('model'));
     let propertyData = modelData.Model.Properties.find(a => a.Name == $(form).find('select[name=Column]').val());
 
@@ -733,12 +772,14 @@ function makeTypeSelectOptions(colType, colRelType) {
         '<option value="%a%">' + translate('Contains') + '</option>' +
         '<option value="a%">' + translate('Start with') + '</option>' +
         '<option value="%a">' + translate('End with') + '</option>' +
+        '<option value="null">' + translate('Equals to Empty') +'</option>' +
         '<option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>';
 
     if (colType == 'int' || colType == 'long') {
 
         input = '<input name="Keyword" class="form-control form-control-sm" type="text" placeholder="' + translate('Type here...') + '">';
         searchType = '<option value="=" selected="selected">' + translate('Equals to') + '</option>' +
+            '<option value="null">' + translate('Equals to Empty') + '</option>' +
             '<option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>';
 
     }
@@ -822,24 +863,158 @@ function makeTypeSelectOptions(colType, colRelType) {
     return { searchType, input };
 }
 
+async function searchInRelation(t) {
+    const columnType = $(t).parents('form').find('input[name=ColumnType]').val(),
+        columnName = columnType.replace('ICollection<', '').replace('>', '').replace('List<', '');
+
+    const data = await makeModalTemplate(columnName, GlobalSearchTemplateType.full, GlobalSearchType.notInitial);
+
+    $('body').append(data.Template);
+    modalName = '#' + data.ModalName;
+    activeModal = $(modalName);
+
+    await showSearchModal();
+}
+
 function generateMinimizedConditionTitle(colName, status, queryType, keyword) {
     if (queryType == '%a%')
-        queryType = 'Contains';
+        queryType = translate('Contains');
     else if (queryType == 'a%')
-        queryType = 'Start with';
+        queryType = translate('Start with');
     else if (queryType == '%a')
-        queryType = 'Ends with';
+        queryType = translate('End with');
     else if (queryType == 'eq')
         queryType = '=';
     else if (queryType == '>eq')
         queryType = '>=';
     else if (queryType == '<eq')
         queryType = '<=';
+    else if (queryType == 'null')
+        queryType = '= ' + translate('null')
 
     if (status == 0)
-        return `!(${colName} ${queryType} ${keyword})`;
+        return `!(${colName} ${queryType}${keyword == '' || keyword === undefined ? '' : ' ' + keyword})`;
     else
-        return `${colName} ${queryType} ${keyword}`;
+        return `${colName} ${queryType}${keyword == '' || keyword === undefined ? '' : ' ' + keyword}`;
+}
+
+function removeMinimizedSearchCondition(t) {
+    let item = $(t).parents('.min-con-container'),
+        parentContainer = item.closest('.gs-condition-container');
+
+    item.remove();
+
+    let itemsAndContainers = parentContainer.find('> .gs-body > div > div');
+    if (itemsAndContainers.length < 2)
+        parentContainer.replaceWith(itemsAndContainers);
+
+    sortPlaygroundItems()
+    activeContainerHandler();
+}
+
+async function editMinimizedSearchCondition(t) {
+    //getting form from minimized condition
+    const container = $(t).parents('.min-con-container'),
+        relationType = container.data('relation-type'),
+        keyword = container.data('keyword'),
+        enumList = [];
+
+    if (relationType == SystemModelPropertyRelationType.enum || relationType == SystemModelPropertyRelationType.enumList) {
+
+        $.ajax({
+            async: false,
+            type: 'POST',
+            url: `/get-enum-values`,
+            data: {
+                'enumName': colType
+            },
+            dataType: 'json',
+            success: function (r) {
+                enumList = r;
+                keyword = r[r.findIndex(a => a.Value == keyword)].Name;
+            },
+            error: function (e) {
+                notify(e.responseText, 'error');
+            }
+        });
+    }
+
+    //append
+    activeModalCount++;
+    modalName = `global-search-modal${activeModalCount}`;
+
+    const template = `
+    <div class="modal fade" id="${modalName}" data-model="${activeModal.data('model')}" tabindex="-1" role="dialog" data-backdrop="static" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">${translate('Edit Condition')}</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <input name="id" value="${container.prop('id')}" type="hidden" />
+                    ${makeFormContent(container.data('column'), container.data('status'), container.data('operator'), keyword, enumList, SearchFormContentType.EditForm)}
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary btn-sm" type="button" data-dismiss="modal">${translate("Cancel")}</button>
+                    <button class="btn btn-primary btn-sm" type="button" onclick="saveAdvancedSearchEditCondition()">${translate("Save")}</button>
+                </div>
+            </div>
+        </div>
+    </div>`;
+
+    $('body').append(template);
+    modalName = '#' + modalName;
+    activeModal = $(modalName);
+
+    await showSearchModal();
+}
+
+function saveAdvancedSearchEditCondition() {
+    const body = activeModal.find('.modal-body');
+    const form = body.find('form')
+    const minimizedConditionId = body.find('input[name=id]').val();
+
+    let modelData = tableColumns.find(a => a.Model.Name == activeModal.data('model')),
+        propertyData = modelData.Model.Properties.find(a => a.Name == form.find('select[name=Column]').val());
+
+    let keyword,
+        colType = propertyData.Type,
+        colName = propertyData.Name,
+        status = form.find('select[name=Status]').val(), //0 for Antonym and 1 for normal
+        operator = form.find('select[name=Type]').val();
+
+    if (colType == 'DateTime') {
+        let year = form.find('select[name=Year]').val(),
+            month = form.find('select[name=Month]').val(),
+            day = form.find('select[name=Day]').val();
+
+        if (month == 0)
+            keyword = year;
+        else if (month > 0 && day == 0)
+            keyword = `${year}/${month}`;
+        else
+            keyword = `${year}/${month}/${day}`;
+    } else {
+        keyword = form.find('[name=Keyword]').val();
+    }
+
+    let minimizedConditionTitle = generateMinimizedConditionTitle(colName, status, operator, keyword);
+
+    let minimizedConditionTemplate = `<div class="min-con-container" id="${minimizedConditionId}"
+                                            data-column="${colName}" data-status="${status}" data-operator="${operator}" data-relation-type="${propertyData.RelationType}" data-keyword="${keyword}">
+                                            <div class="minimized-condition">
+                                                <span class="condition-title move" draggable="true" ondragstart="dragItem(event)" ondragend="itemDragEndHandler(event)">${minimizedConditionTitle}</span>
+                                                <span class="fa fa-times" title="Remove" onclick="removeMinimizedSearchCondition(this)"></span>
+                                                <span class="fa fa-pencil" title="Edit" onclick="editMinimizedSearchCondition(this)"></span>
+                                            </div>
+                                        </div>`;
+
+    $('#' + minimizedConditionId).replaceWith(minimizedConditionTemplate);
+
+    closeActiveModal();
 }
 
 async function newSearchCondition(event) {
@@ -855,7 +1030,8 @@ async function newSearchCondition(event) {
             colType = propertyData.Type,
             colName = propertyData.Name,
             status = form.find('select[name=Status]').val(), //0 for Antonym and 1 for normal
-            queryType = form.find('select[name=Type]').val();
+            operator = form.find('select[name=Type]').val(),
+            newId = `condition-${Date.now()}`;
 
         if (colType == 'DateTime') {
             let year = form.find('select[name=Year]').val(),
@@ -868,19 +1044,21 @@ async function newSearchCondition(event) {
                 keyword = `${year}/${month}`;
             else
                 keyword = `${year}/${month}/${day}`;
-        } else
+        } else {
             keyword = form.find('[name=Keyword]').val();
+        }
 
-        let newId = `condition-${Date.now()}`,
-            minimizedConditionTitle = generateMinimizedConditionTitle(colName, status, queryType, keyword);
+        let minimizedConditionTitle = generateMinimizedConditionTitle(colName, status, operator, keyword);
 
-        let minimizedConditionTemplate = `<div class="min-con-container" id="${newId}">
+        let minimizedConditionTemplate = `<div class="min-con-container" id="${newId}"
+                                            data-column="${colName}" data-status="${status}" data-operator="${operator}" data-relation-type="${propertyData.RelationType}" data-keyword="${keyword}">
                                             <div class="minimized-condition">
                                                 <span class="condition-title">${minimizedConditionTitle}</span>
                                                 <span class="fa fa-times" title="Remove" onclick="removeMinimizedSearchCondition(this)"></span>
                                                 <span class="fa fa-pencil" title="Edit" onclick="editMinimizedSearchCondition(this)"></span>
                                             </div>
                                         </div>`;
+
 
         addToPlayGround(minimizedConditionTemplate);
 
@@ -902,17 +1080,35 @@ async function newSearchCondition(event) {
     }
 }
 
-async function searchInRelation(t) {
-    const columnType = $(t).parents('form').find('input[name=ColumnType]').val(),
-        columnName = columnType.replace('ICollection<', '').replace('>', '').replace('List<', '');
+function searchoperatorChangeHandler(select, type) {
+    const val = $(select).val();
+    if (val == 'null') {
 
-    const data = await makeModalTemplate(columnName, GlobalSearchTemplateType.full, GlobalSearchType.notInitial);
+        if (type == SearchFormContentType.SearchForm)
+            activeModal.find('form .keyword').html(`<div class="row">
+                            <div class="col text-center">
+                                <button type="button" class="btn btn-primary btn-sm" onclick="newSearchCondition()">${translate('Add condition')}</button>
+                            </div>
+                        </div>`);
+        else 
+            activeModal.find('form .keyword').html('');
 
-    $('body').append(data.Template);
-    modalName = '#' + data.ModalName;
-    activeModal = $(modalName);
+    } else {
+        let columnSelect = activeModal.find('select[name=Column]');
+        let result = makeTypeSelectOptions(columnSelect.find(':selected').data('type'), columnSelect.find(':selected').data('rel-type'));
 
-    await showSearchModal();
+        if (type == SearchFormContentType.SearchForm)
+            activeModal.find('form .keyword').html(`<div class="row">
+                                    <div class="col">
+                                        ${result.input}
+                                    </div>
+                                    <div class="col-auto">
+                                        <button type="button" class="btn btn-primary btn-sm" onclick="newSearchCondition()">${translate('Add condition')}</button>
+                                    </div>
+                                </div>`);
+        else
+            activeModal.find('form .keyword').html(result.input);
+    }
 }
 
 function makeNewGsConditionContainer(item, targetItem) {
@@ -950,7 +1146,9 @@ function addToPlayGround(item) {
 </div>`;
 
     if (currentItemCount == 0) {
-        $('#playground').prepend('<hr />');
+        if ($('#playground hr').length == 0)
+            $('#playground').prepend('<hr />');
+
         pgArea.append(item);
     } else if (currentItemCount == 1) {
         let lastCondition = pgArea.html();
@@ -1164,3 +1362,11 @@ $(document).ready(function () {
 
     }
 });
+
+let myObj = {};
+
+function fetchData(containerObj = {}) {
+    if (containerObj == null)
+        containerObj = $('#playground > .h-container > .gs-condition-container');
+
+}

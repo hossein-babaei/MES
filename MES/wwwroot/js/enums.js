@@ -81,3 +81,10 @@ const SchedulerActionTypes =
     'ExecuteQuery': 1
 }
 Object.freeze(SchedulerActionTypes);
+
+const SearchFormContentType =
+{
+    'SearchForm': 0,
+    'EditForm': 1
+}
+Object.freeze(SearchFormContentType);
