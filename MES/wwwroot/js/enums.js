@@ -45,6 +45,12 @@ const GlobalSearchTemplateType = {
 }
 Object.freeze(GlobalSearchTemplateType);
 
+const GlobalSearchConditionType = {
+    'normal': 0,
+    'readOnly': 1
+};
+Object.freeze(GlobalSearchType);
+
 const NavigationMapTypes =
 {
     'url': 0,

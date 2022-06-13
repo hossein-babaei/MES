@@ -885,6 +885,10 @@ function formatSelect2AjaxTemplate(result) {
     return $container;
 }
 
+function getRndomInteger(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
 //window.addEventListener('beforeunload', function (e) {
 //    e.preventDefault();
 //    setToLocalStorageWithExpiry('beforeunload', 'beforeunload', 1);

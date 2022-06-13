@@ -1,37 +1,47 @@
 ﻿const ascIcon = '<i class="text-primary fa fa-long-arrow-up sort-icon"></i>',
     descIcon = '<i class="text-primary fa fa-long-arrow-down sort-icon"></i>';
 
-//class DocumentSearchModel {
-//    constructor(modalIndex, containers = []) {
-//        this.ModalIndex = modalIndex;
-//        this.Containers = containers;
-//    }
-//}
+class ContainerNodeModel {
+    constructor(glue, items = [], containers = []) {
+        this.Glue = glue;
+        this.Items = items;
+        this.Containers = containers;
+    }
 
-//class ContainersModel {
-//    constructor(id, containers = [], items = []) {
-//        this.Id = id;
-//        this.Containers = containers;
-//        this.Items = items;
-//    }
+    setItems(items) {
+        this.Items.push(items);
+    }
 
-//    //type of containers must be ContainersModel
-//}
+    setContainers(containers) {
+        this.Containers.push(containers);
+    }
+}
 
-//class ItemsModel {
-//    constructor(id, parentId, column, columnType, status, operator, keyword, year = '0', month = '0', day = '0') {
-//        this.Id = id;
-//        this.ParentId = parentId;
-//        this.Column = column;
-//        this.ColumnType = columnType;
-//        this.Status = status;
-//        this.operator = operator;
-//        this.Keyword = keyword;
-//        this.Year = year;
-//        this.Month = month;
-//        this.Day = day;
-//    }
-//}
+class ItemsModel {
+    constructor(column, status, relationType, operator, keyword, conditionType) {
+        this.Column = column;
+        this.Status = status;
+        this.RelationType = relationType;
+        this.Operator = operator;
+        this.Keyword = keyword;
+        this.ConditionType = conditionType;
+    }
+}
+
+class PageDataModel {
+    constructor(columnName, sortType, pageSize, pageNumber, editController, searchJsonData) {
+        this.ColumnName = columnName;
+        this.SortType = sortType;
+        this.PageSize = pageSize;
+        this.PageNumber = pageNumber;
+        this.EditController = editController;
+        this.SearchJsonData = searchJsonData;
+    }
+
+    setColumnName(columnName) {
+        this.ColumnName = columnName;
+    }
+}
 
 let activeModal, activeModalCount = 0, zIndex = 1050, lastSortColumn = '', currentTableId = '', tableCacheName = '', tableColumns = [];
 
@@ -174,7 +184,7 @@ async function makeModalTemplate(modelName, templateType, searchType, defaultCol
                 template = template.replace('[Footer]', `
                     <div class="col-auto">
                         <button class="btn btn-secondary btn-sm" type="button" data-dismiss="modal" onclick="moveResult(this)">${translate('Done')}</button>
-                        <button class="btn btn-primary btn-sm" type="button" onclick="submitSearch()">${translate('Submit')}</button>
+                        <button class="btn btn-primary btn-sm" type="button" onclick="fetchData()">${translate('Submit')}</button>
                     </div>`);
             } else {
                 template = template.replace('[Footer]', `
@@ -183,7 +193,7 @@ async function makeModalTemplate(modelName, templateType, searchType, defaultCol
                     </div>
                     <div class="col-auto">
                         <button class="btn btn-secondary btn-sm" type="button" data-dismiss="modal">${translate('Cancel')}</button>
-                        <button class="btn btn-primary btn-sm" type="button" onclick="submitSearch()">${translate('Submit')}</button>
+                        <button class="btn btn-primary btn-sm" type="button" onclick="fetchData()">${translate('Submit')}</button>
                     </div>`);
             }
         } else {
@@ -209,9 +219,9 @@ async function makeModalTemplate(modelName, templateType, searchType, defaultCol
 
 
         let defaultColumn;
-        if (defaultColParam != '') 
+        if (defaultColParam != '')
             defaultColumn = data.Model.Properties[data.Model.Properties.findIndex(a => a.Name == defaultColParam)];
-        else 
+        else
             defaultColumn = data.Model.Properties[data.Model.Properties.findIndex(a => a.Name == data.Model.DefaultSelectedProperty)];
 
         let selectedColumnType = defaultColumn.Type,
@@ -385,91 +395,26 @@ async function makeModalTemplate(modelName, templateType, searchType, defaultCol
 }
 
 async function globalSearch(model) {
-    let data,
+    let data = await makeModalTemplate(model, GlobalSearchTemplateType.full, GlobalSearchType.initial),
         inputData = $(`#${currentTableId}`).next().val();
-    if (inputData == '')
-        data = await makeModalTemplate(model, GlobalSearchTemplateType.full, GlobalSearchType.initial);
-    else
-        data = await makeModalTemplate(model, GlobalSearchTemplateType.fullWithGlue, GlobalSearchType.initial);
-
 
     $('body').append(data.Template);
 
     modalName = '#' + data.ModalName;
     activeModal = $(modalName);
 
-    if (inputData != '')
-        makeSearchConditions();
+    if (inputData != '') {
+        const playgroundHtml = convertObjectToHtml(JSON.parse(inputData), 0),
+            pgArea = activeModal.find('#playground .h-container');
+
+        $('#playground').prepend('<hr />');
+        pgArea.html(playgroundHtml);
+
+        pgArea.find('.condition-title').not('move').addClass('move').attr('draggable', true).attr('ondragstart', 'dragItem(event)').attr('ondragend', 'itemDragEndHandler(event)');
+        containerRemoveButtonHandler();
+    }
 
     await showSearchModal();
-}
-
-function makeSearchConditions() {
-    const data = JSON.parse($(`#${currentTableId}`).next().val());
-    $.each(data, (i, v) => {
-        let glue = v.Glue,
-            conditionType = v.ConditionType,
-            colType = v.ColumnType,
-            colRelType = v.ColumnRelationType,
-            colName = v.Column,
-            status = v.Status, //0 for Antonym and 1 for normal
-            queryType = v.Type,
-            keyword = v.Keyword,
-            year = v.Year,
-            month = v.Month,
-            day = v.Day;
-
-        if (colType == 'DateTime') {
-            if (month == 0)
-                keyword = year;
-            else if (month > 0 && day == 0)
-                keyword = `${year}/${month}`;
-            else
-                keyword = `${year}/${month}/${day}`;
-        }
-
-        if (colRelType == SystemModelPropertyRelationType.enum || colRelType == SystemModelPropertyRelationType.enumList) {
-            var enumList;
-
-            $.ajax({
-                async: false,
-                type: 'POST',
-                url: `/get-enum-values`,
-                data: {
-                    'enumName': colType
-                },
-                dataType: 'json',
-                success: function (r) {
-                    enumList = r;
-                    keyword = r[r.findIndex(a => a.Value == keyword)].Name;
-                },
-                error: function (e) {
-                    notify(e.responseText, 'error');
-                }
-            });
-        }
-
-        let minimizedConditionTitle = generateMinimizedConditionTitle(glue, colName, status, queryType, keyword);
-        let newId = `condition-${Date.now()}`;
-        let minimizedConditionTemplate = '';
-        if (conditionType == 'readonly') {
-            let readOnlyForm = '<form>' +
-                '<input type="hidden" name="Glue" value="' + glue + '" />' +
-                '<input type="hidden" name="ConditionType" value="' + conditionType + '" />' +
-                '<input type="hidden" name="ColumnType" value="' + colType + '" />' +
-                '<input type="hidden" name="ColumnRelationType" value="' + colRelType + '" />' +
-                '<input type="hidden" name="Column" value="' + colName + '" />' +
-                '<input type="hidden" name="Status" value="' + status + '" />' +
-                '<input type="hidden" name="Type" value="' + queryType + '" />' +
-                '<input type="hidden" name="Keyword" value="' + keyword + '" />' +
-                '</form>';
-            //appending minimized condition
-            $(modalName).find('.head-row .row').append('<div class="col-auto min-con-container" id="' + newId + '"><div class="minimized-condition"><div class="d-none">' + readOnlyForm + '</div><span class="condition-title">' + minimizedConditionTitle + '</span></div></div>');
-        } else
-            minimizedConditionTemplate = '<div class="col-auto min-con-container" id="' + newId + '"><div class="minimized-condition"><div class="d-none">' + makeFormContent(colName, status, queryType, v.Keyword, enumList) + '</div><span class="condition-title">' + minimizedConditionTitle + '</span><span class="fa fa-times" title="Remove" onclick="removeMinimizedSearchCondition(this)"></span><span class="fa fa-pencil" title="Edit" onclick="editMinimizedSearchCondition(this)"></span></div></div>';
-
-        activeModal.find('.head-row .row').append(minimizedConditionTemplate);
-    })
 }
 
 //formType is SearchFormContentType in enum.js
@@ -482,9 +427,8 @@ function makeFormContent(column, status, type, keyword, enumList, formType) {
                         </div>
                     </div>
                     <div class="col-12 keyword">
-${
-        formType == SearchFormContentType.SearchForm ?
-        `<div class="row">
+${formType == SearchFormContentType.SearchForm ?
+            `<div class="row">
                             <div class="col">
                                 [FormContent2]
                             </div>
@@ -492,9 +436,9 @@ ${
                                 <button type="button" class="btn btn-primary btn-sm" onclick="newSearchCondition()">${translate('Add condition')}</button>
                             </div>
                         </div>`
-        :
-        `<div>[FormContent2]</div>`
-}
+            :
+            `<div>[FormContent2]</div>`
+        }
                     </div>
                 </form>`;
 
@@ -602,10 +546,15 @@ ${
                 </div>`;
     } else if (columnType == "DateTime") {
         let years = [],
-            keywordArr = keyword.split('/'),
             year = 0,
             month = 0,
             day = 0;
+
+        keywordArr = [];
+        if (keyword.toString().indexOf('/') > -1)
+            keyword.split('/');
+        else
+            keywordArr.push(keyword);
 
         if (keywordArr.length == 1) {
             year = keywordArr[0];
@@ -772,7 +721,7 @@ function makeTypeSelectOptions(colType, colRelType) {
         '<option value="%a%">' + translate('Contains') + '</option>' +
         '<option value="a%">' + translate('Start with') + '</option>' +
         '<option value="%a">' + translate('End with') + '</option>' +
-        '<option value="null">' + translate('Equals to Empty') +'</option>' +
+        '<option value="null">' + translate('Equals to Empty') + '</option>' +
         '<option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>';
 
     if (colType == 'int' || colType == 'long') {
@@ -973,9 +922,9 @@ async function editMinimizedSearchCondition(t) {
 }
 
 function saveAdvancedSearchEditCondition() {
-    const body = activeModal.find('.modal-body');
-    const form = body.find('form')
-    const minimizedConditionId = body.find('input[name=id]').val();
+    const body = activeModal.find('.modal-body'),
+        form = body.find('form'),
+        minimizedConditionId = body.find('input[name=id]').val();
 
     let modelData = tableColumns.find(a => a.Model.Name == activeModal.data('model')),
         propertyData = modelData.Model.Properties.find(a => a.Name == form.find('select[name=Column]').val());
@@ -1004,7 +953,7 @@ function saveAdvancedSearchEditCondition() {
     let minimizedConditionTitle = generateMinimizedConditionTitle(colName, status, operator, keyword);
 
     let minimizedConditionTemplate = `<div class="min-con-container" id="${minimizedConditionId}"
-                                            data-column="${colName}" data-status="${status}" data-operator="${operator}" data-relation-type="${propertyData.RelationType}" data-keyword="${keyword}">
+                                            data-column="${colName}" data-status="${status}" data-operator="${operator}" data-relation-type="${propertyData.RelationType}" data-keyword="${keyword}" data-condition-type="${GlobalSearchConditionType.normal}">
                                             <div class="minimized-condition">
                                                 <span class="condition-title move" draggable="true" ondragstart="dragItem(event)" ondragend="itemDragEndHandler(event)">${minimizedConditionTitle}</span>
                                                 <span class="fa fa-times" title="Remove" onclick="removeMinimizedSearchCondition(this)"></span>
@@ -1017,7 +966,7 @@ function saveAdvancedSearchEditCondition() {
     closeActiveModal();
 }
 
-async function newSearchCondition(event) {
+async function newSearchCondition() {
     const form = activeModal.find('.modal-body .main-form');
 
     const formIsValid = validateGlobalSearchForm(form);
@@ -1051,7 +1000,7 @@ async function newSearchCondition(event) {
         let minimizedConditionTitle = generateMinimizedConditionTitle(colName, status, operator, keyword);
 
         let minimizedConditionTemplate = `<div class="min-con-container" id="${newId}"
-                                            data-column="${colName}" data-status="${status}" data-operator="${operator}" data-relation-type="${propertyData.RelationType}" data-keyword="${keyword}">
+                                            data-column="${colName}" data-status="${status}" data-operator="${operator}" data-relation-type="${propertyData.RelationType}" data-keyword="${keyword}" data-condition-type="${GlobalSearchConditionType.normal}">
                                             <div class="minimized-condition">
                                                 <span class="condition-title">${minimizedConditionTitle}</span>
                                                 <span class="fa fa-times" title="Remove" onclick="removeMinimizedSearchCondition(this)"></span>
@@ -1080,6 +1029,146 @@ async function newSearchCondition(event) {
     }
 }
 
+// data is PageDataModel
+async function getTableData(data) {
+    let cacheId = $('input[name=cacheId]').val();
+
+    await $.ajax({
+        type: 'POST',
+        url: $(`#${currentTableId}`).data('search-url'),
+        data: {
+            'Input': data.SearchJsonData,
+            'PageNumber': data.PageNumber,
+            'PageSize': data.PageSize,
+            'SortBy': data.ColumnName,
+            'SortType': data.SortType,
+            'cacheId': cacheId,
+            'TargetControllerForEditUrl': data.EditController
+        },
+        dataType: 'html',
+        beforeSend: function () {
+            blockUserAction();
+        },
+        success: function (r) {
+
+            let htmlObject = $($.parseHTML(r)),
+                appendArea = $(`#${currentTableId}`).parents('.card'),
+                cardHeader = htmlObject.find('.card-header'),
+                cardBody = htmlObject.find('.card-body'),
+                cardFooter = htmlObject.find('.card-footer');
+
+            if (activeModalCount <= 1) {
+
+                if (cardHeader.length > 0)
+                    appendArea.find('.card-header').html(cardHeader.html());
+
+                if (cardBody.length > 0)
+                    appendArea.find('.card-body').html(cardBody.html());
+
+                if (cardFooter.length > 0)
+                    appendArea.find('.card-footer').html(cardFooter.html());
+
+                if (activeModalCount > 0)
+                    activeModal.modal('hide');
+
+                //updating local storage cache after successful response
+                let cache = getLocalStorageValueWithExpiry(tableCacheName);
+                setToLocalStorageWithExpiry(tableCacheName,
+                    {
+                        Input: $(`#${currentTableId}`).next().val(),
+                        PageSize: cache.PageSize,
+                        SortColumn: cache.SortColumn,
+                        SortType: cache.SortType,
+                        EditController: cache.EditController
+                    },
+                    20);
+
+            } else {
+
+                cardBody.find('table').addClass(['table-hover', 'mt-3', 'mb-0']).removeClass('m-0');
+                cardBody.find('table .d-none').removeClass('d-none');
+                let htmlStr = '<div class="body">' + cardBody.html() + '</div>';
+
+                if (cardFooter.length > 0)
+                    htmlStr += '<div class="footer">' + cardFooter.html() + '</div>';
+
+                activeModal.find('#append-result').html('<div id="append">' + htmlStr + '</div>');
+            }
+
+            //appending arrow template
+            if (data.ColumnName != 'reset')
+                if (data.SortType == 'asc')
+                    $('table.sortable th[data-col=' + data.ColumnName + ']').append(ascIcon);
+                else
+                    $('table.sortable th[data-col=' + data.ColumnName + ']').append(descIcon);
+
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            blockUserAction();
+            goUp();
+            searchButtonHandler();
+        }
+    });
+}
+
+async function changePageSize(tag) {
+    const tbl = $(`#${currentTableId}`),
+        data = new PageDataModel(lastSortColumn == '' ? 'reset' : lastSortColumn, 'desc', $(tag).val(), 1, tbl.data('edit-controller'), tbl.next().val());
+
+    await getTableData(data);
+}
+
+async function paginationHandler(pageNumber) {
+    const tbl = $(`#${currentTableId}`),
+        data = new PageDataModel(lastSortColumn == '' ? 'reset' : lastSortColumn, tbl.data('sort-type'), tbl.data('page-size'), pageNumber, tbl.data('edit-controller'), tbl.next().val());
+
+    await getTableData(data);
+}
+
+function resetAdvancedSearch() {
+    $(activeModal).modal('hide');
+
+    let inputData = $(`#${currentTableId}`).next().val(),
+        localStorageCacheInput = '';
+
+    //extracting readonly conditions (They should not be removed)
+    if (inputData != '') {
+        let inputArr = JSON.parse(inputData),
+            readOnlyInputs = [];
+
+        $.each(inputArr, function (i, v) {
+            let conditionType = v.ConditionType;
+            if (conditionType == 'readonly')
+                readOnlyInputs.push(v);
+        });
+
+        if (readOnlyInputs.length > 0) {
+            localStorageCacheInput = JSON.stringify(readOnlyInputs);
+            $(`#${currentTableId}`).next().val(localStorageCacheInput);
+        }
+    }
+
+    //updating local storage cache with new input
+    let cache = getLocalStorageValueWithExpiry(tableCacheName);
+    setToLocalStorageWithExpiry(tableCacheName,
+        {
+            Input: localStorageCacheInput,
+            PageSize: cache.PageSize,
+            SortColumn: cache.SortColumn,
+            SortType: cache.SortType,
+            EditController: cache.EditController
+        },
+        20);
+
+    //refresh table data
+    let input = localStorageCacheInput;
+
+    getTableData(input, 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
+}
+
 function searchoperatorChangeHandler(select, type) {
     const val = $(select).val();
     if (val == 'null') {
@@ -1090,7 +1179,7 @@ function searchoperatorChangeHandler(select, type) {
                                 <button type="button" class="btn btn-primary btn-sm" onclick="newSearchCondition()">${translate('Add condition')}</button>
                             </div>
                         </div>`);
-        else 
+        else
             activeModal.find('form .keyword').html('');
 
     } else {
@@ -1130,7 +1219,7 @@ function makeNewGsConditionContainer(item, targetItem) {
 }
 
 function addToPlayGround(item) {
-    let itemId = `gs-container-${ Date.now() }`,
+    let itemId = `gs-container-${Date.now()}`,
         pgArea = activeModal.find('#playground .h-container'),
         currentItemCount = pgArea.find('.min-con-container').length,
         gsContainer = `
@@ -1189,7 +1278,7 @@ function dragItem(e) {
         otherItems = $('#playground .min-con-container').not(itemParent),
         otherGsContainers = $('#playground .gs-condition-container').find('.gs-head').not(itemGsContainer.find('.gs-head').first());
 
-    if (itemGsContainer.find('.min-con-container').length == 2) 
+    if (itemGsContainer.find('.min-con-container').length == 2)
         otherItems = otherItems.not(itemGsContainer.find('.min-con-container'));
 
     e.dataTransfer.effectAllowed = 'move';
@@ -1217,11 +1306,10 @@ function dropContainer(e) {
             newContainer = `
 <div class="gs-condition-container" id="${itemId}">
     <div class="gs-head" draggable="true" ondragstart="dragContainer(event, '${itemId}')" ondragend="containerDragEndHandler(event)">
-        ${
-                targetItemConditionGlue == 'and' ?
-                '<div class="gs-glue" data-glue="and" onclick="changeGlue(this)">' + translate('and') + '</div>' :
-                '<div class="gs-glue" data-glue="or" onclick="changeGlue(this)">' + translate('or') + '</div>'
-         }
+        ${targetItemConditionGlue == 'and' ?
+                    '<div class="gs-glue" data-glue="and" onclick="changeGlue(this)">' + translate('and') + '</div>' :
+                    '<div class="gs-glue" data-glue="or" onclick="changeGlue(this)">' + translate('or') + '</div>'
+                }
     </div>
     <div class="gs-body">
         <div class="h-container">
@@ -1235,7 +1323,7 @@ function dropContainer(e) {
     }
     containerObj.remove();
 
-    if (containerParentContainer.find('> .gs-body > div').children().length == 1) 
+    if (containerParentContainer.find('> .gs-body > div').children().length == 1)
         containerParentContainer.replaceWith(containerParentContainer.find('> .gs-body > div').children().prop('outerHTML'));
 
     sortPlaygroundItems()
@@ -1256,7 +1344,7 @@ function dropItem(e, type) {
 
         itemObj.remove();
         targetItem.remove();
-        
+
     } else {
 
         targetItem.parent().find('.gs-body .h-container').first().prepend(itemObj.prop('outerHTML'));
@@ -1309,7 +1397,7 @@ function containerRemoveButtonHandler() {
 
 //make last container head active
 function activeContainerHandler() {
-   
+
     let containerHeads = $('.gs-head');
 
     if ($('.gs-head.clicked').length == 0) {
@@ -1363,10 +1451,73 @@ $(document).ready(function () {
     }
 });
 
-let myObj = {};
+function fetchData() {
+    let result = JSON.stringify(convertSearchHtmlToJson(activeModal.find('#playground > .h-container > .gs-condition-container')));
+    console.log(convertObjectToHtml(JSON.parse(result), 0));
+}
 
-function fetchData(containerObj = {}) {
-    if (containerObj == null)
-        containerObj = $('#playground > .h-container > .gs-condition-container');
+function convertSearchHtmlToJson(dom) {
 
+    let result = {};
+
+    if (dom.hasClass('gs-condition-container')) {
+
+        result = new ContainerNodeModel(dom.find('> .gs-head > .gs-glue').data('glue'));
+
+        dom.find('> .gs-body > div > .min-con-container').each((i, v) => {
+            let itemObject = $(v),
+                item = new ItemsModel(itemObject.data('column'), itemObject.data('status'), itemObject.data('relation-type'), itemObject.data('operator'), itemObject.data('keyword'));
+            result.setItems(item);
+        });
+
+        dom.find('> .gs-body > div > .gs-condition-container').each((i, v) => {
+            result.setContainers(convertSearchHtmlToJson($(v)));
+        });
+    }
+
+    return result;
+}
+
+function convertObjectToHtml(obj, containerIndex) {
+    let containerId = `gs-container-${getRndomInteger(1000000000, 9999999999)}`,
+        html = `<div class="gs-condition-container" id="${containerId}">
+    <div class="gs-head" draggable="true" ondragstart="dragContainer(event, '${containerId}')" ondragend="containerDragEndHandler(event)">
+        <div class="gs-glue" data-glue="${obj.Glue}" onclick="changeGlue(this)">${obj.Glue == 'and' ? translate('and') : translate('or')}</div>
+        ${containerIndex == 0 ? `<div class="gs-remove" onclick="removeContainer(this)"><i class="fa fa-trash"></i></div>` : ''}
+    </div>
+    <div class="gs-body">
+        <div class="h-container">
+            [Items]
+            [Containers]
+        </div>
+    </div>
+</div>`;
+
+    if (obj.Items.length > 0) {
+        itemsHtml = '';
+        $.each(obj.Items, (i, v) => {
+            itemsHtml += `<div class="min-con-container" id="condition-${getRndomInteger(1000000000, 9999999999)}"
+                                            data-column="${v.Column}" data-status="${v.Status}" data-operator="${v.Operator}" data-relation-type="${v.RelationType}" data-keyword="${v.Keyword}" data-condition-type="${v.ConditionType}">
+                                            <div class="minimized-condition">
+                                                <span class="condition-title">${generateMinimizedConditionTitle(v.Column, v.Status, v.Operator, v.Keyword)}</span>
+                                                ${v.ConditionType == GlobalSearchConditionType.normal ?
+                    `<span class="fa fa-times" title="Remove" onclick="removeMinimizedSearchCondition(this)"></span>
+                                                <span class="fa fa-pencil" title="Edit" onclick="editMinimizedSearchCondition(this)"></span>`: ''}
+                                            </div>
+                                        </div>`;
+        });
+        html = html.replace('[Items]', itemsHtml);
+    } else
+        html = html.replace('[Items]', '');
+
+    if (obj.Containers.length > 0) {
+        containersHtml = '';
+        $.each(obj.Containers, (i, v) => {
+            containersHtml += convertObjectToHtml(v, i + 1);
+        });
+        html = html.replace('[Containers]', containersHtml);
+    } else
+        html = html.replace('[Containers]', '');
+
+    return html;
 }
