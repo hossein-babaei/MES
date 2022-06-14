@@ -18,13 +18,14 @@ class ContainerNodeModel {
 }
 
 class ItemsModel {
-    constructor(column, status, relationType, operator, keyword, conditionType) {
+    constructor(column, status, relationType, operator, keyword, conditionType, columnType) {
         this.Column = column;
         this.Status = status;
         this.RelationType = relationType;
         this.Operator = operator;
         this.Keyword = keyword;
         this.ConditionType = conditionType;
+        this.ColumnType = columnType;
     }
 }
 
@@ -43,7 +44,9 @@ class PageDataModel {
     }
 }
 
-let activeModal, activeModalCount = 0, zIndex = 1050, lastSortColumn = '', currentTableId = '', tableCacheName = '', tableColumns = [];
+let activeModal, activeModalCount = 0, zIndex = 1050,
+    lastSortColumn = '', currentTableId = '', tableCacheName = '',
+    tableColumns = [], selectedLookupIdList = [], readOnlyConditions = [];
 
 async function showSearchModal() {
     activeModal.on('hidden.bs.modal', function (event) {
@@ -53,6 +56,8 @@ async function showSearchModal() {
         logThis(tableColumns);
         if (activeModalCount > 0)
             activeModal = $(`#global-search-modal${activeModalCount}`);
+
+        selectedLookupIdList = [];
     });
 
     activeModal.on('show.bs.modal', function (event) {
@@ -164,6 +169,7 @@ async function makeModalTemplate(modelName, templateType, searchType, defaultCol
                     </div>
                 </form>
             </div>
+            <div id="read-only"></div>
             <div id="playground">
                 <div class="h-container"></div>
             </div>
@@ -404,8 +410,19 @@ async function globalSearch(model) {
     activeModal = $(modalName);
 
     if (inputData != '') {
-        const playgroundHtml = convertObjectToHtml(JSON.parse(inputData), 0),
+        const jsonData = JSON.parse(inputData),
+            playgroundHtml = convertObjectToHtml(jsonData, 0),
             pgArea = activeModal.find('#playground .h-container');
+
+        readOnlyConditions = jsonData.Items.filter(a => a.ConditionType == GlobalSearchConditionType.normal);
+
+        if (readOnlyConditions.length > 0) {
+            let appendArea = activeModal.find('#read-only');
+            appendArea.html('<hr /><div class="h-container"></div>');
+            $.each(readOnlyConditions, (i, v) => {
+                appendArea.find('.h-container').append(makeReadOnlyCondition(v));
+            });
+        }
 
         $('#playground').prepend('<hr />');
         pgArea.html(playgroundHtml);
@@ -796,33 +813,64 @@ function makeTypeSelectOptions(colType, colRelType) {
             searchType = '<option value="eq">' + translate('Equals to') + '</option>' +
                 '<option value="%a%">' + translate('Contains') + '</option>';
         } else {
-            input = '<div class="form-row">' +
-                '<div class="col-auto"><a class="btn btn-outline-primary btn-sm" onclick="searchInRelation(this)">' + translate('See More') + '</a></div>' +
-                '<div class="col"><input name="Keyword" class="form-control form-control-sm" type="text" placeholder="' + translate('Type here...') + '"></div>' +
-                '</div>';
+            input = `<div class="form-row">
+<div class="col-auto"><a class="btn btn-outline-primary btn-sm" onclick="searchInRelation('${colType}')">${translate('See More')}</a></div>
+<div class="col"><input name="Keyword" class="form-control form-control-sm" type="text" placeholder="${translate('Type here...')}"></div>
+</div>`;
 
-            searchType =
-                '<option value="eq">' + translate('Equals to') + '</option>' +
-                '<option value="a%">' + translate('Start with') + '</option>' +
-                '<option value="%a">' + translate('End with') + '</option>' +
-                '<option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>';
+            searchType = `<option value="eq">${translate('Equals to')}</option>
+<option value="a%">${translate('Start with')}</option>
+<option value="%a">${translate('End with')}</option>
+<option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>`;
         }
     }
 
     return { searchType, input };
 }
 
-async function searchInRelation(t) {
-    const columnType = $(t).parents('form').find('input[name=ColumnType]').val(),
-        columnName = columnType.replace('ICollection<', '').replace('>', '').replace('List<', '');
-
-    const data = await makeModalTemplate(columnName, GlobalSearchTemplateType.full, GlobalSearchType.notInitial);
+async function searchInRelation(columnType) {
+    const columnName = columnType.replace('ICollection<', '').replace('>', '').replace('List<', ''),
+        data = await makeModalTemplate(columnName, GlobalSearchTemplateType.full, GlobalSearchType.notInitial);
 
     $('body').append(data.Template);
     modalName = '#' + data.ModalName;
     activeModal = $(modalName);
 
     await showSearchModal();
+}
+
+function moveResult(t) {
+    //find previous modal and move selected ids to form
+    const prevModal = $(`#advanced-search-modal${activeModalCount - 1}`);
+
+    let toRequiredString = '';
+
+    $.each(selectedLookupIdList, function (i, v) {
+        if (i == selectedLookupIdList.length - 1)
+            toRequiredString += v;
+        else
+            toRequiredString += `${v}||`;
+    });
+
+    prevModal.find('.modal-body form input[name=Keyword]').val(toRequiredString);
+    closeActiveModal();
+}
+
+async function submitSearch() {
+
+    let result,
+        tbl = $(`#${currentTableId}`);
+    //if we have one condition without container
+    //them
+    if (activeModal.find('#playground > .h-container > .gs-condition-container').length == 0)
+        result = convertSearchHtmlToJson(activeModal.find('#playground > .h-container > .min-con-container'));
+    else
+        result = convertSearchHtmlToJson(activeModal.find('#playground > .h-container > .gs-condition-container'));
+
+    if (readOnlyConditions.length > 0)
+        result.Items.push(readOnlyConditions);
+
+    await getTableData(new PageDataModel(lastSortColumn == '' ? 'reset' : lastSortColumn, tbl.data('sort-type'), tbl.data('page-size'), 1, tbl.data('edit-controller'), JSON.stringify(result)));
 }
 
 function generateMinimizedConditionTitle(colName, status, queryType, keyword) {
@@ -857,7 +905,10 @@ function removeMinimizedSearchCondition(t) {
     if (itemsAndContainers.length < 2)
         parentContainer.replaceWith(itemsAndContainers);
 
-    sortPlaygroundItems()
+    if (itemsAndContainers.length == 0)
+        activeModal.find('#playground hr').remove();
+
+    sortPlaygroundItems();
     activeContainerHandler();
 }
 
@@ -964,6 +1015,23 @@ function saveAdvancedSearchEditCondition() {
     $('#' + minimizedConditionId).replaceWith(minimizedConditionTemplate);
 
     closeActiveModal();
+}
+
+//data type is ItemsModel
+function makeReadOnlyCondition(data) {
+    let keyword = data.Keyword,
+        colName = data.Column,
+        status = data.Status, //0 for Antonym and 1 for normal
+        operator = data.Operator;
+
+    let minimizedConditionTitle = generateMinimizedConditionTitle(colName, status, operator, keyword);
+
+    return `<div class="min-con-container" id="${newId}"
+                                            data-column="${colName}" data-status="${status}" data-operator="${operator}" data-relation-type="${data.RelationType}" data-keyword="${keyword}" data-condition-type="${GlobalSearchConditionType.readOnly}">
+                                            <div class="minimized-condition">
+                                                <span class="condition-title">${minimizedConditionTitle}</span>
+                                            </div>
+                                        </div>`;
 }
 
 async function newSearchCondition() {
@@ -1121,6 +1189,53 @@ async function changePageSize(tag) {
     await getTableData(data);
 }
 
+function advancedSearchPagingHandler(data, status, xhr) {
+
+    let htmlObject = $($.parseHTML(data)),
+        appendArea = $(`#${currentTableId}`).parents('.card'),
+        cardHeader = htmlObject.find('.card-header'),
+        cardBody = htmlObject.find('.card-body'),
+        cardFooter = htmlObject.find('.card-footer');
+
+    if (activeModalCount <= 1) {
+
+        if (cardHeader.length > 0)
+            appendArea.find('.card-header').html(cardHeader.html());
+
+        if (cardBody.length > 0)
+            appendArea.find('.card-body').html(cardBody.html());
+
+        if (cardFooter.length > 0)
+            appendArea.find('.card-footer').html(cardFooter.html());
+
+        if (activeModal != undefined)
+            closeActiveModal();
+
+        goUp();
+
+    } else {
+
+        cardBody.find('table').addClass(['table-hover', 'mt-3', 'mb-0']).removeClass('m-0');
+        cardBody.find('table .d-none').removeClass('d-none');
+        let htmlStr = '<div class="body">' + cardBody.html() + '</div>';
+
+        if (cardFooter.length > 0)
+            htmlStr += '<div class="footer">' + cardFooter.html() + '</div>';
+
+        activeModal.find('#append-result').html('<div id="append">' + htmlStr + '</div>');
+
+        //processing selected Ids
+        if (selectedLookupIdList.length > 0) {
+            let checkBoxes = activeModal.find('#append table tbody input[type=checkbox]');
+            $.each(checkBoxes, (i, v) => {
+                if (checkBoxes.findIndex(a => a == $(v).val()) > -1)
+                    $(v).prop('checked', true);
+            });
+        }
+    }
+
+}
+
 async function paginationHandler(pageNumber) {
     const tbl = $(`#${currentTableId}`),
         data = new PageDataModel(lastSortColumn == '' ? 'reset' : lastSortColumn, tbl.data('sort-type'), tbl.data('page-size'), pageNumber, tbl.data('edit-controller'), tbl.next().val());
@@ -1128,7 +1243,7 @@ async function paginationHandler(pageNumber) {
     await getTableData(data);
 }
 
-function resetAdvancedSearch() {
+async function resetAdvancedSearch() {
     $(activeModal).modal('hide');
 
     let inputData = $(`#${currentTableId}`).next().val(),
@@ -1137,13 +1252,7 @@ function resetAdvancedSearch() {
     //extracting readonly conditions (They should not be removed)
     if (inputData != '') {
         let inputArr = JSON.parse(inputData),
-            readOnlyInputs = [];
-
-        $.each(inputArr, function (i, v) {
-            let conditionType = v.ConditionType;
-            if (conditionType == 'readonly')
-                readOnlyInputs.push(v);
-        });
+            readOnlyInputs = inputArr.filter(a => a.ConditionType == GlobalSearchConditionType.readOnly);
 
         if (readOnlyInputs.length > 0) {
             localStorageCacheInput = JSON.stringify(readOnlyInputs);
@@ -1164,9 +1273,116 @@ function resetAdvancedSearch() {
         20);
 
     //refresh table data
-    let input = localStorageCacheInput;
+    let input = localStorageCacheInput,
+        data = new PageDataModel(cache.SortColumn, cache.sortType, cache.PageSize, 1, cache.EditController, input);
 
-    getTableData(input, 1, cache.PageSize, cache.SortColumn, cache.SortType, cache.EditController);
+    await getTableData(data);
+}
+
+async function tableCacheHandler() {
+
+    const controllerName = pathName.split('/')[1],
+        urlParam = pathName.split('/')[3];
+
+    if ($.trim(urlParam) == '')
+        tableCacheName = `${currentTableId}-${controllerName}-cache`;
+    else
+        tableCacheName = `${currentTableId}-${controllerName}-${urlParam.toLowerCase()}-cache`;
+
+    let cache = getLocalStorageValueWithExpiry(tableCacheName),
+        table = $(`#${currentTableId}`),
+        currentInputData = table.next().val(),
+        currentSortData = {
+            sortColumn: table.data('sort-column'),
+            sortType: table.data('sort-type'),
+            pageSize: table.data('page-size')
+        };
+
+    if (currentInputData != '') {
+
+        let refreshData = false;
+
+        if (cache != null) {
+
+            //checking input
+            if (cache.Input != currentInputData)
+                refreshData = true;
+
+            //checking other stuffs
+            if (cache.SortColumn != currentSortData.sortColumn ||
+                cache.SortType != currentSortData.sortType ||
+                cache.PageSize != currentSortData.pageSize) {
+                refreshData = true;
+            }
+
+            if (refreshData)
+                await getTableData(new PageDataModel(cache.SortColumn, cache.SortType, cache.PageSize, 1, cache.EditController, cache.Input));
+
+            setToLocalStorageWithExpiry(tableCacheName,
+                {
+                    Input: cache.Input,
+                    PageSize: cache.PageSize,
+                    SortColumn: cache.SortColumn,
+                    SortType: cache.SortType,
+                    EditController: cache.EditController
+                },
+                20);
+        } else {
+            setToLocalStorageWithExpiry(tableCacheName,
+                {
+                    Input: currentInputData,
+                    PageSize: table.data('page-size'),
+                    SortColumn: table.data('sort-column'),
+                    SortType: table.data('sort-type'),
+                    EditController: table.data('edit-controller')
+                },
+                20);
+        }
+
+    } else {
+
+        let refreshData = false;
+
+        if (cache != null) {
+            if (cache.SortColumn != currentSortData.sortColumn ||
+                cache.SortType != currentSortData.sortType ||
+                cache.PageSize != currentSortData.pageSize)
+                refreshData = true;
+
+            if (cache.Input != '')
+                refreshData = true;
+
+            if (refreshData)
+                if (cache.Input != '' && cache.Input != null)
+                    await getTableData(new PageDataModel(cache.SortColumn, cache.SortType, cache.PageSize, 1, cache.EditController, cache.Input));
+                else
+                    await getTableData(new PageDataModel(cache.SortColumn, cache.SortType, cache.PageSize, 1, cache.EditController, null));
+        } else
+            setToLocalStorageWithExpiry(tableCacheName,
+                {
+                    Input: null,
+                    PageSize: table.data('page-size'),
+                    SortColumn: table.data('sort-column'),
+                    SortType: table.data('sort-type'),
+                    EditController: table.data('edit-controller')
+                },
+                20);
+
+    }
+
+    searchButtonHandler();
+}
+
+//This function changes the appearance of the search button based on existing conditions
+function searchButtonHandler() {
+    let btn = $(`#${currentTableId}`).parents('.card').find('button.search-btn'),
+        cache = getLocalStorageValueWithExpiry(tableCacheName);
+
+    if (cache.Input != null && cache.Input != '' && !btn.hasClass('active'))
+        btn.addClass('active');
+
+    if (cache.Input == null && cache.Input == '')
+        btn.removeClass('active');
 }
 
 function searchoperatorChangeHandler(select, type) {
@@ -1235,8 +1451,8 @@ function addToPlayGround(item) {
 </div>`;
 
     if (currentItemCount == 0) {
-        if ($('#playground hr').length == 0)
-            $('#playground').prepend('<hr />');
+        if (activeModal.find('#playground hr').length == 0)
+            activeModal.find('#playground').prepend('<hr />');
 
         pgArea.append(item);
     } else if (currentItemCount == 1) {
@@ -1441,18 +1657,13 @@ function changeGlue(tag) {
     }
 }
 
-$(document).ready(function () {
-    //chaking sortable table exist in page to proccess local storage cache
-    if ($('table.sortable').length > 0) {
-
-        currentTableId = $('table.sortable').attr('id');
-        //tableCacheHandler();
-
-    }
-});
-
 function fetchData() {
-    let result = JSON.stringify(convertSearchHtmlToJson(activeModal.find('#playground > .h-container > .gs-condition-container')));
+    let result;
+    if (activeModal.find('#playground > .h-container > .gs-condition-container').length == 0)
+        result = JSON.stringify(convertSearchHtmlToJson(activeModal.find('#playground > .h-container > .min-con-container')));
+    else
+        result = JSON.stringify(convertSearchHtmlToJson(activeModal.find('#playground > .h-container > .gs-condition-container')));
+
     console.log(convertObjectToHtml(JSON.parse(result), 0));
 }
 
@@ -1460,27 +1671,43 @@ function convertSearchHtmlToJson(dom) {
 
     let result = {};
 
+    //if we have 2 or more condition
     if (dom.hasClass('gs-condition-container')) {
 
         result = new ContainerNodeModel(dom.find('> .gs-head > .gs-glue').data('glue'));
 
         dom.find('> .gs-body > div > .min-con-container').each((i, v) => {
             let itemObject = $(v),
-                item = new ItemsModel(itemObject.data('column'), itemObject.data('status'), itemObject.data('relation-type'), itemObject.data('operator'), itemObject.data('keyword'));
+                item = new ItemsModel(itemObject.data('column'), itemObject.data('status'), itemObject.data('relation-type'), itemObject.data('operator'), itemObject.data('keyword'), itemObject.data('condition-type'));
             result.setItems(item);
         });
 
         dom.find('> .gs-body > div > .gs-condition-container').each((i, v) => {
             result.setContainers(convertSearchHtmlToJson($(v)));
         });
+    } else if (dom.hasClass('min-con-container')) {
+        result = new ContainerNodeModel('');
+        result.setItems(new ItemsModel(dom.data('column'), dom.data('status'), dom.data('relation-type'), dom.data('operator'), dom.data('keyword'), dom.data('condition-type')))
     }
 
     return result;
 }
 
 function convertObjectToHtml(obj, containerIndex) {
-    let containerId = `gs-container-${getRndomInteger(1000000000, 9999999999)}`,
-        html = `<div class="gs-condition-container" id="${containerId}">
+    //if data object has one condition
+    if (obj.Glue == '' && obj.Items.length == 1 && obj.Items[0].ConditionType == GlobalSearchConditionType.normal) {
+        let v = obj.Items[0];
+        return `<div class="min-con-container" id="condition-${getRndomInteger(1000000000, 9999999999)}"
+                                            data-column="${v.Column}" data-status="${v.Status}" data-operator="${v.Operator}" data-relation-type="${v.RelationType}" data-keyword="${v.Keyword}" data-condition-type="${v.ConditionType}">
+                                            <div class="minimized-condition">
+                                                <span class="condition-title">${generateMinimizedConditionTitle(v.Column, v.Status, v.Operator, v.Keyword)}</span>
+                                                <span class="fa fa-times" title="Remove" onclick="removeMinimizedSearchCondition(this)"></span>
+                                                <span class="fa fa-pencil" title="Edit" onclick="editMinimizedSearchCondition(this)"></span>
+                                            </div>
+                                        </div>`
+    } else {
+        let containerId = `gs-container-${getRndomInteger(1000000000, 9999999999)}`,
+            html = `<div class="gs-condition-container" id="${containerId}">
     <div class="gs-head" draggable="true" ondragstart="dragContainer(event, '${containerId}')" ondragend="containerDragEndHandler(event)">
         <div class="gs-glue" data-glue="${obj.Glue}" onclick="changeGlue(this)">${obj.Glue == 'and' ? translate('and') : translate('or')}</div>
         ${containerIndex == 0 ? `<div class="gs-remove" onclick="removeContainer(this)"><i class="fa fa-trash"></i></div>` : ''}
@@ -1493,31 +1720,87 @@ function convertObjectToHtml(obj, containerIndex) {
     </div>
 </div>`;
 
-    if (obj.Items.length > 0) {
-        itemsHtml = '';
-        $.each(obj.Items, (i, v) => {
-            itemsHtml += `<div class="min-con-container" id="condition-${getRndomInteger(1000000000, 9999999999)}"
+        if (obj.Items.length > 0) {
+            itemsHtml = '';
+            $.each(obj.Items, (i, v) => {
+
+                if (v.ConditionType == GlobalSearchConditionType.normal) {
+                    itemsHtml += `<div class="min-con-container" id="condition-${getRndomInteger(1000000000, 9999999999)}"
                                             data-column="${v.Column}" data-status="${v.Status}" data-operator="${v.Operator}" data-relation-type="${v.RelationType}" data-keyword="${v.Keyword}" data-condition-type="${v.ConditionType}">
                                             <div class="minimized-condition">
                                                 <span class="condition-title">${generateMinimizedConditionTitle(v.Column, v.Status, v.Operator, v.Keyword)}</span>
-                                                ${v.ConditionType == GlobalSearchConditionType.normal ?
-                    `<span class="fa fa-times" title="Remove" onclick="removeMinimizedSearchCondition(this)"></span>
-                                                <span class="fa fa-pencil" title="Edit" onclick="editMinimizedSearchCondition(this)"></span>`: ''}
+                                                <span class="fa fa-times" title="Remove" onclick="removeMinimizedSearchCondition(this)"></span>
+                                                <span class="fa fa-pencil" title="Edit" onclick="editMinimizedSearchCondition(this)"></span>
                                             </div>
                                         </div>`;
-        });
-        html = html.replace('[Items]', itemsHtml);
-    } else
-        html = html.replace('[Items]', '');
+                }
+            });
 
-    if (obj.Containers.length > 0) {
-        containersHtml = '';
-        $.each(obj.Containers, (i, v) => {
-            containersHtml += convertObjectToHtml(v, i + 1);
-        });
-        html = html.replace('[Containers]', containersHtml);
-    } else
-        html = html.replace('[Containers]', '');
+            html = html.replace('[Items]', itemsHtml);
+        } else
+            html = html.replace('[Items]', '');
 
-    return html;
+        if (obj.Containers.length > 0) {
+            containersHtml = '';
+            $.each(obj.Containers, (i, v) => {
+                containersHtml += convertObjectToHtml(v, i + 1);
+            });
+            html = html.replace('[Containers]', containersHtml);
+        } else
+            html = html.replace('[Containers]', '');
+
+        return html;
+    }
 }
+
+//click event for table head (th) to sort the result
+$(document).on('click', 'table.sortable th', async () => {
+    const
+        th = $(this),
+        colName = th.data('col'),
+        table = th.parents('table'),
+        pageNumber = table.data('page'),
+        pageSize = table.data('page-size'),
+        editController = table.data('edit-controller');
+
+    if (colName === undefined)
+        return false;
+
+    //prevent to submit reset frequently
+    if (lastSortColumn == 'reset' && colName == 'reset')
+        return false;
+
+    let sortType = table.data('sort-type');
+    if (lastSortColumn != colName) {
+        sortType = 'desc';
+        lastSortColumn = colName;
+    } else {
+        if (sortType == 'desc')
+            sortType = 'asc';
+        else
+            sortType = 'desc';
+    }
+
+    let input = table.next().val();
+
+    await getTableData(new PageDataModel(colName, sortType, pageSize, pageNumber, editController, input));
+});
+
+$(document).on('change', '#append-result input[type=checkbox]', () => {
+    let value = $(this).val();
+
+    if ($(this).is(':checked'))
+        selectedLookupIdList.push(value);
+    else
+        selectedLookupIdList.splice(selectedLookupIdList.findIndex(a => a == value), 1);
+});
+
+$(document).ready(() => {
+    //chaking sortable table exist in page to proccess local storage cache
+    if ($('table.sortable').length > 0) {
+
+        currentTableId = $('table.sortable').attr('id');
+        //tableCacheHandler();
+
+    }
+});

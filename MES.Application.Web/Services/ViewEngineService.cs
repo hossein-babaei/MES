@@ -107,12 +107,24 @@ namespace MES.Application.Web
             string layoutHtml = layoutStringWriter.ToString();
 
             if (!string.IsNullOrEmpty(scripts))
+            {
+                //removing scripts div from body
+                int startIndex = body.IndexOf("<div class=\"scripts\">");
+                body = body.Remove(startIndex, (body.IndexOf("</div>", startIndex) + 6) - startIndex);
+
                 layoutHtml = layoutHtml.Replace("[Scripts]", scripts);
+            }
             else
                 layoutHtml = layoutHtml.Replace("[Scripts]", "");
 
             if (!string.IsNullOrEmpty(links))
+            {
+                //removing links div from body
+                int startIndex = body.IndexOf("<div class=\"links\">");
+                body = body.Remove(startIndex, (body.IndexOf("</div>", startIndex) + 6) - startIndex);
+
                 layoutHtml = layoutHtml.Replace("[Links]", links);
+            }
             else
                 layoutHtml = layoutHtml.Replace("[Links]", "");
 

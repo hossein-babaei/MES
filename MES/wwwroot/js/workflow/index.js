@@ -1,4 +1,4 @@
-﻿const ctxmenu = $('.ctxmenu');
+﻿const wfCtxmenu = $('.wfCtxmenu');
 let fetchType = $('#wf-sidebar-item-container').data('type'), userId = $('#wf-siebar').data('user-id'), isDoneStatus = false;
 
 function pageZoom(op) {
@@ -615,7 +615,7 @@ function changeMessageIsRead(messageRowId, status) {
         },
         success: function (r) {
             if (r.status == 'success') {
-                const sidebarItem = $(ctxmenu.data('event')),
+                const sidebarItem = $(wfCtxmenu.data('event')),
                     activeTabStatus = $('.wf-sidebar-tab.active').data('status');
                 if (status == 'read') {
                     sidebarItem.addClass('unread');
@@ -654,7 +654,7 @@ function moveToCategory(li) {
         },
         success: function (r) {
             if (r.status == 'success') {
-                const sidebarItem = $(ctxmenu.data('event'));
+                const sidebarItem = $(wfCtxmenu.data('event'));
 
                 if ($(li).data('type') != 'MessageCategoryRowId' && sidebarItem.data('type') != 'Inbox') {
                     sidebarItem.fadeOut(200);
@@ -676,12 +676,12 @@ function moveToCategory(li) {
 }
 
 $(document).on('click', function (e) {
-    ctxmenu.removeClass('show');
+    wfCtxmenu.removeClass('show');
 });
 
 $(document)
     .on('contextmenu', function (e) {
-        if (ctxmenu.hasClass('show'))
+        if (wfCtxmenu.hasClass('show'))
             e.originalEvent.preventDefault();
     })
     .on('contextmenu', '.wf-sidebar-item', function (e) {
@@ -733,13 +733,13 @@ $(document)
         }
 
         //make menu
-        ctxmenu.find('ul').html(menuItems);
+        wfCtxmenu.find('ul').html(menuItems);
         //move element
-        ctxmenu.css('top', event.y + 'px').css('left', event.x + 'px');
+        wfCtxmenu.css('top', event.y + 'px').css('left', event.x + 'px');
         //save event to context menu
-        ctxmenu.data('event', sidebarItem);
+        wfCtxmenu.data('event', sidebarItem);
         //show element
-        ctxmenu.addClass('show');
+        wfCtxmenu.addClass('show');
     })
     .on('click', '.wf-sidebar-item', function (e) {
         const item = this;
