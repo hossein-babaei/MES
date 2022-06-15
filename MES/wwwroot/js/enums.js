@@ -34,7 +34,9 @@ Object.freeze(SystemModelPropertyRelationType);
 
 const GlobalSearchType = {
     'initial': 0,
-    'notInitial': 1
+    'notInitial': 1,
+    'initialLookup': 2,
+    'notInitialLookup': 3
 };
 Object.freeze(GlobalSearchType);
 
