@@ -22,7 +22,8 @@ namespace MES.Application.Library.Models
         public string Type { get; set; }
         public string Name { get; set; }
         public SystemModelPropertyRelationType RelationType { get; set; }
-        public bool AutoCompleteStatus { get; set; }
+        public bool LookupStatus { get; set; }
+        public bool LookupDisplayValue { get; set; }
         public long SystemSearchModelId { get; set; }
         public string RowId { get; set; }
     }

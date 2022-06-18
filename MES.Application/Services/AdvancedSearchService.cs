@@ -25,16 +25,16 @@ namespace MES.Application.Services
             return _advancedSearch.ProccessRequest(request, defaultSortColumn, defaultSortType);
         }
 
-        public string MakeQuery(string[] input, string tableName)
+        public string MakeQuery(string input, string tableName)
         {
             return _advancedSearch.MakeQuery(input, tableName);
         }
-        public string MakeWhereCondition(string[] input, string tableName)
+        public string MakeWhereCondition(string input, string tableName)
         {
             return _advancedSearch.MakeWhereCondition(input, tableName);
         }
 
-        public string MakeWhereCondition(string[] input, string tableName, List<(string EnumName, int Index)> enumList)
+        public string MakeWhereCondition(string input, string tableName, List<(string EnumName, int Index)> enumList)
         {
             return _advancedSearch.MakeWhereCondition(input, tableName, enumList);
         }

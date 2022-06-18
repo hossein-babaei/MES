@@ -42,6 +42,9 @@ namespace MES.Infra.Data.Base
 
         public virtual IQueryable<T> RawSql(string sql)
         {
+            if (string.IsNullOrEmpty(sql))
+                return DbSet.AsQueryable();
+
             return DbSet.FromSqlRaw(sql);
         }
 

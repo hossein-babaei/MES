@@ -89,9 +89,9 @@ namespace MES.Application.Services.System
 
         public async Task<IPagedList<SystemTranslateManagementViewModel>> GetManagementData(PagedListRequestModel requestModel, string query)
         {
-            return await _repository.RawSql(query).Include(a => a.SystemLanguage).AsNoTracking()
-                .ProjectTo<SystemTranslateManagementViewModel>(_autoMapper.ConfigurationProvider)
-                .OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
+                return await _repository.RawSql(query).Include(a => a.SystemLanguage).AsNoTracking()
+                    .ProjectTo<SystemTranslateManagementViewModel>(_autoMapper.ConfigurationProvider)
+                    .OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
 
         public async Task<SystemTranslateManagementViewModel> GetManagementItem(string rowId)

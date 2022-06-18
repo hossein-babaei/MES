@@ -13,6 +13,8 @@ namespace ReadDirectoryTag
         private static List<SearchModelsOutput> CacheData = new();
         public static List<SearchModelsOutput> GetAll(string directoryPath)
         {
+            Outputs = new List<SearchModelsOutput>();
+            CacheData = new List<SearchModelsOutput>();
             ProcessDirectory(directoryPath);
             return Outputs;
         }
@@ -86,7 +88,8 @@ namespace ReadDirectoryTag
                 bool classFinded = false,
                     isForeignKey = false,
                     isEnum = false,
-                    autoCompleteStatus = false,
+                    lookupStatus = false,
+                    lookupDisplayValue = false,
                     selectedByDefault = false;
 
                 for (int i = 0; i < lines.Count(); i++)
@@ -163,9 +166,15 @@ namespace ReadDirectoryTag
                         continue;
                     }
 
-                    if (thisLine.Contains("[AutoCompleteStatus]"))
+                    if (thisLine.Contains("[LookupStatus]"))
                     {
-                        autoCompleteStatus = true;
+                        lookupStatus = true;
+                        continue;
+                    }
+
+                    if (thisLine.Contains("[LookupDisplayValue]"))
+                    {
+                        lookupDisplayValue = true;
                         continue;
                     }
 
@@ -222,7 +231,8 @@ namespace ReadDirectoryTag
                             Name = itemArr[1],
                             Type = type,
                             RelationType = relType,
-                            AutoCompleteStatus = autoCompleteStatus
+                            LookupStatus = lookupStatus,
+                            LookupDisplayValue = lookupDisplayValue
                         });
 
                         if (selectedByDefault)
@@ -231,8 +241,11 @@ namespace ReadDirectoryTag
                             selectedByDefault = false;
                         }
 
-                        if (autoCompleteStatus)
-                            autoCompleteStatus = false;
+                        if (lookupStatus)
+                            lookupStatus = false;
+
+                        if (lookupDisplayValue)
+                            lookupDisplayValue = false;
                     }
 
                     if (startingBrace > 0 && startingBrace == endingBrace)

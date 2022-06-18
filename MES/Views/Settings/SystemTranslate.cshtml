@@ -49,6 +49,12 @@
                     <button class="btn btn-secondary search-btn" onclick="globalSearch('SystemTranslateSearchModel')">@Localizer["Search"]</button>
                     @*<button class="btn btn-dark" data-toggle="modal" data-target="#search-modal">@Localizer["Search"]</button>*@
                 </div>
+                <div class="col-auto">
+                    <input class="form-control" />
+                    <button class="btn btn-secondary search-btn" onclick="globalLookup('SystemTranslateSearchModel', $(this).prev(), $(this).next())">@Localizer["lookup"]</button>
+                    <input type="hidden" />
+                    @*<button class="btn btn-dark" data-toggle="modal" data-target="#search-modal">@Localizer["Search"]</button>*@
+                </div>
             </div>
         </div>
         <div class="card-body">

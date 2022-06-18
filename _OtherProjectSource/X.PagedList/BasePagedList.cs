@@ -85,7 +85,7 @@ namespace X.PagedList
             {
                 SearchDataResponse = new SearchDataResponseModel()
                 {
-                    Input = request.Input != null ? string.Join(";;;", request.Input) : null,
+                    Input = request.Input,
                     SortBy = request.SortBy,
                     SortType = request.SortType.Equals("desc") ? "asc" : "desc",
                     TargetControllerForEditUrl = request.TargetControllerForEditUrl

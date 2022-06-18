@@ -99,7 +99,7 @@
                {
                    request = new PagedListRequestModel
                    {
-                       Input = string.IsNullOrWhiteSpace(data.SearchDataResponse.Input) ? null : data.SearchDataResponse.Input.Split(";;;"),
+                       Input = data.SearchDataResponse.Input,
                        PageNumber = page,
                        PageSize = data.PageSize,
                        SortBy = data.SearchDataResponse.SortBy,

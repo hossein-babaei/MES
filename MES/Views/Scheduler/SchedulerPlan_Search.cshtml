@@ -118,7 +118,7 @@
                 <div class="col-auto text-md-center mb-2 mb-sm-0">
                     @Html.PagedListPager(data, page => Url.Action("SchedulerPlan_Search", new PagedListRequestModel
              {
-                 Input = string.IsNullOrWhiteSpace(data.SearchDataResponse.Input) ? null : data.SearchDataResponse.Input.Split(";;;"),
+                 Input = data.SearchDataResponse.Input,
                  PageNumber = page,
                  PageSize = data.PageSize,
                  SortBy = data.SearchDataResponse.SortBy,

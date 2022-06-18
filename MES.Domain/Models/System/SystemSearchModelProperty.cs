@@ -26,9 +26,13 @@ namespace MES.Domain.Models.System
         [EnumDataType(typeof(SystemModelPropertyRelationType))]
         public SystemModelPropertyRelationType RelationType { get; set; } = SystemModelPropertyRelationType.None;
 
-        [Display(Name = "SystemSearchModelProperty**AutoCompleteStatus")]
+        [Display(Name = "SystemSearchModelProperty**LookupStatus")]
         [Required(ErrorMessage = "Filling {0} is required.")]
-        public bool AutoCompleteStatus { get; set; } = false;
+        public bool LookupStatus { get; set; } = false;
+
+        [Display(Name = "SystemSearchModelProperty**LookupDisplayValue")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public bool LookupDisplayValue { get; set; } = false;
 
         [Required]
         [ForeignKey(nameof(SystemSearchModel))]

@@ -44,9 +44,9 @@ class PageDataModel {
     }
 }
 
-let activeModal, currentSearchType = GlobalSearchType.initial,
-    activeModalCount = 0, zIndex = 1050,
-    lastSortColumn = '', currentTableId = '', tableCacheName = '',
+let activeModal, lookupPlaceHolderObject, lookupHiddenInputObject, 
+    activeModalCount = 0, zIndex = 1050, currentSearchType = GlobalSearchType.initial,
+    lastSortColumn = '', currentTableId = '', tableCacheName = '', initialLookupModelName = '',
     tableColumns = [], selectedLookupIdList = [], readOnlyConditions = [];
 
 async function showSearchModal() {
@@ -57,10 +57,17 @@ async function showSearchModal() {
 
         if (activeModalCount > 0) {
             activeModal = $(`#global-search-modal${activeModalCount}`);
-            currentTableId = activeModal.find('table.sortable').attr('id');
         } else {
-            currentTableId = $('table.sortable').attr('id');
+            if (currentSearchType == GlobalSearchType.notInitial)
+                currentSearchType == GlobalSearchType.initial;
+            else
+                currentSearchType = GlobalSearchType.initialLookup;
         }
+
+        if (activeModalCount == 0 || (activeModalCount == 1 && currentSearchType == GlobalSearchType.notInitial))
+            currentTableId = $('table.sortable').attr('id');
+        else
+            currentTableId = activeModal.find('table').attr('id');
 
         selectedLookupIdList = [];
     });
@@ -80,8 +87,13 @@ async function showSearchModal() {
             let currentRight = parseInt(activeModal.css('right'));
             activeModal.css('right', (currentRight + 30) * (activeModalCount - 1));
         }
+    });
 
-        currentTableId = activeModal.find('table.sortable').attr('id');
+    activeModal.on('shown.bs.modal', function (event) {
+        if (activeModalCount == 1 && currentSearchType == GlobalSearchType.initial)
+            currentTableId = $('table.sortable').attr('id');
+        else
+            currentTableId = activeModal.find('table').attr('id');
     });
 
     $(modalName).modal('show');
@@ -101,18 +113,10 @@ async function makeModalTemplate(modelName, templateType, searchType, defaultCol
     currentSearchType = searchType;
 
     let data,
-        outputData = { 'Template': '', 'ModalName': '' },
-        tableColumnDataIndex = -1;
+        outputData = { 'Template': '', 'ModalName': '' };
 
     if (tableColumns.length > 0)
-        tableColumns.forEach((v, i) => {
-            if (tableColumnDataIndex == -1)
-                if (v.Model.Name == modelName)
-                    tableColumnDataIndex = i;
-        });
-
-    if (tableColumnDataIndex >= 0)
-        data = tableColumns[tableColumnDataIndex];
+        data = tableColumns.find(a => a.Model.Name == modelName);
     else {
         await $.ajax({
             type: 'POST',
@@ -228,11 +232,15 @@ async function makeModalTemplate(modelName, templateType, searchType, defaultCol
                             $.each(cardBody.find('table tbody input[type=checkbox]'), (i, v) => {
                                 $(v).replaceWith(`<input class="form-check-input" type="radio" onchange="finishLookup(this)" name="Id" value="${$(v).val()}">`);
                             });
+                        else
+                            $.each(cardBody.find('table tbody input[type=checkbox]'), (i, v) => {
+                                $(v).attr('onchange', 'tableCheckboxHandler(this)');
+                            });
 
-                        let htmlStr = '<div class="body">' + cardBody.html() + '</div>';
+                        let htmlStr = '<div class="body mt-3">' + cardBody.html() + '</div>';
 
                         if (cardFooter.length > 0)
-                            htmlStr += '<div class="footer">' + cardFooter.html() + '</div>';
+                            htmlStr += '<div class="footer mt-3">' + cardFooter.html() + '</div>';
 
                         template = template.replace('[AppendResult]', '<div id="append">' + htmlStr + '</div>');
                     },
@@ -455,7 +463,7 @@ async function makeModalTemplate(modelName, templateType, searchType, defaultCol
                 formContentTemplate = `
                     <div class="form-row">
                         <div class="col-auto">
-                            <a class="btn btn-outline-primary btn-sm" onclick="searchInRelation(this)">${translate('See More')}</a>
+                            <a class="btn btn-outline-primary btn-sm" onclick="searchInRelation('${selectedColumnType}', ${searchType == GlobalSearchType.initial ? GlobalSearchType.notInitial : GlobalSearchType.notInitialLookup})">${translate('See More')}</a>
                         </div>
                         <div class="col">
                             <input name="Keyword" class="form-control form-control-sm" type="text" placeholder="${translate('Type here...')}">
@@ -497,7 +505,7 @@ async function globalSearch(model) {
             });
         }
 
-        $('#playground').prepend('<hr />');
+        activeModal.find('#playground').prepend('<hr />');
         pgArea.html(playgroundHtml);
 
         pgArea.find('.condition-title').not('move').addClass('move').attr('draggable', true).attr('ondragstart', 'dragItem(event)').attr('ondragend', 'itemDragEndHandler(event)');
@@ -710,7 +718,7 @@ ${formType == SearchFormContentType.SearchForm ?
             formContentTemplate = `
                     <div class="form-row">
                         <div class="col-auto">
-                            <a class="btn btn-outline-primary btn-sm" onclick="searchInRelation(this)">${translate('See More')}</a>
+                            <a class="btn btn-outline-primary btn-sm" onclick="searchInRelation('${columnType}', ${currentSearchType})">${translate('See More')}</a>
                         </div>
                         <div class="col">
                             <input name="Keyword" class="form-control form-control-sm" type="text" placeholder="${translate('Type here...')}" value="${keyword}">
@@ -887,7 +895,9 @@ function makeTypeSelectOptions(colType, colRelType) {
                 '<option value="%a%">' + translate('Contains') + '</option>';
         } else {
             input = `<div class="form-row">
-<div class="col-auto"><a class="btn btn-outline-primary btn-sm" onclick="searchInRelation('${colType}')">${translate('See More')}</a></div>
+<div class="col-auto"><a class="btn btn-outline-primary btn-sm" onclick="searchInRelation('${colType}', 
+${(currentSearchType == GlobalSearchType.notInitial || currentSearchType == GlobalSearchType.notInitialLookup) ?
+                    currentSearchType : currentSearchType == GlobalSearchType.initial ? GlobalSearchType.notInitial : GlobalSearchType.notInitialLookup})">${translate('See More')}</a></div>
 <div class="col"><input name="Keyword" class="form-control form-control-sm" type="text" placeholder="${translate('Type here...')}"></div>
 </div>`;
 
@@ -912,19 +922,75 @@ async function searchInRelation(columnType, searchType) {
     await showSearchModal();
 }
 
-async function globalLookup(modelName) {
+async function globalLookup(modelName, placeHolderObj, hiddenInputObj) {
     const data = await makeModalTemplate(modelName, GlobalSearchTemplateType.full, GlobalSearchType.initialLookup);
 
+    $('body').append(data.Template);
+
+    modalName = '#' + data.ModalName;
+    activeModal = $(modalName);
+
+    //if (inputData != '') {
+    //    const jsonData = JSON.parse(inputData),
+    //        playgroundHtml = convertObjectToHtml(jsonData, 0),
+    //        pgArea = activeModal.find('#playground .h-container');
+
+    //    readOnlyConditions = jsonData.Items.filter(a => a.ConditionType == GlobalSearchConditionType.normal);
+
+    //    if (readOnlyConditions.length > 0) {
+    //        let appendArea = activeModal.find('#read-only');
+    //        appendArea.html('<hr /><div class="h-container"></div>');
+    //        $.each(readOnlyConditions, (i, v) => {
+    //            appendArea.find('.h-container').append(makeReadOnlyCondition(v));
+    //        });
+    //    }
+
+    //    activeModal.find('#playground').prepend('<hr />');
+    //    pgArea.html(playgroundHtml);
+
+    //    pgArea.find('.condition-title').not('move').addClass('move').attr('draggable', true).attr('ondragstart', 'dragItem(event)').attr('ondragend', 'itemDragEndHandler(event)');
+    //    containerRemoveButtonHandler();
+    //}
+
+    initialLookupModelName = modelName;
+    lookupHiddenInputObject = hiddenInputObj;
+    lookupPlaceHolderObject = placeHolderObj;
+    await showSearchModal();
 
 }
 
 function finishLookup(radio) {
+    let propertyValues = [],
+        value = $(radio).val(),
+        modelData = tableColumns.find(a => a.Model.Name == initialLookupModelName);
 
+    lookupHiddenInputObject.val(value);
+
+    $.each(modelData.Model.Properties, (i, v) => {
+        if (v.LookupDisplayValue) {
+            let dataInitialVal = $(radio).parents('tr').find(`td[data-col-name=${v.Name}]`).data('initial-val');
+            if (dataInitialVal == '' || dataInitialVal === undefined)
+                propertyValues.push($(radio).parents('tr').find(`td[data-col-name=${v.Name}]`).text())
+            else
+                propertyValues.push(dataInitialVal);
+        }
+    });
+
+    $.each(propertyValues, (i, v) => {
+        if (i == 0)
+            lookupPlaceHolderObject.val(v);
+        else {
+            if (propertyValues[i - 1] != v)
+                lookupPlaceHolderObject.val(`${lookupPlaceHolderObject.val()} - ${v}`);
+        }
+    });
+
+    closeActiveModal();
 }
 
 function moveResult() {
     //find previous modal and move selected ids to form
-    const prevModal = $(`#advanced-search-modal${activeModalCount - 1}`);
+    const prevModal = $(`#global-search-modal${activeModalCount - 1}`);
 
     let toRequiredString = '';
 
@@ -937,6 +1003,15 @@ function moveResult() {
 
     prevModal.find('.modal-body form input[name=Keyword]').val(toRequiredString);
     closeActiveModal();
+}
+
+function tableCheckboxHandler(checkbox) {
+    let value = $(checkbox).val();
+
+    if ($(checkbox).is(':checked'))
+        selectedLookupIdList.push(value);
+    else
+        selectedLookupIdList.splice(selectedLookupIdList.findIndex(a => a == value), 1);
 }
 
 async function submitSearch() {
@@ -1252,15 +1327,20 @@ async function getTableData(data) {
 
                 cardBody.find('table').addClass(['table-hover', 'mt-3', 'mb-0']).removeClass('m-0');
                 cardBody.find('table .d-none').removeClass('d-none');
-                let htmlStr = '<div class="body">' + cardBody.html() + '</div>';
-
-                if (cardFooter.length > 0)
-                    htmlStr += '<div class="footer">' + cardFooter.html() + '</div>';
 
                 if (searchType == GlobalSearchType.initialLookup)
                     $.each(cardBody.find('table tbody input[type=checkbox]'), (i, v) => {
                         $(v).replaceWith(`<input class="form-check-input" type="radio" onchange="finishLookup(this)" name="Id" value="${$(v).val()}">`);
                     });
+                else
+                    $.each(cardBody.find('table tbody input[type=checkbox]'), (i, v) => {
+                        $(v).attr('onchange', 'tableCheckboxHandler(this)');
+                    });
+
+                let htmlStr = '<div class="body mt-3">' + cardBody.html() + '</div>';
+
+                if (cardFooter.length > 0)
+                    htmlStr += '<div class="footer mt-3">' + cardFooter.html() + '</div>';
 
                 activeModal.find('#append-result').html('<div id="append">' + htmlStr + '</div>');
             }
@@ -1299,7 +1379,7 @@ function advancedSearchPagingHandler(data, status, xhr) {
         cardBody = htmlObject.find('.card-body'),
         cardFooter = htmlObject.find('.card-footer');
 
-    if (activeModalCount <= 1) {
+    if (activeModalCount <= 1 && currentSearchType == GlobalSearchType.initial) {
 
         if (cardHeader.length > 0)
             appendArea.find('.card-header').html(cardHeader.html());
@@ -1319,10 +1399,20 @@ function advancedSearchPagingHandler(data, status, xhr) {
 
         cardBody.find('table').addClass(['table-hover', 'mt-3', 'mb-0']).removeClass('m-0');
         cardBody.find('table .d-none').removeClass('d-none');
-        let htmlStr = '<div class="body">' + cardBody.html() + '</div>';
+
+        if (currentSearchType == GlobalSearchType.initialLookup)
+            $.each(cardBody.find('table tbody input[type=checkbox]'), (i, v) => {
+                $(v).replaceWith(`<input class="form-check-input" type="radio" onchange="finishLookup(this)" name="Id" value="${$(v).val()}">`);
+            });
+        else
+            $.each(cardBody.find('table tbody input[type=checkbox]'), (i, v) => {
+                $(v).attr('onchange', 'tableCheckboxHandler(this)');
+            });
+
+        let htmlStr = '<div class="body mt-3">' + cardBody.html() + '</div>';
 
         if (cardFooter.length > 0)
-            htmlStr += '<div class="footer">' + cardFooter.html() + '</div>';
+            htmlStr += '<div class="footer mt-3">' + cardFooter.html() + '</div>';
 
         activeModal.find('#append-result').html('<div id="append">' + htmlStr + '</div>');
 
@@ -1727,14 +1817,6 @@ function activeContainerHandler() {
         $(containerHeads[0]).addClass('active');
 }
 
-//switch active container
-$(document).on('click', '.gs-head', function (e) {
-    if ($(e.target).hasClass('gs-head')) {
-        $('.gs-head').removeClass('active').removeClass('clicked');
-        $(this).addClass('active').addClass('clicked');
-    }
-});
-
 function sortPlaygroundItems() {
     let itemContainers = $('.gs-body > div');
     $.each(itemContainers, (i, v) => {
@@ -1855,6 +1937,14 @@ function convertObjectToHtml(obj, containerIndex) {
     }
 }
 
+//switch active container
+$(document).on('click', '.gs-head', function (e) {
+    if ($(e.target).hasClass('gs-head')) {
+        $('.gs-head').removeClass('active').removeClass('clicked');
+        $(this).addClass('active').addClass('clicked');
+    }
+});
+
 //click event for table head (th) to sort the result
 $(document).on('click', 'table.sortable th', async () => {
     const
@@ -1886,15 +1976,6 @@ $(document).on('click', 'table.sortable th', async () => {
     let input = table.next().val();
 
     await getTableData(new PageDataModel(colName, sortType, pageSize, pageNumber, editController, input));
-});
-
-$(document).on('change', '#append-result input[type=checkbox]', () => {
-    let value = $(this).val();
-
-    if ($(this).is(':checked'))
-        selectedLookupIdList.push(value);
-    else
-        selectedLookupIdList.splice(selectedLookupIdList.findIndex(a => a == value), 1);
 });
 
 $(document).ready(() => {

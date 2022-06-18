@@ -39,200 +39,202 @@ namespace MES.Infra.Data.Repository.Helpers
             return request;
         }
 
-        public string MakeQuery(string[] input, string tableName)
+        public string MakeQuery(string input, string tableName)
         {
-            string query = $"Select * From {tableName} With(NoLock)";
+            string query = "";
 
-            if (input != null)
-            {
-                if (input.Length > 0)
-                {
-                    query += " Where ";
+            //if (input != null)
+            //{
+            //    query = $"Select * From {tableName} With(NoLock)";
 
-                    foreach (var item in input)
-                    {
-                        string decodedItem = HttpUtility.UrlDecode(item);
-                        var itemArray = decodedItem.Split('&');
+            //    if (input.Length > 0)
+            //    {
+            //        query += " Where ";
 
-                        string glue = itemArray[0].Split('=')[1];
-                        string columnType = itemArray[2].Split('=')[1];
-                        string columnRelType = itemArray[3].Split('=')[1];
-                        string tableColumn = itemArray[4].Split('=')[1];
-                        int status = Convert.ToInt32(itemArray[5].Split('=')[1]);
-                        string type = itemArray[6].Split('=')[1];
+            //        foreach (var item in input)
+            //        {
+            //            string decodedItem = HttpUtility.UrlDecode(item);
+            //            var itemArray = decodedItem.Split('&');
 
-
-                        if (!item.Equals(input[0]))
-                            query += $" {glue} ";
+            //            string glue = itemArray[0].Split('=')[1];
+            //            string columnType = itemArray[2].Split('=')[1];
+            //            string columnRelType = itemArray[3].Split('=')[1];
+            //            string tableColumn = itemArray[4].Split('=')[1];
+            //            int status = Convert.ToInt32(itemArray[5].Split('=')[1]);
+            //            string type = itemArray[6].Split('=')[1];
 
 
-                        string keyword = "";
-                        bool ignoreFollowing = false;
-                        if (columnType.Equals("DateTime"))
-                        {
-                            string year = itemArray[7].Split('=')[1];
-                            string month = itemArray[8].Split('=')[1];
-                            string day = itemArray[9].Split('=')[1];
+            //            if (!item.Equals(input[0]))
+            //                query += $" {glue} ";
 
-                            if (month == "0")
-                            {
-                                ignoreFollowing = true;
 
-                                var startDate = DateTime.Parse($"{year}/1/1");
-                                var endDate = new DateTime();
-                                var endDay = "30";
-                                bool isValid = false;
-                                while (!isValid)
-                                    try
-                                    {
-                                        endDate = DateTime.Parse($"{year}/12/{endDay}");
-                                        isValid = true;
-                                    }
-                                    catch (FormatException)
-                                    {
-                                        endDay = (Convert.ToInt32(endDay) - 1).ToString();
-                                    }
+            //            string keyword = "";
+            //            bool ignoreFollowing = false;
+            //            if (columnType.Equals("DateTime"))
+            //            {
+            //                string year = itemArray[7].Split('=')[1];
+            //                string month = itemArray[8].Split('=')[1];
+            //                string day = itemArray[9].Split('=')[1];
 
-                                if (status == 0)
-                                    query += $"(Not ({tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' And {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}'))";
-                                else
-                                    query += $"({tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' And {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}')";
-                            }
-                            else if (month != "0" && day == "0")
-                            {
-                                ignoreFollowing = true;
-                                var startDate = DateTime.Parse($"{year}/{month}/1");
-                                var endDate = new DateTime();
-                                var endDay = "31";
-                                bool isValid = false;
-                                while (!isValid)
-                                    try
-                                    {
-                                        endDate = DateTime.Parse($"{year}/{month}/{endDay}");
-                                        isValid = true;
-                                    }
-                                    catch (FormatException)
-                                    {
-                                        endDay = (Convert.ToInt32(endDay) - 1).ToString();
-                                    }
+            //                if (month == "0")
+            //                {
+            //                    ignoreFollowing = true;
 
-                                if (status == 0)
-                                    query += $"(Not ({tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' And {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}'))";
-                                else
-                                    query += $"({tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' And {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}')";
-                            }
-                            else
-                            {
-                                var date = new DateTime();
-                                bool isValid = false;
-                                while (!isValid)
-                                    try
-                                    {
-                                        date = DateTime.Parse($"{year}/{month}/{day}");
-                                        isValid = true;
-                                    }
-                                    catch (FormatException)
-                                    {
-                                        day = (Convert.ToInt32(day) - 1).ToString();
-                                    }
-                                keyword = $"{date.Year}-{date.Month}-{date.Day}";
-                            }
-                        }
-                        else
-                            keyword = itemArray[7].Split('=')[1];
+            //                    var startDate = DateTime.Parse($"{year}/1/1");
+            //                    var endDate = new DateTime();
+            //                    var endDay = "30";
+            //                    bool isValid = false;
+            //                    while (!isValid)
+            //                        try
+            //                        {
+            //                            endDate = DateTime.Parse($"{year}/12/{endDay}");
+            //                            isValid = true;
+            //                        }
+            //                        catch (FormatException)
+            //                        {
+            //                            endDay = (Convert.ToInt32(endDay) - 1).ToString();
+            //                        }
 
-                        if (!ignoreFollowing)
-                        {
-                            if (columnRelType.Equals(SystemModelPropertyRelationType.Many.ToString()))
-                            {
-                                var relatedTable = columnType.Replace("ICollection<", "").Replace("List<", "").Replace(">", "");
+            //                    if (status == 0)
+            //                        query += $"(Not ({tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' And {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}'))";
+            //                    else
+            //                        query += $"({tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' And {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}')";
+            //                }
+            //                else if (month != "0" && day == "0")
+            //                {
+            //                    ignoreFollowing = true;
+            //                    var startDate = DateTime.Parse($"{year}/{month}/1");
+            //                    var endDate = new DateTime();
+            //                    var endDay = "31";
+            //                    bool isValid = false;
+            //                    while (!isValid)
+            //                        try
+            //                        {
+            //                            endDate = DateTime.Parse($"{year}/{month}/{endDay}");
+            //                            isValid = true;
+            //                        }
+            //                        catch (FormatException)
+            //                        {
+            //                            endDay = (Convert.ToInt32(endDay) - 1).ToString();
+            //                        }
 
-                                string subQuery = "";
-                                var values = keyword.Split("||", StringSplitOptions.RemoveEmptyEntries);
+            //                    if (status == 0)
+            //                        query += $"(Not ({tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' And {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}'))";
+            //                    else
+            //                        query += $"({tableColumn}>='{startDate.Year}-{startDate.Month}-{startDate.Day}' And {tableColumn}<='{endDate.Year}-{endDate.Month}-{endDate.Day}')";
+            //                }
+            //                else
+            //                {
+            //                    var date = new DateTime();
+            //                    bool isValid = false;
+            //                    while (!isValid)
+            //                        try
+            //                        {
+            //                            date = DateTime.Parse($"{year}/{month}/{day}");
+            //                            isValid = true;
+            //                        }
+            //                        catch (FormatException)
+            //                        {
+            //                            day = (Convert.ToInt32(day) - 1).ToString();
+            //                        }
+            //                    keyword = $"{date.Year}-{date.Month}-{date.Day}";
+            //                }
+            //            }
+            //            else
+            //                keyword = itemArray[7].Split('=')[1];
 
-                                if (values.Length == 1)
-                                    subQuery += $"({MakeDecision(status, type, "Id", values[0])})";
-                                else
-                                {
-                                    for (int i = 0; i < values.Length; i++)
-                                    {
-                                        if (i == values.Length - 1)
-                                            subQuery += $"{MakeDecision(status, type, "Id", values[i])})";
-                                        else if (i == 0)
-                                            subQuery += $"({MakeDecision(status, type, "Id", values[i])} Or ";
-                                        else
-                                            subQuery += $"{MakeDecision(status, type, "Id", values[i])} Or ";
-                                    }
-                                }
+            //            if (!ignoreFollowing)
+            //            {
+            //                if (columnRelType.Equals(SystemModelPropertyRelationType.Many.ToString()))
+            //                {
+            //                    var relatedTable = columnType.Replace("ICollection<", "").Replace("List<", "").Replace(">", "");
 
-                                query += $"{tableName}.Id in (select {relatedTable}.{tableColumn.Split("_")[1]} From {relatedTable} Where ({subQuery}))";
+            //                    string subQuery = "";
+            //                    var values = keyword.Split("||", StringSplitOptions.RemoveEmptyEntries);
 
-                                ignoreFollowing = true;
-                            }
-                            else if (columnRelType.Equals(SystemModelPropertyRelationType.One.ToString()))
-                            {
-                                List<string> tableNames = new()
-                                {
-                                    tableName,
-                                    columnType
-                                };
+            //                    if (values.Length == 1)
+            //                        subQuery += $"({MakeDecision(status, type, "Id", values[0])})";
+            //                    else
+            //                    {
+            //                        for (int i = 0; i < values.Length; i++)
+            //                        {
+            //                            if (i == values.Length - 1)
+            //                                subQuery += $"{MakeDecision(status, type, "Id", values[i])})";
+            //                            else if (i == 0)
+            //                                subQuery += $"({MakeDecision(status, type, "Id", values[i])} Or ";
+            //                            else
+            //                                subQuery += $"{MakeDecision(status, type, "Id", values[i])} Or ";
+            //                        }
+            //                    }
 
-                                var relatedTables = db.SystemModel.AsNoTracking().Where(a => tableNames.Contains(a.Name)).Select(a => new { a.Name, a.Namespace }).ToList();
-                                var foreignKey = EntityFrameworkExtensions.GetRelationKey(db,
-                                    relatedTables.Where(a => a.Name.Equals(columnType)).Select(a => $"{a.Namespace}.{a.Name}").Single(),
-                                    relatedTables.Where(a => a.Name.Equals(tableName)).Select(a => $"{a.Namespace}.{a.Name}").Single());
+            //                    query += $"{tableName}.Id in (select {relatedTable}.{tableColumn.Split("_")[1]} From {relatedTable} Where ({subQuery}))";
 
-                                var values = keyword.Split("||", StringSplitOptions.RemoveEmptyEntries);
+            //                    ignoreFollowing = true;
+            //                }
+            //                else if (columnRelType.Equals(SystemModelPropertyRelationType.One.ToString()))
+            //                {
+            //                    List<string> tableNames = new()
+            //                    {
+            //                        tableName,
+            //                        columnType
+            //                    };
 
-                                if (values.Length == 1)
-                                    //it can be like this
-                                    //query += $"{foreignKey}={values[0]}";
-                                    query += $"({MakeDecision(status, type, foreignKey, values[0])})";
-                                else
-                                {
-                                    //it can be like this
-                                    //query += $"{foreignKey} IN ({string.Join(',', values)})";
+            //                    var relatedTables = db.SystemModel.AsNoTracking().Where(a => tableNames.Contains(a.Name)).Select(a => new { a.Name, a.Namespace }).ToList();
+            //                    var foreignKey = EntityFrameworkExtensions.GetRelationKey(db,
+            //                        relatedTables.Where(a => a.Name.Equals(columnType)).Select(a => $"{a.Namespace}.{a.Name}").Single(),
+            //                        relatedTables.Where(a => a.Name.Equals(tableName)).Select(a => $"{a.Namespace}.{a.Name}").Single());
 
-                                    string queryExt = "";
-                                    for (int i = 0; i < values.Length; i++)
-                                    {
-                                        if (i == values.Length - 1)
-                                            queryExt += $"{MakeDecision(status, type, foreignKey, values[i])})";
-                                        else if (i == 0)
-                                            queryExt += $"({MakeDecision(status, type, foreignKey, values[i])} Or ";
-                                        else
-                                            queryExt += $"{MakeDecision(status, type, foreignKey, values[i])} Or ";
-                                    }
+            //                    var values = keyword.Split("||", StringSplitOptions.RemoveEmptyEntries);
 
-                                    query += queryExt;
-                                }
-                            }
-                            else
-                            {
-                                var values = keyword.Split("||", StringSplitOptions.RemoveEmptyEntries);
+            //                    if (values.Length == 1)
+            //                        //it can be like this
+            //                        //query += $"{foreignKey}={values[0]}";
+            //                        query += $"({MakeDecision(status, type, foreignKey, values[0])})";
+            //                    else
+            //                    {
+            //                        //it can be like this
+            //                        //query += $"{foreignKey} IN ({string.Join(',', values)})";
 
-                                if (values.Length == 1)
-                                    query += MakeDecision(status, type, tableColumn, keyword);
-                                else
-                                {
-                                    string queryExt = "";
-                                    for (int i = 0; i < values.Length; i++)
-                                    {
-                                        if (i == values.Length - 1)
-                                            queryExt += $"{MakeDecision(status, type, tableColumn, values[i])})";
-                                        else if (i == 0)
-                                            queryExt += $"({MakeDecision(status, type, tableColumn, values[i])} Or ";
-                                        else
-                                            queryExt += $"{MakeDecision(status, type, tableColumn, values[i])} Or ";
-                                    }
+            //                        string queryExt = "";
+            //                        for (int i = 0; i < values.Length; i++)
+            //                        {
+            //                            if (i == values.Length - 1)
+            //                                queryExt += $"{MakeDecision(status, type, foreignKey, values[i])})";
+            //                            else if (i == 0)
+            //                                queryExt += $"({MakeDecision(status, type, foreignKey, values[i])} Or ";
+            //                            else
+            //                                queryExt += $"{MakeDecision(status, type, foreignKey, values[i])} Or ";
+            //                        }
 
-                                    query += queryExt;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+            //                        query += queryExt;
+            //                    }
+            //                }
+            //                else
+            //                {
+            //                    var values = keyword.Split("||", StringSplitOptions.RemoveEmptyEntries);
+
+            //                    if (values.Length == 1)
+            //                        query += MakeDecision(status, type, tableColumn, keyword);
+            //                    else
+            //                    {
+            //                        string queryExt = "";
+            //                        for (int i = 0; i < values.Length; i++)
+            //                        {
+            //                            if (i == values.Length - 1)
+            //                                queryExt += $"{MakeDecision(status, type, tableColumn, values[i])})";
+            //                            else if (i == 0)
+            //                                queryExt += $"({MakeDecision(status, type, tableColumn, values[i])} Or ";
+            //                            else
+            //                                queryExt += $"{MakeDecision(status, type, tableColumn, values[i])} Or ";
+            //                        }
+
+            //                        query += queryExt;
+            //                    }
+            //                }
+            //            }
+            //        }
+            //    }
+            //}
 
             return query;
         }
@@ -278,7 +280,7 @@ namespace MES.Infra.Data.Repository.Helpers
             return query;
         }
 
-        public string MakeWhereCondition(string[] input, string tableName)
+        public string MakeWhereCondition(string input, string tableName)
         {
             return MakeWhereCondition(input, tableName, new List<(string EnumName, int Index)>());
         }
@@ -290,178 +292,178 @@ namespace MES.Infra.Data.Repository.Helpers
         /// <param name="tableName">name of table or view model</param>
         /// <param name="enumList">list of enums and index of them from paramArray. used for enumlist where condition</param>
         /// <returns>String that conatins where</returns>
-        public string MakeWhereCondition(string[] input, string tableName, List<(string EnumName, int Index)> enumList)
+        public string MakeWhereCondition(string input, string tableName, List<(string EnumName, int Index)> enumList)
         {
             string where = "";
 
 
-            if (input != null)
-            {
-                if (input.Length > 0)
-                {
-                    foreach (var item in input)
-                    {
-                        string decodedItem = HttpUtility.UrlDecode(item);
-                        var itemArray = decodedItem.Split('&');
+            //if (input != null)
+            //{
+            //    if (input.Length > 0)
+            //    {
+            //        foreach (var item in input)
+            //        {
+            //            string decodedItem = HttpUtility.UrlDecode(item);
+            //            var itemArray = decodedItem.Split('&');
 
-                        string glue = itemArray[0].Split('=')[1];
-                        string columnType = itemArray[2].Split('=')[1];
-                        string columnRelType = itemArray[3].Split('=')[1];
-                        string tableColumn = itemArray[4].Split('=')[1];
-                        int status = Convert.ToInt32(itemArray[5].Split('=')[1]);
-                        string type = itemArray[6].Split('=')[1];
+            //            string glue = itemArray[0].Split('=')[1];
+            //            string columnType = itemArray[2].Split('=')[1];
+            //            string columnRelType = itemArray[3].Split('=')[1];
+            //            string tableColumn = itemArray[4].Split('=')[1];
+            //            int status = Convert.ToInt32(itemArray[5].Split('=')[1]);
+            //            string type = itemArray[6].Split('=')[1];
 
-                        if (columnRelType.Equals(SystemModelPropertyRelationType.Many.ToString()))
-                            continue;
-
-
-                        if (!item.Equals(input[0]))
-                            where += $" {glue} ";
+            //            if (columnRelType.Equals(SystemModelPropertyRelationType.Many.ToString()))
+            //                continue;
 
 
-                        string keyword = "";
-                        bool ignoreFollowing = false;
-                        if (columnType.Equals("DateTime"))
-                        {
-                            string year = itemArray[7].Split('=')[1];
-                            string month = itemArray[8].Split('=')[1];
-                            string day = itemArray[9].Split('=')[1];
-
-                            if (month == "0")
-                            {
-                                ignoreFollowing = true;
-
-                                var startDate = DateTime.Parse($"{year}/1/1");
-                                var endDate = new DateTime();
-                                var endDay = "30";
-                                bool isValid = false;
-                                while (!isValid)
-                                    try
-                                    {
-                                        endDate = DateTime.Parse($"{year}/12/{endDay}");
-                                        isValid = true;
-                                    }
-                                    catch (FormatException)
-                                    {
-                                        endDay = (Convert.ToInt32(endDay) - 1).ToString();
-                                    }
-
-                                if (status == 0)
-                                    where += $"(not ({tableColumn}.Date>=\"{startDate.Year}-{startDate.Month}-{startDate.Day}\" and {tableColumn}.Date<=\"{endDate.Year}-{endDate.Month}-{endDate.Day}\"))";
-                                else
-                                    where += $"({tableColumn}.Date>=\"{startDate.Year}-{startDate.Month}-{startDate.Day}\" and {tableColumn}.Date<=\"{endDate.Year}-{endDate.Month}-{endDate.Day}\")";
-                            }
-                            else if (month != "0" && day == "0")
-                            {
-                                ignoreFollowing = true;
-                                var startDate = DateTime.Parse($"{year}/{month}/1");
-                                var endDate = new DateTime();
-                                var endDay = "31";
-                                bool isValid = false;
-                                while (!isValid)
-                                    try
-                                    {
-                                        endDate = DateTime.Parse($"{year}/{month}/{endDay}");
-                                        isValid = true;
-                                    }
-                                    catch (FormatException)
-                                    {
-                                        endDay = (Convert.ToInt32(endDay) - 1).ToString();
-                                    }
-
-                                if (status == 0)
-                                    where += $"(not ({tableColumn}.Date>=\"{startDate.Year}-{startDate.Month}-{startDate.Day}\" and {tableColumn}.Date<=\"{endDate.Year}-{endDate.Month}-{endDate.Day}\"))";
-                                else
-                                    where += $"({tableColumn}.Date>=\"{startDate.Year}-{startDate.Month}-{startDate.Day}\" and {tableColumn}.Date<=\"{endDate.Year}-{endDate.Month}-{endDate.Day}\")";
-                            }
-                            else
-                            {
-                                var date = new DateTime();
-                                bool isValid = false;
-                                while (!isValid)
-                                    try
-                                    {
-                                        date = DateTime.Parse($"{year}/{month}/{day}");
-                                        isValid = true;
-                                    }
-                                    catch (FormatException)
-                                    {
-                                        day = (Convert.ToInt32(day) - 1).ToString();
-                                    }
-                                keyword = $"{date.Year}-{date.Month}-{date.Day}";
+            //            if (!item.Equals(input[0]))
+            //                where += $" {glue} ";
 
 
-                            }
-                        }
-                        else
-                            keyword = itemArray[7].Split('=')[1];
+            //            string keyword = "";
+            //            bool ignoreFollowing = false;
+            //            if (columnType.Equals("DateTime"))
+            //            {
+            //                string year = itemArray[7].Split('=')[1];
+            //                string month = itemArray[8].Split('=')[1];
+            //                string day = itemArray[9].Split('=')[1];
 
-                        if (!ignoreFollowing)
-                        {
-                            if (columnRelType.Equals(SystemModelPropertyRelationType.One.ToString()))
-                            {
-                                List<string> tableNames = new()
-                                {
-                                    tableName,
-                                    columnType
-                                };
+            //                if (month == "0")
+            //                {
+            //                    ignoreFollowing = true;
 
-                                string systemModelCache = _distributedCache.GetString(DistributedCacheIds.SystemModels.ToString());
-                                var systemModels = JsonConvert.DeserializeObject<List<SystemModelWithPropetiesForCacheModel>>(systemModelCache);
+            //                    var startDate = DateTime.Parse($"{year}/1/1");
+            //                    var endDate = new DateTime();
+            //                    var endDay = "30";
+            //                    bool isValid = false;
+            //                    while (!isValid)
+            //                        try
+            //                        {
+            //                            endDate = DateTime.Parse($"{year}/12/{endDay}");
+            //                            isValid = true;
+            //                        }
+            //                        catch (FormatException)
+            //                        {
+            //                            endDay = (Convert.ToInt32(endDay) - 1).ToString();
+            //                        }
 
-                                var relatedTables = systemModels.Where(a => tableNames.Contains(a.Name)).Select(a => new { a.Name, a.Namespace }).ToList();
-                                var foreignKey = EntityFrameworkExtensions.GetRelationKey(db,
-                                    relatedTables.Where(a => a.Name.Equals(columnType)).Select(a => $"{a.Namespace}.{a.Name}").Single(),
-                                    relatedTables.Where(a => a.Name.Equals(tableName)).Select(a => $"{a.Namespace}.{a.Name}").Single());
+            //                    if (status == 0)
+            //                        where += $"(not ({tableColumn}.Date>=\"{startDate.Year}-{startDate.Month}-{startDate.Day}\" and {tableColumn}.Date<=\"{endDate.Year}-{endDate.Month}-{endDate.Day}\"))";
+            //                    else
+            //                        where += $"({tableColumn}.Date>=\"{startDate.Year}-{startDate.Month}-{startDate.Day}\" and {tableColumn}.Date<=\"{endDate.Year}-{endDate.Month}-{endDate.Day}\")";
+            //                }
+            //                else if (month != "0" && day == "0")
+            //                {
+            //                    ignoreFollowing = true;
+            //                    var startDate = DateTime.Parse($"{year}/{month}/1");
+            //                    var endDate = new DateTime();
+            //                    var endDay = "31";
+            //                    bool isValid = false;
+            //                    while (!isValid)
+            //                        try
+            //                        {
+            //                            endDate = DateTime.Parse($"{year}/{month}/{endDay}");
+            //                            isValid = true;
+            //                        }
+            //                        catch (FormatException)
+            //                        {
+            //                            endDay = (Convert.ToInt32(endDay) - 1).ToString();
+            //                        }
 
-                                var values = keyword.Split("||", StringSplitOptions.RemoveEmptyEntries);
+            //                    if (status == 0)
+            //                        where += $"(not ({tableColumn}.Date>=\"{startDate.Year}-{startDate.Month}-{startDate.Day}\" and {tableColumn}.Date<=\"{endDate.Year}-{endDate.Month}-{endDate.Day}\"))";
+            //                    else
+            //                        where += $"({tableColumn}.Date>=\"{startDate.Year}-{startDate.Month}-{startDate.Day}\" and {tableColumn}.Date<=\"{endDate.Year}-{endDate.Month}-{endDate.Day}\")";
+            //                }
+            //                else
+            //                {
+            //                    var date = new DateTime();
+            //                    bool isValid = false;
+            //                    while (!isValid)
+            //                        try
+            //                        {
+            //                            date = DateTime.Parse($"{year}/{month}/{day}");
+            //                            isValid = true;
+            //                        }
+            //                        catch (FormatException)
+            //                        {
+            //                            day = (Convert.ToInt32(day) - 1).ToString();
+            //                        }
+            //                    keyword = $"{date.Year}-{date.Month}-{date.Day}";
 
-                                columnType = "long";
 
-                                if (values.Length == 1)
-                                    where += $"({MakeDecisionForWhereExtention(status, type, foreignKey, values[0], columnType, enumList, _distributedCache)})";
-                                else
-                                {
-                                    string queryExt = "";
-                                    for (int i = 0; i < values.Length; i++)
-                                    {
-                                        if (i == values.Length - 1)
-                                            queryExt += $"{MakeDecisionForWhereExtention(status, type, foreignKey, values[i], columnType, enumList, _distributedCache)})";
-                                        else if (i == 0)
-                                            queryExt += $"({MakeDecisionForWhereExtention(status, type, foreignKey, values[i], columnType, enumList, _distributedCache)} or ";
-                                        else
-                                            queryExt += $"{MakeDecisionForWhereExtention(status, type, foreignKey, values[i], columnType, enumList, _distributedCache)} or ";
-                                    }
+            //                }
+            //            }
+            //            else
+            //                keyword = itemArray[7].Split('=')[1];
 
-                                    where += queryExt;
-                                }
-                            }
-                            else
-                            {
-                                var values = keyword.Split("||", StringSplitOptions.RemoveEmptyEntries);
+            //            if (!ignoreFollowing)
+            //            {
+            //                if (columnRelType.Equals(SystemModelPropertyRelationType.One.ToString()))
+            //                {
+            //                    List<string> tableNames = new()
+            //                    {
+            //                        tableName,
+            //                        columnType
+            //                    };
 
-                                if (values.Length == 1)
-                                    where += MakeDecisionForWhereExtention(status, type, tableColumn, keyword, columnType, enumList, _distributedCache);
-                                else
-                                {
-                                    string queryExt = "";
-                                    for (int i = 0; i < values.Length; i++)
-                                    {
-                                        if (i == values.Length - 1)
-                                            queryExt += $"{MakeDecisionForWhereExtention(status, type, tableColumn, values[i], columnType, enumList, _distributedCache)})";
-                                        else if (i == 0)
-                                            queryExt += $"({MakeDecisionForWhereExtention(status, type, tableColumn, values[i], columnType, enumList, _distributedCache)} or ";
-                                        else
-                                            queryExt += $"{MakeDecisionForWhereExtention(status, type, tableColumn, values[i], columnType, enumList, _distributedCache)} or ";
-                                    }
+            //                    string systemModelCache = _distributedCache.GetString(DistributedCacheIds.SystemModels.ToString());
+            //                    var systemModels = JsonConvert.DeserializeObject<List<SystemModelWithPropetiesForCacheModel>>(systemModelCache);
 
-                                    where += queryExt;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+            //                    var relatedTables = systemModels.Where(a => tableNames.Contains(a.Name)).Select(a => new { a.Name, a.Namespace }).ToList();
+            //                    var foreignKey = EntityFrameworkExtensions.GetRelationKey(db,
+            //                        relatedTables.Where(a => a.Name.Equals(columnType)).Select(a => $"{a.Namespace}.{a.Name}").Single(),
+            //                        relatedTables.Where(a => a.Name.Equals(tableName)).Select(a => $"{a.Namespace}.{a.Name}").Single());
+
+            //                    var values = keyword.Split("||", StringSplitOptions.RemoveEmptyEntries);
+
+            //                    columnType = "long";
+
+            //                    if (values.Length == 1)
+            //                        where += $"({MakeDecisionForWhereExtention(status, type, foreignKey, values[0], columnType, enumList, _distributedCache)})";
+            //                    else
+            //                    {
+            //                        string queryExt = "";
+            //                        for (int i = 0; i < values.Length; i++)
+            //                        {
+            //                            if (i == values.Length - 1)
+            //                                queryExt += $"{MakeDecisionForWhereExtention(status, type, foreignKey, values[i], columnType, enumList, _distributedCache)})";
+            //                            else if (i == 0)
+            //                                queryExt += $"({MakeDecisionForWhereExtention(status, type, foreignKey, values[i], columnType, enumList, _distributedCache)} or ";
+            //                            else
+            //                                queryExt += $"{MakeDecisionForWhereExtention(status, type, foreignKey, values[i], columnType, enumList, _distributedCache)} or ";
+            //                        }
+
+            //                        where += queryExt;
+            //                    }
+            //                }
+            //                else
+            //                {
+            //                    var values = keyword.Split("||", StringSplitOptions.RemoveEmptyEntries);
+
+            //                    if (values.Length == 1)
+            //                        where += MakeDecisionForWhereExtention(status, type, tableColumn, keyword, columnType, enumList, _distributedCache);
+            //                    else
+            //                    {
+            //                        string queryExt = "";
+            //                        for (int i = 0; i < values.Length; i++)
+            //                        {
+            //                            if (i == values.Length - 1)
+            //                                queryExt += $"{MakeDecisionForWhereExtention(status, type, tableColumn, values[i], columnType, enumList, _distributedCache)})";
+            //                            else if (i == 0)
+            //                                queryExt += $"({MakeDecisionForWhereExtention(status, type, tableColumn, values[i], columnType, enumList, _distributedCache)} or ";
+            //                            else
+            //                                queryExt += $"{MakeDecisionForWhereExtention(status, type, tableColumn, values[i], columnType, enumList, _distributedCache)} or ";
+            //                        }
+
+            //                        where += queryExt;
+            //                    }
+            //                }
+            //            }
+            //        }
+            //    }
+            //}
 
             return where;
         }

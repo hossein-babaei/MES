@@ -29,7 +29,8 @@ namespace ReadDirectoryTag.Models
     {
         public string Type { get; set; }
         public string Name { get; set; }
-        public bool AutoCompleteStatus { get; set; }
+        public bool LookupStatus { get; set; }
+        public bool LookupDisplayValue { get; set; }
         public SystemModelPropertyRelationType RelationType { get; set; }
     }
 }

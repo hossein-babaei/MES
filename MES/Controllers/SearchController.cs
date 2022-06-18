@@ -191,6 +191,9 @@ namespace MES.Mvc.Controllers
             request.SortBy = string.IsNullOrWhiteSpace(request.SortBy) ? "Id" : request.SortBy;
             request.SortType = string.IsNullOrWhiteSpace(request.SortType) ? "desc" : request.SortType;
 
+            if (request.SearchType != GlobalSearchType.Initial)
+                return PartialView(await _systemLanguageService.Get());
+
             var data = await _systemLanguageService.GetRawList(_advancedSearch.MakeQuery(request.Input, "SystemLanguage"));
 
             ViewData["Response"] = new SearchDataResponseModel()

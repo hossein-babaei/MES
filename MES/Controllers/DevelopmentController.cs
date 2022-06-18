@@ -271,7 +271,9 @@ namespace MES.Controllers
                                         Name = prop.Name,
                                         Type = prop.Type.Replace("?", ""),
                                         RelationType = prop.RelationType,
-                                        SystemSearchModelId = itemToAdd.Id
+                                        SystemSearchModelId = itemToAdd.Id,
+                                        LookupStatus = prop.LookupStatus,
+                                        LookupDisplayValue = prop.LookupDisplayValue
                                     });
                             }
                             else
@@ -284,8 +286,11 @@ namespace MES.Controllers
                                 if (property.RelationType != prop.RelationType)
                                     property.RelationType = prop.RelationType;
 
-                                if (property.AutoCompleteStatus != prop.AutoCompleteStatus)
-                                    property.AutoCompleteStatus = prop.AutoCompleteStatus;
+                                if (property.LookupStatus != prop.LookupStatus)
+                                    property.LookupStatus = prop.LookupStatus;
+
+                                if (property.LookupDisplayValue != prop.LookupDisplayValue)
+                                    property.LookupDisplayValue = prop.LookupDisplayValue;
                             }
                 }
                 #endregion

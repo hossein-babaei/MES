@@ -7,16 +7,18 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MES.Application.SearchModels
 {
-    [SearchModelPath("/Search/SystemTranslate", "/Search/SystemTranslateAutoComplete")]
+    [SearchModelPath("/Settings/SystemTranslate_Search", "/Search/SystemTranslateAutoComplete")]
     public class SystemTranslateSearchModel
     {
         public long Id { get; set; }
 
-        [AutoCompleteStatus]
+        [LookupStatus]
+        [LookupDisplayValue]
         [SelectedByDefaultForSearch]
         public string Key { get; set; }
 
-        [AutoCompleteStatus]
+        [LookupStatus]
+        [LookupDisplayValue]
         public string Value { get; set; }
 
         [EnumDataType(typeof(SystemTranslateTypes))]
