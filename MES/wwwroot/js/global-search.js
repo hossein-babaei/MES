@@ -109,13 +109,13 @@ async function showSearchModal() {
 
 //type of template is GlobalSearchTemplateType in enums.js
 //search type is GlobalSearchType in enums.js
-async function makeModalTemplate(modelName, templateType, searchType, defaultColParam = '', defaultConditionType = '') {
+async function makeModalTemplate(modelName, templateType, searchType, defaultColParam = '', preloadedInputJsonString = '') {
     currentSearchType = searchType;
 
     let data,
         outputData = { 'Template': '', 'ModalName': '' };
 
-    if (tableColumns.length > 0)
+    if (tableColumns.length > 0 && tableColumns.findIndex(a => a.Model.Name == modelName) > -1)
         data = tableColumns.find(a => a.Model.Name == modelName);
     else {
         await $.ajax({
@@ -206,7 +206,7 @@ async function makeModalTemplate(modelName, templateType, searchType, defaultCol
                     type: 'POST',
                     url: data.Model.SearchPath,
                     data: {
-                        'Input': {},
+                        'Input': preloadedInputJsonString == '' ? {} : preloadedInputJsonString,
                         'PageNumber': 1,
                         'PageSize': 10,
                         'SortBy': 'reset',
@@ -260,18 +260,18 @@ async function makeModalTemplate(modelName, templateType, searchType, defaultCol
                 template = template.replace('[Footer]', `
                     <div class="col-auto">
                         <button class="btn btn-secondary btn-sm" type="button" data-dismiss="modal" onclick="moveResult()">${translate('Done')}</button>
-                        <button class="btn btn-primary btn-sm" type="button" onclick="fetchData()">${translate('Submit')}</button>
+                        <button class="btn btn-primary btn-sm" type="button" onclick="submitSearch()">${translate('Submit')}</button>
                     </div>`);
             } else if (searchType == GlobalSearchType.initialLookup) {
                 template = template.replace('[Footer]', `
                     <div class="col-auto">
-                        <button class="btn btn-primary btn-sm" type="button" onclick="fetchData()">${translate('Submit')}</button>
+                        <button class="btn btn-primary btn-sm" type="button" onclick="submitSearch()">${translate('Submit')}</button>
                     </div>`);
             } else if (searchType == GlobalSearchType.notInitialLookup) {
                 template = template.replace('[Footer]', `
                     <div class="col-auto">
                         <button class="btn btn-secondary btn-sm" type="button" data-dismiss="modal" onclick="moveResult()">${translate('Done')}</button>
-                        <button class="btn btn-primary btn-sm" type="button" onclick="fetchData()">${translate('Submit')}</button>
+                        <button class="btn btn-primary btn-sm" type="button" onclick="submitSearch()">${translate('Submit')}</button>
                     </div>`);
             } else {
                 template = template.replace('[Footer]', `
@@ -280,7 +280,7 @@ async function makeModalTemplate(modelName, templateType, searchType, defaultCol
                     </div>
                     <div class="col-auto">
                         <button class="btn btn-secondary btn-sm" type="button" data-dismiss="modal">${translate('Cancel')}</button>
-                        <button class="btn btn-primary btn-sm" type="button" onclick="fetchData()">${translate('Submit')}</button>
+                        <button class="btn btn-primary btn-sm" type="button" onclick="submitSearch()">${translate('Submit')}</button>
                     </div>`);
             }
         } else {
@@ -495,7 +495,7 @@ async function globalSearch(model) {
             playgroundHtml = convertObjectToHtml(jsonData, 0),
             pgArea = activeModal.find('#playground .h-container');
 
-        readOnlyConditions = jsonData.Items.filter(a => a.ConditionType == GlobalSearchConditionType.normal);
+        readOnlyConditions = jsonData.Items.filter(a => a.ConditionType == GlobalSearchConditionType.readOnly);
 
         if (readOnlyConditions.length > 0) {
             let appendArea = activeModal.find('#read-only');
@@ -511,6 +511,412 @@ async function globalSearch(model) {
         pgArea.find('.condition-title').not('move').addClass('move').attr('draggable', true).attr('ondragstart', 'dragItem(event)').attr('ondragend', 'itemDragEndHandler(event)');
         containerRemoveButtonHandler();
     }
+
+    await showSearchModal();
+}
+
+function closeActiveModal() {
+    activeModal.modal('hide');
+}
+
+function checkAdvancedSearchMonth(t) {
+    if ($(t).val() == 0)
+        $(t).parent().next().find('select[name=Day]').val(0);
+}
+
+function checkAdvancedSearchDay(t) {
+    if ($(t).val() > 0) {
+        let monthVal = $(t).parents('.col').prev().find('select[name=Month]').val();
+        if (monthVal == 0)
+            $(t).val(0);
+    }
+}
+
+function setTodayForAdvancedSearchDate(t) {
+    let year = parseInt(fixNumbers(fYear.format(new Date()))), month = parseInt(fixNumbers(fMonth.format(new Date()))), day = parseInt(fixNumbers(fDay.format(new Date())));
+    let parentTag = $(t).parents('div.form-row');
+    parentTag.find('select[name=Year]').val(year);
+    parentTag.find('select[name=Month]').val(month);
+    parentTag.find('select[name=Day]').val(day);
+}
+
+function validateGlobalSearchForm(form) {
+    if ($(form).find('select[name=Type]').val() == 'null')
+        return true;
+
+    let modelData = tableColumns.find(a => a.Model.Name == activeModal.data('model'));
+    let propertyData = modelData.Model.Properties.find(a => a.Name == $(form).find('select[name=Column]').val());
+
+    if (propertyData.RelationType == SystemModelPropertyRelationType.none) {
+
+        const colType = propertyData.Type;
+
+        if (colType == 'string' || colType == 'int' || colType == 'long') {
+
+            const input = $(form).find('input[name=Keyword]').val();
+
+            if (colType == 'string') {
+                if ($.trim(input) == '')
+                    return false;
+            } else {
+                var regex = /^[0-9]+$/;
+                if (!input.replace('||', '').match(regex))
+                    return false;
+            }
+        }
+
+    } else {
+
+        const input = $(form).find('[name=Keyword]').val();
+
+        if ($.trim(input) == '')
+            return false;
+    }
+
+    return true;
+}
+
+function searchColumnChange(t) {
+    const
+        colType = $(t).find(':selected').data('type'),
+        form = $(t).parents('form'),
+        colRelType = $(t).find(':selected').data('rel-type');
+
+    let result = makeTypeSelectOptions(colType, colRelType);
+
+    form.find('select[name=Type]').html(result.searchType);
+    form.find('.keyword').html(`<div class="row">
+                                    <div class="col">
+                                        ${result.input}
+                                    </div>
+                                    <div class="col-auto">
+                                        <button type="button" class="btn btn-primary btn-sm" onclick="newSearchCondition()">${translate('Add condition')}</button>
+                                    </div>
+                                </div>`);
+}
+
+function makeTypeSelectOptions(colType, colRelType) {
+
+    let input = '';
+    let searchType = '<option value="eq">' + translate('Equals to') + '</option>' +
+        '<option value="%a%">' + translate('Contains') + '</option>' +
+        '<option value="a%">' + translate('Start with') + '</option>' +
+        '<option value="%a">' + translate('End with') + '</option>' +
+        '<option value="null">' + translate('Equals to Empty') + '</option>' +
+        '<option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>';
+
+    if (colType == 'int' || colType == 'long') {
+
+        input = '<input name="Keyword" class="form-control form-control-sm" type="text" placeholder="' + translate('Type here...') + '">';
+        searchType = '<option value="=" selected="selected">' + translate('Equals to') + '</option>' +
+            '<option value="null">' + translate('Equals to Empty') + '</option>' +
+            '<option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>';
+
+    }
+    else if (colType == 'bool') {
+        input = '<div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="Keyword" value="1" checked><label class="form-check-label">True</label></div><div class="form-check form-check-inline"> <input class="form-check-input" type="radio" name="Keyword" value="0"><label class="form-check-label">False</label></div>';
+        searchType = '<option value="=" selected="selected">' + translate('Equals to') + '</option>';
+    }
+    else if (colType == 'DateTime') {
+        let year = parseInt(fixNumbers(fYear.format(new Date()))), yearOptions = '',
+            monthOptions = '<option value="0" selected="selected">---</option>', dayOptions = '<option value="0" selected="selected">---</option>';
+
+        for (var i = year - 30; i <= year + 10; i++) {
+            if (year == i)
+                yearOptions += '<option value="' + i + '" selected="selected">' + i + '</option>';
+            else
+                yearOptions += '<option value="' + i + '">' + i + '</option>';
+        }
+
+        for (var i = 1; i <= 12; i++)
+            monthOptions += '<option value="' + i + '">' + i + '</option>';
+
+        for (var i = 1; i <= 31; i++)
+            dayOptions += '<option value="' + i + '">' + i + '</option>';
+
+        input = '<div class="form-row">' +
+            '<div class="col"><select name="Year" class="form-control form-control-sm">' + yearOptions + '</select></div>' +
+            '<div class="col"><select name="Month" class="form-control form-control-sm" onchange="checkAdvancedSearchMonth(this)">' + monthOptions + '</select></div>' +
+            '<div class="col"><select name="Day" class="form-control form-control-sm" onchange="checkAdvancedSearchDay(this)">' + dayOptions + '</select></div>' +
+            '<div class="col-auto"><a class="btn btn-primary btn-sm" onclick="setTodayForAdvancedSearchDate(this)">' + translate('Today') + '</a></div>' +
+            '</div>';
+        searchType = '<option value="=" selected="selected">' + translate('Equals to') + '</option>' +
+            '<option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>';
+    }
+    else {
+        if (colRelType == SystemModelPropertyRelationType.none) {
+            input = '<input name="Keyword" class="form-control form-control-sm" type="text" placeholder="' + translate('Type here...') + '">';
+        } else if (colRelType == SystemModelPropertyRelationType.enum || colRelType == SystemModelPropertyRelationType.enumList) {
+            var optTag = '';
+
+            $.ajax({
+                async: false,
+                type: 'POST',
+                url: `/get-enum-values`,
+                data: {
+                    'enumName': colType
+                },
+                dataType: 'json',
+                beforeSend: function () {
+                    blockUserAction();
+                },
+                success: function (r) {
+                    $.each(r, function (i, v) {
+                        optTag += `<option value="${v.Value}">${v.Name}</option>`;
+                    });
+                },
+                error: function (e) {
+                    notify(e.responseText, 'error');
+                },
+                complete: function () {
+                    blockUserAction();
+                }
+            });
+            input = '<select name="Keyword" class="form-control form-control-sm">' + optTag + '</select>';
+
+            searchType = '<option value="eq">' + translate('Equals to') + '</option>' +
+                '<option value="%a%">' + translate('Contains') + '</option>';
+        } else {
+            input = `<div class="form-row">
+<div class="col-auto"><a class="btn btn-outline-primary btn-sm" onclick="searchInRelation('${colType}', 
+${(currentSearchType == GlobalSearchType.notInitial || currentSearchType == GlobalSearchType.notInitialLookup) ?
+                    currentSearchType : currentSearchType == GlobalSearchType.initial ? GlobalSearchType.notInitial : GlobalSearchType.notInitialLookup})">${translate('See More')}</a></div>
+<div class="col"><input name="Keyword" class="form-control form-control-sm" type="text" placeholder="${translate('Type here...')}"></div>
+</div>`;
+
+            searchType = `<option value="eq">${translate('Equals to')}</option>
+<option value="a%">${translate('Start with')}</option>
+<option value="%a">${translate('End with')}</option>
+<option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>`;
+        }
+    }
+
+    return { searchType, input };
+}
+
+async function searchInRelation(columnType, searchType) {
+    const columnName = columnType.replace('ICollection<', '').replace('>', '').replace('List<', ''),
+        data = await makeModalTemplate(columnName, GlobalSearchTemplateType.full, searchType);
+
+    $('body').append(data.Template);
+    modalName = '#' + data.ModalName;
+    activeModal = $(modalName);
+
+    await showSearchModal();
+}
+
+async function globalLookup(modelName, placeHolderObj, hiddenInputObj) {
+    const cacheName = `${modelName}-lookup`,
+        cache = getLocalStorageValueWithExpiry(cacheName);
+
+    if (cache != null) {
+        const data = await makeModalTemplate(modelName, GlobalSearchTemplateType.full, GlobalSearchType.initialLookup, '', cache);
+
+        $('body').append(data.Template);
+
+        modalName = '#' + data.ModalName;
+        activeModal = $(modalName);
+
+        const jsonData = JSON.parse(cache),
+            playgroundHtml = convertObjectToHtml(jsonData, 0),
+            pgArea = activeModal.find('#playground .h-container');
+
+        activeModal.find('#playground').prepend('<hr />');
+        pgArea.html(playgroundHtml);
+
+        pgArea.find('.condition-title').not('move').addClass('move').attr('draggable', true).attr('ondragstart', 'dragItem(event)').attr('ondragend', 'itemDragEndHandler(event)');
+        containerRemoveButtonHandler();
+    } else {
+        data = await makeModalTemplate(modelName, GlobalSearchTemplateType.full, GlobalSearchType.initialLookup);
+
+        $('body').append(data.Template);
+        modalName = '#' + data.ModalName;
+        activeModal = $(modalName);
+    }
+
+    initialLookupModelName = modelName;
+    lookupHiddenInputObject = hiddenInputObj;
+    lookupPlaceHolderObject = placeHolderObj;
+    await showSearchModal();
+
+}
+
+function finishLookup(radio) {
+    let propertyValues = [],
+        value = $(radio).val(),
+        modelData = tableColumns.find(a => a.Model.Name == initialLookupModelName);
+
+    lookupHiddenInputObject.val(value);
+
+    $.each(modelData.Model.Properties, (i, v) => {
+        if (v.LookupDisplayValue) {
+            let dataInitialVal = $(radio).parents('tr').find(`td[data-col-name=${v.Name}]`).data('initial-val');
+            if (dataInitialVal == '' || dataInitialVal === undefined)
+                propertyValues.push($(radio).parents('tr').find(`td[data-col-name=${v.Name}]`).text())
+            else
+                propertyValues.push(dataInitialVal);
+        }
+    });
+
+    $.each(propertyValues, (i, v) => {
+        if (i == 0)
+            lookupPlaceHolderObject.val(v);
+        else {
+            if (propertyValues[i - 1] != v)
+                lookupPlaceHolderObject.val(`${lookupPlaceHolderObject.val()} - ${v}`);
+        }
+    });
+
+    //handling cache
+    let result;
+    if (activeModal.find('#playground > .h-container > .gs-condition-container').length == 0)
+        result = JSON.stringify(convertSearchHtmlToJson(activeModal.find('#playground > .h-container > .min-con-container')));
+    else
+        result = JSON.stringify(convertSearchHtmlToJson(activeModal.find('#playground > .h-container > .gs-condition-container')));
+
+    setToLocalStorageWithExpiry(tableCacheName, result, 20);
+
+    closeActiveModal();
+}
+
+function moveResult() {
+    //find previous modal and move selected ids to form
+    const prevModal = $(`#global-search-modal${activeModalCount - 1}`);
+
+    let toRequiredString = '';
+
+    $.each(selectedLookupIdList, function (i, v) {
+        if (i == selectedLookupIdList.length - 1)
+            toRequiredString += v;
+        else
+            toRequiredString += `${v}||`;
+    });
+
+    prevModal.find('.modal-body form input[name=Keyword]').val(toRequiredString);
+    closeActiveModal();
+}
+
+function tableCheckboxHandler(checkbox) {
+    let value = $(checkbox).val();
+
+    if ($(checkbox).is(':checked'))
+        selectedLookupIdList.push(value);
+    else
+        selectedLookupIdList.splice(selectedLookupIdList.findIndex(a => a == value), 1);
+}
+
+async function submitSearch() {
+
+    let result,
+        tbl = $(`#${currentTableId}`);
+    //if we have one condition without container
+    //them
+    if (activeModal.find('#playground > .h-container > .gs-condition-container').length == 0)
+        result = convertSearchHtmlToJson(activeModal.find('#playground > .h-container > .min-con-container'));
+    else
+        result = convertSearchHtmlToJson(activeModal.find('#playground > .h-container > .gs-condition-container'));
+
+    if (readOnlyConditions.length > 0)
+        result.Items.push(readOnlyConditions);
+
+    await getTableData(new PageDataModel(lastSortColumn == '' ? 'reset' : lastSortColumn, tbl.data('sort-type'), tbl.data('page-size'), 1, tbl.data('edit-controller'), JSON.stringify(result)));
+}
+
+function generateMinimizedConditionTitle(colName, status, queryType, keyword) {
+    if (queryType == '%a%')
+        queryType = translate('Contains');
+    else if (queryType == 'a%')
+        queryType = translate('Start with');
+    else if (queryType == '%a')
+        queryType = translate('End with');
+    else if (queryType == 'eq')
+        queryType = '=';
+    else if (queryType == '>eq')
+        queryType = '>=';
+    else if (queryType == '<eq')
+        queryType = '<=';
+    else if (queryType == 'null')
+        queryType = '= ' + translate('null')
+
+    if (status == 0)
+        return `!(${colName} ${queryType}${keyword == '' || keyword === undefined ? '' : ' ' + keyword})`;
+    else
+        return `${colName} ${queryType}${keyword == '' || keyword === undefined ? '' : ' ' + keyword}`;
+}
+
+function removeMinimizedSearchCondition(t) {
+    let item = $(t).parents('.min-con-container'),
+        parentContainer = item.closest('.gs-condition-container');
+
+    item.remove();
+
+    let itemsAndContainers = parentContainer.find('> .gs-body > div > div');
+    if (itemsAndContainers.length < 2)
+        parentContainer.replaceWith(itemsAndContainers);
+
+    if (itemsAndContainers.length == 0)
+        activeModal.find('#playground hr').remove();
+
+    sortPlaygroundItems();
+    activeContainerHandler();
+}
+
+async function editMinimizedSearchCondition(t) {
+    //getting form from minimized condition
+    const container = $(t).parents('.min-con-container'),
+        relationType = container.data('relation-type'),
+        keyword = container.data('keyword'),
+        enumList = [];
+
+    if (relationType == SystemModelPropertyRelationType.enum || relationType == SystemModelPropertyRelationType.enumList) {
+
+        $.ajax({
+            async: false,
+            type: 'POST',
+            url: `/get-enum-values`,
+            data: {
+                'enumName': colType
+            },
+            dataType: 'json',
+            success: function (r) {
+                enumList = r;
+                keyword = r[r.findIndex(a => a.Value == keyword)].Name;
+            },
+            error: function (e) {
+                notify(e.responseText, 'error');
+            }
+        });
+    }
+
+    //append
+    activeModalCount++;
+    modalName = `global-search-modal${activeModalCount}`;
+
+    const template = `
+    <div class="modal fade" id="${modalName}" data-model="${activeModal.data('model')}" tabindex="-1" role="dialog" data-backdrop="static" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">${translate('Edit Condition')}</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <input name="id" value="${container.prop('id')}" type="hidden" />
+                    ${makeFormContent(container.data('column'), container.data('status'), container.data('operator'), keyword, enumList, SearchFormContentType.EditForm)}
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary btn-sm" type="button" data-dismiss="modal">${translate("Cancel")}</button>
+                    <button class="btn btn-primary btn-sm" type="button" onclick="saveAdvancedSearchEditCondition()">${translate("Save")}</button>
+                </div>
+            </div>
+        </div>
+    </div>`;
+
+    $('body').append(template);
+    modalName = '#' + modalName;
+    activeModal = $(modalName);
 
     await showSearchModal();
 }
@@ -732,404 +1138,6 @@ ${formType == SearchFormContentType.SearchForm ?
     return template;
 }
 
-function closeActiveModal() {
-    activeModal.modal('hide');
-}
-
-function checkAdvancedSearchMonth(t) {
-    if ($(t).val() == 0)
-        $(t).parent().next().find('select[name=Day]').val(0);
-}
-
-function checkAdvancedSearchDay(t) {
-    if ($(t).val() > 0) {
-        let monthVal = $(t).parents('.col').prev().find('select[name=Month]').val();
-        if (monthVal == 0)
-            $(t).val(0);
-    }
-}
-
-function setTodayForAdvancedSearchDate(t) {
-    let year = parseInt(fixNumbers(fYear.format(new Date()))), month = parseInt(fixNumbers(fMonth.format(new Date()))), day = parseInt(fixNumbers(fDay.format(new Date())));
-    let parentTag = $(t).parents('div.form-row');
-    parentTag.find('select[name=Year]').val(year);
-    parentTag.find('select[name=Month]').val(month);
-    parentTag.find('select[name=Day]').val(day);
-}
-
-function validateGlobalSearchForm(form) {
-    if ($(form).find('select[name=Type]').val() == 'null')
-        return true;
-
-    let modelData = tableColumns.find(a => a.Model.Name == activeModal.data('model'));
-    let propertyData = modelData.Model.Properties.find(a => a.Name == $(form).find('select[name=Column]').val());
-
-    if (propertyData.RelationType == SystemModelPropertyRelationType.none) {
-
-        const colType = propertyData.Type;
-
-        if (colType == 'string' || colType == 'int' || colType == 'long') {
-
-            const input = $(form).find('input[name=Keyword]').val();
-
-            if (colType == 'string') {
-                if ($.trim(input) == '')
-                    return false;
-            } else {
-                var regex = /^[0-9]+$/;
-                if (!input.replace('||', '').match(regex))
-                    return false;
-            }
-        }
-
-    } else {
-
-        const input = $(form).find('[name=Keyword]').val();
-
-        if ($.trim(input) == '')
-            return false;
-    }
-
-    return true;
-}
-
-function searchColumnChange(t) {
-    const
-        colType = $(t).find(':selected').data('type'),
-        form = $(t).parents('form'),
-        colRelType = $(t).find(':selected').data('rel-type');
-
-    let result = makeTypeSelectOptions(colType, colRelType);
-
-    form.find('select[name=Type]').html(result.searchType);
-    form.find('.keyword').html(`<div class="row">
-                                    <div class="col">
-                                        ${result.input}
-                                    </div>
-                                    <div class="col-auto">
-                                        <button type="button" class="btn btn-primary btn-sm" onclick="newSearchCondition()">${translate('Add condition')}</button>
-                                    </div>
-                                </div>`);
-}
-
-function makeTypeSelectOptions(colType, colRelType) {
-
-    let input = '';
-    let searchType = '<option value="eq">' + translate('Equals to') + '</option>' +
-        '<option value="%a%">' + translate('Contains') + '</option>' +
-        '<option value="a%">' + translate('Start with') + '</option>' +
-        '<option value="%a">' + translate('End with') + '</option>' +
-        '<option value="null">' + translate('Equals to Empty') + '</option>' +
-        '<option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>';
-
-    if (colType == 'int' || colType == 'long') {
-
-        input = '<input name="Keyword" class="form-control form-control-sm" type="text" placeholder="' + translate('Type here...') + '">';
-        searchType = '<option value="=" selected="selected">' + translate('Equals to') + '</option>' +
-            '<option value="null">' + translate('Equals to Empty') + '</option>' +
-            '<option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>';
-
-    }
-    else if (colType == 'bool') {
-        input = '<div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="Keyword" value="1" checked><label class="form-check-label">True</label></div><div class="form-check form-check-inline"> <input class="form-check-input" type="radio" name="Keyword" value="0"><label class="form-check-label">False</label></div>';
-        searchType = '<option value="=" selected="selected">' + translate('Equals to') + '</option>';
-    }
-    else if (colType == 'DateTime') {
-        let year = parseInt(fixNumbers(fYear.format(new Date()))), yearOptions = '',
-            monthOptions = '<option value="0" selected="selected">---</option>', dayOptions = '<option value="0" selected="selected">---</option>';
-
-        for (var i = year - 30; i <= year + 10; i++) {
-            if (year == i)
-                yearOptions += '<option value="' + i + '" selected="selected">' + i + '</option>';
-            else
-                yearOptions += '<option value="' + i + '">' + i + '</option>';
-        }
-
-        for (var i = 1; i <= 12; i++)
-            monthOptions += '<option value="' + i + '">' + i + '</option>';
-
-        for (var i = 1; i <= 31; i++)
-            dayOptions += '<option value="' + i + '">' + i + '</option>';
-
-        input = '<div class="form-row">' +
-            '<div class="col"><select name="Year" class="form-control form-control-sm">' + yearOptions + '</select></div>' +
-            '<div class="col"><select name="Month" class="form-control form-control-sm" onchange="checkAdvancedSearchMonth(this)">' + monthOptions + '</select></div>' +
-            '<div class="col"><select name="Day" class="form-control form-control-sm" onchange="checkAdvancedSearchDay(this)">' + dayOptions + '</select></div>' +
-            '<div class="col-auto"><a class="btn btn-primary btn-sm" onclick="setTodayForAdvancedSearchDate(this)">' + translate('Today') + '</a></div>' +
-            '</div>';
-        searchType = '<option value="=" selected="selected">' + translate('Equals to') + '</option>' +
-            '<option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>';
-    }
-    else {
-        if (colRelType == SystemModelPropertyRelationType.none) {
-            input = '<input name="Keyword" class="form-control form-control-sm" type="text" placeholder="' + translate('Type here...') + '">';
-        } else if (colRelType == SystemModelPropertyRelationType.enum || colRelType == SystemModelPropertyRelationType.enumList) {
-            var optTag = '';
-
-            $.ajax({
-                async: false,
-                type: 'POST',
-                url: `/get-enum-values`,
-                data: {
-                    'enumName': colType
-                },
-                dataType: 'json',
-                beforeSend: function () {
-                    blockUserAction();
-                },
-                success: function (r) {
-                    $.each(r, function (i, v) {
-                        optTag += `<option value="${v.Value}">${v.Name}</option>`;
-                    });
-                },
-                error: function (e) {
-                    notify(e.responseText, 'error');
-                },
-                complete: function () {
-                    blockUserAction();
-                }
-            });
-            input = '<select name="Keyword" class="form-control form-control-sm">' + optTag + '</select>';
-
-            searchType = '<option value="eq">' + translate('Equals to') + '</option>' +
-                '<option value="%a%">' + translate('Contains') + '</option>';
-        } else {
-            input = `<div class="form-row">
-<div class="col-auto"><a class="btn btn-outline-primary btn-sm" onclick="searchInRelation('${colType}', 
-${(currentSearchType == GlobalSearchType.notInitial || currentSearchType == GlobalSearchType.notInitialLookup) ?
-                    currentSearchType : currentSearchType == GlobalSearchType.initial ? GlobalSearchType.notInitial : GlobalSearchType.notInitialLookup})">${translate('See More')}</a></div>
-<div class="col"><input name="Keyword" class="form-control form-control-sm" type="text" placeholder="${translate('Type here...')}"></div>
-</div>`;
-
-            searchType = `<option value="eq">${translate('Equals to')}</option>
-<option value="a%">${translate('Start with')}</option>
-<option value="%a">${translate('End with')}</option>
-<option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>`;
-        }
-    }
-
-    return { searchType, input };
-}
-
-async function searchInRelation(columnType, searchType) {
-    const columnName = columnType.replace('ICollection<', '').replace('>', '').replace('List<', ''),
-        data = await makeModalTemplate(columnName, GlobalSearchTemplateType.full, searchType);
-
-    $('body').append(data.Template);
-    modalName = '#' + data.ModalName;
-    activeModal = $(modalName);
-
-    await showSearchModal();
-}
-
-async function globalLookup(modelName, placeHolderObj, hiddenInputObj) {
-    const data = await makeModalTemplate(modelName, GlobalSearchTemplateType.full, GlobalSearchType.initialLookup);
-
-    $('body').append(data.Template);
-
-    modalName = '#' + data.ModalName;
-    activeModal = $(modalName);
-
-    //if (inputData != '') {
-    //    const jsonData = JSON.parse(inputData),
-    //        playgroundHtml = convertObjectToHtml(jsonData, 0),
-    //        pgArea = activeModal.find('#playground .h-container');
-
-    //    readOnlyConditions = jsonData.Items.filter(a => a.ConditionType == GlobalSearchConditionType.normal);
-
-    //    if (readOnlyConditions.length > 0) {
-    //        let appendArea = activeModal.find('#read-only');
-    //        appendArea.html('<hr /><div class="h-container"></div>');
-    //        $.each(readOnlyConditions, (i, v) => {
-    //            appendArea.find('.h-container').append(makeReadOnlyCondition(v));
-    //        });
-    //    }
-
-    //    activeModal.find('#playground').prepend('<hr />');
-    //    pgArea.html(playgroundHtml);
-
-    //    pgArea.find('.condition-title').not('move').addClass('move').attr('draggable', true).attr('ondragstart', 'dragItem(event)').attr('ondragend', 'itemDragEndHandler(event)');
-    //    containerRemoveButtonHandler();
-    //}
-
-    initialLookupModelName = modelName;
-    lookupHiddenInputObject = hiddenInputObj;
-    lookupPlaceHolderObject = placeHolderObj;
-    await showSearchModal();
-
-}
-
-function finishLookup(radio) {
-    let propertyValues = [],
-        value = $(radio).val(),
-        modelData = tableColumns.find(a => a.Model.Name == initialLookupModelName);
-
-    lookupHiddenInputObject.val(value);
-
-    $.each(modelData.Model.Properties, (i, v) => {
-        if (v.LookupDisplayValue) {
-            let dataInitialVal = $(radio).parents('tr').find(`td[data-col-name=${v.Name}]`).data('initial-val');
-            if (dataInitialVal == '' || dataInitialVal === undefined)
-                propertyValues.push($(radio).parents('tr').find(`td[data-col-name=${v.Name}]`).text())
-            else
-                propertyValues.push(dataInitialVal);
-        }
-    });
-
-    $.each(propertyValues, (i, v) => {
-        if (i == 0)
-            lookupPlaceHolderObject.val(v);
-        else {
-            if (propertyValues[i - 1] != v)
-                lookupPlaceHolderObject.val(`${lookupPlaceHolderObject.val()} - ${v}`);
-        }
-    });
-
-    closeActiveModal();
-}
-
-function moveResult() {
-    //find previous modal and move selected ids to form
-    const prevModal = $(`#global-search-modal${activeModalCount - 1}`);
-
-    let toRequiredString = '';
-
-    $.each(selectedLookupIdList, function (i, v) {
-        if (i == selectedLookupIdList.length - 1)
-            toRequiredString += v;
-        else
-            toRequiredString += `${v}||`;
-    });
-
-    prevModal.find('.modal-body form input[name=Keyword]').val(toRequiredString);
-    closeActiveModal();
-}
-
-function tableCheckboxHandler(checkbox) {
-    let value = $(checkbox).val();
-
-    if ($(checkbox).is(':checked'))
-        selectedLookupIdList.push(value);
-    else
-        selectedLookupIdList.splice(selectedLookupIdList.findIndex(a => a == value), 1);
-}
-
-async function submitSearch() {
-
-    let result,
-        tbl = $(`#${currentTableId}`);
-    //if we have one condition without container
-    //them
-    if (activeModal.find('#playground > .h-container > .gs-condition-container').length == 0)
-        result = convertSearchHtmlToJson(activeModal.find('#playground > .h-container > .min-con-container'));
-    else
-        result = convertSearchHtmlToJson(activeModal.find('#playground > .h-container > .gs-condition-container'));
-
-    if (readOnlyConditions.length > 0)
-        result.Items.push(readOnlyConditions);
-
-    await getTableData(new PageDataModel(lastSortColumn == '' ? 'reset' : lastSortColumn, tbl.data('sort-type'), tbl.data('page-size'), 1, tbl.data('edit-controller'), JSON.stringify(result)));
-}
-
-function generateMinimizedConditionTitle(colName, status, queryType, keyword) {
-    if (queryType == '%a%')
-        queryType = translate('Contains');
-    else if (queryType == 'a%')
-        queryType = translate('Start with');
-    else if (queryType == '%a')
-        queryType = translate('End with');
-    else if (queryType == 'eq')
-        queryType = '=';
-    else if (queryType == '>eq')
-        queryType = '>=';
-    else if (queryType == '<eq')
-        queryType = '<=';
-    else if (queryType == 'null')
-        queryType = '= ' + translate('null')
-
-    if (status == 0)
-        return `!(${colName} ${queryType}${keyword == '' || keyword === undefined ? '' : ' ' + keyword})`;
-    else
-        return `${colName} ${queryType}${keyword == '' || keyword === undefined ? '' : ' ' + keyword}`;
-}
-
-function removeMinimizedSearchCondition(t) {
-    let item = $(t).parents('.min-con-container'),
-        parentContainer = item.closest('.gs-condition-container');
-
-    item.remove();
-
-    let itemsAndContainers = parentContainer.find('> .gs-body > div > div');
-    if (itemsAndContainers.length < 2)
-        parentContainer.replaceWith(itemsAndContainers);
-
-    if (itemsAndContainers.length == 0)
-        activeModal.find('#playground hr').remove();
-
-    sortPlaygroundItems();
-    activeContainerHandler();
-}
-
-async function editMinimizedSearchCondition(t) {
-    //getting form from minimized condition
-    const container = $(t).parents('.min-con-container'),
-        relationType = container.data('relation-type'),
-        keyword = container.data('keyword'),
-        enumList = [];
-
-    if (relationType == SystemModelPropertyRelationType.enum || relationType == SystemModelPropertyRelationType.enumList) {
-
-        $.ajax({
-            async: false,
-            type: 'POST',
-            url: `/get-enum-values`,
-            data: {
-                'enumName': colType
-            },
-            dataType: 'json',
-            success: function (r) {
-                enumList = r;
-                keyword = r[r.findIndex(a => a.Value == keyword)].Name;
-            },
-            error: function (e) {
-                notify(e.responseText, 'error');
-            }
-        });
-    }
-
-    //append
-    activeModalCount++;
-    modalName = `global-search-modal${activeModalCount}`;
-
-    const template = `
-    <div class="modal fade" id="${modalName}" data-model="${activeModal.data('model')}" tabindex="-1" role="dialog" data-backdrop="static" aria-hidden="true">
-        <div class="modal-dialog modal-lg" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">${translate('Edit Condition')}</h5>
-                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">×</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <input name="id" value="${container.prop('id')}" type="hidden" />
-                    ${makeFormContent(container.data('column'), container.data('status'), container.data('operator'), keyword, enumList, SearchFormContentType.EditForm)}
-                </div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary btn-sm" type="button" data-dismiss="modal">${translate("Cancel")}</button>
-                    <button class="btn btn-primary btn-sm" type="button" onclick="saveAdvancedSearchEditCondition()">${translate("Save")}</button>
-                </div>
-            </div>
-        </div>
-    </div>`;
-
-    $('body').append(template);
-    modalName = '#' + modalName;
-    activeModal = $(modalName);
-
-    await showSearchModal();
-}
-
 function saveAdvancedSearchEditCondition() {
     const body = activeModal.find('.modal-body'),
         form = body.find('form'),
@@ -1262,14 +1270,15 @@ async function getTableData(data) {
         dataSource = $('body').data('search-source');
 
     if (currentSearchType !== undefined) {
-        let modelInfo = tableColumns.find(a => a.Model.Name == activeModal.data('model'));
+        let modelInfo = tableColumns.find(a => a.Model.Name == activeModal.data('model')),
+        searchPath = modelInfo.Model.SearchPath;
         if (currentSearchType == GlobalSearchType.initial) {
             if (dataSource == 'cache')
-                searchUrl = `${modelInfo.SearchPath}Cache`;
+                searchUrl = `${searchPath}Cache`;
             else
-                searchUrl = modelInfo.SearchPath;
+                searchUrl = searchPath;
         } else
-            searchUrl = modelInfo.SearchPath;
+            searchUrl = searchPath;
     }
 
     await $.ajax({

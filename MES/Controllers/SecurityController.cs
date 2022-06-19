@@ -366,7 +366,7 @@ namespace MES.Controllers
                 new("SystemPermissionTypes", 0)
             };
 
-            var searchIds = searchData1.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "SecurityRolePermissionTreeViewModel", enumList), param0).Select(o => o.Id).ToList();
+            var searchIds = new List<long>(); /*searchData1.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "SecurityRolePermissionTreeViewModel", enumList), param0).Select(o => o.Id).ToList();*/
             searchData1 = searchData1.GetSearchTree(searchIds).ToList();
 
             var cacheOption = new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) };
