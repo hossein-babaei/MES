@@ -1,5 +1,6 @@
 ﻿using MES.Application.Interfaces.System;
 using MES.Application.Library.Enums;
+using MES.Application.Library.Extensions;
 using MES.Application.Library.Models;
 using MES.Application.Web.Interfaces;
 using MES.Application.Web.Security;
@@ -50,6 +51,18 @@ namespace MES.Application.Web.Services
                 SlidingExpiration = TimeSpan.FromHours(2),
                 Priority = CacheItemPriority.High
             });
+        }
+
+        public void RemoveUserNavigationMapCacheList(long navigationMapTypeId)
+        {
+            List<string> finalList = new();
+            var cacheKeys = _memoryCache.CacheKeys(MemoryCacheIds.NavigationMap.ToString());
+            foreach (string cacheKey in cacheKeys)
+                if (cacheKey.Contains(navigationMapTypeId.ToString()))
+                    finalList.Add(cacheKey);
+
+            foreach (var cacheKey in finalList)
+                _memoryCache.Remove(cacheKey);
         }
 
         public async Task UpdateUserProfileCache(string userId, string userName)

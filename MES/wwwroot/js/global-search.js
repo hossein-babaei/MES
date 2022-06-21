@@ -44,7 +44,7 @@ class PageDataModel {
     }
 }
 
-let activeModal, lookupPlaceHolderObject, lookupHiddenInputObject, 
+let activeModal, lookupPlaceHolderObject, lookupHiddenInputObject, lastKeywordBeforeOperatorChange,
     activeModalCount = 0, zIndex = 1050, currentSearchType = GlobalSearchType.initial,
     lastSortColumn = '', currentTableId = '', tableCacheName = '', initialLookupModelName = '',
     tableColumns = [], selectedLookupIdList = [], readOnlyConditions = [];
@@ -99,7 +99,7 @@ async function showSearchModal() {
     $(modalName).modal('show');
 
     //prevent form from submitting with enter key
-    activeModal.find('form').on('submit', async (e) => {
+    activeModal.find('form.main-form').on('submit', async (e) => {
         e.preventDefault();
         await newSearchCondition();
     });
@@ -356,7 +356,7 @@ async function makeModalTemplate(modelName, templateType, searchType, defaultCol
                 <div class="col-4">
                     <div class="form-group">
                         <label class="label-sm">${translate('Type')}</label>
-                        <select name="Type" class="form-control form-control-sm" onchange="searchoperatorChangeHandler(this, ${SearchFormContentType.SearchForm})">
+                        <select name="Type" class="form-control form-control-sm" onchange="searchOperatorChangeHandler(this, ${SearchFormContentType.SearchForm})">
                             [SelectOptions]
                         </select>
                     </div>
@@ -805,23 +805,6 @@ function tableCheckboxHandler(checkbox) {
         selectedLookupIdList.splice(selectedLookupIdList.findIndex(a => a == value), 1);
 }
 
-async function submitSearch() {
-
-    let result,
-        tbl = $(`#${currentTableId}`);
-    //if we have one condition without container
-    //them
-    if (activeModal.find('#playground > .h-container > .gs-condition-container').length == 0)
-        result = convertSearchHtmlToJson(activeModal.find('#playground > .h-container > .min-con-container'));
-    else
-        result = convertSearchHtmlToJson(activeModal.find('#playground > .h-container > .gs-condition-container'));
-
-    if (readOnlyConditions.length > 0)
-        result.Items.push(readOnlyConditions);
-
-    await getTableData(new PageDataModel(lastSortColumn == '' ? 'reset' : lastSortColumn, tbl.data('sort-type'), tbl.data('page-size'), 1, tbl.data('edit-controller'), JSON.stringify(result)));
-}
-
 function generateMinimizedConditionTitle(colName, status, queryType, keyword) {
     if (queryType == '%a%')
         queryType = translate('Contains');
@@ -918,13 +901,19 @@ async function editMinimizedSearchCondition(t) {
     modalName = '#' + modalName;
     activeModal = $(modalName);
 
+    //prevent form from submitting with enter key
+    activeModal.find('form').on('submit', (e) => {
+        e.preventDefault();
+        saveAdvancedSearchEditCondition();
+    });
+
     await showSearchModal();
 }
 
 //formType is SearchFormContentType in enum.js
 function makeFormContent(column, status, type, keyword, enumList, formType) {
     template = `
-                <form class="form-row position-relative main-form">
+                <form class="form-row position-relative">
                     <div class="col-12">
                         <div class="form-row">
                             [FormContent1]
@@ -993,7 +982,7 @@ ${formType == SearchFormContentType.SearchForm ?
                 <div class="col-4">
                     <div class="form-group">
                         <label class="label-sm">${translate('Type')}</label>
-                        <select name="Type" class="form-control form-control-sm" onchange="searchoperatorChangeHandler(this, ${formType})">
+                        <select name="Type" class="form-control form-control-sm" onchange="searchOperatorChangeHandler(this, ${formType})">
                             [SelectOptions]
                         </select>
                     </div>
@@ -1253,7 +1242,7 @@ async function newSearchCondition() {
         activeModal.find('.keyword input').focus();
 
         //prevent form from submitting with enter key
-        activeModal.find('form').on('submit', async (e) => {
+        activeModal.find('form.main-form').on('submit', async (e) => {
             e.preventDefault();
             await newSearchCondition();
         });
@@ -1269,9 +1258,10 @@ async function getTableData(data) {
         cacheId = $('input[name=cacheId]').val(),
         dataSource = $('body').data('search-source');
 
+    // currentSearchType is equals to undefined when the request sent from tableCache Handler; in this case we use data-search-url from table
     if (currentSearchType !== undefined) {
         let modelInfo = tableColumns.find(a => a.Model.Name == activeModal.data('model')),
-        searchPath = modelInfo.Model.SearchPath;
+            searchPath = modelInfo.Model.SearchPath;
         if (currentSearchType == GlobalSearchType.initial) {
             if (dataSource == 'cache')
                 searchUrl = `${searchPath}Cache`;
@@ -1371,6 +1361,23 @@ async function getTableData(data) {
             searchButtonHandler();
         }
     });
+}
+
+async function submitSearch() {
+
+    let result,
+        tbl = $(`#${currentTableId}`);
+    //if we have one condition without container
+    //them
+    if (activeModal.find('#playground > .h-container > .gs-condition-container').length == 0)
+        result = convertSearchHtmlToJson(activeModal.find('#playground > .h-container > .min-con-container'));
+    else
+        result = convertSearchHtmlToJson(activeModal.find('#playground > .h-container > .gs-condition-container'));
+
+    if (readOnlyConditions.length > 0)
+        result.Items.push(readOnlyConditions);
+
+    await getTableData(new PageDataModel(lastSortColumn == '' ? 'reset' : lastSortColumn, tbl.data('sort-type'), tbl.data('page-size'), 1, tbl.data('edit-controller'), JSON.stringify(result)));
 }
 
 async function changePageSize(tag) {
@@ -1586,8 +1593,30 @@ function searchButtonHandler() {
         btn.removeClass('active');
 }
 
-function searchoperatorChangeHandler(select, type) {
+function searchOperatorChangeHandler(select, type) {
+
+    //saving last value entered by user to lastKeywordBeforeOperatorChange variable
+    if (activeModal.find('.keyword input').length > 0 || activeModal.find('.keyword select').length > 0) {
+        if (activeModal.find('select[name=Column]').find(':selected').data('type') == 'DateTime') {
+            let year = activeModal.find('select[name=Year]').val(),
+                month = activeModal.find('select[name=Month]').val(),
+                day = activeModal.find('select[name=Day]').val();
+
+            lastKeywordBeforeOperatorChange = year;
+            if (month > 0)
+                lastKeywordBeforeOperatorChange += `/${month}`;
+            if (day > 0)
+                lastKeywordBeforeOperatorChange += `/${day}`;
+
+        } else if (activeModal.find('.keyword select').length == 1)
+            lastKeywordBeforeOperatorChange = activeModal.find('.keyword select').val();
+        else
+            lastKeywordBeforeOperatorChange = activeModal.find('input[name=Keyword]').val();
+    }
+    //
+
     const val = $(select).val();
+
     if (val == 'null') {
 
         if (type == SearchFormContentType.SearchForm)
@@ -1614,6 +1643,27 @@ function searchoperatorChangeHandler(select, type) {
                                 </div>`);
         else
             activeModal.find('form .keyword').html(result.input);
+
+
+        //loading last value entered by user to lastKeywordBeforeOperatorChange variable
+        if (columnSelect.find(':selected').data('rel-type') == SystemModelPropertyRelationType.enum)
+            activeModal.find('.keyword select').val(lastKeywordBeforeOperatorChange);
+        else {
+            if (activeModal.find('.keyword input').length > 0)
+                activeModal.find('.keyword input').val(lastKeywordBeforeOperatorChange);
+            else if (activeModal.find('.keyword select').length > 0) {
+                if (lastKeywordBeforeOperatorChange.indexOf('/') > -1) {
+                    let valueArr = lastKeywordBeforeOperatorChange.split('/');
+                    activeModal.find('select[name=Year]').val(valueArr[0]);
+                    activeModal.find('select[name=Month]').val(valueArr[1]);
+                    if (valueArr.length > 2)
+                        activeModal.find('select[name=Day]').val(valueArr[2]);
+                } else {
+                    activeModal.find('select[name=Year]').val(lastKeywordBeforeOperatorChange);
+                }
+            }
+        }
+        //
     }
 }
 
