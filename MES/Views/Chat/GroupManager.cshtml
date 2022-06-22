@@ -109,8 +109,8 @@
                         @Html.PagedListPager(data, page => Url.Action("GroupManager", new { p = page, size = data.PageSize }), Bootstrap4PagedListRenderOptions.ClassicPlusFirstAndLast)
                     </div>
                     <div class="col-auto @mAuto text-center">
-                        <label>@Localizer["Page size"]: </label>
-                        <select class="form-control w-50 d-inline-block" onchange="changePageSize(this)">
+                        <label class="xs">@Localizer["Page size"]: </label>
+                        <select class="form-control w45p form-control-sm d-inline-block" onchange="changePageSize(this)">
                             @for (int s = 15; s <= 50; s += 5)
                             {
                                 <!option value="@s" @if (data.PageSize.Equals(s)) { <text> selected="selected" </text> }>@s</!option>
