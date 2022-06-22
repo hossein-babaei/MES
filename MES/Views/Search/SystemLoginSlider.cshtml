@@ -2,42 +2,44 @@
 
 <div>
     <div class="card-body">
-        <table class="table table-responsive-sm table-bordered m-0">
-            <thead>
-                <tr>
-                    <th class="d-none">@Localizer["Select"]</th>
-                    <th width="50">@Html.DisplayNameFor(model => model.Sequence)</th>
-                    <th>@Html.DisplayNameFor(model => model.Image)</th>
-                    <th>@Html.DisplayNameFor(model => model.Title)</th>
-                    <th width="60" class="s-d-none">@Localizer["Edit"]</th>
-                    <th width="60" class="s-d-none">@Localizer["Delete"]</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in Model)
-                {
-                <tr>
-                    <td class="d-none">
-                        <div class="form-group form-check">
-                            <input type="checkbox" value="@item.Id" class="form-check-input" />
-                        </div>
-                    </td>
-                    <td>@item.Sequence</td>
-                    <td><img width="80" src="~/img/slider/@item.Image" /></td>
-                    <td>@item.Title</td>
-                    <td class="s-d-none">
-                        <a class="btn btn-info btn-sm" onclick="getEdit('@Url.Action(" EditLoginSlider")', @item.Id)">
-                            <i class="fa fa-edit"></i>
-                        </a>
-                    </td>
-                    <td class="s-d-none">
-                        <button onclick="remove('@Url.Action(" DeleteLoginSlide")', @item.Id)" class="btn btn-danger btn-sm">
-                            <i class="fa fa-trash"></i>
-                        </button>
-                    </td>
-                </tr>
-                }
-            </tbody>
-        </table>
+        <div class="overflow-auto">
+            <table class="table table-responsive-sm table-bordered m-0">
+                <thead>
+                    <tr>
+                        <th class="d-none">@Localizer["Select"]</th>
+                        <th width="50">@Html.DisplayNameFor(model => model.Sequence)</th>
+                        <th>@Html.DisplayNameFor(model => model.Image)</th>
+                        <th>@Html.DisplayNameFor(model => model.Title)</th>
+                        <th width="60" class="s-d-none">@Localizer["Edit"]</th>
+                        <th width="60" class="s-d-none">@Localizer["Delete"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="d-none">
+                                <div class="form-group form-check">
+                                    <input type="checkbox" value="@item.Id" class="form-check-input" />
+                                </div>
+                            </td>
+                            <td>@item.Sequence</td>
+                            <td><img width="80" src="~/img/slider/@item.Image" /></td>
+                            <td>@item.Title</td>
+                            <td class="s-d-none">
+                                <a class="btn btn-info btn-sm" onclick="getEdit('@Url.Action(" EditLoginSlider")', @item.Id)">
+                                    <i class="fa fa-edit"></i>
+                                </a>
+                            </td>
+                            <td class="s-d-none">
+                                <button onclick="remove('@Url.Action(" DeleteLoginSlide")', @item.Id)" class="btn btn-danger btn-sm">
+                                    <i class="fa fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>

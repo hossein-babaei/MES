@@ -43,61 +43,65 @@
             </div>
         </div>
         <div class="card-body">
-            <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="SystemHelpTable"
-                   data-url="@Url.Action("SystemHelp_Search")" data-model="SystemHelpSearchModel" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="Settings">
-                <thead>
-                    <tr>
-                        <th class="d-none">@Localizer["Select"]</th>
-                        <th data-col="reset" title="@Localizer["Reset Sort"]" width="50">#</th>
-                        <th data-col="TranslateKey">@Html.DisplayNameFor(model => model.TranslateKey)</th>
-                        <th data-col="RegionShortName">@Html.DisplayNameFor(model => model.RegionShortName)</th>
-                        <th data-col="ValidFrom">@Html.DisplayNameFor(model => model.ValidFrom)</th>
-                        <th data-col="ValidTo">@Html.DisplayNameFor(model => model.ValidTo)</th>
-                        <th data-col="AdminName">@Html.DisplayNameFor(model => model.AdminName)</th>
-                        <th class="s-d-none">@Localizer["Edit"]</th>
-                        <th class="s-d-none">@Localizer["Extra"]</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in data)
-                    {
-                        <tr data-row-id="@item.RowId">
-                            <td class="d-none">
-                                <div class="form-group form-check">
-                                    <input type="checkbox" value="@item.Id" class="form-check-input" />
-                                </div>
-                            </td>
-                            <td>@i</td>
-                            <td>@item.Id</td>
-                            <td>@item.TranslateKey</td>
-                            <td>@item.RegionShortName</td>
-                            <td>@item.ValidFrom.ToString("yyyy/MM/dd")</td>
-                            <td>@(item.ValidTo.HasValue ? item.ValidTo.Value.ToString("yyyy/MM/dd") : "---")</td>
-                            <td>@item.AdminName</td>
-                            <td class="s-d-none">
-                                <a class="btn btn-info btn-sm" asp-action="EditSystemHelp" asp-route-id="@item.Id">
-                                    @Localizer["Edit"]
-                                </a>
-                            </td>
-                            <td class="s-d-none">
-                                <div class="dropdown">
-                                    <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                        @Localizer["Extra"]
-                                    </button>
-                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                        <a class="dropdown-item" onclick="getHelpHistory(@item.SystemTranslateId)">@Localizer["History"]</a>
-                                        <a class="dropdown-item" onclick="removeFunc(@item.Id)">@Localizer["Delete"]</a>
-                                        <a class="dropdown-item" href="#">Print</a>
-                                        <a class="dropdown-item" href="#">Report</a>
-                                    </div>
-                                </div>
-                            </td>
+            
+            <div class="overflow-auto">
+                <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="SystemHelpTable"
+                       data-url="@Url.Action("SystemHelp_Search")" data-model="SystemHelpSearchModel" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="Settings">
+                    <thead>
+                        <tr>
+                            <th class="d-none">@Localizer["Select"]</th>
+                            <th data-col="reset" title="@Localizer["Reset Sort"]" width="50">#</th>
+                            <th data-col="TranslateKey">@Html.DisplayNameFor(model => model.TranslateKey)</th>
+                            <th data-col="RegionShortName">@Html.DisplayNameFor(model => model.RegionShortName)</th>
+                            <th data-col="ValidFrom">@Html.DisplayNameFor(model => model.ValidFrom)</th>
+                            <th data-col="ValidTo">@Html.DisplayNameFor(model => model.ValidTo)</th>
+                            <th data-col="AdminName">@Html.DisplayNameFor(model => model.AdminName)</th>
+                            <th class="s-d-none">@Localizer["Edit"]</th>
+                            <th class="s-d-none">@Localizer["Extra"]</th>
                         </tr>
-                        i++;
-                    }
-                </tbody>
-            </table>
-            <input type="hidden" value="" />
+                    </thead>
+                    <tbody>
+                        @foreach (var item in data)
+                        {
+                            <tr data-row-id="@item.RowId">
+                                <td class="d-none">
+                                    <div class="form-group form-check">
+                                        <input type="checkbox" value="@item.Id" class="form-check-input" />
+                                    </div>
+                                </td>
+                                <td>@i</td>
+                                <td>@item.Id</td>
+                                <td>@item.TranslateKey</td>
+                                <td>@item.RegionShortName</td>
+                                <td>@item.ValidFrom.ToString("yyyy/MM/dd")</td>
+                                <td>@(item.ValidTo.HasValue ? item.ValidTo.Value.ToString("yyyy/MM/dd") : "---")</td>
+                                <td>@item.AdminName</td>
+                                <td class="s-d-none">
+                                    <a class="btn btn-info btn-sm" asp-action="EditSystemHelp" asp-route-id="@item.Id">
+                                        @Localizer["Edit"]
+                                    </a>
+                                </td>
+                                <td class="s-d-none">
+                                    <div class="dropdown">
+                                        <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            @Localizer["Extra"]
+                                        </button>
+                                        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                            <a class="dropdown-item" onclick="getHelpHistory(@item.SystemTranslateId)">@Localizer["History"]</a>
+                                            <a class="dropdown-item" onclick="removeFunc(@item.Id)">@Localizer["Delete"]</a>
+                                            <a class="dropdown-item" href="#">Print</a>
+                                            <a class="dropdown-item" href="#">Report</a>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            i++;
+                        }
+                    </tbody>
+                </table>
+                <input type="hidden" value="" />
+            </div>
+
         </div>
         <div class="card-footer">
             <div class="container">

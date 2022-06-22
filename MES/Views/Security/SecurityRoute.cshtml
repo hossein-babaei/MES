@@ -42,101 +42,104 @@
             </div>
         </div>
         <div class="card-body">
-            <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="SystemSecurityRouteTable"
-                   data-url="@Url.Action("SecurityRoute_Search")" data-model="SystemRouteSearchModel" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="Security">
-                <thead>
-                    <tr>
-                        <th class="d-none">@Localizer["Select"]</th>
-                        <th data-col="reset" title="@Localizer["Reset Sort"]" width="50">#</th>
-                        <th data-col="DisplayName">@Html.DisplayNameFor(model => model.DisplayName)</th>
-                        <th data-col="ControllerName">@Html.DisplayNameFor(model => model.ControllerName)</th>
-                        <th data-col="ActionName">@Html.DisplayNameFor(model => model.ActionName)</th>
-                        <th data-col="QueryString">@Html.DisplayNameFor(model => model.QueryString)</th>
-                        <th>@Html.DisplayNameFor(model => model.RelatedFunctionTitle)</th>
-                        <th data-col="Type">@Html.DisplayNameFor(model => model.Type)</th>
-                        <th class="s-d-none">@Localizer["Edit"]</th>
-                        <th class="s-d-none">@Localizer["Extra"]</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in data)
-                    {
-                        <tr data-row-id="@item.RowId">
-                            <td class="d-none">
-                                <div class="form-group form-check">
-                                    <input type="checkbox" value="@item.Id" class="form-check-input" />
-                                </div>
-                            </td>
-                            <td>@i</td>
-                            <td class="editable" data-initial-val="@item.DisplayName" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Name">@item.DisplayName</td>
-                            <td class="editable" data-initial-val="@item.ControllerName" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Name">@item.ControllerName</td>
-                            <td class="editable" data-initial-val="@item.ActionName" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Name">@item.ActionName</td>
-                            <td class="editable" data-initial-val="@item.QueryString" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Name">@item.QueryString</td>
-                            <td>@item.RelatedFunctionTitle</td>
-                            <td>
-                                @if (item.Type == (SystemRouteTypes.Create))
-                                {
-                                    <span class="badge badge-secondary">@Localizer["Create"]</span>
-                                }
-                                else if (item.Type == (SystemRouteTypes.Delete))
-                                {
-                                    <span class="badge badge-secondary">@Localizer["Delete"]</span>
-                                }
-                                else if (item.Type == (SystemRouteTypes.Email))
-                                {
-                                    <span class="badge badge-secondary">@Localizer["Email"]</span>
-                                }
-                                else if (item.Type == (SystemRouteTypes.Execute))
-                                {
-                                    <span class="badge badge-secondary">@Localizer["Execute"]</span>
-                                }
-                                else if (item.Type == (SystemRouteTypes.Export))
-                                {
-                                    <span class="badge badge-secondary">@Localizer["Export"]</span>
-                                }
-                                else if (item.Type == (SystemRouteTypes.GetUpdate))
-                                {
-                                    <span class="badge badge-secondary">@Localizer["Update Form"]</span>
-                                }
-                                else if (item.Type == (SystemRouteTypes.PostUpdate))
-                                {
-                                    <span class="badge badge-secondary">@Localizer["Save Update Form"]</span>
-                                }
-                                else if (item.Type == (SystemRouteTypes.Other))
-                                {
-                                    <span class="badge badge-secondary">@Localizer["Other"]</span>
-                                }
-                                else if (item.Type == (SystemRouteTypes.Print))
-                                {
-                                    <span class="badge badge-secondary">@Localizer["Print"]</span>
-                                }
-                                else if (item.Type == (SystemRouteTypes.Read))
-                                {
-                                    <span class="badge badge-secondary">@Localizer["Read"]</span>
-                                }
-                            </td>
-                            <td class="s-d-none">
-                                <a class="btn btn-info btn-sm" onclick="getEdit('@item.RowId')">
-                                    @Localizer["Edit"]
-                                </a>
-                            </td>
-                            <td class="s-d-none">
-                                <div class="dropdown">
-                                    <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                        @Localizer["Extra"]
-                                    </button>
-                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                        <a class="dropdown-item" href="#">Print</a>
-                                        <a class="dropdown-item" href="#">Report</a>
-                                    </div>
-                                </div>
-                            </td>
+            
+            <div class="overflow-auto">
+                <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="SystemSecurityRouteTable"
+                       data-url="@Url.Action("SecurityRoute_Search")" data-model="SystemRouteSearchModel" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="Security">
+                    <thead>
+                        <tr>
+                            <th class="d-none">@Localizer["Select"]</th>
+                            <th data-col="reset" title="@Localizer["Reset Sort"]" width="50">#</th>
+                            <th data-col="DisplayName">@Html.DisplayNameFor(model => model.DisplayName)</th>
+                            <th data-col="ControllerName">@Html.DisplayNameFor(model => model.ControllerName)</th>
+                            <th data-col="ActionName">@Html.DisplayNameFor(model => model.ActionName)</th>
+                            <th data-col="QueryString">@Html.DisplayNameFor(model => model.QueryString)</th>
+                            <th>@Html.DisplayNameFor(model => model.RelatedFunctionTitle)</th>
+                            <th data-col="Type">@Html.DisplayNameFor(model => model.Type)</th>
+                            <th class="s-d-none">@Localizer["Edit"]</th>
+                            <th class="s-d-none">@Localizer["Extra"]</th>
                         </tr>
-                        i++;
-                    }
-                </tbody>
-            </table>
-            <input type="hidden" value="" />
+                    </thead>
+                    <tbody>
+                        @foreach (var item in data)
+                        {
+                            <tr data-row-id="@item.RowId">
+                                <td class="d-none">
+                                    <div class="form-group form-check">
+                                        <input type="checkbox" value="@item.Id" class="form-check-input" />
+                                    </div>
+                                </td>
+                                <td>@i</td>
+                                <td class="editable" data-initial-val="@item.DisplayName" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Name">@item.DisplayName</td>
+                                <td class="editable" data-initial-val="@item.ControllerName" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Name">@item.ControllerName</td>
+                                <td class="editable" data-initial-val="@item.ActionName" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Name">@item.ActionName</td>
+                                <td class="editable" data-initial-val="@item.QueryString" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Name">@item.QueryString</td>
+                                <td>@item.RelatedFunctionTitle</td>
+                                <td>
+                                    @if (item.Type == (SystemRouteTypes.Create))
+                                    {
+                                        <span class="badge badge-secondary">@Localizer["Create"]</span>
+                                    }
+                                    else if (item.Type == (SystemRouteTypes.Delete))
+                                    {
+                                        <span class="badge badge-secondary">@Localizer["Delete"]</span>
+                                    }
+                                    else if (item.Type == (SystemRouteTypes.Email))
+                                    {
+                                        <span class="badge badge-secondary">@Localizer["Email"]</span>
+                                    }
+                                    else if (item.Type == (SystemRouteTypes.Execute))
+                                    {
+                                        <span class="badge badge-secondary">@Localizer["Execute"]</span>
+                                    }
+                                    else if (item.Type == (SystemRouteTypes.Export))
+                                    {
+                                        <span class="badge badge-secondary">@Localizer["Export"]</span>
+                                    }
+                                    else if (item.Type == (SystemRouteTypes.GetUpdate))
+                                    {
+                                        <span class="badge badge-secondary">@Localizer["Update Form"]</span>
+                                    }
+                                    else if (item.Type == (SystemRouteTypes.PostUpdate))
+                                    {
+                                        <span class="badge badge-secondary">@Localizer["Save Update Form"]</span>
+                                    }
+                                    else if (item.Type == (SystemRouteTypes.Other))
+                                    {
+                                        <span class="badge badge-secondary">@Localizer["Other"]</span>
+                                    }
+                                    else if (item.Type == (SystemRouteTypes.Print))
+                                    {
+                                        <span class="badge badge-secondary">@Localizer["Print"]</span>
+                                    }
+                                    else if (item.Type == (SystemRouteTypes.Read))
+                                    {
+                                        <span class="badge badge-secondary">@Localizer["Read"]</span>
+                                    }
+                                </td>
+                                <td class="s-d-none">
+                                    <a class="btn btn-info btn-sm" onclick="getEdit('@item.RowId')">
+                                        @Localizer["Edit"]
+                                    </a>
+                                </td>
+                                <td class="s-d-none">
+                                    <div class="dropdown">
+                                        <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            @Localizer["Extra"]
+                                        </button>
+                                        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                            <a class="dropdown-item" href="#">Print</a>
+                                            <a class="dropdown-item" href="#">Report</a>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            i++;
+                        }
+                    </tbody>
+                </table>
+                <input type="hidden" value="" />
+            </div>
 
         </div>
         <div class="card-footer">

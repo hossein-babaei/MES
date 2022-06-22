@@ -33,82 +33,86 @@
 
 <div>
     <div class="card-body overflow-auto">
-        <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="SystemUserTable"
-               data-model="SystemUserListSearchModel" data-sort-column="@data.SearchDataResponse.SortBy" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="@data.SearchDataResponse.SortType" data-edit-controller="@data.SearchDataResponse.TargetControllerForEditUrl">
-            <thead>
-                <tr>
-                    <th class="d-none">@Localizer["Select"]</th>
-                    <th data-col="reset" title="@Localizer["Reset Sort"]" width="50">#</th>
-                    <th data-col="Firstname">@Html.DisplayNameFor(model => model.Firstname)</th>
-                    <th data-col="Lastname">@Html.DisplayNameFor(model => model.Lastname)</th>
-                    <th data-col="UserName">@Html.DisplayNameFor(model => model.UserName)</th>
-                    <th data-col="RegisterDate">@Html.DisplayNameFor(model => model.RegisterDate)</th>
-                    <th data-col="HasRole">@Html.DisplayNameFor(model => model.HasRole)</th>
-                    <th data-col="Email">@Html.DisplayNameFor(model => model.Email)</th>
-                    <th data-col="PhoneNumber">@Html.DisplayNameFor(model => model.PhoneNumber)</th>
-                    <th class="s-d-none">@Localizer["Edit"]</th>
-                    <th class="s-d-none">@Localizer["Extra"]</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in data)
-                {
-                    <tr data-row-id="@item.Id">
-                        <td class="d-none">
-                            <div class="form-group form-check">
-                                <input type="checkbox" value="@item.Id" class="form-check-input" />
-                            </div>
-                        </td>
-                        <td>@i</td>
-                        <td class="editable" data-initial-val="@item.Firstname" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Firstname">@item.Firstname</td>
-                        <td class="editable" data-initial-val="@item.Lastname" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Lastname">@item.Lastname</td>
-                        <td class="h6">@item.UserName</td>
-                        <td>@item.RegisterDate.ToString("yyyy/MM/dd")</td>
-                        <td>
-                            @if (item.HasRole)
-                            {
-                                <span class="badge badge-success">@Localizer["Yes"]</span>
-                            }
-                            else
-                            {
-                                <span class="badge badge-warning">@Localizer["No"]</span>
-                            }
-                        </td>
-                        <td class="editable" data-initial-val="@item.Email" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Email">@(string.IsNullOrWhiteSpace(item.Email) ? "---" : item.Email)</td>
-                        <td class="editable" data-initial-val="@item.PhoneNumber" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="PhoneNumber">@item.PhoneNumber</td>
-                        <td class="s-d-none">
-                            <a asp-action="EditUser" asp-route-id="@item.Id" class="btn btn-info btn-sm" target="_blank">
-                                @Localizer["Edit"]
-                            </a>
-                        </td>
-                        <td class="s-d-none">
-                            <div class="dropdown">
-                                <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    @Localizer["Extra"]
-                                </button>
-                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                    <button class="dropdown-item" onclick="resetPassword('@item.Id')">@Localizer["Reset Password"]</button>
-                                    @if (item.LockoutEnd.HasValue && item.LockoutEnd.Value > DateTime.Now)
-                                    {
-                                        <a class="dropdown-item" asp-action="UserUnlock" asp-controller="Account">@Localizer["Unblock"]</a>
-                                    }
-                                    else
-                                    {
-                                        <button class="dropdown-item" onclick="blockUser('@item.Id')">@Localizer["Block"]</button>
-                                    }
-                                    <a class="dropdown-item" asp-action="UserRoles" asp-route-id="@item.Id" target="_blank">@Localizer["Roles"]</a>
-                                    <a class="dropdown-item" asp-action="UserPermission" asp-route-id="@item.Id" target="_blank">@Localizer["Permissions"]</a>
-                                    <a class="dropdown-item" href="#">Print</a>
-                                    <a class="dropdown-item" href="#">Report</a>
-                                </div>
-                            </div>
-                        </td>
+        
+        <div class="overflow-auto">
+            <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="SystemUserTable"
+                   data-model="SystemUserListSearchModel" data-sort-column="@data.SearchDataResponse.SortBy" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="@data.SearchDataResponse.SortType" data-edit-controller="@data.SearchDataResponse.TargetControllerForEditUrl">
+                <thead>
+                    <tr>
+                        <th class="d-none">@Localizer["Select"]</th>
+                        <th data-col="reset" title="@Localizer["Reset Sort"]" width="50">#</th>
+                        <th data-col="Firstname">@Html.DisplayNameFor(model => model.Firstname)</th>
+                        <th data-col="Lastname">@Html.DisplayNameFor(model => model.Lastname)</th>
+                        <th data-col="UserName">@Html.DisplayNameFor(model => model.UserName)</th>
+                        <th data-col="RegisterDate">@Html.DisplayNameFor(model => model.RegisterDate)</th>
+                        <th data-col="HasRole">@Html.DisplayNameFor(model => model.HasRole)</th>
+                        <th data-col="Email">@Html.DisplayNameFor(model => model.Email)</th>
+                        <th data-col="PhoneNumber">@Html.DisplayNameFor(model => model.PhoneNumber)</th>
+                        <th class="s-d-none">@Localizer["Edit"]</th>
+                        <th class="s-d-none">@Localizer["Extra"]</th>
                     </tr>
-                    i++;
-                }
-            </tbody>
-        </table>
-        <input type="hidden" value="@data.SearchDataResponse.Input" />
+                </thead>
+                <tbody>
+                    @foreach (var item in data)
+                    {
+                        <tr data-row-id="@item.Id">
+                            <td class="d-none">
+                                <div class="form-group form-check">
+                                    <input type="checkbox" value="@item.Id" class="form-check-input" />
+                                </div>
+                            </td>
+                            <td>@i</td>
+                            <td class="editable" data-initial-val="@item.Firstname" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Firstname">@item.Firstname</td>
+                            <td class="editable" data-initial-val="@item.Lastname" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Lastname">@item.Lastname</td>
+                            <td class="h6">@item.UserName</td>
+                            <td>@item.RegisterDate.ToString("yyyy/MM/dd")</td>
+                            <td>
+                                @if (item.HasRole)
+                                {
+                                    <span class="badge badge-success">@Localizer["Yes"]</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-warning">@Localizer["No"]</span>
+                                }
+                            </td>
+                            <td class="editable" data-initial-val="@item.Email" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Email">@(string.IsNullOrWhiteSpace(item.Email) ? "---" : item.Email)</td>
+                            <td class="editable" data-initial-val="@item.PhoneNumber" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="PhoneNumber">@item.PhoneNumber</td>
+                            <td class="s-d-none">
+                                <a asp-action="EditUser" asp-route-id="@item.Id" class="btn btn-info btn-sm" target="_blank">
+                                    @Localizer["Edit"]
+                                </a>
+                            </td>
+                            <td class="s-d-none">
+                                <div class="dropdown">
+                                    <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        @Localizer["Extra"]
+                                    </button>
+                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                        <button class="dropdown-item" onclick="resetPassword('@item.Id')">@Localizer["Reset Password"]</button>
+                                        @if (item.LockoutEnd.HasValue && item.LockoutEnd.Value > DateTime.Now)
+                                        {
+                                            <a class="dropdown-item" asp-action="UserUnlock" asp-controller="Account">@Localizer["Unblock"]</a>
+                                        }
+                                        else
+                                        {
+                                            <button class="dropdown-item" onclick="blockUser('@item.Id')">@Localizer["Block"]</button>
+                                        }
+                                        <a class="dropdown-item" asp-action="UserRoles" asp-route-id="@item.Id" target="_blank">@Localizer["Roles"]</a>
+                                        <a class="dropdown-item" asp-action="UserPermission" asp-route-id="@item.Id" target="_blank">@Localizer["Permissions"]</a>
+                                        <a class="dropdown-item" href="#">Print</a>
+                                        <a class="dropdown-item" href="#">Report</a>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        i++;
+                    }
+                </tbody>
+            </table>
+            <input type="hidden" value="@data.SearchDataResponse.Input" />
+        </div>
+
     </div>
     <div class="card-footer">
 

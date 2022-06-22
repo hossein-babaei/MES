@@ -54,7 +54,8 @@ namespace MES.Application.Library.StaticContents
                 "Changes to the data you were editing were applied by the server.",
                 "This page will refresh in",
                 "seconds",
-                "Global Search"
+                "Global Search",
+                "There is no search condition. Insert at least one item."
             };
         }
     }

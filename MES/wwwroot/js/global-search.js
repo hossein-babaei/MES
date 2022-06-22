@@ -608,14 +608,14 @@ function makeTypeSelectOptions(colType, colRelType) {
     if (colType == 'int' || colType == 'long') {
 
         input = '<input name="Keyword" class="form-control form-control-sm" type="text" placeholder="' + translate('Type here...') + '">';
-        searchType = '<option value="=" selected="selected">' + translate('Equals to') + '</option>' +
+        searchType = '<option value="eq" selected="selected">' + translate('Equals to') + '</option>' +
             '<option value="null">' + translate('Equals to Empty') + '</option>' +
             '<option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>';
 
     }
     else if (colType == 'bool') {
         input = '<div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="Keyword" value="1" checked><label class="form-check-label">True</label></div><div class="form-check form-check-inline"> <input class="form-check-input" type="radio" name="Keyword" value="0"><label class="form-check-label">False</label></div>';
-        searchType = '<option value="=" selected="selected">' + translate('Equals to') + '</option>';
+        searchType = '<option value="eq" selected="selected">' + translate('Equals to') + '</option>';
     }
     else if (colType == 'DateTime') {
         let year = parseInt(fixNumbers(fYear.format(new Date()))), yearOptions = '',
@@ -640,7 +640,7 @@ function makeTypeSelectOptions(colType, colRelType) {
             '<div class="col"><select name="Day" class="form-control form-control-sm" onchange="checkAdvancedSearchDay(this)">' + dayOptions + '</select></div>' +
             '<div class="col-auto"><a class="btn btn-primary btn-sm" onclick="setTodayForAdvancedSearchDate(this)">' + translate('Today') + '</a></div>' +
             '</div>';
-        searchType = '<option value="=" selected="selected">' + translate('Equals to') + '</option>' +
+        searchType = '<option value="eq" selected="selected">' + translate('Equals to') + '</option>' +
             '<option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>';
     }
     else {
@@ -774,7 +774,7 @@ function finishLookup(radio) {
     else
         result = JSON.stringify(convertSearchHtmlToJson(activeModal.find('#playground > .h-container > .gs-condition-container')));
 
-    setToLocalStorageWithExpiry(tableCacheName, result, 20);
+    setToLocalStorageWithExpiry(`${activeModal.data('model')}-lookup`, result, 20);
 
     closeActiveModal();
 }
@@ -1312,15 +1312,28 @@ async function getTableData(data) {
 
                 //updating local storage cache after successful response
                 let cache = getLocalStorageValueWithExpiry(tableCacheName);
-                setToLocalStorageWithExpiry(tableCacheName,
-                    {
-                        Input: $(`#${currentTableId}`).next().val(),
-                        PageSize: cache.PageSize,
-                        SortColumn: cache.SortColumn,
-                        SortType: cache.SortType,
-                        EditController: cache.EditController
-                    },
-                    20);
+
+                if (cache == null) {
+                    setToLocalStorageWithExpiry(tableCacheName,
+                        {
+                            Input: $(`#${currentTableId}`).next().val(),
+                            PageSize: data.PageSize,
+                            SortColumn: data.ColumnName,
+                            SortType: data.SortType,
+                            EditController: data.EditController
+                        },
+                        20);
+                } else {
+                    setToLocalStorageWithExpiry(tableCacheName,
+                        {
+                            Input: $(`#${currentTableId}`).next().val(),
+                            PageSize: cache.PageSize,
+                            SortColumn: cache.SortColumn,
+                            SortType: cache.SortType,
+                            EditController: cache.EditController
+                        },
+                        20);
+                }
 
             } else {
 
@@ -1367,8 +1380,8 @@ async function submitSearch() {
 
     let result,
         tbl = $(`#${currentTableId}`);
+
     //if we have one condition without container
-    //them
     if (activeModal.find('#playground > .h-container > .gs-condition-container').length == 0)
         result = convertSearchHtmlToJson(activeModal.find('#playground > .h-container > .min-con-container'));
     else
@@ -1377,7 +1390,12 @@ async function submitSearch() {
     if (readOnlyConditions.length > 0)
         result.Items.push(readOnlyConditions);
 
-    await getTableData(new PageDataModel(lastSortColumn == '' ? 'reset' : lastSortColumn, tbl.data('sort-type'), tbl.data('page-size'), 1, tbl.data('edit-controller'), JSON.stringify(result)));
+    //prevent submitting search without condition
+    if (Object.keys(result).length == 0) {
+        activeModal.find('.keyword button').focus();
+        notify(translate('There is no search condition. Insert at least one item.'), 'error');
+    } else
+        await getTableData(new PageDataModel(lastSortColumn == '' ? 'reset' : lastSortColumn, tbl.data('sort-type'), tbl.data('page-size'), 1, tbl.data('edit-controller'), JSON.stringify(result)));
 }
 
 async function changePageSize(tag) {
@@ -2042,7 +2060,7 @@ $(document).ready(() => {
     if ($('table.sortable').length > 0) {
 
         currentTableId = $('table.sortable').attr('id');
-        //tableCacheHandler();
+        tableCacheHandler();
 
     }
 });

@@ -1029,6 +1029,12 @@ nav .svg {
         left: 15px;
         bottom: 178px;
     }
+
+    .table-responsive-sm {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+    }
 }
 
 

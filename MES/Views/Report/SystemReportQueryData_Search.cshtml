@@ -29,55 +29,57 @@
 
 <div>
     <div class="card-body">
-        <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="@nameof(SystemReportQueryDataViewModel)"
-               data-url="@Url.Action("SystemReportQueryData_Search")" data-model="@nameof(SystemReportQueryDataSearchModel)" data-sort-column="@data.SearchDataResponse.SortBy" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="@data.SearchDataResponse.SortType" data-edit-controller="@data.SearchDataResponse.TargetControllerForEditUrl">
-            <thead>
-                <tr>
-                    <th class="d-none">@Localizer["Select"]</th>
-                    <th data-col="reset" title="@Localizer["Reset Sort"]" width="50">#</th>
-                    <th data-col="Title">@Html.DisplayNameFor(model => model.Title)</th>
-                    <th data-col="QueryString">@Html.DisplayNameFor(model => model.QueryString)</th>
-                    <th class="s-d-none">@Localizer["Edit"]</th>
-                    <th class="s-d-none">@Localizer["Extra"]</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in data)
-                {
-                    <tr data-row-id="@item.RowId">
-                        <td class="d-none">
-                            <div class="form-group form-check">
-                                <input type="checkbox" value="@item.Id" class="form-check-input" />
-                            </div>
-                        </td>
-                        <td>@i</td>
-
-                        <td data-td="Title" class="h6 editable" data-initial-val="@item.Title" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Title">@item.Title</td>
-
-                        <td data-td="QueryString" class="h6 editable" data-initial-val="@item.QueryString" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="QueryString">@item.QueryString</td>
-
-                        <td class="s-d-none">
-                            <button class="btn btn-info btn-sm" onclick="getEdit('@item.RowId')">
-                                @Localizer["Edit"]
-                            </button>
-                        </td>
-                        <td class="s-d-none">
-                            <div class="dropdown">
-                                <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    @Localizer["Extra"]
-                                </button>
-                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                    <a class="dropdown-item" href="#">Print</a>
-                                    <a class="dropdown-item" href="#">Report</a>
-                                </div>
-                            </div>
-                        </td>
+        <div class="overflow-auto">
+            <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="@nameof(SystemReportQueryDataViewModel)"
+                   data-url="@Url.Action("SystemReportQueryData_Search")" data-model="@nameof(SystemReportQueryDataSearchModel)" data-sort-column="@data.SearchDataResponse.SortBy" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="@data.SearchDataResponse.SortType" data-edit-controller="@data.SearchDataResponse.TargetControllerForEditUrl">
+                <thead>
+                    <tr>
+                        <th class="d-none">@Localizer["Select"]</th>
+                        <th data-col="reset" title="@Localizer["Reset Sort"]" width="50">#</th>
+                        <th data-col="Title">@Html.DisplayNameFor(model => model.Title)</th>
+                        <th data-col="QueryString">@Html.DisplayNameFor(model => model.QueryString)</th>
+                        <th class="s-d-none">@Localizer["Edit"]</th>
+                        <th class="s-d-none">@Localizer["Extra"]</th>
                     </tr>
-                    i++;
-                }
-            </tbody>
-        </table>
-        <input type="hidden" value="@data.SearchDataResponse.Input" />
+                </thead>
+                <tbody>
+                    @foreach (var item in data)
+                    {
+                        <tr data-row-id="@item.RowId">
+                            <td class="d-none">
+                                <div class="form-group form-check">
+                                    <input type="checkbox" value="@item.Id" class="form-check-input" />
+                                </div>
+                            </td>
+                            <td>@i</td>
+
+                            <td data-td="Title" class="h6 editable" data-initial-val="@item.Title" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Title">@item.Title</td>
+
+                            <td data-td="QueryString" class="h6 editable" data-initial-val="@item.QueryString" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="QueryString">@item.QueryString</td>
+
+                            <td class="s-d-none">
+                                <button class="btn btn-info btn-sm" onclick="getEdit('@item.RowId')">
+                                    @Localizer["Edit"]
+                                </button>
+                            </td>
+                            <td class="s-d-none">
+                                <div class="dropdown">
+                                    <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        @Localizer["Extra"]
+                                    </button>
+                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                        <a class="dropdown-item" href="#">Print</a>
+                                        <a class="dropdown-item" href="#">Report</a>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        i++;
+                    }
+                </tbody>
+            </table>
+            <input type="hidden" value="@data.SearchDataResponse.Input" />
+        </div>
     </div>
     <div class="card-footer">
 

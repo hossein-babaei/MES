@@ -15,7 +15,7 @@ namespace MES.Mvc.Helpers
 {
     public class BaseController : Controller
     {
-        private IUnitOfWork _unitOfWork;
+        protected IUnitOfWork _unitOfWork;
         protected IHubContext<SystemHub> _systemHub;
         protected IStringLocalizer<MessageResource> _localizer;
         protected readonly string culture = CultureInfo.CurrentCulture.Name;
