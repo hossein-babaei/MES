@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using MES.Application.Library.Enums;
+using System.Collections.Generic;
 
 namespace MES.Application.Library.Models
 {
@@ -13,7 +14,7 @@ namespace MES.Application.Library.Models
     {
         public string Column { get; set; }
         public string Status { get; set; }
-        public int RelationType { get; set; }
+        public SystemModelPropertyRelationType RelationType { get; set; }
         public string Operator { get; set; }
         public string Keyword { get; set; }
         public string ConditionType { get; set; }

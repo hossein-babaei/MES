@@ -42,32 +42,20 @@ namespace MES.Infra.Data.Repository.Helpers
         {
             requestModel = ProccessRequest(requestModel, defaultSortColumn, defaultSortType);
             ParameterExpression parameterExpression = Expression.Parameter(typeof(Model), typeof(Model).Name);
-            var result = CreateExpressionTree<Model>(JsonConvert.DeserializeObject<SearchInputModel>(requestModel.Input), parameterExpression);
+
+            string systemModelCache = _distributedCache.GetString(DistributedCacheIds.SystemModels.ToString());
+            var systemModels = JsonConvert.DeserializeObject<List<SystemModelWithPropetiesForCacheModel>>(systemModelCache);
+
+            var result = CreateExpressionTree<Model>(systemModels, JsonConvert.DeserializeObject<ContainerNodeModel>(requestModel.Input), parameterExpression);
             return Expression.Lambda<Func<Model, bool>>(result, parameterExpression);
         }
 
-        public class SearchInputModel
-        {
-            public string Glue { get; set; }
-            public List<SearchItemModel> Items { get; set; }
-            public List<SearchInputModel> Containers { get; set; }
 
-        }
-        public class SearchItemModel
-        {
-            public string Column { get; set; }
-            public string ColumnType { get; set; }
-            public int Status { get; set; }
-            public int RelationType { get; set; }
-            public string Operator { get; set; }
-            public string Keyword { get; set; }
-            public int ConditionType { get; set; }
-        }
-
-        private Expression CreateExpressionTree<Model>(SearchInputModel searchInputModel, ParameterExpression parameterExpression)
+        private Expression CreateExpressionTree<Model>(List<SystemModelWithPropetiesForCacheModel> systemModels,  ContainerNodeModel searchInputModel, ParameterExpression parameterExpression)
         {
             Expression result = null;
             Expression itemResult = null;
+
 
             var @operator = OperatorComparer.Contains;
             var AndOrCondition = searchInputModel.Glue;
@@ -76,7 +64,7 @@ namespace MES.Infra.Data.Repository.Helpers
             {
                 @operator = SetOperator(@operator, searchItemModel);
 
-                itemResult = ExpressionBuilder.BuildPredicate<Model>(parameterExpression, @operator, searchItemModel.Keyword, searchItemModel.Column);
+                itemResult = ExpressionBuilder.BuildPredicate<Model>(systemModels, parameterExpression, @operator, searchItemModel.Keyword, searchItemModel.RelationType, searchItemModel.ColumnType, searchItemModel.Column);
 
                 if (AndOrCondition.Equals(String.Empty))
                     return itemResult;
@@ -90,7 +78,7 @@ namespace MES.Infra.Data.Repository.Helpers
 
             foreach (var searchContainerModel in searchInputModel.Containers)
             {
-                itemResult = CreateExpressionTree<Model>(searchContainerModel, parameterExpression);
+                itemResult = CreateExpressionTree<Model>(systemModels, searchContainerModel, parameterExpression);
 
                 if (AndOrCondition.ToLower().Equals("and"))
                     result = result is null ? itemResult : Expression.And(result, itemResult);
@@ -102,7 +90,7 @@ namespace MES.Infra.Data.Repository.Helpers
             return result;
         }
 
-        private static OperatorComparer SetOperator(OperatorComparer @operator, SearchItemModel searchItemModel)
+        private static OperatorComparer SetOperator(OperatorComparer @operator, ItemsModel searchItemModel)
         {
             switch (searchItemModel.Operator)
             {
@@ -148,10 +136,10 @@ namespace MES.Infra.Data.Repository.Helpers
         public string MakeQuery<Model>(string input, string tableName)
         {
             string query = "";
-
-            var inputObj = JsonConvert.DeserializeObject<SearchInputModel>(input);
-            ParameterExpression parameterExpression = Expression.Parameter(typeof(Model), typeof(Model).Name);
-            return CreateExpressionTree<Model>(inputObj, parameterExpression).ToString();
+            return query;
+            //var inputObj = JsonConvert.DeserializeObject<SearchInputModel>(input);
+            //ParameterExpression parameterExpression = Expression.Parameter(typeof(Model), typeof(Model).Name);
+            //return CreateExpressionTree<Model>(inputObj, parameterExpression).ToString();
 
 
             //if (input != null)
