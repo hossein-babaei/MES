@@ -1939,7 +1939,7 @@ function convertSearchHtmlToJson(dom) {
 
         dom.find('> .gs-body > div > .min-con-container').each((i, v) => {
             let itemObject = $(v),
-                item = new ItemsModel(itemObject.data('column'), itemObject.data('status'), itemObject.data('relation-type'), itemObject.data('operator'), itemObject.data('keyword'), itemObject.data('condition-type'));
+                item = new ItemsModel(itemObject.data('column'), itemObject.data('status'), itemObject.data('relation-type'), itemObject.data('operator'), itemObject.data('keyword'), itemObject.data('condition-type'), itemObject.data('column-type'));
             result.setItems(item);
         });
 
@@ -1948,7 +1948,7 @@ function convertSearchHtmlToJson(dom) {
         });
     } else if (dom.hasClass('min-con-container')) {
         result = new ContainerNodeModel('');
-        result.setItems(new ItemsModel(dom.data('column'), dom.data('status'), dom.data('relation-type'), dom.data('operator'), dom.data('keyword'), dom.data('condition-type')))
+        result.setItems(new ItemsModel(dom.data('column'), dom.data('status'), dom.data('relation-type'), dom.data('operator'), dom.data('keyword'), dom.data('condition-type'), dom.data('column-type')))
     }
 
     return result;
@@ -1987,7 +1987,7 @@ function convertObjectToHtml(obj, containerIndex) {
 
                 if (v.ConditionType == GlobalSearchConditionType.normal) {
                     itemsHtml += `<div class="min-con-container" id="condition-${getRndomInteger(1000000000, 9999999999)}"
-                                            data-column="${v.Column}" data-status="${v.Status}" data-operator="${v.Operator}" data-relation-type="${v.RelationType}" data-keyword="${v.Keyword}" data-condition-type="${v.ConditionType}">
+                                            data-column="${v.Column}" data-status="${v.Status}" data-operator="${v.Operator}" data-relation-type="${v.RelationType}" data-keyword="${v.Keyword}" data-condition-type="${v.ConditionType}" data-column-type=${v.ColumnType}>
                                             <div class="minimized-condition">
                                                 <span class="condition-title">${generateMinimizedConditionTitle(v.Column, v.Status, v.Operator, v.Keyword)}</span>
                                                 <span class="fa fa-times" title="Remove" onclick="removeMinimizedSearchCondition(this)"></span>

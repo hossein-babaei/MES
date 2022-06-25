@@ -5,6 +5,8 @@ using System.Linq.Expressions;
 using System.Collections;
 using System.Reflection;
 using MES.Application.Library.Extenstions;
+using MES.Application.Library.Enums;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace MES.Application.Library.ExpressionBuilder
 {
@@ -31,7 +33,7 @@ namespace MES.Application.Library.ExpressionBuilder
 
     public class ExpressionBuilder
     {
-        public static Expression BuildPredicate<Model>(Expression parameter, OperatorComparer comparer, object value, params string[] properties)
+        public static Expression BuildPredicate<Model>(List<Models.SystemModelWithPropetiesForCacheModel> systemModels, Expression parameter, OperatorComparer comparer, object value, SystemModelPropertyRelationType relationType, string columnType, params string[] properties)
         {
             Expression resultExpression = null;
             Expression childParameter, predicate;
@@ -51,7 +53,7 @@ namespace MES.Application.Library.ExpressionBuilder
                     childParameter = parameter;
 
                 var innerProperties = properties.Skip(1).ToArray();
-                predicate = BuildPredicate<Model>(childParameter, comparer, value, innerProperties);
+                predicate = BuildPredicate<Model>(systemModels, childParameter, comparer, value, relationType, columnType, innerProperties);
 
                 if (isCollection)
                     resultExpression = BuildSubQuery<Model>(parameter, childType, predicate);
@@ -59,7 +61,7 @@ namespace MES.Application.Library.ExpressionBuilder
                     resultExpression = predicate;
             }
             else
-                resultExpression = BuildCondition<Model>(parameter, properties[0], comparer, value);
+                resultExpression = BuildCondition<Model>(systemModels, parameter, properties[0], comparer, value, relationType, columnType);
 
             return resultExpression;
         }
@@ -72,38 +74,65 @@ namespace MES.Application.Library.ExpressionBuilder
             return predicate;
         }
 
-        private static Expression BuildCondition<Model>(Expression parameter, string property, OperatorComparer comparer, object value)
+        private static Expression BuildCondition<Model>(List<Models.SystemModelWithPropetiesForCacheModel> systemModels, Expression parameter, string property, OperatorComparer comparer, object value, SystemModelPropertyRelationType relationType, string columnType)
         {
-            var childProperty = parameter.Type.GetProperty(property);
-            var left = Expression.Property(parameter, childProperty);
-            var datePart = HasDatePart.Day;
-            ConstantExpression right;
-            if (left.Type == typeof(DateTime))
+            try
             {
-                var splittedDatetime = value.ToString().Split("/");
-                if (splittedDatetime.Length == 1)
-                {
-                    value = DateTime.Parse($"{splittedDatetime[0]}/1/1");
-                    datePart = HasDatePart.Year;
-                }
-                else if (splittedDatetime.Length == 2)
-                {
-                    value = DateTime.Parse($"{splittedDatetime[0]}/{splittedDatetime[1]}/1");
-                    datePart = HasDatePart.Month;
-                }
-                else if (splittedDatetime.Length == 3)
-                    value = DateTime.Parse($"{splittedDatetime[0]}/{splittedDatetime[1]}/{splittedDatetime[2]}");
 
-                right = Expression.Constant(value);
+
+                var childProperty = parameter.Type.GetProperty(property);
+                var left = Expression.Property(parameter, childProperty);
+                var datePart = HasDatePart.Day;
+                Expression right;
+                if (left.Type == typeof(DateTime))
+                {
+                    var splittedDatetime = value.ToString().Split("/");
+                    if (splittedDatetime.Length == 1)
+                    {
+                        value = DateTime.Parse($"{splittedDatetime[0]}/1/1");
+                        datePart = HasDatePart.Year;
+                    }
+                    else if (splittedDatetime.Length == 2)
+                    {
+                        value = DateTime.Parse($"{splittedDatetime[0]}/{splittedDatetime[1]}/1");
+                        datePart = HasDatePart.Month;
+                    }
+                    else if (splittedDatetime.Length == 3)
+                        value = DateTime.Parse($"{splittedDatetime[0]}/{splittedDatetime[1]}/{splittedDatetime[2]}");
+
+                    right = Expression.Constant(value);
+                }
+
+                else if ((Nullable.GetUnderlyingType(left.Type) ?? left.Type).IsEnum)
+                {
+                    var enumType = Nullable.GetUnderlyingType(left.Type) ?? left.Type;
+
+                    right = Expression.Constant(Enum.ToObject(enumType, Convert.ToInt32(value)));
+
+                    if (!left.Type.IsEnum)
+                        right = Expression.Convert(right, left.Type);
+                }
+
+                else if (value.ToString().Contains("||"))
+                {
+                    //foreach (var p in childProperty.DeclaringType.GetProperties().Where(prop => prop.IsDefined(typeof(ForeignKey), false)))
+                    //{
+
+                    //}
+
+                    left = Expression.Property(parameter, childProperty.DeclaringType.GetProperty(nameof(childProperty.Name)));
+                    right = Expression.Constant(value);
+                }
+                else right = Expression.Convert(Expression.Constant(value), left.Type);
+
+                var predicate = BuildStringCondition<Model>(left, comparer, right, value, datePart);
+                return predicate;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message, ex.InnerException);
             }
 
-            else if (left.Type.BaseType == typeof(Enum))
-                right = Expression.Constant(Enum.ToObject(left.Type, Convert.ToInt32(value)));
-
-            else right = Expression.Constant(value);
-
-            var predicate = BuildStringCondition<Model>(left, comparer, right, value, datePart);
-            return predicate;
         }
 
         private static Expression BuildStringCondition<Model>(Expression left, OperatorComparer comparer, Expression right, object value, HasDatePart datePart)
@@ -140,9 +169,21 @@ namespace MES.Application.Library.ExpressionBuilder
                         return Expression.And(leftEq, rightEq);
                     }
                 }
-                else if (left.Type.BaseType == typeof(Enum))
+                else if ((Nullable.GetUnderlyingType(left.Type) ?? left.Type).IsEnum)
                 {
+                    return Expression.Equal(left, right);
 
+                }
+                else if (value.ToString().Contains("||"))
+                {
+                    Expression result = null;
+
+                    foreach (var item in value.ToString().Split("||", StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        Expression r = Expression.Equal(left, Expression.Constant(Convert.ToInt32(item)));
+                        result = result is null ? r : Expression.Or(result, r);
+                    }
+                    return result;
                 }
 
                 if (comparer == OperatorComparer.IsNullOrWhiteSpace)
@@ -163,7 +204,7 @@ namespace MES.Application.Library.ExpressionBuilder
             catch (Exception ex)
             {
 
-                throw ex;
+                throw new Exception(ex.Message, ex.InnerException);
             }
 
         }
