@@ -9,6 +9,6 @@ namespace MES.Application.Interfaces.Scheduler
     public interface ISchedulerActionPlanService : IService<SchedulerActionPlan, SchedulerActionPlanViewModel, CreateSchedulerActionPlanCommand, EditSchedulerActionPlanCommand, DeleteSchedulerActionPlanCommand>
     {
         public Task<IPagedList<SchedulerActionPlanManagementViewModel>> GetAll(int pageNumber, int pageSize);
-        public Task<IPagedList<SchedulerActionPlanManagementViewModel>> GetAll(PagedListRequestModel requestModel, string query);
+        public Task<IPagedList<SchedulerActionPlanManagementViewModel>> GetAll(PagedListRequestModel requestModel);
     }
 }

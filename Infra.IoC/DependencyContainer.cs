@@ -231,7 +231,6 @@ namespace MES.IoC
             services.AddSingleton<IPresentationNotifier, PresentationNotifier>();
 
             services.AddScoped<IAdvancedSearch, AdvancedSearch>();
-            services.AddScoped<IAdvancedSearchService, AdvancedSearchService>();
 
             //Domain InMemoryBus MediatR
             services.AddScoped<IMediatorHandler, InMemoryBus>();

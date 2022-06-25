@@ -15,9 +15,9 @@ namespace MES.Application.Interfaces.Message
         public Task<List<MessageGroupViewModel>> FindByTitle(string key);
         public Task<GetEditMessageGroupViewModel> GetEditMessageGroup(string id);
         public Task<IPagedList<MessageGroupViewModel>> GetManagementData(int pageNumber, int pageSize, string ownerId);
-        public Task<IPagedList<MessageGroupViewModel>> GetManagementData(PagedListRequestModel requestModel, string query, string ownerId);
+        public Task<IPagedList<MessageGroupViewModel>> GetManagementData(PagedListRequestModel requestModel, string ownerId);
 
         public Task<IPagedList<MessageGroupManagementViewModel>> GetPublicGroupManagementData(int pageNumber, int pageSize);
-        public Task<IPagedList<MessageGroupManagementViewModel>> GetPublicGroupManagementData(PagedListRequestModel requestModel, string query);
+        public Task<IPagedList<MessageGroupManagementViewModel>> GetPublicGroupManagementData(PagedListRequestModel requestModel);
     }
 }

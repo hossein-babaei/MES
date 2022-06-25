@@ -13,7 +13,7 @@ namespace MES.Application.Interfaces.Scheduler
         public Task<List<PresentationNotifierModel>> CreatePlan(CreateSchedulerPlanViewModel input);
         public Task<List<PresentationNotifierModel>> EditPlan(EditSchedulerPlanViewModel input);
         public Task<IPagedList<SchedulerPlanManagementViewModel>> GetAll(int pageNumber, int pageSize);
-        public Task<IPagedList<SchedulerPlanManagementViewModel>> GetAll(PagedListRequestModel requestModel, string query);
+        public Task<IPagedList<SchedulerPlanManagementViewModel>> GetAll(PagedListRequestModel requestModel);
         public Task<EditSchedulerPlanViewModel> GetEditData(string id);
         public Task<List<SchedulerPlanFilterViewModel>> GetFilterData(string key);
     }

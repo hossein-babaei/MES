@@ -10,6 +10,6 @@ namespace MES.Application.Interfaces.System
     {
         public Task<IPagedList<SystemReportParameterViewModel>> GetAll(int pageNumber, int pageSize);
 
-        public Task<IPagedList<SystemReportParameterViewModel>> GetAll(PagedListRequestModel requestModel, string query);
+        public Task<IPagedList<SystemReportParameterViewModel>> GetAll(PagedListRequestModel requestModel);
     }
 }

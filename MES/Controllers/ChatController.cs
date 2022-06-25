@@ -29,9 +29,6 @@ using MES.Application.Library.PresentationNotifier;
 using MES.Mvc.Helpers;
 using MES.Application.Library.StaticContents;
 using X.PagedList;
-using MES.Application.Interfaces;
-using MES.Domain.Models.Message;
-using MES.Domain.Views;
 
 namespace MES.Controllers
 {
@@ -50,10 +47,9 @@ namespace MES.Controllers
         private readonly IMessageRoomUserService _messageRoomUserService;
         private readonly IMessageGroupService _messageGroupService;
         private readonly IMessageRecipientService _messageRecipientService;
-        private readonly IAdvancedSearchService _advancedSearch;
         public static List<ChatRoomStatusModel> RoomStatuses = new();
 
-        public ChatController(ILogger<ChatController> logger, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IWebHostEnvironment environment, IHubContext<SystemHub> systemHub, IMessageService messageService, IMessageRoomService messageRoomService, IMessageGroupService messageGroupService, IStringLocalizer<MessageResource> localizer, IMessageRecipientService messageRecipientService, IUnitOfWork unitOfWork, IMessageRoomUserService messageRoomUserService, IAdvancedSearchService advancedSearch)
+        public ChatController(ILogger<ChatController> logger, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IWebHostEnvironment environment, IHubContext<SystemHub> systemHub, IMessageService messageService, IMessageRoomService messageRoomService, IMessageGroupService messageGroupService, IStringLocalizer<MessageResource> localizer, IMessageRecipientService messageRecipientService, IUnitOfWork unitOfWork, IMessageRoomUserService messageRoomUserService)
          : base(unitOfWork, systemHub, localizer)
         {
             _logger = logger;
@@ -65,7 +61,6 @@ namespace MES.Controllers
             _messageGroupService = messageGroupService;
             _messageRecipientService = messageRecipientService;
             _messageRoomUserService = messageRoomUserService;
-            _advancedSearch = advancedSearch;
         }
 
         #region Chat
@@ -430,8 +425,7 @@ namespace MES.Controllers
         [ActionFunction("User Online Chat Group Management", "PagedListRequestModel")]
         public async Task<IActionResult> UserGroups_Search(PagedListRequestModel request)
         {
-            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _messageGroupService.GetManagementData(request, _advancedSearch.MakeQuery<MessageGroup>(request.Input, "MessageGroup"), _userManager.GetUserId(User));
+            var data = await _messageGroupService.GetManagementData(request, _userManager.GetUserId(User));
 
             ViewData["Data"] = data;
 
@@ -677,8 +671,7 @@ namespace MES.Controllers
         [ActionFunction("System Online Chat Group Management", "PagedListRequestModel")]
         public async Task<IActionResult> GroupManager_Search(PagedListRequestModel request)
         {
-            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _messageGroupService.GetPublicGroupManagementData(request, _advancedSearch.MakeQuery<MessageGroupManagementView>(request.Input, "MessageGroupManagementView"));
+            var data = await _messageGroupService.GetPublicGroupManagementData(request);
 
             ViewData["Data"] = data;
             return PartialView();

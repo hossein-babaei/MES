@@ -8,6 +8,7 @@ using MES.Application.ViewModels.SupportTicketing;
 using MES.Domain.Commands.SupportTicketing.SupportTicketingType;
 using MES.Domain.Commands.SupportTicketing.SupportTicketingType.Custom;
 using MES.Domain.Core.Bus;
+using MES.Domain.Interfaces.Helpers;
 using MES.Domain.Interfaces.SupportTicketing;
 using MES.Domain.Models;
 using Microsoft.EntityFrameworkCore;
@@ -23,12 +24,14 @@ namespace MES.Application.Services.SupportTicketing
         private readonly IMediatorHandler _bus;
         private readonly IMapper _autoMapper;
         private readonly ISupportTicketingTypeRepository _repository;
+        private readonly IAdvancedSearch _advancedSearch;
 
-        public SupportTicketingTypeService(ISupportTicketingTypeRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSupportTicketingTypeCommand(), new EditSupportTicketingTypeCommand(), new DeleteSupportTicketingTypeCommand())
+        public SupportTicketingTypeService(ISupportTicketingTypeRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IAdvancedSearch advancedSearch) : base(modelValidator, repository, bus, autoMapper, new CreateSupportTicketingTypeCommand(), new EditSupportTicketingTypeCommand(), new DeleteSupportTicketingTypeCommand())
         {
             _bus = bus;
             _autoMapper = autoMapper;
             _repository = repository;
+            _advancedSearch = advancedSearch;
         }
 
         public async Task<List<PresentationNotifierModel>> DropType(string rowId)
@@ -45,9 +48,9 @@ namespace MES.Application.Services.SupportTicketing
                 .ProjectTo<SupportTicketingTypeViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.Title).ToPagedListAsync(pageNumber, pageSize);
         }
 
-        public async Task<IPagedList<SupportTicketingTypeViewModel>> GetAll(PagedListRequestModel requestModel, string query)
+        public async Task<IPagedList<SupportTicketingTypeViewModel>> GetAll(PagedListRequestModel requestModel)
         {
-            return await _repository.RawSql(query).AsNoTracking().Where(a => !a.ValidTo.HasValue)
+            return await _repository.Get(_advancedSearch.MakeExpression<SupportTicketingType>(requestModel, nameof(SupportTicketingType.Id), "desc")).AsNoTracking().Where(a => !a.ValidTo.HasValue)
                 .ProjectTo<SupportTicketingTypeViewModel>(_autoMapper.ConfigurationProvider).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
 

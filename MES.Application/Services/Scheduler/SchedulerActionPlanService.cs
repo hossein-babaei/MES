@@ -7,8 +7,10 @@ using MES.Application.ViewModels.Scheduler;
 using MES.Domain.Commands.Scheduler.SchedulerActionPlan;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces;
+using MES.Domain.Interfaces.Helpers;
 using MES.Domain.Interfaces.Scheduler;
 using MES.Domain.Models.Scheduler;
+using MES.Domain.Views;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Threading.Tasks;
@@ -20,11 +22,13 @@ namespace MES.Application.Services.Scheduler
     {
         private readonly IMapper _autoMapper;
         private readonly IDatabaseViewsRepository _viewsRepository;
+        private readonly IAdvancedSearch _advancedSearch;
 
-        public SchedulerActionPlanService( ISchedulerActionPlanRepository repository, IMediatorHandler bus, IMapper autoMapper, IDatabaseViewsRepository viewsRepository, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSchedulerActionPlanCommand(), new EditSchedulerActionPlanCommand(), new DeleteSchedulerActionPlanCommand())
+        public SchedulerActionPlanService(ISchedulerActionPlanRepository repository, IMediatorHandler bus, IMapper autoMapper, IDatabaseViewsRepository viewsRepository, IModelStateValidator modelValidator, IAdvancedSearch advancedSearch) : base(modelValidator, repository, bus, autoMapper, new CreateSchedulerActionPlanCommand(), new EditSchedulerActionPlanCommand(), new DeleteSchedulerActionPlanCommand())
         {
             _autoMapper = autoMapper;
             _viewsRepository = viewsRepository;
+            _advancedSearch = advancedSearch;
         }
 
         public async Task<IPagedList<SchedulerActionPlanManagementViewModel>> GetAll(int pageNumber, int pageSize)
@@ -33,9 +37,9 @@ namespace MES.Application.Services.Scheduler
                 .ProjectTo<SchedulerActionPlanManagementViewModel>(_autoMapper.ConfigurationProvider).OrderByDescending(a => a.Id).ToPagedListAsync(pageNumber, pageSize);
         }
 
-        public async Task<IPagedList<SchedulerActionPlanManagementViewModel>> GetAll(PagedListRequestModel requestModel, string query)
+        public async Task<IPagedList<SchedulerActionPlanManagementViewModel>> GetAll(PagedListRequestModel requestModel)
         {
-            return await _viewsRepository.SchedulerActionPlanView(query).AsNoTracking()
+            return await _viewsRepository.SchedulerActionPlanView(_advancedSearch.MakeExpression<SchedulerActionPlanView>(requestModel, nameof(SchedulerActionPlanView.Id), "desc")).AsNoTracking()
                 .ProjectTo<SchedulerActionPlanManagementViewModel>(_autoMapper.ConfigurationProvider).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
     }

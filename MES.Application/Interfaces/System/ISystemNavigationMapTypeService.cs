@@ -12,7 +12,7 @@ namespace MES.Application.Interfaces.System
         Task<long> GetIdByRowId(string rowId);
         Task<string> GetSystemicNavigationMapTypeRowId();
         Task<IPagedList<SystemNavigationMapTypeViewModel>> GetAll(int pageNumber, int pageSize);
-        Task<IPagedList<SystemNavigationMapTypeViewModel>> GetAll(PagedListRequestModel requestModel, string query);
+        Task<IPagedList<SystemNavigationMapTypeViewModel>> GetAll(PagedListRequestModel requestModel);
         Task<List<ChangeNavigationMapDropDownViewModel>> GetNavigationMapTypeDropDownData();
     }
 }

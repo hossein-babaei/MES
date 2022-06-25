@@ -18,7 +18,6 @@ using MES.Application.Web.Interfaces;
 using MES.Domain.Base.Interfaces;
 using MES.Domain.Models;
 using MES.Hubs;
-using MES.Infra.Data.Context;
 using MES.Mvc.Helpers;
 using MES.Mvc.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -62,7 +61,6 @@ namespace MES.Controllers
         private readonly ISystemCompanySmsTemplateService _smsTemplateService;
         private readonly ISystemSecurityUserPermissionService _userPermissionService;
         private readonly ISystemSecurityUserPermissionTypeService _userPermissionTypeService;
-        private readonly IAdvancedSearchService _advancedSearch;
         private readonly IMemoryCacheEntryUpdater _memoryCacheEntryUpdater;
         private readonly IExecuteSqlRawAsyncService _executeSqlRawAsyncService;
 
@@ -81,7 +79,6 @@ namespace MES.Controllers
             ISystemCompanySmsTemplateService smsTemplateService,
             ISystemSecurityUserPermissionService userPermissionService,
             ISystemSecurityUserPermissionTypeService userPermissionTypeService,
-            IAdvancedSearchService advancedSearch,
             IStringLocalizer<MessageResource> localizer,
             IMemoryCacheEntryUpdater memoryCacheEntryUpdater,
             IExecuteSqlRawAsyncService executeSqlRawAsyncService) : base(unitOfWork, systemHub, localizer)
@@ -98,7 +95,6 @@ namespace MES.Controllers
             _smsTemplateService = smsTemplateService;
             _userPermissionService = userPermissionService;
             _userPermissionTypeService = userPermissionTypeService;
-            _advancedSearch = advancedSearch;
             _memoryCacheEntryUpdater = memoryCacheEntryUpdater;
             _executeSqlRawAsyncService = executeSqlRawAsyncService;
         }

@@ -14,7 +14,7 @@ namespace MES.Application.Interfaces.System
         Task<List<SystemHelpViewModel>> Get(List<long> systemHelpIdList);
         Task<List<PresentationNotifierModel>> CreateWithLastCheck(SystemHelpViewModel model);
         Task<IPagedList<SystemHelpManagementViewModel>> GetAll(int pageNumber, int pageSize);
-        Task<IPagedList<SystemHelpManagementViewModel>> GetAll(PagedListRequestModel requestModel, string query);
+        Task<IPagedList<SystemHelpManagementViewModel>> GetAll(PagedListRequestModel requestModel);
         Task<List<TemplateSystemHelpVM>> GetSystemHelpVMs();
         Task<List<SystemHelpWithUserViewModel>> GetHelpHistory(long translateId);
         Task<List<PresentationNotifierModel>> UpdateRange(IEnumerable<SystemHelpViewModel> list);

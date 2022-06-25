@@ -60,7 +60,7 @@ async function showSearchModal() {
         } else {
             if (currentSearchType == GlobalSearchType.notInitial)
                 currentSearchType == GlobalSearchType.initial;
-            else
+            else if (currentSearchType == GlobalSearchType.notInitialLookup)
                 currentSearchType = GlobalSearchType.initialLookup;
         }
 
@@ -1254,14 +1254,14 @@ async function newSearchCondition() {
 
 // data is PageDataModel
 async function getTableData(data) {
-    let searchUrl = $(`#${currentTableId}`).data('search-url'),
+    let searchUrl = $(`#${currentTableId}`).data('url'),
         cacheId = $('input[name=cacheId]').val(),
-        dataSource = $('body').data('search-source');
+        dataSource = $('body').data('search-source'),
+        modelInfo = tableColumns.find(a => a.Model.Name == activeModal.data('model'));
 
-    // currentSearchType is equals to undefined when the request sent from tableCache Handler; in this case we use data-search-url from table
-    if (currentSearchType !== undefined) {
-        let modelInfo = tableColumns.find(a => a.Model.Name == activeModal.data('model')),
-            searchPath = modelInfo.Model.SearchPath;
+    // modelInfo is equals to undefined when the request sent from tableCache Handler; in this case we use data-search-url from table
+    if (modelInfo !== undefined) {
+        let searchPath = modelInfo.Model.SearchPath;
         if (currentSearchType == GlobalSearchType.initial) {
             if (dataSource == 'cache')
                 searchUrl = `${searchPath}Cache`;
@@ -1478,7 +1478,7 @@ async function resetAdvancedSearch() {
     //extracting readonly conditions (They should not be removed)
     if (inputData != '') {
         let inputArr = JSON.parse(inputData),
-            readOnlyInputs = inputArr.filter(a => a.ConditionType == GlobalSearchConditionType.readOnly);
+            readOnlyInputs = inputArr.Items.filter(a => a.ConditionType == GlobalSearchConditionType.readOnly);
 
         if (readOnlyInputs.length > 0) {
             localStorageCacheInput = JSON.stringify(readOnlyInputs);
@@ -1586,7 +1586,7 @@ async function tableCacheHandler() {
         } else
             setToLocalStorageWithExpiry(tableCacheName,
                 {
-                    Input: null,
+                    Input: '',
                     PageSize: table.data('page-size'),
                     SortColumn: table.data('sort-column'),
                     SortType: table.data('sort-type'),
@@ -2023,7 +2023,7 @@ $(document).on('click', '.gs-head', function (e) {
 });
 
 //click event for table head (th) to sort the result
-$(document).on('click', 'table.sortable th', async () => {
+$(document).on('click', 'table.sortable th', async function () {
     const
         th = $(this),
         colName = th.data('col'),
@@ -2043,11 +2043,6 @@ $(document).on('click', 'table.sortable th', async () => {
     if (lastSortColumn != colName) {
         sortType = 'desc';
         lastSortColumn = colName;
-    } else {
-        if (sortType == 'desc')
-            sortType = 'asc';
-        else
-            sortType = 'desc';
     }
 
     let input = table.next().val();

@@ -15,6 +15,6 @@ namespace MES.Application.Interfaces.System
 
         public Task<IPagedList<SystemReportConnectionViewModel>> GetAll(int pageNumber, int pageSize);
 
-        public Task<IPagedList<SystemReportConnectionViewModel>> GetAll(PagedListRequestModel requestModel, string query);
+        public Task<IPagedList<SystemReportConnectionViewModel>> GetAll(PagedListRequestModel requestModel);
     }
 }

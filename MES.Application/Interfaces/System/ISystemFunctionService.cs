@@ -21,6 +21,6 @@ namespace MES.Application.Interfaces.System
         public Task<List<FunctionIdTitlePairViewModel>> IdTitlePair(long subModuleId);
         public Task<List<SystemFunctionViewModel>> GetBySubModuleId(long subModuleId);
         public Task<IPagedList<SystemFunctionWithTranslateViewModel>> GetWithTranslate(int pageNumber, int pageSize, long languageId);
-        public Task<IPagedList<SystemFunctionWithTranslateViewModel>> GetWithTranslate(PagedListRequestModel requestModel, string query, long languageId);
+        public Task<IPagedList<SystemFunctionWithTranslateViewModel>> GetWithTranslate(PagedListRequestModel requestModel, long languageId);
     }
 }

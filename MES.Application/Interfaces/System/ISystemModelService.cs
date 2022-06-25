@@ -12,7 +12,7 @@ namespace MES.Application.Interfaces.System
     {
         public Task<long?> GetIdByRowId(string rowId);
         public Task<IPagedList<SystemModelViewModel>> GetAll(int pageNumber, int pageSize);
-        public Task<IPagedList<SystemModelViewModel>> GetAll(PagedListRequestModel requestModel, string query);
+        public Task<IPagedList<SystemModelViewModel>> GetAll(PagedListRequestModel requestModel);
         public Task<List<SystemModelWithPropetiesForCacheModel>> GetModelWithPropertiesForCache();
     }
 }

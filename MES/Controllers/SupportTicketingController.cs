@@ -9,7 +9,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.IO;
 using System.Linq;
@@ -22,14 +21,11 @@ using MES.Domain.Base.Interfaces;
 using MES.Application.Interfaces.SupportTicketing;
 using MES.Application.ViewModels.SupportTicketing;
 using MES.Application.Interfaces.System;
-using MES.Application.Library.PresentationNotifier;
 using MES.Application.Library.StaticContents;
-using MES.Application.Interfaces;
 using X.PagedList;
 using MES.Application.ViewModels.System;
 using Microsoft.AspNetCore.SignalR;
 using MES.Hubs;
-using MES.Domain.Views;
 
 namespace MES.Controllers
 {
@@ -48,9 +44,8 @@ namespace MES.Controllers
         private readonly ISupportTicketingMessageService _supportTicketingMessageService;
         private readonly ISupportTicketingSupporterService _supportTicketingSupporterService;
         private readonly ISupportTicketingSupporterAccessService _supportTicketingSupporterAccessService;
-        private readonly IAdvancedSearchService _advancedSearch;
 
-        public SupportTicketingController(IHubContext<SystemHub> systemHub, IWebHostEnvironment environment, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, ISupportTicketingTypeService supportTicketingTypeService, ISupportTicketingRoomService supportTicketingRoomService, ISupportTicketingMessageService supportTicketingMessageService, ISupportTicketingSupporterService supportTicketingSupporterService, ISupportTicketingSupporterAccessService supportTicketingSupporterAccessService, IUnitOfWork unitOfWork, ISystemSubModuleService systemSubModuleService, ISystemFunctionService systemFunctionService, IAdvancedSearchService advancedSearch)
+        public SupportTicketingController(IHubContext<SystemHub> systemHub, IWebHostEnvironment environment, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, ISupportTicketingTypeService supportTicketingTypeService, ISupportTicketingRoomService supportTicketingRoomService, ISupportTicketingMessageService supportTicketingMessageService, ISupportTicketingSupporterService supportTicketingSupporterService, ISupportTicketingSupporterAccessService supportTicketingSupporterAccessService, IUnitOfWork unitOfWork, ISystemSubModuleService systemSubModuleService, ISystemFunctionService systemFunctionService)
         : base(unitOfWork, systemHub, localizer)
         {
             _environment = environment;
@@ -63,7 +58,6 @@ namespace MES.Controllers
             _supportTicketingSupporterAccessService = supportTicketingSupporterAccessService;
             _systemSubModuleService = systemSubModuleService;
             _systemFunctionService = systemFunctionService;
-            _advancedSearch = advancedSearch;
         }
 
         #region Management (For Supporter)
@@ -95,8 +89,7 @@ namespace MES.Controllers
             string userId = _userManager.GetUserId(User);
             var supporter = await _supportTicketingSupporterService.GetByUserId(userId);
 
-            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _supportTicketingRoomService.GetAll(supporter.Id, request, _advancedSearch.MakeQuery<SupportTicketingListView>(request.Input, "SupportTicketingListView"));
+            var data = await _supportTicketingRoomService.GetAll(supporter.Id, request);
 
             ViewData["Data"] = data;
             return PartialView();
@@ -345,8 +338,7 @@ namespace MES.Controllers
         {
             string userId = _userManager.GetUserId(User);
 
-            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _supportTicketingRoomService.GetUserTickets(userId, status, request, _advancedSearch.MakeQuery<UserSupportTicketingListViewModel>(request.Input, "UserSupportTicketingView"));
+            var data = await _supportTicketingRoomService.GetUserTickets(userId, status, request);
 
             ViewData["Data"] = data;
             ViewData["Status"] = status;
@@ -471,8 +463,7 @@ namespace MES.Controllers
         [ActionFunction("Ticket Supporters", "PagedListRequestModel")]
         public async Task<IActionResult> Supporters_Search(PagedListRequestModel request)
         {
-            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _supportTicketingSupporterService.GetSupporterList(request, _advancedSearch.MakeQuery<SupporterListView>(request.Input, "SupporterListView"));
+            var data = await _supportTicketingSupporterService.GetSupporterList(request);
 
             ViewData["Data"] = data;
             return PartialView();
@@ -632,8 +623,7 @@ namespace MES.Controllers
         [ActionFunction("Support Ticketing Types", "PagedListRequestModel")]
         public async Task<IActionResult> TypeManagement_Search(PagedListRequestModel request)
         {
-            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _supportTicketingTypeService.GetAll(request, _advancedSearch.MakeQuery<SupportTicketingType>(request.Input, "SupportTicketingType"));
+            var data = await _supportTicketingTypeService.GetAll(request);
 
             ViewData["Data"] = data;
             return PartialView();

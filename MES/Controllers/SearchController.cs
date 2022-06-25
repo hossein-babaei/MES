@@ -8,7 +8,6 @@ using System.Threading.Tasks;
 using X.PagedList;
 using MES.Application.Library.Enums;
 using MES.Application.Interfaces.System;
-using MES.Application.Interfaces;
 using MES.Application.ViewModels.System;
 using Microsoft.Extensions.Caching.Distributed;
 using Newtonsoft.Json;
@@ -20,9 +19,7 @@ using MES.Mvc.Helpers;
 using MES.Domain.Base.Interfaces;
 using Microsoft.AspNetCore.SignalR;
 using MES.Hubs;
-using MES.Application.ViewModels.Template;
 using System.Globalization;
-using MES.Domain.Models;
 
 namespace MES.Mvc.Controllers
 {
@@ -31,7 +28,6 @@ namespace MES.Mvc.Controllers
         private readonly IMemoryCache _memoryCache;
         private readonly IDistributedCache _distributedCache;
         private readonly ISystemUserService _userService;
-        private readonly IAdvancedSearchService _advancedSearch;
         private readonly IMapper _autoMapper;
         private readonly ISystemLoginSliderService _loginSliderService;
         private readonly ISystemLanguageService _systemLanguageService;
@@ -39,13 +35,12 @@ namespace MES.Mvc.Controllers
 
         private readonly IStringLocalizer<ViewResource> _viewLocalizer;
 
-        public SearchController(IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, IMemoryCache memoryCache, IDistributedCache distributedCache, ISystemUserService userService, IAdvancedSearchService advancedSearch, IMapper autoMapper, IStringLocalizer<MessageResource> localizer, ISystemLoginSliderService loginSliderService, ISystemLanguageService systemLanguageService, ISystemTranslateService systemTranslateService, IStringLocalizer<ViewResource> viewLocalizer)
+        public SearchController(IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, IMemoryCache memoryCache, IDistributedCache distributedCache, ISystemUserService userService, IMapper autoMapper, IStringLocalizer<MessageResource> localizer, ISystemLoginSliderService loginSliderService, ISystemLanguageService systemLanguageService, ISystemTranslateService systemTranslateService, IStringLocalizer<ViewResource> viewLocalizer)
         : base(unitOfWork, systemHub, localizer)
         {
             _memoryCache = memoryCache;
             _distributedCache = distributedCache;
             _userService = userService;
-            _advancedSearch = advancedSearch;
             _autoMapper = autoMapper;
             _loginSliderService = loginSliderService;
             _systemLanguageService = systemLanguageService;
@@ -168,44 +163,44 @@ namespace MES.Mvc.Controllers
             return PartialView(partialName, data);
         }
 
-        [HttpPost]
-        public async Task<IActionResult> SystemLoginSlider(PagedListRequestModel request)
-        {
-            request.SortBy = string.IsNullOrWhiteSpace(request.SortBy) ? "Id" : request.SortBy;
-            request.SortType = string.IsNullOrWhiteSpace(request.SortType) ? "desc" : request.SortType;
+        //[HttpPost]
+        //public async Task<IActionResult> SystemLoginSlider(PagedListRequestModel request)
+        //{
+        //    request.SortBy = string.IsNullOrWhiteSpace(request.SortBy) ? "Id" : request.SortBy;
+        //    request.SortType = string.IsNullOrWhiteSpace(request.SortType) ? "desc" : request.SortType;
             
-            var data = await _loginSliderService.GetRawList(_advancedSearch.MakeQuery<SystemLoginSlider>(request.Input, "SystemLoginSlider"));
+        //    var data = await _loginSliderService.GetRawList(_advancedSearch.MakeQuery<SystemLoginSlider>(request.Input, "SystemLoginSlider"));
 
-            ViewData["Response"] = new SearchDataResponseModel()
-            {
-                Input = string.Join(";;;", request.Input),
-                SortBy = request.SortBy,
-                SortType = request.SortType
-            };
+        //    ViewData["Response"] = new SearchDataResponseModel()
+        //    {
+        //        Input = string.Join(";;;", request.Input),
+        //        SortBy = request.SortBy,
+        //        SortType = request.SortType
+        //    };
 
-            return PartialView(data.AsQueryable().OrderBy(request.SortBy, request.SortType).ToList());
-        }
+        //    return PartialView(data.AsQueryable().OrderBy(request.SortBy, request.SortType).ToList());
+        //}
 
-        [HttpPost]
-        public async Task<IActionResult> SystemLanguage(PagedListRequestModel request)
-        {
-            request.SortBy = string.IsNullOrWhiteSpace(request.SortBy) ? "Id" : request.SortBy;
-            request.SortType = string.IsNullOrWhiteSpace(request.SortType) ? "desc" : request.SortType;
+        //[HttpPost]
+        //public async Task<IActionResult> SystemLanguage(PagedListRequestModel request)
+        //{
+        //    request.SortBy = string.IsNullOrWhiteSpace(request.SortBy) ? "Id" : request.SortBy;
+        //    request.SortType = string.IsNullOrWhiteSpace(request.SortType) ? "desc" : request.SortType;
 
-            if (request.SearchType != GlobalSearchType.Initial)
-                return PartialView(await _systemLanguageService.Get());
+        //    if (request.SearchType != GlobalSearchType.Initial)
+        //        return PartialView(await _systemLanguageService.Get());
 
-            var data = await _systemLanguageService.GetRawList(_advancedSearch.MakeQuery<SystemLanguage>(request.Input, "SystemLanguage"));
+        //    var data = await _systemLanguageService.GetRawList(_advancedSearch.MakeQuery<SystemLanguage>(request.Input, "SystemLanguage"));
 
-            ViewData["Response"] = new SearchDataResponseModel()
-            {
-                Input = string.Join(";;;", request.Input),
-                SortBy = request.SortBy,
-                SortType = request.SortType
-            };
+        //    ViewData["Response"] = new SearchDataResponseModel()
+        //    {
+        //        Input = string.Join(";;;", request.Input),
+        //        SortBy = request.SortBy,
+        //        SortType = request.SortType
+        //    };
 
-            return PartialView(data.AsQueryable().OrderBy(request.SortBy, request.SortType).ToList());
-        }
+        //    return PartialView(data.AsQueryable().OrderBy(request.SortBy, request.SortType).ToList());
+        //}
 
         #region SystemUser
         [HttpPost]
@@ -245,43 +240,43 @@ namespace MES.Mvc.Controllers
         //        });
         //}
 
-        [HttpPost]
-        public IActionResult SystemTranslateCache(PagedListRequestModel request, string cacheId)
-        {
-            if (string.IsNullOrEmpty(cacheId))
-                return BadRequest();
+        //[HttpPost]
+        //public IActionResult SystemTranslateCache(PagedListRequestModel request, string cacheId)
+        //{
+        //    if (string.IsNullOrEmpty(cacheId))
+        //        return BadRequest();
 
-            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
+        //    request = _advancedSearch.ProccessRequest(request, "Id", "desc");
 
-            var cachedData = _memoryCache.Get<FormViewModel>(cacheId);
+        //    var cachedData = _memoryCache.Get<FormViewModel>(cacheId);
 
-            var data = cachedData.SystemTranslateList.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "SystemTranslate"))
-                .OrderBy(request.SortBy, request.SortType).ToPagedList(request);
+        //    var data = cachedData.SystemTranslateList.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "SystemTranslate"))
+        //        .OrderBy(request.SortBy, request.SortType).ToPagedList(request);
 
-            ViewData["Data"] = data;
+        //    ViewData["Data"] = data;
 
-            return PartialView("SystemTranslate");
-        }
+        //    return PartialView("SystemTranslate");
+        //}
 
         #endregion
 
-        [HttpPost]
-        public IActionResult TemplateSystemHelpVMCache(PagedListRequestModel request, string cacheId)
-        {
-            if (string.IsNullOrEmpty(request.CacheId))
-                return BadRequest();
+        //[HttpPost]
+        //public IActionResult TemplateSystemHelpVMCache(PagedListRequestModel request, string cacheId)
+        //{
+        //    if (string.IsNullOrEmpty(request.CacheId))
+        //        return BadRequest();
 
-            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
+        //    request = _advancedSearch.ProccessRequest(request, "Id", "desc");
 
-            var cachedData = _memoryCache.Get<ParentChildViewModel>(request.CacheId);
+        //    var cachedData = _memoryCache.Get<ParentChildViewModel>(request.CacheId);
 
-            var data = cachedData.SystemHelpList.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "SystemHelp"))
-                .OrderBy(request.SortBy, request.SortType).ToPagedList(request);
+        //    var data = cachedData.SystemHelpList.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "SystemHelp"))
+        //        .OrderBy(request.SortBy, request.SortType).ToPagedList(request);
 
-            ViewData["Data"] = data;
-            ViewData["CacheId"] = cacheId;
+        //    ViewData["Data"] = data;
+        //    ViewData["CacheId"] = cacheId;
 
-            return PartialView();
-        }
+        //    return PartialView();
+        //}
     }
 }

@@ -30,7 +30,6 @@ using System.Linq.Dynamic.Core;
 using MES.Application.Library.PresentationNotifier;
 using Microsoft.AspNetCore.SignalR;
 using MES.Hubs;
-using MES.Infra.Data.MongoClient.Models;
 
 namespace MES.Controllers
 {
@@ -45,13 +44,12 @@ namespace MES.Controllers
         private readonly ISystemRoleService _systemRoleService;
         private readonly ISystemRouteService _systemRouteService;
         private readonly ISecurityPermissionFunctionService _securityPermissionFunctionService;
-        private readonly IAdvancedSearchService _advancedSearch;
         private readonly IMemoryCache _memoryCache;
         private readonly IExecuteSqlRawAsyncService _executeSqlRawAsyncService;
         private readonly ISystemSecurityRolePermissionService _systemSecurityRolePermissionService;
         private readonly ISystemSecurityRolePermissionTypeService _systemSecurityRolePermissionTypeService;
 
-        public SecurityController(IHubContext<SystemHub> systemHub, GenerateViewNotification notification, RoleManager<ApplicationRole> roleManager, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, ISystemRoleService systemRoleService, ISystemRouteService systemRouteService, ISecurityPermissionFunctionService securityPermissionFunctionService, IAdvancedSearchService advancedSearch = null, IUnitOfWork unitOfWork = null, IMemoryCache memoryCache = null, IExecuteSqlRawAsyncService executeSqlRawAsyncService = null, ISystemSecurityRolePermissionService systemSecurityRolePermissionService = null, ISystemSecurityRolePermissionTypeService systemSecurityRolePermissionTypeService = null)
+        public SecurityController(IHubContext<SystemHub> systemHub, GenerateViewNotification notification, RoleManager<ApplicationRole> roleManager, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, ISystemRoleService systemRoleService, ISystemRouteService systemRouteService, ISecurityPermissionFunctionService securityPermissionFunctionService, IUnitOfWork unitOfWork = null, IMemoryCache memoryCache = null, IExecuteSqlRawAsyncService executeSqlRawAsyncService = null, ISystemSecurityRolePermissionService systemSecurityRolePermissionService = null, ISystemSecurityRolePermissionTypeService systemSecurityRolePermissionTypeService = null)
         : base(unitOfWork, systemHub, localizer)
         {
             _notification = notification;
@@ -60,7 +58,6 @@ namespace MES.Controllers
             _systemRoleService = systemRoleService;
             _systemRouteService = systemRouteService;
             _securityPermissionFunctionService = securityPermissionFunctionService;
-            _advancedSearch = advancedSearch;
             _memoryCache = memoryCache;
             _executeSqlRawAsyncService = executeSqlRawAsyncService;
             _systemSecurityRolePermissionService = systemSecurityRolePermissionService;
@@ -260,8 +257,7 @@ namespace MES.Controllers
         [ActionFunction("System Security Route", "PagedListRequestModel")]
         public async Task<IActionResult> SecurityRoute_Search(PagedListRequestModel request)
         {
-            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _systemRouteService.GetAll(request, _advancedSearch.MakeQuery<SystemSecurityRoutes>(request.Input, "SystemSecurityRoutes"));
+            var data = await _systemRouteService.GetAll(request);
 
             ViewData["Data"] = data;
             return View();

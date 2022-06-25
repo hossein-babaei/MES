@@ -1,4 +1,5 @@
 ﻿using MES.Application.Library.Enums;
+using MES.Application.Library.Models;
 using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Base.Interfaces;
 using MES.Hubs;
@@ -6,6 +7,7 @@ using MES.Mvc.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Localization;
+using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -27,6 +29,30 @@ namespace MES.Mvc.Helpers
             _unitOfWork = unitOfWork;
             _systemHub = systemHub;
             _localizer = localizer;
+        }
+
+        public string MakeGlobalSearchReadOnlyCondition(List<ItemsModel> items)
+        {
+            var data = new ContainerNodeModel { Items = new List<ItemsModel>(), Containers = new List<ContainerNodeModel>() };
+
+            if (items.Count > 1)
+                data.Glue = "and";
+
+            foreach (var item in items)
+            {
+                data.Items.Add(new ItemsModel
+                {
+                    Column = item.Column,
+                    ColumnType = item.ColumnType,
+                    ConditionType = "1",
+                    Keyword = item.Keyword,
+                    Operator = item.Operator,
+                    RelationType = item.RelationType,
+                    Status = item.Status
+                });
+            }
+
+            return JsonConvert.SerializeObject(data);
         }
 
         public async Task SaveChanges()
