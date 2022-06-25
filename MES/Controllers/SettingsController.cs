@@ -286,8 +286,7 @@ namespace MES.Controllers
         [ActionFunction("System Translate", "SystemTranslateManagementViewModel")]
         public async Task<IActionResult> SystemTranslate_Search(PagedListRequestModel request)
         {
-            request = _advancedSearch.ProccessRequest(request, "Key", "desc");
-            ViewData["Data"] = await _systemTranslateService.GetManagementData(request, _advancedSearch.MakeQuery(request.Input, "SystemTranslate"));
+            ViewData["Data"] = await _systemTranslateService.GetManagementData(request);
 
             return Ok(await _viewEngineService.RenderPartialToStringAsync
                 (ControllerContext, ViewData, "~/Views/Settings/SystemTranslate_Search.cshtml", new SystemTranslateManagementViewModel(), ViewEngineDataCacheLocation.None));
@@ -556,7 +555,7 @@ namespace MES.Controllers
         public async Task<IActionResult> MassTranslation_Search(PagedListRequestModel request)
         {
             request = _advancedSearch.ProccessRequest(request, "Key", "desc");
-            var data = await _systemTranslateService.GetMassTranslationData(request, _advancedSearch.MakeQuery(request.Input, "SystemTranslate"));
+            var data = await _systemTranslateService.GetMassTranslationData(request, _advancedSearch.MakeQuery<MassTranslationViewModel>(request.Input, "SystemTranslate"));
 
             ViewData["Data"] = data;
 
@@ -620,7 +619,7 @@ namespace MES.Controllers
         public async Task<IActionResult> SystemHelp_Search(PagedListRequestModel request)
         {
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _systemHelpService.GetAll(request, _advancedSearch.MakeQuery(request.Input, "SystemHelp"));
+            var data = await _systemHelpService.GetAll(request, _advancedSearch.MakeQuery<SystemHelp>(request.Input, "SystemHelp"));
 
             ViewData["Data"] = data;
             return PartialView();
@@ -959,7 +958,7 @@ namespace MES.Controllers
         public async Task<IActionResult> SystemModel_Search(PagedListRequestModel request)
         {
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _systemModelService.GetAll(request, _advancedSearch.MakeQuery(request.Input, "SystemModel"));
+            var data = await _systemModelService.GetAll(request, _advancedSearch.MakeQuery<SystemModel>(request.Input, "SystemModel"));
 
             ViewData["Data"] = data;
             return PartialView();
@@ -1093,7 +1092,7 @@ namespace MES.Controllers
             ViewData["SystemModelRowId"] = id;
 
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _systemModelPropertyService.GetAll(systemModelId.Value, request, _advancedSearch.MakeQuery(request.Input, "SystemModelProperties"));
+            var data = await _systemModelPropertyService.GetAll(systemModelId.Value, request, _advancedSearch.MakeQuery<SystemModelProperty>(request.Input, "SystemModelProperties"));
 
             ViewData["Data"] = data;
             return PartialView();

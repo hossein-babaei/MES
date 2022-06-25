@@ -10,8 +10,10 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Web;
 using X.PagedList;
+using MES.Application.Library.ExpressionBuilder;
 
 namespace MES.Infra.Data.Repository.Helpers
 {
@@ -26,9 +28,7 @@ namespace MES.Infra.Data.Repository.Helpers
             _distributedCache = distributedCache;
         }
 
-        public string MakeSearchString(AdvancedSearchGlue glue, string conditionType, string columnType, SystemModelPropertyRelationType columnRelationType, string column, bool status, string type, string keyword)
-           => $"Glue={glue.ToString().ToLower()}&ConditionType={conditionType}&ColumnType={columnType}&ColumnRelationType={columnRelationType}&Column={column}&Status={Convert.ToInt32(status)}&type={type}&keyword={keyword}";
-
+        #region Global Search
         public PagedListRequestModel ProccessRequest(PagedListRequestModel request, string defaultSortColumn, string defaultSortType)
         {
             request.PageNumber ??= 1;
@@ -38,10 +38,121 @@ namespace MES.Infra.Data.Repository.Helpers
 
             return request;
         }
+        public Expression<Func<Model, bool>> MakeExpression<Model>(PagedListRequestModel requestModel, string defaultSortColumn, string defaultSortType)
+        {
+            requestModel = ProccessRequest(requestModel, defaultSortColumn, defaultSortType);
+            ParameterExpression parameterExpression = Expression.Parameter(typeof(Model), typeof(Model).Name);
+            var result = CreateExpressionTree<Model>(JsonConvert.DeserializeObject<SearchInputModel>(requestModel.Input), parameterExpression);
+            return Expression.Lambda<Func<Model, bool>>(result, parameterExpression);
+        }
 
-        public string MakeQuery(string input, string tableName)
+        public class SearchInputModel
+        {
+            public string Glue { get; set; }
+            public List<SearchItemModel> Items { get; set; }
+            public List<SearchInputModel> Containers { get; set; }
+
+        }
+        public class SearchItemModel
+        {
+            public string Column { get; set; }
+            public string ColumnType { get; set; }
+            public int Status { get; set; }
+            public int RelationType { get; set; }
+            public string Operator { get; set; }
+            public string Keyword { get; set; }
+            public int ConditionType { get; set; }
+        }
+
+        private Expression CreateExpressionTree<Model>(SearchInputModel searchInputModel, ParameterExpression parameterExpression)
+        {
+            Expression result = null;
+            Expression itemResult = null;
+
+            var @operator = OperatorComparer.Contains;
+            var AndOrCondition = searchInputModel.Glue;
+
+            foreach (var searchItemModel in searchInputModel.Items)
+            {
+                @operator = SetOperator(@operator, searchItemModel);
+
+                itemResult = ExpressionBuilder.BuildPredicate<Model>(parameterExpression, @operator, searchItemModel.Keyword, searchItemModel.Column);
+
+                if (AndOrCondition.Equals(String.Empty))
+                    return itemResult;
+
+                else if (AndOrCondition.ToLower().Equals("and"))
+                    result = result is null ? itemResult : Expression.And(result, itemResult);
+
+                else if (AndOrCondition.ToLower().Equals("or"))
+                    result = result is null ? itemResult : Expression.Or(result, itemResult);
+            }
+
+            foreach (var searchContainerModel in searchInputModel.Containers)
+            {
+                itemResult = CreateExpressionTree<Model>(searchContainerModel, parameterExpression);
+
+                if (AndOrCondition.ToLower().Equals("and"))
+                    result = result is null ? itemResult : Expression.And(result, itemResult);
+
+                else if (AndOrCondition.ToLower().Equals("or"))
+                    result = result is null ? itemResult : Expression.Or(result, itemResult);
+            }
+
+            return result;
+        }
+
+        private static OperatorComparer SetOperator(OperatorComparer @operator, SearchItemModel searchItemModel)
+        {
+            switch (searchItemModel.Operator)
+            {
+                case "%a%":
+                    @operator = OperatorComparer.Contains;
+                    break;
+                case "a%":
+                    @operator = OperatorComparer.EndsWith;
+                    break;
+                case "%a":
+                    @operator = OperatorComparer.EndsWith;
+                    break;
+                case "eq":
+                case "=":
+                    @operator = OperatorComparer.Equals;
+                    break;
+                case ">":
+                    @operator = OperatorComparer.GreaterThan;
+                    break;
+                case "<":
+                    @operator = OperatorComparer.LessThan;
+                    break;
+                case ">eq":
+                    @operator = OperatorComparer.GreaterThanOrEqual;
+                    break;
+                case "<eq":
+                    @operator = OperatorComparer.LessThanOrEqual;
+                    break;
+                case null:
+                    @operator = OperatorComparer.IsNullOrWhiteSpace;
+                    break;
+                default:
+                    break;
+            }
+
+            return @operator;
+        }
+        #endregion
+
+        public string MakeSearchString(AdvancedSearchGlue glue, string conditionType, string columnType, SystemModelPropertyRelationType columnRelationType, string column, bool status, string type, string keyword)
+        => $"Glue={glue.ToString().ToLower()}&ConditionType={conditionType}&ColumnType={columnType}&ColumnRelationType={columnRelationType}&Column={column}&Status={Convert.ToInt32(status)}&type={type}&keyword={keyword}";
+
+        public string MakeQuery<Model>(string input, string tableName)
         {
             string query = "";
+
+            var inputObj = JsonConvert.DeserializeObject<SearchInputModel>(input);
+            ParameterExpression parameterExpression = Expression.Parameter(typeof(Model), typeof(Model).Name);
+            return CreateExpressionTree<Model>(inputObj, parameterExpression).ToString();
+
 
             //if (input != null)
             //{
@@ -539,5 +650,7 @@ namespace MES.Infra.Data.Repository.Helpers
 
             return condition;
         }
+
+
     }
 }

@@ -22,6 +22,7 @@ using Microsoft.AspNetCore.SignalR;
 using MES.Hubs;
 using MES.Application.ViewModels.Template;
 using System.Globalization;
+using MES.Domain.Models;
 
 namespace MES.Mvc.Controllers
 {
@@ -173,7 +174,7 @@ namespace MES.Mvc.Controllers
             request.SortBy = string.IsNullOrWhiteSpace(request.SortBy) ? "Id" : request.SortBy;
             request.SortType = string.IsNullOrWhiteSpace(request.SortType) ? "desc" : request.SortType;
             
-            var data = await _loginSliderService.GetRawList(_advancedSearch.MakeQuery(request.Input, "SystemLoginSlider"));
+            var data = await _loginSliderService.GetRawList(_advancedSearch.MakeQuery<SystemLoginSlider>(request.Input, "SystemLoginSlider"));
 
             ViewData["Response"] = new SearchDataResponseModel()
             {
@@ -194,7 +195,7 @@ namespace MES.Mvc.Controllers
             if (request.SearchType != GlobalSearchType.Initial)
                 return PartialView(await _systemLanguageService.Get());
 
-            var data = await _systemLanguageService.GetRawList(_advancedSearch.MakeQuery(request.Input, "SystemLanguage"));
+            var data = await _systemLanguageService.GetRawList(_advancedSearch.MakeQuery<SystemLanguage>(request.Input, "SystemLanguage"));
 
             ViewData["Response"] = new SearchDataResponseModel()
             {

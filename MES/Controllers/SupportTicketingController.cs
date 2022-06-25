@@ -29,6 +29,7 @@ using X.PagedList;
 using MES.Application.ViewModels.System;
 using Microsoft.AspNetCore.SignalR;
 using MES.Hubs;
+using MES.Domain.Views;
 
 namespace MES.Controllers
 {
@@ -95,7 +96,7 @@ namespace MES.Controllers
             var supporter = await _supportTicketingSupporterService.GetByUserId(userId);
 
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _supportTicketingRoomService.GetAll(supporter.Id, request, _advancedSearch.MakeQuery(request.Input, "SupportTicketingListView"));
+            var data = await _supportTicketingRoomService.GetAll(supporter.Id, request, _advancedSearch.MakeQuery<SupportTicketingListView>(request.Input, "SupportTicketingListView"));
 
             ViewData["Data"] = data;
             return PartialView();
@@ -345,7 +346,7 @@ namespace MES.Controllers
             string userId = _userManager.GetUserId(User);
 
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _supportTicketingRoomService.GetUserTickets(userId, status, request, _advancedSearch.MakeQuery(request.Input, "UserSupportTicketingView"));
+            var data = await _supportTicketingRoomService.GetUserTickets(userId, status, request, _advancedSearch.MakeQuery<UserSupportTicketingListViewModel>(request.Input, "UserSupportTicketingView"));
 
             ViewData["Data"] = data;
             ViewData["Status"] = status;
@@ -471,7 +472,7 @@ namespace MES.Controllers
         public async Task<IActionResult> Supporters_Search(PagedListRequestModel request)
         {
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _supportTicketingSupporterService.GetSupporterList(request, _advancedSearch.MakeQuery(request.Input, "SupporterListView"));
+            var data = await _supportTicketingSupporterService.GetSupporterList(request, _advancedSearch.MakeQuery<SupporterListView>(request.Input, "SupporterListView"));
 
             ViewData["Data"] = data;
             return PartialView();
@@ -632,7 +633,7 @@ namespace MES.Controllers
         public async Task<IActionResult> TypeManagement_Search(PagedListRequestModel request)
         {
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _supportTicketingTypeService.GetAll(request, _advancedSearch.MakeQuery(request.Input, "SupportTicketingType"));
+            var data = await _supportTicketingTypeService.GetAll(request, _advancedSearch.MakeQuery<SupportTicketingType>(request.Input, "SupportTicketingType"));
 
             ViewData["Data"] = data;
             return PartialView();

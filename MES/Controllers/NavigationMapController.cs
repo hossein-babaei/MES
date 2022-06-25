@@ -435,7 +435,7 @@ namespace MES.Controllers
         public async Task<IActionResult> NavigationMapType_Search(PagedListRequestModel request)
         {
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _systemNavigationMapTypeService.GetAll(request, _advancedSearch.MakeQuery(request.Input, "SystemNavigationMapType"));
+            var data = await _systemNavigationMapTypeService.GetAll(request, _advancedSearch.MakeQuery<SystemNavigationMapType>(request.Input, "SystemNavigationMapType"));
 
             ViewData["Data"] = data;
             return PartialView();
@@ -537,7 +537,7 @@ namespace MES.Controllers
         public async Task<IActionResult> NavigationMapIconGallery_Search(PagedListRequestModel request)
         {
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _systemNavigationMapTypeService.GetAll(request, _advancedSearch.MakeQuery(request.Input, "SystemNavigationMapIconGallery"));
+            var data = await _systemNavigationMapTypeService.GetAll(request, _advancedSearch.MakeQuery<SystemNavigationMapIconGallery>(request.Input, "SystemNavigationMapIconGallery"));
 
             ViewData["Data"] = data;
             return PartialView();

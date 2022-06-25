@@ -1,7 +1,9 @@
 ﻿using MES.Application.Interfaces;
 using MES.Application.Library.Enums;
 using MES.Domain.Interfaces.Helpers;
+using System;
 using System.Collections.Generic;
+using System.Linq.Expressions;
 using X.PagedList;
 
 namespace MES.Application.Services
@@ -25,9 +27,14 @@ namespace MES.Application.Services
             return _advancedSearch.ProccessRequest(request, defaultSortColumn, defaultSortType);
         }
 
-        public string MakeQuery(string input, string tableName)
+        public string MakeQuery<Model>(string input, string tableName)
         {
-            return _advancedSearch.MakeQuery(input, tableName);
+            return _advancedSearch.MakeQuery<Model>(input, tableName);
+        }
+        public Expression MakeExpression<Model>(PagedListRequestModel requestModel)
+        {
+            requestModel = _advancedSearch.ProccessRequest(requestModel, "Key", "desc");
+            return _advancedSearch.MakeExpression<Model>(requestModel, "", "");
         }
         public string MakeWhereCondition(string input, string tableName)
         {

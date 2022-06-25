@@ -67,7 +67,7 @@ namespace MES.Application.Services.System
         {
             request = _advancedSearch.ProccessRequest(request, defaultSortBy, defaultSortType);
 
-            return await _repository.SystemUserSearchList(_advancedSearch.MakeQuery(request.Input, "SystemUserListView")).ProjectTo<SystemUserListViewModel>(_autoMapper.ConfigurationProvider)
+            return await _repository.SystemUserSearchList(_advancedSearch.MakeQuery<SystemTranslate>(request.Input, "SystemUserListView")).ProjectTo<SystemUserListViewModel>(_autoMapper.ConfigurationProvider)
                 .OrderBy(request.SortBy, request.SortType).ToPagedListAsync(request);
         }
 

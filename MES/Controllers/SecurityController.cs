@@ -30,6 +30,7 @@ using System.Linq.Dynamic.Core;
 using MES.Application.Library.PresentationNotifier;
 using Microsoft.AspNetCore.SignalR;
 using MES.Hubs;
+using MES.Infra.Data.MongoClient.Models;
 
 namespace MES.Controllers
 {
@@ -260,7 +261,7 @@ namespace MES.Controllers
         public async Task<IActionResult> SecurityRoute_Search(PagedListRequestModel request)
         {
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _systemRouteService.GetAll(request, _advancedSearch.MakeQuery(request.Input, "SystemSecurityRoutes"));
+            var data = await _systemRouteService.GetAll(request, _advancedSearch.MakeQuery<SystemSecurityRoutes>(request.Input, "SystemSecurityRoutes"));
 
             ViewData["Data"] = data;
             return View();

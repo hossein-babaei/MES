@@ -2,6 +2,7 @@
 using MES.Domain.DirectCommands.System.SystemUser;
 using MES.Domain.Models;
 using System.Linq;
+using System.Linq.Expressions;
 
 namespace MES.Domain.Interfaces.System
 {

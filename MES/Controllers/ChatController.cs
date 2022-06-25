@@ -30,6 +30,8 @@ using MES.Mvc.Helpers;
 using MES.Application.Library.StaticContents;
 using X.PagedList;
 using MES.Application.Interfaces;
+using MES.Domain.Models.Message;
+using MES.Domain.Views;
 
 namespace MES.Controllers
 {
@@ -429,7 +431,7 @@ namespace MES.Controllers
         public async Task<IActionResult> UserGroups_Search(PagedListRequestModel request)
         {
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _messageGroupService.GetManagementData(request, _advancedSearch.MakeQuery(request.Input, "MessageGroup"), _userManager.GetUserId(User));
+            var data = await _messageGroupService.GetManagementData(request, _advancedSearch.MakeQuery<MessageGroup>(request.Input, "MessageGroup"), _userManager.GetUserId(User));
 
             ViewData["Data"] = data;
 
@@ -676,7 +678,7 @@ namespace MES.Controllers
         public async Task<IActionResult> GroupManager_Search(PagedListRequestModel request)
         {
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _messageGroupService.GetPublicGroupManagementData(request, _advancedSearch.MakeQuery(request.Input, "MessageGroupManagementView"));
+            var data = await _messageGroupService.GetPublicGroupManagementData(request, _advancedSearch.MakeQuery<MessageGroupManagementView>(request.Input, "MessageGroupManagementView"));
 
             ViewData["Data"] = data;
             return PartialView();

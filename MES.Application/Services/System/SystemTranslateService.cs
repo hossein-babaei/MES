@@ -17,6 +17,10 @@ using System.Linq;
 using System.Threading.Tasks;
 using X.PagedList;
 using MES.Application.Library.ModelValidator;
+using MES.Application.Interfaces;
+using System.Linq.Expressions;
+using System;
+using MES.Domain.Interfaces.Helpers;
 
 namespace MES.Application.Services.System
 {
@@ -26,12 +30,15 @@ namespace MES.Application.Services.System
         private readonly IMediatorHandler _bus;
         private readonly ISystemTranslateRepository _repository;
         private readonly IModelStateValidator _modelValidator;
-        public SystemTranslateService(IModelStateValidator modelValidator, ISystemTranslateRepository repository, IMediatorHandler bus, IMapper autoMapper) : base(modelValidator, repository, bus, autoMapper, new CreateSystemTranslateCommand(), new EditSystemTranslateCommand(), new DeleteSystemTranslateCommand())
+        private readonly IAdvancedSearch _advancedSearch;
+
+        public SystemTranslateService(IModelStateValidator modelValidator, ISystemTranslateRepository repository, IMediatorHandler bus, IMapper autoMapper, IAdvancedSearch advancedSearch) : base(modelValidator, repository, bus, autoMapper, new CreateSystemTranslateCommand(), new EditSystemTranslateCommand(), new DeleteSystemTranslateCommand())
         {
             _bus = bus;
             _autoMapper = autoMapper;
             _repository = repository;
             _modelValidator = modelValidator;
+            _advancedSearch = advancedSearch;
         }
 
         public async Task<bool> Any(string key, SystemTranslateTypes type, long languageId)
@@ -87,11 +94,11 @@ namespace MES.Application.Services.System
                 .ProjectTo<SystemTranslateManagementViewModel>(_autoMapper.ConfigurationProvider).OrderByDescending(a => a.Id).ToPagedListAsync(pageNumber, pageSize);
         }
 
-        public async Task<IPagedList<SystemTranslateManagementViewModel>> GetManagementData(PagedListRequestModel requestModel, string query)
+        public async Task<IPagedList<SystemTranslateManagementViewModel>> GetManagementData(PagedListRequestModel requestModel)
         {
-                return await _repository.RawSql(query).Include(a => a.SystemLanguage).AsNoTracking()
-                    .ProjectTo<SystemTranslateManagementViewModel>(_autoMapper.ConfigurationProvider)
-                    .OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
+            return await _repository.Get(_advancedSearch.MakeExpression<SystemTranslate>(requestModel, nameof(SystemTranslate.Key), "desc")).Include(a => a.SystemLanguage).AsNoTracking()
+                .ProjectTo<SystemTranslateManagementViewModel>(_autoMapper.ConfigurationProvider)
+                .OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
 
         public async Task<SystemTranslateManagementViewModel> GetManagementItem(string rowId)

@@ -27,6 +27,7 @@ using Microsoft.Extensions.Caching.Memory;
 using MES.Application.Library.Extensions;
 using Microsoft.AspNetCore.SignalR;
 using MES.Hubs;
+using MES.Domain.Views;
 
 namespace MES.Controllers
 {
@@ -82,7 +83,7 @@ namespace MES.Controllers
         {
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
             var languageId = await _systemLanguageService.GetLanguageIdByCultureName(culture);
-            var data = await _systemFunctionService.GetWithTranslate(request, _advancedSearch.MakeQuery(request.Input, "SystemFunctionWithTranslateView"), languageId.Value);
+            var data = await _systemFunctionService.GetWithTranslate(request, _advancedSearch.MakeQuery<SystemFunctionWithTranslateView>(request.Input, "SystemFunctionWithTranslateView"), languageId.Value);
 
             ViewData["Data"] = data;
             return PartialView();

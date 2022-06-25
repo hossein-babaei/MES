@@ -25,6 +25,8 @@ using X.PagedList;
 using MES.Application.Interfaces;
 using Microsoft.AspNetCore.SignalR;
 using MES.Hubs;
+using MES.Domain.Views;
+using MES.Application.Scheduler.Models;
 
 namespace MES.Controllers
 {
@@ -95,7 +97,7 @@ namespace MES.Controllers
         public async Task<IActionResult> SchedulerAction_Search(PagedListRequestModel request)
         {
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _schedulerActionService.GetAll(request, _advancedSearch.MakeQuery(request.Input, "SchedulerAction"));
+            var data = await _schedulerActionService.GetAll(request, _advancedSearch.MakeQuery<SchedulerAction>(request.Input, "SchedulerAction"));
 
             ViewData["Data"] = data;
             return PartialView();
@@ -294,7 +296,7 @@ namespace MES.Controllers
         public async Task<IActionResult> SchedulerPlan_Search(PagedListRequestModel request)
         {
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _schedulerPlanService.GetAll(request, _advancedSearch.MakeQuery(request.Input, "SchedulerPlan"));
+            IPagedList<SchedulerPlanManagementViewModel> data = await _schedulerPlanService.GetAll(request, _advancedSearch.MakeQuery<SchedulerPlan>(request.Input, "SchedulerPlan"));
 
             ViewData["Data"] = data;
             return PartialView();
@@ -421,7 +423,7 @@ namespace MES.Controllers
         public async Task<IActionResult> SchedulerActionPlan_Search(PagedListRequestModel request)
         {
             request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _schedulerActionPlanService.GetAll(request, _advancedSearch.MakeQuery(request.Input, "SchedulerActionPlanView"));
+            var data = await _schedulerActionPlanService.GetAll(request, _advancedSearch.MakeQuery<SchedulerActionPlanView>(request.Input, "SchedulerActionPlanView"));
 
             ViewData["Data"] = data;
             return PartialView();

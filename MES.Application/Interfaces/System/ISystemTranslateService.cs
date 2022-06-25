@@ -3,7 +3,9 @@ using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemTranslate;
 using MES.Domain.Models;
+using System;
 using System.Collections.Generic;
+using System.Linq.Expressions;
 using System.Threading.Tasks;
 using X.PagedList;
 
@@ -23,7 +25,7 @@ namespace MES.Application.Interfaces.System
         Task<List<PresentationNotifierModel>> CreateSystemTranslateForNewLanguage(long newLanguageId);
         Task<SystemTranslateManagementViewModel> GetManagementItem(string rowId);
         Task<IPagedList<SystemTranslateManagementViewModel>> GetManagementData(int pageNumber, int pageSize);
-        Task<IPagedList<SystemTranslateManagementViewModel>> GetManagementData(PagedListRequestModel requestModel, string query);
+        Task<IPagedList<SystemTranslateManagementViewModel>> GetManagementData(PagedListRequestModel requestModel);
         Task<MassTranslationViewModel> GetMassEditItem(string rowId);
         Task<List<SystemTranslateViewModel>> GetMassEditData(string key, long languageId);
         Task<IPagedList<MassTranslationViewModel>> GetMassTranslationData(int pageNumber, int pageSize);
