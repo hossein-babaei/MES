@@ -40,74 +40,76 @@
             </div>
         </div>
         <div class="card-body">
-            <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="SchedulerActionTable"
-                   data-url="@Url.Action("SchedulerAction_Search")" data-model="SchedulerActionSearchModel" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="Scheduler">
-                <thead>
-                    <tr>
-                        <th class="d-none">@Localizer["Select"]</th>
-                        <th data-col="reset" title="@Localizer["Reset Sort"]" width="50">#</th>
-                        <th data-col="Id">@Html.DisplayNameFor(model => model.Id)</th>
-                        <th data-col="ActionName">@Html.DisplayNameFor(model => model.ActionName)</th>
-                        <th data-col="IsActive">@Html.DisplayNameFor(model => model.IsActive)</th>
-                        <th data-col="IsSystemic">@Html.DisplayNameFor(model => model.IsSystemic)</th>
-                        <th class="s-d-none">@Localizer["Edit"]</th>
-                        <th class="s-d-none">@Localizer["Extra"]</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in data)
-                    {
-                        <tr data-row-id="@item.RowId">
-                            <td class="d-none">
-                                <div class="form-group form-check">
-                                    <input type="checkbox" value="@item.Id" class="form-check-input" />
-                                </div>
-                            </td>
-                            <td>@i</td>
-                            <td>@item.Id</td>
-                            <td class="editable" data-initial-val="@item.ActionName" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="ActionName">@item.ActionName</td>
-                            <td>
-                                @if (item.IsActive)
-                                {
-                                    <span class="badge badge-success">@Localizer["Active"]</span>
-                                }
-                                else
-                                {
-                                    <span class="badge badge-primary">@Localizer["Inactive"]</span>
-                                }
-                            </td>
-                            <td>
-                                @if (item.IsSystemic)
-                                {
-                                    <span class="badge badge-success">@Localizer["Yes"]</span>
-                                }
-                                else
-                                {
-                                    <span class="badge badge-primary">@Localizer["No"]</span>
-                                }
-                            </td>
-                            <td class="s-d-none">
-                                <a class="btn btn-info btn-sm" asp-action="EditScheduler" asp-route-id="@item.RowId">
-                                    @Localizer["Edit"]
-                                </a>
-                            </td>
-                            <td class="s-d-none">
-                                <div class="dropdown">
-                                    <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                        @Localizer["Extra"]
-                                    </button>
-                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                        <a class="dropdown-item" href="#">Print</a>
-                                        <a class="dropdown-item" href="#">Report</a>
-                                    </div>
-                                </div>
-                            </td>
+            <div class="overflow-auto">
+                <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="SchedulerActionTable"
+                       data-url="@Url.Action("SchedulerAction_Search")" data-model="SchedulerActionSearchModel" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="Scheduler">
+                    <thead>
+                        <tr>
+                            <th class="d-none">@Localizer["Select"]</th>
+                            <th data-col="reset" title="@Localizer["Reset Sort"]" width="50">#</th>
+                            <th data-col="Id">@Html.DisplayNameFor(model => model.Id)</th>
+                            <th data-col="ActionName">@Html.DisplayNameFor(model => model.ActionName)</th>
+                            <th data-col="IsActive">@Html.DisplayNameFor(model => model.IsActive)</th>
+                            <th data-col="IsSystemic">@Html.DisplayNameFor(model => model.IsSystemic)</th>
+                            <th class="s-d-none">@Localizer["Edit"]</th>
+                            <th class="s-d-none">@Localizer["Extra"]</th>
                         </tr>
-                        i++;
-                    }
-                </tbody>
-            </table>
-            <input type="hidden" value="" />
+                    </thead>
+                    <tbody>
+                        @foreach (var item in data)
+                        {
+                            <tr data-row-id="@item.RowId">
+                                <td class="d-none">
+                                    <div class="form-group form-check">
+                                        <input type="checkbox" value="@item.Id" class="form-check-input" />
+                                    </div>
+                                </td>
+                                <td>@i</td>
+                                <td>@item.Id</td>
+                                <td class="editable" data-initial-val="@item.ActionName" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="ActionName">@item.ActionName</td>
+                                <td>
+                                    @if (item.IsActive)
+                                    {
+                                        <span class="badge badge-success">@Localizer["Active"]</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-primary">@Localizer["Inactive"]</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.IsSystemic)
+                                    {
+                                        <span class="badge badge-success">@Localizer["Yes"]</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-primary">@Localizer["No"]</span>
+                                    }
+                                </td>
+                                <td class="s-d-none">
+                                    <a class="btn btn-info btn-sm" asp-action="EditScheduler" asp-route-id="@item.RowId">
+                                        @Localizer["Edit"]
+                                    </a>
+                                </td>
+                                <td class="s-d-none">
+                                    <div class="dropdown">
+                                        <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            @Localizer["Extra"]
+                                        </button>
+                                        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                            <a class="dropdown-item" href="#">Print</a>
+                                            <a class="dropdown-item" href="#">Report</a>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            i++;
+                        }
+                    </tbody>
+                </table>
+                <input type="hidden" value="" />
+            </div>
 
         </div>
         <div class="card-footer">
@@ -117,8 +119,8 @@
                         @Html.PagedListPager(data, page => Url.Action("SchedulerAction", new { p = page, size = data.PageSize }), Bootstrap4PagedListRenderOptions.ClassicPlusFirstAndLast)
                     </div>
                     <div class="col-auto @mAuto text-center">
-                        <label>@Localizer["Page size"]: </label>
-                        <select class="form-control w-50 d-inline-block" onchange="changePageSize(this)">
+                        <label class="xs">@Localizer["Page size"]: </label>
+                        <select class="form-control w45p form-control-sm d-inline-block" onchange="changePageSize(this)">
                             @for (int s = 15; s <= 50; s += 5)
                             {
                                 <!option value="@s" @if (data.PageSize.Equals(s)) { <text> selected="selected" </text> }>@s</!option>

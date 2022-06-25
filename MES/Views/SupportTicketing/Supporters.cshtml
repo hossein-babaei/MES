@@ -41,65 +41,68 @@
             </div>
         </div>
         <div class="card-body">
-            <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="SupportersTable"
-                   data-url="@Url.Action("Supporters_Search")" data-model="SupportTicketingSupporterSearchModel" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="SupportTicketing">
-                <thead>
-                    <tr>
-                        <th class="d-none">@Localizer["Select"]</th>
-                        <th data-col="reset" title="@Localizer["Reset Sort"]" width="50">#</th>
-                        <th data-col="FullName">@Html.DisplayNameFor(model => model.FullName)</th>
-                        <th data-col="ValidFrom">@Html.DisplayNameFor(model => model.ValidFrom)</th>
-                        <th data-col="ValidTo">@Html.DisplayNameFor(model => model.ValidTo)</th>
-                        <th data-col="NickName">@Html.DisplayNameFor(model => model.NickName)</th>
-                        <th class="s-d-none">@Localizer["Edit"]</th>
-                        <th class="s-d-none">@Localizer["Extra"]</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in data)
-                    {
-                        <tr data-row-id="@item.RowId">
-                            <td class="d-none">
-                                <div class="form-group form-check">
-                                    <input type="checkbox" value="@item.Id" class="form-check-input" />
-                                </div>
-                            </td>
-                            <td>@i</td>
-                            <td>@item.FullName</td>
-                            <td>@item.ValidFrom.ToString("yyyy/MM/dd")<br />@item.ValidFrom.ToString("HH:mm:ss")</td>
-                            @if (item.ValidTo.HasValue)
-                            {
-                                <td>@item.ValidTo.Value.ToString("yyyy/MM/dd")<br />@item.ValidTo.Value.ToString("HH:mm:ss")</td>
-                            }
-                            else
-                            {
-                                <td>---</td>
-                            }
-                            <td class="editable" data-initial-val="@item.NickName" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="NickName">@item.NickName</td>
-                            <td class="s-d-none">
-                                <a class="btn btn-info btn-sm" target="_blank" asp-action="EditSupporter" asp-route-id="@item.RowId">
-                                    @Localizer["Edit"]
-                                </a>
-                            </td>
-                            <td class="s-d-none">
-                                <div class="dropdown">
-                                    <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                        @Localizer["Extra"]
-                                    </button>
-                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                        <a class="dropdown-item" onclick="showHistory('@item.RowId')">@Localizer["History"]</a>
-                                        <a class="dropdown-item" onclick="dropSupporter('@item.RowId')">@Localizer["Delete"]</a>
-                                        <a class="dropdown-item" href="#">Print</a>
-                                        <a class="dropdown-item" href="#">Report</a>
-                                    </div>
-                                </div>
-                            </td>
+            
+            <div class="overflow-auto">
+                <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="SupportersTable"
+                       data-url="@Url.Action("Supporters_Search")" data-model="SupportTicketingSupporterSearchModel" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="SupportTicketing">
+                    <thead>
+                        <tr>
+                            <th class="d-none">@Localizer["Select"]</th>
+                            <th data-col="reset" title="@Localizer["Reset Sort"]" width="50">#</th>
+                            <th data-col="FullName">@Html.DisplayNameFor(model => model.FullName)</th>
+                            <th data-col="ValidFrom">@Html.DisplayNameFor(model => model.ValidFrom)</th>
+                            <th data-col="ValidTo">@Html.DisplayNameFor(model => model.ValidTo)</th>
+                            <th data-col="NickName">@Html.DisplayNameFor(model => model.NickName)</th>
+                            <th class="s-d-none">@Localizer["Edit"]</th>
+                            <th class="s-d-none">@Localizer["Extra"]</th>
                         </tr>
-                        i++;
-                    }
-                </tbody>
-            </table>
-            <input type="hidden" value="" />
+                    </thead>
+                    <tbody>
+                        @foreach (var item in data)
+                        {
+                            <tr data-row-id="@item.RowId">
+                                <td class="d-none">
+                                    <div class="form-group form-check">
+                                        <input type="checkbox" value="@item.Id" class="form-check-input" />
+                                    </div>
+                                </td>
+                                <td>@i</td>
+                                <td>@item.FullName</td>
+                                <td>@item.ValidFrom.ToString("yyyy/MM/dd")<br />@item.ValidFrom.ToString("HH:mm:ss")</td>
+                                @if (item.ValidTo.HasValue)
+                                {
+                                    <td>@item.ValidTo.Value.ToString("yyyy/MM/dd")<br />@item.ValidTo.Value.ToString("HH:mm:ss")</td>
+                                }
+                                else
+                                {
+                                    <td>---</td>
+                                }
+                                <td class="editable" data-initial-val="@item.NickName" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="NickName">@item.NickName</td>
+                                <td class="s-d-none">
+                                    <a class="btn btn-info btn-sm" target="_blank" asp-action="EditSupporter" asp-route-id="@item.RowId">
+                                        @Localizer["Edit"]
+                                    </a>
+                                </td>
+                                <td class="s-d-none">
+                                    <div class="dropdown">
+                                        <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            @Localizer["Extra"]
+                                        </button>
+                                        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                            <a class="dropdown-item" onclick="showHistory('@item.RowId')">@Localizer["History"]</a>
+                                            <a class="dropdown-item" onclick="dropSupporter('@item.RowId')">@Localizer["Delete"]</a>
+                                            <a class="dropdown-item" href="#">Print</a>
+                                            <a class="dropdown-item" href="#">Report</a>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            i++;
+                        }
+                    </tbody>
+                </table>
+                <input type="hidden" value="" />
+            </div>
 
         </div>
         <div class="card-footer">
@@ -109,8 +112,8 @@
                         @Html.PagedListPager(data, page => Url.Action("Supporters", new { p = page, size = data.PageSize }), Bootstrap4PagedListRenderOptions.ClassicPlusFirstAndLast)
                     </div>
                     <div class="col-auto @mAuto text-center">
-                        <label>@Localizer["Page size"]: </label>
-                        <select class="form-control w-50 d-inline-block" onchange="changePageSize(this)">
+                        <label class="xs">@Localizer["Page size"]: </label>
+                        <select class="form-control w45p form-control-sm d-inline-block" onchange="changePageSize(this)">
                             @for (int s = 15; s <= 50; s += 5)
                             {
                                 <!option value="@s" @if (data.PageSize.Equals(s)) { <text> selected="selected" </text> }>@s</!option>

@@ -115,7 +115,7 @@ namespace MES.Application.ViewModels.System
         public string Icon { get; set; }
 
         [Display(Name = "CreateNavigationMapViewModel**FunctionRouteType")]
-        public byte FunctionRouteType { get; set; }
+        public SystemRouteTypes FunctionRouteType { get; set; }
 
         [Display(Name = "CreateNavigationMapViewModel**FunctionRouteQueryString")]
         public string FunctionRouteQueryString { get; set; }

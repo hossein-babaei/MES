@@ -152,6 +152,10 @@
     font-size: 1.25rem
 }
 
+.w45p {
+    width: 45px
+}
+
 #block-user-action {
     width: 100%;
     height: 100%;
@@ -290,6 +294,10 @@ table tbody tr.active {
 
 .kendo-custom-col .k-button-icontext .k-icon {
     margin: 0
+}
+
+.sidebar .nav-link {
+    cursor: pointer;
 }
 
 .sidebar-minimized .sidebar #nav-search {
@@ -860,6 +868,7 @@ nav .svg {
 }
 
 .minimized-condition {
+    max-width: 250px;
     position: relative;
     display: inline-block;
     font-weight: 400;
@@ -895,6 +904,14 @@ nav .svg {
         border-width: 0 0 0 1px;
         bottom: 0;
         right: 0;
+    }
+
+    .minimized-condition .condition-title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 100%;
+        display: inline-block;
     }
 
 @media (max-width: 3000px) {
@@ -995,6 +1012,13 @@ nav .svg {
         position: absolute;
         right: 15px;
         bottom: 178px;
+    }
+
+    .table-responsive-sm {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
     }
 }
 

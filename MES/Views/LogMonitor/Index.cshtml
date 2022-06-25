@@ -46,77 +46,81 @@
                 </div>
             </div>
         </div>
-        <div class="card-body overflow-auto">
-            <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="LogMonitorTable"
-                   data-search-url="@Url.Action("LogMonitor", "MongoSearch")" data-model="LogMonitorSearchViewModel" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="Log">
-                <thead>
-                    <tr>
-                        <th class="d-none">@Localizer["Select"]</th>
-                        <th data-col="reset" title="@Localizer["Reset Sort"]">#</th>
-                        <th>@Html.DisplayNameFor(model => model.EventType)</th>
-                        <th data-col="RenderedMessage">@Html.DisplayNameFor(model => model.RenderedMessage)</th>
-                        <th data-col="UserFullname">@Html.DisplayNameFor(model => model.UserFullname)</th>
-                        <th data-col="UtcTimeStamp">@Html.DisplayNameFor(model => model.UtcTimeStamp)</th>
-                        <th data-col="FunctionName">@Html.DisplayNameFor(model => model.FunctionName)</th>
-                        <th data-col="SubModuleName">@Html.DisplayNameFor(model => model.SubModuleName)</th>
-                        <th data-col="ModuleName">@Html.DisplayNameFor(model => model.ModuleName)</th>
-                        <th class="s-d-none">@Localizer["Extra"]</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in data.Data)
-                    {
-                        item.UtcTimeStamp = item.UtcTimeStamp.ToLocalTime();
-                        string type = item.EventType switch
-                        {
-                            SystemLogEventType.GenerateItems => Localizer["Generate Items"],
-                            SystemLogEventType.ListItems => Localizer["List Items"],
-                            SystemLogEventType.GetItem => Localizer["Get Item"],
-                            SystemLogEventType.AddItem => Localizer["Add Item"],
-                            SystemLogEventType.UpdateItem => Localizer["Update Item"],
-                            SystemLogEventType.DeleteItem => Localizer["Delete Item"],
-                            SystemLogEventType.ActionExecuting => Localizer["Action Executing"],
-                            SystemLogEventType.ActionExecuted => Localizer["Action Executed"],
-                            SystemLogEventType.TestItem => Localizer["Test Item"],
-                            SystemLogEventType.GetItemNotFound => Localizer["Get Item Not Found"],
-                            SystemLogEventType.UpdateItemNotFound => Localizer["Update Item Not Found"],
-                            SystemLogEventType.DeleteItemNotFound => Localizer["Delete Item Not Found"],
-                            SystemLogEventType.DatabaseException => Localizer["Database Exception"],
-                            _ => "---",
-                        };
-
+        <div class="card-body">
+            
+            <div class="overflow-auto">
+                <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="LogMonitorTable"
+                       data-search-url="@Url.Action("LogMonitor", "MongoSearch")" data-model="LogMonitorSearchViewModel" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="Log">
+                    <thead>
                         <tr>
-                            <td class="d-none">
-                                <div class="form-group form-check">
-                                    <input type="checkbox" value="@item.Id" class="form-check-input" />
-                                </div>
-                            </td>
-                            <td>@i</td>
-                            <td>@type</td>
-                            <td>@item.RenderedMessage</td>
-                            <td>@item.UserFullname</td>
-                            <td>@item.UtcTimeStamp.ToString("yyyy/MM/dd") <br /> @item.UtcTimeStamp.ToString("HH:mm:ss")</td>
-                            <td>@(item.FunctionName ?? "---")</td>
-                            <td>@(item.SubModuleName ?? "---")</td>
-                            <td>@(item.ModuleName ?? "---")</td>
-                            <td class="s-d-none">
-                                <div class="dropdown">
-                                    <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                        @Localizer["Extra"]
-                                    </button>
-                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                        <a class="dropdown-item" onclick="showDetail('@item.Id')">@Localizer["Detail"]</a>
-                                        <a class="dropdown-item" href="#">Print</a>
-                                        <a class="dropdown-item" href="#">Report</a>
-                                    </div>
-                                </div>
-                            </td>
+                            <th class="d-none">@Localizer["Select"]</th>
+                            <th data-col="reset" title="@Localizer["Reset Sort"]">#</th>
+                            <th>@Html.DisplayNameFor(model => model.EventType)</th>
+                            <th data-col="RenderedMessage">@Html.DisplayNameFor(model => model.RenderedMessage)</th>
+                            <th data-col="UserFullname">@Html.DisplayNameFor(model => model.UserFullname)</th>
+                            <th data-col="UtcTimeStamp">@Html.DisplayNameFor(model => model.UtcTimeStamp)</th>
+                            <th data-col="FunctionName">@Html.DisplayNameFor(model => model.FunctionName)</th>
+                            <th data-col="SubModuleName">@Html.DisplayNameFor(model => model.SubModuleName)</th>
+                            <th data-col="ModuleName">@Html.DisplayNameFor(model => model.ModuleName)</th>
+                            <th class="s-d-none">@Localizer["Extra"]</th>
                         </tr>
-                        i++;
-                    }
-                </tbody>
-            </table>
-            <input type="hidden" value="" />
+                    </thead>
+                    <tbody>
+                        @foreach (var item in data.Data)
+                        {
+                            item.UtcTimeStamp = item.UtcTimeStamp.ToLocalTime();
+                            string type = item.EventType switch
+                            {
+                                SystemLogEventType.GenerateItems => Localizer["Generate Items"],
+                                SystemLogEventType.ListItems => Localizer["List Items"],
+                                SystemLogEventType.GetItem => Localizer["Get Item"],
+                                SystemLogEventType.AddItem => Localizer["Add Item"],
+                                SystemLogEventType.UpdateItem => Localizer["Update Item"],
+                                SystemLogEventType.DeleteItem => Localizer["Delete Item"],
+                                SystemLogEventType.ActionExecuting => Localizer["Action Executing"],
+                                SystemLogEventType.ActionExecuted => Localizer["Action Executed"],
+                                SystemLogEventType.TestItem => Localizer["Test Item"],
+                                SystemLogEventType.GetItemNotFound => Localizer["Get Item Not Found"],
+                                SystemLogEventType.UpdateItemNotFound => Localizer["Update Item Not Found"],
+                                SystemLogEventType.DeleteItemNotFound => Localizer["Delete Item Not Found"],
+                                SystemLogEventType.DatabaseException => Localizer["Database Exception"],
+                                _ => "---",
+                            };
+
+                            <tr>
+                                <td class="d-none">
+                                    <div class="form-group form-check">
+                                        <input type="checkbox" value="@item.Id" class="form-check-input" />
+                                    </div>
+                                </td>
+                                <td>@i</td>
+                                <td>@type</td>
+                                <td>@item.RenderedMessage</td>
+                                <td>@item.UserFullname</td>
+                                <td>@item.UtcTimeStamp.ToString("yyyy/MM/dd") <br /> @item.UtcTimeStamp.ToString("HH:mm:ss")</td>
+                                <td>@(item.FunctionName ?? "---")</td>
+                                <td>@(item.SubModuleName ?? "---")</td>
+                                <td>@(item.ModuleName ?? "---")</td>
+                                <td class="s-d-none">
+                                    <div class="dropdown">
+                                        <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            @Localizer["Extra"]
+                                        </button>
+                                        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                            <a class="dropdown-item" onclick="showDetail('@item.Id')">@Localizer["Detail"]</a>
+                                            <a class="dropdown-item" href="#">Print</a>
+                                            <a class="dropdown-item" href="#">Report</a>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            i++;
+                        }
+                    </tbody>
+                </table>
+                <input type="hidden" value="" />
+            </div>
+
         </div>
         <div class="card-footer">
             <div class="container">
@@ -125,8 +129,8 @@
                         <mongo-pagination current-page="data.PageNumber" last-page="data.LastPage" page-size="data.PageSize" page-url="/LogMonitor/Index"></mongo-pagination>
                     </div>
                     <div class="col-auto @mAuto text-center">
-                        <label>@Localizer["Page size"]: </label>
-                        <select class="form-control w-50 d-inline-block" onchange="changePageSize(this)">
+                        <label class="xs">@Localizer["Page size"]: </label>
+                        <select class="form-control w45p form-control-sm d-inline-block" onchange="changePageSize(this)">
                             @for (int s = 30; s <= 120; s += 30)
                             {
                                 <!option value="@s" @if (data.PageSize.Equals(s)) { <text> selected="selected" </text> }>@s</!option>

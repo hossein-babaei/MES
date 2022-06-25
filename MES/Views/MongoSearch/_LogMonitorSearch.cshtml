@@ -104,8 +104,8 @@
                     <mongo-ajax-pagination current-page="data.PageNumber" last-page="data.LastPage" page-size="data.PageSize" pager-function-name="paginationHandler"></mongo-ajax-pagination>
                 </div>
                 <div class="col-auto @mAuto text-center">
-                    <label>@Localizer["Page size"]: </label>
-                    <select class="form-control w-50 d-inline-block" onchange="changePageSize(this)">
+                    <label class="xs">@Localizer["Page size"]: </label>
+                    <select class="form-control w45p form-control-sm d-inline-block" onchange="changePageSize(this)">
                         @for (int s = 30; s <= 120; s += 30)
                         {
                             <!option value="@s" @if (data.PageSize.Equals(s)) { <text> selected="selected" </text> }>@s</!option>

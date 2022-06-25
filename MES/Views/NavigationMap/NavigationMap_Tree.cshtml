@@ -96,7 +96,7 @@
                         <div class="@(isRtl ? "text-right" : "text-left")" style="@(isRtl ? $"padding-right: {10 * (item.LevelNo + 1)}px" : $"padding-left: {10 * (item.LevelNo + 1)}px")">
                             @if (item.HasChild)
                             {
-                                <span onclick="getTree(@item.Id)" class="toggle-tree pointer fa @(item.IsExpanded ? "fa-caret-down" : "fa-caret-right")"></span>
+                                <span onclick="getTree(@item.Id)" class="toggle-tree pointer fa @(item.IsExpanded ? "fa-caret-down" : isRtl ? "fa-caret-left" : "fa-caret-right")"></span>
                             }
                             else
                             {

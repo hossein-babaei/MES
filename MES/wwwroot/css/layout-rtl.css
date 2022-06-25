@@ -152,6 +152,10 @@
     font-size: 1.25rem
 }
 
+.w45p {
+    width: 45px
+}
+
 #block-user-action {
     width: 100%;
     height: 100%;
@@ -288,8 +292,17 @@ table tbody tr.active {
     margin-left: unset !important
 }
 
+[dir="rtl"] .mr-auto, [dir="rtl"] .mx-auto {
+    margin-right: auto !important;
+    margin-left: unset !important
+}
+
 .kendo-custom-col .k-button-icontext .k-icon {
     margin: 0
+}
+
+.sidebar .nav-link {
+    cursor: pointer;
 }
 
 .sidebar-minimized .sidebar #nav-search {
@@ -872,6 +885,7 @@ nav .svg {
 }
 
 .minimized-condition {
+    max-width: 250px;
     display: inline-block;
     font-weight: 400;
     color: #23282c;
@@ -906,6 +920,14 @@ nav .svg {
         border-width: 0 1px 0 0;
         bottom: 0;
         right: 0;
+    }
+
+    .minimized-condition .condition-title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 100%;
+        display: inline-block;
     }
 
 @media (max-width: 3000px) {
@@ -1006,6 +1028,12 @@ nav .svg {
         position: absolute;
         left: 15px;
         bottom: 178px;
+    }
+
+    .table-responsive-sm {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
     }
 }
 

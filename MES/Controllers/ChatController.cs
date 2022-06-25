@@ -212,7 +212,7 @@ namespace MES.Controllers
 
             try
             {
-                await SaveChanges();
+                await _unitOfWork.CommitAsync();
 
                 await _systemHub.Clients.Group(thisUserId).SendAsync("DecreaseUnreadMessageQuantity", unreads.Count);
             }

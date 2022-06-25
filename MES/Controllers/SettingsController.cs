@@ -536,7 +536,7 @@ namespace MES.Controllers
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
         [Display(Name = "Mass Translation List")]
-        [ActionFunction("System Translate", "MassTranslationViewModel")]
+        [ActionFunction("System Mass Translation", "MassTranslationViewModel")]
         public async Task<IActionResult> MassTranslation(int? p, int? size)
         {
             ViewData["Languages"] = await _systemLanguageService.GetActiveLanguages();
@@ -551,7 +551,7 @@ namespace MES.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Mass Translation Serach")]
-        [ActionFunction("System Translate", "MassTranslationViewModel")]
+        [ActionFunction("System Mass Translation", "MassTranslationViewModel")]
         public async Task<IActionResult> MassTranslation_Search(PagedListRequestModel request)
         {
             request = _advancedSearch.ProccessRequest(request, "Key", "desc");
@@ -565,8 +565,8 @@ namespace MES.Controllers
 
         [HttpGet]
         [ActionType(SystemRouteTypes.GetUpdate)]
-        [Display(Name = "Edit System Translate")]
-        [ActionFunction("System Translate")]
+        [Display(Name = "Edit System Mass Translate")]
+        [ActionFunction("System Mass Translation")]
         public async Task<IActionResult> EditMassTranslate(string id)
         {
             return Ok(await _viewEngineService.RenderPartialToStringAsync
@@ -575,8 +575,8 @@ namespace MES.Controllers
 
         [HttpPost]
         [ActionType(SystemRouteTypes.PostUpdate)]
-        [Display(Name = "Save Edit System Translate")]
-        [ActionFunction("System Translate", "MassTranslationViewModel")]
+        [Display(Name = "Save Edit System Mass Translate")]
+        [ActionFunction("System Mass Translation", "MassTranslationViewModel")]
         public async Task<IActionResult> EditMassTranslate(MassTranslationViewModel t)
         {
             var result = TranslateMessage(await _systemTranslateService.EditMassTranslation(t));

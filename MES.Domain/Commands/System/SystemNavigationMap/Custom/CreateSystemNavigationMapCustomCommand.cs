@@ -14,7 +14,7 @@ namespace MES.Domain.Commands.System.SystemNavigationMap.Custom
         public long TypeId { get; set; }
         public long? FunctionId { get; set; }
         public string Icon { get; set; }
-        public byte FunctionRouteType { get; set; }
+        public SystemRouteTypes FunctionRouteType { get; set; }
         public string FunctionRouteQueryString { get; set; }
         public string FunctionRouteRowId { get; set; }
         public bool IsChild { get; set; }

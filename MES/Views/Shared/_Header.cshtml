@@ -33,7 +33,7 @@
 
     <ul class="nav navbar-nav d-md-down-none">
         <li class="nav-item px-3">
-            <a class="nav-link" href="#">Dashboard</a>
+            <a class="nav-link" asp-action="Index" asp-controller="Home">Dashboard</a>
         </li>
         <li class="nav-item px-3">
             <a class="nav-link" href="#">Users</a>
@@ -43,9 +43,9 @@
         </li>
     </ul>
 
-    <ul class="nav navbar-nav ml-auto">
+    <ul class="nav navbar-nav @(isRtl ? "mr-auto" : "ml-auto")">
 
-        <li class="nav-item dropdown d-md-down-none">
+        @*<li class="nav-item dropdown d-md-down-none">
             <a class="nav-link" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">
                 <i class="icon-bell"></i>
                 <span class="badge badge-pill badge-danger">5</span>
@@ -175,7 +175,7 @@
                     <strong>View all tasks</strong>
                 </a>
             </div>
-        </li>
+        </li>*@
 
 
         <li class="nav-item dropdown d-md-down-none">

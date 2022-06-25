@@ -27,6 +27,29 @@ namespace MES.Application.Library.Extensions
             return items;
         }
 
+
+        public static List<string> CacheKeys(this IMemoryCache memoryCache, string keyToSearch)
+        {
+            var items = new List<string>();
+
+            if (((MemoryCache)memoryCache).Count > 0)
+            {
+                var field = typeof(MemoryCache).GetProperty("EntriesCollection", BindingFlags.NonPublic | BindingFlags.Instance);
+                var collection = field.GetValue(memoryCache) as ICollection;
+                if (collection != null)
+                    foreach (var item in collection)
+                    {
+                        var methodInfo = item.GetType().GetProperty("Key");
+                        var val = methodInfo.GetValue(item).ToString();
+
+                        if (val.Contains(keyToSearch))
+                            items.Add(val);
+                    }
+            }
+
+            return items;
+        }
+
         public static List<ICacheEntry> CacheEntries(this IMemoryCache memoryCache)
         {
             // Define a new list we'll be adding the cache entries too

@@ -19,60 +19,62 @@
 
 <div class="container-fluid">
     <div class="card" id="append">
-        <div class="card-body overflow-auto">
-            <table class="table table-sm table-responsive-sm table-bordered m-0">
-                <thead>
-                    <tr>
-                        <th>@Html.DisplayNameFor(model => model.SessionId)</th>
-                        <th>@Html.DisplayNameFor(model => model.Avatar)</th>
-                        <th>@Html.DisplayNameFor(model => model.Fullname)</th>
-                        <th>@Html.DisplayNameFor(model => model.DateTime)</th>
-                        <th>@Html.DisplayNameFor(model => model.LastActivityPath)</th>
-                        <th>@Html.DisplayNameFor(model => model.FunctionName)</th>
-                        <th>@Html.DisplayNameFor(model => model.IpAddress)</th>
-                        <th>@Html.DisplayNameFor(model => model.DeviceName)</th>
-                        <th>@Localizer["Activity List"]</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in Model)
-                    {
-                        <tr id="@item.SessionId-@item.UserId" data-activity-id="@item.ActivityId">
-                            <td>
-                                <span class="session-id">
-                                    @item.SessionId
-                                </span>
-                                <div>
-                                    @foreach (var trackingId in item.TrackingIdList)
-                                    {
-                                        <input type="hidden" value="@trackingId" />
-                                    }
-                                </div>
-                            </td>
-                            <td>
-                                @if (string.IsNullOrEmpty(item.Avatar))
-                                {
-                                    <i class="icon-user icons font-2xl px-2"></i>
-                                }
-                                else
-                                {
-                                    <img class="img-avatar" width="40" src="/img/avatar/@item.Avatar">
-                                }
-                            </td>
-                            <td>@item.Fullname (<span class="quantity">@item.TrackingIdList.Count</span>)</td>
-                            <td class="date-time">@item.DateTime.ToString("yyyy/MM/dd")<br />@item.DateTime.ToString("hh:mm:ss")</td>
-                            <td class="path">@item.LastActivityPath</td>
-                            <td class="function-name">@item.FunctionName</td>
-                            <td class="ip-address">@item.IpAddress</td>
-                            <td class="device-name">@item.DeviceName</td>
-                            <td>
-                                <button class="btn btn-info btn-sm" onclick="getActivityList('@item.SessionId', '@item.Fullname')"><span class="fa fa-list"></span></button>
-                            </td>
+        <div class="card-body">
+            <div class="overflow-auto">
+                <table class="table table-sm table-responsive-sm table-bordered m-0">
+                    <thead>
+                        <tr>
+                            <th>@Html.DisplayNameFor(model => model.SessionId)</th>
+                            <th>@Html.DisplayNameFor(model => model.Avatar)</th>
+                            <th>@Html.DisplayNameFor(model => model.Fullname)</th>
+                            <th>@Html.DisplayNameFor(model => model.DateTime)</th>
+                            <th>@Html.DisplayNameFor(model => model.LastActivityPath)</th>
+                            <th>@Html.DisplayNameFor(model => model.FunctionName)</th>
+                            <th>@Html.DisplayNameFor(model => model.IpAddress)</th>
+                            <th>@Html.DisplayNameFor(model => model.DeviceName)</th>
+                            <th>@Localizer["Activity List"]</th>
                         </tr>
-                        i++;
-                    }
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr id="@item.SessionId-@item.UserId" data-activity-id="@item.ActivityId">
+                                <td>
+                                    <span class="session-id">
+                                        @item.SessionId
+                                    </span>
+                                    <div>
+                                        @foreach (var trackingId in item.TrackingIdList)
+                                        {
+                                            <input type="hidden" value="@trackingId" />
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (string.IsNullOrEmpty(item.Avatar))
+                                    {
+                                        <i class="icon-user icons font-2xl px-2"></i>
+                                    }
+                                    else
+                                    {
+                                        <img class="img-avatar" width="40" src="/img/avatar/@item.Avatar">
+                                    }
+                                </td>
+                                <td>@item.Fullname (<span class="quantity">@item.TrackingIdList.Count</span>)</td>
+                                <td class="date-time">@item.DateTime.ToString("yyyy/MM/dd")<br />@item.DateTime.ToString("hh:mm:ss")</td>
+                                <td class="path">@item.LastActivityPath</td>
+                                <td class="function-name">@item.FunctionName</td>
+                                <td class="ip-address">@item.IpAddress</td>
+                                <td class="device-name">@item.DeviceName</td>
+                                <td>
+                                    <button class="btn btn-info btn-sm" onclick="getActivityList('@item.SessionId', '@item.Fullname')"><span class="fa fa-list"></span></button>
+                                </td>
+                            </tr>
+                            i++;
+                        }
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>

@@ -336,7 +336,12 @@ namespace MES.Controllers
 
             try
             {
+                var navigationMapItem = await _systemNavigationMapService.Find(id.Value);
+
                 result = TranslateMessage(await _systemNavigationMapService.DeleteWithChild(id.Value));
+
+                _memoryCacheEntryUpdater.RemoveUserNavigationMapCacheList(navigationMapItem.TypeId);
+
                 if (!result.Any(a => a.Type == ViewNotificationTypes.error))
                     result.Add(SuccessMessage());
             }

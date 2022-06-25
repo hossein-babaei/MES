@@ -26,37 +26,41 @@
             </div>
         </div>
         <div class="card-body">
-            <table class="table table-responsive-sm table-bordered m-0">
-                <thead>
-                    <tr>
-                        <th width="50">@Html.DisplayNameFor(model => model.Sequence)</th>
-                        <th>@Html.DisplayNameFor(model => model.Image)</th>
-                        <th>@Html.DisplayNameFor(model => model.Title)</th>
-                        <th width="60">@Localizer["Edit"]</th>
-                        <th width="60">@Localizer["Delete"]</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in Model)
-                    {
+            
+            <div>
+                <table class="table table-responsive-sm table-bordered m-0">
+                    <thead>
                         <tr>
-                            <td>@item.Sequence</td>
-                            <td><img width="80" src="~/img/slider/@item.Image" /></td>
-                            <td>@item.Title</td>
-                            <td>
-                                <a class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditLoginSlider")', @item.Id)">
-                                    <i class="fa fa-edit"></i>
-                                </a>
-                            </td>
-                            <td>
-                                <button onclick="remove('@Url.Action("DeleteLoginSlide")', @item.Id)" class="btn btn-danger btn-sm">
-                                    <i class="fa fa-trash"></i>
-                                </button>
-                            </td>
+                            <th width="50">@Html.DisplayNameFor(model => model.Sequence)</th>
+                            <th>@Html.DisplayNameFor(model => model.Image)</th>
+                            <th>@Html.DisplayNameFor(model => model.Title)</th>
+                            <th width="60">@Localizer["Edit"]</th>
+                            <th width="60">@Localizer["Delete"]</th>
                         </tr>
-                    }
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Sequence</td>
+                                <td><img width="80" src="~/img/slider/@item.Image" /></td>
+                                <td>@item.Title</td>
+                                <td>
+                                    <a class="btn btn-info btn-sm" onclick="getEdit('@Url.Action("EditLoginSlider")', @item.Id)">
+                                        <i class="fa fa-edit"></i>
+                                    </a>
+                                </td>
+                                <td>
+                                    <button onclick="remove('@Url.Action("DeleteLoginSlide")', @item.Id)" class="btn btn-danger btn-sm">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
         </div>
     </div>
 </div>

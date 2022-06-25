@@ -44,69 +44,71 @@
             </li>
         </ul>
 
-        <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="MyTicketsTable"
-               data-url="@Url.Action("MyTickets_Search")" data-model="UserSupportTicketingListSearchModel" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="SupportTicketing">
-            <thead>
-                <tr>
-                    <th class="d-none">@Localizer["Select"]</th>
-                    <th data-col="reset" title="@Localizer["Reset Sort"]" width="50">#</th>
-                    <th data-col="TicketCode">@Html.DisplayNameFor(model => model.TicketCode)</th>
-                    <th data-col="Status">@Html.DisplayNameFor(model => model.Status)</th>
-                    <th data-col="SupportTicketingTypeTitle">@Html.DisplayNameFor(model => model.SupportTicketingTypeTitle)</th>
-                    <th data-col="Subject">@Html.DisplayNameFor(model => model.Subject)</th>
-                    <th data-col="SubModuleName">@Html.DisplayNameFor(model => model.SubModuleName)</th>
-                    <th data-col="FunctionName">@Html.DisplayNameFor(model => model.FunctionName)</th>
-                    <th data-col="SupporterNickName">@Html.DisplayNameFor(model => model.SupporterNickName)</th>
-                    <th data-col="UpdatedAt">@Html.DisplayNameFor(model => model.UpdatedAt)</th>
-                    <th class="s-d-none">@Localizer["Extra"]</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in data)
-                {
-                    <tr data-row-id="@item.RowId">
-                        <td class="d-none">
-                            <div class="form-group form-check">
-                                <input type="checkbox" value="@item.Id" class="form-check-input" />
-                            </div>
-                        </td>
-                        <td>@i</td>
-                        <td>@item.TicketCode</td>
-                        <td>
-                            @if (item.Status == SupportTicketingStatus.Open)
-                            {
-                                <div class="text-center">@Localizer["Open"]</div>
-                            }
-                            else
-                            {
-                                <div class="text-center">@Localizer["Close"]</div>
-                            }
-                        </td>
-                        <td>@item.SupportTicketingTypeTitle</td>
-                        <td>@item.Subject</td>
-                        <td>@item.SubModuleName</td>
-                        <td>@item.FunctionName</td>
-                        <td>@item.SupporterNickName</td>
-                        <td>@item.UpdatedAt.ToString("yyyy/MM/dd")<br />@item.UpdatedAt.ToString("HH:mm:ss")</td>
-                        <td class="s-d-none">
-                            <div class="dropdown">
-                                <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    @Localizer["Extra"]
-                                </button>
-                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                    <a class="dropdown-item" asp-action="TicketDetail" asp-route-id="@item.RowId" target="_blank">@Localizer["Show"]</a>
-                                    <a class="dropdown-item" onclick="confirmClose('@item.RowId')">@Localizer["Close Ticket"]</a>
-                                    <a class="dropdown-item" href="#">Print</a>
-                                    <a class="dropdown-item" href="#">Report</a>
-                                </div>
-                            </div>
-                        </td>
+        <div class="overflow-auto">
+            <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="MyTicketsTable"
+                   data-url="@Url.Action("MyTickets_Search")" data-model="UserSupportTicketingListSearchModel" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="SupportTicketing">
+                <thead>
+                    <tr>
+                        <th class="d-none">@Localizer["Select"]</th>
+                        <th data-col="reset" title="@Localizer["Reset Sort"]" width="50">#</th>
+                        <th data-col="TicketCode">@Html.DisplayNameFor(model => model.TicketCode)</th>
+                        <th data-col="Status">@Html.DisplayNameFor(model => model.Status)</th>
+                        <th data-col="SupportTicketingTypeTitle">@Html.DisplayNameFor(model => model.SupportTicketingTypeTitle)</th>
+                        <th data-col="Subject">@Html.DisplayNameFor(model => model.Subject)</th>
+                        <th data-col="SubModuleName">@Html.DisplayNameFor(model => model.SubModuleName)</th>
+                        <th data-col="FunctionName">@Html.DisplayNameFor(model => model.FunctionName)</th>
+                        <th data-col="SupporterNickName">@Html.DisplayNameFor(model => model.SupporterNickName)</th>
+                        <th data-col="UpdatedAt">@Html.DisplayNameFor(model => model.UpdatedAt)</th>
+                        <th class="s-d-none">@Localizer["Extra"]</th>
                     </tr>
-                    i++;
-                }
-            </tbody>
-        </table>
-        <input type="hidden" value="@data.SearchDataResponse.Input" />
+                </thead>
+                <tbody>
+                    @foreach (var item in data)
+                    {
+                        <tr data-row-id="@item.RowId">
+                            <td class="d-none">
+                                <div class="form-group form-check">
+                                    <input type="checkbox" value="@item.Id" class="form-check-input" />
+                                </div>
+                            </td>
+                            <td>@i</td>
+                            <td>@item.TicketCode</td>
+                            <td>
+                                @if (item.Status == SupportTicketingStatus.Open)
+                                {
+                                    <div class="text-center">@Localizer["Open"]</div>
+                                }
+                                else
+                                {
+                                    <div class="text-center">@Localizer["Close"]</div>
+                                }
+                            </td>
+                            <td>@item.SupportTicketingTypeTitle</td>
+                            <td>@item.Subject</td>
+                            <td>@item.SubModuleName</td>
+                            <td>@item.FunctionName</td>
+                            <td>@item.SupporterNickName</td>
+                            <td>@item.UpdatedAt.ToString("yyyy/MM/dd")<br />@item.UpdatedAt.ToString("HH:mm:ss")</td>
+                            <td class="s-d-none">
+                                <div class="dropdown">
+                                    <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        @Localizer["Extra"]
+                                    </button>
+                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                        <a class="dropdown-item" asp-action="TicketDetail" asp-route-id="@item.RowId" target="_blank">@Localizer["Show"]</a>
+                                        <a class="dropdown-item" onclick="confirmClose('@item.RowId')">@Localizer["Close Ticket"]</a>
+                                        <a class="dropdown-item" href="#">Print</a>
+                                        <a class="dropdown-item" href="#">Report</a>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        i++;
+                    }
+                </tbody>
+            </table>
+            <input type="hidden" value="@data.SearchDataResponse.Input" />
+        </div>
 
     </div>
     <div class="card-footer">
@@ -128,8 +130,8 @@
                }), pagerOptions)
                 </div>
                 <div class="col-auto @mAuto text-center">
-                    <label>@Localizer["Page size"]: </label>
-                    <select class="form-control w-50 d-inline-block" onchange="changePageSize(this)">
+                    <label class="xs">@Localizer["Page size"]: </label>
+                    <select class="form-control w45p form-control-sm d-inline-block" onchange="changePageSize(this)">
                         @for (int s = 15; s <= 50; s += 5)
                         {
                             <!option value="@s" @if (data.PageSize.Equals(s)) { <text> selected="selected" </text> }>@s</!option>
