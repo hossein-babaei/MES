@@ -8,6 +8,7 @@ using MES.Application.Library.ModelValidator;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemRoute;
 using MES.Domain.Core.Bus;
+using MES.Domain.Interfaces.Helpers;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
 using Microsoft.EntityFrameworkCore;
@@ -23,12 +24,14 @@ namespace MES.Application.Services.System
         private readonly IMapper _autoMapper;
         private readonly ISystemRouteRepository _repository;
         private readonly ISystemLanguageRepository _systemLanguageRepository;
+        private readonly IAdvancedSearch _advancedSearch;
 
-        public SystemRouteService(ISystemRouteRepository repository, IMediatorHandler bus, IMapper autoMapper, ISystemLanguageRepository systemLanguageRepository, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemRouteCommand(), new EditSystemRouteCommand(), new DeleteSystemRouteCommand())
+        public SystemRouteService(ISystemRouteRepository repository, IMediatorHandler bus, IMapper autoMapper, ISystemLanguageRepository systemLanguageRepository, IModelStateValidator modelValidator, IAdvancedSearch advancedSearch) : base(modelValidator, repository, bus, autoMapper, new CreateSystemRouteCommand(), new EditSystemRouteCommand(), new DeleteSystemRouteCommand())
         {
             _repository = repository;
             _autoMapper = autoMapper;
             _systemLanguageRepository = systemLanguageRepository;
+            _advancedSearch = advancedSearch;
         }
 
         public async Task<SystemRouteFunctionRoutePairViewModel> FindFunctionIdAndRouteIdByRouteName(string displayName)
@@ -51,9 +54,9 @@ namespace MES.Application.Services.System
             return await _repository.Get().Include(a => a.SystemFunction).AsNoTracking().ProjectTo<SystemRouteManagementViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.DisplayName).ToPagedListAsync(pageNumber, pageSize);
         }
 
-        public async Task<IPagedList<SystemRouteManagementViewModel>> GetAll(PagedListRequestModel requestModel, string query)
+        public async Task<IPagedList<SystemRouteManagementViewModel>> GetAll(PagedListRequestModel requestModel)
         {
-            return await _repository.RawSql(query).Include(a => a.SystemFunction).AsNoTracking()
+            return await _repository.Get(_advancedSearch.MakeExpression<SystemRoute>(requestModel, nameof(SystemRoute.Id), "desc")).Include(a => a.SystemFunction).AsNoTracking()
                 .ProjectTo<SystemRouteManagementViewModel>(_autoMapper.ConfigurationProvider).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
 

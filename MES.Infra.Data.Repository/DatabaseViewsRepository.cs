@@ -2,7 +2,9 @@
 using MES.Domain.Views;
 using MES.Infra.Data.Context;
 using Microsoft.EntityFrameworkCore;
+using System;
 using System.Linq;
+using System.Linq.Expressions;
 
 namespace MES.Infra.Data.Repository
 {
@@ -20,9 +22,9 @@ namespace MES.Infra.Data.Repository
             return _context.MessageGroupManagementView.AsQueryable();
         }
 
-        public IQueryable<MessageGroupManagementView> MessageGroupManagementViewSql(string query)
+        public IQueryable<MessageGroupManagementView> MessageGroupManagementViewSql(Expression<Func<MessageGroupManagementView, bool>> expression)
         {
-            return _context.MessageGroupManagementView.FromSqlRaw(query);
+            return _context.MessageGroupManagementView.Where(expression);
         }
 
         public IQueryable<SchedulerActionPlanView> SchedulerActionPlanView()
@@ -30,9 +32,9 @@ namespace MES.Infra.Data.Repository
             return _context.SchedulerActionPlanView.AsQueryable();
         }
 
-        public IQueryable<SchedulerActionPlanView> SchedulerActionPlanView(string query)
+        public IQueryable<SchedulerActionPlanView> SchedulerActionPlanView(Expression<Func<SchedulerActionPlanView, bool>> expression)
         {
-            return _context.SchedulerActionPlanView.FromSqlRaw(query);
+            return _context.SchedulerActionPlanView.Where(expression);
         }
 
         public IQueryable<SupporterListView> SupporterListView()
@@ -40,9 +42,9 @@ namespace MES.Infra.Data.Repository
             return _context.SupporterListView.AsQueryable();
         }
 
-        public IQueryable<SupporterListView> SupporterListView(string query)
+        public IQueryable<SupporterListView> SupporterListView(Expression<Func<SupporterListView, bool>> expression)
         {
-            return _context.SupporterListView.FromSqlRaw(query);
+            return _context.SupporterListView.Where(expression);
         }
 
         public IQueryable<SupportTicketingListView> SupportTicketingListView()
@@ -50,9 +52,9 @@ namespace MES.Infra.Data.Repository
             return _context.SupportTicketingListView.AsQueryable();
         }
 
-        public IQueryable<SupportTicketingListView> SupportTicketingListView(string query)
+        public IQueryable<SupportTicketingListView> SupportTicketingListView(Expression<Func<SupportTicketingListView, bool>> expression)
         {
-            return _context.SupportTicketingListView.FromSqlRaw(query);
+            return _context.SupportTicketingListView.Where(expression);
         }
 
         public IQueryable<SystemFunctionWithTranslateView> SystemFunctionWithTranslateView()
@@ -60,9 +62,9 @@ namespace MES.Infra.Data.Repository
             return _context.SystemFunctionWithTranslateView.AsQueryable();
         }
 
-        public IQueryable<SystemFunctionWithTranslateView> SystemFunctionWithTranslateView(string query)
+        public IQueryable<SystemFunctionWithTranslateView> SystemFunctionWithTranslateView(Expression<Func<SystemFunctionWithTranslateView, bool>> expression)
         {
-            return _context.SystemFunctionWithTranslateView.FromSqlRaw(query);
+            return _context.SystemFunctionWithTranslateView.Where(expression);
         }
 
         public IQueryable<SystemHelpManagementView> SystemHelpManagementView()
@@ -70,9 +72,9 @@ namespace MES.Infra.Data.Repository
             return _context.SystemHelpManagementView.AsQueryable();
         }
 
-        public IQueryable<SystemHelpManagementView> SystemHelpManagementView(string query)
+        public IQueryable<SystemHelpManagementView> SystemHelpManagementView(Expression<Func<SystemHelpManagementView, bool>> expression)
         {
-            return _context.SystemHelpManagementView.FromSqlRaw(query);
+            return _context.SystemHelpManagementView.Where(expression);
         }
 
         public IQueryable<SystemSecurityRoutesView> SystemSecurityRoutesView()
@@ -90,9 +92,9 @@ namespace MES.Infra.Data.Repository
             return _context.UserSupportTicketingListView.AsQueryable();
         }
 
-        public IQueryable<UserSupportTicketingListView> UserSupportTicketingListView(string query)
+        public IQueryable<UserSupportTicketingListView> UserSupportTicketingListView(Expression<Func<UserSupportTicketingListView, bool>> expression)
         {
-            return _context.UserSupportTicketingListView.FromSqlRaw(query);
+            return _context.UserSupportTicketingListView.Where(expression);
         }
     }
 }

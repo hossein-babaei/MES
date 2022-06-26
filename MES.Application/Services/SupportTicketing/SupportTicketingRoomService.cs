@@ -10,8 +10,10 @@ using MES.Domain.Commands.SupportTicketing.SupportTicketingRoom;
 using MES.Domain.Commands.SupportTicketing.SupportTicketingRoom.Custom;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces;
+using MES.Domain.Interfaces.Helpers;
 using MES.Domain.Interfaces.SupportTicketing;
 using MES.Domain.Models;
+using MES.Domain.Views;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
@@ -28,8 +30,9 @@ namespace MES.Application.Services.SupportTicketing
         private readonly ISupportTicketingMessageRepository _supportTicketingMessageRepository;
         private readonly ISupportTicketingSupporterRepository _supportTicketingSupporterRepository;
         private readonly IDatabaseViewsRepository _viewsRepository;
+        private readonly IAdvancedSearch _advancedSearch;
 
-        public SupportTicketingRoomService(ISupportTicketingRoomRepository repository, IMediatorHandler bus, IMapper autoMapper, ISupportTicketingMessageRepository supportTicketingMessageRepository, ISupportTicketingSupporterRepository supportTicketingSupporterRepository, IDatabaseViewsRepository viewsRepository, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSupportTicketingRoomCommand(), new EditSupportTicketingRoomCommand(), new DeleteSupportTicketingRoomCommand())
+        public SupportTicketingRoomService(ISupportTicketingRoomRepository repository, IMediatorHandler bus, IMapper autoMapper, ISupportTicketingMessageRepository supportTicketingMessageRepository, ISupportTicketingSupporterRepository supportTicketingSupporterRepository, IDatabaseViewsRepository viewsRepository, IModelStateValidator modelValidator, IAdvancedSearch advancedSearch) : base(modelValidator, repository, bus, autoMapper, new CreateSupportTicketingRoomCommand(), new EditSupportTicketingRoomCommand(), new DeleteSupportTicketingRoomCommand())
         {
             _bus = bus;
             _autoMapper = autoMapper;
@@ -37,6 +40,7 @@ namespace MES.Application.Services.SupportTicketing
             _supportTicketingMessageRepository = supportTicketingMessageRepository;
             _supportTicketingSupporterRepository = supportTicketingSupporterRepository;
             _viewsRepository = viewsRepository;
+            _advancedSearch = advancedSearch;
         }
 
         public async Task<IPagedList<SupportTicketingListViewModel>> GetAll(long supporterId, int pageNumber, int pageSize)
@@ -45,9 +49,9 @@ namespace MES.Application.Services.SupportTicketing
                 .ProjectTo<SupportTicketingListViewModel>(_autoMapper.ConfigurationProvider).OrderByDescending(a => a.UpdatedAt).ThenBy(a => a.Status).ToPagedListAsync(pageNumber, pageSize);
         }
 
-        public async Task<IPagedList<SupportTicketingListViewModel>> GetAll(long supporterId, PagedListRequestModel requestModel, string query)
+        public async Task<IPagedList<SupportTicketingListViewModel>> GetAll(long supporterId, PagedListRequestModel requestModel)
         {
-            return await _viewsRepository.SupportTicketingListView(query).AsNoTracking().Where(a => a.SupporterId.Equals(supporterId))
+            return await _viewsRepository.SupportTicketingListView(_advancedSearch.MakeExpression<SupportTicketingListView>(requestModel, nameof(SupportTicketingListView.Id), "desc")).AsNoTracking().Where(a => a.SupporterId.Equals(supporterId))
                 .ProjectTo<SupportTicketingListViewModel>(_autoMapper.ConfigurationProvider).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
 
@@ -115,9 +119,9 @@ namespace MES.Application.Services.SupportTicketing
             return await q.OrderByDescending(a => a.UpdatedAt).ThenBy(a => a.Status).ToPagedListAsync(pageNumber, pageSize);
         }
 
-        public async Task<IPagedList<UserSupportTicketingListViewModel>> GetUserTickets(string userId, byte? status, PagedListRequestModel requestModel, string query)
+        public async Task<IPagedList<UserSupportTicketingListViewModel>> GetUserTickets(string userId, byte? status, PagedListRequestModel requestModel)
         {
-            var q = _viewsRepository.UserSupportTicketingListView(query).AsNoTracking().Where(a => a.StartedByUserId.Equals(userId))
+            var q = _viewsRepository.UserSupportTicketingListView(_advancedSearch.MakeExpression<UserSupportTicketingListView>(requestModel, nameof(UserSupportTicketingListView.Id), "desc")).AsNoTracking().Where(a => a.StartedByUserId.Equals(userId))
                 .ProjectTo<UserSupportTicketingListViewModel>(_autoMapper.ConfigurationProvider);
 
             if (status.HasValue)

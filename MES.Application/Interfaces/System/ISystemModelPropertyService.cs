@@ -10,7 +10,7 @@ namespace MES.Application.Interfaces.System
     public interface ISystemModelPropertyService : IService<SystemModelProperty, SystemModelPropertyViewModel, CreateSystemModelPropertyCommand, EditSystemModelPropertyCommand, DeleteSystemModelPropertyCommand>
     {
         public Task<IPagedList<SystemModelPropertyViewModel>> GetAll(long modelId, int pageNumber, int pageSize);
-        public Task<IPagedList<SystemModelPropertyViewModel>> GetAll(long modelId, PagedListRequestModel requestModel, string query);
+        public Task<IPagedList<SystemModelPropertyViewModel>> GetAll(long modelId, PagedListRequestModel requestModel);
         public Task<List<SystemModelPropertyViewModel>> GetModelProperties(long modelId);
     }
 }

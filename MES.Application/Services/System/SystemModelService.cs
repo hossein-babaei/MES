@@ -7,6 +7,7 @@ using MES.Application.Library.ModelValidator;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemModel;
 using MES.Domain.Core.Bus;
+using MES.Domain.Interfaces.Helpers;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
 using Microsoft.EntityFrameworkCore;
@@ -21,10 +22,12 @@ namespace MES.Application.Services.System
     {
         private readonly IMapper _autoMapper;
         private readonly ISystemModelRepository _repository;
-        public SystemModelService(ISystemModelRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemModelCommand(), new EditSystemModelCommand(), new DeleteSystemModelCommand())
+        private readonly IAdvancedSearch _advancedSearch;
+        public SystemModelService(ISystemModelRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IAdvancedSearch advancedSearch) : base(modelValidator, repository, bus, autoMapper, new CreateSystemModelCommand(), new EditSystemModelCommand(), new DeleteSystemModelCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;
+            _advancedSearch = advancedSearch;
         }
 
         public async Task<IPagedList<SystemModelViewModel>> GetAll(int pageNumber, int pageSize)
@@ -32,9 +35,9 @@ namespace MES.Application.Services.System
             return await _repository.Get().AsNoTracking().ProjectTo<SystemModelViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.Name).ToPagedListAsync(pageNumber, pageSize);
         }
 
-        public async Task<IPagedList<SystemModelViewModel>> GetAll(PagedListRequestModel requestModel, string query)
+        public async Task<IPagedList<SystemModelViewModel>> GetAll(PagedListRequestModel requestModel)
         {
-            return await _repository.RawSql(query).AsNoTracking()
+            return await _repository.Get(_advancedSearch.MakeExpression<SystemModel>(requestModel, nameof(SystemModel.Id), "desc")).AsNoTracking()
                 .ProjectTo<SystemModelViewModel>(_autoMapper.ConfigurationProvider).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
 

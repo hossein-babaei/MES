@@ -9,8 +9,10 @@ using MES.Domain.Commands.SupportTicketing.SupportTicketingSupporter;
 using MES.Domain.Commands.SupportTicketing.SupportTicketingSupporter.Custom;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces;
+using MES.Domain.Interfaces.Helpers;
 using MES.Domain.Interfaces.SupportTicketing;
 using MES.Domain.Models;
+using MES.Domain.Views;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,13 +27,15 @@ namespace MES.Application.Services.SupportTicketing
         private readonly IMediatorHandler _bus;
         private readonly ISupportTicketingSupporterRepository _repository;
         private readonly IDatabaseViewsRepository _viewsRepository;
+        private readonly IAdvancedSearch _advancedSearch;
 
-        public SupportTicketingSupporterService(ISupportTicketingSupporterRepository repository, IMediatorHandler bus, IMapper autoMapper, IDatabaseViewsRepository viewsRepository, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSupportTicketingSupporterCommand(), new EditSupportTicketingSupporterCommand(), new DeleteSupportTicketingSupporterCommand())
+        public SupportTicketingSupporterService(ISupportTicketingSupporterRepository repository, IMediatorHandler bus, IMapper autoMapper, IDatabaseViewsRepository viewsRepository, IModelStateValidator modelValidator, IAdvancedSearch advancedSearch) : base(modelValidator, repository, bus, autoMapper, new CreateSupportTicketingSupporterCommand(), new EditSupportTicketingSupporterCommand(), new DeleteSupportTicketingSupporterCommand())
         {
             _bus = bus;
             _autoMapper = autoMapper;
             _repository = repository;
             _viewsRepository = viewsRepository;
+            _advancedSearch = advancedSearch;
         }
 
         public async Task<List<PresentationNotifierModel>> CreateSupporterCustom(CreateSupporterViewModel input)
@@ -89,9 +93,9 @@ namespace MES.Application.Services.SupportTicketing
                 .ProjectTo<SupporterListViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.FullName).ToPagedListAsync(pageNumber, pageSize);
         }
 
-        public async Task<IPagedList<SupporterListViewModel>> GetSupporterList(PagedListRequestModel requestModel, string query)
+        public async Task<IPagedList<SupporterListViewModel>> GetSupporterList(PagedListRequestModel requestModel)
         {
-            return await _viewsRepository.SupporterListView(query).AsNoTracking().Where(a => !a.ValidTo.HasValue)
+            return await _viewsRepository.SupporterListView(_advancedSearch.MakeExpression<SupporterListView>(requestModel, nameof(SupporterListView.Id), "desc")).AsNoTracking().Where(a => !a.ValidTo.HasValue)
                 .ProjectTo<SupporterListViewModel>(_autoMapper.ConfigurationProvider).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
 

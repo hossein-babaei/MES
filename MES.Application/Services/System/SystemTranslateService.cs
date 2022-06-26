@@ -17,9 +17,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using X.PagedList;
 using MES.Application.Library.ModelValidator;
-using MES.Application.Interfaces;
-using System.Linq.Expressions;
-using System;
 using MES.Domain.Interfaces.Helpers;
 
 namespace MES.Application.Services.System
@@ -137,9 +134,9 @@ namespace MES.Application.Services.System
                 }).OrderByDescending(a => a.Key).ToPagedListAsync(pageNumber, pageSize);
         }
 
-        public async Task<IPagedList<MassTranslationViewModel>> GetMassTranslationData(PagedListRequestModel requestModel, string query)
+        public async Task<IPagedList<MassTranslationViewModel>> GetMassTranslationData(PagedListRequestModel requestModel)
         {
-            return await _repository.RawSql(query).Include(a => a.SystemLanguage).AsNoTracking()
+            return await _repository.Get(_advancedSearch.MakeExpression<SystemTranslate>(requestModel, nameof(SystemTranslate.Key), "desc")).Include(a => a.SystemLanguage).AsNoTracking()
                    .Select(a => new
                    {
                        Key = a.Key.IndexOf("**") < 0 ? a.Key : a.Key.Substring(a.Key.IndexOf("**") + 2, a.Key.Length - (a.Key.IndexOf("**") + 2)),

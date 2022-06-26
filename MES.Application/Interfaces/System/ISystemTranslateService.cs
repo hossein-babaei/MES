@@ -29,7 +29,7 @@ namespace MES.Application.Interfaces.System
         Task<MassTranslationViewModel> GetMassEditItem(string rowId);
         Task<List<SystemTranslateViewModel>> GetMassEditData(string key, long languageId);
         Task<IPagedList<MassTranslationViewModel>> GetMassTranslationData(int pageNumber, int pageSize);
-        Task<IPagedList<MassTranslationViewModel>> GetMassTranslationData(PagedListRequestModel requestModel, string query);
+        Task<IPagedList<MassTranslationViewModel>> GetMassTranslationData(PagedListRequestModel requestModel);
         Task<List<GroupTranslateViewModel>> GetGroupTranslateData(string keyword, long languageId);
         Task<List<PresentationNotifierModel>> SaveGroupTranslate(string idList, string newTranslate);
     }

@@ -8,7 +8,6 @@ using MES.Application.Web.Extensions;
 using MES.Application.Web.Interfaces;
 using MES.Domain.Base.Interfaces;
 using MES.Domain.Interfaces.Helpers;
-using MES.Domain.Models.System;
 using MES.Hubs;
 using MES.Mvc.Helpers;
 using MES.Mvc.Models;
@@ -70,8 +69,7 @@ namespace MES.Mvc.Controllers
         [ActionFunction("System Report Connection", "PagedListRequestModel")]
         public async Task<IActionResult> SystemReportConnection_Search(PagedListRequestModel request)
         {
-            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _reportConnectionService.GetAll(request, _advancedSearch.MakeQuery<SystemReportConnection>(request.Input, "SystemReportConnection"));
+            var data = await _reportConnectionService.GetAll(request);
 
             ViewData["Data"] = data;
             return Ok(await _viewEngineService.RenderPartialToStringAsync
@@ -187,8 +185,7 @@ namespace MES.Mvc.Controllers
         [ActionFunction("System Report Query Data", "PagedListRequestModel")]
         public async Task<IActionResult> SystemReportQueryData_Search(PagedListRequestModel request)
         {
-            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _systemReportQueryDataService.GetAll(request, _advancedSearch.MakeQuery<SystemReportQueryData>(request.Input, "SystemReportQueryData"));
+            var data = await _systemReportQueryDataService.GetAll(request);
 
             ViewData["Data"] = data;
             return Ok(await _viewEngineService.RenderPartialToStringAsync
@@ -281,8 +278,7 @@ namespace MES.Mvc.Controllers
         [ActionFunction("System Report List Parameter", "PagedListRequestModel")]
         public async Task<IActionResult> SystemReportListParameter_Search(PagedListRequestModel request)
         {
-            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _systemReportListParameterService.GetAll(request, _advancedSearch.MakeQuery<SystemReportListParameter>(request.Input, "SystemReportListParameter"));
+            var data = await _systemReportListParameterService.GetAll(request);
 
             ViewData["Data"] = data;
             return Ok(await _viewEngineService.RenderPartialToStringAsync
@@ -385,8 +381,7 @@ namespace MES.Mvc.Controllers
         [ActionFunction("System Report Query Data", "PagedListRequestModel")]
         public async Task<IActionResult> SystemReportParameter_Search(PagedListRequestModel request)
         {
-            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _systemReportParameterService.GetAll(request, _advancedSearch.MakeQuery<SystemReportParameter>(request.Input, "SystemReportParameter"));
+            var data = await _systemReportParameterService.GetAll(request);
 
             ViewData["Data"] = data;
             return Ok(await _viewEngineService.RenderPartialToStringAsync

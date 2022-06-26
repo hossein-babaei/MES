@@ -22,12 +22,10 @@ using MES.Application.Interfaces.System;
 using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Base.Interfaces;
 using MES.Application.Library.StaticContents;
-using MES.Application.Interfaces;
 using Microsoft.Extensions.Caching.Memory;
 using MES.Application.Library.Extensions;
 using Microsoft.AspNetCore.SignalR;
 using MES.Hubs;
-using MES.Domain.Views;
 
 namespace MES.Controllers
 {
@@ -43,10 +41,9 @@ namespace MES.Controllers
         private readonly ISystemSubModuleService _systemSubModuleService;
         private readonly ISystemFunctionService _systemFunctionService;
         private readonly ISystemLanguageService _systemLanguageService;
-        private readonly IAdvancedSearchService _advancedSearch;
         private readonly IMemoryCache _memoryCache;
 
-        public FunctionController(IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IMemoryCacheEntryUpdater memoryCacheEntryUpdater, ISystemRouteService systemRouteService, ISystemSubModuleService systemSubModuleService, ISystemFunctionService systemFunctionService, ISystemLanguageService systemLanguageService, IAdvancedSearchService advancedSearch, IMemoryCache memoryCache)
+        public FunctionController(IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IMemoryCacheEntryUpdater memoryCacheEntryUpdater, ISystemRouteService systemRouteService, ISystemSubModuleService systemSubModuleService, ISystemFunctionService systemFunctionService, ISystemLanguageService systemLanguageService, IMemoryCache memoryCache)
         : base(unitOfWork, systemHub, localizer)
         {
             _notification = notification;
@@ -56,7 +53,6 @@ namespace MES.Controllers
             _systemSubModuleService = systemSubModuleService;
             _systemFunctionService = systemFunctionService;
             _systemLanguageService = systemLanguageService;
-            _advancedSearch = advancedSearch;
             _memoryCache = memoryCache;
         }
 
@@ -81,9 +77,8 @@ namespace MES.Controllers
         [ActionFunction("System Function", "PagedListRequestModel")]
         public async Task<IActionResult> Function_Search(PagedListRequestModel request)
         {
-            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
             var languageId = await _systemLanguageService.GetLanguageIdByCultureName(culture);
-            var data = await _systemFunctionService.GetWithTranslate(request, _advancedSearch.MakeQuery<SystemFunctionWithTranslateView>(request.Input, "SystemFunctionWithTranslateView"), languageId.Value);
+            var data = await _systemFunctionService.GetWithTranslate(request, languageId.Value);
 
             ViewData["Data"] = data;
             return PartialView();

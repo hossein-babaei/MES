@@ -15,6 +15,7 @@ using System.Linq;
 using AutoMapper.QueryableExtensions;
 using X.PagedList;
 using MES.Application.Library.ModelValidator;
+using MES.Domain.Interfaces.Helpers;
 
 namespace MES.Application.Services.Scheduler
 {
@@ -25,14 +26,16 @@ namespace MES.Application.Services.Scheduler
         private readonly ISchedulerActionRepository _repository;
         private readonly ISchedulerActionPlanRepository _schedulerActionPlanRepository;
         private readonly ISchedulerPlanRepository _schedulerPlanRepository;
+        private readonly IAdvancedSearch _advancedSearch;
 
-        public SchedulerActionService(ISchedulerActionRepository repository, IMediatorHandler bus, IMapper autoMapper, ISchedulerActionPlanRepository schedulerActionPlanRepository, ISchedulerPlanRepository schedulerPlanRepository,  IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSchedulerActionCommand(), new EditSchedulerActionCommand(), new DeleteSchedulerActionCommand())
+        public SchedulerActionService(ISchedulerActionRepository repository, IMediatorHandler bus, IMapper autoMapper, ISchedulerActionPlanRepository schedulerActionPlanRepository, ISchedulerPlanRepository schedulerPlanRepository, IModelStateValidator modelValidator, IAdvancedSearch advancedSearch) : base(modelValidator, repository, bus, autoMapper, new CreateSchedulerActionCommand(), new EditSchedulerActionCommand(), new DeleteSchedulerActionCommand())
         {
             _autoMapper = autoMapper;
             _bus = bus;
             _repository = repository;
             _schedulerActionPlanRepository = schedulerActionPlanRepository;
             _schedulerPlanRepository = schedulerPlanRepository;
+            _advancedSearch = advancedSearch;
         }
 
         public async Task<bool> Any()
@@ -75,9 +78,9 @@ namespace MES.Application.Services.Scheduler
             return await _repository.Get().AsNoTracking().ProjectTo<SchedulerActionViewModel>(_autoMapper.ConfigurationProvider).OrderByDescending(a => a.Id).ToPagedListAsync(pageNumber, pageSize);
         }
 
-        public async Task<IPagedList<SchedulerActionViewModel>> GetAll(PagedListRequestModel requestModel, string query)
+        public async Task<IPagedList<SchedulerActionViewModel>> GetAll(PagedListRequestModel requestModel)
         {
-            return await _repository.RawSql(query).AsNoTracking().ProjectTo<SchedulerActionViewModel>(_autoMapper.ConfigurationProvider)
+            return await _repository.Get(_advancedSearch.MakeExpression<SchedulerAction>(requestModel, nameof(SchedulerAction.Id), "desc")).AsNoTracking().ProjectTo<SchedulerActionViewModel>(_autoMapper.ConfigurationProvider)
                 .OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
 

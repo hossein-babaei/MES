@@ -6,6 +6,7 @@ using MES.Application.Library.ModelValidator;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemModelProperty;
 using MES.Domain.Core.Bus;
+using MES.Domain.Interfaces.Helpers;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
 using Microsoft.EntityFrameworkCore;
@@ -20,10 +21,12 @@ namespace MES.Application.Services.System
     {
         private readonly IMapper _autoMapper;
         private readonly ISystemModelPropertyRepository _repository;
-        public SystemModelPropertyService(ISystemModelPropertyRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemModelPropertyCommand(), new EditSystemModelPropertyCommand(), new DeleteSystemModelPropertyCommand())
+        private readonly IAdvancedSearch _advancedSearch;
+        public SystemModelPropertyService(ISystemModelPropertyRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IAdvancedSearch advancedSearch) : base(modelValidator, repository, bus, autoMapper, new CreateSystemModelPropertyCommand(), new EditSystemModelPropertyCommand(), new DeleteSystemModelPropertyCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;
+            _advancedSearch = advancedSearch;
         }
 
         public async Task<IPagedList<SystemModelPropertyViewModel>> GetAll(long modelId, int pageNumber, int pageSize)
@@ -32,10 +35,10 @@ namespace MES.Application.Services.System
                 .ProjectTo<SystemModelPropertyViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.Name).ToPagedListAsync(pageNumber, pageSize);
         }
 
-        public async Task<IPagedList<SystemModelPropertyViewModel>> GetAll(long modelId, PagedListRequestModel requestModel, string query)
+        public async Task<IPagedList<SystemModelPropertyViewModel>> GetAll(long modelId, PagedListRequestModel requestModel)
         {
-            return await _repository.RawSql(query).AsNoTracking().Where(a => a.SystemModelId.Equals(modelId))
-                .ProjectTo<SystemModelPropertyViewModel>(_autoMapper.ConfigurationProvider).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
+            return await _repository.Get(_advancedSearch.MakeExpression<SystemModelProperty>(requestModel, nameof(SystemModelProperty.Id), "desc")).AsNoTracking()
+                .Where(a => a.SystemModelId.Equals(modelId)).ProjectTo<SystemModelPropertyViewModel>(_autoMapper.ConfigurationProvider).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
 
         public async Task<List<SystemModelPropertyViewModel>> GetModelProperties(long modelId)

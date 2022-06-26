@@ -6,6 +6,7 @@ using MES.Application.Library.ModelValidator;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemNavigationMapType;
 using MES.Domain.Core.Bus;
+using MES.Domain.Interfaces.Helpers;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
 using Microsoft.EntityFrameworkCore;
@@ -20,11 +21,13 @@ namespace MES.Application.Services.System
     {
         private readonly IMapper _autoMapper;
         private readonly ISystemNavigationMapTypeRepository _repository;
+        private readonly IAdvancedSearch _advancedSearch;
 
-        public SystemNavigationMapTypeService(ISystemNavigationMapTypeRepository repository, IMediatorHandler bus, IMapper autoMapper,  IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemNavigationMapTypeCommand(), new EditSystemNavigationMapTypeCommand(), new DeleteSystemNavigationMapTypeCommand())
+        public SystemNavigationMapTypeService(ISystemNavigationMapTypeRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IAdvancedSearch advancedSearch) : base(modelValidator, repository, bus, autoMapper, new CreateSystemNavigationMapTypeCommand(), new EditSystemNavigationMapTypeCommand(), new DeleteSystemNavigationMapTypeCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;
+            _advancedSearch = advancedSearch;
         }
 
         public async Task<IPagedList<SystemNavigationMapTypeViewModel>> GetAll(int pageNumber, int pageSize)
@@ -32,9 +35,9 @@ namespace MES.Application.Services.System
             return await _repository.Get().AsNoTracking().ProjectTo<SystemNavigationMapTypeViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.Title).ToPagedListAsync(pageNumber, pageSize);
         }
 
-        public async Task<IPagedList<SystemNavigationMapTypeViewModel>> GetAll(PagedListRequestModel requestModel, string query)
+        public async Task<IPagedList<SystemNavigationMapTypeViewModel>> GetAll(PagedListRequestModel requestModel)
         {
-            return await _repository.RawSql(query).AsNoTracking().ProjectTo<SystemNavigationMapTypeViewModel>(_autoMapper.ConfigurationProvider)
+            return await _repository.Get(_advancedSearch.MakeExpression<SystemNavigationMapType>(requestModel, nameof(SystemNavigationMapType.Id), "desc")).AsNoTracking().ProjectTo<SystemNavigationMapTypeViewModel>(_autoMapper.ConfigurationProvider)
                 .OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
 

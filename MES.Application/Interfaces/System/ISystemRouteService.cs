@@ -13,7 +13,7 @@ namespace MES.Application.Interfaces.System
     public interface ISystemRouteService : IService<SystemRoute, SystemRouteViewModel, CreateSystemRouteCommand, EditSystemRouteCommand, DeleteSystemRouteCommand>
     {
         public Task<IPagedList<SystemRouteManagementViewModel>> GetAll(int pageNumber, int pageSize);
-        public Task<IPagedList<SystemRouteManagementViewModel>> GetAll(PagedListRequestModel requestModel, string query);
+        public Task<IPagedList<SystemRouteManagementViewModel>> GetAll(PagedListRequestModel requestModel);
         public Task<List<SystemRouteWithFunctionViewModel>> GetSystemRouteWithFunctionName();
         public Task<List<SystemRouteViewModel>> GetRoutesWithoutFunction();
         public Task<List<SystemRouteViewModel>> GetRoutesWithoutFunction(long[] selectedRoutes);

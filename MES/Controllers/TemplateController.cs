@@ -2,6 +2,7 @@
 using MES.Application.Interfaces;
 using MES.Application.Interfaces.System;
 using MES.Application.Library.Enums;
+using MES.Application.Library.Models;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.System;
 using MES.Application.ViewModels.Template;
@@ -10,10 +11,13 @@ using MES.Application.Web.Helpers;
 using MES.Application.Web.Interfaces;
 using MES.Domain.Base.Interfaces;
 using MES.Domain.Models;
+using MES.Hubs;
 using MES.Infra.Data.Context;
+using MES.Mvc.Helpers;
 using MES.Mvc.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Localization;
@@ -26,23 +30,21 @@ using X.PagedList;
 
 namespace MES.Mvc.Controllers
 {
-    public class TemplateController : Controller
+    public class TemplateController : BaseController
     {
         private readonly ApplicationDbContext db;
-        private readonly IUnitOfWork _uow;
         private readonly ISystemLanguageService _languageService;
         private readonly ISystemTranslateService _translateService;
         private readonly ISystemHelpService _helpService;
         private readonly IMemoryCache _memoryCache;
         private readonly GenerateViewNotification _notification;
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IStringLocalizer<MessageResource> _localizer;
-        private readonly IAdvancedSearchService _advancedSearch;
         private readonly IViewEngineService _viewEngineService;
         private readonly MemoryCacheEntryOptions options = new() { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(20) };
 
         public TemplateController(
             ApplicationDbContext context,
+            IHubContext<SystemHub> systemHub,
             IUnitOfWork uow,
             ISystemLanguageService languageService,
             ISystemTranslateService translateService,
@@ -51,11 +53,9 @@ namespace MES.Mvc.Controllers
             GenerateViewNotification notification,
             UserManager<ApplicationUser> userManager,
             IStringLocalizer<MessageResource> localizer,
-            IAdvancedSearchService advancedSearch, 
-            IViewEngineService viewEngineService)
+            IViewEngineService viewEngineService) : base(uow, systemHub, localizer)
         {
             db = context;
-            _uow = uow;
             _languageService = languageService;
             _translateService = translateService;
             _helpService = helpService;
@@ -63,7 +63,6 @@ namespace MES.Mvc.Controllers
             _notification = notification;
             _userManager = userManager;
             _localizer = localizer;
-            _advancedSearch = advancedSearch;
             _viewEngineService = viewEngineService;
         }
 
@@ -286,7 +285,7 @@ namespace MES.Mvc.Controllers
             {
                 SortBy = "Id",
                 SortType = "desc",
-                Input = _advancedSearch.MakeSearchString(AdvancedSearchGlue.Initial, "readonly", "long", SystemModelPropertyRelationType.None, "LanguageId", true, "eq", item.Id.ToString()),
+                Input = MakeGlobalSearchReadOnlyCondition(new List<ItemsModel> { new ItemsModel { Column = "LanguageId", ColumnType = "long", ConditionType = "1", Keyword = item.Id.ToString(), Operator = "eq", Status = "1", RelationType = (int)SystemModelPropertyRelationType.None } }), 
                 TargetControllerForEditUrl = "Template"
             };
 
@@ -377,7 +376,7 @@ namespace MES.Mvc.Controllers
 
             try
             {
-                await _uow.CommitAsync();
+                await SaveChanges();
                 TempData.Put("Notification", _notification.GlobalSuccess());
 
                 _memoryCache.Remove(cacheId);
@@ -447,7 +446,7 @@ namespace MES.Mvc.Controllers
             {
                 SortBy = "Id",
                 SortType = "desc",
-                Input = _advancedSearch.MakeSearchString(AdvancedSearchGlue.Initial, "readonly", "SystemTranslate", SystemModelPropertyRelationType.One, "SystemTranslate", true, "eq", item.Id.ToString()),
+                Input = MakeGlobalSearchReadOnlyCondition(new List<ItemsModel> { new ItemsModel { Column = "SystemTranslate", ColumnType = "SystemTranslate", ConditionType = "1", Keyword = item.Id.ToString(), Operator = "eq", Status = "1", RelationType = (int)SystemModelPropertyRelationType.One } }),
                 TargetControllerForEditUrl = "Template"
             };
             ViewData["SystemHelps"] = help;
@@ -571,23 +570,23 @@ namespace MES.Mvc.Controllers
             return Json(new { message = _localizer["The operation was successful."].ToString(), status = "success" });
         }
 
-        [HttpPost]
-        public IActionResult ParentChildSystemTranslate_Search(PagedListRequestModel request, string cacheId)
-        {
-            if (string.IsNullOrEmpty(request.CacheId))
-                return BadRequest();
+        //[HttpPost]
+        //public IActionResult ParentChildSystemTranslate_Search(PagedListRequestModel request, string cacheId)
+        //{
+        //    if (string.IsNullOrEmpty(request.CacheId))
+        //        return BadRequest();
 
-            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
+        //    request = _advancedSearch.ProccessRequest(request, "Id", "desc");
 
-            var cachedData = _memoryCache.Get<ParentChildViewModel>(request.CacheId);
+        //    var cachedData = _memoryCache.Get<ParentChildViewModel>(request.CacheId);
 
-            var data = cachedData.SystemTranslateList.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "TemplateSystemTranslateSearchModel"))
-                .OrderBy(request.SortBy, request.SortType).ToPagedList(request);
+        //    var data = cachedData.SystemTranslateList.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "TemplateSystemTranslateSearchModel"))
+        //        .OrderBy(request.SortBy, request.SortType).ToPagedList(request);
 
-            ViewData["Data"] = data;
-            ViewData["CacheId"] = cacheId;
+        //    ViewData["Data"] = data;
+        //    ViewData["CacheId"] = cacheId;
 
-            return PartialView();
-        }
+        //    return PartialView();
+        //}
     }
 }

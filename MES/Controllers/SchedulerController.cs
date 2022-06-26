@@ -1,5 +1,4 @@
 ﻿using Helpers;
-using MES.Domain.Models;
 using MES.Mvc.Models;
 using MES.Application.Scheduler;
 using Microsoft.AspNetCore.Identity;
@@ -22,11 +21,9 @@ using MES.Application.ViewModels.Scheduler;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.Library.StaticContents;
 using X.PagedList;
-using MES.Application.Interfaces;
 using Microsoft.AspNetCore.SignalR;
 using MES.Hubs;
-using MES.Domain.Views;
-using MES.Application.Scheduler.Models;
+using MES.Domain.Models;
 
 namespace MES.Controllers
 {
@@ -42,10 +39,9 @@ namespace MES.Controllers
         private readonly ISchedulerActionService _schedulerActionService;
         private readonly ISchedulerPlanService _schedulerPlanService;
         private readonly ISchedulerActionPlanService _schedulerActionPlanService;
-        private readonly IAdvancedSearchService _advancedSearch;
 
 
-        public SchedulerController(IHubContext<SystemHub> systemHub, ISchedulerFactory scheduler, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, ISchedulerActionService schedulerActionService, ISchedulerPlanService schedulerPlanService, ISchedulerActionPlanService schedulerActionPlanService, IAdvancedSearchService advancedSearch)
+        public SchedulerController(IHubContext<SystemHub> systemHub, ISchedulerFactory scheduler, GenerateViewNotification notification, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, ISchedulerActionService schedulerActionService, ISchedulerPlanService schedulerPlanService, ISchedulerActionPlanService schedulerActionPlanService)
         : base(unitOfWork, systemHub, localizer)
         {
             _scheduler = scheduler;
@@ -54,7 +50,6 @@ namespace MES.Controllers
             _schedulerActionService = schedulerActionService;
             _schedulerPlanService = schedulerPlanService;
             _schedulerActionPlanService = schedulerActionPlanService;
-            _advancedSearch = advancedSearch;
         }
 
         [HttpGet]
@@ -96,8 +91,7 @@ namespace MES.Controllers
         [ActionFunction("Scheduler Actions", "PagedListRequestModel")]
         public async Task<IActionResult> SchedulerAction_Search(PagedListRequestModel request)
         {
-            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _schedulerActionService.GetAll(request, _advancedSearch.MakeQuery<SchedulerAction>(request.Input, "SchedulerAction"));
+            var data = await _schedulerActionService.GetAll(request);
 
             ViewData["Data"] = data;
             return PartialView();
@@ -295,8 +289,7 @@ namespace MES.Controllers
         [ActionFunction("Scheduler Plans", "PagedListRequestModel")]
         public async Task<IActionResult> SchedulerPlan_Search(PagedListRequestModel request)
         {
-            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            IPagedList<SchedulerPlanManagementViewModel> data = await _schedulerPlanService.GetAll(request, _advancedSearch.MakeQuery<SchedulerPlan>(request.Input, "SchedulerPlan"));
+            IPagedList<SchedulerPlanManagementViewModel> data = await _schedulerPlanService.GetAll(request);
 
             ViewData["Data"] = data;
             return PartialView();
@@ -422,8 +415,7 @@ namespace MES.Controllers
         [ActionFunction("Scheduler Action Plans", "PagedListRequestModel")]
         public async Task<IActionResult> SchedulerActionPlan_Search(PagedListRequestModel request)
         {
-            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _schedulerActionPlanService.GetAll(request, _advancedSearch.MakeQuery<SchedulerActionPlanView>(request.Input, "SchedulerActionPlanView"));
+            var data = await _schedulerActionPlanService.GetAll(request);
 
             ViewData["Data"] = data;
             return PartialView();

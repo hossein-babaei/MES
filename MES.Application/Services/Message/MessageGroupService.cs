@@ -9,8 +9,10 @@ using MES.Domain.Commands.Message.MessageGroup;
 using MES.Domain.Commands.Message.MessageGroup.Custom;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces;
+using MES.Domain.Interfaces.Helpers;
 using MES.Domain.Interfaces.Message;
 using MES.Domain.Models.Message;
+using MES.Domain.Views;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,14 +27,16 @@ namespace MES.Application.Services.Message
         private readonly IMapper _autoMapper;
         private readonly IMessageGroupRepository _repository;
         private readonly IDatabaseViewsRepository _viewsRepository;
+        private readonly IAdvancedSearch _advancedSearch;
 
 
-        public MessageGroupService( IMessageGroupRepository repository, IMediatorHandler bus, IMapper autoMapper, IDatabaseViewsRepository viewsRepository, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateMessageGroupCommand(), new EditMessageGroupCommand(), new DeleteMessageGroupCommand())
+        public MessageGroupService(IMessageGroupRepository repository, IMediatorHandler bus, IMapper autoMapper, IDatabaseViewsRepository viewsRepository, IModelStateValidator modelValidator, IAdvancedSearch advancedSearch) : base(modelValidator, repository, bus, autoMapper, new CreateMessageGroupCommand(), new EditMessageGroupCommand(), new DeleteMessageGroupCommand())
         {
             _bus = bus;
             _autoMapper = autoMapper;
             _repository = repository;
             _viewsRepository = viewsRepository;
+            _advancedSearch = advancedSearch;
         }
 
         public async Task<bool> Any(string rowId)
@@ -71,9 +75,9 @@ namespace MES.Application.Services.Message
                 .ProjectTo<MessageGroupViewModel>(_autoMapper.ConfigurationProvider).ToPagedListAsync(pageNumber, pageSize);
         }
 
-        public async Task<IPagedList<MessageGroupViewModel>> GetManagementData(PagedListRequestModel requestModel, string query, string ownerId)
+        public async Task<IPagedList<MessageGroupViewModel>> GetManagementData(PagedListRequestModel requestModel, string ownerId)
         {
-            return await _repository.RawSql(query).AsNoTracking().Where(a => !a.ValidTo.HasValue)
+            return await _repository.Get(_advancedSearch.MakeExpression<MessageGroup>(requestModel, nameof(MessageGroup.Id), "desc")).AsNoTracking().Where(a => !a.ValidTo.HasValue)
                .ProjectTo<MessageGroupViewModel>(_autoMapper.ConfigurationProvider)
                .OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
@@ -84,9 +88,9 @@ namespace MES.Application.Services.Message
                 .ProjectTo<MessageGroupManagementViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.Title).ToPagedListAsync(pageNumber, pageSize);
         }
 
-        public async Task<IPagedList<MessageGroupManagementViewModel>> GetPublicGroupManagementData(PagedListRequestModel requestModel, string query)
+        public async Task<IPagedList<MessageGroupManagementViewModel>> GetPublicGroupManagementData(PagedListRequestModel requestModel)
         {
-            return await _viewsRepository.MessageGroupManagementViewSql(query).AsNoTracking().Where(a => !a.ValidTo.HasValue)
+            return await _viewsRepository.MessageGroupManagementViewSql(_advancedSearch.MakeExpression<MessageGroupManagementView>(requestModel, nameof(MessageGroupManagementView.Id), "desc")).AsNoTracking().Where(a => !a.ValidTo.HasValue)
                .ProjectTo<MessageGroupManagementViewModel>(_autoMapper.ConfigurationProvider)
                .OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }

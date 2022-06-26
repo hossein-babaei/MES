@@ -12,7 +12,6 @@ using Microsoft.Extensions.Localization;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -29,9 +28,7 @@ using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Base.Interfaces;
 using MES.Application.Library.StaticContents;
 using X.PagedList;
-using MES.Application.Interfaces;
 using MES.Application.Library.Extensions;
-using System.Linq.Expressions;
 using System.Linq.Dynamic.Core;
 using Microsoft.AspNetCore.SignalR;
 using MES.Hubs;
@@ -53,7 +50,6 @@ namespace MES.Controllers
         private readonly ISystemNavigationMapService _systemNavigationMapService;
         private readonly ISystemNavigationMapIconGalleryService _systemNavigationMapIconGalleryService;
         private readonly ISystemLanguageService _systemLanguageService;
-        private readonly IAdvancedSearchService _advancedSearch;
 
         public NavigationMapController(
             ApplicationDbContext context,
@@ -68,8 +64,7 @@ namespace MES.Controllers
             IUnitOfWork unitOfWork,
             IHubContext<SystemHub> systemHub,
             ISystemNavigationMapService systemNavigationMapService,
-            ISystemNavigationMapIconGalleryService systemNavigationMapIconGalleryService, 
-            IAdvancedSearchService advancedSearch) : base(unitOfWork, systemHub, localizer)
+            ISystemNavigationMapIconGalleryService systemNavigationMapIconGalleryService) : base(unitOfWork, systemHub, localizer)
         {
             db = context;
             _memoryCache = memoryCache;
@@ -82,7 +77,6 @@ namespace MES.Controllers
             _systemLanguageService = systemLanguageService;
             _systemNavigationMapService = systemNavigationMapService;
             _systemNavigationMapIconGalleryService = systemNavigationMapIconGalleryService;
-            _advancedSearch = advancedSearch;
         }
 
         [AllowAnonymous]
@@ -439,8 +433,7 @@ namespace MES.Controllers
         [ActionFunction("System Navigation Type", "PagedListRequestModel")]
         public async Task<IActionResult> NavigationMapType_Search(PagedListRequestModel request)
         {
-            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _systemNavigationMapTypeService.GetAll(request, _advancedSearch.MakeQuery<SystemNavigationMapType>(request.Input, "SystemNavigationMapType"));
+            var data = await _systemNavigationMapTypeService.GetAll(request);
 
             ViewData["Data"] = data;
             return PartialView();
@@ -541,8 +534,7 @@ namespace MES.Controllers
         [ActionFunction("System Navigation Map Icon Gallery", "PagedListRequestModel")]
         public async Task<IActionResult> NavigationMapIconGallery_Search(PagedListRequestModel request)
         {
-            request = _advancedSearch.ProccessRequest(request, "Id", "desc");
-            var data = await _systemNavigationMapTypeService.GetAll(request, _advancedSearch.MakeQuery<SystemNavigationMapIconGallery>(request.Input, "SystemNavigationMapIconGallery"));
+            var data = await _systemNavigationMapTypeService.GetAll(request);
 
             ViewData["Data"] = data;
             return PartialView();
