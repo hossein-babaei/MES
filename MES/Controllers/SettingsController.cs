@@ -165,6 +165,15 @@ namespace MES.Controllers
             return View(await _systemLanguageService.Get());
         }
 
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "System Language Search")]
+        [ActionFunction("System Language", "SystemLanguageViewModel")]
+        public async Task<IActionResult> SystemLanguage_Search(PagedListRequestModel request)
+        {
+            return PartialView("~/Views/Settings/SystemLanguage_Search.cshtml", await _systemLanguageService.GetSearchData(request));
+        }
+
         [HttpGet]
         [Display(Name = "Create System Language")]
         public async Task<IActionResult> CreateSystemLanguage()

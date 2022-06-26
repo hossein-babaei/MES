@@ -76,8 +76,6 @@ namespace MES.Application.Library.ExpressionBuilder
         {
             try
             {
-
-
                 var childProperty = parameter.Type.GetProperty(property);
                 var left = Expression.Property(parameter, childProperty);
                 var datePart = HasDatePart.Day;
@@ -111,7 +109,7 @@ namespace MES.Application.Library.ExpressionBuilder
                         right = Expression.Convert(right, left.Type);
                 }
 
-                else if (relationType== SystemModelPropertyRelationType.One)
+                else if (relationType == SystemModelPropertyRelationType.One)
                 {
                     PropertyInfo propertyInfo = parameter.Type.GetProperty(property);
                     foreach (var prop in typeof(Model).GetProperties().AsParallel())
@@ -128,7 +126,14 @@ namespace MES.Application.Library.ExpressionBuilder
                     left = Expression.Property(parameter, propertyInfo);
                     right = Expression.Constant(value);
                 }
-                else right = Expression.Convert(Expression.Constant(value), left.Type);
+                else if (left.Type == typeof(bool))
+                {
+                    right = Expression.Constant(Convert.ToBoolean(Convert.ToInt16(value)));
+                    return Expression.Equal(left, right);
+                }
+                else
+
+                    right = Expression.Convert(Expression.Constant(value), left.Type);
 
                 var predicate = BuildStringCondition<Model>(left, comparer, right, value, datePart);
                 return predicate;
@@ -185,7 +190,7 @@ namespace MES.Application.Library.ExpressionBuilder
 
                     foreach (var item in value.ToString().Split("||", StringSplitOptions.RemoveEmptyEntries))
                     {
-                        Expression r = Expression.Equal(left, Expression.Convert(Expression.Constant(Convert.ToInt64(item)),typeof(long?)));
+                        Expression r = Expression.Equal(left, Expression.Convert(Expression.Constant(Convert.ToInt64(item)), typeof(long?)));
                         result = result is null ? r : Expression.Or(result, r);
                     }
                     return result;

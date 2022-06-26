@@ -56,10 +56,18 @@ async function showSearchModal() {
         activeModal.remove();
 
         if (activeModalCount > 0) {
+
+            if (activeModalCount == 1) {
+                if (currentSearchType == GlobalSearchType.notInitial)
+                    currentSearchType = GlobalSearchType.initial;
+                else if (currentSearchType == GlobalSearchType.notInitialLookup)
+                    currentSearchType = GlobalSearchType.initialLookup;
+            }
+
             activeModal = $(`#global-search-modal${activeModalCount}`);
         } else {
             if (currentSearchType == GlobalSearchType.notInitial)
-                currentSearchType == GlobalSearchType.initial;
+                currentSearchType = GlobalSearchType.initial;
             else if (currentSearchType == GlobalSearchType.notInitialLookup)
                 currentSearchType = GlobalSearchType.initialLookup;
         }
@@ -94,6 +102,8 @@ async function showSearchModal() {
             currentTableId = $('table.sortable').attr('id');
         else
             currentTableId = activeModal.find('table').attr('id');
+
+        activeContainerHandler();
     });
 
     $(modalName).modal('show');
@@ -1340,7 +1350,7 @@ async function getTableData(data) {
                 cardBody.find('table').addClass(['table-hover', 'mt-3', 'mb-0']).removeClass('m-0');
                 cardBody.find('table .d-none').removeClass('d-none');
 
-                if (searchType == GlobalSearchType.initialLookup)
+                if (currentSearchType == GlobalSearchType.initialLookup)
                     $.each(cardBody.find('table tbody input[type=checkbox]'), (i, v) => {
                         $(v).replaceWith(`<input class="form-check-input" type="radio" onchange="finishLookup(this)" name="Id" value="${$(v).val()}">`);
                     });
@@ -1392,9 +1402,21 @@ async function submitSearch() {
 
     //prevent submitting search without condition
     if (Object.keys(result).length == 0) {
-        activeModal.find('.keyword button').focus();
-        notify(translate('There is no search condition. Insert at least one item.'), 'error');
-    } else
+
+        const formIsValid = validateGlobalSearchForm(activeModal.find('.modal-body .main-form'));
+
+        //add current search form (if that valid) to the playground, then submit
+        if (formIsValid) {
+            await newSearchCondition().then(async () => {
+                await submitSearch();
+            });
+        } else {
+            activeModal.find('.keyword button').focus();
+            notify(translate('There is no search condition. Insert at least one item.'), 'error');
+        }
+
+
+    } else 
         await getTableData(new PageDataModel(lastSortColumn == '' ? 'reset' : lastSortColumn, tbl.data('sort-type'), tbl.data('page-size'), 1, tbl.data('edit-controller'), JSON.stringify(result)));
 }
 

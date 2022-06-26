@@ -181,27 +181,6 @@ namespace MES.Mvc.Controllers
         //    return PartialView(data.AsQueryable().OrderBy(request.SortBy, request.SortType).ToList());
         //}
 
-        //[HttpPost]
-        //public async Task<IActionResult> SystemLanguage(PagedListRequestModel request)
-        //{
-        //    request.SortBy = string.IsNullOrWhiteSpace(request.SortBy) ? "Id" : request.SortBy;
-        //    request.SortType = string.IsNullOrWhiteSpace(request.SortType) ? "desc" : request.SortType;
-
-        //    if (request.SearchType != GlobalSearchType.Initial)
-        //        return PartialView(await _systemLanguageService.Get());
-
-        //    var data = await _systemLanguageService.GetRawList(_advancedSearch.MakeQuery<SystemLanguage>(request.Input, "SystemLanguage"));
-
-        //    ViewData["Response"] = new SearchDataResponseModel()
-        //    {
-        //        Input = string.Join(";;;", request.Input),
-        //        SortBy = request.SortBy,
-        //        SortType = request.SortType
-        //    };
-
-        //    return PartialView(data.AsQueryable().OrderBy(request.SortBy, request.SortType).ToList());
-        //}
-
         #region SystemUser
         [HttpPost]
         public async Task<IActionResult> SystemUserListSearchModel(PagedListRequestModel request)

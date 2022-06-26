@@ -47,7 +47,7 @@ namespace MES.Infra.Data.Repository.Helpers
             var systemModels = JsonConvert.DeserializeObject<List<SystemModelWithPropetiesForCacheModel>>(systemModelCache);
             Expression result = Expression.Equal(Expression.Constant("1"), Expression.Constant("1"));
 
-            if (requestModel.Input.Any())
+            if (!string.IsNullOrWhiteSpace(requestModel.Input))
                 result = CreateExpressionTree<Model>(systemModels, JsonConvert.DeserializeObject<ContainerNodeModel>(requestModel.Input), parameterExpression);
 
             return Expression.Lambda<Func<Model, bool>>(result, parameterExpression);

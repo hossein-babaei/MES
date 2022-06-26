@@ -15,6 +15,7 @@ FROM            dbo.SystemHelp INNER JOIN
                          dbo.SystemLanguage ON dbo.SystemHelp.Id = dbo.SystemLanguage.Id INNER JOIN
                          dbo.SystemTranslate ON dbo.SystemHelp.SystemTranslateId = dbo.SystemTranslate.Id AND dbo.SystemLanguage.Id = dbo.SystemTranslate.LanguageId INNER JOIN
                          dbo.SystemUser ON dbo.SystemHelp.UserId = dbo.SystemUser.Id");
+
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)

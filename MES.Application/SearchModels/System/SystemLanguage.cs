@@ -1,10 +1,9 @@
 ﻿using MES.Application.Library.Attributes;
-using MES.Application.SearchModels.System;
 using System.Collections.Generic;
 
 namespace MES.Application.SearchModels
 {
-    [SearchModelPath("/Search/SystemLanguage", "")]
+    [SearchModelPath("/Settings/SystemLanguage_Search", "")]
     public class SystemLanguageSearchModel
     {
         [SelectedByDefaultForSearch]

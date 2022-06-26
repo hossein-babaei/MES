@@ -446,7 +446,7 @@ namespace MES.Mvc.Controllers
             {
                 SortBy = "Id",
                 SortType = "desc",
-                Input = MakeGlobalSearchReadOnlyCondition(new List<ItemsModel> { new ItemsModel { Column = "SystemTranslate", ColumnType = "SystemTranslate", ConditionType = "1", Keyword = item.Id.ToString(), Operator = "eq", Status = "1", RelationType = (int)SystemModelPropertyRelationType.One } }),
+                Input = MakeGlobalSearchReadOnlyCondition(new List<ItemsModel> { new ItemsModel { Column = "SystemTranslate", ColumnType = "SystemTranslate", ConditionType = "1", Keyword = item.Id.ToString(), Operator = "eq", Status = "1", RelationType = SystemModelPropertyRelationType.One } }),
                 TargetControllerForEditUrl = "Template"
             };
             ViewData["SystemHelps"] = help;

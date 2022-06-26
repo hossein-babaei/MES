@@ -23,14 +23,15 @@
                 <div class="col-auto">
                     <button class="btn btn-primary" onclick="getCreate('@Url.Action("CreateSystemLanguage")')">@Localizer["Create new"]</button>
                 </div>
-                @*<div class="col-auto">
-                    <button class="btn btn-secondary search-btn" onclick="advancedSearch('SystemLanguage')">@Localizer["Search"]</button>
-                </div>*@
+                <div class="col-auto">
+                    <button class="btn btn-secondary search-btn" onclick="globalSearch('SystemLanguageSearchModel')">@Localizer["Search"]</button>
+                </div>
             </div>
         </div>
         <div class="card-body">
             <div class="overflow-auto">
-                <table class="table table-responsive-sm table-bordered m-0">
+                <table class="table table-responsive-sm table-bordered m-0"id="SystemLanguageViewModel"
+                       data-url="@Url.Action("SystemLanguage_Search")" data-model="SystemLanguageSearchModel" data-sort-column="reset" data-page="1" data-page-size="15" data-sort-type="desc" data-edit-controller="Settings">
                     <thead>
                         <tr>
                             <th class="d-none">@Localizer["Select"]</th>
