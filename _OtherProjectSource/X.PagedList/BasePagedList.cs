@@ -87,7 +87,7 @@ namespace X.PagedList
                 {
                     Input = request.Input,
                     SortBy = request.SortBy,
-                    SortType = request.SortType.Equals("desc") ? "asc" : "desc",
+                    SortType = request.SortType /*.Equals("desc") ? "asc" : "desc"*/,
                     TargetControllerForEditUrl = request.TargetControllerForEditUrl
                 };
             }
