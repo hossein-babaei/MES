@@ -2,11 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Collections;
-using System.Reflection;
-using MES.Application.Library.Extenstions;
 using MES.Application.Library.Enums;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Reflection;
 
 namespace MES.Application.Library.ExpressionBuilder
 {
@@ -113,14 +111,21 @@ namespace MES.Application.Library.ExpressionBuilder
                         right = Expression.Convert(right, left.Type);
                 }
 
-                else if (value.ToString().Contains("||"))
+                else if (relationType== SystemModelPropertyRelationType.One)
                 {
-                    //foreach (var p in childProperty.DeclaringType.GetProperties().Where(prop => prop.IsDefined(typeof(ForeignKey), false)))
-                    //{
+                    PropertyInfo propertyInfo = parameter.Type.GetProperty(property);
+                    foreach (var prop in typeof(Model).GetProperties().AsParallel())
+                        foreach (var attr in prop.GetCustomAttributes(typeof(ForeignKeyAttribute), true))
+                        {
+                            var attrib = (ForeignKeyAttribute)attr;
+                            if (attrib.Name == left.Type.Name)
+                            {
+                                propertyInfo = prop;
+                                break;
+                            }
+                        }
 
-                    //}
-
-                    left = Expression.Property(parameter, childProperty.DeclaringType.GetProperty(nameof(childProperty.Name)));
+                    left = Expression.Property(parameter, propertyInfo);
                     right = Expression.Constant(value);
                 }
                 else right = Expression.Convert(Expression.Constant(value), left.Type);
@@ -180,7 +185,7 @@ namespace MES.Application.Library.ExpressionBuilder
 
                     foreach (var item in value.ToString().Split("||", StringSplitOptions.RemoveEmptyEntries))
                     {
-                        Expression r = Expression.Equal(left, Expression.Constant(Convert.ToInt32(item)));
+                        Expression r = Expression.Equal(left, Expression.Convert(Expression.Constant(Convert.ToInt64(item)),typeof(long?)));
                         result = result is null ? r : Expression.Or(result, r);
                     }
                     return result;

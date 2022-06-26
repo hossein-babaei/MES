@@ -56,10 +56,17 @@ async function showSearchModal() {
         activeModal.remove();
 
         if (activeModalCount > 0) {
+            if (activeModalCount == 1) {
+                if (currentSearchType == GlobalSearchType.notInitial)
+                    currentSearchType = GlobalSearchType.initial;
+                else
+                    currentSearchType = GlobalSearchType.initialLookup;
+            }
+
             activeModal = $(`#global-search-modal${activeModalCount}`);
         } else {
             if (currentSearchType == GlobalSearchType.notInitial)
-                currentSearchType == GlobalSearchType.initial;
+                currentSearchType = GlobalSearchType.initial;
             else
                 currentSearchType = GlobalSearchType.initialLookup;
         }
@@ -1340,7 +1347,7 @@ async function getTableData(data) {
                 cardBody.find('table').addClass(['table-hover', 'mt-3', 'mb-0']).removeClass('m-0');
                 cardBody.find('table .d-none').removeClass('d-none');
 
-                if (searchType == GlobalSearchType.initialLookup)
+                if (currentSearchType == GlobalSearchType.initialLookup)
                     $.each(cardBody.find('table tbody input[type=checkbox]'), (i, v) => {
                         $(v).replaceWith(`<input class="form-check-input" type="radio" onchange="finishLookup(this)" name="Id" value="${$(v).val()}">`);
                     });

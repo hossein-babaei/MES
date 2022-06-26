@@ -45,13 +45,16 @@ namespace MES.Infra.Data.Repository.Helpers
 
             string systemModelCache = _distributedCache.GetString(DistributedCacheIds.SystemModels.ToString());
             var systemModels = JsonConvert.DeserializeObject<List<SystemModelWithPropetiesForCacheModel>>(systemModelCache);
+            Expression result = Expression.Equal(Expression.Constant("1"), Expression.Constant("1"));
 
-            var result = CreateExpressionTree<Model>(systemModels, JsonConvert.DeserializeObject<ContainerNodeModel>(requestModel.Input), parameterExpression);
+            if (requestModel.Input.Any())
+                result = CreateExpressionTree<Model>(systemModels, JsonConvert.DeserializeObject<ContainerNodeModel>(requestModel.Input), parameterExpression);
+
             return Expression.Lambda<Func<Model, bool>>(result, parameterExpression);
         }
 
 
-        private Expression CreateExpressionTree<Model>(List<SystemModelWithPropetiesForCacheModel> systemModels,  ContainerNodeModel searchInputModel, ParameterExpression parameterExpression)
+        private Expression CreateExpressionTree<Model>(List<SystemModelWithPropetiesForCacheModel> systemModels, ContainerNodeModel searchInputModel, ParameterExpression parameterExpression)
         {
             Expression result = null;
             Expression itemResult = null;
