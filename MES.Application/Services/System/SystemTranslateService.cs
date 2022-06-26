@@ -100,7 +100,7 @@ namespace MES.Application.Services.System
 
         public async Task<SystemTranslateManagementViewModel> GetManagementItem(string rowId)
         {
-            return await _repository.Get().AsNoTracking().Where(a => a.RowId.Equals(rowId)).ProjectTo<SystemTranslateManagementViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();
+            return await _repository.Get(a => a.RowId.Equals(rowId)).AsNoTracking().ProjectTo<SystemTranslateManagementViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();
         }
 
         public async Task<MassTranslationViewModel> GetMassEditItem(string rowId)
@@ -128,8 +128,8 @@ namespace MES.Application.Services.System
                     Key = a.Key,
                     LanguageName = a.LanguageName,
                     RegionShortName = a.RegionShortName,
-                    Value = _repository.Get().Where(b => b.Key.Equals(a.Key) && b.LanguageId == a.LanguageId).Select(b => b.Value).First(),
-                    RowId = _repository.Get().Where(b => b.Key.Equals(a.Key) && b.LanguageId == a.LanguageId).Select(b => b.RowId).First(),
+                    Value = _repository.Get(b => b.Key.Equals(a.Key) && b.LanguageId == a.LanguageId).Select(b => b.Value).First(),
+                    RowId = _repository.Get(b => b.Key.Equals(a.Key) && b.LanguageId == a.LanguageId).Select(b => b.RowId).First(),
                 }).OrderByDescending(a => a.Key).ToPagedListAsync(pageNumber, pageSize);
         }
 
@@ -148,19 +148,19 @@ namespace MES.Application.Services.System
                     Key = a.Key,
                     LanguageName = a.LanguageName,
                     RegionShortName = a.RegionShortName,
-                    Value = _repository.Get().Where(b => b.Key.Equals(a.Key) && b.LanguageId == a.LanguageId).Select(b => b.Value).First(),
-                    RowId = _repository.Get().Where(b => b.Key.Equals(a.Key) && b.LanguageId == a.LanguageId).Select(b => b.RowId).First(),
+                    Value = _repository.Get(b => b.Key.Equals(a.Key) && b.LanguageId == a.LanguageId).Select(b => b.Value).First(),
+                    RowId = _repository.Get(b => b.Key.Equals(a.Key) && b.LanguageId == a.LanguageId).Select(b => b.RowId).First(),
                 }).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
 
         public async Task<List<SystemTranslateViewModel>> GetSystemTranslates(List<long> systemTranslateIdList)
         {
-            return await _repository.Get().AsNoTracking().Where(a => systemTranslateIdList.Contains(a.Id)).ProjectTo<SystemTranslateViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
+            return await _repository.Get(a => systemTranslateIdList.Contains(a.Id)).AsNoTracking().ProjectTo<SystemTranslateViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
 
         public async Task<List<SystemTranslateViewModel>> GetSystemTranslates(long languageId)
         {
-            var query = _repository.Get().AsNoTracking().Where(a => !string.IsNullOrWhiteSpace(a.Value)).AsQueryable();
+            var query = _repository.Get(a => !string.IsNullOrWhiteSpace(a.Value)).AsNoTracking().AsQueryable();
 
             if (languageId != 0)
                 query = query.Where(a => a.LanguageId.Equals(languageId));
@@ -175,7 +175,7 @@ namespace MES.Application.Services.System
 
         public async Task<List<(string Key, string Translate)>> GetTranslatesByKeys(List<string> translateKeys, SystemTranslateTypes type, long languageId, string keySalt = "")
         {
-            return await _repository.Get().AsNoTracking().Where(a => translateKeys.Contains(a.Key) && a.Type.Equals(type) && a.LanguageId.Equals(languageId))
+            return await _repository.Get(a => translateKeys.Contains(a.Key) && a.Type.Equals(type) && a.LanguageId.Equals(languageId)).AsNoTracking()
                 .Select<SystemTranslate, (string Key, string Translate)>(a => new(keySalt + a.Key, a.Value)).ToListAsync();
         }
 
@@ -206,8 +206,7 @@ namespace MES.Application.Services.System
 
         public async Task<List<SystemTranslateViewModel>> GetMassEditData(string key, long languageId)
         {
-            return await _repository.Get().AsNoTracking()
-                .Where(a => a.Key.Contains($"**{key}") || a.Key.Equals(key) && a.LanguageId.Equals(languageId))
+            return await _repository.Get(a => a.Key.Contains($"**{key}") || a.Key.Equals(key) && a.LanguageId.Equals(languageId)).AsNoTracking()
                 .ProjectTo<SystemTranslateViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
     }
