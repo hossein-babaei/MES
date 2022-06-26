@@ -249,8 +249,12 @@ async function makeModalTemplate(modelName, templateType, searchType, defaultCol
 
                         let htmlStr = '<div class="body mt-3">' + cardBody.html() + '</div>';
 
-                        if (cardFooter.length > 0)
+                        if (cardFooter.length > 0) {
+                            //removing page size select
+                            cardFooter.find('.w45p').parent().remove();
+                            //
                             htmlStr += '<div class="footer mt-3">' + cardFooter.html() + '</div>';
+                        }
 
                         template = template.replace('[AppendResult]', '<div id="append">' + htmlStr + '</div>');
                     },
@@ -1361,8 +1365,12 @@ async function getTableData(data) {
 
                 let htmlStr = '<div class="body mt-3">' + cardBody.html() + '</div>';
 
-                if (cardFooter.length > 0)
+                if (cardFooter.length > 0) {
+                    //removing page size select
+                    cardFooter.find('.w45p').parent().remove();
+                            //
                     htmlStr += '<div class="footer mt-3">' + cardFooter.html() + '</div>';
+                }
 
                 activeModal.find('#append-result').html('<div id="append">' + htmlStr + '</div>');
             }
@@ -1420,6 +1428,24 @@ async function submitSearch() {
         await getTableData(new PageDataModel(lastSortColumn == '' ? 'reset' : lastSortColumn, tbl.data('sort-type'), tbl.data('page-size'), 1, tbl.data('edit-controller'), JSON.stringify(result)));
 }
 
+function refreshTable(table) {
+
+    //using reset at column name for refresh
+    const
+        tbl = $(table),
+        colName = 'reset',
+        sortType = 'desc',
+        input = tbl.next().val(),
+        modelName = tbl.data('model'),
+        pageNumber = tbl.data('page'),
+        pageSize = tbl.data('page-size'),
+        editController = tbl.data('edit-controller');
+
+    lastSortColumn = colName;
+
+    getTableData(modelName, input, pageNumber, pageSize, colName, sortType, editController);
+}
+
 async function changePageSize(tag) {
     const tbl = $(`#${currentTableId}`),
         data = new PageDataModel(lastSortColumn == '' ? 'reset' : lastSortColumn, 'desc', $(tag).val(), 1, tbl.data('edit-controller'), tbl.next().val());
@@ -1453,6 +1479,14 @@ function advancedSearchPagingHandler(data, status, xhr) {
 
     } else {
 
+        //appending arrow template
+        let colName = cardBody.find('table').data('col');
+        if (colName != 'reset')
+            if (cardBody.find('table').data('sort-type') == 'asc')
+                cardBody.find('table.sortable th[data-col=' + colName + ']').append(ascIcon);
+            else
+                cardBody.find('table.sortable th[data-col=' + colName + ']').append(descIcon);
+
         cardBody.find('table').addClass(['table-hover', 'mt-3', 'mb-0']).removeClass('m-0');
         cardBody.find('table .d-none').removeClass('d-none');
 
@@ -1467,8 +1501,12 @@ function advancedSearchPagingHandler(data, status, xhr) {
 
         let htmlStr = '<div class="body mt-3">' + cardBody.html() + '</div>';
 
-        if (cardFooter.length > 0)
+        if (cardFooter.length > 0) {
+            //removing page size select
+            cardFooter.find('.w45p').parent().remove();
+                            //
             htmlStr += '<div class="footer mt-3">' + cardFooter.html() + '</div>';
+        }
 
         activeModal.find('#append-result').html('<div id="append">' + htmlStr + '</div>');
 
@@ -1476,7 +1514,7 @@ function advancedSearchPagingHandler(data, status, xhr) {
         if (selectedLookupIdList.length > 0) {
             let checkBoxes = activeModal.find('#append table tbody input[type=checkbox]');
             $.each(checkBoxes, (i, v) => {
-                if (checkBoxes.findIndex(a => a == $(v).val()) > -1)
+                if (selectedLookupIdList.findIndex(a => a == $(v).val()) > -1)
                     $(v).prop('checked', true);
             });
         }
@@ -2065,6 +2103,11 @@ $(document).on('click', 'table.sortable th', async function () {
     if (lastSortColumn != colName) {
         sortType = 'desc';
         lastSortColumn = colName;
+    } else {
+        if (sortType == 'desc') {
+            sortType = 'asc';
+        } else
+            sortType = 'desc';
     }
 
     let input = table.next().val();

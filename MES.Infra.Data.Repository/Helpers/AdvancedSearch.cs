@@ -34,7 +34,7 @@ namespace MES.Infra.Data.Repository.Helpers
             request.PageNumber ??= 1;
             request.PageSize ??= PagedListDefaults.GetPageSize();
             request.SortBy = string.IsNullOrWhiteSpace(request.SortBy) || request.SortBy.Equals("reset") ? defaultSortColumn : request.SortBy;
-            request.SortType = string.IsNullOrWhiteSpace(request.SortType) || request.SortBy.Equals(defaultSortColumn) ? defaultSortType : request.SortType;
+            request.SortType = string.IsNullOrWhiteSpace(request.SortType) ? defaultSortType : request.SortType;
 
             return request;
         }
