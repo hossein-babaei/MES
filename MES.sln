@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 16
-VisualStudioVersion = 16.0.31624.102
+# Visual Studio Version 17
+VisualStudioVersion = 17.1.31911.260
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MES.Mvc", "MES\MES.Mvc.csproj", "{34720CE6-E6F7-4122-8B23-2BAE3E0BBD57}"
 EndProject
@@ -63,7 +63,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MES.Application.Web", "MES.
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MES.Application.Scheduler", "MES.Application.Scheduler\MES.Application.Scheduler.csproj", "{E83BF65A-AEC3-47D3-B40D-27CE1C1DE0D3}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MES.Mvc", "_OtherProjectSource\MES.Mvc\MES.Mvc.csproj", "{2E23F634-253F-4ACC-962C-5E11451D6F98}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MES.Mvc", "_OtherProjectSource\MES.Mvc\MES.Mvc.csproj", "{2E23F634-253F-4ACC-962C-5E11451D6F98}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

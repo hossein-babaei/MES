@@ -62,10 +62,10 @@ namespace ReadDirectoryTag
                 #region Building file path without developer system path dependency
                 string relativePath = "";
                 var relativePathArray = path.Split("\\", StringSplitOptions.RemoveEmptyEntries);
-                int indexOfMES = Array.IndexOf(relativePathArray, "MES");
+                int indexOfMES = Array.IndexOf(relativePathArray, "MES.Application") - 1;
 
                 if (indexOfMES > -1)
-                    for (int i = Array.IndexOf(relativePathArray, "MES"); i < relativePathArray.Length; i++)
+                    for (int i = indexOfMES; i < relativePathArray.Length; i++)
                         relativePath += $"/{relativePathArray[i]}";
                 else
                     relativePath = path.Replace("\\", "/");
