@@ -72,7 +72,7 @@ async function showSearchModal() {
                 currentSearchType = GlobalSearchType.initialLookup;
         }
 
-        if (activeModalCount == 0 || (activeModalCount == 1 && currentSearchType == GlobalSearchType.notInitial))
+        if (activeModalCount == 0 || (activeModalCount == 1 && currentSearchType == GlobalSearchType.initial))
             currentTableId = $('table.sortable').attr('id');
         else
             currentTableId = activeModal.find('table').attr('id');
@@ -231,6 +231,17 @@ async function makeModalTemplate(modelName, templateType, searchType, defaultCol
                     },
                     success: function (r) {
 
+                        //getting selected values from previous modal keyword input (used for edit condition)
+                        let keywordValue = activeModal.find('input[name=Keyword]').val();
+                        if (keywordValue != '') {
+                            if (keywordValue.indexOf('||') > -1)
+                                selectedLookupIdList = keywordValue.split('||');
+                            else
+                                selectedLookupIdList.push(keywordValue);
+                        } else
+                            selectedLookupIdList = [];
+                        //
+
                         let htmlObject = $($.parseHTML(r)),
                             cardBody = htmlObject.find('.card-body'),
                             cardFooter = htmlObject.find('.card-footer');
@@ -246,6 +257,15 @@ async function makeModalTemplate(modelName, templateType, searchType, defaultCol
                             $.each(cardBody.find('table tbody input[type=checkbox]'), (i, v) => {
                                 $(v).attr('onchange', 'tableCheckboxHandler(this)');
                             });
+
+                        //processing selected Ids
+                        if (selectedLookupIdList.length > 0) {
+                            let checkBoxes = cardBody.find('table tbody input[type=checkbox]');
+                            $.each(checkBoxes, (i, v) => {
+                                if (selectedLookupIdList.findIndex(a => a == $(v).val()) > -1)
+                                    $(v).attr('checked', true);
+                            });
+                        }
 
                         let htmlStr = '<div class="body mt-3">' + cardBody.html() + '</div>';
 
@@ -388,7 +408,7 @@ async function makeModalTemplate(modelName, templateType, searchType, defaultCol
                                 <option value="<eq">&lt;=</option>`;
         } else if (selectedColumnType == "int" || selectedColumnType == "long" || selectedColumnType == "DateTime") {
             options = `<option value="eq">${translate('Equals to')}</option>
-                                ${selectedColumnType != 'DateTime' ? `<option value="null">${translate('Equals to Empty')}</option>` : ''}
+                                <option value="null">${translate('Equals to Empty')}</option>
                                 <option value=">">></option>
                                 <option value="<">&lt;</option>
                                 <option value=">eq">>=</option>
@@ -401,7 +421,7 @@ async function makeModalTemplate(modelName, templateType, searchType, defaultCol
                                 ${selectedRelationType == SystemModelPropertyRelationType.none ? '<option value="%a%">' + translate('Contains') + '</option>' : ''}
                                 <option value="a%">${translate('Start with')}</option>
                                 <option value="%a">${translate('End with')}</option>
-                                <option value="null">${translate('Equals to Empty')}</option>
+                                ${selectedRelationType == SystemModelPropertyRelationType.none || selectedRelationType == SystemModelPropertyRelationType.many ? `<option value="null">${translate('Equals to Empty')}</option>` : ''}
                                 <option value=">">></option>
                                 <option value="<">&lt;</option>
                                 <option value=">eq">>=</option>
@@ -477,7 +497,8 @@ async function makeModalTemplate(modelName, templateType, searchType, defaultCol
                 formContentTemplate = `
                     <div class="form-row">
                         <div class="col-auto">
-                            <a class="btn btn-outline-primary btn-sm" onclick="searchInRelation('${selectedColumnType}', ${searchType == GlobalSearchType.initial ? GlobalSearchType.notInitial : GlobalSearchType.notInitialLookup})">${translate('See More')}</a>
+                            <a class="btn btn-outline-primary btn-sm" onclick="searchInRelation('${selectedColumnType}', ${(currentSearchType == GlobalSearchType.notInitial || currentSearchType == GlobalSearchType.notInitialLookup) ?
+                        currentSearchType : currentSearchType == GlobalSearchType.initial ? GlobalSearchType.notInitial : GlobalSearchType.notInitialLookup})">${translate('See More')}</a>
                         </div>
                         <div class="col">
                             <input name="Keyword" class="form-control form-control-sm" type="text" placeholder="${translate('Type here...')}">
@@ -654,8 +675,9 @@ function makeTypeSelectOptions(colType, colRelType) {
             '<div class="col"><select name="Day" class="form-control form-control-sm" onchange="checkAdvancedSearchDay(this)">' + dayOptions + '</select></div>' +
             '<div class="col-auto"><a class="btn btn-primary btn-sm" onclick="setTodayForAdvancedSearchDate(this)">' + translate('Today') + '</a></div>' +
             '</div>';
-        searchType = '<option value="eq" selected="selected">' + translate('Equals to') + '</option>' +
-            '<option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>';
+        searchType = `<option value="eq" selected="selected">${translate('Equals to')}</option>
+                                <option value="null">${translate('Equals to Empty')}</option>
+                                <option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>`;
     }
     else {
         if (colRelType == SystemModelPropertyRelationType.none) {
@@ -701,6 +723,7 @@ ${(currentSearchType == GlobalSearchType.notInitial || currentSearchType == Glob
             searchType = `<option value="eq">${translate('Equals to')}</option>
 <option value="a%">${translate('Start with')}</option>
 <option value="%a">${translate('End with')}</option>
+${colRelType == SystemModelPropertyRelationType.many ? `<option value="null">${translate('Equals to Empty')}</option>` : ''}
 <option value=">">></option><option value="<"><</option><option value=">eq">>=</option><option value="<eq"><=</option>`;
         }
     }
@@ -709,14 +732,19 @@ ${(currentSearchType == GlobalSearchType.notInitial || currentSearchType == Glob
 }
 
 async function searchInRelation(columnType, searchType) {
-    const columnName = columnType.replace('ICollection<', '').replace('>', '').replace('List<', ''),
-        data = await makeModalTemplate(columnName, GlobalSearchTemplateType.full, searchType);
+    try {
+        const columnName = columnType.replace('ICollection<', '').replace('>', '').replace('List<', ''),
+            data = await makeModalTemplate(columnName, GlobalSearchTemplateType.full, searchType);
 
-    $('body').append(data.Template);
-    modalName = '#' + data.ModalName;
-    activeModal = $(modalName);
+        $('body').append(data.Template);
+        modalName = '#' + data.ModalName;
+        activeModal = $(modalName);
 
-    await showSearchModal();
+        await showSearchModal();
+    }
+    catch (e) {
+        activeModalCount = $('.modal[data-model]').length;
+    }
 }
 
 async function globalLookup(modelName, placeHolderObj, hiddenInputObj) {
@@ -1015,7 +1043,7 @@ ${formType == SearchFormContentType.SearchForm ?
                                 <option value="<eq" ${type == '<eq' ? 'selected="selected"' : ''}>&lt;=</option>`;
     } else if (columnType == "int" || columnType == "long" || columnType == "DateTime") {
         options = `<option value="eq" ${type == 'eq' ? 'selected="selected"' : ''}>${translate('Equals to')}</option>
-                                ${columnType != 'DateTime' ? `<option value="null" ${type == 'null' ? 'selected="selected"' : ''}>${translate('Equals to Empty')}</option>` : ''}
+                                <option value="null" ${type == 'null' ? 'selected="selected"' : ''}>${translate('Equals to Empty')}</option>
                                 <option value=">" ${type == '>' ? 'selected="selected"' : ''}>></option>
                                 <option value="<" ${type == '<' ? 'selected="selected"' : ''}>&lt;</option>
                                 <option value=">eq" ${type == '>eq' ? 'selected="selected"' : ''}>>=</option>
@@ -1024,13 +1052,11 @@ ${formType == SearchFormContentType.SearchForm ?
         options = `<option value="%a%" ${type == '%a%' ? 'selected="selected"' : ''}>${translate('Contains')}</option>`;
     } else {
         options = `<option value="eq" ${type == 'eq' ? 'selected="selected"' : ''}>${translate('Equals to')}</option>
-                                <option value="null" ${type == 'null' ? 'selected="selected"' : ''}>${translate('Equals to Empty')}</option>`;
-
-        if (relationType == SystemModelPropertyRelationType.none)
-            options += `<option value="%a%" ${type == '%a%' ? 'selected="selected"' : ''}>${translate('Contains')}</option>`;
-
-        options += `<option value="a%" ${type == 'a%' ? 'selected="selected"' : ''}>${translate('Start with')}</option>
+                                <option value="null" ${type == 'null' ? 'selected="selected"' : ''}>${translate('Equals to Empty')}</option>
+                                ${relationType == SystemModelPropertyRelationType.none ? `<option value="=null">${translate('Contains')}</option>` : ''}
+                                <option value="a%" ${type == 'a%' ? 'selected="selected"' : ''}>${translate('Start with')}</option>
                                 <option value="%a" ${type == '%a' ? 'selected="selected"' : ''}>${translate('End with')}</option>
+                                ${relationType == SystemModelPropertyRelationType.none || relationType == SystemModelPropertyRelationType.many ? `<option value="null" ${type == 'null' ? 'selected="selected"' : ''}>${translate('Equals to Empty')}</option>` : ''}
                                 <option value=">" ${type == '>' ? 'selected="selected"' : ''}>></option>
                                 <option value="<" ${type == '<' ? 'selected="selected"' : ''}>&lt;</option>
                                 <option value=">eq" ${type == '>eq' ? 'selected="selected"' : ''}>>=</option>
@@ -1127,7 +1153,8 @@ ${formType == SearchFormContentType.SearchForm ?
             formContentTemplate = `
                     <div class="form-row">
                         <div class="col-auto">
-                            <a class="btn btn-outline-primary btn-sm" onclick="searchInRelation('${columnType}', ${currentSearchType})">${translate('See More')}</a>
+                            <a class="btn btn-outline-primary btn-sm" onclick="searchInRelation('${columnType}', ${currentSearchType == GlobalSearchType.initial ? GlobalSearchType.notInitial :
+                    currentSearchType == GlobalSearchType.initialLookup ? GlobalSearchType.notInitialLookup : currentSearchType})">${translate('See More')}</a>
                         </div>
                         <div class="col">
                             <input name="Keyword" class="form-control form-control-sm" type="text" placeholder="${translate('Type here...')}" value="${keyword}">
@@ -1341,9 +1368,9 @@ async function getTableData(data) {
                     setToLocalStorageWithExpiry(tableCacheName,
                         {
                             Input: $(`#${currentTableId}`).next().val(),
-                            PageSize: cache.PageSize,
-                            SortColumn: cache.SortColumn,
-                            SortType: cache.SortType,
+                            PageSize: data.PageSize != cache.PageSize ? data.PageSize : cache.pageSize,
+                            SortColumn: data.ColumnName != cache.SortColumn ? data.ColumnName : cache.SortColumn,
+                            SortType: data.SortType != cache.SortType ? data.SortType : cache.SortType,
                             EditController: cache.EditController
                         },
                         20);
@@ -1368,7 +1395,7 @@ async function getTableData(data) {
                 if (cardFooter.length > 0) {
                     //removing page size select
                     cardFooter.find('.w45p').parent().remove();
-                            //
+                    //
                     htmlStr += '<div class="footer mt-3">' + cardFooter.html() + '</div>';
                 }
 
@@ -1424,8 +1451,10 @@ async function submitSearch() {
         }
 
 
-    } else 
+    } else
         await getTableData(new PageDataModel(lastSortColumn == '' ? 'reset' : lastSortColumn, tbl.data('sort-type'), tbl.data('page-size'), 1, tbl.data('edit-controller'), JSON.stringify(result)));
+
+    selectedLookupIdList = [];
 }
 
 function refreshTable(table) {
@@ -1504,7 +1533,7 @@ function advancedSearchPagingHandler(data, status, xhr) {
         if (cardFooter.length > 0) {
             //removing page size select
             cardFooter.find('.w45p').parent().remove();
-                            //
+            //
             htmlStr += '<div class="footer mt-3">' + cardFooter.html() + '</div>';
         }
 
@@ -1515,7 +1544,7 @@ function advancedSearchPagingHandler(data, status, xhr) {
             let checkBoxes = activeModal.find('#append table tbody input[type=checkbox]');
             $.each(checkBoxes, (i, v) => {
                 if (selectedLookupIdList.findIndex(a => a == $(v).val()) > -1)
-                    $(v).prop('checked', true);
+                    $(v).attr('checked', true);
             });
         }
     }
@@ -1664,10 +1693,10 @@ function searchButtonHandler() {
     let btn = $(`#${currentTableId}`).parents('.card').find('button.search-btn'),
         cache = getLocalStorageValueWithExpiry(tableCacheName);
 
-    if (cache.Input != null && cache.Input != '' && !btn.hasClass('active'))
+    if (cache != null && cache.Input != '' && !btn.hasClass('active'))
         btn.addClass('active');
 
-    if (cache.Input == null && cache.Input == '')
+    if (cache == null || cache.Input == '')
         btn.removeClass('active');
 }
 

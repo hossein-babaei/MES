@@ -44,6 +44,11 @@ namespace MES.Controllers
             _userManager = userManager;
         }
 
+        public async Task<IActionResult> UpdateUserPermissions()
+        {
+            return Ok("Done");
+        }
+
         [HttpGet]
         public async Task<IActionResult> UpdateDatabaseViewTable()
         {
