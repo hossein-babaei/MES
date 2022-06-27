@@ -60,14 +60,17 @@ namespace MES.Infra.Data.Repository.Helpers
             Expression itemResult = null;
 
 
-            var @operator = OperatorComparer.Contains;
+            var @operator = ExpressionOperatorComparer.Contains;
             var AndOrCondition = searchInputModel.Glue;
 
             foreach (var searchItemModel in searchInputModel.Items)
             {
                 @operator = SetOperator(@operator, searchItemModel);
 
-                itemResult = ExpressionBuilder.BuildPredicate<Model>(systemModels, parameterExpression, @operator, searchItemModel.Keyword, searchItemModel.RelationType, searchItemModel.ColumnType, searchItemModel.Column);
+                if (searchItemModel.RelationType == SystemModelPropertyRelationType.Many)
+                    itemResult = ExpressionBuilder.BuildPredicate<Model>(systemModels, parameterExpression, @operator, searchItemModel.Keyword, searchItemModel.RelationType, searchItemModel.ColumnType, false, searchItemModel.Column, "Id");
+                else
+                    itemResult = ExpressionBuilder.BuildPredicate<Model>(systemModels, parameterExpression, @operator, searchItemModel.Keyword, searchItemModel.RelationType, searchItemModel.ColumnType, false, searchItemModel.Column);
 
                 if (AndOrCondition.Equals(String.Empty))
                     return itemResult;
@@ -93,37 +96,37 @@ namespace MES.Infra.Data.Repository.Helpers
             return result;
         }
 
-        private static OperatorComparer SetOperator(OperatorComparer @operator, ItemsModel searchItemModel)
+        private static ExpressionOperatorComparer SetOperator(ExpressionOperatorComparer @operator, ItemsModel searchItemModel)
         {
             switch (searchItemModel.Operator)
             {
                 case "%a%":
-                    @operator = OperatorComparer.Contains;
+                    @operator = ExpressionOperatorComparer.Contains;
                     break;
                 case "a%":
-                    @operator = OperatorComparer.EndsWith;
+                    @operator = ExpressionOperatorComparer.EndsWith;
                     break;
                 case "%a":
-                    @operator = OperatorComparer.EndsWith;
+                    @operator = ExpressionOperatorComparer.EndsWith;
                     break;
                 case "eq":
                 case "=":
-                    @operator = OperatorComparer.Equals;
+                    @operator = ExpressionOperatorComparer.Equals;
                     break;
                 case ">":
-                    @operator = OperatorComparer.GreaterThan;
+                    @operator = ExpressionOperatorComparer.GreaterThan;
                     break;
                 case "<":
-                    @operator = OperatorComparer.LessThan;
+                    @operator = ExpressionOperatorComparer.LessThan;
                     break;
                 case ">eq":
-                    @operator = OperatorComparer.GreaterThanOrEqual;
+                    @operator = ExpressionOperatorComparer.GreaterThanOrEqual;
                     break;
                 case "<eq":
-                    @operator = OperatorComparer.LessThanOrEqual;
+                    @operator = ExpressionOperatorComparer.LessThanOrEqual;
                     break;
                 case null:
-                    @operator = OperatorComparer.IsNullOrWhiteSpace;
+                    @operator = ExpressionOperatorComparer.IsNullOrWhiteSpace;
                     break;
                 default:
                     break;

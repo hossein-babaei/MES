@@ -1,4 +1,6 @@
-﻿namespace MES.Application.Library.Enums
+﻿using System.Linq.Expressions;
+
+namespace MES.Application.Library.Enums
 {
     /// <summary>
     /// Type of notifications that send to views
@@ -350,5 +352,26 @@
         Datepicker,
         Lookup,
         Textbox
+    }
+
+    public enum ExpressionOperatorComparer
+    {
+        Contains,
+        StartsWith,
+        EndsWith,
+        Equals = ExpressionType.Equal,
+        GreaterThan = ExpressionType.GreaterThan,
+        GreaterThanOrEqual = ExpressionType.GreaterThanOrEqual,
+        LessThan = ExpressionType.LessThan,
+        LessThanOrEqual = ExpressionType.LessThanOrEqual,
+        NotEqual = ExpressionType.NotEqual,
+        IsNullOrWhiteSpace
+    }
+
+    public enum ExpressionHasDatePart
+    {
+        Year,
+        Month,
+        Day
     }
 }
