@@ -94,7 +94,7 @@ namespace MES.Application.Services.System
         public async Task<IPagedList<SystemTranslateManagementViewModel>> GetManagementData(PagedListRequestModel requestModel)
         {
             var a = _repository.Get(o => o.SystemType == SystemTranslateSystemTypes.AnnotationDisplayName);
-            return await _repository.Get(_advancedSearch.MakeExpression<SystemTranslate>(requestModel, nameof(SystemTranslate.Key), "desc")).Include(a => a.SystemLanguage).AsNoTracking()
+            return await _repository.Get(_advancedSearch.MakeExpression<SystemTranslate>(requestModel, nameof(SystemTranslate.Id), "desc")).Include(a => a.SystemLanguage).AsNoTracking()
                 .ProjectTo<SystemTranslateManagementViewModel>(_autoMapper.ConfigurationProvider)
                 .OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }

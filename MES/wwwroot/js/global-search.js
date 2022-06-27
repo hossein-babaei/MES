@@ -1461,6 +1461,14 @@ function advancedSearchPagingHandler(data, status, xhr) {
         cardBody = htmlObject.find('.card-body'),
         cardFooter = htmlObject.find('.card-footer');
 
+    //appending arrow template
+    let colName = cardBody.find('table').data('sort-column');
+    if (colName != 'reset')
+        if (cardBody.find('table').data('sort-type') == 'asc')
+            cardBody.find('table.sortable th[data-col=' + colName + ']').append(ascIcon);
+        else
+            cardBody.find('table.sortable th[data-col=' + colName + ']').append(descIcon);
+
     if (activeModalCount <= 1 && currentSearchType == GlobalSearchType.initial) {
 
         if (cardHeader.length > 0)
@@ -1478,14 +1486,6 @@ function advancedSearchPagingHandler(data, status, xhr) {
         goUp();
 
     } else {
-
-        //appending arrow template
-        let colName = cardBody.find('table').data('col');
-        if (colName != 'reset')
-            if (cardBody.find('table').data('sort-type') == 'asc')
-                cardBody.find('table.sortable th[data-col=' + colName + ']').append(ascIcon);
-            else
-                cardBody.find('table.sortable th[data-col=' + colName + ']').append(descIcon);
 
         cardBody.find('table').addClass(['table-hover', 'mt-3', 'mb-0']).removeClass('m-0');
         cardBody.find('table .d-none').removeClass('d-none');
