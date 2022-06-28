@@ -1,4 +1,5 @@
-﻿using MES.Domain.Models;
+﻿using MES.Application.Interfaces;
+using MES.Domain.Models;
 using MES.Infra.Data.Context;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -17,9 +18,12 @@ namespace MES.Api.Controllers
     public class SecurityTreeUpdateController : ControllerBase
     {
         private readonly ApplicationDbContext db;
-        public SecurityTreeUpdateController(ApplicationDbContext context)
+        private readonly IExecuteSqlRawAsyncService _executeSqlRaw;
+
+        public SecurityTreeUpdateController(ApplicationDbContext context, IExecuteSqlRawAsyncService executeSqlRaw)
         {
             db = context;
+            _executeSqlRaw = executeSqlRaw;
         }
 
         private enum SystemPermissionTypes
@@ -41,11 +45,14 @@ namespace MES.Api.Controllers
 
 
         [HttpPut]
-        public async Task<StatusCodeResult> ResolveChanges()
+        public async Task<StatusCodeResult> ResolveChanges(Application.Library.Enums.SystemPermissionTypes permissionTypeForNewNodes)
         {
             var modules = await db.SystemModule.AsNoTracking().ToListAsync();
             var subModules = await db.SystemSubModule.AsNoTracking().ToListAsync();
             var functions = await db.SystemFunction.AsNoTracking().ToListAsync();
+            var models = await db.SystemModel.Include(a => a.SystemFunctionModels_SystemModelId).AsNoTracking().ToListAsync();
+            var functionModel = await db.SystemFunctionModel.AsNoTracking().ToListAsync();
+            var modelProperties = await db.SystemModelProperties.AsNoTracking().ToListAsync();
 
             var userPermissions = await db.SystemSecurityUserPermissions.Include(a => a.Parent).Include(a => a.Types_UserPermissionId).ToListAsync();
             var users = await db.Users.AsNoTracking().ToListAsync();
@@ -102,6 +109,14 @@ namespace MES.Api.Controllers
                 if (deprecedPermissionsWithFunc.Any())
                     userPermissionsToRemove.AddRange(deprecedPermissionsWithFunc);
 
+                var deprecedPermissionsWithModel = thisUserPermissions.Where(a => a.ModelId.HasValue && !models.Select(a => a.Id).Contains(a.ModelId.Value));
+                if (deprecedPermissionsWithModel.Any())
+                    userPermissionsToRemove.AddRange(deprecedPermissionsWithModel);
+
+                var deprecedPermissionsWithModelProperty = thisUserPermissions.Where(a => a.ModelPropertyId.HasValue && !modelProperties.Select(a => a.Id).Contains(a.ModelPropertyId.Value));
+                if (deprecedPermissionsWithModelProperty.Any())
+                    userPermissionsToRemove.AddRange(deprecedPermissionsWithModelProperty);
+
 
                 //handling create
                 var newModules = modules.Where(a => !thisUserPermissions.Where(a => a.ModuleId.HasValue).Select(a => a.ModuleId.Value).Contains(a.Id)).Select(a => a.Id);
@@ -112,6 +127,7 @@ namespace MES.Api.Controllers
                     {
                         var newItem = new SystemSecurityUserPermission
                         {
+                           TreeId = "/",
                             ModuleId = nm,
                             UserId = user.Id,
                             RolePermissionType = ((byte)SystemPermissionTypes.Deny).ToString()
@@ -121,7 +137,7 @@ namespace MES.Api.Controllers
                             new SystemSecurityUserPermissionType
                             {
                                 SystemSecurityUserPermission = newItem,
-                                Type = (Application.Library.Enums.SystemPermissionTypes)SystemPermissionTypes.NotSet
+                                Type = permissionTypeForNewNodes
                             }
                         };
                         userPermissionsToAdd.Add(newItem);
@@ -135,6 +151,7 @@ namespace MES.Api.Controllers
                     {
                         var newItem = new SystemSecurityUserPermission
                         {
+                           TreeId = "/",
                             Parent = userPermissionsToAdd.Any(a => a.ModuleId.Equals(ns.ModuleId) && a.UserId.Equals(user.Id)) ?
                             userPermissionsToAdd.Single(a => a.ModuleId.Equals(ns.ModuleId) && a.UserId.Equals(user.Id)) : thisUserPermissions.Single(a => a.ModuleId.Equals(ns.ModuleId)),
                             SubModuleId = ns.Id,
@@ -146,7 +163,7 @@ namespace MES.Api.Controllers
                             new SystemSecurityUserPermissionType
                             {
                                 SystemSecurityUserPermission = newItem,
-                                Type = (Application.Library.Enums.SystemPermissionTypes)SystemPermissionTypes.NotSet
+                                Type = permissionTypeForNewNodes
                             }
                         };
                         userPermissionsToAdd.Add(newItem);
@@ -160,21 +177,104 @@ namespace MES.Api.Controllers
                     {
                         var newItem = new SystemSecurityUserPermission
                         {
+                           TreeId = "/",
                             Parent = userPermissionsToAdd.Any(a => a.SubModuleId.Equals(nf.SubModuleId) && a.UserId.Equals(user.Id)) ?
                             userPermissionsToAdd.Single(a => a.SubModuleId.Equals(nf.SubModuleId) && a.UserId.Equals(user.Id)) : thisUserPermissions.Single(a => a.SubModuleId.Equals(nf.SubModuleId)),
                             FunctionId = nf.Id,
                             UserId = user.Id,
-                            RolePermissionType = ((Application.Library.Enums.SystemPermissionTypes)SystemPermissionTypes.Deny).ToString()
+                            RolePermissionType = ((byte)SystemPermissionTypes.Deny).ToString()
                         };
                         newItem.Types_UserPermissionId = new List<SystemSecurityUserPermissionType>
                         {
                             new SystemSecurityUserPermissionType
                             {
                                 SystemSecurityUserPermission = newItem,
-                                Type = (Application.Library.Enums.SystemPermissionTypes)SystemPermissionTypes.NotSet
+                                Type = permissionTypeForNewNodes
                             }
                         };
                         userPermissionsToAdd.Add(newItem);
+                    }
+                }
+
+                var newModels = models.Where(a => !thisUserPermissions.Where(a => a.ModelId.HasValue).Select(a => a.ModelId.Value).Contains(a.Id)).Select(a => new { a.Id, a.SystemFunctionModels_SystemModelId });
+                if (newModels.Any())
+                {
+                    foreach (var nm in newModels)
+                    {
+                        foreach (var nmFunc in nm.SystemFunctionModels_SystemModelId)
+                        {
+                            var newItem = new SystemSecurityUserPermission
+                            {
+                               TreeId = "/",
+                                Parent = userPermissionsToAdd.Any(a => a.FunctionId.Equals(nmFunc.SystemFunctionId) && a.UserId.Equals(user.Id)) ?
+                                userPermissionsToAdd.Single(a => a.FunctionId.Equals(nmFunc.SystemFunctionId) && a.UserId.Equals(user.Id)) : thisUserPermissions.Single(a => a.FunctionId.Equals(nmFunc.SystemFunctionId)),
+                                ModelId = nm.Id,
+                                UserId = user.Id,
+                                RolePermissionType = ((byte)SystemPermissionTypes.Deny).ToString()
+                            };
+                            newItem.Types_UserPermissionId = new List<SystemSecurityUserPermissionType>
+                        {
+                            new SystemSecurityUserPermissionType
+                            {
+                                SystemSecurityUserPermission = newItem,
+                                Type = permissionTypeForNewNodes
+                            }
+                        };
+                            userPermissionsToAdd.Add(newItem);
+                        }
+                    }
+                }
+
+                var newModelProperties = modelProperties.Where(a => !thisUserPermissions.Where(a => a.ModelPropertyId.HasValue).Select(a => a.ModelPropertyId.Value).Contains(a.Id)).Select(a => new { a.Id, a.SystemModelId });
+                if (newModelProperties.Any())
+                {
+                    foreach (var nmp in newModelProperties)
+                    {
+                        var currentUserPermissionsWithModel = thisUserPermissions.Where(a => a.ModelId.HasValue && a.ModelId.Value.Equals(nmp.SystemModelId)).ToList();
+
+                        foreach (var item in currentUserPermissionsWithModel)
+                        {
+                            var newItem = new SystemSecurityUserPermission
+                            {
+                               TreeId = "/",
+                                Parent = item,
+                                ModelPropertyId = nmp.Id,
+                                UserId = user.Id,
+                                RolePermissionType = ((byte)SystemPermissionTypes.Deny).ToString()
+                            };
+                            newItem.Types_UserPermissionId = new List<SystemSecurityUserPermissionType>
+                        {
+                            new SystemSecurityUserPermissionType
+                            {
+                                SystemSecurityUserPermission = newItem,
+                                Type = permissionTypeForNewNodes
+                            }
+                        };
+                            userPermissionsToAdd.Add(newItem);
+                        }
+
+                        var toCreateUserPermissionsWithModel = userPermissionsToAdd.Where(a => a.ModelId.HasValue && a.ModelId.Value.Equals(nmp.SystemModelId) && a.UserId.Equals(user.Id)).ToList();
+
+                        foreach (var item in toCreateUserPermissionsWithModel)
+                        {
+                            var newItem = new SystemSecurityUserPermission
+                            {
+                               TreeId = "/",
+                                Parent = item,
+                                ModelPropertyId = nmp.Id,
+                                UserId = user.Id,
+                                RolePermissionType = ((byte)SystemPermissionTypes.Deny).ToString()
+                            };
+                            newItem.Types_UserPermissionId = new List<SystemSecurityUserPermissionType>
+                        {
+                            new SystemSecurityUserPermissionType
+                            {
+                                SystemSecurityUserPermission = newItem,
+                                Type = permissionTypeForNewNodes
+                            }
+                        };
+                            userPermissionsToAdd.Add(newItem);
+                        }
                     }
                 }
             }
@@ -256,6 +356,14 @@ namespace MES.Api.Controllers
                 if (deprecedPermissionsWithFunc.Any())
                     rolePermissionsToRemove.AddRange(deprecedPermissionsWithFunc);
 
+                var deprecedPermissionsWithModel = thisRolePermissions.Where(a => a.ModelId.HasValue && !models.Select(a => a.Id).Contains(a.ModelId.Value));
+                if (deprecedPermissionsWithModel.Any())
+                    rolePermissionsToRemove.AddRange(deprecedPermissionsWithModel);
+
+                var deprecedPermissionsWithModelProperty = thisRolePermissions.Where(a => a.ModelPropertyId.HasValue && !modelProperties.Select(a => a.Id).Contains(a.ModelPropertyId.Value));
+                if (deprecedPermissionsWithModelProperty.Any())
+                    rolePermissionsToRemove.AddRange(deprecedPermissionsWithModelProperty);
+
                 //handling create
                 var newModules = modules.Where(a => !thisRolePermissions.Where(a => a.ModuleId.HasValue).Select(a => a.ModuleId.Value).Contains(a.Id)).Select(a => a.Id);
                 if (newModules.Any())
@@ -264,6 +372,7 @@ namespace MES.Api.Controllers
                     {
                         var newItem = new SystemSecurityRolePermission
                         {
+                           TreeId = "/",
                             ModuleId = nm,
                             RoleId = role.Id,
                         };
@@ -286,6 +395,7 @@ namespace MES.Api.Controllers
                     {
                         var newItem = new SystemSecurityRolePermission
                         {
+                           TreeId = "/",
                             Parent = rolePermissionsToAdd.Any(a => a.ModuleId.Equals(ns.ModuleId) && a.RoleId.Equals(role.Id)) ?
                             rolePermissionsToAdd.Single(a => a.ModuleId.Equals(ns.ModuleId) && a.RoleId.Equals(role.Id)) : thisRolePermissions.Single(a => a.ModuleId.Equals(ns.ModuleId)),
                             SubModuleId = ns.Id,
@@ -310,6 +420,7 @@ namespace MES.Api.Controllers
                     {
                         var newItem = new SystemSecurityRolePermission
                         {
+                           TreeId = "/",
                             Parent = rolePermissionsToAdd.Any(a => a.SubModuleId.Equals(nf.SubModuleId) && a.RoleId.Equals(role.Id)) ?
                             rolePermissionsToAdd.Single(a => a.SubModuleId.Equals(nf.SubModuleId) && a.RoleId.Equals(role.Id)) : thisRolePermissions.Single(a => a.SubModuleId.Equals(nf.SubModuleId)),
                             FunctionId = nf.Id,
@@ -324,6 +435,85 @@ namespace MES.Api.Controllers
                             }
                         };
                         rolePermissionsToAdd.Add(newItem);
+                    }
+                }
+
+                var newModels = models.Where(a => !thisRolePermissions.Where(a => a.ModelId.HasValue).Select(a => a.ModelId.Value).Contains(a.Id)).Select(a => new { a.Id, a.SystemFunctionModels_SystemModelId });
+                if (newModels.Any())
+                {
+                    foreach (var nm in newModels)
+                    {
+                        foreach (var nmFunc in nm.SystemFunctionModels_SystemModelId)
+                        {
+                            var newItem = new SystemSecurityRolePermission
+                            {
+                               TreeId = "/",
+                                Parent = rolePermissionsToAdd.Any(a => a.FunctionId.Equals(nmFunc.SystemFunctionId) && a.RoleId.Equals(role.Id)) ?
+                                rolePermissionsToAdd.Single(a => a.FunctionId.Equals(nmFunc.SystemFunctionId) && a.RoleId.Equals(role.Id)) : thisRolePermissions.Single(a => a.FunctionId.Equals(nmFunc.SystemFunctionId)),
+                                ModelId = nm.Id,
+                                RoleId = role.Id
+                            };
+                            newItem.Types_RolePermissionId = new List<SystemSecurityRolePermissionType>
+                        {
+                            new SystemSecurityRolePermissionType
+                            {
+                                SystemSecurityRolePermission = newItem,
+                                Type = (Application.Library.Enums.SystemPermissionTypes)SystemPermissionTypes.NotSet
+                            }
+                        };
+                            rolePermissionsToAdd.Add(newItem);
+                        }
+                    }
+                }
+
+                var newModelProperties = modelProperties.Where(a => !thisRolePermissions.Where(a => a.ModelPropertyId.HasValue).Select(a => a.ModelPropertyId.Value).Contains(a.Id)).Select(a => new { a.Id, a.SystemModelId });
+                if (newModelProperties.Any())
+                {
+                    foreach (var nmp in newModelProperties)
+                    {
+                        var currentUserPermissionsWithModel = thisRolePermissions.Where(a => a.ModelId.HasValue && a.ModelId.Value.Equals(nmp.SystemModelId)).ToList();
+
+                        foreach (var item in currentUserPermissionsWithModel)
+                        {
+                            var newItem = new SystemSecurityRolePermission
+                            {
+                               TreeId = "/",
+                                Parent = item,
+                                ModelPropertyId = nmp.Id,
+                                RoleId = role.Id
+                            };
+                            newItem.Types_RolePermissionId = new List<SystemSecurityRolePermissionType>
+                        {
+                            new SystemSecurityRolePermissionType
+                            {
+                                SystemSecurityRolePermission = newItem,
+                                Type = (Application.Library.Enums.SystemPermissionTypes)SystemPermissionTypes.NotSet
+                            }
+                        };
+                            rolePermissionsToAdd.Add(newItem);
+                        }
+
+                        var toCreateUserPermissionsWithModel = rolePermissionsToAdd.Where(a => a.ModelId.HasValue && a.ModelId.Value.Equals(nmp.SystemModelId) && a.RoleId.Equals(role.Id)).ToList();
+
+                        foreach (var item in toCreateUserPermissionsWithModel)
+                        {
+                            var newItem = new SystemSecurityRolePermission
+                            {
+                               TreeId = "/",
+                                Parent = item,
+                                ModelPropertyId = nmp.Id,
+                                RoleId = role.Id
+                            };
+                            newItem.Types_RolePermissionId = new List<SystemSecurityRolePermissionType>
+                        {
+                            new SystemSecurityRolePermissionType
+                            {
+                                SystemSecurityRolePermission = newItem,
+                                Type = (Application.Library.Enums.SystemPermissionTypes)SystemPermissionTypes.NotSet
+                            }
+                        };
+                            rolePermissionsToAdd.Add(newItem);
+                        }
                     }
                 }
             }
@@ -360,6 +550,8 @@ namespace MES.Api.Controllers
                     return StatusCode(502);
                 }
             }
+            await _executeSqlRaw.CreateSecurityUserPermissionTreeId();
+            await _executeSqlRaw.CreateSecurityRolePermissionTreeId();
 
             return Ok();
         }

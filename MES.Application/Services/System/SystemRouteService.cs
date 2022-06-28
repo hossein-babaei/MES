@@ -72,7 +72,9 @@ namespace MES.Application.Services.System
 
         public async Task<List<SystemRouteWithFunctionViewModel>> GetSystemRouteWithFunctionName()
         {
-            return await _repository.Get().AsNoTracking().Include(a => a.SystemFunction).ProjectTo<SystemRouteWithFunctionViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
+            return await _repository.Get().AsNoTracking().Include(a => a.SystemFunction)
+                .Where(a => a.FunctionId.HasValue ? !a.SystemFunction.ValidTo.HasValue : true)
+                .ProjectTo<SystemRouteWithFunctionViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
 
         public async Task<List<SystemRouteWithFunctionModel>> SystemRouteWithFunction(string languageName)

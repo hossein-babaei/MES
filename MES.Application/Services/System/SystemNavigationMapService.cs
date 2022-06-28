@@ -131,7 +131,8 @@ namespace MES.Application.Services.System
 
         public async Task<List<SystemNavigationMapViewModel>> GetListByTypeId(long typeId, int nodeLevelLimit)
         {
-            return await _repository.Get().AsNoTracking().Where(a => a.TypeId.Equals(typeId) && a.TreeId.GetLevel() <= nodeLevelLimit)
+            return await _repository.Get().AsNoTracking().Where(a => a.TypeId.Equals(typeId) && a.TreeId.GetLevel() <= nodeLevelLimit).Include(a => a.SystemFunction)
+                .Where(a => a.FunctionId.HasValue ? !a.SystemFunction.ValidTo.HasValue : true)
                 .ProjectTo<SystemNavigationMapViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
         }
 

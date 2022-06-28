@@ -1,3 +1,6 @@
+using MES.Application.Interfaces;
+using MES.Application.Services;
+using MES.Domain.Interfaces.Helpers;
 using MES.Domain.Models;
 using MES.Infra.Data.Context;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -11,6 +14,9 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
+using MES.Infra.Data.Repository.Helpers;
+using MES.Infra.Data.Base;
+using System;
 
 namespace MES.Api
 {
@@ -33,7 +39,7 @@ namespace MES.Api
                     {
                         opt.UseHierarchyId();
                     }));
-
+            
             // For Identity
             services.AddIdentity<ApplicationUser, ApplicationRole>()
             .AddEntityFrameworkStores<ApplicationDbContext>()
@@ -84,6 +90,12 @@ namespace MES.Api
                 swagger.AddSecurityRequirement(new OpenApiSecurityRequirement {
                     { new OpenApiSecurityScheme { Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" } }, new string[] { } } });
             });
+
+            services.AddScoped<Func<ApplicationDbContext>>((provider) => () => provider.GetService<ApplicationDbContext>());
+            services.AddScoped<DbFactory>();
+
+            services.AddScoped<IExecuteSqlRawAsyncRepository, ExecuteSqlRawAsyncRepository>();
+            services.AddScoped<IExecuteSqlRawAsyncService, ExecuteSqlRawAsyncService>();
             //services.AddSwaggerGen(c =>
             //{
             //    c.SwaggerDoc("v1", new OpenApiInfo { Title = "MES.Api", Version = "v1" });
