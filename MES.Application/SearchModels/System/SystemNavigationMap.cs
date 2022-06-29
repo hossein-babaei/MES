@@ -1,11 +1,13 @@
 ﻿using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
+using MES.Domain.Models;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MES.Application.SearchModels
 {
+    [RelatedModel(nameof(SystemNavigationMap))]
     public class SystemNavigationMapSearchModel
     {
         public long Id { get; set; }
@@ -33,10 +35,16 @@ namespace MES.Application.SearchModels
         public SystemRouteSearchModel SystemSecurityRoute { get; set; }
     }
 
+    [RelatedModel(nameof(SystemNavigationMap))]
+    [SearchModelPath("/NavigationMap/NavigationMap_Search", "")]
     public class NavigationMapWithTranslateSearchModel
     {
         [SelectedByDefaultForSearch]
+        [LookupDisplayValue]
+        [LookupStatus]
         public string Title { get; set; }
+
+        [EnumDataType(typeof(NavigationMapTypes))]
         public NavigationMapTypes Type { get; set; }
         public string Url { get; set; }
         public int Sequence { get; set; }

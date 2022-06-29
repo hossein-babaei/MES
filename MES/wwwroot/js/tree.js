@@ -1,7 +1,9 @@
-﻿let treeContrainer = $('#tree-container'),
-    treeModel = treeContrainer.data('model'),
-    treeSource = treeContrainer.data('source'),
-    treeRouteParam = treeContrainer.data('route-params');
+﻿//treeContainer is defined in globalSearch.js
+//this file must import to document after globalSearch.js
+
+let treeModel = treeContainer.data('model'),
+    treeSource = treeContainer.data('source'),
+    treeRouteParam = treeContainer.data('route-params');
 
 function handleCheckbox(tag) {
     const isChecked = $(tag).is(':checked'),
@@ -22,7 +24,7 @@ function getTree(itemId = 0, level = -1, isCheckbox = false, checkboxValue = -1,
         data = $.extend({}, data, { 'itemId': checkboxValue, 'isChecked': isChecked });
 
     let draggable = false;
-    if (treeContrainer.find('table').data('draggable') == true)
+    if (treeContainer.find('table').data('draggable') == true)
         draggable = true;
 
     data = $.extend({}, data, { 'draggable': draggable });
@@ -36,7 +38,7 @@ function getTree(itemId = 0, level = -1, isCheckbox = false, checkboxValue = -1,
             blockUserAction();
         },
         success: function (r) {
-            treeContrainer.html(r);
+            treeContainer.html(r);
             if ($('.select2-multiple').length > 0) {
                 $('.select2-multiple').select2(
                     {
@@ -62,8 +64,8 @@ function getTree(itemId = 0, level = -1, isCheckbox = false, checkboxValue = -1,
 }
 
 function switchDrag(onDragStart = '', onDrop = '', onDragOver = '') {
-    let dragStatus = treeContrainer.find('table').data('draggable'),
-        tbl = treeContrainer.find('table');
+    let dragStatus = treeContainer.find('table').data('draggable'),
+        tbl = treeContainer.find('table');
     if (dragStatus == false) {
         tbl.data('draggable', true);
         tbl.find('thead tr').prepend('<th width="15px"></th>');
@@ -95,7 +97,7 @@ function drop(ev) {
 
     $.ajax({
         type: 'POST',
-        url: treeContrainer.find('table').data('drag-url'),
+        url: treeContainer.find('table').data('drag-url'),
         data: $.extend({}, treeRouteParam, {
             'cacheId': sessionStorage.getItem('serverCacheId'),
             'itemToMove': id.replace('nm-', ''),
@@ -106,7 +108,7 @@ function drop(ev) {
             blockUserAction();
         },
         success: function (r) {
-            treeContrainer.html(r);
+            treeContainer.html(r);
             if ($('.select2-multiple').length > 0) {
                 $('.select2-multiple').select2(
                     {

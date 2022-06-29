@@ -7,7 +7,7 @@
 
         }
 
-        public CreateSystemSearchModelCommand(string name, string path, string nameSpace, string searchPath, string autoCompletePath, string defaultSelectedProperty)
+        public CreateSystemSearchModelCommand(string name, string path, string nameSpace, string searchPath, string autoCompletePath, string defaultSelectedProperty, string relatedDomainModelName)
         {
             Name = name;
             Path = path;
@@ -15,6 +15,7 @@
             SearchPath = searchPath;
             AutoCompletePath = autoCompletePath;
             DefaultSelectedProperty = defaultSelectedProperty;
+            RelatedDomainModelName = relatedDomainModelName;
         }
     }
 }

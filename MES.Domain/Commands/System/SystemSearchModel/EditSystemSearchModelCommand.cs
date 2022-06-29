@@ -7,7 +7,7 @@
 
         }
 
-        public EditSystemSearchModelCommand(long id, string name, string path, string nameSpace, string searchPath, string autoCompletePath, string defaultSelectedProperty)
+        public EditSystemSearchModelCommand(long id, string name, string path, string nameSpace, string searchPath, string autoCompletePath, string defaultSelectedProperty, string relatedDomainModelName)
         {
             Id = id;
             Name = name;
@@ -16,6 +16,7 @@
             SearchPath = searchPath;
             AutoCompletePath = autoCompletePath;
             DefaultSelectedProperty = defaultSelectedProperty;
+            RelatedDomainModelName = relatedDomainModelName;
         }
     }
 }

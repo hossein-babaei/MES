@@ -1559,6 +1559,9 @@ namespace MES.Infra.Data.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
+                    b.Property<string>("RelatedDomainModelName")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("RowId")
                         .IsRequired()
                         .HasMaxLength(36)
@@ -1930,7 +1933,7 @@ namespace MES.Infra.Data.Migrations
                             NativeName = "English (United States)",
                             RegionShortName = "US",
                             RowId = "409f398b-5efd-4ab2-bd0c-36106b069fa6",
-                            RowVersion = new byte[] { 91 }
+                            RowVersion = new byte[] { 16 }
                         },
                         new
                         {
@@ -1943,7 +1946,7 @@ namespace MES.Infra.Data.Migrations
                             NativeName = "فارسی (ایران)",
                             RegionShortName = "IR",
                             RowId = "3f41223e-8e23-4d04-b2f4-cd109acf7ae8",
-                            RowVersion = new byte[] { 121 }
+                            RowVersion = new byte[] { 146 }
                         });
                 });
 
@@ -2312,7 +2315,7 @@ namespace MES.Infra.Data.Migrations
                             Id = 1L,
                             IsSystemic = true,
                             RowId = "072256ca-ff84-4b8f-814e-c5c6f994f19a",
-                            RowVersion = new byte[] { 230 },
+                            RowVersion = new byte[] { 118 },
                             Title = "Default"
                         });
                 });

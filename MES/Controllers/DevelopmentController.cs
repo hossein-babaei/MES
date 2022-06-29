@@ -246,6 +246,9 @@ namespace MES.Controllers
 
                         if (itemToAdd.SearchPath != item.SearchPath)
                             itemToAdd.SearchPath = item.SearchPath;
+
+                        if (itemToAdd.RelatedDomainModelName != item.RelatedDomainModelName)
+                            itemToAdd.RelatedDomainModelName = item.RelatedDomainModelName;
                     }
                     else
                     {
@@ -256,6 +259,7 @@ namespace MES.Controllers
                             Name = item.Name,
                             Path = item.Path,
                             Namespace = item.Namespace,
+                            RelatedDomainModelName = item.RelatedDomainModelName,
                             Properties_SystemSearchModelId = new List<SystemSearchModelProperty>(),
                             DefaultSelectedProperty = item.Properties.Any() ? !string.IsNullOrWhiteSpace(item.DefaultSelectedProperty) ? item.DefaultSelectedProperty : item.Properties.First().Name : ""
                         };

@@ -12,6 +12,7 @@ namespace MES.Application.Library.Models
         public string AutoCompletePath { get; set; }
         public string Namespace { get; set; }
         public string DefaultSelectedProperty { get; set; }
+        public string RelatedDomainModelName { get; set; }
         public string RowId { get; set; }
         public List<SystemSearchModelPropertyCacheModel> Properties { get; set; }
     }

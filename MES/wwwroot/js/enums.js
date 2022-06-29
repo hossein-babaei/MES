@@ -36,7 +36,8 @@ const GlobalSearchType = {
     'initial': 0,
     'notInitial': 1,
     'initialLookup': 2,
-    'notInitialLookup': 3
+    'notInitialLookup': 3,
+    'initialTree': 4
 };
 Object.freeze(GlobalSearchType);
 

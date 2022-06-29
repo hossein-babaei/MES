@@ -83,7 +83,8 @@ namespace ReadDirectoryTag
                     nameSpace = "",
                     enumName = "",
                     searchUrl = "",
-                    autoCompleteUrl = "";
+                    autoCompleteUrl = "",
+                    relatedModelName = "";
 
                 bool classFinded = false,
                     isForeignKey = false,
@@ -111,6 +112,15 @@ namespace ReadDirectoryTag
                         continue;
                     }
 
+                    if (thisLine.Contains("[RelatedModel"))
+                    {
+                        if (thisLine.Contains("nameof"))
+                            relatedModelName = thisLine.Replace("[RelatedModel(nameof(", "").Replace("))]", "");
+                        else
+                            relatedModelName = thisLine.Replace("[RelatedModel(", "").Replace(")]", "");
+                        continue;
+                    }
+
                     if (!classFinded)
                     {
                         if (!thisLine.Contains("public class"))
@@ -134,6 +144,7 @@ namespace ReadDirectoryTag
                                 Namespace = nameSpace,
                                 SearchPath = searchUrl,
                                 AutoCompletePath = autoCompleteUrl,
+                                RelatedDomainModelName = relatedModelName,
                                 Properties = new List<SearchModelProperties>()
                             };
 

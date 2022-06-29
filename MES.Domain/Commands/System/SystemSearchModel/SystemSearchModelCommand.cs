@@ -11,5 +11,6 @@ namespace MES.Domain.Commands.System.SystemSearchModel
         public string SearchPath { get; set; }
         public string AutoCompletePath { get; set; }
         public string DefaultSelectedProperty { get; set; }
+        public string RelatedDomainModelName { get; set; }
     }
 }

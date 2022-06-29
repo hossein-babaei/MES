@@ -394,9 +394,9 @@ namespace MES.Application.AutoMapper
                 .ConstructUsing(c => new DeleteSystemRouteCommand(c.Id));
 
             CreateMap<SystemSearchModelViewModel, CreateSystemSearchModelCommand>()
-               .ConstructUsing(c => new CreateSystemSearchModelCommand(c.Name, c.Path, c.Namespace, c.SearchPath, c.AutoCompletePath, c.DefaultSelectedProperty));
+               .ConstructUsing(c => new CreateSystemSearchModelCommand(c.Name, c.Path, c.Namespace, c.SearchPath, c.AutoCompletePath, c.DefaultSelectedProperty, c.RelatedDomainModelName));
             CreateMap<SystemSearchModelViewModel, EditSystemSearchModelCommand>()
-                .ConstructUsing(c => new EditSystemSearchModelCommand(c.Id, c.Name, c.Path, c.Namespace, c.SearchPath, c.AutoCompletePath, c.DefaultSelectedProperty));
+                .ConstructUsing(c => new EditSystemSearchModelCommand(c.Id, c.Name, c.Path, c.Namespace, c.SearchPath, c.AutoCompletePath, c.DefaultSelectedProperty, c.RelatedDomainModelName));
             CreateMap<SystemSearchModelViewModel, DeleteSystemSearchModelCommand>()
                 .ConstructUsing(c => new DeleteSystemSearchModelCommand(c.Id));
 

@@ -1,7 +1,4 @@
-﻿const ascIcon = '<i class="text-primary fa fa-long-arrow-up sort-icon"></i>',
-    descIcon = '<i class="text-primary fa fa-long-arrow-down sort-icon"></i>';
-
-class ContainerNodeModel {
+﻿class ContainerNodeModel {
     constructor(glue, items = [], containers = []) {
         this.Glue = glue;
         this.Items = items;
@@ -44,10 +41,14 @@ class PageDataModel {
     }
 }
 
+const ascIcon = '<i class="text-primary fa fa-long-arrow-up sort-icon"></i>',
+    descIcon = '<i class="text-primary fa fa-long-arrow-down sort-icon"></i>';
+
 let activeModal, lookupPlaceHolderObject, lookupHiddenInputObject, lastKeywordBeforeOperatorChange,
     activeModalCount = 0, zIndex = 1050, currentSearchType = GlobalSearchType.initial,
     lastSortColumn = '', currentTableId = '', tableCacheName = '', initialLookupModelName = '',
-    tableColumns = [], selectedLookupIdList = [], readOnlyConditions = [];
+    tableColumns = [], selectedLookupIdList = [], readOnlyConditions = [],
+    treeContainer = $('#tree-container'), isTree = treeContainer.length == 0 ? false : true;
 
 async function showSearchModal() {
     activeModal.on('hidden.bs.modal', function (event) {
@@ -58,24 +59,39 @@ async function showSearchModal() {
         if (activeModalCount > 0) {
 
             if (activeModalCount == 1) {
-                if (currentSearchType == GlobalSearchType.notInitial)
-                    currentSearchType = GlobalSearchType.initial;
+                if (currentSearchType == GlobalSearchType.notInitial) {
+                    if (!isTree)
+                        currentSearchType = GlobalSearchType.initial;
+                    else
+                        currentSearchType = GlobalSearchType.initialTree;
+                }
                 else if (currentSearchType == GlobalSearchType.notInitialLookup)
                     currentSearchType = GlobalSearchType.initialLookup;
             }
 
             activeModal = $(`#global-search-modal${activeModalCount}`);
         } else {
-            if (currentSearchType == GlobalSearchType.notInitial)
-                currentSearchType = GlobalSearchType.initial;
+            if (currentSearchType == GlobalSearchType.notInitial) {
+                if (!isTree)
+                    currentSearchType = GlobalSearchType.initial;
+                else
+                    currentSearchType = GlobalSearchType.initialTree;
+            }
             else if (currentSearchType == GlobalSearchType.notInitialLookup)
                 currentSearchType = GlobalSearchType.initialLookup;
         }
 
-        if (activeModalCount == 0 || (activeModalCount == 1 && currentSearchType == GlobalSearchType.initial))
-            currentTableId = $('table.sortable').attr('id');
-        else
-            currentTableId = activeModal.find('table').attr('id');
+        if (!isTree) {
+            if (activeModalCount == 0 || (activeModalCount == 1 && currentSearchType == GlobalSearchType.initial))
+                currentTableId = $('table.sortable').attr('id');
+            else
+                currentTableId = activeModal.find('table').attr('id');
+        } else {
+            if (activeModalCount == 0 || (activeModalCount == 1 && currentSearchType == GlobalSearchType.initialTree))
+                currentTableId = treeContainer.find('table').attr('id');
+            else
+                currentTableId = activeModal.find('table').attr('id');
+        }
 
         selectedLookupIdList = [];
     });
@@ -100,6 +116,8 @@ async function showSearchModal() {
     activeModal.on('shown.bs.modal', function (event) {
         if (activeModalCount == 1 && currentSearchType == GlobalSearchType.initial)
             currentTableId = $('table.sortable').attr('id');
+        else if (activeModalCount == 1 && currentSearchType == GlobalSearchType.initialTree)
+            currentTableId = treeContainer.find('table').attr('id');
         else
             currentTableId = activeModal.find('table').attr('id');
 
@@ -211,7 +229,7 @@ async function makeModalTemplate(modelName, templateType, searchType, defaultCol
 </div>`;
 
             //getting lookup data
-            if (searchType != GlobalSearchType.initial) {
+            if (searchType != GlobalSearchType.initial && searchType != GlobalSearchType.initialTree) {
                 await $.ajax({
                     type: 'POST',
                     url: data.Model.SearchPath,
@@ -482,17 +500,43 @@ async function makeModalTemplate(modelName, templateType, searchType, defaultCol
                 </div>`;
         } else {
             if (selectedRelationType == SystemModelPropertyRelationType.none) {
+                formContentTemplate = '<input name="Keyword" class="form-control form-control-sm" type="text" placeholder="' + translate('Type here...') + '">';
+            } else if (selectedRelationType == SystemModelPropertyRelationType.enum || selectedRelationType == SystemModelPropertyRelationType.enumList) {
+
+                let options = '';
                 if (data.EnumValues.length > 0) {
                     options = '';
                     $.each(data.EnumValues, (i, v) => {
                         options += `<option value="${v.Value}">${v.Name}</option>`;
                     });
+                } else {
+                    $.ajax({
+                        async: false,
+                        type: 'POST',
+                        url: `/get-enum-values`,
+                        data: {
+                            'enumName': selectedColumnType
+                        },
+                        dataType: 'json',
+                        beforeSend: function () {
+                            blockUserAction();
+                        },
+                        success: function (r) {
+                            $.each(r, function (i, v) {
+                                options += `<option value="${v.Value}">${v.Name}</option>`;
+                            });
+                        },
+                        error: function (e) {
+                            notify(e.responseText, 'error');
+                        },
+                        complete: function () {
+                            blockUserAction();
+                        }
+                    });
+                }
 
-                    formContentTemplate = `<select name="Keyword" class="form-control form-control-sm">${options}</select>`;
-                }
-                else {
-                    formContentTemplate = `<input name="Keyword" class="form-control form-control-sm" type="text" placeholder="${translate('Type here...')}" >`;
-                }
+                formContentTemplate = `<select name="Keyword" class="form-control form-control-sm">${options}</select>`;
+
             } else {
                 formContentTemplate = `
                     <div class="form-row">
@@ -505,6 +549,7 @@ async function makeModalTemplate(modelName, templateType, searchType, defaultCol
                         </div>
                     </div>`;
             }
+
         }
         template = template.replace('[FormContent2]', formContentTemplate);
         //[FormContent2] Completed
@@ -517,7 +562,7 @@ async function makeModalTemplate(modelName, templateType, searchType, defaultCol
 }
 
 async function globalSearch(model) {
-    let data = await makeModalTemplate(model, GlobalSearchTemplateType.full, GlobalSearchType.initial),
+    let data = await makeModalTemplate(model, GlobalSearchTemplateType.full, !isTree ? GlobalSearchType.initial : GlobalSearchType.initialTree),
         inputData = $(`#${currentTableId}`).next().val();
 
     $('body').append(data.Template);
@@ -716,7 +761,7 @@ function makeTypeSelectOptions(colType, colRelType) {
             input = `<div class="form-row">
 <div class="col-auto"><a class="btn btn-outline-primary btn-sm" onclick="searchInRelation('${colType}', 
 ${(currentSearchType == GlobalSearchType.notInitial || currentSearchType == GlobalSearchType.notInitialLookup) ?
-                    currentSearchType : currentSearchType == GlobalSearchType.initial ? GlobalSearchType.notInitial : GlobalSearchType.notInitialLookup})">${translate('See More')}</a></div>
+                    currentSearchType : (currentSearchType == GlobalSearchType.initial || currentSearchType == GlobalSearchType.initialTree) ? GlobalSearchType.notInitial : GlobalSearchType.notInitialLookup})">${translate('See More')}</a></div>
 <div class="col"><input name="Keyword" class="form-control form-control-sm" type="text" placeholder="${translate('Type here...')}"></div>
 </div>`;
 
@@ -895,12 +940,12 @@ async function editMinimizedSearchCondition(t) {
 
     if (relationType == SystemModelPropertyRelationType.enum || relationType == SystemModelPropertyRelationType.enumList) {
 
-        $.ajax({
-            async: false,
+        await $.ajax({
+            async: true,
             type: 'POST',
             url: `/get-enum-values`,
             data: {
-                'enumName': colType
+                'enumName': container.data('column')
             },
             dataType: 'json',
             success: function (r) {
@@ -1153,7 +1198,7 @@ ${formType == SearchFormContentType.SearchForm ?
             formContentTemplate = `
                     <div class="form-row">
                         <div class="col-auto">
-                            <a class="btn btn-outline-primary btn-sm" onclick="searchInRelation('${columnType}', ${currentSearchType == GlobalSearchType.initial ? GlobalSearchType.notInitial :
+                            <a class="btn btn-outline-primary btn-sm" onclick="searchInRelation('${columnType}', ${(currentSearchType == GlobalSearchType.initial || currentSearchType == GlobalSearchType.initialTree) ? GlobalSearchType.notInitial :
                     currentSearchType == GlobalSearchType.initialLookup ? GlobalSearchType.notInitialLookup : currentSearchType})">${translate('See More')}</a>
                         </div>
                         <div class="col">
@@ -1301,7 +1346,7 @@ async function getTableData(data) {
         modelInfo = tableColumns.find(a => a.Model.Name == activeModal.data('model'));
 
     // modelInfo is equals to undefined when the request sent from tableCache Handler; in this case we use data-search-url from table
-    if (modelInfo !== undefined) {
+    if (modelInfo !== undefined && !isTree) {
         let searchPath = modelInfo.Model.SearchPath;
         if (currentSearchType == GlobalSearchType.initial) {
             if (dataSource == 'cache')
@@ -1322,7 +1367,7 @@ async function getTableData(data) {
             'SortBy': data.ColumnName,
             'SortType': data.SortType,
             'SearchType': currentSearchType,
-            'cacheId': cacheId,
+            'CacheId': cacheId,
             'TargetControllerForEditUrl': data.EditController
         },
         dataType: 'html',
@@ -1376,6 +1421,24 @@ async function getTableData(data) {
                         20);
                 }
 
+            } else if (currentSearchType == GlobalSearchType.initialTree) {
+                treeContainer.html(r);
+
+                if ($('.select2-multiple').length > 0) {
+                    $('.select2-multiple').select2(
+                        {
+                            width: '100%',
+
+                        }
+                    );
+                    $('.select2-multiple').on('select2:opening', function (e) {
+                        try {
+                            setPreviouslySelected(e.target);
+                        } catch (err) {
+                            console.log(err);
+                        }
+                    });
+                }
             } else {
 
                 cardBody.find('table').addClass(['table-hover', 'mt-3', 'mb-0']).removeClass('m-0');
@@ -1403,11 +1466,13 @@ async function getTableData(data) {
             }
 
             //appending arrow template
-            if (data.ColumnName != 'reset')
-                if (data.SortType == 'asc')
-                    $('table.sortable th[data-col=' + data.ColumnName + ']').append(ascIcon);
-                else
-                    $('table.sortable th[data-col=' + data.ColumnName + ']').append(descIcon);
+            if (currentSearchType != GlobalSearchType.initialTree) {
+                if (data.ColumnName != 'reset')
+                    if (data.SortType == 'asc')
+                        $('table.sortable th[data-col=' + data.ColumnName + ']').append(ascIcon);
+                    else
+                        $('table.sortable th[data-col=' + data.ColumnName + ']').append(descIcon);
+            }
 
         },
         error: function (e) {
@@ -1561,37 +1626,79 @@ async function paginationHandler(pageNumber) {
 async function resetAdvancedSearch() {
     $(activeModal).modal('hide');
 
-    let inputData = $(`#${currentTableId}`).next().val(),
-        localStorageCacheInput = '';
+    if (currentSearchType == GlobalSearchType.initialTree) {
+        $.ajax({
+            type: 'DELETE',
+            url: treeSearchUrl,
+            data: {
+                'cacheId': sessionStorage.getItem('serverCacheId')
+            },
+            dataType: 'html',
+            beforeSend: function () {
+                blockUserAction();
+            },
+            success: function (r) {
 
-    //extracting readonly conditions (They should not be removed)
-    if (inputData != '') {
-        let inputArr = JSON.parse(inputData),
-            readOnlyInputs = inputArr.Items.filter(a => a.ConditionType == GlobalSearchConditionType.readOnly);
+                treeContainer.html(r);
+                if ($('.select2-multiple').length > 0) {
+                    $('.select2-multiple').select2(
+                        {
+                            width: '100%',
 
-        if (readOnlyInputs.length > 0) {
-            localStorageCacheInput = JSON.stringify(readOnlyInputs);
-            $(`#${currentTableId}`).next().val(localStorageCacheInput);
+                        }
+                    );
+                    $('.select2-multiple').on('select2:opening', function (e) {
+                        try {
+                            setPreviouslySelected(e.target);
+                        } catch (err) {
+                            console.log(err);
+                        }
+                    });
+                }
+
+            },
+            error: function (e) {
+                notify(e.responseText, 'error');
+            },
+            complete: function () {
+                blockUserAction();
+                searchButtonHandler();
+            }
+        });
+    } else {
+
+        let inputData = $(`#${currentTableId}`).next().val(),
+            localStorageCacheInput = '';
+
+        //extracting readonly conditions (They should not be removed)
+        if (inputData != '') {
+            let inputArr = JSON.parse(inputData),
+                readOnlyInputs = inputArr.Items.filter(a => a.ConditionType == GlobalSearchConditionType.readOnly);
+
+            if (readOnlyInputs.length > 0) {
+                localStorageCacheInput = JSON.stringify(readOnlyInputs);
+                $(`#${currentTableId}`).next().val(localStorageCacheInput);
+            }
         }
+
+        //updating local storage cache with new input
+        let cache = getLocalStorageValueWithExpiry(tableCacheName);
+        setToLocalStorageWithExpiry(tableCacheName,
+            {
+                Input: localStorageCacheInput,
+                PageSize: cache.PageSize,
+                SortColumn: cache.SortColumn,
+                SortType: cache.SortType,
+                EditController: cache.EditController
+            },
+            20);
+
+        //refresh table data
+        let input = localStorageCacheInput,
+            data = new PageDataModel(cache.SortColumn, cache.sortType, cache.PageSize, 1, cache.EditController, input);
+
+        await getTableData(data);
     }
-
-    //updating local storage cache with new input
-    let cache = getLocalStorageValueWithExpiry(tableCacheName);
-    setToLocalStorageWithExpiry(tableCacheName,
-        {
-            Input: localStorageCacheInput,
-            PageSize: cache.PageSize,
-            SortColumn: cache.SortColumn,
-            SortType: cache.SortType,
-            EditController: cache.EditController
-        },
-        20);
-
-    //refresh table data
-    let input = localStorageCacheInput,
-        data = new PageDataModel(cache.SortColumn, cache.sortType, cache.PageSize, 1, cache.EditController, input);
-
-    await getTableData(data);
 }
 
 async function tableCacheHandler() {
@@ -1690,14 +1797,24 @@ async function tableCacheHandler() {
 
 //This function changes the appearance of the search button based on existing conditions
 function searchButtonHandler() {
-    let btn = $(`#${currentTableId}`).parents('.card').find('button.search-btn'),
-        cache = getLocalStorageValueWithExpiry(tableCacheName);
+    let btn = $(`#${currentTableId}`).parents('.card').find('button.search-btn');
 
-    if (cache != null && cache.Input != '' && !btn.hasClass('active'))
-        btn.addClass('active');
+    if (currentSearchType == GlobalSearchType.initialTree) {
+        if ($(`#${currentTableId}`).next().val() != '' && !btn.hasClass('active'))
+            btn.addClass('active');
 
-    if (cache == null || cache.Input == '')
-        btn.removeClass('active');
+        if ($(`#${currentTableId}`).next().val() == '')
+            btn.removeClass('active');
+    }
+    else {
+        let cache = getLocalStorageValueWithExpiry(tableCacheName);
+
+        if (cache != null && cache.Input != '' && !btn.hasClass('active'))
+            btn.addClass('active');
+
+        if (cache == null || cache.Input == '')
+            btn.removeClass('active');
+    }
 }
 
 function searchOperatorChangeHandler(select, type) {
@@ -2111,45 +2228,66 @@ $(document).on('click', '.gs-head', function (e) {
     }
 });
 
-//click event for table head (th) to sort the result
-$(document).on('click', 'table.sortable th', async function () {
-    const
-        th = $(this),
-        colName = th.data('col'),
-        table = th.parents('table'),
-        pageNumber = table.data('page'),
-        pageSize = table.data('page-size'),
-        editController = table.data('edit-controller');
+if (isTree) {
+    //click event for table row of result table and toggle checkbox in the table
+    $(document).on('click', '.table-sm.table-hover tbody tr', function () {
+        $(this).find('input[type=checkbox]').prop("checked", !$(this).find('input[type=checkbox]').prop("checked"));
+    });
 
-    if (colName === undefined)
-        return false;
+    //tracking tree container changes
+    elementToObserve = treeContainer.get(0);
+    // create a new instance of 'MutationObserver' named 'observer', 
+    // passing it a callback function
+    observer = new MutationObserver(function (mutationsList, observer) {
+        currentTableId = treeContainer.find('table').attr('id');
+        var treeSearchUrl = treeContainer.find('table').data('url');
+        searchButtonHandler();
+    });
+    // call 'observe' on that MutationObserver instance, 
+    // passing it the element to observe, and the options object
+    observer.observe(elementToObserve, { characterData: false, childList: true, attributes: false });
+} else {
 
-    //prevent to submit reset frequently
-    if (lastSortColumn == 'reset' && colName == 'reset')
-        return false;
+    //click event for table head (th) to sort the result
+    $(document).on('click', 'table.sortable th', async function () {
+        const
+            th = $(this),
+            colName = th.data('col'),
+            table = th.parents('table'),
+            pageNumber = table.data('page'),
+            pageSize = table.data('page-size'),
+            editController = table.data('edit-controller');
 
-    let sortType = table.data('sort-type');
-    if (lastSortColumn != colName) {
-        sortType = 'desc';
-        lastSortColumn = colName;
-    } else {
-        if (sortType == 'desc') {
-            sortType = 'asc';
-        } else
+        if (colName === undefined)
+            return false;
+
+        //prevent to submit reset frequently
+        if (lastSortColumn == 'reset' && colName == 'reset')
+            return false;
+
+        let sortType = table.data('sort-type');
+        if (lastSortColumn != colName) {
             sortType = 'desc';
-    }
+            lastSortColumn = colName;
+        } else {
+            if (sortType == 'desc') {
+                sortType = 'asc';
+            } else
+                sortType = 'desc';
+        }
 
-    let input = table.next().val();
+        let input = table.next().val();
 
-    await getTableData(new PageDataModel(colName, sortType, pageSize, pageNumber, editController, input));
-});
+        await getTableData(new PageDataModel(colName, sortType, pageSize, pageNumber, editController, input));
+    });
 
-$(document).ready(() => {
-    //cheking sortable table exist in page to proccess local storage cache
-    if ($('table.sortable').length > 0) {
+    $(document).ready(() => {
+        //cheking sortable table exist in page to proccess local storage cache
+        if ($('table.sortable').length > 0) {
 
-        currentTableId = $('table.sortable').attr('id');
-        tableCacheHandler();
+            currentTableId = $('table.sortable').attr('id');
+            tableCacheHandler();
 
-    }
-});
+        }
+    });
+}

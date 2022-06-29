@@ -78,7 +78,13 @@ namespace MES.Mvc.Controllers
             #region Handling model properties permissions
             var modelProperties = new List<SystemSearchModelPropertyCacheModel>();
             var userPermissions = _memoryCache.Get<List<UserSecurityTreeModelModel>>($"{MemoryCacheIds.UserPermissionModels}-{User.Identity.Name}");
-            string searchName = model.Name.Replace("SearchModel", "");
+
+            string searchName = "";
+            if (string.IsNullOrWhiteSpace(model.RelatedDomainModelName))
+                searchName = model.Name.Replace("SearchModel", "");
+            else
+                searchName = model.RelatedDomainModelName;
+
             var modelPermission = userPermissions.Where(a => a.ModelName.Equals(searchName + "ViewModel") || a.ModelName.Equals(searchName)).ToList();
 
             foreach (var item in model.Properties)
@@ -95,10 +101,10 @@ namespace MES.Mvc.Controllers
                             break;
                         }
                     }
-
-                    if (!isDeny)
-                        modelProperties.Add(item);
                 }
+
+                if (!isDeny)
+                    modelProperties.Add(item);
             }
             model.Properties = modelProperties;
             #endregion

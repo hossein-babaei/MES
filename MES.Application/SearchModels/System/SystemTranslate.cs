@@ -1,5 +1,6 @@
 ﻿using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
+using MES.Domain.Models;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -7,6 +8,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MES.Application.SearchModels
 {
+    [RelatedModel(nameof(SystemTranslate))]
     [SearchModelPath("/Settings/SystemTranslate_Search", "/Search/SystemTranslateAutoComplete")]
     public class SystemTranslateSearchModel
     {
@@ -35,6 +37,7 @@ namespace MES.Application.SearchModels
         public ICollection<SystemHelpSearchModel> SystemHelps_SystemTranslateId { get; set; }
     }
 
+    [RelatedModel(nameof(SystemTranslate))]
     [SearchModelPath("/Settings/MassTranslation_Search", "")]
     public class MassTranslationSearchModel
     {

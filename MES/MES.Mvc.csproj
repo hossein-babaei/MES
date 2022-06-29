@@ -24,7 +24,6 @@
     <Content Remove="wwwroot\js\log-monitor\index.min.js" />
     <Content Remove="wwwroot\js\support-ticketing\supporters.min.js" />
     <Content Remove="wwwroot\js\support-ticketing\type.min.js" />
-    <Content Remove="wwwroot\js\tree-search.min.js" />
     <Content Remove="wwwroot\js\tree.min.js" />
   </ItemGroup>
 
@@ -111,7 +110,7 @@
     <None Include="wwwroot\js\log-monitor\index.min.js" />
     <None Include="wwwroot\js\support-ticketing\supporters.min.js" />
     <None Include="wwwroot\js\support-ticketing\type.min.js" />
-    <None Include="wwwroot\js\tree-search.min.js" />
+    <None Include="wwwroot\js\tree-search-old.min.js" />
     <None Include="wwwroot\js\tree.min.js" />
     <None Include="wwwroot\lib\jquery-ajax-unobtrusive\dist\jquery.unobtrusive-ajax.js" />
     <None Include="wwwroot\lib\jquery-ajax-unobtrusive\README.md" />

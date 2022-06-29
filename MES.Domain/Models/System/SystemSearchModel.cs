@@ -33,6 +33,9 @@ namespace MES.Domain.Models.System
         [Display(Name = "SystemSearchModel**AutoCompletePath")]
         public string AutoCompletePath { get; set; }
 
+        [Display(Name = "SystemSearchModel**RelatedDomainModelName")]
+        public string RelatedDomainModelName { get; set; }
+
         public ICollection<SystemSearchModelProperty> Properties_SystemSearchModelId { get; set; }
 
         [Required]
