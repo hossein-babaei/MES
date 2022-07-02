@@ -7,7 +7,7 @@
     bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
     bool hasChanges = Model.Any(a => a.IsChanged);
 
-    var searchRequest = (MES.Application.Library.Models.TreeSearchDataModel)ViewData["Request"];
+    var searchRequest = (PagedListRequestModel)ViewData["Request"];
 }
 
 <style>
@@ -191,9 +191,7 @@
     }
     else
     {
-        string[] Input = searchRequest.Input;
-
-        <input type="hidden" value="@string.Join(";;;", Input)" />
+        <input type="hidden" value="@searchRequest.Input" />
     }
 </div>
 <div class="card-footer">

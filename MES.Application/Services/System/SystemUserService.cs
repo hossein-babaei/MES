@@ -16,20 +16,22 @@ using MES.Domain.Interfaces.Helpers;
 using System.Collections.Generic;
 using MES.Application.Library.Models;
 using MES.Application.Library.ModelValidator;
+using MES.Domain.DirectCommands.System.SystemUser;
+using MES.Application.Library.GlobalSearch;
 
 namespace MES.Application.Services.System
 {
     public class SystemUserService : Service<ApplicationUser, SystemUserViewModel, CreateSystemUserCommand, EditSystemUserCommand, DeleteSystemUserCommand>, ISystemUserService
     {
         private readonly IMapper _autoMapper;
-        private readonly IAdvancedSearch _advancedSearch;
+        private readonly IGlobalSearchService _globalSearchService;
         private readonly ISystemUserRepository _repository;
 
-        public SystemUserService(IAdvancedSearch advancedSearch, ISystemUserRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemUserCommand(), new EditSystemUserCommand(), new DeleteSystemUserCommand())
+        public SystemUserService(IGlobalSearchService globalSearchService, ISystemUserRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemUserCommand(), new EditSystemUserCommand(), new DeleteSystemUserCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;
-            _advancedSearch = advancedSearch;
+            _globalSearchService = globalSearchService;
         }
 
         public async Task<EditUserViewModel> GetEdit(string id)
@@ -63,11 +65,9 @@ namespace MES.Application.Services.System
                 .OrderByDescending(a => a.RegisterDate).ToPagedListAsync(pageNumber ?? 1, pageSize ?? PagedListDefaults.GetPageSize());
         }
 
-        public async Task<IPagedList<SystemUserListViewModel>> SystemUserListSearch(PagedListRequestModel request, string defaultSortBy, string defaultSortType)
+        public async Task<IPagedList<SystemUserListViewModel>> SystemUserListSearch(PagedListRequestModel request)
         {
-            request = _advancedSearch.ProccessRequest(request, defaultSortBy, defaultSortType);
-
-            return await _repository.SystemUserSearchList(_advancedSearch.MakeQuery<SystemTranslate>(request.Input, "SystemUserListView")).ProjectTo<SystemUserListViewModel>(_autoMapper.ConfigurationProvider)
+            return await _repository.SystemUserList().Where(_globalSearchService.MakeExpression<SystemUserListCommand>(request, nameof(SystemUserListCommand.RegisterDate), "desc")).ProjectTo<SystemUserListViewModel>(_autoMapper.ConfigurationProvider)
                 .OrderBy(request.SortBy, request.SortType).ToPagedListAsync(request);
         }
 

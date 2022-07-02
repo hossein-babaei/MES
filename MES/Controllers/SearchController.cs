@@ -90,15 +90,18 @@ namespace MES.Mvc.Controllers
             foreach (var item in model.Properties)
             {
                 var isDeny = false;
-                var propertyAccess = modelPermission.Select(a => a.UserSecurityTreeModelPropertyModels.Where(a => a.PropertyName.Equals(item.Name)).SingleOrDefault()).ToList();
-                if (propertyAccess.Any())
+                if (modelPermission.Any())
                 {
-                    foreach (var access in propertyAccess.Where(a => a is not null))
+                    var propertyAccess = modelPermission.Select(a => a.UserSecurityTreeModelPropertyModels.Where(a => a.PropertyName.Equals(item.Name)).SingleOrDefault()).ToList();
+                    if (propertyAccess.Any())
                     {
-                        if (access.AccessType == SystemPermissionTypes.Deny)
+                        foreach (var access in propertyAccess.Where(a => a is not null))
                         {
-                            isDeny = true;
-                            break;
+                            if (access.AccessType == SystemPermissionTypes.Deny)
+                            {
+                                isDeny = true;
+                                break;
+                            }
                         }
                     }
                 }
@@ -191,7 +194,7 @@ namespace MES.Mvc.Controllers
         [HttpPost]
         public async Task<IActionResult> SystemUserListSearchModel(PagedListRequestModel request)
         {
-            ViewData["Data"] = await _userService.SystemUserListSearch(request, "RegisterDate", "desc");
+            ViewData["Data"] = await _userService.SystemUserListSearch(request);
 
             return PartialView();
         }

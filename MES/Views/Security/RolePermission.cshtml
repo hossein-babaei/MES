@@ -1,6 +1,5 @@
 ﻿
 @{
-    ViewData["ExcludeGlobalSearch"] = true;
     ViewData["Title"] = PgLocalizer["Role Permission"];
 
     string roleId = ViewData["RoleId"].ToString();
@@ -11,12 +10,10 @@
 @section Scripts{
     <environment include="Development">
         <script src="~/js/tree.js" asp-append-version="true"></script>
-        <script src="~/js/tree-search.js" asp-append-version="true"></script>
         <script src="~/js/security/create-role-permission.js" asp-append-version="true"></script>
     </environment>
     <environment exclude="Development">
         <script src="~/js/tree.min.js" asp-append-version="true"></script>
-        <script src="~/js/tree-search.min.js" asp-append-version="true"></script>
         <script src="~/js/security/create-role-permission.min.js" asp-append-version="true"></script>
     </environment>}
 

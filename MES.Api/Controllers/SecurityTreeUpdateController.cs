@@ -120,14 +120,14 @@ namespace MES.Api.Controllers
 
                 //handling create
                 var newModules = modules.Where(a => !thisUserPermissions.Where(a => a.ModuleId.HasValue).Select(a => a.ModuleId.Value).Contains(a.Id)).Select(a => a.Id);
-                
+
                 if (newModules.Any())
                 {
                     foreach (var nm in newModules)
                     {
                         var newItem = new SystemSecurityUserPermission
                         {
-                           TreeId = "/",
+                            TreeId = "/",
                             ModuleId = nm,
                             UserId = user.Id,
                             RolePermissionType = ((byte)SystemPermissionTypes.Deny).ToString()
@@ -151,7 +151,7 @@ namespace MES.Api.Controllers
                     {
                         var newItem = new SystemSecurityUserPermission
                         {
-                           TreeId = "/",
+                            TreeId = "/",
                             Parent = userPermissionsToAdd.Any(a => a.ModuleId.Equals(ns.ModuleId) && a.UserId.Equals(user.Id)) ?
                             userPermissionsToAdd.Single(a => a.ModuleId.Equals(ns.ModuleId) && a.UserId.Equals(user.Id)) : thisUserPermissions.Single(a => a.ModuleId.Equals(ns.ModuleId)),
                             SubModuleId = ns.Id,
@@ -177,7 +177,7 @@ namespace MES.Api.Controllers
                     {
                         var newItem = new SystemSecurityUserPermission
                         {
-                           TreeId = "/",
+                            TreeId = "/",
                             Parent = userPermissionsToAdd.Any(a => a.SubModuleId.Equals(nf.SubModuleId) && a.UserId.Equals(user.Id)) ?
                             userPermissionsToAdd.Single(a => a.SubModuleId.Equals(nf.SubModuleId) && a.UserId.Equals(user.Id)) : thisUserPermissions.Single(a => a.SubModuleId.Equals(nf.SubModuleId)),
                             FunctionId = nf.Id,
@@ -205,7 +205,7 @@ namespace MES.Api.Controllers
                         {
                             var newItem = new SystemSecurityUserPermission
                             {
-                               TreeId = "/",
+                                TreeId = "/",
                                 Parent = userPermissionsToAdd.Any(a => a.FunctionId.Equals(nmFunc.SystemFunctionId) && a.UserId.Equals(user.Id)) ?
                                 userPermissionsToAdd.Single(a => a.FunctionId.Equals(nmFunc.SystemFunctionId) && a.UserId.Equals(user.Id)) : thisUserPermissions.Single(a => a.FunctionId.Equals(nmFunc.SystemFunctionId)),
                                 ModelId = nm.Id,
@@ -236,7 +236,7 @@ namespace MES.Api.Controllers
                         {
                             var newItem = new SystemSecurityUserPermission
                             {
-                               TreeId = "/",
+                                TreeId = "/",
                                 Parent = item,
                                 ModelPropertyId = nmp.Id,
                                 UserId = user.Id,
@@ -259,7 +259,7 @@ namespace MES.Api.Controllers
                         {
                             var newItem = new SystemSecurityUserPermission
                             {
-                               TreeId = "/",
+                                TreeId = "/",
                                 Parent = item,
                                 ModelPropertyId = nmp.Id,
                                 UserId = user.Id,
@@ -372,7 +372,7 @@ namespace MES.Api.Controllers
                     {
                         var newItem = new SystemSecurityRolePermission
                         {
-                           TreeId = "/",
+                            TreeId = "/",
                             ModuleId = nm,
                             RoleId = role.Id,
                         };
@@ -395,7 +395,7 @@ namespace MES.Api.Controllers
                     {
                         var newItem = new SystemSecurityRolePermission
                         {
-                           TreeId = "/",
+                            TreeId = "/",
                             Parent = rolePermissionsToAdd.Any(a => a.ModuleId.Equals(ns.ModuleId) && a.RoleId.Equals(role.Id)) ?
                             rolePermissionsToAdd.Single(a => a.ModuleId.Equals(ns.ModuleId) && a.RoleId.Equals(role.Id)) : thisRolePermissions.Single(a => a.ModuleId.Equals(ns.ModuleId)),
                             SubModuleId = ns.Id,
@@ -420,7 +420,7 @@ namespace MES.Api.Controllers
                     {
                         var newItem = new SystemSecurityRolePermission
                         {
-                           TreeId = "/",
+                            TreeId = "/",
                             Parent = rolePermissionsToAdd.Any(a => a.SubModuleId.Equals(nf.SubModuleId) && a.RoleId.Equals(role.Id)) ?
                             rolePermissionsToAdd.Single(a => a.SubModuleId.Equals(nf.SubModuleId) && a.RoleId.Equals(role.Id)) : thisRolePermissions.Single(a => a.SubModuleId.Equals(nf.SubModuleId)),
                             FunctionId = nf.Id,
@@ -447,7 +447,7 @@ namespace MES.Api.Controllers
                         {
                             var newItem = new SystemSecurityRolePermission
                             {
-                               TreeId = "/",
+                                TreeId = "/",
                                 Parent = rolePermissionsToAdd.Any(a => a.FunctionId.Equals(nmFunc.SystemFunctionId) && a.RoleId.Equals(role.Id)) ?
                                 rolePermissionsToAdd.Single(a => a.FunctionId.Equals(nmFunc.SystemFunctionId) && a.RoleId.Equals(role.Id)) : thisRolePermissions.Single(a => a.FunctionId.Equals(nmFunc.SystemFunctionId)),
                                 ModelId = nm.Id,
@@ -477,7 +477,7 @@ namespace MES.Api.Controllers
                         {
                             var newItem = new SystemSecurityRolePermission
                             {
-                               TreeId = "/",
+                                TreeId = "/",
                                 Parent = item,
                                 ModelPropertyId = nmp.Id,
                                 RoleId = role.Id
@@ -499,7 +499,7 @@ namespace MES.Api.Controllers
                         {
                             var newItem = new SystemSecurityRolePermission
                             {
-                               TreeId = "/",
+                                TreeId = "/",
                                 Parent = item,
                                 ModelPropertyId = nmp.Id,
                                 RoleId = role.Id

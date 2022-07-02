@@ -32,6 +32,7 @@ using MES.Application.Library.Extensions;
 using System.Linq.Dynamic.Core;
 using Microsoft.AspNetCore.SignalR;
 using MES.Hubs;
+using MES.Application.Library.GlobalSearch;
 
 namespace MES.Controllers
 {
@@ -50,6 +51,7 @@ namespace MES.Controllers
         private readonly ISystemNavigationMapService _systemNavigationMapService;
         private readonly ISystemNavigationMapIconGalleryService _systemNavigationMapIconGalleryService;
         private readonly ISystemLanguageService _systemLanguageService;
+        private readonly IGlobalSearchService _globalSearchService;
 
         public NavigationMapController(
             ApplicationDbContext context,
@@ -64,7 +66,7 @@ namespace MES.Controllers
             IUnitOfWork unitOfWork,
             IHubContext<SystemHub> systemHub,
             ISystemNavigationMapService systemNavigationMapService,
-            ISystemNavigationMapIconGalleryService systemNavigationMapIconGalleryService) : base(unitOfWork, systemHub, localizer)
+            ISystemNavigationMapIconGalleryService systemNavigationMapIconGalleryService, IGlobalSearchService globalSearchService) : base(unitOfWork, systemHub, localizer)
         {
             db = context;
             _memoryCache = memoryCache;
@@ -77,6 +79,7 @@ namespace MES.Controllers
             _systemLanguageService = systemLanguageService;
             _systemNavigationMapService = systemNavigationMapService;
             _systemNavigationMapIconGalleryService = systemNavigationMapIconGalleryService;
+            _globalSearchService = globalSearchService;
         }
 
         [AllowAnonymous]
@@ -132,7 +135,7 @@ namespace MES.Controllers
             var type = types.SingleOrDefault(a => a.RowId.Equals(typeRowId));
             if (type == null) return BadRequest();
 
-            if (_memoryCache.TryGetValue($"searchData-{cacheId}", out TreeSearchDataModel searchData))
+            if (_memoryCache.TryGetValue($"searchData-{cacheId}", out PagedListRequestModel searchData))
             {
                 return await NavigationMap_Search(searchData, typeRowId);
             }
@@ -169,7 +172,7 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Search In Navigation Map Tree Cache")]
         [ActionFunction("System Navigation Map", "TreeSearchDataModel")]
-        public async Task<IActionResult> NavigationMap_Search(TreeSearchDataModel request, string typeRowId)
+        public async Task<IActionResult> NavigationMap_Search(PagedListRequestModel request, string typeRowId)
         {
             if (string.IsNullOrEmpty(request.CacheId))
                 return BadRequest();
@@ -177,7 +180,7 @@ namespace MES.Controllers
             var searchData = (List<NavigationMapWithTranslateViewModel>)_memoryCache.Get(request.CacheId);
             List<NavigationMapWithTranslateViewModel> searchData1 = searchData.Select(o => o.ShallowCopy()).ToList();
 
-            var searchIds = new List<long>(); /*searchData1.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "NavigationMapWithTranslateViewModel")).Select(o => o.Id).ToList();*/
+            var searchIds = searchData1.AsQueryable().Where(_globalSearchService.MakeExpression<NavigationMapWithTranslateViewModel>(request, nameof(NavigationMapWithTranslateViewModel.Id), "desc")).Select(o => o.Id).ToList();
             searchData1 = searchData1.GetSearchTree(searchIds).ToList();
 
             _memoryCache.Set($"searchData-{request.CacheId}", request, new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) });

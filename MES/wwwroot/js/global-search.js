@@ -46,8 +46,8 @@ const ascIcon = '<i class="text-primary fa fa-long-arrow-up sort-icon"></i>',
 
 let activeModal, lookupPlaceHolderObject, lookupHiddenInputObject, lastKeywordBeforeOperatorChange,
     activeModalCount = 0, zIndex = 1050, currentSearchType = GlobalSearchType.initial,
-    lastSortColumn = '', currentTableId = '', tableCacheName = '', initialLookupModelName = '',
-    tableColumns = [], selectedLookupIdList = [], readOnlyConditions = [],
+    lastSortColumn = '', currentTableId = '', tableCacheName = '', initialLookupModelName = '', treeSearchUrl = '',
+    tableColumns = [], selectedLookupIdList = [], readOnlyConditions = [], enumDataList = [],
     treeContainer = $('#tree-container'), isTree = treeContainer.length == 0 ? false : true;
 
 async function showSearchModal() {
@@ -510,29 +510,38 @@ async function makeModalTemplate(modelName, templateType, searchType, defaultCol
                         options += `<option value="${v.Value}">${v.Name}</option>`;
                     });
                 } else {
-                    $.ajax({
-                        async: false,
-                        type: 'POST',
-                        url: `/get-enum-values`,
-                        data: {
-                            'enumName': selectedColumnType
-                        },
-                        dataType: 'json',
-                        beforeSend: function () {
-                            blockUserAction();
-                        },
-                        success: function (r) {
-                            $.each(r, function (i, v) {
-                                options += `<option value="${v.Value}">${v.Name}</option>`;
-                            });
-                        },
-                        error: function (e) {
-                            notify(e.responseText, 'error');
-                        },
-                        complete: function () {
-                            blockUserAction();
-                        }
-                    });
+                    if (enumDataList.findIndex(a => a.EnumName == selectedColumnType) == -1) {
+                        $.ajax({
+                            async: false,
+                            type: 'POST',
+                            url: `/get-enum-values`,
+                            data: {
+                                'enumName': selectedColumnType
+                            },
+                            dataType: 'json',
+                            beforeSend: function () {
+                                blockUserAction();
+                            },
+                            success: function (r) {
+                                //pushing to enum list
+                                enumDataList.push({ 'EnumName': columnType, 'EnumItems': r });
+
+                                $.each(r, function (i, v) {
+                                    options += `<option value="${v.Value}">${v.Name}</option>`;
+                                });
+                            },
+                            error: function (e) {
+                                notify(e.responseText, 'error');
+                            },
+                            complete: function () {
+                                blockUserAction();
+                            }
+                        });
+                    } else {
+                        $.each(enumDataList.find(a => a.EnumName == selectedColumnType).EnumItems, function (i, v) {
+                            options += `<option value="${v.Value}">${v.Name}</option>`;
+                        });
+                    }
                 }
 
                 formContentTemplate = `<select name="Keyword" class="form-control form-control-sm">${options}</select>`;
@@ -728,31 +737,40 @@ function makeTypeSelectOptions(colType, colRelType) {
         if (colRelType == SystemModelPropertyRelationType.none) {
             input = '<input name="Keyword" class="form-control form-control-sm" type="text" placeholder="' + translate('Type here...') + '">';
         } else if (colRelType == SystemModelPropertyRelationType.enum || colRelType == SystemModelPropertyRelationType.enumList) {
-            var optTag = '';
+            let optTag = '';
 
-            $.ajax({
-                async: false,
-                type: 'POST',
-                url: `/get-enum-values`,
-                data: {
-                    'enumName': colType
-                },
-                dataType: 'json',
-                beforeSend: function () {
-                    blockUserAction();
-                },
-                success: function (r) {
-                    $.each(r, function (i, v) {
-                        optTag += `<option value="${v.Value}">${v.Name}</option>`;
-                    });
-                },
-                error: function (e) {
-                    notify(e.responseText, 'error');
-                },
-                complete: function () {
-                    blockUserAction();
-                }
-            });
+            if (enumDataList.findIndex(a => a.EnumName == colType) == -1) {
+                $.ajax({
+                    async: false,
+                    type: 'POST',
+                    url: `/get-enum-values`,
+                    data: {
+                        'enumName': colType
+                    },
+                    dataType: 'json',
+                    beforeSend: function () {
+                        blockUserAction();
+                    },
+                    success: function (r) {
+
+                        enumDataList.push({ 'EnumName': colType, 'EnumItems': r });
+
+                        $.each(r, function (i, v) {
+                            optTag += `<option value="${v.Value}">${v.Name}</option>`;
+                        });
+                    },
+                    error: function (e) {
+                        notify(e.responseText, 'error');
+                    },
+                    complete: function () {
+                        blockUserAction();
+                    }
+                });
+            } else {
+                $.each(enumDataList.find(a => a.EnumName == colType).EnumItems, function (i, v) {
+                    optTag += `<option value="${v.Value}">${v.Name}</option>`;
+                });
+            }
             input = '<select name="Keyword" class="form-control form-control-sm">' + optTag + '</select>';
 
             searchType = '<option value="eq">' + translate('Equals to') + '</option>' +
@@ -892,7 +910,7 @@ function tableCheckboxHandler(checkbox) {
         selectedLookupIdList.splice(selectedLookupIdList.findIndex(a => a == value), 1);
 }
 
-function generateMinimizedConditionTitle(colName, status, queryType, keyword) {
+function generateMinimizedConditionTitle(colName, colType, relType, status, queryType, keyword) {
     if (queryType == '%a%')
         queryType = translate('Contains');
     else if (queryType == 'a%')
@@ -907,6 +925,11 @@ function generateMinimizedConditionTitle(colName, status, queryType, keyword) {
         queryType = '<=';
     else if (queryType == 'null')
         queryType = '= ' + translate('null')
+
+    if (relType == SystemModelPropertyRelationType.enum || relType == SystemModelPropertyRelationType.enumList) {
+        let enumItem = enumDataList.find(a => a.EnumName == colType).EnumItems;
+        keyword = enumItem[enumItem.findIndex(a => a.Value == keyword)].Name;
+    }
 
     if (status == 0)
         return `!(${colName} ${queryType}${keyword == '' || keyword === undefined ? '' : ' ' + keyword})`;
@@ -933,30 +956,8 @@ function removeMinimizedSearchCondition(t) {
 
 async function editMinimizedSearchCondition(t) {
     //getting form from minimized condition
-    const container = $(t).parents('.min-con-container'),
-        relationType = container.data('relation-type'),
-        keyword = container.data('keyword'),
-        enumList = [];
-
-    if (relationType == SystemModelPropertyRelationType.enum || relationType == SystemModelPropertyRelationType.enumList) {
-
-        await $.ajax({
-            async: true,
-            type: 'POST',
-            url: `/get-enum-values`,
-            data: {
-                'enumName': container.data('column')
-            },
-            dataType: 'json',
-            success: function (r) {
-                enumList = r;
-                keyword = r[r.findIndex(a => a.Value == keyword)].Name;
-            },
-            error: function (e) {
-                notify(e.responseText, 'error');
-            }
-        });
-    }
+    const container = $(t).parents('.min-con-container');
+    let keyword = container.data('keyword');
 
     //append
     activeModalCount++;
@@ -974,7 +975,7 @@ async function editMinimizedSearchCondition(t) {
                 </div>
                 <div class="modal-body">
                     <input name="id" value="${container.prop('id')}" type="hidden" />
-                    ${makeFormContent(container.data('column'), container.data('status'), container.data('operator'), keyword, enumList, SearchFormContentType.EditForm)}
+                    ${makeFormContent(container.data('column'), container.data('status'), container.data('operator'), keyword, SearchFormContentType.EditForm)}
                 </div>
                 <div class="modal-footer">
                     <button class="btn btn-secondary btn-sm" type="button" data-dismiss="modal">${translate("Cancel")}</button>
@@ -998,7 +999,7 @@ async function editMinimizedSearchCondition(t) {
 }
 
 //formType is SearchFormContentType in enum.js
-function makeFormContent(column, status, type, keyword, enumList, formType) {
+function makeFormContent(column, status, type, keyword, formType) {
     template = `
                 <form class="form-row position-relative">
                     <div class="col-12">
@@ -1183,17 +1184,44 @@ ${formType == SearchFormContentType.SearchForm ?
                 </div>`;
     } else {
         if (relationType == SystemModelPropertyRelationType.none) {
-            if (enumList.length > 0) {
-                options = '';
-                $.each(enumList, (i, v) => {
+
+            formContentTemplate = `<input name="Keyword" class="form-control form-control-sm" type="text" placeholder="${translate('Type here...')}" value="${keyword}">`;
+
+        } else if (relationType == SystemModelPropertyRelationType.enum || relationType == SystemModelPropertyRelationType.enumList) {
+
+            options = '';
+
+            if (enumDataList.findIndex(a => a.EnumName == columnType) == -1) {
+                $.ajax({
+                    async: true,
+                    type: 'POST',
+                    url: `/get-enum-values`,
+                    data: {
+                        'enumName': columnType
+                    },
+                    dataType: 'json',
+                    success: function (r) {
+
+                        enumDataList.push({ 'EnumName': columnType, 'EnumItems': r });
+
+                        $.each(r, (i, v) => {
+                            options += `<option value="${v.Value}" ${keyword == v.Value ? 'selected="selected"' : ''}>${v.Name}</option>`;
+                        });
+                    },
+                    error: function (e) {
+                        notify(e.responseText, 'error');
+                    }
+                });
+            } else {
+                let enumItem = enumDataList.find(a => a.EnumName == columnType).EnumItems;
+
+                $.each(enumItem, (i, v) => {
                     options += `<option value="${v.Value}" ${keyword == v.Value ? 'selected="selected"' : ''}>${v.Name}</option>`;
                 });
+            }
 
-                formContentTemplate = `<select name="Keyword" class="form-control form-control-sm">${options}</select>`;
-            }
-            else {
-                formContentTemplate = `<input name="Keyword" class="form-control form-control-sm" type="text" placeholder="${translate('Type here...')}" value="${keyword}">`;
-            }
+            formContentTemplate = `<select name="Keyword" class="form-control form-control-sm">${options}</select>`;
+
         } else {
             formContentTemplate = `
                     <div class="form-row">
@@ -1242,7 +1270,7 @@ function saveAdvancedSearchEditCondition() {
         keyword = form.find('[name=Keyword]').val();
     }
 
-    let minimizedConditionTitle = generateMinimizedConditionTitle(colName, status, operator, keyword);
+    let minimizedConditionTitle = generateMinimizedConditionTitle(colName, colType, propertyData.RelationType, status, operator, keyword);
 
     let minimizedConditionTemplate = `<div class="min-con-container" id="${minimizedConditionId}"
                                             data-column="${colName}" data-status="${status}" data-operator="${operator}" data-relation-type="${propertyData.RelationType}" data-keyword="${keyword}" data-condition-type="${GlobalSearchConditionType.normal}" data-column-type="${colType}">
@@ -1263,12 +1291,14 @@ function makeReadOnlyCondition(data) {
     let keyword = data.Keyword,
         colName = data.Column,
         status = data.Status, //0 for Antonym and 1 for normal
-        operator = data.Operator;
+        operator = data.Operator,
+        relType = data.RelationType,
+        colType = data.ColumnType;
 
-    let minimizedConditionTitle = generateMinimizedConditionTitle(colName, status, operator, keyword);
+    let minimizedConditionTitle = generateMinimizedConditionTitle(colName, colType, relType, status, operator, keyword);
 
     return `<div class="min-con-container" id="${newId}"
-                                            data-column="${colName}" data-status="${status}" data-operator="${operator}" data-relation-type="${data.RelationType}" data-keyword="${keyword}" data-condition-type="${GlobalSearchConditionType.readOnly}"  data-column-type="${data.ColumnType}">
+                                            data-column="${colName}" data-status="${status}" data-operator="${operator}" data-relation-type="${relType}" data-keyword="${keyword}" data-condition-type="${GlobalSearchConditionType.readOnly}"  data-column-type="${colType}">
                                             <div class="minimized-condition">
                                                 <span class="condition-title">${minimizedConditionTitle}</span>
                                             </div>
@@ -1287,6 +1317,7 @@ async function newSearchCondition() {
         let keyword,
             colType = propertyData.Type,
             colName = propertyData.Name,
+            relType = propertyData.RelationType,
             status = form.find('select[name=Status]').val(), //0 for Antonym and 1 for normal
             operator = form.find('select[name=Type]').val(),
             newId = `condition-${Date.now()}`;
@@ -1306,10 +1337,10 @@ async function newSearchCondition() {
             keyword = form.find('[name=Keyword]').val();
         }
 
-        let minimizedConditionTitle = generateMinimizedConditionTitle(colName, status, operator, keyword);
+        let minimizedConditionTitle = generateMinimizedConditionTitle(colName, colType, relType, status, operator, keyword);
 
         let minimizedConditionTemplate = `<div class="min-con-container" id="${newId}"
-                                            data-column="${colName}" data-status="${status}" data-operator="${operator}" data-relation-type="${propertyData.RelationType}" data-keyword="${keyword}" data-condition-type="${GlobalSearchConditionType.normal}" data-column-type="${colType}">
+                                            data-column="${colName}" data-status="${status}" data-operator="${operator}" data-relation-type="${relType}" data-keyword="${keyword}" data-condition-type="${GlobalSearchConditionType.normal}" data-column-type="${colType}">
                                             <div class="minimized-condition">
                                                 <span class="condition-title">${minimizedConditionTitle}</span>
                                                 <span class="fa fa-times" title="Remove" onclick="removeMinimizedSearchCondition(this)"></span>
@@ -1341,7 +1372,7 @@ async function newSearchCondition() {
 // data is PageDataModel
 async function getTableData(data) {
     let searchUrl = $(`#${currentTableId}`).data('url'),
-        cacheId = $('input[name=cacheId]').val(),
+        cacheId = isTree ? sessionStorage.getItem('serverCacheId') : $('input[name=cacheId]').val(),
         dataSource = $('body').data('search-source'),
         modelInfo = tableColumns.find(a => a.Model.Name == activeModal.data('model'));
 
@@ -1394,7 +1425,7 @@ async function getTableData(data) {
                     appendArea.find('.card-footer').html(cardFooter.html());
 
                 if (activeModalCount > 0)
-                    activeModal.modal('hide');
+                    closeActiveModal();
 
                 //updating local storage cache after successful response
                 let cache = getLocalStorageValueWithExpiry(tableCacheName);
@@ -1439,6 +1470,7 @@ async function getTableData(data) {
                         }
                     });
                 }
+                closeActiveModal();
             } else {
 
                 cardBody.find('table').addClass(['table-hover', 'mt-3', 'mb-0']).removeClass('m-0');
@@ -2167,7 +2199,7 @@ function convertObjectToHtml(obj, containerIndex) {
         return `<div class="min-con-container" id="condition-${getRndomInteger(1000000000, 9999999999)}"
                                             data-column="${v.Column}" data-status="${v.Status}" data-operator="${v.Operator}" data-relation-type="${v.RelationType}" data-keyword="${v.Keyword}" data-condition-type="${v.ConditionType}" data-column-type="${v.ColumnType}">
                                             <div class="minimized-condition">
-                                                <span class="condition-title">${generateMinimizedConditionTitle(v.Column, v.Status, v.Operator, v.Keyword)}</span>
+                                                <span class="condition-title">${generateMinimizedConditionTitle(v.Column, v.ColumnType, v.RelationType, v.Status, v.Operator, v.Keyword)}</span>
                                                 <span class="fa fa-times" title="Remove" onclick="removeMinimizedSearchCondition(this)"></span>
                                                 <span class="fa fa-pencil" title="Edit" onclick="editMinimizedSearchCondition(this)"></span>
                                             </div>
@@ -2195,7 +2227,7 @@ function convertObjectToHtml(obj, containerIndex) {
                     itemsHtml += `<div class="min-con-container" id="condition-${getRndomInteger(1000000000, 9999999999)}"
                                             data-column="${v.Column}" data-status="${v.Status}" data-operator="${v.Operator}" data-relation-type="${v.RelationType}" data-keyword="${v.Keyword}" data-condition-type="${v.ConditionType}" data-column-type=${v.ColumnType}>
                                             <div class="minimized-condition">
-                                                <span class="condition-title">${generateMinimizedConditionTitle(v.Column, v.Status, v.Operator, v.Keyword)}</span>
+                                                <span class="condition-title">${generateMinimizedConditionTitle(v.Column, v.ColumnType, v.RelationType, v.Status, v.Operator, v.Keyword)}</span>
                                                 <span class="fa fa-times" title="Remove" onclick="removeMinimizedSearchCondition(this)"></span>
                                                 <span class="fa fa-pencil" title="Edit" onclick="editMinimizedSearchCondition(this)"></span>
                                             </div>
@@ -2229,6 +2261,7 @@ $(document).on('click', '.gs-head', function (e) {
 });
 
 if (isTree) {
+    currentSearchType = GlobalSearchType.initialTree;
     //click event for table row of result table and toggle checkbox in the table
     $(document).on('click', '.table-sm.table-hover tbody tr', function () {
         $(this).find('input[type=checkbox]').prop("checked", !$(this).find('input[type=checkbox]').prop("checked"));
@@ -2240,7 +2273,7 @@ if (isTree) {
     // passing it a callback function
     observer = new MutationObserver(function (mutationsList, observer) {
         currentTableId = treeContainer.find('table').attr('id');
-        var treeSearchUrl = treeContainer.find('table').data('url');
+        treeSearchUrl = treeContainer.find('table').data('url');
         searchButtonHandler();
     });
     // call 'observe' on that MutationObserver instance, 

@@ -6,6 +6,7 @@ using MES.Application.Library.Configurations;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Extensions;
 using MES.Application.Library.Extenstions;
+using MES.Application.Library.GlobalSearch;
 using MES.Application.Library.Models;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.Library.SmsSender;
@@ -63,6 +64,7 @@ namespace MES.Controllers
         private readonly ISystemSecurityUserPermissionTypeService _userPermissionTypeService;
         private readonly IMemoryCacheEntryUpdater _memoryCacheEntryUpdater;
         private readonly IExecuteSqlRawAsyncService _executeSqlRawAsyncService;
+        private readonly IGlobalSearchService _globalSearchService;
 
         public AccountController(
             IHubContext<SystemHub> systemHub,
@@ -81,7 +83,7 @@ namespace MES.Controllers
             ISystemSecurityUserPermissionTypeService userPermissionTypeService,
             IStringLocalizer<MessageResource> localizer,
             IMemoryCacheEntryUpdater memoryCacheEntryUpdater,
-            IExecuteSqlRawAsyncService executeSqlRawAsyncService) : base(unitOfWork, systemHub, localizer)
+            IExecuteSqlRawAsyncService executeSqlRawAsyncService, IGlobalSearchService globalSearchService) : base(unitOfWork, systemHub, localizer)
         {
             _memoryCache = memoryCache;
             _userService = userService;
@@ -97,6 +99,7 @@ namespace MES.Controllers
             _userPermissionTypeService = userPermissionTypeService;
             _memoryCacheEntryUpdater = memoryCacheEntryUpdater;
             _executeSqlRawAsyncService = executeSqlRawAsyncService;
+            _globalSearchService = globalSearchService;
         }
 
 
@@ -942,7 +945,7 @@ namespace MES.Controllers
         [ActionFunction("System User Permission")]
         public async Task<IActionResult> UserPermission_Tree(string userId, long? itemId, int? level, string cacheId)
         {
-            if (_memoryCache.TryGetValue($"searchData-{cacheId}", out TreeSearchDataModel searchData))
+            if (_memoryCache.TryGetValue($"searchData-{cacheId}", out PagedListRequestModel searchData))
             {
                 return UserPermission_Search(searchData);
             }
@@ -976,7 +979,7 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Search In User Permission Tree Cache")]
         [ActionFunction("System User Permission", "TreeSearchDataModel")]
-        public IActionResult UserPermission_Search(TreeSearchDataModel request)
+        public IActionResult UserPermission_Search(PagedListRequestModel request)
         {
             if (string.IsNullOrEmpty(request.CacheId))
                 return BadRequest();
@@ -990,7 +993,8 @@ namespace MES.Controllers
                 new("SystemPermissionTypes", 0)
             };
 
-            var searchIds = new List<long>(); /*searchData1.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "SystemSecurityUserPermissionTreeViewModel", enumList), param0).Select(o => o.Id).ToList();*/
+            var searchIds = searchData1.AsQueryable().Where(_globalSearchService.MakeExpression<SystemSecurityUserPermissionTreeViewModel>(request, nameof(SystemSecurityUserPermissionTreeViewModel.Id), "desc")).Select(o => o.Id).ToList();
+            /*searchData1.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "SystemSecurityUserPermissionTreeViewModel", enumList), param0).Select(o => o.Id).ToList();*/
             searchData1 = searchData1.GetSearchTree(searchIds).ToList();
 
             var cacheOption = new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) };

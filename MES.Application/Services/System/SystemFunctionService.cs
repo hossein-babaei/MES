@@ -3,6 +3,7 @@ using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.System;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Extenstions;
+using MES.Application.Library.GlobalSearch;
 using MES.Application.Library.ModelValidator;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.System;
@@ -10,7 +11,6 @@ using MES.Domain.Commands.System.SystemFunction;
 using MES.Domain.Commands.System.SystemFunction.Custom;
 using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces;
-using MES.Domain.Interfaces.Helpers;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
 using MES.Domain.Views;
@@ -32,9 +32,9 @@ namespace MES.Application.Services.System
         private readonly ISystemRouteRepository _systemRouteRepository;
         private readonly IMapper _autoMapper;
         private readonly IDatabaseViewsRepository _viewsRepository;
-        private readonly IAdvancedSearch _advancedSearch;
+        private readonly IGlobalSearchService _globalSearchService;
 
-        public SystemFunctionService(ISystemFunctionRepository repository, IMediatorHandler bus, IMapper autoMapper, ISystemTranslateRepository translateRepository, ISystemLanguageRepository languageRepository, ISystemRouteRepository systemRouteRepository, IDatabaseViewsRepository viewsRepository, IModelStateValidator modelValidator, IAdvancedSearch advancedSearch) : base(modelValidator, repository, bus, autoMapper, new CreateSystemFunctionCommand(), new EditSystemFunctionCommand(), new DeleteSystemFunctionCommand())
+        public SystemFunctionService(ISystemFunctionRepository repository, IMediatorHandler bus, IMapper autoMapper, ISystemTranslateRepository translateRepository, ISystemLanguageRepository languageRepository, ISystemRouteRepository systemRouteRepository, IDatabaseViewsRepository viewsRepository, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(modelValidator, repository, bus, autoMapper, new CreateSystemFunctionCommand(), new EditSystemFunctionCommand(), new DeleteSystemFunctionCommand())
         {
             _bus = bus;
             _repository = repository;
@@ -43,7 +43,7 @@ namespace MES.Application.Services.System
             _autoMapper = autoMapper;
             _systemRouteRepository = systemRouteRepository;
             _viewsRepository = viewsRepository;
-            _advancedSearch = advancedSearch;
+            _globalSearchService = globalSearchService;
         }
 
         public async Task<List<PresentationNotifierModel>> CreateSystemFunctionWithTranslate(CreateSystemFunctionViewModel input, string creatorId, string culture)
@@ -150,7 +150,7 @@ namespace MES.Application.Services.System
 
         public async Task<IPagedList<SystemFunctionWithTranslateViewModel>> GetWithTranslate(PagedListRequestModel requestModel, long languageId)
         {
-            return await _viewsRepository.SystemFunctionWithTranslateView(_advancedSearch.MakeExpression<SystemFunctionWithTranslateView>(requestModel, nameof(SystemFunctionWithTranslateView.Id), "desc")).AsNoTracking().Where(a => a.LanguageId.Equals(languageId))
+            return await _viewsRepository.SystemFunctionWithTranslateView(_globalSearchService.MakeExpression<SystemFunctionWithTranslateView>(requestModel, nameof(SystemFunctionWithTranslateView.Id), "desc")).AsNoTracking().Where(a => a.LanguageId.Equals(languageId))
                .ProjectTo<SystemFunctionWithTranslateViewModel>(_autoMapper.ConfigurationProvider)
                .OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }

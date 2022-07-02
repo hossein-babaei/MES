@@ -17,6 +17,7 @@ using AutoMapper.QueryableExtensions;
 using X.PagedList;
 using MES.Application.Library.ModelValidator;
 using MES.Domain.Interfaces.Helpers;
+using MES.Application.Library.GlobalSearch;
 
 namespace MES.Application.Services.Scheduler
 {
@@ -27,16 +28,16 @@ namespace MES.Application.Services.Scheduler
         private readonly ISchedulerPlanRepository _repository;
         private readonly ISchedulerActionRepository _schedulerActionRepository;
         private readonly ISchedulerActionPlanRepository _schedulerActionPlanRepository;
-        private readonly IAdvancedSearch _advancedSearch;
+        private readonly IGlobalSearchService _globalSearchService;
 
-        public SchedulerPlanService(ISchedulerPlanRepository repository, IMediatorHandler bus, IMapper autoMapper, ISchedulerActionRepository schedulerActionRepository, ISchedulerActionPlanRepository schedulerActionPlanRepository, IModelStateValidator modelValidator, IAdvancedSearch advancedSearch) : base(modelValidator, repository, bus, autoMapper, new CreateSchedulerPlanCommand(), new EditSchedulerPlanCommand(), new DeleteSchedulerPlanCommand())
+        public SchedulerPlanService(ISchedulerPlanRepository repository, IMediatorHandler bus, IMapper autoMapper, ISchedulerActionRepository schedulerActionRepository, ISchedulerActionPlanRepository schedulerActionPlanRepository, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(modelValidator, repository, bus, autoMapper, new CreateSchedulerPlanCommand(), new EditSchedulerPlanCommand(), new DeleteSchedulerPlanCommand())
         {
             _autoMapper = autoMapper;
             _bus = bus;
             _repository = repository;
             _schedulerActionRepository = schedulerActionRepository;
             _schedulerActionPlanRepository = schedulerActionPlanRepository;
-            _advancedSearch = advancedSearch;
+            _globalSearchService = globalSearchService;
         }
 
         public async Task<List<PresentationNotifierModel>> CreatePlan(CreateSchedulerPlanViewModel input)
@@ -113,7 +114,7 @@ namespace MES.Application.Services.Scheduler
 
         public async Task<IPagedList<SchedulerPlanManagementViewModel>> GetAll(PagedListRequestModel requestModel)
         {
-            return await _repository.Get(_advancedSearch.MakeExpression<SchedulerPlan>(requestModel, nameof(SchedulerPlan.Id), "desc")).AsNoTracking().ProjectTo<SchedulerPlanManagementViewModel>(_autoMapper.ConfigurationProvider)
+            return await _repository.Get(_globalSearchService.MakeExpression<SchedulerPlan>(requestModel, nameof(SchedulerPlan.Id), "desc")).AsNoTracking().ProjectTo<SchedulerPlanManagementViewModel>(_autoMapper.ConfigurationProvider)
                 .OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
 

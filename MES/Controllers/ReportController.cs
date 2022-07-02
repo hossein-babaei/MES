@@ -7,7 +7,6 @@ using MES.Application.ViewModels.System;
 using MES.Application.Web.Extensions;
 using MES.Application.Web.Interfaces;
 using MES.Domain.Base.Interfaces;
-using MES.Domain.Interfaces.Helpers;
 using MES.Hubs;
 using MES.Mvc.Helpers;
 using MES.Mvc.Models;
@@ -27,7 +26,6 @@ namespace MES.Mvc.Controllers
     [SubModule("System", "SYS")]
     public class ReportController : BaseController
     {
-        private readonly IAdvancedSearch _advancedSearch;
         private readonly ISystemReportConnectionService _reportConnectionService;
         private readonly GenerateViewNotification _notification;
         private readonly IViewEngineService _viewEngineService;
@@ -35,10 +33,9 @@ namespace MES.Mvc.Controllers
         private readonly ISystemReportListParameterService _systemReportListParameterService;
         private readonly ISystemReportParameterService _systemReportParameterService;
 
-        public ReportController(IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, IAdvancedSearch advancedSearch, IHubContext<SystemHub> systemHub, ISystemReportConnectionService reportConnectionService, GenerateViewNotification notification, IViewEngineService viewEngineService, ISystemReportQueryDataService systemReportQueryDataService, ISystemReportListParameterService systemReportListParameterService, ISystemReportParameterService systemReportParameterService)
+        public ReportController(IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, ISystemReportConnectionService reportConnectionService, GenerateViewNotification notification, IViewEngineService viewEngineService, ISystemReportQueryDataService systemReportQueryDataService, ISystemReportListParameterService systemReportListParameterService, ISystemReportParameterService systemReportParameterService)
             : base(unitOfWork, systemHub, localizer)
         {
-            _advancedSearch = advancedSearch;
             _reportConnectionService = reportConnectionService;
             _notification = notification;
             _viewEngineService = viewEngineService;

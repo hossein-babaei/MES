@@ -20,6 +20,7 @@ using MES.Domain.Interfaces;
 using MES.Application.Library.ModelValidator;
 using MES.Domain.Interfaces.Helpers;
 using MES.Domain.Views;
+using MES.Application.Library.GlobalSearch;
 
 namespace MES.Application.Services.System
 {
@@ -29,15 +30,15 @@ namespace MES.Application.Services.System
         private readonly IMediatorHandler _bus;
         private readonly IMapper _autoMapper;
         private readonly IDatabaseViewsRepository _viewsRepository;
-        private readonly IAdvancedSearch _advancedSearch;
+        private readonly IGlobalSearchService _globalSearchService;
 
-        public SystemHelpService(ISystemHelpRepository repository, IMediatorHandler bus, IMapper autoMapper, IDatabaseViewsRepository viewsRepository, IModelStateValidator modelValidator, IAdvancedSearch advancedSearch) : base(modelValidator, repository, bus, autoMapper, new CreateSystemHelpCommand(), new EditSystemHelpCommand(), new DeleteSystemHelpCommand())
+        public SystemHelpService(ISystemHelpRepository repository, IMediatorHandler bus, IMapper autoMapper, IDatabaseViewsRepository viewsRepository, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(modelValidator, repository, bus, autoMapper, new CreateSystemHelpCommand(), new EditSystemHelpCommand(), new DeleteSystemHelpCommand())
         {
             _bus = bus;
             _repository = repository;
             _autoMapper = autoMapper;
             _viewsRepository = viewsRepository;
-            _advancedSearch = advancedSearch;
+            _globalSearchService = globalSearchService;
         }
 
         public async Task<List<PresentationNotifierModel>> CreateWithLastCheck(SystemHelpViewModel model)
@@ -64,7 +65,7 @@ namespace MES.Application.Services.System
 
         public async Task<IPagedList<SystemHelpManagementViewModel>> GetAll(PagedListRequestModel requestModel)
         {
-            return await _viewsRepository.SystemHelpManagementView(_advancedSearch.MakeExpression<SystemHelpManagementView>(requestModel, nameof(SystemHelpManagementView.Id), "desc")).AsNoTracking()
+            return await _viewsRepository.SystemHelpManagementView(_globalSearchService.MakeExpression<SystemHelpManagementView>(requestModel, nameof(SystemHelpManagementView.Id), "desc")).AsNoTracking()
                 .ProjectTo<SystemHelpManagementViewModel>(_autoMapper.ConfigurationProvider).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
 

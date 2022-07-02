@@ -17,7 +17,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using X.PagedList;
 using MES.Application.Library.ModelValidator;
-using MES.Domain.Interfaces.Helpers;
+using MES.Application.Library.GlobalSearch;
 
 namespace MES.Application.Services.System
 {
@@ -27,15 +27,15 @@ namespace MES.Application.Services.System
         private readonly IMediatorHandler _bus;
         private readonly ISystemTranslateRepository _repository;
         private readonly IModelStateValidator _modelValidator;
-        private readonly IAdvancedSearch _advancedSearch;
+        private readonly IGlobalSearchService _globalSearchService;
 
-        public SystemTranslateService(IModelStateValidator modelValidator, ISystemTranslateRepository repository, IMediatorHandler bus, IMapper autoMapper, IAdvancedSearch advancedSearch) : base(modelValidator, repository, bus, autoMapper, new CreateSystemTranslateCommand(), new EditSystemTranslateCommand(), new DeleteSystemTranslateCommand())
+        public SystemTranslateService(IModelStateValidator modelValidator, ISystemTranslateRepository repository, IMediatorHandler bus, IMapper autoMapper, IGlobalSearchService globalSearchService) : base(modelValidator, repository, bus, autoMapper, new CreateSystemTranslateCommand(), new EditSystemTranslateCommand(), new DeleteSystemTranslateCommand())
         {
             _bus = bus;
             _autoMapper = autoMapper;
             _repository = repository;
             _modelValidator = modelValidator;
-            _advancedSearch = advancedSearch;
+            _globalSearchService = globalSearchService;
         }
 
         public async Task<bool> Any(string key, SystemTranslateTypes type, long languageId)
@@ -93,7 +93,7 @@ namespace MES.Application.Services.System
 
         public async Task<IPagedList<SystemTranslateManagementViewModel>> GetManagementData(PagedListRequestModel requestModel)
         {
-            return await _repository.Get(_advancedSearch.MakeExpression<SystemTranslate>(requestModel, nameof(SystemTranslate.Id), "desc")).Include(a => a.SystemLanguage).AsNoTracking()
+            return await _repository.Get(_globalSearchService.MakeExpression<SystemTranslate>(requestModel, nameof(SystemTranslate.Id), "desc")).Include(a => a.SystemLanguage).AsNoTracking()
           .ProjectTo<SystemTranslateManagementViewModel>(_autoMapper.ConfigurationProvider)
           .OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
@@ -135,7 +135,7 @@ namespace MES.Application.Services.System
 
         public async Task<IPagedList<MassTranslationViewModel>> GetMassTranslationData(PagedListRequestModel requestModel)
         {
-            return await _repository.Get(_advancedSearch.MakeExpression<SystemTranslate>(requestModel, nameof(SystemTranslate.Key), "desc")).Include(a => a.SystemLanguage).AsNoTracking()
+            return await _repository.Get(_globalSearchService.MakeExpression<SystemTranslate>(requestModel, nameof(SystemTranslate.Key), "desc")).Include(a => a.SystemLanguage).AsNoTracking()
                    .Select(a => new
                    {
                        Key = a.Key.IndexOf("**") < 0 ? a.Key : a.Key.Substring(a.Key.IndexOf("**") + 2, a.Key.Length - (a.Key.IndexOf("**") + 2)),

@@ -30,6 +30,7 @@ using System.Linq.Dynamic.Core;
 using MES.Application.Library.PresentationNotifier;
 using Microsoft.AspNetCore.SignalR;
 using MES.Hubs;
+using MES.Application.Library.GlobalSearch;
 
 namespace MES.Controllers
 {
@@ -48,8 +49,9 @@ namespace MES.Controllers
         private readonly IExecuteSqlRawAsyncService _executeSqlRawAsyncService;
         private readonly ISystemSecurityRolePermissionService _systemSecurityRolePermissionService;
         private readonly ISystemSecurityRolePermissionTypeService _systemSecurityRolePermissionTypeService;
+        private readonly IGlobalSearchService _globalSearchService;
 
-        public SecurityController(IHubContext<SystemHub> systemHub, GenerateViewNotification notification, RoleManager<ApplicationRole> roleManager, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, ISystemRoleService systemRoleService, ISystemRouteService systemRouteService, ISecurityPermissionFunctionService securityPermissionFunctionService, IUnitOfWork unitOfWork = null, IMemoryCache memoryCache = null, IExecuteSqlRawAsyncService executeSqlRawAsyncService = null, ISystemSecurityRolePermissionService systemSecurityRolePermissionService = null, ISystemSecurityRolePermissionTypeService systemSecurityRolePermissionTypeService = null)
+        public SecurityController(IHubContext<SystemHub> systemHub, GenerateViewNotification notification, RoleManager<ApplicationRole> roleManager, UserManager<ApplicationUser> userManager, IStringLocalizer<MessageResource> localizer, ISystemRoleService systemRoleService, ISystemRouteService systemRouteService, ISecurityPermissionFunctionService securityPermissionFunctionService, IUnitOfWork unitOfWork = null, IMemoryCache memoryCache = null, IExecuteSqlRawAsyncService executeSqlRawAsyncService = null, ISystemSecurityRolePermissionService systemSecurityRolePermissionService = null, ISystemSecurityRolePermissionTypeService systemSecurityRolePermissionTypeService = null, IGlobalSearchService globalSearchService = null)
         : base(unitOfWork, systemHub, localizer)
         {
             _notification = notification;
@@ -62,6 +64,7 @@ namespace MES.Controllers
             _executeSqlRawAsyncService = executeSqlRawAsyncService;
             _systemSecurityRolePermissionService = systemSecurityRolePermissionService;
             _systemSecurityRolePermissionTypeService = systemSecurityRolePermissionTypeService;
+            _globalSearchService = globalSearchService;
         }
 
         public IActionResult Index()
@@ -315,7 +318,7 @@ namespace MES.Controllers
         [ActionFunction("System Role Permission")]
         public async Task<IActionResult> RolePermission_Tree(string roleId, long? itemId, int? level, string cacheId)
         {
-            if (_memoryCache.TryGetValue($"searchData-{cacheId}", out TreeSearchDataModel searchData))
+            if (_memoryCache.TryGetValue($"searchData-{cacheId}", out PagedListRequestModel searchData))
             {
                 return RolePermission_Search(searchData);
             }
@@ -349,7 +352,7 @@ namespace MES.Controllers
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Search In Role Permission Tree Cache")]
         [ActionFunction("System Role Permission", "TreeSearchDataModel")]
-        public IActionResult RolePermission_Search(TreeSearchDataModel request)
+        public IActionResult RolePermission_Search(PagedListRequestModel request)
         {
             if (string.IsNullOrEmpty(request.CacheId))
                 return BadRequest();
@@ -363,7 +366,8 @@ namespace MES.Controllers
                 new("SystemPermissionTypes", 0)
             };
 
-            var searchIds = new List<long>(); /*searchData1.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "SecurityRolePermissionTreeViewModel", enumList), param0).Select(o => o.Id).ToList();*/
+            var searchIds = searchData1.AsQueryable().Where(_globalSearchService.MakeExpression<SecurityRolePermissionTreeViewModel>(request, nameof(SecurityRolePermissionTreeViewModel.Id), "desc")).Select(o => o.Id).ToList();
+            /*searchData1.AsQueryable().Where(_advancedSearch.MakeWhereCondition(request.Input, "SecurityRolePermissionTreeViewModel", enumList), param0).Select(o => o.Id).ToList();*/
             searchData1 = searchData1.GetSearchTree(searchIds).ToList();
 
             var cacheOption = new MemoryCacheEntryOptions { Priority = CacheItemPriority.High, SlidingExpiration = TimeSpan.FromMinutes(_memoryCacheTimeout) };

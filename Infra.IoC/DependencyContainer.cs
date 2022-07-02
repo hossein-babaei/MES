@@ -6,6 +6,7 @@ using MES.Application.Interfaces.SupportTicketing;
 using MES.Application.Interfaces.System;
 using MES.Application.Interfaces.Workflow;
 using MES.Application.Interfaces.WorkflowProcess;
+using MES.Application.Library.GlobalSearch;
 using MES.Application.Library.Localizer;
 using MES.Application.Library.Models;
 using MES.Application.Library.ModelValidator;
@@ -230,7 +231,7 @@ namespace MES.IoC
             services.AddScoped<ILocalizer, Localizer>();
             services.AddSingleton<IPresentationNotifier, PresentationNotifier>();
 
-            services.AddScoped<IAdvancedSearch, AdvancedSearch>();
+            services.AddScoped<IGlobalSearchService, GlobalSearchService>();
 
             //Domain InMemoryBus MediatR
             services.AddScoped<IMediatorHandler, InMemoryBus>();

@@ -2,11 +2,11 @@
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.System;
 using MES.Application.Library.Extenstions;
+using MES.Application.Library.GlobalSearch;
 using MES.Application.Library.ModelValidator;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemModelProperty;
 using MES.Domain.Core.Bus;
-using MES.Domain.Interfaces.Helpers;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
 using Microsoft.EntityFrameworkCore;
@@ -21,12 +21,12 @@ namespace MES.Application.Services.System
     {
         private readonly IMapper _autoMapper;
         private readonly ISystemModelPropertyRepository _repository;
-        private readonly IAdvancedSearch _advancedSearch;
-        public SystemModelPropertyService(ISystemModelPropertyRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IAdvancedSearch advancedSearch) : base(modelValidator, repository, bus, autoMapper, new CreateSystemModelPropertyCommand(), new EditSystemModelPropertyCommand(), new DeleteSystemModelPropertyCommand())
+        private readonly IGlobalSearchService _globalSearchService;
+        public SystemModelPropertyService(ISystemModelPropertyRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(modelValidator, repository, bus, autoMapper, new CreateSystemModelPropertyCommand(), new EditSystemModelPropertyCommand(), new DeleteSystemModelPropertyCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;
-            _advancedSearch = advancedSearch;
+            _globalSearchService = globalSearchService;
         }
 
         public async Task<IPagedList<SystemModelPropertyViewModel>> GetAll(long modelId, int pageNumber, int pageSize)
@@ -37,7 +37,7 @@ namespace MES.Application.Services.System
 
         public async Task<IPagedList<SystemModelPropertyViewModel>> GetAll(long modelId, PagedListRequestModel requestModel)
         {
-            return await _repository.Get(_advancedSearch.MakeExpression<SystemModelProperty>(requestModel, nameof(SystemModelProperty.Id), "desc")).AsNoTracking()
+            return await _repository.Get(_globalSearchService.MakeExpression<SystemModelProperty>(requestModel, nameof(SystemModelProperty.Id), "desc")).AsNoTracking()
                 .Where(a => a.SystemModelId.Equals(modelId)).ProjectTo<SystemModelPropertyViewModel>(_autoMapper.ConfigurationProvider).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
 

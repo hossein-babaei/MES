@@ -9,10 +9,10 @@ using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models.System;
 using Microsoft.EntityFrameworkCore;
-using System.Threading.Tasks;
+using System.Threading.Tasks; 
 using System.Linq;
 using X.PagedList;
-using MES.Domain.Interfaces.Helpers;
+using MES.Application.Library.GlobalSearch;
 
 namespace MES.Application.Services.System
 {
@@ -20,13 +20,13 @@ namespace MES.Application.Services.System
     {
         private readonly IMapper _autoMapper;
         private readonly ISystemReportQueryDataRepository _repository;
-        private readonly IAdvancedSearch _advancedSearch;
+        private readonly IGlobalSearchService _globalSearchService;
 
-        public SystemReportQueryDataService(ISystemReportQueryDataRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IAdvancedSearch advancedSearch) : base(modelValidator, repository, bus, autoMapper, new CreateSystemReportQueryDataCommand(), new EditSystemReportQueryDataCommand(), new DeleteSystemReportQueryDataCommand())
+        public SystemReportQueryDataService(ISystemReportQueryDataRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(modelValidator, repository, bus, autoMapper, new CreateSystemReportQueryDataCommand(), new EditSystemReportQueryDataCommand(), new DeleteSystemReportQueryDataCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;
-            _advancedSearch = advancedSearch;
+            _globalSearchService = globalSearchService;
         }
 
         public async Task<IPagedList<SystemReportQueryDataViewModel>> GetAll(int pageNumber, int pageSize)
@@ -36,7 +36,7 @@ namespace MES.Application.Services.System
 
         public async Task<IPagedList<SystemReportQueryDataViewModel>> GetAll(PagedListRequestModel requestModel)
         {
-            return await _repository.Get(_advancedSearch.MakeExpression<SystemReportQueryData>(requestModel, nameof(SystemReportQueryData.Id), "desc")).AsNoTracking()
+            return await _repository.Get(_globalSearchService.MakeExpression<SystemReportQueryData>(requestModel, nameof(SystemReportQueryData.Id), "desc")).AsNoTracking()
                 .ProjectTo<SystemReportQueryDataViewModel>(_autoMapper.ConfigurationProvider).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
     }

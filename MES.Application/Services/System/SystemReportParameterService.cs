@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
 using System.Linq;
 using X.PagedList;
-using MES.Domain.Interfaces.Helpers;
+using MES.Application.Library.GlobalSearch;
 
 namespace MES.Application.Services.System
 {
@@ -20,13 +20,13 @@ namespace MES.Application.Services.System
     {
         private readonly IMapper _autoMapper;
         private readonly ISystemReportParameterRepository _repository;
-        private readonly IAdvancedSearch _advancedSearch;
+        private readonly IGlobalSearchService _globalSearchService;
 
-        public SystemReportParameterService(ISystemReportParameterRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IAdvancedSearch advancedSearch) : base(modelValidator, repository, bus, autoMapper, new CreateSystemReportParameterCommand(), new EditSystemReportParameterCommand(), new DeleteSystemReportParameterCommand())
+        public SystemReportParameterService(ISystemReportParameterRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(modelValidator, repository, bus, autoMapper, new CreateSystemReportParameterCommand(), new EditSystemReportParameterCommand(), new DeleteSystemReportParameterCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;
-            _advancedSearch = advancedSearch;
+            _globalSearchService = globalSearchService;
         }
 
         public async Task<IPagedList<SystemReportParameterViewModel>> GetAll(int pageNumber, int pageSize)
@@ -36,7 +36,7 @@ namespace MES.Application.Services.System
 
         public async Task<IPagedList<SystemReportParameterViewModel>> GetAll(PagedListRequestModel requestModel)
         {
-            return await _repository.Get(_advancedSearch.MakeExpression<SystemReportParameter>(requestModel, nameof(SystemReportParameter.Id), "desc")).AsNoTracking()
+            return await _repository.Get(_globalSearchService.MakeExpression<SystemReportParameter>(requestModel, nameof(SystemReportParameter.Id), "desc")).AsNoTracking()
                 .ProjectTo<SystemReportParameterViewModel>(_autoMapper.ConfigurationProvider).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
     }

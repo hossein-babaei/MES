@@ -15,7 +15,7 @@ using X.PagedList;
 using System.Collections.Generic;
 using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Commands.System.SystemReportConnection.Custom;
-using MES.Domain.Interfaces.Helpers;
+using MES.Application.Library.GlobalSearch;
 
 namespace MES.Application.Services.System
 {
@@ -24,14 +24,14 @@ namespace MES.Application.Services.System
         private readonly IMapper _autoMapper;
         private readonly IMediatorHandler _bus;
         private readonly ISystemReportConnectionRepository _repository;
-        private readonly IAdvancedSearch _advancedSearch;
+        private readonly IGlobalSearchService _globalSearchService;
 
-        public SystemReportConnectionService(ISystemReportConnectionRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IAdvancedSearch advancedSearch) : base(modelValidator, repository, bus, autoMapper, new CreateSystemReportConnectionCommand(), new EditSystemReportConnectionCommand(), new DeleteSystemReportConnectionCommand())
+        public SystemReportConnectionService(ISystemReportConnectionRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(modelValidator, repository, bus, autoMapper, new CreateSystemReportConnectionCommand(), new EditSystemReportConnectionCommand(), new DeleteSystemReportConnectionCommand())
         {
             _autoMapper = autoMapper;
             _bus = bus;
             _repository = repository;
-            _advancedSearch = advancedSearch;
+            _globalSearchService = globalSearchService;
         }
 
         public async Task<List<PresentationNotifierModel>> CreateWithConnectionStringValidation(SystemReportConnectionViewModel input)
@@ -51,7 +51,7 @@ namespace MES.Application.Services.System
 
         public async Task<IPagedList<SystemReportConnectionViewModel>> GetAll(PagedListRequestModel requestModel)
         {
-            return await _repository.Get(_advancedSearch.MakeExpression<SystemReportConnection>(requestModel, nameof(SystemReportConnection.Id), "desc")).AsNoTracking()
+            return await _repository.Get(_globalSearchService.MakeExpression<SystemReportConnection>(requestModel, nameof(SystemReportConnection.Id), "desc")).AsNoTracking()
                 .ProjectTo<SystemReportConnectionViewModel>(_autoMapper.ConfigurationProvider).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
     }

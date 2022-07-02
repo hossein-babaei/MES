@@ -16,7 +16,7 @@ namespace MES.Application.Interfaces.System
         public Task<EditUserViewModel> GetEdit(string id);
         public Task<bool> PhoneNumberIsDuplicate(string phoneNumber, string userId);
         public Task<IPagedList<SystemUserListViewModel>> SystemUserList(int? pageNumber, int? pageSize);
-        public Task<IPagedList<SystemUserListViewModel>> SystemUserListSearch(PagedListRequestModel request, string defaultSortBy, string defaultSortType);
+        public Task<IPagedList<SystemUserListViewModel>> SystemUserListSearch(PagedListRequestModel request);
         public Task<List<SystemUserRolesViewModel>> SystemUserRoles(string userId);
         public Task<IPagedList<SystemUserRolesViewModel>> SystemUserRoles(string userId, int? pageNumber, int? pageSize);
     }

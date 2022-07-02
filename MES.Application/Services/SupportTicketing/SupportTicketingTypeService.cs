@@ -2,6 +2,7 @@
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.SupportTicketing;
 using MES.Application.Library.Extenstions;
+using MES.Application.Library.GlobalSearch;
 using MES.Application.Library.ModelValidator;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.SupportTicketing;
@@ -24,14 +25,14 @@ namespace MES.Application.Services.SupportTicketing
         private readonly IMediatorHandler _bus;
         private readonly IMapper _autoMapper;
         private readonly ISupportTicketingTypeRepository _repository;
-        private readonly IAdvancedSearch _advancedSearch;
+        private readonly IGlobalSearchService _globalSearchService;
 
-        public SupportTicketingTypeService(ISupportTicketingTypeRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IAdvancedSearch advancedSearch) : base(modelValidator, repository, bus, autoMapper, new CreateSupportTicketingTypeCommand(), new EditSupportTicketingTypeCommand(), new DeleteSupportTicketingTypeCommand())
+        public SupportTicketingTypeService(ISupportTicketingTypeRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(modelValidator, repository, bus, autoMapper, new CreateSupportTicketingTypeCommand(), new EditSupportTicketingTypeCommand(), new DeleteSupportTicketingTypeCommand())
         {
             _bus = bus;
             _autoMapper = autoMapper;
             _repository = repository;
-            _advancedSearch = advancedSearch;
+            _globalSearchService = globalSearchService;
         }
 
         public async Task<List<PresentationNotifierModel>> DropType(string rowId)
@@ -50,7 +51,7 @@ namespace MES.Application.Services.SupportTicketing
 
         public async Task<IPagedList<SupportTicketingTypeViewModel>> GetAll(PagedListRequestModel requestModel)
         {
-            return await _repository.Get(_advancedSearch.MakeExpression<SupportTicketingType>(requestModel, nameof(SupportTicketingType.Id), "desc")).AsNoTracking().Where(a => !a.ValidTo.HasValue)
+            return await _repository.Get(_globalSearchService.MakeExpression<SupportTicketingType>(requestModel, nameof(SupportTicketingType.Id), "desc")).AsNoTracking().Where(a => !a.ValidTo.HasValue)
                 .ProjectTo<SupportTicketingTypeViewModel>(_autoMapper.ConfigurationProvider).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
 
