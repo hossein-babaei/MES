@@ -150,7 +150,7 @@ namespace MES.Application.Services.System
 
         public async Task<IPagedList<SystemFunctionWithTranslateViewModel>> GetWithTranslate(PagedListRequestModel requestModel, long languageId)
         {
-            return await _viewsRepository.SystemFunctionWithTranslateView(_globalSearchService.MakeExpression<SystemFunctionWithTranslateView>(requestModel, nameof(SystemFunctionWithTranslateView.Id), "desc")).AsNoTracking().Where(a => a.LanguageId.Equals(languageId))
+            return await _viewsRepository.SystemFunctionWithTranslateView(_globalSearchService.MakeExpression<SystemFunctionWithTranslateView>(requestModel, nameof(SystemFunctionWithTranslateView.Code), "asc")).AsNoTracking().Where(a => a.LanguageId.Equals(languageId))
                .ProjectTo<SystemFunctionWithTranslateViewModel>(_autoMapper.ConfigurationProvider)
                .OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }

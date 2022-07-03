@@ -59,6 +59,7 @@ namespace MES.Domain.CommandHandlers.System.SystemNavigationMap.Custom
                 Url = request.Url,
                 IsChild = request.IsChild,
                 Type = request.Type,
+                Icon = request.Icon,
                 RouteId = request.Type.Equals(NavigationMapTypes.Function) ? await _routeRepository.Get().Where(a => a.RowId.Equals(request.FunctionRouteRowId)).Select(a => a.Id).FirstAsync() : null
             };
 

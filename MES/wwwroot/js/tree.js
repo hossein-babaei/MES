@@ -134,6 +134,16 @@ function drop(ev) {
     });
 }
 
+function submitTreeCrud(formId) {
+    if ($(formId).data('valid') == 1) {
+        if ($(formId).valid() == true) {
+            preloader();
+            sessionStorage.setItem('serverCacheId', new Date().getTime());
+            $(formId).submit();
+        }
+    }
+}
+
 //select table row on click
 $(document).on('click', 'tbody td', (e) => {
     if (!$(e.target).hasClass('toggle-tree')) {

@@ -507,6 +507,14 @@ namespace MES.Application.Web
                                     while (!lines[i].Contains("id="))
                                         i++;
 
+                                    //Avoid confusing data-id with id
+                                    while (lines[i].IndexOf("data-id=") > -1)
+                                    {
+                                        int indexOfDataDashId = lines[i].IndexOf("data-id=");
+                                        lines[i] = lines[i].Remove(indexOfDataDashId, (lines[i].IndexOf("\"", indexOfDataDashId + 9) - indexOfDataDashId) + 1);
+                                    }
+                                    //
+
                                     propName = lines[i][(lines[i].IndexOf("id=") + 4)..lines[i].IndexOf("\"", lines[i].IndexOf("id=") + 4)];
                                     i = startLine;
 

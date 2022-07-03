@@ -64,20 +64,21 @@ namespace MES.Domain.CommandHandlers.System.SystemNavigationMap.Custom
             }
             else if (translateInfo.Value != request.TranslatedTitle || translateInfo.Key != request.Title)
             {
-                if (!await _translateRepository.Get().AsNoTracking().AnyAsync(a => a.Key.Equals(request.Title) && a.Type.Equals(SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(languageId)))
+                //if (await _translateRepository.Get().AsNoTracking().AnyAsync(a => a.Key.Equals(request.Title) && a.Type.Equals(SystemTranslateTypes.NavigationMap) && a.LanguageId.Equals(languageId)))
+                //{
+
+                //}
+                if (translateInfo.Value != request.TranslatedTitle)
                 {
-                    if (translateInfo.Value != request.TranslatedTitle)
-                    {
-                        translateInfo.Value = request.TranslatedTitle;
-                        translateInfo.LastModifiedDateTime = DateTime.Now;
-                    }
-                    if (item.Title != request.Title)
-                    {
-                        translateInfo.Key = request.Title;
-                        translateInfo.LastModifiedDateTime = DateTime.Now;
-                    }
-                    _translateRepository.Update(translateInfo);
+                    translateInfo.Value = request.TranslatedTitle;
+                    translateInfo.LastModifiedDateTime = DateTime.Now;
                 }
+                if (item.Title != request.Title)
+                {
+                    translateInfo.Key = request.Title;
+                    translateInfo.LastModifiedDateTime = DateTime.Now;
+                }
+                _translateRepository.Update(translateInfo);
             }
             //end of translate section
 

@@ -72,6 +72,7 @@ namespace MES.Application.Services.System
         {
             return await _bus.SendCommand(new EditSystemNavigationMapCustomCommand
             {
+                Id = input.Id,
                 Culture = culture,
                 FunctionId = input.FunctionId,
                 FunctionRouteQueryString = input.FunctionRouteQueryString,

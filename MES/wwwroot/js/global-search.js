@@ -1589,7 +1589,7 @@ function advancedSearchPagingHandler(data, status, xhr) {
 
     //appending arrow template
     let colName = cardBody.find('table').data('sort-column');
-    if (colName != 'reset')
+    if (colName != 'reset' && lastSortColumn != '' && lastSortColumn != 'reset')
         if (cardBody.find('table').data('sort-type') == 'asc')
             cardBody.find('table.sortable th[data-col=' + colName + ']').append(ascIcon);
         else
