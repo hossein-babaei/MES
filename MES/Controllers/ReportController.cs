@@ -32,8 +32,9 @@ namespace MES.Mvc.Controllers
         private readonly ISystemReportQueryDataService _systemReportQueryDataService;
         private readonly ISystemReportListParameterService _systemReportListParameterService;
         private readonly ISystemReportParameterService _systemReportParameterService;
+        private readonly ISystemReportService _systemReportService;
 
-        public ReportController(IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, ISystemReportConnectionService reportConnectionService, GenerateViewNotification notification, IViewEngineService viewEngineService, ISystemReportQueryDataService systemReportQueryDataService, ISystemReportListParameterService systemReportListParameterService, ISystemReportParameterService systemReportParameterService)
+        public ReportController(IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, ISystemReportConnectionService reportConnectionService, GenerateViewNotification notification, IViewEngineService viewEngineService, ISystemReportQueryDataService systemReportQueryDataService, ISystemReportListParameterService systemReportListParameterService, ISystemReportParameterService systemReportParameterService, ISystemReportService systemReportService)
             : base(unitOfWork, systemHub, localizer)
         {
             _reportConnectionService = reportConnectionService;
@@ -42,7 +43,25 @@ namespace MES.Mvc.Controllers
             _systemReportQueryDataService = systemReportQueryDataService;
             _systemReportListParameterService = systemReportListParameterService;
             _systemReportParameterService = systemReportParameterService;
+            _systemReportService = systemReportService;
         }
+
+        #region SystemReport
+        [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
+        [Display(Name = "System Report Wizard")]
+        [ActionFunction("System Report", "SystemReportManagementViewModel")]
+        public async Task<IActionResult> SystemReport(int? p, int? size)
+        {
+            int pageNum = p ?? 1;
+            int pageSize = size ?? PagedListDefaults.GetPageSize();
+
+            ViewData["Data"] = await _systemReportService.GetAll(pageNum, pageSize);
+
+            ViewData["Html"] = await _viewEngineService.RenderViewToStringAsync(ControllerContext, ViewData, "~/Views/Report/SystemReport.cshtml", new SystemReportManagementViewModel(), ViewEngineDataCacheLocation.None);
+            return View("View");
+        }
+        #endregion
 
         #region SystemReportConnection
         [HttpGet]

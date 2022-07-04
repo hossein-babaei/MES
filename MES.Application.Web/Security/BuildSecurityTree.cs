@@ -99,7 +99,8 @@ namespace MES.Application.Web.Security
                         {
                             treeModel.UserSecurityTreeModelPropertyModels.Add(new UserSecurityTreeModelPropertyModel
                             {
-                                AccessType = userPermissions.Single(a => a.ParentId.Equals(userPermission.Id) && a.ModelPropertyId.HasValue && a.ModelPropertyId.Value.Equals(item.Id)).Types.First(),
+                                AccessType = userPermissions.Any(a => a.ParentId.Equals(userPermission.Id) && a.ModelPropertyId.HasValue && a.ModelPropertyId.Value.Equals(item.Id)) ?
+                                    userPermissions.Single(a => a.ParentId.Equals(userPermission.Id) && a.ModelPropertyId.HasValue && a.ModelPropertyId.Value.Equals(item.Id)).Types.First() : SystemPermissionTypes.Deny,
                                 ModelId = model.ModelId,
                                 ModelPropertyId = item.Id,
                                 PropertyName = item.Name

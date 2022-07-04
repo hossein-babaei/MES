@@ -8,8 +8,8 @@ namespace MES.Application.Interfaces.System
 {
     public interface ISystemReportService : IService<SystemReport, SystemReportViewModel, CreateSystemReportCommand, EditSystemReportCommand, DeleteSystemReportCommand>
     {
-        public Task<IPagedList<SystemReportViewModel>> GetAll(int pageNumber, int pageSize);
+        public Task<IPagedList<SystemReportManagementViewModel>> GetAll(int pageNumber, int pageSize);
 
-        public Task<IPagedList<SystemReportViewModel>> GetAll(PagedListRequestModel requestModel, string query);
+        public Task<IPagedList<SystemReportManagementViewModel>> GetAll(PagedListRequestModel requestModel);
     }
 }

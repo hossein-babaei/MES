@@ -466,5 +466,11 @@
     "inputFiles": [
       "wwwroot/js/global-search.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/report/system-report.min.js",
+    "inputFiles": [
+      "wwwroot/js/report/system-report.js"
+    ]
   }
 ]

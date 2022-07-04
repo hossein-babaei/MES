@@ -1,15 +1,53 @@
 ﻿using MES.Application.Library.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace MES.Application.ViewModels.System
 {
     public class SystemReportViewModel
     {
         public long Id { get; set; }
+
+        [Display(Name = "SystemReportViewModel**Title")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string Title { get; set; }
+
+        [Display(Name = "SystemReportViewModel**ReportType")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
         public SystemReportType ReportType { get; set; }
+
+        [Display(Name = "SystemReportViewModel**ReportDataType")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
         public SystemReportDataType ReportDataType { get; set; }
+
+        [Display(Name = "SystemReportViewModel**SystemReportConnectionId")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
         public long SystemReportConnectionId { get; set; }
+
+        [Display(Name = "SystemReportViewModel**SystemReportQueryDataId")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
         public long SystemReportQueryDataId { get; set; }
+        public string RowId { get; set; }
+    }
+
+    public class SystemReportManagementViewModel
+    {
+        public long Id { get; set; }
+
+        [Display(Name = "SystemReportManagementViewModel**Title")]
+        public string Title { get; set; }
+
+        [Display(Name = "SystemReportManagementViewModel**ReportType")]
+        public SystemReportType ReportType { get; set; }
+
+        [Display(Name = "SystemReportManagementViewModel**ReportDataType")]
+        public SystemReportDataType ReportDataType { get; set; }
+
+        [Display(Name = "SystemReportManagementViewModel**ReportConnectionTitle")]
+        public string ReportConnectionTitle { get; set; }
+
+        [Display(Name = "SystemReportManagementViewModel**ReportQueryData")]
+        public string ReportQueryDataTitle { get; set; }
         public string RowId { get; set; }
     }
 }

@@ -250,14 +250,16 @@ async function makeModalTemplate(modelName, templateType, searchType, defaultCol
                     success: function (r) {
 
                         //getting selected values from previous modal keyword input (used for edit condition)
-                        let keywordValue = activeModal.find('input[name=Keyword]').val();
-                        if (keywordValue != '') {
-                            if (keywordValue.indexOf('||') > -1)
-                                selectedLookupIdList = keywordValue.split('||');
-                            else
-                                selectedLookupIdList.push(keywordValue);
-                        } else
-                            selectedLookupIdList = [];
+                        if (typeof (activeModal) != 'undefined') {
+                            let keywordValue = activeModal.find('input[name=Keyword]').val();
+                            if (keywordValue != '') {
+                                if (keywordValue.indexOf('||') > -1)
+                                    selectedLookupIdList = keywordValue.split('||');
+                                else
+                                    selectedLookupIdList.push(keywordValue);
+                            } else
+                                selectedLookupIdList = [];
+                        }
                         //
 
                         let htmlObject = $($.parseHTML(r)),
@@ -814,7 +816,7 @@ async function globalLookup(modelName, placeHolderObj, hiddenInputObj) {
     const cacheName = `${modelName}-lookup`,
         cache = getLocalStorageValueWithExpiry(cacheName);
 
-    if (cache != null) {
+    if (cache != '{}' && cache != null) {
         const data = await makeModalTemplate(modelName, GlobalSearchTemplateType.full, GlobalSearchType.initialLookup, '', cache);
 
         $('body').append(data.Template);

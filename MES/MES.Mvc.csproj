@@ -22,6 +22,7 @@
     <Content Remove="wwwroot\js\account\user-permission.min.js" />
     <Content Remove="wwwroot\js\layout.min.js" />
     <Content Remove="wwwroot\js\log-monitor\index.min.js" />
+    <Content Remove="wwwroot\js\report\system-report.min.js" />
     <Content Remove="wwwroot\js\support-ticketing\supporters.min.js" />
     <Content Remove="wwwroot\js\support-ticketing\type.min.js" />
     <Content Remove="wwwroot\js\tree.min.js" />
@@ -32,6 +33,7 @@
     <_ContentIncludedByDefault Remove="wwwroot\js\account\user-permission.min.js" />
     <_ContentIncludedByDefault Remove="wwwroot\js\layout.min.js" />
     <_ContentIncludedByDefault Remove="wwwroot\js\log-monitor\index.min.js" />
+    <_ContentIncludedByDefault Remove="wwwroot\js\report\system-report.min.js" />
     <_ContentIncludedByDefault Remove="wwwroot\js\support-ticketing\supporters.min.js" />
     <_ContentIncludedByDefault Remove="wwwroot\js\support-ticketing\type.min.js" />
     <_ContentIncludedByDefault Remove="wwwroot\js\tree.min.js" />
@@ -80,6 +82,7 @@
 
   <ItemGroup>
     <None Include="bundleconfig.json" />
+    <None Include="wwwroot\js\report\system-report.min.js" />
     <Resource Include="Resources\Models\DataAnnotationResource.en-us.resx">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Resource>

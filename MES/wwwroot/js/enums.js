@@ -97,3 +97,11 @@ const SearchFormContentType =
     'EditForm': 1
 }
 Object.freeze(SearchFormContentType);
+
+const SystemReportDataType =
+{
+    'Model': 2,
+    'Query': 0,
+    'StoredProcedures': 1
+}
+Object.freeze(SystemReportDataType);
