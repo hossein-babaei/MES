@@ -14,8 +14,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Localization;
+using MongoDB.Driver;
 using System;
 using System.ComponentModel.DataAnnotations;
+using System.Data.SqlClient;
 using System.Threading.Tasks;
 using X.PagedList;
 
@@ -176,6 +178,36 @@ namespace MES.Mvc.Controllers
             TempData.Put("NotificationList", result);
 
             return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpPost]
+        public JsonResult TestConnctionString(SystemReportDatabaseType databaseType, string connectionString)
+        {
+            try
+            {
+                switch (databaseType)
+                {
+                    case SystemReportDatabaseType.Sql:
+                        var connection = new SqlConnection(connectionString);
+                        connection.Open();
+                        connection.Close();
+                        connection.Dispose();
+                        break;
+                    case SystemReportDatabaseType.Mongo:
+                        var client = new MongoClient(connectionString);
+                        _ = client.ListDatabases();
+                        break;
+                    case SystemReportDatabaseType.Excel:
+                        break;
+                    default:
+                        break;
+                }
+            }
+            catch (Exception)
+            {
+                return Json(false);
+            }
+            return Json(true);
         }
         #endregion
 

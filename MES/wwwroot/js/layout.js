@@ -38,6 +38,8 @@ function blockUserAction() {
         $(`#${tagId}`).remove();
 }
 function parseValidator(t) {
+    $.validator.setDefaults({ ignore: '' });
+
     $(t).data('validator', null);
     $.validator.unobtrusive.parse($(t));
 }

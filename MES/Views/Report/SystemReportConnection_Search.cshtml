@@ -82,6 +82,7 @@
                                         @Localizer["Extra"]
                                     </button>
                                     <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                        <a class="dropdown-item" onclick="testConnectionString(@((int)item.DatabaseType), '@item.ConnectionString')">@Localizer["Test Connection"]</a>
                                         <a class="dropdown-item" href="#">Print</a>
                                         <a class="dropdown-item" href="#">Report</a>
                                     </div>

@@ -37,7 +37,7 @@
 
                         <div class="form-group col-12">
                             <label asp-for="ConnectionString"></label>
-                            <textarea asp-for="ConnectionString" rows="2" class="form-control"></textarea>
+                            <textarea asp-for="ConnectionString" rows="2" class="form-control" onclick="showTestButtonOnForm(this)"></textarea>
                             <span asp-validation-for="ConnectionString" class="text-danger"></span>
                         </div>
 

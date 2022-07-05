@@ -19,7 +19,7 @@
 
 <div class="scripts">
     <script src="~/js/table-inline-edit.js" asp-append-version="true"></script>
-    <script src="~/js/report/system-report-connection.min.js" asp-append-version="true"></script>
+    <script src="~/js/report/system-report-connection.js" asp-append-version="true"></script>
 </div>
 
 <ol class="breadcrumb">
@@ -95,6 +95,7 @@
                                             @Localizer["Extra"]
                                         </button>
                                         <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                            <a class="dropdown-item" onclick="testConnectionString(@((int)item.DatabaseType), '@item.ConnectionString')">@Localizer["Test Connection"]</a>
                                             <a class="dropdown-item" href="#">Print</a>
                                             <a class="dropdown-item" href="#">Report</a>
                                         </div>
