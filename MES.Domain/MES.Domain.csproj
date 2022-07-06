@@ -22,7 +22,6 @@
     <Folder Include="CommandHandlers\System\SystemReportDataParameter\" />
     <Folder Include="CommandHandlers\System\SystemReportListParameter\" />
     <Folder Include="CommandHandlers\System\SystemReportParameter\" />
-    <Folder Include="CommandHandlers\System\SystemReport\" />
     <Folder Include="CommandHandlers\System\SystemNavigationMapType\" />
     <Folder Include="CommandHandlers\System\SystemSearchModelProperty\" />
     <Folder Include="CommandHandlers\System\SystemSearchModel\" />

@@ -812,21 +812,30 @@ async function searchInRelation(columnType, searchType) {
     }
 }
 
-async function globalLookup(modelName, placeHolderObj, hiddenInputObj) {
+async function globalLookup(modelName, placeHolderObj, hiddenInputObj, readOnlyConditionList = []) {
     const cacheName = `${modelName}-lookup`,
         cache = getLocalStorageValueWithExpiry(cacheName);
 
+    let readOnlyConditionsAppendArea,
+        data;
+
     if (cache != '{}' && cache != null) {
-        const data = await makeModalTemplate(modelName, GlobalSearchTemplateType.full, GlobalSearchType.initialLookup, '', cache);
+        let jsonData = JSON.parse(cache),
+            playgroundHtml = convertObjectToHtml(jsonData, 0);
+
+        if (readOnlyConditionList.length > 0) {
+            data = await makeModalTemplate(modelName, GlobalSearchTemplateType.full, GlobalSearchType.initialLookup, '', JSON.stringify(jsonData.Items.push(readOnlyConditionList)));
+        } else
+            data = await makeModalTemplate(modelName, GlobalSearchTemplateType.full, GlobalSearchType.initialLookup, '', cache);
 
         $('body').append(data.Template);
 
         modalName = '#' + data.ModalName;
         activeModal = $(modalName);
 
-        const jsonData = JSON.parse(cache),
-            playgroundHtml = convertObjectToHtml(jsonData, 0),
-            pgArea = activeModal.find('#playground .h-container');
+        readOnlyConditionsAppendArea = activeModal.find('#read-only');
+
+        const pgArea = activeModal.find('#playground .h-container');
 
         activeModal.find('#playground').prepend('<hr />');
         pgArea.html(playgroundHtml);
@@ -834,11 +843,25 @@ async function globalLookup(modelName, placeHolderObj, hiddenInputObj) {
         pgArea.find('.condition-title').not('move').addClass('move').attr('draggable', true).attr('ondragstart', 'dragItem(event)').attr('ondragend', 'itemDragEndHandler(event)');
         containerRemoveButtonHandler();
     } else {
-        data = await makeModalTemplate(modelName, GlobalSearchTemplateType.full, GlobalSearchType.initialLookup);
+        if (readOnlyConditionList.length > 0)
+            data = await makeModalTemplate(modelName, GlobalSearchTemplateType.full, GlobalSearchType.initialLookup, '', JSON.stringify(new ContainerNodeModel('', readOnlyConditionList)));
+        else
+            data = await makeModalTemplate(modelName, GlobalSearchTemplateType.full, GlobalSearchType.initialLookup);
 
         $('body').append(data.Template);
         modalName = '#' + data.ModalName;
         activeModal = $(modalName);
+
+        readOnlyConditionsAppendArea = activeModal.find('#read-only');
+    }
+
+    if (readOnlyConditionList.length > 0) {
+        readOnlyConditions = readOnlyConditionList;
+
+        readOnlyConditionsAppendArea.html('<hr /><div class="h-container"></div>');
+        $.each(readOnlyConditions, (i, v) => {
+            readOnlyConditionsAppendArea.find('.h-container').append(makeReadOnlyCondition(v));
+        });
     }
 
     initialLookupModelName = modelName;
@@ -853,7 +876,7 @@ function finishLookup(radio) {
         value = $(radio).val(),
         modelData = tableColumns.find(a => a.Model.Name == initialLookupModelName);
 
-    lookupHiddenInputObject.val(value);
+    lookupHiddenInputObject.val(value).trigger('change');
 
     $.each(modelData.Model.Properties, (i, v) => {
         if (v.LookupDisplayValue) {
@@ -1299,7 +1322,7 @@ function makeReadOnlyCondition(data) {
 
     let minimizedConditionTitle = generateMinimizedConditionTitle(colName, colType, relType, status, operator, keyword);
 
-    return `<div class="min-con-container" id="${newId}"
+    return `<div class="min-con-container" id="condition-${Date.now()}"
                                             data-column="${colName}" data-status="${status}" data-operator="${operator}" data-relation-type="${relType}" data-keyword="${keyword}" data-condition-type="${GlobalSearchConditionType.readOnly}"  data-column-type="${colType}">
                                             <div class="minimized-condition">
                                                 <span class="condition-title">${minimizedConditionTitle}</span>

@@ -1,18 +1,35 @@
-﻿const reportParameterLookupTemplate = `
+﻿let selectedReportParameters = [],
+    reportParameterLookupTemplate = `
         <div class="form-group col-12">
             <label>${translate('Choose report parameter')}</label>
             <div class="input-group mb-2">
                 <input name="SystemReportParameterId[]" type="hidden" />
-                <div class="input-group-prepend" onclick="globalLookup('SystemReportParameterSearchModel', $(this).next(), $(this).prev())">
+                <div class="input-group-prepend" onclick="callreportParameterLookup($(this).next(), $(this).prev())">
                     <div class="input-group-text"><i class="fa fa-search"></i></div>
                 </div>
-                <input type="text" class="form-control">
+                <input type="text" class="form-control" readonly>
              </div>
         </div>
         <div class="col-12 add-button">
-            <button class="btn btn-primary btn-sm" type="button" onclick="addNewReportParameter()">${translate('Add new')}</button>
+            <button class="btn btn-primary btn-sm" type="button" onclick="addNewReportParameter(this)">${translate('Add new')}</button>
         </div>
 `;
+
+async function callreportParameterLookup(placeHolderObj, hiddenInputObj) {
+    await globalLookup('SystemReportParameterSearchModel', placeHolderObj, hiddenInputObj, selectedReportParameters);
+}
+
+function addNewReportParameter(btn) {
+    let reportParameterInputs = $('.step-3 input[type=hidden]');
+    if ($(reportParameterInputs[reportParameterInputs.length - 1]).val() != '') {
+        $(btn).parent().remove();
+
+        let template = reportParameterLookupTemplate.substr(0, reportParameterLookupTemplate.indexOf('<label>')) +
+            reportParameterLookupTemplate.substr(reportParameterLookupTemplate.indexOf('</label>') + 8, reportParameterLookupTemplate.length);
+
+        $('.step-3 > div').append(template);
+    }
+}
 
 function createReport(step) {
     $.validator.setDefaults({ ignore: '' });
@@ -38,7 +55,7 @@ function createReport(step) {
 
             if (form.valid()) {
                 prevBtn.replaceWith(`<button class="btn btn-secondary" type="button" onclick="createReport(1)">${translate('Back')}</button>`);
-                nextBtn.replaceWith(`<button class="btn btn-primary submit-btn" type="button" onclick="createReport(3)">${translate('Next')}</button>`);
+                nextBtn.replaceWith(`<button class="btn btn-primary" type="button" onclick="createReport(3)">${translate('Next')}</button>`);
 
                 progress.prev().text(translate('Step 2'));
                 progress.find('.two').show();
@@ -60,7 +77,7 @@ function createReport(step) {
         case 3:
             if (form.valid()) {
                 prevBtn.attr('onclick', 'createReport(2)');
-                nextBtn.replaceWith(`<button class="btn btn-primary submit-btn" type="button" onclick="submitReport()">${translate('Submit')}</button>`);
+                nextBtn.replaceWith(`<button class="btn btn-primary" type="button" onclick="submitWizard(this)">${translate('Submit')}</button>`);
 
                 progress.prev().text(translate('Step 3'));
                 progress.find('.three').show();
@@ -74,6 +91,7 @@ function createReport(step) {
         ${reportParameterLookupTemplate}
     </div>
 </div>`);
+
                     form.find('.step-3 input').attr('value', null);
 
                     form.data('validator', null);
@@ -88,3 +106,11 @@ function createReport(step) {
             break;
     }
 }
+
+function submitWizard(submitBtn) {
+    $(submitBtn).parents('.modal-content').find('form').submit();
+}
+
+$(document).on('change', '.step-3 input[type=hidden]', function () {
+    selectedReportParameters.push(new ItemsModel('Id', 0, SystemModelPropertyRelationType.none, 'eq', `${$(this).val()}`, GlobalSearchConditionType.readOnly, 'long'));
+});

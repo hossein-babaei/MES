@@ -63,6 +63,28 @@ namespace MES.Mvc.Controllers
             ViewData["Html"] = await _viewEngineService.RenderViewToStringAsync(ControllerContext, ViewData, "~/Views/Report/SystemReport.cshtml", new SystemReportManagementViewModel(), ViewEngineDataCacheLocation.None);
             return View("View");
         }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Create)]
+        [Display(Name = "Create System Report Wizard")]
+        [ActionFunction("System Report", "SystemReportViewModel")]
+        public async Task<IActionResult> CreateSystemReport(SystemReportViewModel s, long[] SystemReportParameterId)
+        {
+            var result = TranslateMessage(await _systemReportService.CreateSystemReport(s, SystemReportParameterId));
+            try
+            {
+                await SaveChanges();
+                result.Add(SuccessMessage());
+                TempData.Put("NotificationList", result);
+            }
+            catch (Exception e)
+            {
+                result.Add(ExceptionMessage(e.Message));
+                TempData.Put("NotificationList", result);
+            }
+
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
         #endregion
 
         #region SystemReportConnection

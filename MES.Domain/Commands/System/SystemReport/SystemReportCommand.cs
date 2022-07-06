@@ -7,6 +7,7 @@ namespace MES.Domain.Commands.System.SystemReport
     {
         public long Id { get; set; }
         public string Title { get; set; }
+        public SystemReportType ReportType { get; set; }
         public SystemReportDataType ReportDataType { get; set; }
         public long SystemReportConnectionId { get; set; }
         public long SystemReportQueryDataId { get; set; }

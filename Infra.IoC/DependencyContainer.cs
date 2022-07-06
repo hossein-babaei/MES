@@ -68,6 +68,7 @@ using MES.Domain.CommandHandlers.System.SystemNavigationMap.Custom;
 using MES.Domain.CommandHandlers.System.SystemNavigationMapIconGallery;
 using MES.Domain.CommandHandlers.System.SystemNavigationMapType;
 using MES.Domain.CommandHandlers.System.SystemReport;
+using MES.Domain.CommandHandlers.System.SystemReport.Custom;
 using MES.Domain.CommandHandlers.System.SystemReportConnection;
 using MES.Domain.CommandHandlers.System.SystemReportConnection.Custom;
 using MES.Domain.CommandHandlers.System.SystemReportDataParameter;
@@ -148,6 +149,7 @@ using MES.Domain.Commands.System.SystemNavigationMap.Custom;
 using MES.Domain.Commands.System.SystemNavigationMapIconGallery;
 using MES.Domain.Commands.System.SystemNavigationMapType;
 using MES.Domain.Commands.System.SystemReport;
+using MES.Domain.Commands.System.SystemReport.Custom;
 using MES.Domain.Commands.System.SystemReportConnection;
 using MES.Domain.Commands.System.SystemReportConnection.Custom;
 using MES.Domain.Commands.System.SystemReportDataParameter;
@@ -431,6 +433,7 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<CreateSystemReportCommand, List<PresentationNotifierModel>>, CreateSystemReportHandler>();
             services.AddScoped<IRequestHandler<EditSystemReportCommand, List<PresentationNotifierModel>>, EditSystemReportHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemReportCommand, List<PresentationNotifierModel>>, DeleteSystemReportHandler>();
+            services.AddScoped<IRequestHandler<CreateSystemReportCustomCommand, List<PresentationNotifierModel>>, CreateSystemReportCustomHandler>();
 
             services.AddScoped<IRequestHandler<CreateSystemSecurityRolePermissionCommand, List<PresentationNotifierModel>>, CreateSystemSecurityRolePermissionHandler>();
             services.AddScoped<IRequestHandler<EditSystemSecurityRolePermissionCommand, List<PresentationNotifierModel>>, EditSystemSecurityRolePermissionHandler>();
