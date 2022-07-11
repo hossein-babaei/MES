@@ -1,5 +1,6 @@
 ﻿using MES.Application.Library.Attributes;
 using MES.Domain.Models.System;
+using System.Collections.Generic;
 
 namespace MES.Application.SearchModels.System
 {
@@ -10,10 +11,7 @@ namespace MES.Application.SearchModels.System
         [LookupStatus]
         [LookupDisplayValue]
         [SelectedByDefaultForSearch]
-        public string ListKey { get; set; }
-
-        [LookupStatus]
-        [LookupDisplayValue]
-        public string ListValue { get; set; }
+        public string Title { get; set; }
+        public ICollection<SystemReportListParameterDetailSearchModel> SystemReportListParameterDetails { get; set; }
     }
 }

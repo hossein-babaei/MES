@@ -59,9 +59,9 @@ namespace MES.Application.Library.GlobalSearch
                 @operator = SetOperator(@operator, searchItemModel);
 
                 if (searchItemModel.RelationType == SystemModelPropertyRelationType.Many)
-                    itemResult = ExpressionBuilder.ExpressionBuilder.BuildPredicate<Model>(systemModels, parameterExpression, @operator, searchItemModel.Keyword, searchItemModel.RelationType, searchItemModel.ColumnType, false, searchItemModel.Column, "Id");
+                    itemResult = ExpressionBuilder.ExpressionBuilder.BuildPredicate<Model>(systemModels, parameterExpression, searchItemModel.Status, @operator, searchItemModel.Keyword, searchItemModel.RelationType, searchItemModel.ColumnType, false, searchItemModel.Column, "Id");
                 else
-                    itemResult = ExpressionBuilder.ExpressionBuilder.BuildPredicate<Model>(systemModels, parameterExpression, @operator, searchItemModel.Keyword, searchItemModel.RelationType, searchItemModel.ColumnType, false, searchItemModel.Column);
+                    itemResult = ExpressionBuilder.ExpressionBuilder.BuildPredicate<Model>(systemModels, parameterExpression, searchItemModel.Status, @operator, searchItemModel.Keyword, searchItemModel.RelationType, searchItemModel.ColumnType, false, searchItemModel.Column);
 
                 if (AndOrCondition.Equals(String.Empty))
                     return itemResult;

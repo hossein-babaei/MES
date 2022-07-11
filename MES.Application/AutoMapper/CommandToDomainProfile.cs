@@ -39,6 +39,7 @@ using MES.Domain.Commands.System.SystemReportConnection;
 using MES.Domain.Commands.System.SystemReportConnection.Custom;
 using MES.Domain.Commands.System.SystemReportDataParameter;
 using MES.Domain.Commands.System.SystemReportListParameter;
+using MES.Domain.Commands.System.SystemReportListParameterDetail;
 using MES.Domain.Commands.System.SystemReportParameter;
 using MES.Domain.Commands.System.SystemReportQueryData;
 using MES.Domain.Commands.System.SystemRole;
@@ -204,6 +205,10 @@ namespace MES.Application.AutoMapper
             CreateMap<CreateSystemReportListParameterCommand, SystemReportListParameter>();
             CreateMap<EditSystemReportListParameterCommand, SystemReportListParameter>();
             CreateMap<DeleteSystemReportListParameterCommand, SystemReportListParameter>();
+
+            CreateMap<CreateSystemReportListParameterDetailCommand, SystemReportListParameterDetail>();
+            CreateMap<EditSystemReportListParameterDetailCommand, SystemReportListParameterDetail>();
+            CreateMap<DeleteSystemReportListParameterDetailCommand, SystemReportListParameterDetail>();
 
             CreateMap<CreateSystemReportParameterCommand, SystemReportParameter>();
             CreateMap<EditSystemReportParameterCommand, SystemReportParameter>();

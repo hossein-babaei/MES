@@ -1,6 +1,6 @@
-﻿function getCreate() {
+﻿function getCreate(reportListParameterId) {
     preloader();
-    $.get('/Report/CreateSystemReportListParameter', {}, function (r) {
+    $.get('/Report/CreateSystemReportListParameter', { 'reportListParameterRowId': reportListParameterId }, function (r) {
         $('#create-modal').html(r);
     }, 'html').then(function () {
         preloader();

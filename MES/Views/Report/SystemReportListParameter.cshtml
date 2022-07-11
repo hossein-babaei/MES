@@ -49,8 +49,7 @@
                         <tr>
                             <th class="d-none">@Localizer["Select"]</th>
                             <th data-col="reset" title="@Localizer["Reset Sort"]" width="50">#</th>
-                            <th data-col="ListKey">@Html.DisplayNameFor(model => model.ListKey)</th>
-                            <th data-col="ListValue">@Html.DisplayNameFor(model => model.ListValue)</th>
+                            <th data-col="Title">@Html.DisplayNameFor(model => model.Title)</th>
                             <th class="s-d-none">@Localizer["Edit"]</th>
                             <th class="s-d-none">@Localizer["Extra"]</th>
                         </tr>
@@ -66,9 +65,7 @@
                                 </td>
                                 <td>@i</td>
 
-                                <td data-td="ListKey" class="h6 editable" data-initial-val="@item.ListKey" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="ListKey">@item.ListKey</td>
-
-                                <td data-td="ListValue" class="h6 editable" data-initial-val="@item.ListValue" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="ListValue">@item.ListValue</td>
+                                <td data-td="Title" class="h6 editable" data-initial-val="@item.Title" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Title">@item.Title</td>
 
                                 <td class="s-d-none">
                                     <button class="btn btn-info btn-sm" onclick="getEdit('@item.RowId')">
@@ -83,6 +80,7 @@
                                         <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
                                             <a class="dropdown-item" href="#">Print</a>
                                             <a class="dropdown-item" href="#">Report</a>
+                                            <a class="dropdown-item" target="_blank" asp-action="SystemReportListParameterDetail" asp-route-id="@item.RowId">@Localizer["List Items"]</a>
                                         </div>
                                     </div>
                                 </td>

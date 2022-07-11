@@ -1,7 +1,7 @@
 ﻿let selectedReportParameters = [],
     reportParameterLookupTemplate = `
-        <div class="form-group col-12">
-            <label>${translate('Choose report parameter')}</label>
+        <div class="form-group col-md-9">
+            <label>${translate('Report parameter')}</label>
             <div class="input-group mb-2">
                 <input name="SystemReportParameterId[]" type="hidden" />
                 <div class="input-group-prepend" onclick="callreportParameterLookup($(this).next(), $(this).prev())">
@@ -9,6 +9,10 @@
                 </div>
                 <input type="text" class="form-control" readonly>
              </div>
+        </div>
+        <div class="form-group col-md-3">
+            <label>${translate('Default value')}</label>
+            <input class="form-control" type="text" />
         </div>
         <div class="col-12 add-button">
             <button class="btn btn-primary btn-sm" type="button" onclick="addNewReportParameter(this)">${translate('Add new')}</button>
@@ -27,18 +31,20 @@ function addNewReportParameter(btn) {
         let template = reportParameterLookupTemplate.substr(0, reportParameterLookupTemplate.indexOf('<label>')) +
             reportParameterLookupTemplate.substr(reportParameterLookupTemplate.indexOf('</label>') + 8, reportParameterLookupTemplate.length);
 
+        template = template.substr(0, template.indexOf('<label>')) + template.substr(template.indexOf('</label>') + 8, template.length);
+
         $('.step-3 > div').append(template);
     }
 }
 
 function createReport(step) {
-    $.validator.setDefaults({ ignore: '' });
 
     let form = $('#create-modal form'),
         progress = $('#create-modal .progress'),
         prevBtn = $('#create-modal .modal-footer .btn-secondary'),
         nextBtn = $('#create-modal .modal-footer .btn-primary');
 
+    $.validator.setDefaults({ ignore: '' });
     switch (step) {
         case 1:
 
@@ -52,8 +58,17 @@ function createReport(step) {
             form.find('.step-1').show();
             break;
         case 2:
+            
+            $.validator.setDefaults({ ignore: ':hidden' });
+
+            form.data('validator', null);
+            $.validator.unobtrusive.parse(form);
 
             if (form.valid()) {
+
+                $.validator.setDefaults({ ignore: '' });
+               
+
                 prevBtn.replaceWith(`<button class="btn btn-secondary" type="button" onclick="createReport(1)">${translate('Back')}</button>`);
                 nextBtn.replaceWith(`<button class="btn btn-primary" type="button" onclick="createReport(3)">${translate('Next')}</button>`);
 
@@ -65,16 +80,17 @@ function createReport(step) {
                 if (form.find('.step-2').length == 0) {
                     form.append($('#query-type-step-2').html());
                     form.find('.step-2 input').attr('value', null);
-
-                    form.data('validator', null);
-                    $.validator.unobtrusive.parse(form);
                 }
                 else
                     form.find('.step-2').show();
+
+                form.data('validator', null);
+                $.validator.unobtrusive.parse(form);
             }
-            
+
             break;
         case 3:
+
             if (form.valid()) {
                 prevBtn.attr('onclick', 'createReport(2)');
                 nextBtn.replaceWith(`<button class="btn btn-primary" type="button" onclick="submitWizard(this)">${translate('Submit')}</button>`);
@@ -87,7 +103,7 @@ function createReport(step) {
                 if (form.find('.step-3').length == 0) {
                     form.append(`
 <div class="step-3">
-    <div class="row d-flex align-items-end">
+    <div class="row d-flex">
         ${reportParameterLookupTemplate}
     </div>
 </div>`);
@@ -108,9 +124,27 @@ function createReport(step) {
 }
 
 function submitWizard(submitBtn) {
-    $(submitBtn).parents('.modal-content').find('form').submit();
+    let formValid = false,
+        form = $(submitBtn).parents('.modal-content').find('form');
+
+    $.each(form.find('.step-3 .col-md-9'), (i, v) => {
+        let idInput = $(v).find('input[type=hidden]');
+        if (idInput.val() != '') {
+            formValid = true;
+            idInput.val(`${idInput.val()}-${$(v).next().find('input').val()}`);
+        }
+    });
+
+    if (formValid)
+        form.submit();
 }
 
 $(document).on('change', '.step-3 input[type=hidden]', function () {
     selectedReportParameters.push(new ItemsModel('Id', 0, SystemModelPropertyRelationType.none, 'eq', `${$(this).val()}`, GlobalSearchConditionType.readOnly, 'long'));
+});
+
+$(document).on('submit', '.modal-dialog form', function (e)
+{
+    if (e.delegateTarget.activeElement.localName != 'button')
+        e.preventDefault();
 });

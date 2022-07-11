@@ -73,7 +73,9 @@ namespace MES.Infra.Data.Context
         public DbSet<SystemReport> SystemReport { get; set; }
         public DbSet<SystemReportConnection> SystemReportConnection { get; set; }
         public DbSet<SystemReportDataParameter> SystemReportDataParameter { get; set; }
+        public DbSet<SystemReportDataParameterSystemicValue> SystemReportDataParameterSystemicValue { get; set; }
         public DbSet<SystemReportListParameter> SystemReportListParameter { get; set; }
+        public DbSet<SystemReportListParameterDetail> SystemReportListParameterDetail { get; set; }
         public DbSet<SystemReportParameter> SystemReportParameter { get; set; }
         public DbSet<SystemReportQueryData> SystemReportQueryData { get; set; }
         public DbSet<WorkflowInfo> WorkflowInfo { get; set; }

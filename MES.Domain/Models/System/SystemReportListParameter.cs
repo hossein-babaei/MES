@@ -10,15 +10,12 @@ namespace MES.Domain.Models.System
         [Key]
         public long Id { get; set; }
 
-        [Display(Name = "SystemReportListParameter**ListKey")]
+        [Display(Name = "SystemReportListParameter**Title")]
         [Required(ErrorMessage = "Filling {0} is required.")]
-        public string ListKey { get; set; }
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string Title { get; set; }
 
-        [Display(Name = "SystemReportListParameter**ListValue")]
-        [Required(ErrorMessage = "Filling {0} is required.")]
-        public string ListValue { get; set; }
-
-        public ICollection<SystemReportParameter> SystemReportParameters { get; set; }
+        public ICollection<SystemReportListParameterDetail> SystemReportListParameterDetails_ReportListParameterId { get; set; }
 
         [Required]
         [IgnoreProperty]

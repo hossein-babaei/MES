@@ -7,11 +7,10 @@
 
         }
 
-        public EditSystemReportListParameterCommand(long id, string listKey, string listValue)
+        public EditSystemReportListParameterCommand(long id, string title)
         {
             Id = id;
-            ListKey = listKey;
-            ListValue = listValue;
+            Title = title;
         }
     }
 }

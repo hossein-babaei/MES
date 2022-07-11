@@ -14,9 +14,9 @@ namespace MES.Domain.CommandHandlers.System.SystemReportListParameter
     {
         private readonly IMapper _autoMapper;
         private readonly IPresentationNotifier _notifier;
-        private readonly ISystemReportListParameterRepository _repository;
+        private readonly ISystemReportListParameterDetailRepository _repository;
 
-        public EditSystemReportListParameterHandler(IMapper autoMapper, IPresentationNotifier notifier, ISystemReportListParameterRepository repository)
+        public EditSystemReportListParameterHandler(IMapper autoMapper, IPresentationNotifier notifier, ISystemReportListParameterDetailRepository repository)
         {
             _autoMapper = autoMapper;
             _notifier = notifier;
@@ -26,7 +26,7 @@ namespace MES.Domain.CommandHandlers.System.SystemReportListParameter
         public async Task<List<PresentationNotifierModel>> Handle(EditSystemReportListParameterCommand request, CancellationToken cancellationToken)
         {
             var item = await _repository.Get().AsNoTracking().FirstOrDefaultAsync(a => a.Id.Equals(request.Id));
-            _repository.Update((Models.System.SystemReportListParameter)_autoMapper.Map(request, item, typeof(EditSystemReportListParameterCommand), typeof(Models.System.SystemReportListParameter)));
+            _repository.Update((Models.System.SystemReportListParameterDetail)_autoMapper.Map(request, item, typeof(EditSystemReportListParameterCommand), typeof(Models.System.SystemReportListParameterDetail)));
 
             return await Task.FromResult(_notifier.GetAll());
         }

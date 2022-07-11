@@ -13,9 +13,9 @@ namespace MES.Domain.CommandHandlers.System.SystemReportListParameter
     {
         private readonly IMapper _mapper;
         private readonly IPresentationNotifier _notifier;
-        private readonly ISystemReportListParameterRepository _repository;
+        private readonly ISystemReportListParameterDetailRepository _repository;
 
-        public CreateSystemReportListParameterHandler(IMapper mapper, IPresentationNotifier notifier, ISystemReportListParameterRepository repository)
+        public CreateSystemReportListParameterHandler(IMapper mapper, IPresentationNotifier notifier, ISystemReportListParameterDetailRepository repository)
         {
             _mapper = mapper;
             _notifier = notifier;
@@ -24,7 +24,7 @@ namespace MES.Domain.CommandHandlers.System.SystemReportListParameter
 
         public async Task<List<PresentationNotifierModel>> Handle(CreateSystemReportListParameterCommand request, CancellationToken cancellationToken)
         {
-            _repository.Add(_mapper.Map<Models.System.SystemReportListParameter>(request));
+            _repository.Add(_mapper.Map<Models.System.SystemReportListParameterDetail>(request));
             return await Task.FromResult(_notifier.GetAll());
         }
     }

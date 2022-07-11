@@ -21,7 +21,7 @@ namespace MES.Domain.Models.System
         public SystemReportParameterType ParameterType { get; set; }
 
         public long? SystemReportListParameterId { get; set; }
-        public SystemReportListParameter SystemReportListParameter { get; set; }
+        public SystemReportListParameterDetail SystemReportListParameter { get; set; }
 
         public ICollection<SystemReportDataParameter> ReportDataParameters_SystemReportParameterId { get; set; }
 

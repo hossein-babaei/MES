@@ -38,12 +38,16 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
             };
             foreach (var parameterId in request.SystemReportParameterId)
             {
-                item.SystemReportDataParameters_SystemReportId.Add(new Models.System.SystemReportDataParameter
+                if (!string.IsNullOrWhiteSpace(parameterId))
                 {
-                    SystemReport = item,
-                    SystemReportParameterId = parameterId,
-                    DefaultValue = "idk"
-                });
+                    var param = parameterId.Split('-');
+                    item.SystemReportDataParameters_SystemReportId.Add(new Models.System.SystemReportDataParameter
+                    {
+                        SystemReport = item,
+                        SystemReportParameterId = Convert.ToInt64(param[0]),
+                        DefaultValue = param[1]
+                    });
+                }
             }
 
             _repository.Add(item);

@@ -13,7 +13,7 @@ namespace MES.Application.Library.Models
     public class ItemsModel
     {
         public string Column { get; set; }
-        public string Status { get; set; }
+        public bool Status { get; set; }
         public SystemModelPropertyRelationType RelationType { get; set; }
         public string Operator { get; set; }
         public string Keyword { get; set; }

@@ -1,6 +1,7 @@
 ﻿using MES.Application.Library.Attributes;
 using System;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MES.Domain.Models.System
 {
@@ -18,9 +19,17 @@ namespace MES.Domain.Models.System
         public SystemReportParameter SystemReportParameter { get; set; }
 
         [Display(Name = "SystemReportDataParameter**DefaultValue")]
-        [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string DefaultValue { get; set; }
+
+        [Display(Name = "SystemReportDataParameter**SystemicValueVisibility")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public bool SystemicValueVisibility { get; set; }
+
+        [ForeignKey(nameof(SystemicValue))]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public long SystemicValueId { get; set; }
+        public SystemReportDataParameterSystemicValue SystemicValue { get; set; }
 
         [Required]
         [IgnoreProperty]

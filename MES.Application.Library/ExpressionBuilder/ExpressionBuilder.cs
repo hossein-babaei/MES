@@ -10,8 +10,8 @@ namespace MES.Application.Library.ExpressionBuilder
 {
     public class ExpressionBuilder
     {
-        
-        public static Expression BuildPredicate<Model>(List<Models.SystemModelWithPropetiesForCacheModel> systemModels, Expression parameter, ExpressionOperatorComparer comparer, object value, SystemModelPropertyRelationType relationType, string columnType, bool makeLambda, params string[] properties)
+
+        public static Expression BuildPredicate<Model>(List<Models.SystemModelWithPropetiesForCacheModel> systemModels, Expression parameter, bool status, ExpressionOperatorComparer comparer, object value, SystemModelPropertyRelationType relationType, string columnType, bool makeLambda, params string[] properties)
         {
             Expression resultExpression = null;
             Expression childParameter, predicate;
@@ -31,11 +31,11 @@ namespace MES.Application.Library.ExpressionBuilder
                     childParameter = parameter;
 
                 var innerProperties = properties.Skip(1).ToArray();
-                predicate = BuildPredicate<Model>(systemModels, childParameter, comparer, value, relationType, columnType, true, innerProperties);
+                predicate = BuildPredicate<Model>(systemModels, childParameter, status, comparer, value, relationType, columnType, true, innerProperties);
                 resultExpression = isCollection ? BuildSubQuery(parameter, childType, predicate) : predicate;
             }
             else
-                resultExpression = BuildCondition<Model>(systemModels, parameter, properties[0], comparer, value, relationType, columnType);
+                resultExpression = BuildCondition<Model>(systemModels, parameter, properties[0], status, comparer, value, relationType, columnType);
 
             if (makeLambda)
                 return MakeLambda(parameter, resultExpression);
@@ -51,7 +51,7 @@ namespace MES.Application.Library.ExpressionBuilder
             return Expression.Call(anyMethod, parameter, predicate);
         }
 
-        private static Expression BuildCondition<Model>(List<Models.SystemModelWithPropetiesForCacheModel> systemModels, Expression parameter, string property, ExpressionOperatorComparer comparer, object value, SystemModelPropertyRelationType relationType, string columnType)
+        private static Expression BuildCondition<Model>(List<Models.SystemModelWithPropetiesForCacheModel> systemModels, Expression parameter, string property, bool status, ExpressionOperatorComparer comparer, object value, SystemModelPropertyRelationType relationType, string columnType)
         {
             var childProperty = parameter.Type.GetProperty(property);
             var left = Expression.Property(parameter, childProperty);
@@ -111,10 +111,23 @@ namespace MES.Application.Library.ExpressionBuilder
             else if (relationType == SystemModelPropertyRelationType.Many)
                 right = Expression.Constant(value);
             else
+            {
+                if (left.Type == typeof(long))
+                    value = Convert.ToInt64(value);
+                else if (left.Type == typeof(int))
+                    value = Convert.ToInt32(value);
+                else if (left.Type == typeof(short))
+                    value = Convert.ToInt16(value);
+                else if (left.Type == typeof(byte))
+                    value = Convert.ToByte(value);
 
                 right = Expression.Convert(Expression.Constant(value), left.Type);
-
+            }
             var predicate = BuildStringCondition<Model>(left, comparer, right, value, datePart);
+
+            if (!status)
+                predicate = Expression.Not(predicate);
+
             return predicate;
         }
 
@@ -179,6 +192,8 @@ namespace MES.Application.Library.ExpressionBuilder
                 return Expression.LessThanOrEqual(left, right);
             else if (comparer == ExpressionOperatorComparer.NotEqual)
                 return Expression.NotEqual(left, right);
+            else if (comparer == ExpressionOperatorComparer.Equals)
+                return Expression.Equal(left, right);
 
             return Expression.Call(left, compareMethod, right);
         }

@@ -43,6 +43,7 @@ using MES.Domain.Commands.System.SystemReport;
 using MES.Domain.Commands.System.SystemReportConnection;
 using MES.Domain.Commands.System.SystemReportDataParameter;
 using MES.Domain.Commands.System.SystemReportListParameter;
+using MES.Domain.Commands.System.SystemReportListParameterDetail;
 using MES.Domain.Commands.System.SystemReportParameter;
 using MES.Domain.Commands.System.SystemReportQueryData;
 using MES.Domain.Commands.System.SystemRole;
@@ -63,8 +64,6 @@ using MES.Domain.Commands.Workflow.WorkflowRecipient;
 using MES.Domain.Commands.Workflow.WorkflowStep;
 using MES.Domain.Commands.Workflow.WorkflowStepData;
 using MES.Domain.Commands.WorkflowProcess.WorkflowProcessTemplate;
-using MES.Domain.DirectCommands.Workflow.WorkflowMessage;
-using MES.Domain.DirectCommands.Workflow.WorkflowStep;
 using MES.Domain.Models.Workflow;
 
 namespace MES.Application.AutoMapper
@@ -331,11 +330,18 @@ namespace MES.Application.AutoMapper
                 .ConstructUsing(c => new DeleteSystemReportDataParameterCommand(c.Id));
 
             CreateMap<SystemReportListParameterViewModel, CreateSystemReportListParameterCommand>()
-                .ConstructUsing(c => new CreateSystemReportListParameterCommand(c.ListKey, c.ListValue));
+                .ConstructUsing(c => new CreateSystemReportListParameterCommand(c.Title));
             CreateMap<SystemReportListParameterViewModel, EditSystemReportListParameterCommand>()
-                .ConstructUsing(c => new EditSystemReportListParameterCommand(c.Id, c.ListKey, c.ListValue));
+                .ConstructUsing(c => new EditSystemReportListParameterCommand(c.Id, c.Title));
             CreateMap<SystemReportListParameterViewModel, DeleteSystemReportListParameterCommand>()
                 .ConstructUsing(c => new DeleteSystemReportListParameterCommand(c.Id));
+
+            CreateMap<SystemReportListParameterDetailViewModel, CreateSystemReportListParameterDetailCommand>()
+                .ConstructUsing(c => new CreateSystemReportListParameterDetailCommand(c.ListKey, c.ListValue, c.ReportListParameterId));
+            CreateMap<SystemReportListParameterDetailViewModel, EditSystemReportListParameterDetailCommand>()
+                .ConstructUsing(c => new EditSystemReportListParameterDetailCommand(c.Id, c.ListKey, c.ListValue));
+            CreateMap<SystemReportListParameterDetailViewModel, DeleteSystemReportListParameterDetailCommand>()
+                .ConstructUsing(c => new DeleteSystemReportListParameterDetailCommand(c.Id));
 
             CreateMap<SystemReportParameterViewModel, CreateSystemReportParameterCommand>()
                 .ConstructUsing(c => new CreateSystemReportParameterCommand(c.Title, c.ParameterType, c.SystemReportListParameterId));

@@ -79,7 +79,7 @@ namespace MES.Mvc.Controllers
             var pageNumber = p ?? 1;
             var pageSize = size ?? 15;
 
-            ViewData["Data"] = await _languageService.Get(pageNumber, pageSize); 
+            ViewData["Data"] = await _languageService.Get(pageNumber, pageSize);
             ViewData["Html"] = await _viewEngineService.RenderViewToStringAsync(ControllerContext, ViewData, "~/Views/Template/List.cshtml", new SystemLanguageViewModel(), ViewEngineDataCacheLocation.None);
             return View("View");
         }
@@ -285,7 +285,7 @@ namespace MES.Mvc.Controllers
             {
                 SortBy = "Id",
                 SortType = "desc",
-                Input = MakeGlobalSearchReadOnlyCondition(new List<ItemsModel> { new ItemsModel { Column = "LanguageId", ColumnType = "long", ConditionType = "1", Keyword = item.Id.ToString(), Operator = "eq", Status = "1", RelationType = (int)SystemModelPropertyRelationType.None } }), 
+                Input = MakeGlobalSearchReadOnlyCondition(new List<ItemsModel> { new ItemsModel { Column = "LanguageId", ColumnType = "long", ConditionType = "1", Keyword = item.Id.ToString(), Operator = "eq", Status = true, RelationType = (int)SystemModelPropertyRelationType.None } }),
                 TargetControllerForEditUrl = "Template"
             };
 
@@ -446,7 +446,7 @@ namespace MES.Mvc.Controllers
             {
                 SortBy = "Id",
                 SortType = "desc",
-                Input = MakeGlobalSearchReadOnlyCondition(new List<ItemsModel> { new ItemsModel { Column = "SystemTranslate", ColumnType = "SystemTranslate", ConditionType = "1", Keyword = item.Id.ToString(), Operator = "eq", Status = "1", RelationType = SystemModelPropertyRelationType.One } }),
+                Input = MakeGlobalSearchReadOnlyCondition(new List<ItemsModel> { new ItemsModel { Column = "SystemTranslate", ColumnType = "SystemTranslate", ConditionType = "1", Keyword = item.Id.ToString(), Operator = "eq", Status = true, RelationType = SystemModelPropertyRelationType.One } }),
                 TargetControllerForEditUrl = "Template"
             };
             ViewData["SystemHelps"] = help;

@@ -7,10 +7,9 @@
 
         }
 
-        public CreateSystemReportListParameterCommand(string listKey, string listValue)
+        public CreateSystemReportListParameterCommand(string title)
         {
-            ListKey = listKey;
-            ListValue = listValue;
+            Title = title;
         }
     }
 }

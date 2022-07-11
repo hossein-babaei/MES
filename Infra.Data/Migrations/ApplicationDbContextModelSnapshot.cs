@@ -1402,7 +1402,6 @@ namespace MES.Infra.Data.Migrations
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<string>("DefaultValue")
-                        .IsRequired()
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)");
 
@@ -1423,16 +1422,82 @@ namespace MES.Infra.Data.Migrations
                     b.Property<long>("SystemReportParameterId")
                         .HasColumnType("bigint");
 
+                    b.Property<long>("SystemicValueId")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("SystemicValueVisibility")
+                        .HasColumnType("bit");
+
                     b.HasKey("Id");
 
                     b.HasIndex("SystemReportId");
 
                     b.HasIndex("SystemReportParameterId");
 
+                    b.HasIndex("SystemicValueId");
+
                     b.ToTable("SystemReportDataParameter");
                 });
 
+            modelBuilder.Entity("MES.Domain.Models.System.SystemReportDataParameterSystemicValue", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("RowId")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("ValueTitle")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<int>("ValueType")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SystemReportDataParameterSystemicValue");
+                });
+
             modelBuilder.Entity("MES.Domain.Models.System.SystemReportListParameter", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("RowId")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SystemReportListParameter");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.System.SystemReportListParameterDetail", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -1447,6 +1512,9 @@ namespace MES.Infra.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<long>("ReportListParameterId")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("RowId")
                         .IsRequired()
                         .HasMaxLength(36)
@@ -1458,9 +1526,14 @@ namespace MES.Infra.Data.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
+                    b.Property<long?>("SystemReportListParameterId")
+                        .HasColumnType("bigint");
+
                     b.HasKey("Id");
 
-                    b.ToTable("SystemReportListParameter");
+                    b.HasIndex("SystemReportListParameterId");
+
+                    b.ToTable("SystemReportListParameterDetail");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.System.SystemReportParameter", b =>
@@ -1933,7 +2006,7 @@ namespace MES.Infra.Data.Migrations
                             NativeName = "English (United States)",
                             RegionShortName = "US",
                             RowId = "409f398b-5efd-4ab2-bd0c-36106b069fa6",
-                            RowVersion = new byte[] { 16 }
+                            RowVersion = new byte[] { 146 }
                         },
                         new
                         {
@@ -1946,7 +2019,7 @@ namespace MES.Infra.Data.Migrations
                             NativeName = "فارسی (ایران)",
                             RegionShortName = "IR",
                             RowId = "3f41223e-8e23-4d04-b2f4-cd109acf7ae8",
-                            RowVersion = new byte[] { 146 }
+                            RowVersion = new byte[] { 231 }
                         });
                 });
 
@@ -2315,7 +2388,7 @@ namespace MES.Infra.Data.Migrations
                             Id = 1L,
                             IsSystemic = true,
                             RowId = "072256ca-ff84-4b8f-814e-c5c6f994f19a",
-                            RowVersion = new byte[] { 118 },
+                            RowVersion = new byte[] { 250 },
                             Title = "Default"
                         });
                 });
@@ -3928,15 +4001,32 @@ namespace MES.Infra.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("MES.Domain.Models.System.SystemReportDataParameterSystemicValue", "SystemicValue")
+                        .WithMany("SystemReportDataParameters")
+                        .HasForeignKey("SystemicValueId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SystemicValue");
+
                     b.Navigation("SystemReport");
 
                     b.Navigation("SystemReportParameter");
                 });
 
-            modelBuilder.Entity("MES.Domain.Models.System.SystemReportParameter", b =>
+            modelBuilder.Entity("MES.Domain.Models.System.SystemReportListParameterDetail", b =>
                 {
                     b.HasOne("MES.Domain.Models.System.SystemReportListParameter", "SystemReportListParameter")
-                        .WithMany("SystemReportParameters")
+                        .WithMany("SystemReportListParameterDetails_ReportListParameterId")
+                        .HasForeignKey("SystemReportListParameterId");
+
+                    b.Navigation("SystemReportListParameter");
+                });
+
+            modelBuilder.Entity("MES.Domain.Models.System.SystemReportParameter", b =>
+                {
+                    b.HasOne("MES.Domain.Models.System.SystemReportListParameterDetail", "SystemReportListParameter")
+                        .WithMany()
                         .HasForeignKey("SystemReportListParameterId");
 
                     b.Navigation("SystemReportListParameter");
@@ -4572,9 +4662,14 @@ namespace MES.Infra.Data.Migrations
                     b.Navigation("SystemReports_SystemReportConnectionId");
                 });
 
+            modelBuilder.Entity("MES.Domain.Models.System.SystemReportDataParameterSystemicValue", b =>
+                {
+                    b.Navigation("SystemReportDataParameters");
+                });
+
             modelBuilder.Entity("MES.Domain.Models.System.SystemReportListParameter", b =>
                 {
-                    b.Navigation("SystemReportParameters");
+                    b.Navigation("SystemReportListParameterDetails_ReportListParameterId");
                 });
 
             modelBuilder.Entity("MES.Domain.Models.System.SystemReportParameter", b =>

@@ -48,7 +48,7 @@ async function editFormParameterHandler(selectTag) {
 function formParameterTypeHandler(selector, selectedId) {
     $.ajax({
         type: 'POST',
-        url: '/Report/GetReportListParametersPartial',
+        url: '/Report/GetReportListParameterDetailPartial',
         data: { 'selected': selectedId },
         dataType: 'html',
         beforeSend: function () {

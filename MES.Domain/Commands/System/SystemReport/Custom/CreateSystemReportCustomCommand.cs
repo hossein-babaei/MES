@@ -2,6 +2,6 @@
 {
     public class CreateSystemReportCustomCommand : SystemReportCommand
     {
-        public long[] SystemReportParameterId { get; set; }
+        public string[] SystemReportParameterId { get; set; }
     }
 }
