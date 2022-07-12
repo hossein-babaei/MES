@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.System;
+using MES.Application.Library.GlobalSearch;
 using MES.Application.Library.Models;
 using MES.Application.Library.ModelValidator;
 using MES.Application.ViewModels.System;
@@ -18,7 +19,7 @@ namespace MES.Application.Services.System
     {
         private readonly IMapper _autoMapper;
         private readonly ISystemSearchModelRepository _repository;
-        public SystemSearchModelService(ISystemSearchModelRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemSearchModelCommand(), new EditSystemSearchModelCommand(), new DeleteSystemSearchModelCommand())
+        public SystemSearchModelService(ISystemSearchModelRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemSearchModelCommand(), new EditSystemSearchModelCommand(), new DeleteSystemSearchModelCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

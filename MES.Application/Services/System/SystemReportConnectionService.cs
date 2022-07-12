@@ -26,7 +26,7 @@ namespace MES.Application.Services.System
         private readonly ISystemReportConnectionRepository _repository;
         private readonly IGlobalSearchService _globalSearchService;
 
-        public SystemReportConnectionService(ISystemReportConnectionRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(modelValidator, repository, bus, autoMapper, new CreateSystemReportConnectionCommand(), new EditSystemReportConnectionCommand(), new DeleteSystemReportConnectionCommand())
+        public SystemReportConnectionService(ISystemReportConnectionRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemReportConnectionCommand(), new EditSystemReportConnectionCommand(), new DeleteSystemReportConnectionCommand())
         {
             _autoMapper = autoMapper;
             _bus = bus;

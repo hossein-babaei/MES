@@ -25,7 +25,7 @@ namespace MES.Application.Services.Scheduler
         private readonly IDatabaseViewsRepository _viewsRepository;
         private readonly IGlobalSearchService _globalSearchService;
 
-        public SchedulerActionPlanService(ISchedulerActionPlanRepository repository, IMediatorHandler bus, IMapper autoMapper, IDatabaseViewsRepository viewsRepository, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(modelValidator, repository, bus, autoMapper, new CreateSchedulerActionPlanCommand(), new EditSchedulerActionPlanCommand(), new DeleteSchedulerActionPlanCommand())
+        public SchedulerActionPlanService(ISchedulerActionPlanRepository repository, IMediatorHandler bus, IMapper autoMapper, IDatabaseViewsRepository viewsRepository, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSchedulerActionPlanCommand(), new EditSchedulerActionPlanCommand(), new DeleteSchedulerActionPlanCommand())
         {
             _autoMapper = autoMapper;
             _viewsRepository = viewsRepository;

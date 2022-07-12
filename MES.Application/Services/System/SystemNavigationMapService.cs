@@ -3,6 +3,7 @@ using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.System;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Extensions;
+using MES.Application.Library.GlobalSearch;
 using MES.Application.Library.ModelValidator;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.System;
@@ -27,7 +28,7 @@ namespace MES.Application.Services.System
         private readonly ISystemLanguageRepository _languageRepository;
         private readonly ISystemRouteRepository _routeRepository;
 
-        public SystemNavigationMapService(ISystemNavigationMapRepository repository, IMediatorHandler bus, IMapper autoMapper, ISystemTranslateRepository translateRepository, ISystemLanguageRepository languageRepository, ISystemRouteRepository routeRepository, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemNavigationMapCommand(), new EditSystemNavigationMapCommand(), new DeleteSystemNavigationMapCommand())
+        public SystemNavigationMapService(ISystemNavigationMapRepository repository, IMediatorHandler bus, IMapper autoMapper, ISystemTranslateRepository translateRepository, ISystemLanguageRepository languageRepository, ISystemRouteRepository routeRepository, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemNavigationMapCommand(), new EditSystemNavigationMapCommand(), new DeleteSystemNavigationMapCommand())
         {
             _bus = bus;
             _autoMapper = autoMapper;

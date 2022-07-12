@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.Workflow;
+using MES.Application.Library.GlobalSearch;
 using MES.Application.Library.ModelValidator;
 using MES.Application.ViewModels.Workflow;
 using MES.Domain.Commands.Workflow.WorkflowMessageCategory;
@@ -20,7 +21,7 @@ namespace MES.Application.Services.Workflow
         private readonly IMapper _autoMapper;
         private readonly IWorkflowMessageCategoryRepository _repository;
 
-        public WorkflowMessageCategoryService(IWorkflowMessageCategoryRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateWorkflowMessageCategoryCommand(), new EditWorkflowMessageCategoryCommand(), new DeleteWorkflowMessageCategoryCommand())
+        public WorkflowMessageCategoryService(IWorkflowMessageCategoryRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateWorkflowMessageCategoryCommand(), new EditWorkflowMessageCategoryCommand(), new DeleteWorkflowMessageCategoryCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

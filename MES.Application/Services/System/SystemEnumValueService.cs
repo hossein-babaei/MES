@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using MES.Application.Interfaces.System;
+using MES.Application.Library.GlobalSearch;
 using MES.Application.Library.ModelValidator;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemEnumValue;
@@ -11,7 +12,7 @@ namespace MES.Application.Services.System
 {
     public class SystemEnumValueService : Service<SystemEnumValue, SystemEnumValueViewModel, CreateSystemEnumValueCommand, EditSystemEnumValueCommand, DeleteSystemEnumValueCommand>, ISystemEnumValueService
     {
-        public SystemEnumValueService(ISystemEnumValueRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemEnumValueCommand(), new EditSystemEnumValueCommand(), new DeleteSystemEnumValueCommand())
+        public SystemEnumValueService(ISystemEnumValueRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemEnumValueCommand(), new EditSystemEnumValueCommand(), new DeleteSystemEnumValueCommand())
         {
         }
     }

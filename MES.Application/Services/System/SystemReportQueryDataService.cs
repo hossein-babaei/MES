@@ -22,7 +22,7 @@ namespace MES.Application.Services.System
         private readonly ISystemReportQueryDataRepository _repository;
         private readonly IGlobalSearchService _globalSearchService;
 
-        public SystemReportQueryDataService(ISystemReportQueryDataRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(modelValidator, repository, bus, autoMapper, new CreateSystemReportQueryDataCommand(), new EditSystemReportQueryDataCommand(), new DeleteSystemReportQueryDataCommand())
+        public SystemReportQueryDataService(ISystemReportQueryDataRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemReportQueryDataCommand(), new EditSystemReportQueryDataCommand(), new DeleteSystemReportQueryDataCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

@@ -12,6 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
 using System.Linq;
 using X.PagedList;
+using MES.Application.Library.GlobalSearch;
 
 namespace MES.Application.Services.System
 {
@@ -20,7 +21,7 @@ namespace MES.Application.Services.System
         private readonly IMapper _autoMapper;
         private readonly ISystemReportDataParameterRepository _repository;
 
-        public SystemReportDataParameterService(ISystemReportDataParameterRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemReportDataParameterCommand(), new EditSystemReportDataParameterCommand(), new DeleteSystemReportDataParameterCommand())
+        public SystemReportDataParameterService(ISystemReportDataParameterRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemReportDataParameterCommand(), new EditSystemReportDataParameterCommand(), new DeleteSystemReportDataParameterCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

@@ -32,7 +32,7 @@ namespace MES.Application.Services.System
         private readonly IDatabaseViewsRepository _viewsRepository;
         private readonly IGlobalSearchService _globalSearchService;
 
-        public SystemHelpService(ISystemHelpRepository repository, IMediatorHandler bus, IMapper autoMapper, IDatabaseViewsRepository viewsRepository, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(modelValidator, repository, bus, autoMapper, new CreateSystemHelpCommand(), new EditSystemHelpCommand(), new DeleteSystemHelpCommand())
+        public SystemHelpService(ISystemHelpRepository repository, IMediatorHandler bus, IMapper autoMapper, IDatabaseViewsRepository viewsRepository, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemHelpCommand(), new EditSystemHelpCommand(), new DeleteSystemHelpCommand())
         {
             _bus = bus;
             _repository = repository;

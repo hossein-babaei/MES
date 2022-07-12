@@ -29,7 +29,7 @@ namespace MES.Application.Services.System
         private readonly IModelStateValidator _modelValidator;
         private readonly IGlobalSearchService _globalSearchService;
 
-        public SystemTranslateService(IModelStateValidator modelValidator, ISystemTranslateRepository repository, IMediatorHandler bus, IMapper autoMapper, IGlobalSearchService globalSearchService) : base(modelValidator, repository, bus, autoMapper, new CreateSystemTranslateCommand(), new EditSystemTranslateCommand(), new DeleteSystemTranslateCommand())
+        public SystemTranslateService(IModelStateValidator modelValidator, ISystemTranslateRepository repository, IMediatorHandler bus, IMapper autoMapper, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemTranslateCommand(), new EditSystemTranslateCommand(), new DeleteSystemTranslateCommand())
         {
             _bus = bus;
             _autoMapper = autoMapper;

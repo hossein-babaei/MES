@@ -6,11 +6,11 @@ namespace MES.Application.ViewModels.System
     {
         public long Id { get; set; }
 
-        [Display(Name = "SystemReportListParameterViewModel**ListKey")]
+        [Display(Name = "SystemReportListParameterDetailViewModel**ListKey")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public string ListKey { get; set; }
 
-        [Display(Name = "SystemReportListParameterViewModel**ListValue")]
+        [Display(Name = "SystemReportListParameterDetailViewModel**ListValue")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public string ListValue { get; set; }
 

@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.Message;
+using MES.Application.Library.GlobalSearch;
 using MES.Application.Library.ModelValidator;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.Message;
@@ -22,7 +23,7 @@ namespace MES.Application.Services.Message
         private readonly IMediatorHandler _bus;
         private readonly IMessageRoomRepository _repository;
 
-        public MessageRoomService( IMessageRoomRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateMessageRoomCommand(), new EditMessageRoomCommand(), new DeleteMessageRoomCommand())
+        public MessageRoomService( IMessageRoomRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateMessageRoomCommand(), new EditMessageRoomCommand(), new DeleteMessageRoomCommand())
         {
             _autoMapper = autoMapper;
             _bus = bus;

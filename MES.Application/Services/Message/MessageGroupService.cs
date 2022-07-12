@@ -30,7 +30,7 @@ namespace MES.Application.Services.Message
         private readonly IGlobalSearchService _globalSearchService;
 
 
-        public MessageGroupService(IMessageGroupRepository repository, IMediatorHandler bus, IMapper autoMapper, IDatabaseViewsRepository viewsRepository, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(modelValidator, repository, bus, autoMapper, new CreateMessageGroupCommand(), new EditMessageGroupCommand(), new DeleteMessageGroupCommand())
+        public MessageGroupService(IMessageGroupRepository repository, IMediatorHandler bus, IMapper autoMapper, IDatabaseViewsRepository viewsRepository, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateMessageGroupCommand(), new EditMessageGroupCommand(), new DeleteMessageGroupCommand())
         {
             _bus = bus;
             _autoMapper = autoMapper;

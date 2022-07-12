@@ -12,9 +12,9 @@ namespace MES.Domain.CommandHandlers.System.SystemReportListParameter
     public class DeleteSystemReportListParameterHandler : IRequestHandler<DeleteSystemReportListParameterCommand, List<PresentationNotifierModel>>
     {
         private readonly IPresentationNotifier _notifier;
-        private readonly ISystemReportListParameterDetailRepository _repository;
+        private readonly ISystemReportListParameterRepository _repository;
 
-        public DeleteSystemReportListParameterHandler(IPresentationNotifier notifier, ISystemReportListParameterDetailRepository repository)
+        public DeleteSystemReportListParameterHandler(IPresentationNotifier notifier, ISystemReportListParameterRepository repository)
         {
             _notifier = notifier;
             _repository = repository;

@@ -34,7 +34,7 @@ namespace MES.Application.Services.System
         private readonly IDatabaseViewsRepository _viewsRepository;
         private readonly IGlobalSearchService _globalSearchService;
 
-        public SystemFunctionService(ISystemFunctionRepository repository, IMediatorHandler bus, IMapper autoMapper, ISystemTranslateRepository translateRepository, ISystemLanguageRepository languageRepository, ISystemRouteRepository systemRouteRepository, IDatabaseViewsRepository viewsRepository, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(modelValidator, repository, bus, autoMapper, new CreateSystemFunctionCommand(), new EditSystemFunctionCommand(), new DeleteSystemFunctionCommand())
+        public SystemFunctionService(ISystemFunctionRepository repository, IMediatorHandler bus, IMapper autoMapper, ISystemTranslateRepository translateRepository, ISystemLanguageRepository languageRepository, ISystemRouteRepository systemRouteRepository, IDatabaseViewsRepository viewsRepository, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemFunctionCommand(), new EditSystemFunctionCommand(), new DeleteSystemFunctionCommand())
         {
             _bus = bus;
             _repository = repository;

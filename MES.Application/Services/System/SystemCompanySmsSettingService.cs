@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using System.Linq;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Library.ModelValidator;
+using MES.Application.Library.GlobalSearch;
 
 namespace MES.Application.Services.System
 {
@@ -18,7 +19,7 @@ namespace MES.Application.Services.System
         private readonly IMapper _autoMapper;
         private readonly ISystemCompanySmsSettingRepository _repository;
 
-        public SystemCompanySmsSettingService(ISystemCompanySmsSettingRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemCompanySmsSettingCommand(), new EditSystemCompanySmsSettingCommand(), new DeleteSystemCompanySmsSettingCommand())
+        public SystemCompanySmsSettingService(ISystemCompanySmsSettingRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemCompanySmsSettingCommand(), new EditSystemCompanySmsSettingCommand(), new DeleteSystemCompanySmsSettingCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

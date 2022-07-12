@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using MES.Application.Interfaces.Workflow;
+using MES.Application.Library.GlobalSearch;
 using MES.Application.Library.ModelValidator;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.Workflow;
@@ -20,7 +21,7 @@ namespace MES.Application.Services.Workflow
         private readonly IMediatorHandler _bus;
         private readonly IWorkflowRecipientRepository _repository;
         private readonly IWorkflowMessageRepository _messageRepository;
-        public WorkflowRecipientService(IWorkflowRecipientRepository repository, IWorkflowMessageRepository messageRepository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateWorkflowRecipientCommand(), new EditWorkflowRecipientCommand(), new DeleteWorkflowRecipientCommand())
+        public WorkflowRecipientService(IWorkflowRecipientRepository repository, IWorkflowMessageRepository messageRepository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateWorkflowRecipientCommand(), new EditWorkflowRecipientCommand(), new DeleteWorkflowRecipientCommand())
         {
             _bus = bus;
             _repository = repository;

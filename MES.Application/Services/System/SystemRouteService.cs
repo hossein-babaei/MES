@@ -27,7 +27,7 @@ namespace MES.Application.Services.System
         private readonly ISystemLanguageRepository _systemLanguageRepository;
         private readonly IGlobalSearchService _globalSearchService;
 
-        public SystemRouteService(ISystemRouteRepository repository, IMediatorHandler bus, IMapper autoMapper, ISystemLanguageRepository systemLanguageRepository, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(modelValidator, repository, bus, autoMapper, new CreateSystemRouteCommand(), new EditSystemRouteCommand(), new DeleteSystemRouteCommand())
+        public SystemRouteService(ISystemRouteRepository repository, IMediatorHandler bus, IMapper autoMapper, ISystemLanguageRepository systemLanguageRepository, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemRouteCommand(), new EditSystemRouteCommand(), new DeleteSystemRouteCommand())
         {
             _repository = repository;
             _autoMapper = autoMapper;

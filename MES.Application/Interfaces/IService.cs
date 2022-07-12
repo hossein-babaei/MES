@@ -18,6 +18,7 @@ namespace MES.Application.Interfaces
         Task<ViewModel> Find(string rowId);
         Task<List<ViewModel>> Get();
         Task<IPagedList<ViewModel>> Get(int pageNumber, int pageSize);
+        Task<IPagedList<ViewModel>> Get(PagedListRequestModel request, string defaultSortColumn = "Id", string defaultSortType = "desc");
         Task<ViewModel> GetRaw(string rawSql);
         Task<List<ViewModel>> GetRawList(string rawSql);
         Task<List<PresentationNotifierModel>> Create(ViewModel item);

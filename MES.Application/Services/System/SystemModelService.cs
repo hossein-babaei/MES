@@ -23,7 +23,7 @@ namespace MES.Application.Services.System
         private readonly IMapper _autoMapper;
         private readonly ISystemModelRepository _repository;
         private readonly IGlobalSearchService _globalSearchService;
-        public SystemModelService(ISystemModelRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(modelValidator, repository, bus, autoMapper, new CreateSystemModelCommand(), new EditSystemModelCommand(), new DeleteSystemModelCommand())
+        public SystemModelService(ISystemModelRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemModelCommand(), new EditSystemModelCommand(), new DeleteSystemModelCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

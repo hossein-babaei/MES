@@ -72,6 +72,7 @@ using MES.Domain.CommandHandlers.System.SystemReport.Custom;
 using MES.Domain.CommandHandlers.System.SystemReportConnection;
 using MES.Domain.CommandHandlers.System.SystemReportConnection.Custom;
 using MES.Domain.CommandHandlers.System.SystemReportDataParameter;
+using MES.Domain.CommandHandlers.System.SystemReportDataParameterSystemicValue;
 using MES.Domain.CommandHandlers.System.SystemReportListParameter;
 using MES.Domain.CommandHandlers.System.SystemReportListParameterDetail;
 using MES.Domain.CommandHandlers.System.SystemReportParameter;
@@ -154,6 +155,7 @@ using MES.Domain.Commands.System.SystemReport.Custom;
 using MES.Domain.Commands.System.SystemReportConnection;
 using MES.Domain.Commands.System.SystemReportConnection.Custom;
 using MES.Domain.Commands.System.SystemReportDataParameter;
+using MES.Domain.Commands.System.SystemReportDataParameterSystemicValue;
 using MES.Domain.Commands.System.SystemReportListParameter;
 using MES.Domain.Commands.System.SystemReportListParameterDetail;
 using MES.Domain.Commands.System.SystemReportParameter;
@@ -233,7 +235,7 @@ namespace MES.IoC
             services.AddScoped<IUnitOfWork, UnitOfWork>();
 
             services.AddScoped<ILocalizer, Localizer>();
-            services.AddSingleton<IPresentationNotifier, PresentationNotifier>();
+            services.AddScoped<IPresentationNotifier, PresentationNotifier>();
 
             services.AddScoped<IGlobalSearchService, GlobalSearchService>();
 
@@ -420,6 +422,10 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<EditSystemReportDataParameterCommand, List<PresentationNotifierModel>>, EditSystemReportDataParameterHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemReportDataParameterCommand, List<PresentationNotifierModel>>, DeleteSystemReportDataParameterHandler>();
 
+            services.AddScoped<IRequestHandler<CreateSystemReportDataParameterSystemicValueCommand, List<PresentationNotifierModel>>, CreateSystemReportDataParameterSystemicValueHandler>();
+            services.AddScoped<IRequestHandler<EditSystemReportDataParameterSystemicValueCommand, List<PresentationNotifierModel>>, EditSystemReportDataParameterSystemicValueHandler>();
+            services.AddScoped<IRequestHandler<DeleteSystemReportDataParameterSystemicValueCommand, List<PresentationNotifierModel>>, DeleteSystemReportDataParameterSystemicValueHandler>();
+
             services.AddScoped<IRequestHandler<CreateSystemReportListParameterCommand, List<PresentationNotifierModel>>, CreateSystemReportListParameterHandler>();
             services.AddScoped<IRequestHandler<EditSystemReportListParameterCommand, List<PresentationNotifierModel>>, EditSystemReportListParameterHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemReportListParameterCommand, List<PresentationNotifierModel>>, DeleteSystemReportListParameterHandler>();
@@ -571,13 +577,16 @@ namespace MES.IoC
             services.AddScoped<ISystemNavigationMapService, SystemNavigationMapService>();
             services.AddScoped<ISystemNavigationMapTypeService, SystemNavigationMapTypeService>();
             services.AddScoped<ISystemNavigationMapIconGalleryService, SystemNavigationMapIconGalleryService>();
+
             services.AddScoped<ISystemReportConnectionService, SystemReportConnectionService>(); 
             services.AddScoped<ISystemReportDataParameterService, SystemReportDataParameterService>();
+            services.AddScoped<ISystemReportDataParameterSystemicValueService, SystemReportDataParameterSystemicValueService>();
             services.AddScoped<ISystemReportListParameterService, SystemReportListParameterService>();
             services.AddScoped<ISystemReportListParameterDetailService, SystemReportListParameterDetailService>();
             services.AddScoped<ISystemReportParameterService, SystemReportParameterService>();
             services.AddScoped<ISystemReportQueryDataService, SystemReportQueryDataService>();
             services.AddScoped<ISystemReportService, SystemReportService>();
+
             services.AddScoped<ISystemSearchModelService, SystemSearchModelService>();
             services.AddScoped<ISystemSearchModelPropertyService, SystemSearchModelPropertyService>();
             services.AddScoped<ISystemFunctionService, SystemFunctionService>();
@@ -640,13 +649,16 @@ namespace MES.IoC
             services.AddScoped<ISystemNavigationMapRepository, SystemNavigationMapRepository>();
             services.AddScoped<ISystemNavigationMapTypeRepository, SystemNavigationMapTypeRepository>();
             services.AddScoped<ISystemNavigationMapIconGalleryRepository, SystemNavigationMapIconGalleryRepository>();
+
             services.AddScoped<ISystemReportConnectionRepository, SystemReportConnectionRepository>();
             services.AddScoped<ISystemReportDataParameterRepository, SystemReportDataParameterRepository>();
+            services.AddScoped<ISystemReportDataParameterSystemicValueRepository, SystemReportDataParameterSystemicValueRepository>();
             services.AddScoped<ISystemReportListParameterRepository, SystemReportListParameterRepository>();
             services.AddScoped<ISystemReportListParameterDetailRepository, SystemReportListParameterDetailRepository>();
             services.AddScoped<ISystemReportParameterRepository, SystemReportParameterRepository>();
             services.AddScoped<ISystemReportQueryDataRepository, SystemReportQueryDataRepository>();
             services.AddScoped<ISystemReportRepository, SystemReportRepository>();
+
             services.AddScoped<ISystemSecurityRolePermissionRepository, SystemSecurityRolePermissionRepository>();
             services.AddScoped<ISystemSecurityRolePermissionTypeRepository, SystemSecurityRolePermissionTypeRepository>();
             services.AddScoped<ISystemSecurityUserPermissionRepository, SystemSecurityUserPermissionRepository>();
@@ -677,7 +689,7 @@ namespace MES.IoC
             services.AddScoped<IExecuteSqlRawAsyncService, ExecuteSqlRawAsyncService>();
             services.AddScoped<IReadTranslates, ReadTranslates>();
             services.AddScoped<IMemoryCacheEntryUpdater, MemoryCacheEntryUpdater>();
-            services.AddSingleton<IModelStateValidator, ModelStateValidator>();
+            services.AddScoped<IModelStateValidator, ModelStateValidator>();
             services.AddSingleton<ILuckySheetService, LuckySheetService>();
         }
     }

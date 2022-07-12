@@ -32,7 +32,7 @@ namespace MES.Application.Services.SupportTicketing
         private readonly IDatabaseViewsRepository _viewsRepository;
         private readonly IGlobalSearchService _globalSearchService;
 
-        public SupportTicketingRoomService(ISupportTicketingRoomRepository repository, IMediatorHandler bus, IMapper autoMapper, ISupportTicketingMessageRepository supportTicketingMessageRepository, ISupportTicketingSupporterRepository supportTicketingSupporterRepository, IDatabaseViewsRepository viewsRepository, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(modelValidator, repository, bus, autoMapper, new CreateSupportTicketingRoomCommand(), new EditSupportTicketingRoomCommand(), new DeleteSupportTicketingRoomCommand())
+        public SupportTicketingRoomService(ISupportTicketingRoomRepository repository, IMediatorHandler bus, IMapper autoMapper, ISupportTicketingMessageRepository supportTicketingMessageRepository, ISupportTicketingSupporterRepository supportTicketingSupporterRepository, IDatabaseViewsRepository viewsRepository, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSupportTicketingRoomCommand(), new EditSupportTicketingRoomCommand(), new DeleteSupportTicketingRoomCommand())
         {
             _bus = bus;
             _autoMapper = autoMapper;

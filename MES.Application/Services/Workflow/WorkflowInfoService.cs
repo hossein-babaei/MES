@@ -2,6 +2,7 @@
 using MES.Application.Interfaces.Workflow;
 using MES.Application.Library.DTO;
 using MES.Application.Library.Enums;
+using MES.Application.Library.GlobalSearch;
 using MES.Application.Library.ModelValidator;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.Workflow;
@@ -19,7 +20,7 @@ namespace MES.Application.Services.Workflow
     {
         private readonly IMediatorHandler _bus;
 
-        public WorkflowInfoService(IWorkflowInfoRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateWorkflowInfoCommand(), new EditWorkflowInfoCommand(), new DeleteWorkflowInfoCommand())
+        public WorkflowInfoService(IWorkflowInfoRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateWorkflowInfoCommand(), new EditWorkflowInfoCommand(), new DeleteWorkflowInfoCommand())
         {
             _bus = bus;
         }

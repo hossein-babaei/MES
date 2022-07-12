@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.System;
+using MES.Application.Library.GlobalSearch;
 using MES.Application.Library.ModelValidator;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemRole;
@@ -18,7 +19,7 @@ namespace MES.Application.Services.System
         private readonly IMapper _autoMapper;
         private readonly ISystemRoleRepository _repository;
 
-        public SystemRoleService(ISystemRoleRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemRoleCommand(), new EditSystemRoleCommand(), new DeleteSystemRoleCommand())
+        public SystemRoleService(ISystemRoleRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemRoleCommand(), new EditSystemRoleCommand(), new DeleteSystemRoleCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

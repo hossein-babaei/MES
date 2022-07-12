@@ -167,6 +167,8 @@ namespace MES.Application.AutoMapper
 
             CreateMap<SystemReportDataParameter, SystemReportDataParameterViewModel>();
 
+            CreateMap<SystemReportDataParameterSystemicValue, SystemReportDataParameterSystemicValueViewModel>();
+
             CreateMap<SystemReportListParameter, SystemReportListParameterViewModel>();
 
             CreateMap<SystemReportListParameterDetail, SystemReportListParameterDetailViewModel>();

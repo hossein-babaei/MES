@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.SupportTicketing;
+using MES.Application.Library.GlobalSearch;
 using MES.Application.Library.ModelValidator;
 using MES.Application.ViewModels.SupportTicketing;
 using MES.Domain.Commands.SupportTicketing.SupportTicketingMessage;
@@ -18,7 +19,7 @@ namespace MES.Application.Services.SupportTicketing
     {
         private readonly IMapper _autoMapper;
         private readonly ISupportTicketingMessageRepository _repository;
-        public SupportTicketingMessageService(ISupportTicketingMessageRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSupportTicketingMessageCommand(), new EditSupportTicketingMessageCommand(), new DeleteSupportTicketingMessageCommand())
+        public SupportTicketingMessageService(ISupportTicketingMessageRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSupportTicketingMessageCommand(), new EditSupportTicketingMessageCommand(), new DeleteSupportTicketingMessageCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

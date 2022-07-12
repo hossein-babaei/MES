@@ -30,7 +30,7 @@ namespace MES.Application.Services.Scheduler
         private readonly ISchedulerActionPlanRepository _schedulerActionPlanRepository;
         private readonly IGlobalSearchService _globalSearchService;
 
-        public SchedulerPlanService(ISchedulerPlanRepository repository, IMediatorHandler bus, IMapper autoMapper, ISchedulerActionRepository schedulerActionRepository, ISchedulerActionPlanRepository schedulerActionPlanRepository, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(modelValidator, repository, bus, autoMapper, new CreateSchedulerPlanCommand(), new EditSchedulerPlanCommand(), new DeleteSchedulerPlanCommand())
+        public SchedulerPlanService(ISchedulerPlanRepository repository, IMediatorHandler bus, IMapper autoMapper, ISchedulerActionRepository schedulerActionRepository, ISchedulerActionPlanRepository schedulerActionPlanRepository, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSchedulerPlanCommand(), new EditSchedulerPlanCommand(), new DeleteSchedulerPlanCommand())
         {
             _autoMapper = autoMapper;
             _bus = bus;

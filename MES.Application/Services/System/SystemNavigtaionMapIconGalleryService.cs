@@ -2,6 +2,7 @@
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.System;
 using MES.Application.Library.Extenstions;
+using MES.Application.Library.GlobalSearch;
 using MES.Application.Library.ModelValidator;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemNavigationMapIconGallery;
@@ -21,7 +22,7 @@ namespace MES.Application.Services.System
         private readonly IMapper _autoMapper;
         private readonly ISystemNavigationMapIconGalleryRepository _repository;
 
-        public SystemNavigationMapIconGalleryService(ISystemNavigationMapIconGalleryRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemNavigationMapIconGalleryCommand(), new EditSystemNavigationMapIconGalleryCommand(), new DeleteSystemNavigationMapIconGalleryCommand())
+        public SystemNavigationMapIconGalleryService(ISystemNavigationMapIconGalleryRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemNavigationMapIconGalleryCommand(), new EditSystemNavigationMapIconGalleryCommand(), new DeleteSystemNavigationMapIconGalleryCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

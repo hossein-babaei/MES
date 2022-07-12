@@ -22,7 +22,7 @@ namespace MES.Application.Services.System
         private readonly ISystemReportListParameterRepository _repository;
         private readonly IGlobalSearchService _globalSearchService;
 
-        public SystemReportListParameterService(ISystemReportListParameterRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(modelValidator, repository, bus, autoMapper, new CreateSystemReportListParameterCommand(), new EditSystemReportListParameterCommand(), new DeleteSystemReportListParameterCommand())
+        public SystemReportListParameterService(ISystemReportListParameterRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemReportListParameterCommand(), new EditSystemReportListParameterCommand(), new DeleteSystemReportListParameterCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

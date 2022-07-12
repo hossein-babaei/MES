@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using MES.Application.Interfaces.System;
+using MES.Application.Library.GlobalSearch;
 using MES.Application.Library.ModelValidator;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.System;
@@ -19,7 +20,7 @@ namespace MES.Application.Services.System
         private readonly IMediatorHandler _bus;
         private readonly ISystemSecurityUserPermissionTypeRepository _repository;
 
-        public SystemSecurityUserPermissionTypeService(ISystemSecurityUserPermissionTypeRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemSecurityUserPermissionTypeCommand(), new EditSystemSecurityUserPermissionTypeCommand(), new DeleteSystemSecurityUserPermissionTypeCommand())
+        public SystemSecurityUserPermissionTypeService(ISystemSecurityUserPermissionTypeRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemSecurityUserPermissionTypeCommand(), new EditSystemSecurityUserPermissionTypeCommand(), new DeleteSystemSecurityUserPermissionTypeCommand())
         {
             _bus = bus;
             _repository = repository;

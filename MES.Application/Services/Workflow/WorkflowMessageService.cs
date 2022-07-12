@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.Workflow;
+using MES.Application.Library.GlobalSearch;
 using MES.Application.Library.ModelValidator;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.Workflow;
@@ -24,7 +25,7 @@ namespace MES.Application.Services.Workflow
         private readonly IWorkflowMessageRepository _repository;
         private readonly ISystemAttachmentRepository _attachmentRepository;
 
-        public WorkflowMessageService(IWorkflowMessageRepository repository, ISystemAttachmentRepository attachmentRepository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateWorkflowMessageCommand(), new EditWorkflowMessageCommand(), new DeleteWorkflowMessageCommand())
+        public WorkflowMessageService(IWorkflowMessageRepository repository, ISystemAttachmentRepository attachmentRepository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateWorkflowMessageCommand(), new EditWorkflowMessageCommand(), new DeleteWorkflowMessageCommand())
         {
             _bus = bus;
             _repository = repository;

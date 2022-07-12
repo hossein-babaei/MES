@@ -23,7 +23,7 @@ namespace MES.Application.Services.System
         private readonly ISystemNavigationMapTypeRepository _repository;
         private readonly IGlobalSearchService _globalSearchService;
 
-        public SystemNavigationMapTypeService(ISystemNavigationMapTypeRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(modelValidator, repository, bus, autoMapper, new CreateSystemNavigationMapTypeCommand(), new EditSystemNavigationMapTypeCommand(), new DeleteSystemNavigationMapTypeCommand())
+        public SystemNavigationMapTypeService(ISystemNavigationMapTypeRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemNavigationMapTypeCommand(), new EditSystemNavigationMapTypeCommand(), new DeleteSystemNavigationMapTypeCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

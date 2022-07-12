@@ -27,7 +27,7 @@ namespace MES.Application.Services.System
         private readonly IGlobalSearchService _globalSearchService;
         private readonly ISystemUserRepository _repository;
 
-        public SystemUserService(IGlobalSearchService globalSearchService, ISystemUserRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemUserCommand(), new EditSystemUserCommand(), new DeleteSystemUserCommand())
+        public SystemUserService(ISystemUserRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemUserCommand(), new EditSystemUserCommand(), new DeleteSystemUserCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

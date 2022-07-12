@@ -343,8 +343,9 @@ namespace MES.Controllers
 
                 var currentData = await db.SystemModel.Where(a => a.IsSystemic).Include(o => o.Properties_SystemModelId).ToListAsync();
 
-                UpdateChangesAndAddNewModelData(freshData, currentData);
-                DeleteModelDataNotExistsAnyMore(freshData, currentData);
+
+                UpdateChangesAndAddNewModelData(freshData, currentData, out List<SystemModel> newModels, out List<SystemModelProperty> newModelPeroperties);
+                await DeleteModelDataNotExistsAnyMore(freshData, currentData);
 
                 await db.Database.ExecuteSqlRawAsync("EXEC CreateModelRelationInfo");
 
@@ -879,22 +880,65 @@ namespace MES.Controllers
             }
         }
 
-        private void DeleteModelDataNotExistsAnyMore(List<ModelsOutput> freshData, List<SystemModel> currentData)
+        private async Task DeleteModelDataNotExistsAnyMore(List<ModelsOutput> freshData, List<SystemModel> currentData)
         {
             foreach (var currentD in currentData)
             {
                 var freshD = freshData.Where(o => o.Name.Equals(currentD.Name));
                 if (!freshD.Any())
+                {
                     db.Remove(currentD);
+
+                    //removing role permissions
+                    var rolePermissions = await db.SystemSecurityRolePermissions.Include(a => a.Types_RolePermissionId)
+                        .AsNoTracking().Where(a => a.ModelId.HasValue && a.ModelId.Value.Equals(currentD.Id)).ToListAsync();
+                    foreach (var rolePerm in rolePermissions)
+                    {
+                        db.RemoveRange(rolePerm.Types_RolePermissionId);
+                        db.Remove(rolePerm);
+                    }
+
+                    //removing user permissions
+                    var userPermissions = await db.SystemSecurityUserPermissions.Include(a => a.Types_UserPermissionId)
+                        .AsNoTracking().Where(a => a.ModelId.HasValue && a.ModelId.Value.Equals(currentD.Id)).ToListAsync();
+                    foreach (var userPerm in userPermissions)
+                    {
+                        db.RemoveRange(userPerm.Types_UserPermissionId);
+                        db.Remove(userPerm);
+                    }
+                }
                 else
                     foreach (var prop in currentD.Properties_SystemModelId)
                         if (!freshD.Any(o => o.Properties.Any(p => p.Name == prop.Name)))
+                        {
                             db.Remove(prop);
+
+                            //removing role permissions
+                            var rolePermissions = await db.SystemSecurityRolePermissions.Include(a => a.Types_RolePermissionId)
+                                .AsNoTracking().Where(a => a.ModelPropertyId.HasValue && a.ModelPropertyId.Value.Equals(prop.Id)).ToListAsync();
+                            foreach (var rolePerm in rolePermissions)
+                            {
+                                db.RemoveRange(rolePerm.Types_RolePermissionId);
+                                db.Remove(rolePerm);
+                            }
+
+                            //removing user permissions
+                            var userPermissions = await db.SystemSecurityUserPermissions.Include(a => a.Types_UserPermissionId)
+                                .AsNoTracking().Where(a => a.ModelPropertyId.HasValue && a.ModelPropertyId.Value.Equals(prop.Id)).ToListAsync();
+                            foreach (var userPerm in userPermissions)
+                            {
+                                db.RemoveRange(userPerm.Types_UserPermissionId);
+                                db.Remove(userPerm);
+                            }
+                        }
             }
         }
 
-        private void UpdateChangesAndAddNewModelData(List<ModelsOutput> freshData, List<SystemModel> currentData)
+        private void UpdateChangesAndAddNewModelData(List<ModelsOutput> freshData, List<SystemModel> currentData, out List<SystemModel> newModels, out List<SystemModelProperty> newModelPeroperties)
         {
+            newModels = new();
+            newModelPeroperties = new();
+
             foreach (var item in freshData)
             {
                 SystemModel itemToAdd;
@@ -917,6 +961,8 @@ namespace MES.Controllers
                         DefaultSelectedProperty = item.Properties.First().Name
                     };
                     db.Add(itemToAdd);
+
+                    newModels.Add(itemToAdd);
                 }
 
                 foreach (var prop in item.Properties)
@@ -924,13 +970,18 @@ namespace MES.Controllers
                         if (!itemToAdd.Properties_SystemModelId.Any(o => o.Name == prop.Name))
                         {
                             if (!prop.Type.Equals("IFormFile") && !prop.Type.Contains("[]"))
-                                itemToAdd.Properties_SystemModelId.Add(new SystemModelProperty
+                            {
+                                var newProp = new SystemModelProperty
                                 {
                                     Name = prop.Name,
                                     Type = prop.Type.Replace("?", ""),
                                     RelationType = prop.RelationType,
                                     SystemModelId = itemToAdd.Id
-                                });
+                                };
+                                itemToAdd.Properties_SystemModelId.Add(newProp);
+
+                                newModelPeroperties.Add(newProp);
+                            }
                         }
                         else
                         {

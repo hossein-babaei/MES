@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.Message;
+using MES.Application.Library.GlobalSearch;
 using MES.Application.Library.Models;
 using MES.Application.Library.ModelValidator;
 using MES.Application.ViewModels.Message;
@@ -21,7 +22,7 @@ namespace MES.Application.Services.Message
         private readonly IMediatorHandler _bus;
         private readonly IMessageRepository _repository;
 
-        public MessageService( IMessageRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateMessageCommand(), new EditMessageCommand(), new DeleteMessageCommand())
+        public MessageService( IMessageRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateMessageCommand(), new EditMessageCommand(), new DeleteMessageCommand())
         {
             _autoMapper = autoMapper;
             _bus = bus;

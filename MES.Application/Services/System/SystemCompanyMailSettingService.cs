@@ -2,6 +2,7 @@
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.System;
 using MES.Application.Library.Enums;
+using MES.Application.Library.GlobalSearch;
 using MES.Application.Library.ModelValidator;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemCompanyMailSetting;
@@ -18,7 +19,7 @@ namespace MES.Application.Services.System
         private readonly IMapper _autoMapper;
         private readonly ISystemCompanyMailSettingRepository _repository;
 
-        public SystemCompanyMailSettingService(ISystemCompanyMailSettingRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemCompanyMailSettingCommand(), new EditSystemCompanyMailSettingCommand(), new DeleteSystemCompanyMailSettingCommand())
+        public SystemCompanyMailSettingService(ISystemCompanyMailSettingRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemCompanyMailSettingCommand(), new EditSystemCompanyMailSettingCommand(), new DeleteSystemCompanyMailSettingCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

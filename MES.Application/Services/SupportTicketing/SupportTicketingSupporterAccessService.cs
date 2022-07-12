@@ -11,6 +11,7 @@ using System.Linq;
 using AutoMapper.QueryableExtensions;
 using System.Collections.Generic;
 using MES.Application.Library.ModelValidator;
+using MES.Application.Library.GlobalSearch;
 
 namespace MES.Application.Services.SupportTicketing
 {
@@ -19,7 +20,7 @@ namespace MES.Application.Services.SupportTicketing
         private readonly IMapper _autoMapper;
         private readonly ISupportTicketingSupporterAccessRepository _repository;
 
-        public SupportTicketingSupporterAccessService(ISupportTicketingSupporterAccessRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSupportTicketingSupporterAccessCommand(), new EditSupportTicketingSupporterAccessCommand(), new DeleteSupportTicketingSupporterAccessCommand())
+        public SupportTicketingSupporterAccessService(ISupportTicketingSupporterAccessRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSupportTicketingSupporterAccessCommand(), new EditSupportTicketingSupporterAccessCommand(), new DeleteSupportTicketingSupporterAccessCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

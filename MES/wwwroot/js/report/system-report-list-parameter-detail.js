@@ -1,6 +1,6 @@
 ﻿function getCreate(reportListParameterId) {
     preloader();
-    $.get('/Report/CreateSystemReportListParameter', { 'reportListParameterRowId': reportListParameterId }, function (r) {
+    $.get('/Report/CreateSystemReportListParameterDetail', { 'reportListParameterId': reportListParameterId }, function (r) {
         $('#create-modal').html(r);
     }, 'html').then(function () {
         preloader();
@@ -11,7 +11,7 @@
 
 function getEdit(id) {
     preloader();
-    $.get('/Report/EditSystemReportListParameter', { 'id': id }, function (r) {
+    $.get('/Report/EditSystemReportListParameterDetail', { 'id': id }, function (r) {
         $('#edit-modal').html(r);
     }, 'html').then(function () {
         preloader();

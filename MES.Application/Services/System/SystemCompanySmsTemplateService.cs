@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using MES.Application.Interfaces.System;
 using MES.Application.Library.Enums;
+using MES.Application.Library.GlobalSearch;
 using MES.Application.Library.ModelValidator;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemCompanySmsTemplate;
@@ -17,7 +18,7 @@ namespace MES.Application.Services.System
     {
         private readonly ISystemCompanySmsTemplateRepository _repository;
 
-        public SystemCompanySmsTemplateService(ISystemCompanySmsTemplateRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemCompanySmsTemplateCommand(), new EditSystemCompanySmsTemplateCommand(), new DeleteSystemCompanySmsTemplateCommand())
+        public SystemCompanySmsTemplateService(ISystemCompanySmsTemplateRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemCompanySmsTemplateCommand(), new EditSystemCompanySmsTemplateCommand(), new DeleteSystemCompanySmsTemplateCommand())
         {
             _repository = repository;
         }

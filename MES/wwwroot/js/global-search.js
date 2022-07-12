@@ -586,6 +586,7 @@ async function globalSearch(model) {
             playgroundHtml = convertObjectToHtml(jsonData, 0),
             pgArea = activeModal.find('#playground .h-container');
 
+        let normalConditions = jsonData.Items.filter(a => a.ConditionType == GlobalSearchConditionType.normal);
         readOnlyConditions = jsonData.Items.filter(a => a.ConditionType == GlobalSearchConditionType.readOnly);
 
         if (readOnlyConditions.length > 0) {
@@ -596,11 +597,13 @@ async function globalSearch(model) {
             });
         }
 
-        activeModal.find('#playground').prepend('<hr />');
-        pgArea.html(playgroundHtml);
+        if (normalConditions.length > 0) {
+            activeModal.find('#playground').prepend('<hr />');
+            pgArea.html(playgroundHtml);
 
-        pgArea.find('.condition-title').not('move').addClass('move').attr('draggable', true).attr('ondragstart', 'dragItem(event)').attr('ondragend', 'itemDragEndHandler(event)');
-        containerRemoveButtonHandler();
+            pgArea.find('.condition-title').not('move').addClass('move').attr('draggable', true).attr('ondragstart', 'dragItem(event)').attr('ondragend', 'itemDragEndHandler(event)');
+            containerRemoveButtonHandler();
+        }
     }
 
     await showSearchModal();

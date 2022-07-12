@@ -17,6 +17,7 @@ using MES.Application.Library.PresentationNotifier;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Library.Extensions;
 using MES.Application.Library.ModelValidator;
+using MES.Application.Library.GlobalSearch;
 
 namespace MES.Application.Services.System
 {
@@ -27,7 +28,7 @@ namespace MES.Application.Services.System
         private readonly ISystemSecurityUserPermissionRepository _repository;
         private readonly ISystemRouteRepository _systemRouteRepository;
 
-        public SystemSecurityUserPermissionService(ISystemSecurityUserPermissionRepository repository, IMediatorHandler bus, IMapper autoMapper,  ISystemRouteRepository systemRouteRepository, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemSecurityUserPermissionCommand(), new EditSystemSecurityUserPermissionCommand(), new DeleteSystemSecurityUserPermissionCommand())
+        public SystemSecurityUserPermissionService(ISystemSecurityUserPermissionRepository repository, IMediatorHandler bus, IMapper autoMapper,  ISystemRouteRepository systemRouteRepository, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemSecurityUserPermissionCommand(), new EditSystemSecurityUserPermissionCommand(), new DeleteSystemSecurityUserPermissionCommand())
         {
             _autoMapper = autoMapper;
             _bus = bus;

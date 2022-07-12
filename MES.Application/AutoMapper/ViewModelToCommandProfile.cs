@@ -42,6 +42,7 @@ using MES.Domain.Commands.System.SystemNavigationMapType;
 using MES.Domain.Commands.System.SystemReport;
 using MES.Domain.Commands.System.SystemReportConnection;
 using MES.Domain.Commands.System.SystemReportDataParameter;
+using MES.Domain.Commands.System.SystemReportDataParameterSystemicValue;
 using MES.Domain.Commands.System.SystemReportListParameter;
 using MES.Domain.Commands.System.SystemReportListParameterDetail;
 using MES.Domain.Commands.System.SystemReportParameter;
@@ -328,6 +329,13 @@ namespace MES.Application.AutoMapper
                 .ConstructUsing(c => new EditSystemReportDataParameterCommand(c.Id, c.SystemReportId, c.SystemReportParameterId, c.DefaultValue));
             CreateMap<SystemReportDataParameterViewModel, DeleteSystemReportDataParameterCommand>()
                 .ConstructUsing(c => new DeleteSystemReportDataParameterCommand(c.Id));
+
+            CreateMap<SystemReportDataParameterSystemicValueViewModel, CreateSystemReportDataParameterSystemicValueCommand>()
+                .ConstructUsing(c => new CreateSystemReportDataParameterSystemicValueCommand(c.ValueTitle, c.ValueType));
+            CreateMap<SystemReportDataParameterSystemicValueViewModel, EditSystemReportDataParameterSystemicValueCommand>()
+                .ConstructUsing(c => new EditSystemReportDataParameterSystemicValueCommand(c.Id, c.ValueTitle, c.ValueType));
+            CreateMap<SystemReportDataParameterSystemicValueViewModel, DeleteSystemReportDataParameterSystemicValueCommand>()
+                .ConstructUsing(c => new DeleteSystemReportDataParameterSystemicValueCommand(c.Id));
 
             CreateMap<SystemReportListParameterViewModel, CreateSystemReportListParameterCommand>()
                 .ConstructUsing(c => new CreateSystemReportListParameterCommand(c.Title));

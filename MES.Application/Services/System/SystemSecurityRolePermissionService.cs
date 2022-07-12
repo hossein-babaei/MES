@@ -2,6 +2,7 @@
 using MES.Application.Interfaces.System;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Extensions;
+using MES.Application.Library.GlobalSearch;
 using MES.Application.Library.ModelValidator;
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemSecurityRolePermission;
@@ -21,7 +22,7 @@ namespace MES.Application.Services.System
         private readonly IMapper _autoMapper;
         private readonly ISystemSecurityRolePermissionRepository _repository;
 
-        public SystemSecurityRolePermissionService(ISystemSecurityRolePermissionRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemSecurityRolePermissionCommand(), new EditSystemSecurityRolePermissionCommand(), new DeleteSystemSecurityRolePermissionCommand())
+        public SystemSecurityRolePermissionService(ISystemSecurityRolePermissionRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemSecurityRolePermissionCommand(), new EditSystemSecurityRolePermissionCommand(), new DeleteSystemSecurityRolePermissionCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

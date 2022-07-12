@@ -436,8 +436,9 @@ namespace MES.Mvc.Controllers
             int pageNum = p ?? 1;
             int pageSize = size ?? PagedListDefaults.GetPageSize();
 
-            ViewData["ListParameterId"] = id;
-            ViewData["ReadOnlyCondition"] = MakeGlobalSearchReadOnlyCondition(new List<ItemsModel> { new ItemsModel { Column = "ReportListParameterId", ColumnType = "long", ConditionType = "1", Keyword = id, Operator = "eq", Status = true, RelationType = (int)SystemModelPropertyRelationType.None } });
+            var listParameterId = await _systemReportListParameterService.GetIdByRowId(id);
+            ViewData["ListParameterId"] = listParameterId;
+            ViewData["ReadOnlyCondition"] = MakeGlobalSearchReadOnlyCondition(new List<ItemsModel> { new ItemsModel { Column = "ReportListParameterId", ColumnType = "long", ConditionType = "1", Keyword = listParameterId.ToString(), Operator = "eq", Status = true, RelationType = (int)SystemModelPropertyRelationType.None } });
 
             ViewData["Data"] = await _systemReportListParameterDetailService.GetAll(id, pageNum, pageSize);
 
@@ -460,10 +461,10 @@ namespace MES.Mvc.Controllers
 
         [HttpGet]
         [Display(Name = "Create System Report List Parameter Detail")]
-        public async Task<IActionResult> CreateSystemReportListParameterDetail(string reportListParameterRowId)
+        public async Task<IActionResult> CreateSystemReportListParameterDetail(long reportListParameterId)
         {
-            long reportListParameterId = await _systemReportListParameterService.GetIdByRowId(reportListParameterRowId);
-
+            var x = await _viewEngineService.RenderPartialToStringAsync(ControllerContext, ViewData, "~/Views/Report/Create/SystemReportListParameterDetail.cshtml",
+                new SystemReportListParameterDetailViewModel { ReportListParameterId = reportListParameterId }, ViewEngineDataCacheLocation.None);
             return Ok(await _viewEngineService.RenderPartialToStringAsync(ControllerContext, ViewData, "~/Views/Report/Create/SystemReportListParameterDetail.cshtml", 
                 new SystemReportListParameterDetailViewModel { ReportListParameterId = reportListParameterId }, ViewEngineDataCacheLocation.None));
         }

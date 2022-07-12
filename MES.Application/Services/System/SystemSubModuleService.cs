@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using AutoMapper.QueryableExtensions;
 using MES.Application.Library.ModelValidator;
+using MES.Application.Library.GlobalSearch;
 
 namespace MES.Application.Services.System
 {
@@ -19,7 +20,7 @@ namespace MES.Application.Services.System
         private readonly IMapper _autoMapper;
         private readonly ISystemSubModuleRepository _repository;
 
-        public SystemSubModuleService(ISystemSubModuleRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator) : base(modelValidator, repository, bus, autoMapper, new CreateSystemSubModuleCommand(), new EditSystemSubModuleCommand(), new DeleteSystemSubModuleCommand())
+        public SystemSubModuleService(ISystemSubModuleRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemSubModuleCommand(), new EditSystemSubModuleCommand(), new DeleteSystemSubModuleCommand())
         {
             _autoMapper = autoMapper;
             _repository = repository;

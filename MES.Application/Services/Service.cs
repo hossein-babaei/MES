@@ -14,6 +14,7 @@ using System.Linq.Expressions;
 using System.Threading.Tasks;
 using X.PagedList;
 using MES.Application.Library.ModelValidator;
+using MES.Application.Library.GlobalSearch;
 
 namespace MES.Application.Services
 {
@@ -52,8 +53,9 @@ namespace MES.Application.Services
         private readonly Command _deleteCommand;
 
         private readonly IModelStateValidator _modelValidator;
+        private readonly IGlobalSearchService _globalSearchService;
 
-        public Service(IModelStateValidator modelValidator, IRepository<DataModel> repository, IMediatorHandler bus, IMapper autoMapper, CreateCommand createCommand, EditCommand editCommand, DeleteCommand deleteCommand)
+        public Service(IGlobalSearchService globalSearchService, IModelStateValidator modelValidator, IRepository<DataModel> repository, IMediatorHandler bus, IMapper autoMapper, CreateCommand createCommand, EditCommand editCommand, DeleteCommand deleteCommand)
         {
             _repository = repository;
             _bus = bus;
@@ -62,6 +64,7 @@ namespace MES.Application.Services
             _editCommand = editCommand;
             _deleteCommand = deleteCommand;
             _modelValidator = modelValidator;
+            _globalSearchService = globalSearchService;
         }
 
         public async Task<ViewModel> Find(long id)
@@ -147,6 +150,13 @@ namespace MES.Application.Services
         public async Task<List<ViewModel>> GetRawList(string rawSql)
         {
             return await _repository.RawSql(rawSql).AsNoTracking().ProjectTo<ViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
+        }
+
+        public async Task<IPagedList<ViewModel>> Get(PagedListRequestModel request, string defaultSortColumn = "Id", string defaultSortType = "desc")
+        {
+            return await _repository.Get(_globalSearchService.MakeExpression<DataModel>(request, defaultSortColumn, defaultSortType)).AsNoTracking()
+          .ProjectTo<ViewModel>(_autoMapper.ConfigurationProvider)
+          .OrderBy(request.SortBy, request.SortType).ToPagedListAsync(request);
         }
     }
 }
