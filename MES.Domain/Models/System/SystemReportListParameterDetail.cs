@@ -1,6 +1,7 @@
 ﻿using MES.Application.Library.Attributes;
 using System;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MES.Domain.Models.System
 {
@@ -17,6 +18,7 @@ namespace MES.Domain.Models.System
         [Required(ErrorMessage = "Filling {0} is required.")]
         public string ListValue { get; set; }
 
+        [ForeignKey(nameof(SystemReportListParameter))]
         [Display(Name = "SystemReportListParameterDetail**ReportListParameterId")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public long ReportListParameterId { get; set; }

@@ -13,6 +13,7 @@ using System.Threading.Tasks;
 using System.Linq;
 using X.PagedList;
 using MES.Application.Library.GlobalSearch;
+using MES.Application.Library.Enums;
 
 namespace MES.Application.Services.System
 {
@@ -38,6 +39,11 @@ namespace MES.Application.Services.System
         {
             return await _repository.Get(_globalSearchService.MakeExpression<SystemReportParameter>(requestModel, nameof(SystemReportParameter.Id), "desc")).AsNoTracking()
                 .ProjectTo<SystemReportParameterViewModel>(_autoMapper.ConfigurationProvider).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
+        }
+
+        public async Task<SystemReportParameterType> GetParameterTypeById(long reportParameterId)
+        {
+            return await _repository.Get().AsNoTracking().Where(a => a.Id.Equals(reportParameterId)).Select(a => a.ParameterType).FirstOrDefaultAsync();
         }
     }
 }

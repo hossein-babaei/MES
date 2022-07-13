@@ -582,11 +582,10 @@ async function globalSearch(model) {
     activeModal = $(modalName);
 
     if (inputData != '') {
-        const jsonData = JSON.parse(inputData),
-            playgroundHtml = convertObjectToHtml(jsonData, 0),
-            pgArea = activeModal.find('#playground .h-container');
+        let jsonData = JSON.parse(inputData),
+            pgArea = activeModal.find('#playground .h-container'),
+            normalConditions = jsonData.Items.filter(a => a.ConditionType == GlobalSearchConditionType.normal);
 
-        let normalConditions = jsonData.Items.filter(a => a.ConditionType == GlobalSearchConditionType.normal);
         readOnlyConditions = jsonData.Items.filter(a => a.ConditionType == GlobalSearchConditionType.readOnly);
 
         if (readOnlyConditions.length > 0) {
@@ -599,7 +598,9 @@ async function globalSearch(model) {
 
         if (normalConditions.length > 0) {
             activeModal.find('#playground').prepend('<hr />');
-            pgArea.html(playgroundHtml);
+
+            jsonData.Items = jsonData.Items.filter(a => a.ConditionType == GlobalSearchConditionType.normal);
+            pgArea.html(convertObjectToHtml(jsonData, 0));
 
             pgArea.find('.condition-title').not('move').addClass('move').attr('draggable', true).attr('ondragstart', 'dragItem(event)').attr('ondragend', 'itemDragEndHandler(event)');
             containerRemoveButtonHandler();
@@ -823,8 +824,7 @@ async function globalLookup(modelName, placeHolderObj, hiddenInputObj, readOnlyC
         data;
 
     if (cache != '{}' && cache != null) {
-        let jsonData = JSON.parse(cache),
-            playgroundHtml = convertObjectToHtml(jsonData, 0);
+        let jsonData = JSON.parse(cache);
 
         if (readOnlyConditionList.length > 0) {
             data = await makeModalTemplate(modelName, GlobalSearchTemplateType.full, GlobalSearchType.initialLookup, '', JSON.stringify(jsonData.Items.push(readOnlyConditionList)));
@@ -841,7 +841,7 @@ async function globalLookup(modelName, placeHolderObj, hiddenInputObj, readOnlyC
         const pgArea = activeModal.find('#playground .h-container');
 
         activeModal.find('#playground').prepend('<hr />');
-        pgArea.html(playgroundHtml);
+        pgArea.html(convertObjectToHtml(jsonData, 0));
 
         pgArea.find('.condition-title').not('move').addClass('move').attr('draggable', true).attr('ondragstart', 'dragItem(event)').attr('ondragend', 'itemDragEndHandler(event)');
         containerRemoveButtonHandler();
@@ -1549,19 +1549,18 @@ async function getTableData(data) {
 async function submitSearch() {
 
     let result,
-        tbl = $(`#${currentTableId}`);
+        tbl = $(`#${currentTableId}`),
+        levelOneContainers = activeModal.find('#playground > .h-container > .gs-condition-container'),
+        levelOneCondition = activeModal.find('#playground > .h-container > .min-con-container');
 
     //if we have one condition without container
-    if (activeModal.find('#playground > .h-container > .gs-condition-container').length == 0)
-        result = convertSearchHtmlToJson(activeModal.find('#playground > .h-container > .min-con-container'));
-    else
-        result = convertSearchHtmlToJson(activeModal.find('#playground > .h-container > .gs-condition-container'));
-
-    if (readOnlyConditions.length > 0)
-        result.Items.push(readOnlyConditions);
+    if (levelOneContainers.length == 0 && levelOneCondition.length > 0)
+        result = convertSearchHtmlToJson(levelOneCondition);
+    else if (levelOneContainers.length > 0 && levelOneCondition.length == 0)
+        result = convertSearchHtmlToJson(levelOneContainers);
 
     //prevent submitting search without condition
-    if (Object.keys(result).length == 0) {
+    if (typeof (result) === 'undefined' || Object.keys(result).length == 0) {
 
         const formIsValid = validateGlobalSearchForm(activeModal.find('.modal-body .main-form'));
 
@@ -1576,8 +1575,13 @@ async function submitSearch() {
         }
 
 
-    } else
+    } else {
+
+        if (readOnlyConditions.length > 0) 
+            $.each(readOnlyConditions, (i, v) => { result.Items.push(v) });
+
         await getTableData(new PageDataModel(lastSortColumn == '' ? 'reset' : lastSortColumn, tbl.data('sort-type'), tbl.data('page-size'), 1, tbl.data('edit-controller'), JSON.stringify(result)));
+    }
 
     selectedLookupIdList = [];
 }
@@ -1736,7 +1740,13 @@ async function resetAdvancedSearch() {
                 readOnlyInputs = inputArr.Items.filter(a => a.ConditionType == GlobalSearchConditionType.readOnly);
 
             if (readOnlyInputs.length > 0) {
-                localStorageCacheInput = JSON.stringify(readOnlyInputs);
+
+                let containerNode = new ContainerNodeModel('');
+                $.each(readOnlyInputs, (i, v) => {
+                    containerNode.setItems(v);
+                });
+
+                localStorageCacheInput = JSON.stringify(containerNode);
                 $(`#${currentTableId}`).next().val(localStorageCacheInput);
             }
         }
@@ -2222,7 +2232,8 @@ function convertSearchHtmlToJson(dom) {
 
 function convertObjectToHtml(obj, containerIndex) {
     //if data object has one condition
-    if (obj.Glue == '' && obj.Items.length == 1 && obj.Items[0].ConditionType == GlobalSearchConditionType.normal) {
+    obj.Items = obj.Items.filter(a => a.ConditionType == GlobalSearchConditionType.normal);
+    if (obj.Glue == '' && obj.Items.length == 1 && obj.Containers.length == 0) {
         let v = obj.Items[0];
         return `<div class="min-con-container" id="condition-${getRndomInteger(1000000000, 9999999999)}"
                                             data-column="${v.Column}" data-status="${v.Status}" data-operator="${v.Operator}" data-relation-type="${v.RelationType}" data-keyword="${v.Keyword}" data-condition-type="${v.ConditionType}" data-column-type="${v.ColumnType}">

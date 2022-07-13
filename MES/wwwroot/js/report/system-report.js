@@ -1,6 +1,6 @@
 ﻿let selectedReportParameters = [],
     reportParameterLookupTemplate = `
-        <div class="form-group col-md-9">
+        <div class="form-group col-12 report-parameter">
             <label>${translate('Report parameter')}</label>
             <div class="input-group mb-2">
                 <input name="SystemReportParameterId[]" type="hidden" />
@@ -9,10 +9,6 @@
                 </div>
                 <input type="text" class="form-control" readonly>
              </div>
-        </div>
-        <div class="form-group col-md-3">
-            <label>${translate('Default value')}</label>
-            <input class="form-control" type="text" />
         </div>
         <div class="col-12 add-button">
             <button class="btn btn-primary btn-sm" type="button" onclick="addNewReportParameter(this)">${translate('Add new')}</button>
@@ -127,7 +123,7 @@ function submitWizard(submitBtn) {
     let formValid = false,
         form = $(submitBtn).parents('.modal-content').find('form');
 
-    $.each(form.find('.step-3 .col-md-9'), (i, v) => {
+    $.each(form.find('.step-3 .report-parameter'), (i, v) => {
         let idInput = $(v).find('input[type=hidden]');
         if (idInput.val() != '') {
             formValid = true;
@@ -139,8 +135,53 @@ function submitWizard(submitBtn) {
         form.submit();
 }
 
+function systemicValueChangeHandler(checkbox) {
+    if ($(checkbox).is(":checked"))
+        alert('checked')
+    else
+        alert('not');
+}
+
 $(document).on('change', '.step-3 input[type=hidden]', function () {
-    selectedReportParameters.push(new ItemsModel('Id', 0, SystemModelPropertyRelationType.none, 'eq', `${$(this).val()}`, GlobalSearchConditionType.readOnly, 'long'));
+
+    const reportParameterId = $(this).val(),
+        appendArea = $(this).parents('.report-parameter');
+
+    selectedReportParameters = [];
+    $.each($(this).parents('.step-3').find('.report-parameter'), (i, v) => {
+        selectedReportParameters.push(new ItemsModel('Id', 0, SystemModelPropertyRelationType.none, 'eq', `${$(v).find('input[type=hidden]').val()}`, GlobalSearchConditionType.readOnly, 'long'));
+    });
+
+    $.ajax({
+        type: 'Post',
+        url: '/Report/GetReportWizardParameterType',
+        data: {
+            'reportParameterId': reportParameterId
+        },
+        dataType: 'html',
+        beforeSend: function () {
+            blockUserAction();
+        },
+        success: function (r) {
+
+            if (appendArea.next().hasClass('col-auto')) {
+                appendArea.next().next().remove();
+                appendArea.next().replaceWith(r);
+            }
+            else
+                $(r).insertAfter(appendArea);
+
+            if (r.indexOf('date-picker') > -1) 
+                initializeDateTimePicker(DateTimePickerType.date, '.date-picker');
+
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            blockUserAction();
+        }
+    });
 });
 
 $(document).on('submit', '.modal-dialog form', function (e)

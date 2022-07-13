@@ -4,7 +4,7 @@ using MES.Domain.Models.System;
 namespace MES.Application.SearchModels.System
 {
     [RelatedModel(nameof(SystemReportListParameterDetail))]
-    [SearchModelPath("/Report/SystemReportListParameterDetail", "")]
+    [SearchModelPath("/Report/SystemReportListParameterDetail_Search", "")]
     public class SystemReportListParameterDetailSearchModel
     {
         [LookupStatus]

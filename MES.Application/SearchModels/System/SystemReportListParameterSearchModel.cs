@@ -5,7 +5,7 @@ using System.Collections.Generic;
 namespace MES.Application.SearchModels.System
 {
     [RelatedModel(nameof(SystemReportListParameter))]
-    [SearchModelPath("/Report/SystemReportListParameter", "")]
+    [SearchModelPath("/Report/SystemReportListParameter_Search", "")]
     public class SystemReportListParameterSearchModel
     {
         [LookupStatus]
