@@ -1327,6 +1327,13 @@ table.sortable td.edited::after {
     align-content: space-between
 }
 
+.report-step-3-item {
+    padding: 10px;
+    border: 1px solid #cecece;
+    border-radius: 5px;
+    margin-top: 15px
+}
+
 
 
 

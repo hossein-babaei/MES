@@ -1,12 +1,22 @@
-﻿using System.Collections.Generic;
+﻿using MES.Application.Library.Attributes;
+using MES.Domain.Models.System;
+using System.Collections.Generic;
 
 namespace MES.Application.SearchModels.System
 {
+    [RelatedModel(nameof(SystemSearchModel))]
+    [SearchModelPath("/Settings/SystemSearchModel_Search", "")]
     public class SystemSearchModelSearchModel
     {
-        public long Id { get; set; }
+        [LookupStatus]
+        [LookupDisplayValue]
+        [SelectedByDefaultForSearch]
         public string Name { get; set; }
+
+        [LookupStatus]
         public string Path { get; set; }
+
+        [LookupStatus]
         public string Namespace { get; set; }
         public string DefaultSelectedProperty { get; set; }
         public string SearchPath { get; set; }

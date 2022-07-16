@@ -38,8 +38,9 @@ namespace MES.Mvc.Controllers
         private readonly ISystemReportParameterService _systemReportParameterService;
         private readonly ISystemReportService _systemReportService;
         private readonly ISystemReportListParameterService _systemReportListParameterService;
+        private readonly ISystemReportDataParameterSystemicValueService _systemReportDataParameterSystemicValueService;
 
-        public ReportController(IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, ISystemReportConnectionService reportConnectionService, GenerateViewNotification notification, IViewEngineService viewEngineService, ISystemReportQueryDataService systemReportQueryDataService, ISystemReportListParameterDetailService systemReportListParameterDetailService, ISystemReportParameterService systemReportParameterService, ISystemReportService systemReportService, ISystemReportListParameterService systemReportListParameterService)
+        public ReportController(IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, ISystemReportConnectionService reportConnectionService, GenerateViewNotification notification, IViewEngineService viewEngineService, ISystemReportQueryDataService systemReportQueryDataService, ISystemReportListParameterDetailService systemReportListParameterDetailService, ISystemReportParameterService systemReportParameterService, ISystemReportService systemReportService, ISystemReportListParameterService systemReportListParameterService, ISystemReportDataParameterSystemicValueService systemReportDataParameterSystemicValueService)
             : base(unitOfWork, systemHub, localizer)
         {
             _reportConnectionService = reportConnectionService;
@@ -50,6 +51,7 @@ namespace MES.Mvc.Controllers
             _systemReportParameterService = systemReportParameterService;
             _systemReportService = systemReportService;
             _systemReportListParameterService = systemReportListParameterService;
+            _systemReportDataParameterSystemicValueService = systemReportDataParameterSystemicValueService;
         }
 
         #region SystemReport
@@ -88,6 +90,16 @@ namespace MES.Mvc.Controllers
             }
 
             return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Get Report Data Parameter Systemic Value By ParameterId")]
+        [ActionFunction("System Report")]
+        public async Task<IActionResult> GetReportDataParameterSystemicValueByParameterId(long reportParameterId)
+        {
+            var parameterType = await _systemReportParameterService.GetParameterTypeById(reportParameterId);
+            return Json(await _systemReportDataParameterSystemicValueService.GetByType(parameterType));
         }
         #endregion
 

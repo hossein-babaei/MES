@@ -10,6 +10,7 @@ namespace MES.Application.Web.Helpers
     {
         protected string ConnectionString { get; set; } = "Server=.;Database=MES;Trusted_Connection=True;MultipleActiveResultSets=true";
 
+
         public SqlDataAccess()
         {
 
@@ -84,7 +85,7 @@ namespace MES.Application.Web.Helpers
                         while (reader.Read())
                         {
                             var a = 0;
-                            if (a==0)
+                            if (a == 0)
                             { }
                             //Console.WriteLine(String.Format("{0}, {1}",
                             //    reader[0], reader[1]));
@@ -174,6 +175,30 @@ namespace MES.Application.Web.Helpers
             }
 
             return ds;
+        }
+
+        public List<(string ColumnName, Type ColumnType)> GetTableColumns(string commandText)
+        {
+            List<(string ColumnName, Type ColumnType)> list = new();
+            try
+            {
+                DbDataReader ds;
+
+                DbConnection connection = this.GetConnection();
+                {
+                    DbCommand cmd = this.GetCommand(connection, commandText, CommandType.Text);
+
+                    ds = cmd.ExecuteReader(CommandBehavior.CloseConnection);
+                    for (var i = 0; i < ds.FieldCount; i++)
+                        list.Add((ds.GetName(i), ds.GetFieldType(i)));
+                }
+            }
+            catch (Exception)
+            {
+                //LogException("Failed to GetDataReader for " + procedureName, ex, parameters);
+                throw;
+            }
+            return list;
         }
     }
 }
