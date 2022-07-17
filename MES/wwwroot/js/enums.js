@@ -105,3 +105,16 @@ const SystemReportDataType =
     'StoredProcedures': 1
 }
 Object.freeze(SystemReportDataType);
+
+const ReportFilterOperator =
+{
+    'Contains': 0,
+    'StartsWith': 1,
+    'EndsWith': 2,
+    'Equals': 3,
+    'GreaterThan': 4,
+    'GreaterThanOrEqual': 5,
+    'LessThan': 6,
+    'LessThanOrEqual': 7
+}
+Object.freeze(ReportFilterOperator);

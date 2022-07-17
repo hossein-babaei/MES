@@ -16,6 +16,8 @@ using System.Collections.Generic;
 using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Commands.System.SystemReportConnection.Custom;
 using MES.Application.Library.GlobalSearch;
+using System;
+using MES.Application.Library.Helpers;
 
 namespace MES.Application.Services.System
 {
@@ -25,13 +27,15 @@ namespace MES.Application.Services.System
         private readonly IMediatorHandler _bus;
         private readonly ISystemReportConnectionRepository _repository;
         private readonly IGlobalSearchService _globalSearchService;
+        private readonly ISystemReportQueryDataRepository _queryDataRepository;
 
-        public SystemReportConnectionService(ISystemReportConnectionRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemReportConnectionCommand(), new EditSystemReportConnectionCommand(), new DeleteSystemReportConnectionCommand())
+        public SystemReportConnectionService(ISystemReportConnectionRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService, ISystemReportQueryDataRepository queryDataRepository) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemReportConnectionCommand(), new EditSystemReportConnectionCommand(), new DeleteSystemReportConnectionCommand())
         {
             _autoMapper = autoMapper;
             _bus = bus;
             _repository = repository;
             _globalSearchService = globalSearchService;
+            _queryDataRepository = queryDataRepository;
         }
 
         public async Task<List<PresentationNotifierModel>> CreateWithConnectionStringValidation(SystemReportConnectionViewModel input)
@@ -53,6 +57,34 @@ namespace MES.Application.Services.System
         {
             return await _repository.Get(_globalSearchService.MakeExpression<SystemReportConnection>(requestModel, nameof(SystemReportConnection.Id), "desc")).AsNoTracking()
                 .ProjectTo<SystemReportConnectionViewModel>(_autoMapper.ConfigurationProvider).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
+        }
+
+        public async Task<List<(string ColumnName, string ColumnType)>> GetQueryProperties(long reportQueryDataId, long reportConnectionId)
+        {
+            string connectionString = await _repository.Get().Where(a => a.Id.Equals(reportConnectionId)).Select(a => a.ConnectionString).FirstOrDefaultAsync();
+            string queryString = await _queryDataRepository.Get().Where(a => a.Id.Equals(reportQueryDataId)).Select(a => a.QueryString).FirstOrDefaultAsync();
+            SqlDataAccess sqlDataAccess = new(connectionString);
+            var columns = sqlDataAccess.GetTableColumns(queryString);
+
+            List<(string ColumnName, string ColumnType)> result = new();
+
+            foreach (var col in columns)
+            {
+                if (!col.ColumnName.Equals("RowId") && !col.ColumnName.Equals("RowVersion"))
+                    result.Add((col.ColumnName, col.ColumnType.Name));
+            }
+
+            return result;
+        }
+
+        public async Task<SystemReportConnectionViewModel> GetReportWizardSingleConnection()
+        {
+            var connections = await _repository.Get().AsNoTracking().ProjectTo<SystemReportConnectionViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
+
+            if (connections.Count == 1)
+                return connections.First();
+            else
+                return new SystemReportConnectionViewModel();
         }
     }
 }

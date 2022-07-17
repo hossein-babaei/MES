@@ -247,6 +247,26 @@ namespace MES.Mvc.Controllers
             }
             return Json(true);
         }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Get Report Wizard Single Connection")]
+        [ActionFunction("System Report Connection")]
+        public async Task<IActionResult> GetReportWizardSingleConnection()
+        {
+            var connection = await _reportConnectionService.GetReportWizardSingleConnection();
+            return Json(connection);
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Get Properties Related To Query")]
+        [ActionFunction("System Report Connection")]
+        public async Task<IActionResult> GetQueryProperties(long reportQueryDataId, long reportConnectionId)
+        {
+            var columns = await _reportConnectionService.GetQueryProperties(reportQueryDataId, reportConnectionId);
+            return Json(columns);
+        }
         #endregion
 
         #region SystemReportQueryData

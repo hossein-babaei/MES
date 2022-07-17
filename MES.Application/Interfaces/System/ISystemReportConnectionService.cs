@@ -2,6 +2,7 @@
 using MES.Application.ViewModels.System;
 using MES.Domain.Commands.System.SystemReportConnection;
 using MES.Domain.Models.System;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using X.PagedList;
@@ -16,5 +17,8 @@ namespace MES.Application.Interfaces.System
         public Task<IPagedList<SystemReportConnectionViewModel>> GetAll(int pageNumber, int pageSize);
 
         public Task<IPagedList<SystemReportConnectionViewModel>> GetAll(PagedListRequestModel requestModel);
+
+        public Task<List<(string ColumnName, string ColumnType)>> GetQueryProperties(long reportQueryDataId, long reportConnectionId);
+        public Task<SystemReportConnectionViewModel> GetReportWizardSingleConnection();
     }
 }

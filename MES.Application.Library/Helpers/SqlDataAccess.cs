@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.Common;
 
-namespace MES.Application.Web.Helpers
+namespace MES.Application.Library.Helpers
 {
     public class SqlDataAccess
     {
@@ -192,6 +192,8 @@ namespace MES.Application.Web.Helpers
                     for (var i = 0; i < ds.FieldCount; i++)
                         list.Add((ds.GetName(i), ds.GetFieldType(i)));
                 }
+
+                connection.Dispose();
             }
             catch (Exception)
             {
