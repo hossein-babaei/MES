@@ -33,6 +33,7 @@ using MES.Application.AutoMapper;
 using MES.Application.Library.Configurations;
 using MES.Application.Web;
 using MES.Application.Web.Interfaces;
+using MES.Application.Web.Services;
 
 namespace MES
 {
@@ -172,6 +173,8 @@ namespace MES
 
             services.AddScoped<IAuthorizationHandler, PermissionHandler>();
             services.AddScoped<IViewEngineService, ViewEngineService>();
+
+            services.AddScoped<IUserProfileService, UserProfileService>();
 
             services.AddAuthorization(options =>
             {
