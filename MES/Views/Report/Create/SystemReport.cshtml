@@ -40,8 +40,8 @@
                         <div class="form-group col-12">
                             <label asp-for="ReportDataType"></label>
                             <select asp-for="ReportDataType" class="form-control">
-                                <!option value="@((int)SystemReportDataType.Model)">@Localizer["Model"]</!option>
                                 <!option value="@((int)SystemReportDataType.Query)">@Localizer["Query"]</!option>
+                                <!option value="@((int)SystemReportDataType.Model)">@Localizer["Model"]</!option>
                                 <!option value="@((int)SystemReportDataType.StoredProcedures)">@Localizer["Stored procedures"]</!option>
                             </select>
                             <span asp-validation-for="ReportDataType" class="text-danger"></span>

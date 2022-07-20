@@ -368,6 +368,18 @@ namespace MES.Application.Library.Enums
         IsNullOrWhiteSpace
     }
 
+    public enum ReportFilterOperator
+    {
+        Contains,
+        StartsWith,
+        EndsWith,
+        Equals,
+        GreaterThan,
+        GreaterThanOrEqual,
+        LessThan,
+        LessThanOrEqual
+    }
+
     public enum ExpressionHasDatePart
     {
         Year,

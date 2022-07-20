@@ -38,8 +38,9 @@ namespace MES.Mvc.Controllers
         private readonly ISystemReportParameterService _systemReportParameterService;
         private readonly ISystemReportService _systemReportService;
         private readonly ISystemReportListParameterService _systemReportListParameterService;
+        private readonly ISystemReportDataParameterSystemicValueService _systemReportDataParameterSystemicValueService;
 
-        public ReportController(IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, ISystemReportConnectionService reportConnectionService, GenerateViewNotification notification, IViewEngineService viewEngineService, ISystemReportQueryDataService systemReportQueryDataService, ISystemReportListParameterDetailService systemReportListParameterDetailService, ISystemReportParameterService systemReportParameterService, ISystemReportService systemReportService, ISystemReportListParameterService systemReportListParameterService)
+        public ReportController(IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, ISystemReportConnectionService reportConnectionService, GenerateViewNotification notification, IViewEngineService viewEngineService, ISystemReportQueryDataService systemReportQueryDataService, ISystemReportListParameterDetailService systemReportListParameterDetailService, ISystemReportParameterService systemReportParameterService, ISystemReportService systemReportService, ISystemReportListParameterService systemReportListParameterService, ISystemReportDataParameterSystemicValueService systemReportDataParameterSystemicValueService)
             : base(unitOfWork, systemHub, localizer)
         {
             _reportConnectionService = reportConnectionService;
@@ -50,6 +51,7 @@ namespace MES.Mvc.Controllers
             _systemReportParameterService = systemReportParameterService;
             _systemReportService = systemReportService;
             _systemReportListParameterService = systemReportListParameterService;
+            _systemReportDataParameterSystemicValueService = systemReportDataParameterSystemicValueService;
         }
 
         #region SystemReport
@@ -88,6 +90,16 @@ namespace MES.Mvc.Controllers
             }
 
             return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Get Report Data Parameter Systemic Value By ParameterId")]
+        [ActionFunction("System Report")]
+        public async Task<IActionResult> GetReportDataParameterSystemicValueByParameterId(long reportParameterId)
+        {
+            var parameterType = await _systemReportParameterService.GetParameterTypeById(reportParameterId);
+            return Json(await _systemReportDataParameterSystemicValueService.GetByType(parameterType));
         }
         #endregion
 
@@ -234,6 +246,26 @@ namespace MES.Mvc.Controllers
                 return Json(false);
             }
             return Json(true);
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Get Report Wizard Single Connection")]
+        [ActionFunction("System Report Connection")]
+        public async Task<IActionResult> GetReportWizardSingleConnection()
+        {
+            var connection = await _reportConnectionService.GetReportWizardSingleConnection();
+            return Json(connection);
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Get Properties Related To Query")]
+        [ActionFunction("System Report Connection")]
+        public async Task<IActionResult> GetQueryProperties(long reportQueryDataId, long reportConnectionId)
+        {
+            var columns = await _reportConnectionService.GetQueryProperties(reportQueryDataId, reportConnectionId);
+            return Json(columns);
         }
         #endregion
 
@@ -421,6 +453,16 @@ namespace MES.Mvc.Controllers
 
             return Redirect(Request.Headers["Referer"].ToString());
         }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Get Report List Parameter Partial")]
+        [ActionFunction("System Report List Parameter")]
+        public async Task<IActionResult> GetReportListParameterPartial(long? selected)
+        {
+            ViewData["SelectedId"] = selected;
+            return PartialView("_ReportListParametersSelect", await _systemReportListParameterService.Get());
+        }
         #endregion
 
         #region SystemReportListParameterDetail
@@ -463,8 +505,6 @@ namespace MES.Mvc.Controllers
         [Display(Name = "Create System Report List Parameter Detail")]
         public async Task<IActionResult> CreateSystemReportListParameterDetail(long reportListParameterId)
         {
-            var x = await _viewEngineService.RenderPartialToStringAsync(ControllerContext, ViewData, "~/Views/Report/Create/SystemReportListParameterDetail.cshtml",
-                new SystemReportListParameterDetailViewModel { ReportListParameterId = reportListParameterId }, ViewEngineDataCacheLocation.None);
             return Ok(await _viewEngineService.RenderPartialToStringAsync(ControllerContext, ViewData, "~/Views/Report/Create/SystemReportListParameterDetail.cshtml", 
                 new SystemReportListParameterDetailViewModel { ReportListParameterId = reportListParameterId }, ViewEngineDataCacheLocation.None));
         }
@@ -525,15 +565,15 @@ namespace MES.Mvc.Controllers
             return Redirect(Request.Headers["Referer"].ToString());
         }
 
-        [HttpPost]
-        [ActionType(SystemRouteTypes.Other)]
-        [Display(Name = "Get Report List Parameter Detail Partial")]
-        [ActionFunction("System Report List Parameter Detail")]
-        public async Task<IActionResult> GetReportListParameterDetailPartial(long? selected)
-        {
-            ViewData["SelectedId"] = selected;
-            return PartialView("_ReportListParametersSelect", await _systemReportListParameterDetailService.Get());
-        }
+        //[HttpPost]
+        //[ActionType(SystemRouteTypes.Other)]
+        //[Display(Name = "Get Report List Parameter Detail Partial")]
+        //[ActionFunction("System Report List Parameter Detail")]
+        //public async Task<IActionResult> GetReportListParameterDetailPartial(long? selected)
+        //{
+        //    ViewData["SelectedId"] = selected;
+        //    return PartialView("_ReportListParametersSelect", await _systemReportListParameterDetailService.Get());
+        //}
         #endregion
 
         #region SystemReportParameter
@@ -626,6 +666,16 @@ namespace MES.Mvc.Controllers
             TempData.Put("NotificationList", result);
 
             return Redirect(Request.Headers["Referer"].ToString());
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Get System Report Parameter Type Partial For Wizard")]
+        [ActionFunction("System Report Parameter")]
+        public async Task<IActionResult> GetReportWizardParameterType(long reportParameterId)
+        {
+            ViewData["Type"] = await _systemReportParameterService.GetParameterTypeById(reportParameterId);
+            return PartialView("_ReportWizardParameterType");
         }
         #endregion
     }

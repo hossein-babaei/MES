@@ -1,0 +1,42 @@
+﻿@{ 
+    var type = (SystemReportParameterType)ViewData["Type"];
+}
+
+<input type="hidden" value="@type" id="parameter-type" />
+<div class="form-group col-auto">
+    <div class="custom-control custom-switch">
+        <input type="checkbox" class="custom-control-input" id="isSystemic" onchange="systemicValueChangeHandler(this)">
+        <label class="custom-control-label" for="isSystemic">@Localizer["Systemic Value"]</label>
+    </div>
+</div>
+<div class="form-group col">
+    @switch (type)
+    {
+        case SystemReportParameterType.List:
+            <label>@Localizer["Choose default list (optional)"]</label>
+            <div class="input-group mb-2">
+                <input name="SystemReportListParameterId" type="hidden" />
+                <div class="input-group-prepend" onclick="globalLookup('SystemReportListParameterSearchModel', $(this).next(), $(this).prev())">
+                    <div class="input-group-text"><i class="fa fa-search"></i></div>
+                </div>
+                <input type="text" class="form-control form-control-sm" readonly>
+            </div>
+            break;
+        case SystemReportParameterType.Numberbox:
+            <label>@Localizer["Default number value"]</label>
+            <input class="form-control form-control-sm" name="DefaultValue" type="number" />
+            break;
+        case SystemReportParameterType.Datepicker:
+            <label>@Localizer["Default value"]</label>
+            <input class="form-control form-control-sm date-picker" name="DefaultValue" type="text" readonly />
+            break;
+        case SystemReportParameterType.Lookup:
+            break;
+        case SystemReportParameterType.Textbox:
+            <label>@Localizer["Default value"]</label>
+            <input class="form-control form-control-sm" name="DefaultValue" type="text" />
+            break;
+        default:
+            break;
+    }
+</div>

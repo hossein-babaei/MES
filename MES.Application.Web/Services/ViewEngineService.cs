@@ -581,6 +581,13 @@ namespace MES.Application.Web
 
                                 continue;
                             }
+
+                            //for hidden inputs that not have form-group
+                            if (firstOpeningContainerLine == 0 && sectionStringBuilder.Length > 0)
+                            {
+                                sb.AppendLine(sectionStringBuilder.ToString());
+                                sectionStringBuilder.Clear();
+                            }
                         }
                     }
 

@@ -1,4 +1,4 @@
-﻿@model List<MES.Application.ViewModels.System.SystemReportListParameterDetailViewModel>
+﻿@model List<MES.Application.ViewModels.System.SystemReportListParameterViewModel>
 
 @{ 
     long? selectedId = (long?)ViewData["SelectedId"];
@@ -10,14 +10,14 @@
         {
             foreach (var item in Model)
             {
-                <!option value="@item.Id" @if (selectedId.Value == item.Id) {<text>selected="selected"</text>}>@item.ListKey: @item.ListValue</!option>
+                <!option value="@item.Id" @if (selectedId.Value == item.Id) {<text>selected="selected"</text>}>@item.Title</!option>
             }
         }
         else
         {
             foreach (var item in Model)
             {
-                <option value="@item.Id">@item.ListKey: @item.ListValue</option>
+                <option value="@item.Id">@item.Title</option>
             }
         }
     </select>

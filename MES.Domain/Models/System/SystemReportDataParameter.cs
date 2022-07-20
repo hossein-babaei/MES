@@ -1,4 +1,5 @@
 ﻿using MES.Application.Library.Attributes;
+using MES.Application.Library.Enums;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -17,6 +18,14 @@ namespace MES.Domain.Models.System
         [Required]
         public long SystemReportParameterId { get; set; }
         public SystemReportParameter SystemReportParameter { get; set; }
+
+        [Display(Name = "SystemReportDataParameter**ColumnFilter")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public string FilterColumn { get; set; }
+
+        [Display(Name = "SystemReportDataParameter**FilterOperator")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public ReportFilterOperator FilterOperator { get; set; }
 
         [Display(Name = "SystemReportDataParameter**DefaultValue")]
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]

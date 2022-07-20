@@ -53,6 +53,7 @@ namespace MES.Controllers
         private readonly ISystemLoginSliderService _systemLoginSliderService;
         private readonly ISystemModelService _systemModelService;
         private readonly ISystemModelPropertyService _systemModelPropertyService;
+        private readonly ISystemSearchModelService _systemSearchModelService;
         private readonly IViewEngineService _viewEngineService;
 
 
@@ -74,7 +75,7 @@ namespace MES.Controllers
             ISystemLoginSliderService systemLoginSliderService,
             ISystemModelService systemModelService,
             ISystemModelPropertyService systemModelPropertyService,
-            IViewEngineService viewEngineService) : base(unitOfWork, systemHub, localizer)
+            IViewEngineService viewEngineService, ISystemSearchModelService systemSearchModelService) : base(unitOfWork, systemHub, localizer)
         {
             _rt = rt;
             _environment = environment;
@@ -91,6 +92,7 @@ namespace MES.Controllers
             _systemModelService = systemModelService;
             _systemModelPropertyService = systemModelPropertyService;
             _viewEngineService = viewEngineService;
+            _systemSearchModelService = systemSearchModelService;
         }
 
         [HttpPost]
@@ -1185,6 +1187,30 @@ namespace MES.Controllers
             }
             TempData.Put("NotificationList", result);
             return Redirect(Request.Headers["Referer"].ToString());
+        }
+        #endregion
+
+        #region SystemSearchModel
+        [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
+        [Display(Name = "System Search Models")]
+        [ActionFunction("System Search Models")]
+        public IActionResult SystemSearchModel()
+        {
+            return Content("");
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "System Search Models Search")]
+        [ActionFunction("System Search Models", "PagedListRequestModel")]
+        public async Task<IActionResult> SystemSearchModel_Search(PagedListRequestModel request)
+        {
+
+            ViewData["Data"] = await _systemSearchModelService.Get(request);
+
+            return Ok(await _viewEngineService.RenderPartialToStringAsync
+                (ControllerContext, ViewData, "~/Views/Settings/SystemSearchModel_Search.cshtml", new SystemSearchModelViewModel(), ViewEngineDataCacheLocation.None));
         }
         #endregion
     }
