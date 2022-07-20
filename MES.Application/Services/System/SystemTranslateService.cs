@@ -128,8 +128,8 @@ namespace MES.Application.Services.System
                     Key = a.Key,
                     LanguageName = a.LanguageName,
                     RegionShortName = a.RegionShortName,
-                    Value = _repository.Get(b => b.Key.Equals(a.Key) && b.LanguageId == a.LanguageId).Select(b => b.Value).First(),
-                    RowId = _repository.Get(b => b.Key.Equals(a.Key) && b.LanguageId == a.LanguageId).Select(b => b.RowId).First(),
+                    Value = _repository.Get().Where(b => b.Key.Equals(a.Key) && b.LanguageId == a.LanguageId).Select(b => b.Value).First(),
+                    RowId = _repository.Get().Where(b => b.Key.Equals(a.Key) && b.LanguageId == a.LanguageId).Select(b => b.RowId).First(),
                 }).OrderByDescending(a => a.Key).ToPagedListAsync(pageNumber, pageSize);
         }
 
@@ -148,8 +148,8 @@ namespace MES.Application.Services.System
                     Key = a.Key,
                     LanguageName = a.LanguageName,
                     RegionShortName = a.RegionShortName,
-                    Value = _repository.Get(b => b.Key.Equals(a.Key) && b.LanguageId == a.LanguageId).Select(b => b.Value).First(),
-                    RowId = _repository.Get(b => b.Key.Equals(a.Key) && b.LanguageId == a.LanguageId).Select(b => b.RowId).First(),
+                    Value = _repository.Get().Where(b => b.Key.Equals(a.Key) && b.LanguageId == a.LanguageId).Select(b => b.Value).First(),
+                    RowId = _repository.Get().Where(b => b.Key.Equals(a.Key) && b.LanguageId == a.LanguageId).Select(b => b.RowId).First(),
                 }).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
         }
 

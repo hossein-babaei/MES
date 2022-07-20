@@ -1,15 +1,31 @@
-﻿let selectedReportParameters = [],
+﻿class ReportParameterModel {
+    constructor(sequence, systemReportParameterId, filterColumn, filterOperator, isSystemic, defaultValue, parameterType) {
+        this.Sequence = sequence;
+        this.SystemReportParameterId = systemReportParameterId;
+        this.FilterColumn = filterColumn;
+        this.FilterOperator = filterOperator;
+        this.IsSystemic = isSystemic;
+        this.DefaultValue = defaultValue;
+        this.ParameterType = parameterType;
+    }
+}
+
+let selectedReportParameters = [],
     selectedQueryDataProperties = [],
     activeConnectionId = 0,
     activeReportParameterCount = 1,
     reportParameterLookupTemplate = `
 <div class="col-12">
-    <div class="report-step-3-item">
+    <form class="report-step-3-item">
         <div class="row d-flex align-items-center">
-            <div class="form-group col-12 report-parameter">
+            <div class="form-group col-md-2 sequence">
+                <label>#</label>
+                <input class="form-control form-control-sm" id="Sequence" name="Sequence" value="1" type="number" min="1" />
+            </div>
+            <div class="form-group col-md-10 report-parameter">
                 <label>${translate('Report parameter')}</label>
-                <div class="input-group mb-2">
-                    <input name="SystemReportParameterId[]" type="hidden" />
+                <div class="input-group">
+                    <input id="SystemReportParameterId" name="SystemReportParameterId" type="hidden" />
                     <div class="input-group-prepend" onclick="callreportParameterLookup($(this).next(), $(this).prev())">
                         <div class="input-group-text"><i class="fa fa-search"></i></div>
                     </div>
@@ -18,11 +34,11 @@
             </div>
             <div class="form-group col-md-8 filter-column">
                 <label>${translate('Filter column')}</label>
-                <select class="form-control form-control-sm" name="FilterColumn"></select>
+                <select class="form-control form-control-sm" id="FilterColumn" name="FilterColumn"></select>
             </div>
             <div class="form-group col-md-4 filter-op">
                 <label>${translate('Filter operator')}</label>
-                <select class="form-control form-control-sm" name="FilterOperator">
+                <select class="form-control form-control-sm" id="FilterOperator" name="FilterOperator">
                     <option value="${ReportFilterOperator.Contains}">${translate('Contains')}</option>
                     <option value="${ReportFilterOperator.EndsWith}">${translate('Ends with')}</option>
                     <option value="${ReportFilterOperator.Equals}">${translate('Equals')}</option>
@@ -33,11 +49,8 @@
                     <option value="${ReportFilterOperator.StartsWith}">${translate('Starts with')}</option>
                 </select>
             </div>
-            <div class="col-12 add-button">
-                <button class="btn btn-primary btn-sm" type="button" onclick="addNewReportParameter(this)">${translate('Add new')}</button>
-            </div>
         </div>
-    </div>
+    </form>
 </div>
 `;
 
@@ -46,30 +59,44 @@ async function callreportParameterLookup(placeHolderObj, hiddenInputObj) {
 }
 
 function addNewReportParameter(btn) {
-    let reportParameterInputs = $('.step-3 input[type=hidden]');
-    if ($(reportParameterInputs[reportParameterInputs.length - 1]).val() != '') {
-        $(btn).parent().remove();
 
-        let template = reportParameterLookupTemplate;
-        //let template = reportParameterLookupTemplate.substr(0, reportParameterLookupTemplate.indexOf('<label>')) +
-        //    reportParameterLookupTemplate.substr(reportParameterLookupTemplate.indexOf('</label>') + 8, reportParameterLookupTemplate.length);
+    //Todo:
+    //add some validation
 
-        //if (template.indexOf('<label>') > -1)
-        //    template = template.substr(0, template.indexOf('<label>')) + template.substr(template.indexOf('</label>') + 8, template.length);
 
-        let options = '';
-        $.each(selectedQueryDataProperties.find(a => a.ConnectionId == activeConnectionId).Data, (i, v) => {
-            options += `<option value="${v.Item1}" data-col-type="${v.Item2}">${v.Item1}</option>`;
-        });
+    activeReportParameterCount++;
 
-        template = template.substr(0, template.indexOf('name="FilterColumn"') + 20)
-            + options +
-            template.substr(template.indexOf('name="FilterColumn"') + 20, template.length - 1);
+    //convert to minimized parameter
+    let item = $(btn).parents('.step-3').find('.report-step-3-item'),
+        data = new ReportParameterModel(item.find('#Sequence').val(), item.find('#SystemReportParameterId').val(), item.find('#FilterColumn').val(), item.find('#FilterOperator').val(), item.find('#IsSystemic').is(':checked'), item.find('#DefaultValue').val(), item.find('#parameter-type').val()),
+        minimizedParameter = makeMinimizedReportParameter(item.html(), data, item.find('#SystemReportParameterId').next().next().val());
 
-        $('.step-3 > div').append(template);
-
-        activeReportParameterCount++;
+    let paramAppendArea = $(btn).parents('.step-3').find('#parameters');
+    paramAppendArea.append(minimizedParameter);
+    if (paramAppendArea.find('> .col-auto').length == 1) {
+        $('<hr />').insertBefore(paramAppendArea);
+        $('<hr />').insertAfter(paramAppendArea);
     }
+    //
+
+    let template = reportParameterLookupTemplate;
+
+    let options = '';
+    $.each(selectedQueryDataProperties.find(a => a.ConnectionId == activeConnectionId).Data, (i, v) => {
+        options += `<option value="${v.Item1}" data-col-type="${v.Item2}">${v.Item1}</option>`;
+    });
+
+    template = template.substr(0, template.indexOf('name="FilterColumn"') + 20)
+        + options +
+        template.substr(template.indexOf('name="FilterColumn"') + 20, template.length - 1);
+
+    template = template.substr(0, template.indexOf('name="Sequence"') + 23)
+        + activeReportParameterCount +
+        template.substr(template.indexOf('name="Sequence"') + 24, template.length - 1);
+
+    $('.step-3 #append').html(template);
+
+    //stepRemoveButtonHandler();
 }
 
 function createReport(step) {
@@ -105,7 +132,7 @@ function createReport(step) {
                 $.ajax({
                     type: 'Post',
                     url: '/Report/GetReportWizardSingleConnection',
-                    data: { },
+                    data: {},
                     dataType: 'json',
                     beforeSend: function () {
                         blockUserAction();
@@ -156,20 +183,28 @@ function createReport(step) {
                 progress.prev().text(translate('Step 3'));
                 progress.find('.three').show();
 
+                let appendArea = form.parent().find('#step-3');
+
                 form.find('> div').not('.step-3').hide();
 
-                if (form.find('.step-3').length == 0) {
-                    form.append(`
+                if (appendArea.find('.step-3').length == 0) {
+                    appendArea.html(`
 <div class="step-3">
-    <div class="row d-flex">
+    <div id="append" class="row d-flex">
         ${reportParameterLookupTemplate}
     </div>
+
+            <div class="add-button mt-2">
+                <button class="btn btn-primary btn-sm" type="button" onclick="addNewReportParameter(this)">${translate('Add new')}</button>
+            </div>
+
+    <div id="parameters" class="row d-flex mt-2"></div>
 </div>`);
 
-                    form.find('.step-3 input').attr('value', null);
+                    appendArea.find('.report-step-3-item .report-parameter input[type=hidden]').attr('value', null);
 
-                    form.data('validator', null);
-                    $.validator.unobtrusive.parse(form);
+                    //form.data('validator', null);
+                    //$.validator.unobtrusive.parse(form);
                 }
 
                 activeConnectionId = form.find('#SystemReportConnectionId').val();
@@ -187,12 +222,12 @@ function createReport(step) {
                         },
                         success: function (r) {
                             selectedQueryDataProperties.push({ 'ConnectionId': activeConnectionId, 'Data': r });
-                            console.log(r);
+
                             let options = '';
                             $.each(r, (i, v) => {
                                 options += `<option value="${v.Item1}" data-col-type="${v.Item2}">${v.Item1}</option>`;
                             });
-                            form.find('.step-3 select[name=FilterColumn]').html(options);
+                            appendArea.find('.report-step-3-item select[name=FilterColumn]').html(options);
                         },
                         error: function (e) {
                             notify(e.responseText, 'error');
@@ -206,10 +241,10 @@ function createReport(step) {
                     $.each(selectedQueryDataProperties.find(a => a.ConnectionId == activeConnectionId).Data, (i, v) => {
                         options += `<option value="${v.Item1}" data-col-type="${v.Item2}">${v.Item1}</option>`;
                     });
-                    form.find('.step-3 select[name=FilterColumn]').html(options);
+                    appendArea.find('.report-step-3-item select[name=FilterColumn]').html(options);
                 }
 
-                form.find('.step-3').show();
+                appendArea.show();
             }
             break;
         default:
@@ -223,7 +258,7 @@ function submitWizard(submitBtn) {
     let formValid = false,
         form = $(submitBtn).parents('.modal-content').find('form');
 
-    $.each(form.find('.step-3 .report-parameter'), (i, v) => {
+    $.each(form.find('.report-step-3-item .report-parameter'), (i, v) => {
         let idInput = $(v).find('input[type=hidden]');
         if (idInput.val() != '') {
             formValid = true;
@@ -278,8 +313,7 @@ function systemicValueChangeHandler(checkbox) {
             }
         });
     }
-    else
-    {
+    else {
         let appendArea = $(checkbox).parents('.report-step-3-item');
         $.ajax({
             type: 'Post',
@@ -316,6 +350,65 @@ function systemicValueChangeHandler(checkbox) {
             }
         });
     }
+}
+
+function stepRemoveButtonHandler() {
+    let items = $('.report-step-3-item');
+    for (var i = 0; i < items.length; i++) {
+        if (i > 0) {
+            let item = $(items[i]);
+            item.prepend(`<div class="report-step-3-remove" onclick="removeStepItem(this)"><span class="fa fa-times"></span></div>`);
+        }
+    }
+}
+
+function removeStepItem(btn) {
+    $(btn).parent().fadeOut(250, () => { $(btn).parent().remove(); });
+}
+
+function removeMinimizedParameter(btn) {
+    $(btn).parents('.min-con-container').parent().fadeOut(200, () =>
+    {
+        let paramAppendArea = $(btn).parents('.step-3').find('#parameters');
+        $(btn).parents('.min-con-container').parent().remove();
+
+        if (paramAppendArea.find('> .col-auto').length == 0) {
+            paramAppendArea.prev().remove();
+            paramAppendArea.next().remove();
+        }
+    });
+
+    activeReportParameterCount--;
+}
+
+function editMinimizedParameter(btn) {
+    let modal = $('#edit-condition-modal');
+    modal.find('.modal-body').html($(btn).parent().find('.d-none').html());
+    modal.find('.modal-dialog').addClass('modal-lg');
+    modal.find('.modal-title').text(translate('Edit report parameter'));
+    modal.find('.modal-footer .btn-primary').attr('onclick', `saveEditMinimizedParameter(${$(btn).parents('.min-con-container').attr('id')})`);
+    modal.modal('show');
+}
+
+function saveEditMinimizedParameter(id) {
+    let modal = $('#edit-condition-modal');
+    $(`#${id}`).find('.d-none').html(modal.find('.modal-body').html());
+}
+
+//data is ReportParameterModel
+function makeMinimizedReportParameter(formTemplate, data, parameterTitle) {
+
+    return `<div class="col-auto">
+                <div class="min-con-container" id="parameter-${Date.now()}"
+                                        data-column="${data.FilterColumn}" data-parameter-title="${parameterTitle}" data-parameter-type="${data.ParameterType}" data-operator="${data.FilterOperator}" >
+                                            <div class="minimized-condition">
+                                                <div class="d-none">${formTemplate}</div>
+                                                <span class="condition-title">#${data.Sequence} - ${parameterTitle} (${data.FilterColumn} ${data.FilterOperator})</span>
+                                                <span class="fa fa-times" title="Remove" onclick="removeMinimizedParameter(this)"></span>
+                                                <span class="fa fa-pencil" title="Edit" onclick="editMinimizedParameter(this)"></span>
+                                            </div>
+                                        </div>
+            </div>`;
 }
 
 $(document).on('change', '.step-3 input[type=hidden]', function () {

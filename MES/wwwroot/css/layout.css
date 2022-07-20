@@ -1279,9 +1279,20 @@ table.sortable td.edited::after {
 
 .report-step-3-item {
     padding: 10px;
-    border: 1px solid #f0f3f5;
+    border: 1px solid #cecece;
     border-radius: 5px;
-    margin-top: 15px
+    margin-top: 15px;
+    position: relative
+}
+
+.report-step-3-remove {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 15px;
+    height:15px;
+    cursor: pointer;
+    z-index: 2000
 }
 
 
