@@ -10,8 +10,7 @@
     }
 }
 
-let selectedReportParameters = [],
-    selectedQueryDataProperties = [],
+let selectedQueryDataProperties = [],
     activeConnectionId = 0,
     activeReportParameterCount = 1,
     reportParameterLookupTemplate = `
@@ -26,7 +25,7 @@ let selectedReportParameters = [],
                 <label>${translate('Report parameter')}</label>
                 <div class="input-group">
                     <input id="SystemReportParameterId" name="SystemReportParameterId" type="hidden" />
-                    <div class="input-group-prepend" onclick="callreportParameterLookup($(this).next(), $(this).prev())">
+                    <div class="input-group-prepend" onclick="globalLookup('SystemReportParameterSearchModel', $(this).next(), $(this).prev())">
                         <div class="input-group-text"><i class="fa fa-search"></i></div>
                     </div>
                     <input type="text" class="form-control form-control-sm" readonly>
@@ -55,7 +54,7 @@ let selectedReportParameters = [],
 `;
 
 async function callreportParameterLookup(placeHolderObj, hiddenInputObj) {
-    await globalLookup('SystemReportParameterSearchModel', placeHolderObj, hiddenInputObj, selectedReportParameters);
+    //await globalLookup('SystemReportParameterSearchModel', placeHolderObj, hiddenInputObj, selectedReportParameters);
 }
 
 function addNewReportParameter(btn) {
@@ -68,8 +67,27 @@ function addNewReportParameter(btn) {
 
     //convert to minimized parameter
     let item = $(btn).parents('.step-3').find('.report-step-3-item'),
-        data = new ReportParameterModel(item.find('#Sequence').val(), item.find('#SystemReportParameterId').val(), item.find('#FilterColumn').val(), item.find('#FilterOperator').val(), item.find('#IsSystemic').is(':checked'), item.find('#DefaultValue').val(), item.find('#parameter-type').val()),
-        minimizedParameter = makeMinimizedReportParameter(item.html(), data, item.find('#SystemReportParameterId').next().next().val());
+        data = new ReportParameterModel(item.find('#Sequence').val(), item.find('#SystemReportParameterId').val(), item.find('#FilterColumn').val(), item.find('#FilterOperator').val(), item.find('#IsSystemic').is(':checked'), item.find('#DefaultValue').val(), item.find('#parameter-type').val());
+
+    item.find('input').each(function () {
+        if ($(this).attr('type') == 'checkbox') {
+            if ($(this).is(':checked')) {
+                $(this).attr('checked', true);
+            }
+        }
+        else
+           $(this).attr('value', $(this).val());
+    });
+
+    item.find('select').each(function (i, v) {
+        let selectedValue = $(v).find('option:selected').val();
+        $(v).find('option[value="' + selectedValue + '"]').attr('selected', 'selected');
+    });
+
+    //clone form into memory
+    let copy = item.clone();
+
+    minimizedParameter = makeMinimizedReportParameter(`<form>${copy.html()}</form>`, data, item.find('#SystemReportParameterId').next().next().val())
 
     let paramAppendArea = $(btn).parents('.step-3').find('#parameters');
     paramAppendArea.append(minimizedParameter);
@@ -272,7 +290,12 @@ function submitWizard(submitBtn) {
 
 function systemicValueChangeHandler(checkbox) {
 
-    const reportParameterId = $(checkbox).parents('.report-step-3-item').find('.report-parameter input[type=hidden]').val();
+    let reportParameterId = '';
+
+    if ($(checkbox).parents('.report-step-3-item').length == 0)
+        reportParameterId = $(checkbox).parents('.modal-body').find('.report-parameter input[type=hidden]').val();
+    else
+        reportParameterId = $(checkbox).parents('.report-step-3-item').find('.report-parameter input[type=hidden]').val();
 
     if ($(checkbox).is(":checked")) {
         let appendArea = $(checkbox).parents('.col-auto').next();
@@ -382,17 +405,61 @@ function removeMinimizedParameter(btn) {
 }
 
 function editMinimizedParameter(btn) {
-    let modal = $('#edit-condition-modal');
-    modal.find('.modal-body').html($(btn).parent().find('.d-none').html());
+    let modal = $('#edit-condition-modal'),
+        form = $(btn).parent().find('.d-none form');
+
+    //form.find('[id^="isSystemic"]').attr('id', `${form.find('[id^="isSystemic"]').attr('id')}-edit`);
+    //form.find('[for^="isSystemic"]').attr('for', `${form.find('[for^="isSystemic"]').attr('for')}-edit`);
+
+    form.find('input').each(function () {
+        if ($(this).attr('type') == 'checkbox') {
+            if ($(this).is(':checked')) {
+                $(this).attr('checked', true);
+            }
+        }
+        else
+            $(this).attr('value', $(this).val());
+    });
+
+    form.find('select').each(function (i, v) {
+        let selectedValue = $(v).find('option:selected').val();
+        $(v).find('option[value="' + selectedValue + '"]').attr('selected', 'selected');
+    });
+
+    //clone form into memory
+    let copy = form.clone();
+
+    modal.find('.modal-body').html(copy[0]);
     modal.find('.modal-dialog').addClass('modal-lg');
     modal.find('.modal-title').text(translate('Edit report parameter'));
-    modal.find('.modal-footer .btn-primary').attr('onclick', `saveEditMinimizedParameter(${$(btn).parents('.min-con-container').attr('id')})`);
+    modal.find('.modal-footer .btn-primary').attr('onclick', `saveEditMinimizedParameter('${$(btn).parents('.min-con-container').attr('id')}')`);
     modal.modal('show');
 }
 
 function saveEditMinimizedParameter(id) {
-    let modal = $('#edit-condition-modal');
-    $(`#${id}`).find('.d-none').html(modal.find('.modal-body').html());
+    let modal = $('#edit-condition-modal'),
+        form = modal.find('.modal-body form');
+
+    form.find('input').each(function () {
+        if ($(this).attr('type') == 'checkbox') {
+            if ($(this).is(':checked')) {
+                $(this).attr('checked', true);
+            }
+        }
+        else
+            $(this).attr('value', $(this).val());
+    });
+
+    form.find('select').each(function (i, v) {
+        let selectedValue = $(v).find('option:selected').val();
+        $(v).find('option[value="' + selectedValue + '"]').attr('selected', 'selected');
+    });
+
+    //clone form into memory
+    let copy = form.clone();
+
+    $(`#${id}`).find('.d-none').html(copy[0]);
+    modal.modal('hide');
 }
 
 //data is ReportParameterModel
@@ -411,17 +478,32 @@ function makeMinimizedReportParameter(formTemplate, data, parameterTitle) {
             </div>`;
 }
 
+$(document).on('change', '#edit-condition-modal input[name=SystemReportParameterId]', function () {
+
+    let reportParameterId = $(this).val(),
+        itemContainer = $(this).parents('.modal-body');
+
+    lookupChangeHandler(reportParameterId, itemContainer);
+});
+
 $(document).on('change', '.step-3 input[type=hidden]', function () {
 
-    const reportParameterId = $(this).val(),
-        itemContainer = $(this).parents('.report-step-3-item'),
-        appendArea = itemContainer.find('.filter-op'),
-        filterColumnOptions = itemContainer.find('select[name=FilterColumn] option');
+    let reportParameterId = $(this).val(),
+        itemContainer = $(this).parents('.report-step-3-item');
 
-    selectedReportParameters = [];
-    $.each($(this).parents('.step-3').find('.report-parameter'), (i, v) => {
-        selectedReportParameters.push(new ItemsModel('Id', 0, SystemModelPropertyRelationType.none, 'eq', `${$(v).find('input[type=hidden]').val()}`, GlobalSearchConditionType.readOnly, 'long'));
-    });
+    lookupChangeHandler(reportParameterId, itemContainer);
+
+    //selectedReportParameters = [];
+    //$.each($(this).parents('.step-3').find('.report-parameter'), (i, v) => {
+    //    selectedReportParameters.push(new ItemsModel('Id', 0, SystemModelPropertyRelationType.none, 'eq', `${$(v).find('input[type=hidden]').val()}`, GlobalSearchConditionType.readOnly, 'long'));
+    //});
+
+});
+
+function lookupChangeHandler(reportParameterId, itemContainer) {
+
+    let appendArea = itemContainer.find('.filter-op'),
+        filterColumnOptions = itemContainer.find('select[name=FilterColumn] option');
 
     $.ajax({
         type: 'Post',
@@ -443,7 +525,7 @@ $(document).on('change', '.step-3 input[type=hidden]', function () {
 
             if (appendArea.next().attr('id') == 'parameter-type') {
                 appendArea.next().next().next().remove();
-                appendArea.next().next().replaceWith(template.html());
+                appendArea.next().next().replaceWith(template);
                 appendArea.next().remove();
             }
             else
@@ -498,7 +580,7 @@ $(document).on('change', '.step-3 input[type=hidden]', function () {
             blockUserAction();
         }
     });
-});
+}
 
 $(document).on('submit', '.modal-dialog form', function (e) {
     if (e.delegateTarget.activeElement.localName != 'button')
