@@ -42,6 +42,10 @@ namespace MES.Domain.Models
         public long? FunctionId { get; set; }
         public SystemFunction SystemFunction { get; set; }
 
+        [ForeignKey(nameof(SystemTranslate))]
+        public long? SystemTranslateId { get; set; }
+        public SystemTranslate SystemTranslate { get; set; }
+
         public string ModelName { get; set; }
 
         public ICollection<WorkflowStep> WorkflowSteps_RouteId { get; set; }

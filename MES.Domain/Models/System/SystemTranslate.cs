@@ -43,6 +43,9 @@ namespace MES.Domain.Models
         [JsonIgnore]
         public ICollection<SystemHelp> SystemHelps_SystemTranslateId { get; set; }
 
+        [JsonIgnore]
+        public ICollection<SystemRoute> SystemRoutes_SystemTranslateId { get; set; }
+
         [Required]
         [StringLength(36)]
         [IgnoreProperty]

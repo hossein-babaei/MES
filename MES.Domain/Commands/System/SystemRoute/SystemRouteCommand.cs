@@ -12,6 +12,7 @@ namespace MES.Domain.Commands.System.SystemRoute
         public string DisplayName { get; set; }
         public SystemRouteTypes Type { get; set; } = SystemRouteTypes.Other;
         public long? FunctionId { get; set; }
+        public long? SystemTranslateId { get; set; }
         public string RowId { get; set; }
     }
 }

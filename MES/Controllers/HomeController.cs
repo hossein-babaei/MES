@@ -304,6 +304,7 @@ namespace MES.Controllers
             var enumType = type switch
             {
                 "dataAnnotations" => SystemTranslateTypes.DataAnnotations,
+                "pageTitle" => SystemTranslateTypes.PageTitle,
                 _ => SystemTranslateTypes.ViewsAndContents,
             };
 

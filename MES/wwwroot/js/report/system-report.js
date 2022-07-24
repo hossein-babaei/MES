@@ -57,17 +57,48 @@ async function callreportParameterLookup(placeHolderObj, hiddenInputObj) {
     //await globalLookup('SystemReportParameterSearchModel', placeHolderObj, hiddenInputObj, selectedReportParameters);
 }
 
+//data is ReportParameterModel
+function validateStepThreeItem(data) {
+
+    if (data.SystemReportParameterId == '')
+        return { 'message': translate('Please select report parameter.'), status: 'error' };
+
+    if (!data.IsSystemic) {
+
+        if ($.trim(data.DefaultValue) == '')
+            return { 'message': translate('Please add default value.'), status: 'error' };
+
+        if (data.ParameterType == 'Numberbox') {
+            let number = parseFloat(data.DefaultValue);
+            let regex = /^[0-9]+$/;
+            if (!number.match(regex))
+                return { 'message': translate('Please type number.'), status: 'error' };
+        }
+
+        if (data.ParameterType == 'Datepicker') {
+            let regex = /^[1-4]\d{3}\/((0[1-6]\/((3[0-1])|([1-2][0-9])|(0[1-9])))|((1[0-2]|(0[7-9]))\/(30|31|([1-2][0-9])|(0[1-9]))))$/;
+            if (!data.DefaultValue.match(regex))
+                return { 'message': translate('Please enter date.'), status: 'error' };
+        }
+    }
+    return { message: '', status: 'success' };
+}
+
 function addNewReportParameter(btn) {
-
-    //Todo:
-    //add some validation
-
 
     activeReportParameterCount++;
 
     //convert to minimized parameter
     let item = $(btn).parents('.step-3').find('.report-step-3-item'),
-        data = new ReportParameterModel(item.find('#Sequence').val(), item.find('#SystemReportParameterId').val(), item.find('#FilterColumn').val(), item.find('#FilterOperator').val(), item.find('#IsSystemic').is(':checked'), item.find('#DefaultValue').val(), item.find('#parameter-type').val());
+        data = new ReportParameterModel(item.find('#Sequence').val(), item.find('#SystemReportParameterId').val(), item.find('#FilterColumn').val(), item.find('#FilterOperator').val(), item.find('input[name=IsSystemic]').is(':checked'), item.find('#DefaultValue').val(), item.find('#parameter-type').val());
+
+    //validation
+    let validationResult = validateStepThreeItem(data);
+
+    if (validationResult.status == 'error') {
+        notify(validationResult.message, validationResult.status);
+        return false;
+    }
 
     item.find('input').each(function () {
         if ($(this).attr('type') == 'checkbox') {
@@ -76,7 +107,7 @@ function addNewReportParameter(btn) {
             }
         }
         else
-           $(this).attr('value', $(this).val());
+            $(this).attr('value', $(this).val());
     });
 
     item.find('select').each(function (i, v) {
@@ -290,12 +321,11 @@ function submitWizard(submitBtn) {
 
 function systemicValueChangeHandler(checkbox) {
 
-    let reportParameterId = '';
+    let reportParameterId = $(checkbox).parents('.report-step-3-item').find('#SystemReportParameterId').val();
 
+    //condition for edit modal
     if ($(checkbox).parents('.report-step-3-item').length == 0)
-        reportParameterId = $(checkbox).parents('.modal-body').find('.report-parameter input[type=hidden]').val();
-    else
-        reportParameterId = $(checkbox).parents('.report-step-3-item').find('.report-parameter input[type=hidden]').val();
+        reportParameterId = $(checkbox).parents('.modal-body').find('#SystemReportParameterId').val();
 
     if ($(checkbox).is(":checked")) {
         let appendArea = $(checkbox).parents('.col-auto').next();
@@ -323,8 +353,8 @@ function systemicValueChangeHandler(checkbox) {
                 appendArea.html(template);
 
                 $(checkbox).parents('.col-auto').append(`<div class="custom-control custom-switch mt-2">
-        <input type="checkbox" class="custom-control-input" name="ValueVisibility" id="value-visibility">
-        <label class="custom-control-label" for="value-visibility">${translate('Value Visibility')}</label>
+        <input type="checkbox" class="custom-control-input" name="ValueVisibility" id="value-visibility-${activeReportParameterCount}">
+        <label class="custom-control-label" for="value-visibility-${activeReportParameterCount}">${translate('Value Visibility')}</label>
     </div>`);
 
             },
@@ -338,6 +368,11 @@ function systemicValueChangeHandler(checkbox) {
     }
     else {
         let appendArea = $(checkbox).parents('.report-step-3-item');
+
+        //condition for edit modal
+        if ($(checkbox).parents('.report-step-3-item').length == 0)
+            appendArea = $(checkbox).parents('.modal-body');
+
         $.ajax({
             type: 'Post',
             url: '/Report/GetReportWizardParameterType',
@@ -390,8 +425,7 @@ function removeStepItem(btn) {
 }
 
 function removeMinimizedParameter(btn) {
-    $(btn).parents('.min-con-container').parent().fadeOut(200, () =>
-    {
+    $(btn).parents('.min-con-container').parent().fadeOut(200, () => {
         let paramAppendArea = $(btn).parents('.step-3').find('#parameters');
         $(btn).parents('.min-con-container').parent().remove();
 
@@ -407,9 +441,6 @@ function removeMinimizedParameter(btn) {
 function editMinimizedParameter(btn) {
     let modal = $('#edit-condition-modal'),
         form = $(btn).parent().find('.d-none form');
-
-    //form.find('[id^="isSystemic"]').attr('id', `${form.find('[id^="isSystemic"]').attr('id')}-edit`);
-    //form.find('[for^="isSystemic"]').attr('for', `${form.find('[for^="isSystemic"]').attr('for')}-edit`);
 
     form.find('input').each(function () {
         if ($(this).attr('type') == 'checkbox') {
@@ -428,6 +459,12 @@ function editMinimizedParameter(btn) {
 
     //clone form into memory
     let copy = form.clone();
+
+    copy.find('[id^="isSystemic"]').attr('id', `${copy.find('[id^="isSystemic"]').attr('id')}-edit`);
+    copy.find('[for^="isSystemic"]').attr('for', `${copy.find('[for^="isSystemic"]').attr('for')}-edit`);
+
+    copy.find('[id^="value-visibility"]').attr('id', `${copy.find('[id^="value-visibility"]').attr('id')}-edit`);
+    copy.find('[for^="value-visibility"]').attr('for', `${copy.find('[for^="value-visibility"]').attr('for')}-edit`);
 
     modal.find('.modal-body').html(copy[0]);
     modal.find('.modal-dialog').addClass('modal-lg');
@@ -456,21 +493,63 @@ function saveEditMinimizedParameter(id) {
     });
 
     //clone form into memory
-    let copy = form.clone();
+    let copy = form.clone(),
+        data = new ReportParameterModel(copy.find('#Sequence').val(), copy.find('#SystemReportParameterId').val(), copy.find('#FilterColumn').val(), copy.find('#FilterOperator').val(), copy.find('input[name=IsSystemic]').is(':checked'), copy.find('#DefaultValue').val(), copy.find('#parameter-type').val()),
+        minimizedParameter = makeMinimizedReportParameter(`<form>${copy.html()}</form>`, data, copy.find('#SystemReportParameterId').next().next().val())
 
-    $(`#${id}`).find('.d-none').html(copy[0]);
+    //validation
+    let validationResult = validateStepThreeItem(data);
+
+    if (validationResult.status == 'error') {
+        notify(validationResult.message, validationResult.status);
+        return false;
+    }
+
+    //replacing new minimized condition with old one
+    $(`#${id}`).parent().replaceWith(minimizedParameter);
+
     modal.modal('hide');
 }
 
 //data is ReportParameterModel
 function makeMinimizedReportParameter(formTemplate, data, parameterTitle) {
 
+    let filterOpName = '';
+    switch (parseInt(data.FilterOperator)) {
+        case ReportFilterOperator.Contains:
+            filterOpName = translate('Contains');
+            break;
+        case ReportFilterOperator.EndsWith:
+            filterOpName = translate('Ends With');
+            break;
+        case ReportFilterOperator.Equals:
+            filterOpName = '(=)';
+            break;
+        case ReportFilterOperator.GreaterThan:
+            filterOpName = '(>)';
+            break;
+        case ReportFilterOperator.GreaterThanOrEqual:
+            filterOpName = '(>=)';
+            break;
+        case ReportFilterOperator.LessThan:
+            filterOpName = '(<)';
+            break;
+        case ReportFilterOperator.LessThanOrEqual:
+            filterOpName = '(<=)';
+            break;
+        case ReportFilterOperator.StartsWith:
+            filterOpName = translate('Starts With');
+            break;
+        default:
+            break;
+    }
+
     return `<div class="col-auto">
                 <div class="min-con-container" id="parameter-${Date.now()}"
                                         data-column="${data.FilterColumn}" data-parameter-title="${parameterTitle}" data-parameter-type="${data.ParameterType}" data-operator="${data.FilterOperator}" >
                                             <div class="minimized-condition">
                                                 <div class="d-none">${formTemplate}</div>
-                                                <span class="condition-title">#${data.Sequence} - ${parameterTitle} (${data.FilterColumn} ${data.FilterOperator})</span>
+                                                <span class="condition-title">#${data.Sequence} - ${parameterTitle} (${data.FilterColumn} ${filterOpName})</span>
                                                 <span class="fa fa-times" title="Remove" onclick="removeMinimizedParameter(this)"></span>
                                                 <span class="fa fa-pencil" title="Edit" onclick="editMinimizedParameter(this)"></span>
                                             </div>
@@ -568,6 +647,10 @@ function lookupChangeHandler(reportParameterId, itemContainer) {
                     break;
             }
 
+            //set all options selected attribute to false
+            filterColumnOptions.attr('selected', false);
+            //set first visible option selected attribute to true
+            $(itemContainer.find('select[name=FilterColumn]').find('option.d-block')[0]).attr('selected', true);
             //select first item and set to select value with it
             $(itemContainer.find('select[name=FilterColumn]'))
                 .val($(itemContainer.find('select[name=FilterColumn]').find('option.d-block')[0]).attr('value'));
