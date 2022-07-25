@@ -401,9 +401,9 @@ namespace MES.Application.AutoMapper
                 .ConstructUsing(c => new DeleteSystemLoginSliderCommand(c.Id));
 
             CreateMap<SystemRouteViewModel, CreateSystemRouteCommand>()
-                .ConstructUsing(c => new CreateSystemRouteCommand(c.ControllerName, c.ActionName, c.QueryString, c.DisplayName, c.Type, c.FunctionId));
+                .ConstructUsing(c => new CreateSystemRouteCommand(c.ControllerName, c.ActionName, c.QueryString, c.DisplayName, c.Type, c.FunctionId, c.SystemTranslateId));
             CreateMap<SystemRouteViewModel, EditSystemRouteCommand>()
-                .ConstructUsing(c => new EditSystemRouteCommand(c.Id, c.ControllerName, c.ActionName, c.QueryString, c.DisplayName, c.Type, c.FunctionId));
+                .ConstructUsing(c => new EditSystemRouteCommand(c.Id, c.ControllerName, c.ActionName, c.QueryString, c.DisplayName, c.Type, c.FunctionId, c.SystemTranslateId));
             CreateMap<SystemRouteViewModel, DeleteSystemRouteCommand>()
                 .ConstructUsing(c => new DeleteSystemRouteCommand(c.Id));
 

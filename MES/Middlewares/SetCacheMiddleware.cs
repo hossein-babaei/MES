@@ -157,7 +157,8 @@ namespace MES.Mvc.Middlewares
             {
                 string userName = httpContext.User.Identity.Name;
                 //User Security Tree
-                if (!memoryCache.TryGetValue($"{MemoryCacheIds.UserPermissionTree}-{userName}", out List<UserSecurityTreeModel> securityTree))
+                if (!memoryCache.TryGetValue($"{MemoryCacheIds.UserPermissionTree}-{userName}", out List<UserSecurityTreeModel> securityTree)
+                    || !cacheKeys.Contains($"{MemoryCacheIds.UserPermissionModels}-{userName}"))
                 {
                     await BuildSecurityTree.Build(memoryCache, systemRouteService, systemFunctionModelService, systemSecurityUserPermissionService,
                         httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier), userName);

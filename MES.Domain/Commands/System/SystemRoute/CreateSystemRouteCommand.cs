@@ -9,7 +9,7 @@ namespace MES.Domain.Commands.System.SystemRoute
 
         }
 
-        public CreateSystemRouteCommand(string controllerName, string actionName, string queryString, string displayName, SystemRouteTypes type, long? functionId)
+        public CreateSystemRouteCommand(string controllerName, string actionName, string queryString, string displayName, SystemRouteTypes type, long? functionId, long? systemTranslateId)
         {
             ControllerName = controllerName;
             ActionName = actionName;
@@ -17,6 +17,7 @@ namespace MES.Domain.Commands.System.SystemRoute
             DisplayName = displayName;
             Type = type;
             FunctionId = functionId;
+            SystemTranslateId = systemTranslateId;
         }
     }
 }
