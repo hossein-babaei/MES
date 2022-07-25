@@ -306,6 +306,7 @@ namespace MES.Controllers
                 "dataAnnotations" => SystemTranslateTypes.DataAnnotations,
                 "pageTitle" => SystemTranslateTypes.PageTitle,
                 _ => SystemTranslateTypes.ViewsAndContents,
+
             };
 
             long? currenLanguageId = await _systemLanguageService.GetLanguageIdByCultureName(culture);
