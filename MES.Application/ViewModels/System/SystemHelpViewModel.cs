@@ -74,6 +74,7 @@ namespace MES.Application.ViewModels.System
 
     public class SystemHelpContentViewModel
     {
+        public string Title { get; set; }
         public string Content { get; set; }
     }
 

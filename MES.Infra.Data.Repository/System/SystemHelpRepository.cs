@@ -22,6 +22,7 @@ namespace MES.Infra.Data.Repository.System
                         where b.Key.Equals(key) && b.Type.Equals(type) && !a.ValidTo.HasValue && b.LanguageId.Equals(languageId)
                         select new GetHelpByKeyCommand
                         {
+                            Title = key,
                             Content = a.Content
                         };
 
@@ -30,7 +31,7 @@ namespace MES.Infra.Data.Repository.System
 
         private List<PresentationNotifierModel> Validation(CommandType commandType, SystemHelp systemHelp)
         {
-          return new List<PresentationNotifierModel>();
+            return new List<PresentationNotifierModel>();
         }
     }
 }

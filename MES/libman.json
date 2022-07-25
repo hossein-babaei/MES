@@ -7,10 +7,6 @@
       "destination": "wwwroot/lib/jquery/"
     },
     {
-      "library": "uikit@3.6.18",
-      "destination": "wwwroot/lib/uikit/"
-    },
-    {
       "library": "select2@4.0.13",
       "destination": "wwwroot/lib/select2/"
     },
@@ -25,7 +21,7 @@
     },
     {
       "provider": "unpkg",
-      "library": "@microsoft/signalr@latest",
+      "library": "@microsoft/signalr@5.0.11",
       "destination": "wwwroot/lib/microsoft/signalr/"
     },
     {
@@ -50,6 +46,14 @@
       "provider": "jsdelivr",
       "library": "luckysheet@2.1.13",
       "destination": "wwwroot/lib/luckysheet/"
+    },
+    {
+      "library": "uikit@3.15.1",
+      "destination": "wwwroot/lib/uikit/"
+    },
+    {
+      "library": "notify.js@3.0.0",
+      "destination": "wwwroot/lib/notify.js/"
     }
   ]
 }
