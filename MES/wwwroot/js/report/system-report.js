@@ -11,6 +11,7 @@
 }
 
 let selectedQueryDataProperties = [],
+    activeReportModalStr = '',
     activeConnectionId = 0,
     activeReportParameterCount = 1,
     reportParameterLookupTemplate = `
@@ -19,7 +20,7 @@ let selectedQueryDataProperties = [],
         <div class="row d-flex align-items-center">
             <div class="form-group col-md-2 sequence">
                 <label>#</label>
-                <input class="form-control form-control-sm" id="Sequence" name="Sequence" value="1" type="number" min="1" />
+                <input class="form-control form-control-sm" id="Sequence" name="Sequence" value="10" type="number" min="1" />
             </div>
             <div class="form-group col-md-10 report-parameter">
                 <label>${translate('Report parameter')}</label>
@@ -57,6 +58,33 @@ async function callreportParameterLookup(placeHolderObj, hiddenInputObj) {
     //await globalLookup('SystemReportParameterSearchModel', placeHolderObj, hiddenInputObj, selectedReportParameters);
 }
 
+function calculateSequence() {
+    let finalSequence = 10,
+        sequences = $(`${activeReportModalStr} #parameters .minimized-condition form #Sequence`);
+
+    if (sequences.length == 0)
+        return finalSequence;
+
+    $.each(sequences, (i, v) =>
+    {
+        var value = $(v).val();
+        
+        if (value > finalSequence)
+            finalSequence = value;
+    })
+
+    finalSequence = Math.round(finalSequence / 10) * 10;
+    return finalSequence + 10;
+}
+
+function sortMinimizedParameters() {
+    var paramList = $(`${activeReportModalStr} #parameters > div`);
+    paramList.sort(function (a, b) {
+        return $(a).find('.min-con-container').data('sequence') - $(b).find('.min-con-container').data('sequence');
+    });
+    $(`${activeReportModalStr} #parameters`).html(paramList);
+}
+
 //data is ReportParameterModel
 function validateStepThreeItem(data) {
 
@@ -69,9 +97,8 @@ function validateStepThreeItem(data) {
             return { 'message': translate('Please add default value.'), status: 'error' };
 
         if (data.ParameterType == 'Numberbox') {
-            let number = parseFloat(data.DefaultValue);
             let regex = /^[0-9]+$/;
-            if (!number.match(regex))
+            if (!data.DefaultValue.match(regex))
                 return { 'message': translate('Please type number.'), status: 'error' };
         }
 
@@ -124,8 +151,10 @@ function addNewReportParameter(btn) {
     paramAppendArea.append(minimizedParameter);
     if (paramAppendArea.find('> .col-auto').length == 1) {
         $('<hr />').insertBefore(paramAppendArea);
-        $('<hr />').insertAfter(paramAppendArea);
+        $('<hr class="mt-0" />').insertAfter(paramAppendArea);
     }
+
+    sortMinimizedParameters();
     //
 
     let template = reportParameterLookupTemplate;
@@ -140,15 +169,19 @@ function addNewReportParameter(btn) {
         template.substr(template.indexOf('name="FilterColumn"') + 20, template.length - 1);
 
     template = template.substr(0, template.indexOf('name="Sequence"') + 23)
-        + activeReportParameterCount +
+        + calculateSequence() +
         template.substr(template.indexOf('name="Sequence"') + 24, template.length - 1);
 
-    $('.step-3 #append').html(template);
+    $(`${activeReportModalStr} .step-3 #append`).html(template);
+
+    $(`${activeReportModalStr} .report-step-3-item #Sequence`).val(calculateSequence());
 
     //stepRemoveButtonHandler();
 }
 
 function createReport(step) {
+
+    activeReportModalStr == '#create-modal';
 
     let form = $('#create-modal form'),
         progress = $('#create-modal .progress'),
@@ -211,6 +244,7 @@ function createReport(step) {
                 progress.find('.three').hide();
 
                 form.find('> div').not('.step-2').hide();
+                $(`${activeReportModalStr} #step-3`).hide();
                 if (form.find('.step-2').length == 0) {
                     form.append($('#query-type-step-2').html());
                     form.find('.step-2 input').attr('value', null);
@@ -242,10 +276,14 @@ function createReport(step) {
     <div id="append" class="row d-flex">
         ${reportParameterLookupTemplate}
     </div>
-
-            <div class="add-button mt-2">
+            <div class="row mt-2">
+            <div class="add-button col-auto">
                 <button class="btn btn-primary btn-sm" type="button" onclick="addNewReportParameter(this)">${translate('Add new')}</button>
             </div>
+            <div class="col-auto">
+                <button class="btn btn-secondary btn-sm" type="button" onclick="searchReportParameters()">${translate('Search')}</button>
+            </div>
+</div>
 
     <div id="parameters" class="row d-flex mt-2"></div>
 </div>`);
@@ -433,6 +471,10 @@ function removeMinimizedParameter(btn) {
             paramAppendArea.prev().remove();
             paramAppendArea.next().remove();
         }
+
+        sortMinimizedParameters();
+
+        $(`${activeReportModalStr} .report-step-3-item #Sequence`).val(calculateSequence());
     });
 
     activeReportParameterCount--;
@@ -508,7 +550,44 @@ function saveEditMinimizedParameter(id) {
     //replacing new minimized condition with old one
     $(`#${id}`).parent().replaceWith(minimizedParameter);
 
+    sortMinimizedParameters();
+
+    $(`${activeReportModalStr} .report-step-3-item #Sequence`).val(calculateSequence());
+
     modal.modal('hide');
+}
+
+function searchReportParameters() {
+    let paramList = $(`${activeReportModalStr} #parameters > div`),
+        columns = [], parameterTitles = [], parameterTypes = [], operators = [];
+
+    $.each(paramList, (i, v) => {
+        let dataDiv = $(v).find('.min-con-container'),
+            column = dataDiv.data('column'),
+            parameterTitle = dataDiv.data('parameter-title'),
+            parameterType = dataDiv.data('parameter-type'),
+            operator = dataDiv.data('operator');
+
+        if (columns.findIndex(a => a == column) == -1)
+            columns.push(column);
+
+        if (parameterTitles.findIndex(a => a == parameterTitle) == -1)
+            parameterTitles.push(parameterTitle);
+
+        if (parameterTypes.findIndex(a => a == parameterType) == -1)
+            parameterTypes.push(parameterType);
+
+        if (operators.findIndex(a => a == operator) == -1)
+            operators.push(operator);
+    });
+
+    $(`${activeReportModalStr} .report-step-3-item`).append(`
+        <div style="position: absolute; width:100%; height:100%; top:0; right:0; background: #fff; border-radius:5px">
+            <div style="display:flex; justify-content:center">
+                
+            </div>
+        </div>
+`)
 }
 
 //data is ReportParameterModel
@@ -544,9 +623,9 @@ function makeMinimizedReportParameter(formTemplate, data, parameterTitle) {
             break;
     }
 
-    return `<div class="col-auto">
+    return `<div class="col-auto form-group">
                 <div class="min-con-container" id="parameter-${Date.now()}"
-                                        data-column="${data.FilterColumn}" data-parameter-title="${parameterTitle}" data-parameter-type="${data.ParameterType}" data-operator="${data.FilterOperator}" >
+                                        data-column="${data.FilterColumn}" data-parameter-title="${parameterTitle}" data-parameter-type="${data.ParameterType}" data-operator="${data.FilterOperator}" data-sequence="${data.Sequence}" >
                                             <div class="minimized-condition">
                                                 <div class="d-none">${formTemplate}</div>
                                                 <span class="condition-title">#${data.Sequence} - ${parameterTitle} (${data.FilterColumn} ${filterOpName})</span>
