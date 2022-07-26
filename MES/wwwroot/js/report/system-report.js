@@ -11,6 +11,7 @@
 }
 
 let selectedQueryDataProperties = [],
+    initialReportParameters,
     activeReportModalStr = '',
     activeConnectionId = 0,
     activeReportParameterCount = 1,
@@ -65,10 +66,9 @@ function calculateSequence() {
     if (sequences.length == 0)
         return finalSequence;
 
-    $.each(sequences, (i, v) =>
-    {
+    $.each(sequences, (i, v) => {
         var value = $(v).val();
-        
+
         if (value > finalSequence)
             finalSequence = value;
     })
@@ -154,6 +154,13 @@ function addNewReportParameter(btn) {
         $('<hr class="mt-0" />').insertAfter(paramAppendArea);
     }
 
+    if (paramAppendArea.find('> .col-auto').length > 0 && $(`${activeReportModalStr} #step-3-btn-container .search-button`).length == 0) {
+        $(`${activeReportModalStr} #step-3-btn-container`).append(`
+                <div class="search-button col-auto">
+                    <button class="btn btn-secondary btn-sm" type="button" onclick="searchReportParameters('open')">${translate('Search')}</button>
+                </div>
+`);
+    }
     sortMinimizedParameters();
     //
 
@@ -276,14 +283,11 @@ function createReport(step) {
     <div id="append" class="row d-flex">
         ${reportParameterLookupTemplate}
     </div>
-            <div class="row mt-2">
-            <div class="add-button col-auto">
-                <button class="btn btn-primary btn-sm" type="button" onclick="addNewReportParameter(this)">${translate('Add new')}</button>
+            <div id="step-3-btn-container" class="row mt-2">
+                <div class="add-button col-auto">
+                    <button class="btn btn-primary btn-sm" type="button" onclick="addNewReportParameter(this)">${translate('Add new')}</button>
+                </div>
             </div>
-            <div class="col-auto">
-                <button class="btn btn-secondary btn-sm" type="button" onclick="searchReportParameters()">${translate('Search')}</button>
-            </div>
-</div>
 
     <div id="parameters" class="row d-flex mt-2"></div>
 </div>`);
@@ -470,6 +474,8 @@ function removeMinimizedParameter(btn) {
         if (paramAppendArea.find('> .col-auto').length == 0) {
             paramAppendArea.prev().remove();
             paramAppendArea.next().remove();
+
+            $(`${activeReportModalStr} #step-3-btn-container .search-button`).remove();
         }
 
         sortMinimizedParameters();
@@ -478,6 +484,8 @@ function removeMinimizedParameter(btn) {
     });
 
     activeReportParameterCount--;
+
+    searchReportParameters('close');
 }
 
 function editMinimizedParameter(btn) {
@@ -554,12 +562,27 @@ function saveEditMinimizedParameter(id) {
 
     $(`${activeReportModalStr} .report-step-3-item #Sequence`).val(calculateSequence());
 
+    searchReportParameters('close');
+
     modal.modal('hide');
 }
 
-function searchReportParameters() {
+function searchReportParameters(mode) {
+    let searchBtn = $(`${activeReportModalStr} #step-3-btn-container .search-button`);
+    if (mode == 'close') {
+        $(`${activeReportModalStr} #search-container`).fadeOut(250, () => { $(`${activeReportModalStr} #search-container`).remove(); });
+        searchBtn.find('button').attr('onclick', `searchReportParameters('open')`).text(translate('Search'));
+
+        $(`${activeReportModalStr} #parameters`).html(initialReportParameters);
+        return true;
+    }
+
+    searchBtn.find('button').attr('onclick', `searchReportParameters('close')`);
+
     let paramList = $(`${activeReportModalStr} #parameters > div`),
         columns = [], parameterTitles = [], parameterTypes = [], operators = [];
+
+    initialReportParameters = paramList;
 
     $.each(paramList, (i, v) => {
         let dataDiv = $(v).find('.min-con-container'),
@@ -581,20 +604,89 @@ function searchReportParameters() {
             operators.push(operator);
     });
 
+    let columnOptions = '', operatorOptions = '', parameterTitleOptions = '', parameterTypeOptions = '';
+
+    $.each(columns, (i, v) => { columnOptions += `<option value="${v}">${v}</option>` });
+    $.each(operators, (i, v) => { operatorOptions += `<option value="${v}">${getFilterOperatorName(parseInt(v))}</option>` });
+    $.each(parameterTitles, (i, v) => { parameterTitleOptions += `<option value="${v}">${v}</option>` });
+    $.each(parameterTypes, (i, v) => { parameterTypeOptions += `<option value="${v}">${v}</option>` });
+
+    $(`${activeReportModalStr} .search-button button`).text(translate('Close Search'));
+
     $(`${activeReportModalStr} .report-step-3-item`).append(`
-        <div style="position: absolute; width:100%; height:100%; top:0; right:0; background: #fff; border-radius:5px">
-            <div style="display:flex; justify-content:center">
-                
+        <div id="search-container" style="position: absolute; width:100%; height:100%; top:0; right:0; background: #fff; border-radius:5px">
+            <div style="display: flex; justify-content: center; align-content: center; gap: 10px 15px; flex-wrap: wrap; height: 100%">
+                <div class="w-100"><h5 class="m-0 text-center">${translate('Search Parameters')}</h5></div>
+                <div style="width: calc(50% - 30px)">
+                    <label class="m-0">${translate('Column')}</label>
+                    <select class="form-control form-control-sm" onchange="getParameterSearchResult()">
+                        <option value="all">${translate('All')}</option> ${columnOptions}
+                    </select>
+                </div>
+                <div style="width: calc(50% - 30px)">
+                    <label class="m-0">${translate('Operator')}</label>
+                    <select class="form-control form-control-sm" onchange="getParameterSearchResult()">
+                        <option value="all">${translate('All')}</option> ${operatorOptions}
+                    </select>
+                </div>
+                <div style="width: calc(50% - 30px)">
+                    <label class="m-0">${translate('Parameter Title')}</label>
+                    <select class="form-control form-control-sm" onchange="getParameterSearchResult()">
+                        <option value="all">${translate('All')}</option> ${parameterTitleOptions}
+                    </select>
+                </div>
+                <div style="width: calc(50% - 30px)">
+                    <label class="m-0">${translate('Parameter Type')}</label>
+                    <select class="form-control form-control-sm" onchange="getParameterSearchResult()">
+                        <option value="all">${translate('All')}</option> ${parameterTypeOptions}
+                    </select>
+                </div>
             </div>
         </div>
-`)
+`);
 }
 
-//data is ReportParameterModel
-function makeMinimizedReportParameter(formTemplate, data, parameterTitle) {
+function getParameterSearchResult() {
+    let parameters = initialReportParameters.find('.min-con-container'),
+        selectTags = $(`${activeReportModalStr} #search-container select`),
+        columnSelect = $(selectTags[0]), operatorSelect = $(selectTags[1]), paramTitleSelect = $(selectTags[2]), paramTypeSelect = $(selectTags[3]);
 
+
+    if (columnSelect.val() != 'all') {
+        parameters = parameters.filter(function (index) {
+            return $(this).data('column') == columnSelect.val();
+        });
+    }
+
+    if (operatorSelect.val() != 'all') {
+        parameters = parameters.filter(function (index) {
+            return $(this).data('operator') == operatorSelect.val();
+        });
+    }
+
+    if (paramTitleSelect.val() != 'all') {
+        parameters = parameters.filter(function (index) {
+            return $(this).data('parameter-title') == paramTitleSelect.val();
+        });
+    }
+
+    if (paramTypeSelect.val() != 'all') {
+        parameters = parameters.filter(function (index) {
+            return $(this).data('parameter-type') == paramTypeSelect.val();
+        });
+    }
+
+    let params = '';
+    $.each(parameters, (i, v) => {
+        params += `<div class="col-auto form-group">${$(v)[0].outerHTML}</div>`;
+    });
+
+    $(`${activeReportModalStr} #parameters`).html(params);
+}
+
+function getFilterOperatorName(op) {
     let filterOpName = '';
-    switch (parseInt(data.FilterOperator)) {
+    switch (op) {
         case ReportFilterOperator.Contains:
             filterOpName = translate('Contains');
             break;
@@ -622,13 +714,18 @@ function makeMinimizedReportParameter(formTemplate, data, parameterTitle) {
         default:
             break;
     }
+    return filterOpName;
+}
+
+//data is ReportParameterModel
+function makeMinimizedReportParameter(formTemplate, data, parameterTitle) {
 
     return `<div class="col-auto form-group">
                 <div class="min-con-container" id="parameter-${Date.now()}"
                                         data-column="${data.FilterColumn}" data-parameter-title="${parameterTitle}" data-parameter-type="${data.ParameterType}" data-operator="${data.FilterOperator}" data-sequence="${data.Sequence}" >
                                             <div class="minimized-condition">
                                                 <div class="d-none">${formTemplate}</div>
-                                                <span class="condition-title">#${data.Sequence} - ${parameterTitle} (${data.FilterColumn} ${filterOpName})</span>
+                                                <span class="condition-title">#${data.Sequence} - ${parameterTitle} (${data.FilterColumn} ${getFilterOperatorName(parseInt(data.FilterOperator))})</span>
                                                 <span class="fa fa-times" title="Remove" onclick="removeMinimizedParameter(this)"></span>
                                                 <span class="fa fa-pencil" title="Edit" onclick="editMinimizedParameter(this)"></span>
                                             </div>
