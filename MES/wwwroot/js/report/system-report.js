@@ -188,7 +188,7 @@ function addNewReportParameter(btn) {
 
 function createReport(step) {
 
-    activeReportModalStr == '#create-modal';
+    activeReportModalStr = '#create-modal';
 
     let form = $('#create-modal form'),
         progress = $('#create-modal .progress'),
@@ -467,6 +467,8 @@ function removeStepItem(btn) {
 }
 
 function removeMinimizedParameter(btn) {
+
+    let itemToDeleteId = $(btn).parents('.min-con-container').attr('id');
     $(btn).parents('.min-con-container').parent().fadeOut(200, () => {
         let paramAppendArea = $(btn).parents('.step-3').find('#parameters');
         $(btn).parents('.min-con-container').parent().remove();
@@ -481,11 +483,21 @@ function removeMinimizedParameter(btn) {
         sortMinimizedParameters();
 
         $(`${activeReportModalStr} .report-step-3-item #Sequence`).val(calculateSequence());
+
+        if (typeof (initialReportParameters) !== 'undefined') {
+            indexOfDeletedItem = -1;
+            $.each(initialReportParameters, (i, v) => {
+                if ($(v).find(`#${itemToDeleteId}`).length > 0)
+                    indexOfDeletedItem = i;
+            });
+            initialReportParameters.splice(indexOfDeletedItem, 1);
+
+            searchReportParameters('refresh');
+            getParameterSearchResult();
+        }
     });
 
     activeReportParameterCount--;
-
-    searchReportParameters('close');
 }
 
 function editMinimizedParameter(btn) {
@@ -503,7 +515,8 @@ function editMinimizedParameter(btn) {
     });
 
     form.find('select').each(function (i, v) {
-        let selectedValue = $(v).find('option:selected').val();
+        let selectedValue = $(v).val();
+        $(v).find('option').removeAttr('selected');
         $(v).find('option[value="' + selectedValue + '"]').attr('selected', 'selected');
     });
 
@@ -538,7 +551,8 @@ function saveEditMinimizedParameter(id) {
     });
 
     form.find('select').each(function (i, v) {
-        let selectedValue = $(v).find('option:selected').val();
+        let selectedValue = $(v).val();
+        $(v).find('option').removeAttr('selected');
         $(v).find('option[value="' + selectedValue + '"]').attr('selected', 'selected');
     });
 
@@ -562,7 +576,17 @@ function saveEditMinimizedParameter(id) {
 
     $(`${activeReportModalStr} .report-step-3-item #Sequence`).val(calculateSequence());
 
-    searchReportParameters('close');
+    if (typeof (initialReportParameters) !== 'undefined') {
+        indexOfEditedItem = -1;
+        $.each(initialReportParameters, (i, v) => {
+            if ($(v).find(`#${id}`).length > 0)
+                indexOfEditedItem = i;
+        });
+        initialReportParameters[indexOfEditedItem] = $(minimizedParameter)[0];
+
+        searchReportParameters('refresh');
+        getParameterSearchResult();
+    }
 
     modal.modal('hide');
 }
@@ -570,21 +594,25 @@ function saveEditMinimizedParameter(id) {
 function searchReportParameters(mode) {
     let searchBtn = $(`${activeReportModalStr} #step-3-btn-container .search-button`);
     if (mode == 'close') {
+
         $(`${activeReportModalStr} #search-container`).fadeOut(250, () => { $(`${activeReportModalStr} #search-container`).remove(); });
         searchBtn.find('button').attr('onclick', `searchReportParameters('open')`).text(translate('Search'));
 
         $(`${activeReportModalStr} #parameters`).html(initialReportParameters);
         return true;
+
+    } else if (mode == 'open') {
+
+        searchBtn.find('button').text(translate('Close Search'));
+        searchBtn.find('button').attr('onclick', `searchReportParameters('close')`);
+        let paramList = $(`${activeReportModalStr} #parameters > div`);
+        initialReportParameters = paramList;
+
     }
 
-    searchBtn.find('button').attr('onclick', `searchReportParameters('close')`);
+    let columns = [], parameterTitles = [], parameterTypes = [], operators = [];
 
-    let paramList = $(`${activeReportModalStr} #parameters > div`),
-        columns = [], parameterTitles = [], parameterTypes = [], operators = [];
-
-    initialReportParameters = paramList;
-
-    $.each(paramList, (i, v) => {
+    $.each(initialReportParameters, (i, v) => {
         let dataDiv = $(v).find('.min-con-container'),
             column = dataDiv.data('column'),
             parameterTitle = dataDiv.data('parameter-title'),
@@ -606,15 +634,30 @@ function searchReportParameters(mode) {
 
     let columnOptions = '', operatorOptions = '', parameterTitleOptions = '', parameterTypeOptions = '';
 
-    $.each(columns, (i, v) => { columnOptions += `<option value="${v}">${v}</option>` });
-    $.each(operators, (i, v) => { operatorOptions += `<option value="${v}">${getFilterOperatorName(parseInt(v))}</option>` });
-    $.each(parameterTitles, (i, v) => { parameterTitleOptions += `<option value="${v}">${v}</option>` });
-    $.each(parameterTypes, (i, v) => { parameterTypeOptions += `<option value="${v}">${v}</option>` });
+    if (mode == 'refresh') {
 
-    $(`${activeReportModalStr} .search-button button`).text(translate('Close Search'));
+        let currentColumn = $($(`${activeReportModalStr} #search-container select`)[0]).val();
+        $.each(columns, (i, v) => { columnOptions += `<option value="${v}" ${currentColumn == v ? 'selected="selected"' : ''}>${v}</option>` });
 
-    $(`${activeReportModalStr} .report-step-3-item`).append(`
-        <div id="search-container" style="position: absolute; width:100%; height:100%; top:0; right:0; background: #fff; border-radius:5px">
+        let currentOperator = $($(`${activeReportModalStr} #search-container select`)[1]).val();
+        $.each(operators, (i, v) => { operatorOptions += `<option value="${v}" ${currentOperator == v ? 'selected="selected"' : ''}>${getFilterOperatorName(parseInt(v))}</option>` });
+
+        let currentParameterTitle = $($(`${activeReportModalStr} #search-container select`)[2]).val();
+        $.each(parameterTitles, (i, v) => { parameterTitleOptions += `<option value="${v}" ${currentParameterTitle == v ? 'selected="selected"' : ''}>${v}</option>` });
+
+        let currentParameterType = $($(`${activeReportModalStr} #search-container select`)[3]).val();
+        $.each(parameterTypes, (i, v) => { parameterTypeOptions += `<option value="${v}" ${currentParameterType == v ? 'selected="selected"' : ''}>${v}</option>` });
+
+    } else {
+
+        $.each(columns, (i, v) => { columnOptions += `<option value="${v}">${v}</option>` });
+        $.each(operators, (i, v) => { operatorOptions += `<option value="${v}">${getFilterOperatorName(parseInt(v))}</option>` });
+        $.each(parameterTitles, (i, v) => { parameterTitleOptions += `<option value="${v}">${v}</option>` });
+        $.each(parameterTypes, (i, v) => { parameterTypeOptions += `<option value="${v}">${v}</option>` });
+
+    }
+
+    let searchTemplate = `<div id="search-container" style="position: absolute; width:100%; height:100%; top:0; right:0; background: #fff; border-radius:5px">
             <div style="display: flex; justify-content: center; align-content: center; gap: 10px 15px; flex-wrap: wrap; height: 100%">
                 <div class="w-100"><h5 class="m-0 text-center">${translate('Search Parameters')}</h5></div>
                 <div style="width: calc(50% - 30px)">
@@ -642,15 +685,21 @@ function searchReportParameters(mode) {
                     </select>
                 </div>
             </div>
-        </div>
-`);
+        </div>`;
+
+    if ($(`${activeReportModalStr} #search-container`).length == 0)
+        $(`${activeReportModalStr} .report-step-3-item`).append(searchTemplate);
+    else
+        $(`${activeReportModalStr} #search-container`).replaceWith(searchTemplate);
 }
 
 function getParameterSearchResult() {
+    if (typeof (initialReportParameters) == 'undefined')
+        return false;
+
     let parameters = initialReportParameters.find('.min-con-container'),
         selectTags = $(`${activeReportModalStr} #search-container select`),
         columnSelect = $(selectTags[0]), operatorSelect = $(selectTags[1]), paramTitleSelect = $(selectTags[2]), paramTypeSelect = $(selectTags[3]);
-
 
     if (columnSelect.val() != 'all') {
         parameters = parameters.filter(function (index) {
