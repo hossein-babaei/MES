@@ -34,7 +34,7 @@ namespace MES.Application.Services.System
             _globalSearchService = globalSearchService;
         }
 
-        public async Task<List<PresentationNotifierModel>> CreateSystemReport(SystemReportViewModel input, string[] SystemReportParameterId)
+        public async Task<List<PresentationNotifierModel>> CreateSystemReport(CreateSystemReportViewModel input)
         {
             return await _bus.SendCommand(new CreateSystemReportCustomCommand
             {

@@ -74,9 +74,9 @@ namespace MES.Mvc.Controllers
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Report Wizard")]
         [ActionFunction("System Report", "SystemReportViewModel")]
-        public async Task<IActionResult> CreateSystemReport(SystemReportViewModel s, string[] SystemReportParameterId)
+        public async Task<IActionResult> CreateSystemReport(CreateSystemReportViewModel input)
         {
-            var result = TranslateMessage(await _systemReportService.CreateSystemReport(s, SystemReportParameterId));
+            var result = TranslateMessage(await _systemReportService.CreateSystemReport(input));
             try
             {
                 await SaveChanges();

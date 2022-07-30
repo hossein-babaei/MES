@@ -1,4 +1,5 @@
 ﻿using MES.Application.Library.Enums;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace MES.Application.ViewModels.System
@@ -28,6 +29,42 @@ namespace MES.Application.ViewModels.System
         [Required(ErrorMessage = "Filling {0} is required.")]
         public long SystemReportQueryDataId { get; set; }
         public string RowId { get; set; }
+    }
+
+    public class CreateSystemReportViewModel
+    {
+        [Display(Name = "CreateSystemReportViewModel**Title")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string Title { get; set; }
+
+        [Display(Name = "CreateSystemReportViewModel**ReportType")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public SystemReportType ReportType { get; set; }
+
+        [Display(Name = "CreateSystemReportViewModel**ReportDataType")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public SystemReportDataType ReportDataType { get; set; }
+
+        [Display(Name = "CreateSystemReportViewModel**SystemReportConnectionId")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public long SystemReportConnectionId { get; set; }
+
+        [Display(Name = "CreateSystemReportViewModel**SystemReportQueryDataId")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public long SystemReportQueryDataId { get; set; }
+
+        public List<SystemReportParameterDetailViewModel> Parameters { get; set; }
+    }
+
+    public class SystemReportParameterDetailViewModel
+    {
+        public string RowId { get; set; }
+        public long SystemReportParameterId { get; set; }
+        public int Sequence { get; set; }
+        public string FilterColumn { get; set; }
+        public string DefaultValue { get; set; }
+        public ReportFilterOperator FilterOperator { get; set; }
     }
 
     public class SystemReportManagementViewModel

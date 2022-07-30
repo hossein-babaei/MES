@@ -199,11 +199,13 @@ function createReport(step) {
     switch (step) {
         case 1:
 
+            nextBtn.replaceWith(`<button class="btn btn-primary" type="button" onclick="createReport(2)">${translate('Next')}</button>`);
             prevBtn.replaceWith(`<button class="btn btn-secondary" type="button" data-dismiss="modal">${translate('Close')}</button>`);
             nextBtn.attr('onclick', 'createReport(2)');
 
             progress.prev().text(translate('Step 1'));
             progress.find('.progress-bar').not('.one').hide();
+            $(`${activeReportModalStr} #step-3`).hide();
 
             form.find('> div').not('.step-1').hide();
             form.find('.step-1').show();
@@ -268,7 +270,7 @@ function createReport(step) {
 
             if (form.valid()) {
                 prevBtn.attr('onclick', 'createReport(2)');
-                nextBtn.replaceWith(`<button class="btn btn-primary" type="button" onclick="submitWizard(this)">${translate('Submit')}</button>`);
+                nextBtn.replaceWith(`<button class="btn btn-primary" type="button" onclick="submitWizard()">${translate('Submit')}</button>`);
 
                 progress.prev().text(translate('Step 3'));
                 progress.find('.three').show();
@@ -345,20 +347,41 @@ function createReport(step) {
     }
 }
 
-function submitWizard(submitBtn) {
-    let formValid = false,
-        form = $(submitBtn).parents('.modal-content').find('form');
+function submitWizard() {
+    let finalObject,
+        mainForm = $(`${activeReportModalStr} .modal-body > form`),
+        parameterForms = $(`${activeReportModalStr} #step-3 #parameters form`);
 
-    $.each(form.find('.report-step-3-item .report-parameter'), (i, v) => {
-        let idInput = $(v).find('input[type=hidden]');
-        if (idInput.val() != '') {
-            formValid = true;
-            idInput.val(`${idInput.val()}-${$(v).next().find('input').val()}`);
-        }
-    });
 
-    if (formValid)
-        form.submit();
+    if (mainForm.valid() && parameterForms.length > 0) {
+        finalObject = mainForm.serializeJSON();
+        finalObject['Parameters'] = [];
+
+        $.each(parameterForms, (i, v) => {
+            finalObject['Parameters'][i] = $(v).serializeJSON();
+        });
+
+        $.ajax({
+            type: 'Post',
+            url: mainForm.attr('action'),
+            data: {
+                'input': finalObject
+            },
+            dataType: 'JSON',
+            beforeSend: function () {
+                blockUserAction();
+            },
+            success: function (r) {
+
+            },
+            error: function (e) {
+                notify(e.responseText, 'error');
+            },
+            complete: function () {
+                blockUserAction();
+            }
+        });
+    }
 }
 
 function systemicValueChangeHandler(checkbox) {
@@ -470,14 +493,17 @@ function removeMinimizedParameter(btn) {
 
     let itemToDeleteId = $(btn).parents('.min-con-container').attr('id');
     $(btn).parents('.min-con-container').parent().fadeOut(200, () => {
-        let paramAppendArea = $(btn).parents('.step-3').find('#parameters');
+        let paramAppendArea = $(btn).parents('.step-3').find('#parameters'),
+            searchBtn = $(`${activeReportModalStr} #step-3-btn-container .search-button`);
         $(btn).parents('.min-con-container').parent().remove();
 
         if (paramAppendArea.find('> .col-auto').length == 0) {
-            paramAppendArea.prev().remove();
-            paramAppendArea.next().remove();
+            if (typeof (initialReportParameters) === 'undefined' || initialReportParameters.length <= 1) {
+                paramAppendArea.prev().remove();
+                paramAppendArea.next().remove();
 
-            $(`${activeReportModalStr} #step-3-btn-container .search-button`).remove();
+                searchBtn.remove();
+            }
         }
 
         sortMinimizedParameters();
@@ -687,10 +713,17 @@ function searchReportParameters(mode) {
             </div>
         </div>`;
 
-    if ($(`${activeReportModalStr} #search-container`).length == 0)
-        $(`${activeReportModalStr} .report-step-3-item`).append(searchTemplate);
-    else
-        $(`${activeReportModalStr} #search-container`).replaceWith(searchTemplate);
+    let searchContainer = $(`${activeReportModalStr} #search-container`);
+    if (initialReportParameters.length > 0) {
+        if (searchContainer.length == 0)
+            $(`${activeReportModalStr} .report-step-3-item`).append(searchTemplate);
+        else
+            searchContainer.replaceWith(searchTemplate);
+    } else {
+        searchContainer.fadeOut(250, () => {
+            searchContainer.remove();
+        });
+    }
 }
 
 function getParameterSearchResult() {
@@ -698,39 +731,46 @@ function getParameterSearchResult() {
         return false;
 
     let parameters = initialReportParameters.find('.min-con-container'),
-        selectTags = $(`${activeReportModalStr} #search-container select`),
-        columnSelect = $(selectTags[0]), operatorSelect = $(selectTags[1]), paramTitleSelect = $(selectTags[2]), paramTypeSelect = $(selectTags[3]);
+        selectTags = $(`${activeReportModalStr} #search-container select`);
 
-    if (columnSelect.val() != 'all') {
-        parameters = parameters.filter(function (index) {
-            return $(this).data('column') == columnSelect.val();
+    if (selectTags.length > 0) {
+
+        let columnSelect = $(selectTags[0]),
+            operatorSelect = $(selectTags[1]),
+            paramTitleSelect = $(selectTags[2]),
+            paramTypeSelect = $(selectTags[3]);
+
+        if (columnSelect.val() != 'all') {
+            parameters = parameters.filter(function (index) {
+                return $(this).data('column') == columnSelect.val();
+            });
+        }
+
+        if (operatorSelect.val() != 'all') {
+            parameters = parameters.filter(function (index) {
+                return $(this).data('operator') == operatorSelect.val();
+            });
+        }
+
+        if (paramTitleSelect.val() != 'all') {
+            parameters = parameters.filter(function (index) {
+                return $(this).data('parameter-title') == paramTitleSelect.val();
+            });
+        }
+
+        if (paramTypeSelect.val() != 'all') {
+            parameters = parameters.filter(function (index) {
+                return $(this).data('parameter-type') == paramTypeSelect.val();
+            });
+        }
+
+        let params = '';
+        $.each(parameters, (i, v) => {
+            params += `<div class="col-auto form-group">${$(v)[0].outerHTML}</div>`;
         });
+
+        $(`${activeReportModalStr} #parameters`).html(params);
     }
-
-    if (operatorSelect.val() != 'all') {
-        parameters = parameters.filter(function (index) {
-            return $(this).data('operator') == operatorSelect.val();
-        });
-    }
-
-    if (paramTitleSelect.val() != 'all') {
-        parameters = parameters.filter(function (index) {
-            return $(this).data('parameter-title') == paramTitleSelect.val();
-        });
-    }
-
-    if (paramTypeSelect.val() != 'all') {
-        parameters = parameters.filter(function (index) {
-            return $(this).data('parameter-type') == paramTypeSelect.val();
-        });
-    }
-
-    let params = '';
-    $.each(parameters, (i, v) => {
-        params += `<div class="col-auto form-group">${$(v)[0].outerHTML}</div>`;
-    });
-
-    $(`${activeReportModalStr} #parameters`).html(params);
 }
 
 function getFilterOperatorName(op) {
@@ -790,7 +830,7 @@ $(document).on('change', '#edit-condition-modal input[name=SystemReportParameter
     lookupChangeHandler(reportParameterId, itemContainer);
 });
 
-$(document).on('change', '.step-3 input[type=hidden]', function () {
+$(document).on('change', '.step-3 input[name=SystemReportParameterId]', function () {
 
     let reportParameterId = $(this).val(),
         itemContainer = $(this).parents('.report-step-3-item');
@@ -807,7 +847,8 @@ $(document).on('change', '.step-3 input[type=hidden]', function () {
 function lookupChangeHandler(reportParameterId, itemContainer) {
 
     let appendArea = itemContainer.find('.filter-op'),
-        filterColumnOptions = itemContainer.find('select[name=FilterColumn] option');
+        filterColumnOptions = itemContainer.find('select[name=FilterColumn] option'),
+        filterOperatorOptions = itemContainer.find('select[name=FilterOperator] option');
 
     $.ajax({
         type: 'Post',
@@ -842,6 +883,7 @@ function lookupChangeHandler(reportParameterId, itemContainer) {
             let paramType = itemContainer.find('#parameter-type').val();
 
             filterColumnOptions.removeClass('d-none').addClass('d-block');
+            filterOperatorOptions.removeClass('d-none').addClass('d-block');
             switch (paramType) {
                 case 'Lookup':
                     filterColumnOptions.filter(function (index) {
@@ -857,10 +899,22 @@ function lookupChangeHandler(reportParameterId, itemContainer) {
                     filterColumnOptions.filter(function (index) {
                         return $(this).data('col-type') !== 'DateTime';
                     }).removeClass('d-block').addClass('d-none');
+
+                    filterOperatorOptions.filter(function (index) {
+                        let value = $(this).val();
+                        if (value == '0' || value == '1' || value == '2')
+                            return $(this);
+                    }).removeClass('d-block').addClass('d-none');
                     break;
                 case 'Numberbox':
                     filterColumnOptions.filter(function (index) {
                         return $(this).data('col-type') !== 'Int32' && $(this).data('col-type') !== 'Int16';
+                    }).removeClass('d-block').addClass('d-none');
+
+                    filterOperatorOptions.filter(function (index) {
+                        let value = $(this).val();
+                        if (value == '0' || value == '1' || value == '2')
+                            return $(this);
                     }).removeClass('d-block').addClass('d-none');
                     break;
                 case 'List':
@@ -874,11 +928,15 @@ function lookupChangeHandler(reportParameterId, itemContainer) {
 
             //set all options selected attribute to false
             filterColumnOptions.attr('selected', false);
+            filterOperatorOptions.attr('selected', false);
             //set first visible option selected attribute to true
             $(itemContainer.find('select[name=FilterColumn]').find('option.d-block')[0]).attr('selected', true);
+            $(itemContainer.find('select[name=Filteroperator]').find('option.d-block')[0]).attr('selected', true);
             //select first item and set to select value with it
             $(itemContainer.find('select[name=FilterColumn]'))
                 .val($(itemContainer.find('select[name=FilterColumn]').find('option.d-block')[0]).attr('value'));
+            $(itemContainer.find('select[name=FilterOperator]'))
+                .val($(itemContainer.find('select[name=FilterOperator]').find('option.d-block')[0]).attr('value'));
 
         },
         error: function (e) {
