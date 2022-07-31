@@ -15,5 +15,7 @@ namespace MES.Application.Interfaces.System
         public Task<IPagedList<SystemReportManagementViewModel>> GetAll(int pageNumber, int pageSize);
 
         public Task<IPagedList<SystemReportManagementViewModel>> GetAll(PagedListRequestModel requestModel);
+
+        public Task<EditSystemReportViewModel> GetEditData(string rowId);
     }
 }

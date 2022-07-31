@@ -3,10 +3,7 @@ using MediatR;
 using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Commands.System.SystemReport.Custom;
 using MES.Domain.Interfaces.System;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -36,18 +33,19 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
                 SystemReportQueryDataId = request.SystemReportQueryDataId,
                 SystemReportDataParameters_SystemReportId = new List<Models.System.SystemReportDataParameter>()
             };
-            foreach (var parameterId in request.SystemReportParameterId)
+            foreach (var parameter in request.Parameters)
             {
-                if (!string.IsNullOrWhiteSpace(parameterId))
+                item.SystemReportDataParameters_SystemReportId.Add(new Models.System.SystemReportDataParameter
                 {
-                    var param = parameterId.Split('-');
-                    item.SystemReportDataParameters_SystemReportId.Add(new Models.System.SystemReportDataParameter
-                    {
-                        SystemReport = item,
-                        SystemReportParameterId = Convert.ToInt64(param[0]),
-                        DefaultValue = param[1]
-                    });
-                }
+                    SystemReport = item,
+                    SystemReportParameterId = parameter.SystemReportParameterId,
+                    DefaultValue = parameter.DefaultValue,
+                    FilterColumn = parameter.FilterColumn,
+                    FilterOperator = parameter.FilterOperator,
+                    Sequence = parameter.Sequence,
+                    SystemicValueId = parameter.SystemicValueId.HasValue ? parameter.SystemicValueId.Value : null,
+                    SystemicValueVisibility = parameter.SystemicValueVisibility
+                });
             }
 
             _repository.Add(item);

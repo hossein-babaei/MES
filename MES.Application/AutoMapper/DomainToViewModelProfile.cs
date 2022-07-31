@@ -166,6 +166,7 @@ namespace MES.Application.AutoMapper
             CreateMap<SystemReportConnection, SystemReportConnectionViewModel>();
 
             CreateMap<SystemReportDataParameter, SystemReportDataParameterViewModel>();
+            CreateMap<SystemReportDataParameter, SystemReportDataParameterDetailViewModel>();
 
             CreateMap<SystemReportDataParameterSystemicValue, SystemReportDataParameterSystemicValueViewModel>();
 
@@ -181,6 +182,10 @@ namespace MES.Application.AutoMapper
             CreateMap<SystemReport, SystemReportManagementViewModel>()
                 .ForMember(dto => dto.ReportQueryDataTitle, conf => conf.MapFrom(a => a.SystemReportQueryData.Title))
                 .ForMember(dto => dto.ReportConnectionTitle, conf => conf.MapFrom(a => a.SystemReportConnection.Title));
+
+            CreateMap<SystemReport, EditSystemReportViewModel>()
+                .ForMember(dto => dto.SystemReportQueryDataTitle, conf => conf.MapFrom(a => a.SystemReportQueryData.Title))
+                .ForMember(dto => dto.SystemReportConnectionTitle, conf => conf.MapFrom(a => a.SystemReportConnection.Title));
 
             CreateMap<SystemSecurityRolePermission, SystemSecurityRolePermissionViewModel>();
 

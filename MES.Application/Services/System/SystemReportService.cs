@@ -36,15 +36,31 @@ namespace MES.Application.Services.System
 
         public async Task<List<PresentationNotifierModel>> CreateSystemReport(CreateSystemReportViewModel input)
         {
-            return await _bus.SendCommand(new CreateSystemReportCustomCommand
+            var command = new CreateSystemReportCustomCommand
             {
                 ReportDataType = input.ReportDataType,
                 ReportType = input.ReportType,
                 SystemReportConnectionId = input.SystemReportConnectionId,
                 SystemReportQueryDataId = input.SystemReportQueryDataId,
-                SystemReportParameterId = SystemReportParameterId,
+                Parameters = new List<Domain.Commands.System.SystemReport.Custom.SystemReportParameterDetailViewModel>(),
                 Title = input.Title
-            });
+            };
+
+            foreach (var item in input.Parameters)
+            {
+                command.Parameters.Add(new Domain.Commands.System.SystemReport.Custom.SystemReportParameterDetailViewModel
+                {
+                    DefaultValue = item.DefaultValue,
+                    FilterColumn = item.FilterColumn,
+                    FilterOperator = item.FilterOperator,
+                    Sequence = item.Sequence,
+                    SystemicValueId = item.SystemicValueId,
+                    SystemicValueVisibility = item.SystemicValueVisibility,
+                    SystemReportParameterId = item.SystemReportParameterId
+                });
+            }
+
+            return await _bus.SendCommand(command);
         }
 
         public async Task<IPagedList<SystemReportManagementViewModel>> GetAll(int pageNumber, int pageSize)
@@ -56,6 +72,12 @@ namespace MES.Application.Services.System
         {
             return await _repository.Get(_globalSearchService.MakeExpression<SystemReport>(requestModel, nameof(SystemReport.Title), "asc")).AsNoTracking()
                 .ProjectTo<SystemReportManagementViewModel>(_autoMapper.ConfigurationProvider).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
+        }
+
+        public async Task<EditSystemReportViewModel> GetEditData(string rowId)
+        {
+            return await _repository.Get().Include(a => a.SystemReportQueryData).Include(a => a.SystemReportConnection).Where(a => a.RowId.Equals(rowId))
+                .ProjectTo<EditSystemReportViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();
         }
     }
 }

@@ -39,8 +39,9 @@ namespace MES.Mvc.Controllers
         private readonly ISystemReportService _systemReportService;
         private readonly ISystemReportListParameterService _systemReportListParameterService;
         private readonly ISystemReportDataParameterSystemicValueService _systemReportDataParameterSystemicValueService;
+        private readonly ISystemReportDataParameterService _systemReportDataParameterService;
 
-        public ReportController(IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, ISystemReportConnectionService reportConnectionService, GenerateViewNotification notification, IViewEngineService viewEngineService, ISystemReportQueryDataService systemReportQueryDataService, ISystemReportListParameterDetailService systemReportListParameterDetailService, ISystemReportParameterService systemReportParameterService, ISystemReportService systemReportService, ISystemReportListParameterService systemReportListParameterService, ISystemReportDataParameterSystemicValueService systemReportDataParameterSystemicValueService)
+        public ReportController(IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, ISystemReportConnectionService reportConnectionService, GenerateViewNotification notification, IViewEngineService viewEngineService, ISystemReportQueryDataService systemReportQueryDataService, ISystemReportListParameterDetailService systemReportListParameterDetailService, ISystemReportParameterService systemReportParameterService, ISystemReportService systemReportService, ISystemReportListParameterService systemReportListParameterService, ISystemReportDataParameterSystemicValueService systemReportDataParameterSystemicValueService, ISystemReportDataParameterService systemReportDataParameterService)
             : base(unitOfWork, systemHub, localizer)
         {
             _reportConnectionService = reportConnectionService;
@@ -52,6 +53,7 @@ namespace MES.Mvc.Controllers
             _systemReportService = systemReportService;
             _systemReportListParameterService = systemReportListParameterService;
             _systemReportDataParameterSystemicValueService = systemReportDataParameterSystemicValueService;
+            _systemReportDataParameterService = systemReportDataParameterService;
         }
 
         #region SystemReport
@@ -92,6 +94,18 @@ namespace MES.Mvc.Controllers
             return Redirect(Request.Headers["Referer"].ToString());
         }
 
+        [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
+        [Display(Name = "Edit System Report Wizard")]
+        [ActionFunction("System Report")]
+        public async Task<IActionResult> EditSystemReport(string id)
+        {
+            var item = await _systemReportService.GetEditData(id);
+
+            return Ok(await _viewEngineService.RenderPartialToStringAsync
+                (ControllerContext, ViewData, "~/Views/Report/Edit/SystemReport.cshtml", item, ViewEngineDataCacheLocation.None));
+        }
+
         [HttpPost]
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Get Report Data Parameter Systemic Value By ParameterId")]
@@ -100,6 +114,15 @@ namespace MES.Mvc.Controllers
         {
             var parameterType = await _systemReportParameterService.GetParameterTypeById(reportParameterId);
             return Json(await _systemReportDataParameterSystemicValueService.GetByType(parameterType));
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Get Report Data Paramter List By Report Id")]
+        [ActionFunction("System Report")]
+        public async Task<IActionResult> GetReportDataParamterList(long reportId)
+        {
+            return Json(await _systemReportDataParameterService.GetReportDataParamterList(reportId));
         }
         #endregion
 

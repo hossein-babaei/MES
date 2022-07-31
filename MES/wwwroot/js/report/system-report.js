@@ -59,6 +59,32 @@ async function callreportParameterLookup(placeHolderObj, hiddenInputObj) {
     //await globalLookup('SystemReportParameterSearchModel', placeHolderObj, hiddenInputObj, selectedReportParameters);
 }
 
+function getEdit(id) {
+    activeReportModalStr = '#edit-modal';
+
+    $.ajax({
+        type: 'Get',
+        url: '/Report/EditSystemReport',
+        data: {
+            'id': id
+        },
+        dataType: 'html',
+        beforeSend: function () {
+            blockUserAction();
+        },
+        success: function (r) {
+            $('#edit-modal').html(r);
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+        },
+        complete: function () {
+            blockUserAction();
+            $('#edit-modal').modal('show');
+        }
+    });
+}
+
 function calculateSequence() {
     let finalSequence = 10,
         sequences = $(`${activeReportModalStr} #parameters .minimized-condition form #Sequence`);
@@ -186,22 +212,25 @@ function addNewReportParameter(btn) {
     //stepRemoveButtonHandler();
 }
 
-function createReport(step) {
-
+function createReport() {
     activeReportModalStr = '#create-modal';
+    reportWizard(0)
+}
 
-    let form = $('#create-modal form'),
-        progress = $('#create-modal .progress'),
-        prevBtn = $('#create-modal .modal-footer .btn-secondary'),
-        nextBtn = $('#create-modal .modal-footer .btn-primary');
+function reportWizard(step) {
+
+    let form = $(`${activeReportModalStr} form`),
+        progress = $(`${activeReportModalStr} .progress`),
+        prevBtn = $(`${activeReportModalStr} .modal-footer .btn-secondary`),
+        nextBtn = $(`${activeReportModalStr} .modal-footer .btn-primary`);
 
     $.validator.setDefaults({ ignore: '' });
     switch (step) {
         case 1:
 
-            nextBtn.replaceWith(`<button class="btn btn-primary" type="button" onclick="createReport(2)">${translate('Next')}</button>`);
+            nextBtn.replaceWith(`<button class="btn btn-primary" type="button" onclick="reportWizard(2)">${translate('Next')}</button>`);
             prevBtn.replaceWith(`<button class="btn btn-secondary" type="button" data-dismiss="modal">${translate('Close')}</button>`);
-            nextBtn.attr('onclick', 'createReport(2)');
+            nextBtn.attr('onclick', 'reportWizard(2)');
 
             progress.prev().text(translate('Step 1'));
             progress.find('.progress-bar').not('.one').hide();
@@ -219,34 +248,35 @@ function createReport(step) {
 
             if (form.valid()) {
 
-                //getting single connection info ready for user (pre selected)
-                $.ajax({
-                    type: 'Post',
-                    url: '/Report/GetReportWizardSingleConnection',
-                    data: {},
-                    dataType: 'json',
-                    beforeSend: function () {
-                        blockUserAction();
-                    },
-                    success: function (r) {
-                        if (r.Id > 1) {
-                            form.find('.step-2 #SystemReportConnectionId').val(r.Id);
-                            form.find('.step-2 #SystemReportConnectionId').next().next().val(r.Title);
+                if (activeReportModalStr == '#create-modal') {
+                    //getting single connection info ready for user (pre selected)
+                    $.ajax({
+                        type: 'Post',
+                        url: '/Report/GetReportWizardSingleConnection',
+                        data: {},
+                        dataType: 'json',
+                        beforeSend: function () {
+                            blockUserAction();
+                        },
+                        success: function (r) {
+                            if (r.Id > 1) {
+                                form.find('.step-2 #SystemReportConnectionId').val(r.Id);
+                                form.find('.step-2 #SystemReportConnectionId').next().next().val(r.Title);
+                            }
+                        },
+                        error: function (e) {
+                            notify(e.responseText, 'error');
+                        },
+                        complete: function () {
+                            blockUserAction();
                         }
-                    },
-                    error: function (e) {
-                        notify(e.responseText, 'error');
-                    },
-                    complete: function () {
-                        blockUserAction();
-                    }
-                });
-
-
+                    });
+                }
+                
                 $.validator.setDefaults({ ignore: '' });
 
-                prevBtn.replaceWith(`<button class="btn btn-secondary" type="button" onclick="createReport(1)">${translate('Back')}</button>`);
-                nextBtn.replaceWith(`<button class="btn btn-primary" type="button" onclick="createReport(3)">${translate('Next')}</button>`);
+                prevBtn.replaceWith(`<button class="btn btn-secondary" type="button" onclick="reportWizard(1)">${translate('Back')}</button>`);
+                nextBtn.replaceWith(`<button class="btn btn-primary" type="button" onclick="reportWizard(3)">${translate('Next')}</button>`);
 
                 progress.prev().text(translate('Step 2'));
                 progress.find('.two').show();
@@ -269,7 +299,7 @@ function createReport(step) {
         case 3:
 
             if (form.valid()) {
-                prevBtn.attr('onclick', 'createReport(2)');
+                prevBtn.attr('onclick', 'reportWizard(2)');
                 nextBtn.replaceWith(`<button class="btn btn-primary" type="button" onclick="submitWizard()">${translate('Submit')}</button>`);
 
                 progress.prev().text(translate('Step 3'));
@@ -341,8 +371,8 @@ function createReport(step) {
             }
             break;
         default:
-            $('#create-modal').modal('show');
-            createReport(1);
+            $(activeReportModalStr).modal('show');
+            reportWizard(1);
             break;
     }
 }
@@ -413,12 +443,12 @@ function systemicValueChangeHandler(checkbox) {
 
                 let template = `
 <label>${translate('Choose value')}</label>
-<select class="form-control form-control-sm">${options}</select>
+<select name="SystemicValueId" class="form-control form-control-sm">${options}</select>
 `;
                 appendArea.html(template);
 
                 $(checkbox).parents('.col-auto').append(`<div class="custom-control custom-switch mt-2">
-        <input type="checkbox" class="custom-control-input" name="ValueVisibility" id="value-visibility-${activeReportParameterCount}">
+        <input type="checkbox" class="custom-control-input" name="SystemicValueVisibility" value="false" onchange="systemicValueVisibilityChange(this)" id="value-visibility-${activeReportParameterCount}">
         <label class="custom-control-label" for="value-visibility-${activeReportParameterCount}">${translate('Value Visibility')}</label>
     </div>`);
 
@@ -473,6 +503,10 @@ function systemicValueChangeHandler(checkbox) {
             }
         });
     }
+}
+
+function systemicValueVisibilityChange(checkbox) {
+    $(checkbox).val($(checkbox).is(':checked'));
 }
 
 function stepRemoveButtonHandler() {

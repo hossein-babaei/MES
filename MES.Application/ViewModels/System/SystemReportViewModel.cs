@@ -54,16 +54,52 @@ namespace MES.Application.ViewModels.System
         [Required(ErrorMessage = "Filling {0} is required.")]
         public long SystemReportQueryDataId { get; set; }
 
-        public List<SystemReportParameterDetailViewModel> Parameters { get; set; }
+        public List<SystemReportDataParameterDetailViewModel> Parameters { get; set; }
     }
 
-    public class SystemReportParameterDetailViewModel
+    public class EditSystemReportViewModel
+    {
+        public long Id { get; set; }
+
+        [Display(Name = "EditSystemReportViewModel**Title")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string Title { get; set; }
+
+        [Display(Name = "EditSystemReportViewModel**ReportType")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public SystemReportType ReportType { get; set; }
+
+        [Display(Name = "EditSystemReportViewModel**ReportDataType")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public SystemReportDataType ReportDataType { get; set; }
+
+        [Display(Name = "EditSystemReportViewModel**SystemReportConnectionId")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public long SystemReportConnectionId { get; set; }
+
+        public string SystemReportConnectionTitle { get; set; }
+
+        [Display(Name = "EditSystemReportViewModel**SystemReportQueryDataId")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        public long SystemReportQueryDataId { get; set; }
+
+        public string SystemReportQueryDataTitle { get; set; }
+
+        public string RowId { get; set; }
+
+        public List<SystemReportDataParameterDetailViewModel> Parameters { get; set; }
+    }
+
+    public class SystemReportDataParameterDetailViewModel
     {
         public string RowId { get; set; }
         public long SystemReportParameterId { get; set; }
         public int Sequence { get; set; }
         public string FilterColumn { get; set; }
         public string DefaultValue { get; set; }
+        public long? SystemicValueId { get; set; }
+        public bool SystemicValueVisibility { get; set; }
         public ReportFilterOperator FilterOperator { get; set; }
     }
 
