@@ -106,6 +106,15 @@ const SystemReportDataType =
 }
 Object.freeze(SystemReportDataType);
 
+const SystemReportParameterType = {
+    'List': 0,
+    'Numberbox': 1,
+    'Datepicker': 2,
+    'Lookup': 3,
+    'Textbox': 4
+}
+Object.freeze(SystemReportParameterType);
+
 const ReportFilterOperator =
 {
     'Contains': 0,

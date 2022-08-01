@@ -95,6 +95,9 @@ namespace MES.Application.ViewModels.System
     {
         public string RowId { get; set; }
         public long SystemReportParameterId { get; set; }
+        public string SystemReportParameterTitle { get; set; }
+        public SystemReportParameterType SystemReportParameterType { get; set; }
+        public string SystemReportParameterTypeTitle { get; set; }
         public int Sequence { get; set; }
         public string FilterColumn { get; set; }
         public string DefaultValue { get; set; }

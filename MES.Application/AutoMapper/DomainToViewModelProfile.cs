@@ -166,7 +166,10 @@ namespace MES.Application.AutoMapper
             CreateMap<SystemReportConnection, SystemReportConnectionViewModel>();
 
             CreateMap<SystemReportDataParameter, SystemReportDataParameterViewModel>();
-            CreateMap<SystemReportDataParameter, SystemReportDataParameterDetailViewModel>();
+            CreateMap<SystemReportDataParameter, SystemReportDataParameterDetailViewModel>()
+                .ForMember(dto => dto.SystemReportParameterTitle, conf => conf.MapFrom(a => a.SystemReportParameter.Title))
+                .ForMember(dto => dto.SystemReportParameterType, conf => conf.MapFrom(a => a.SystemReportParameter.ParameterType))
+                .ForMember(dto => dto.SystemReportParameterTypeTitle, conf => conf.MapFrom(a => a.SystemReportParameter.ParameterType.ToString()));
 
             CreateMap<SystemReportDataParameterSystemicValue, SystemReportDataParameterSystemicValueViewModel>();
 

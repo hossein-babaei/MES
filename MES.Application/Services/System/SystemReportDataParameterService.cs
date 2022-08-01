@@ -41,7 +41,7 @@ namespace MES.Application.Services.System
 
         public async Task<List<SystemReportDataParameterDetailViewModel>> GetReportDataParamterList(long reportId)
         {
-            return await _repository.Get().Where(a => a.SystemReportId.Equals(reportId))
+            return await _repository.Get().Include(a => a.SystemReportParameter).Where(a => a.SystemReportId.Equals(reportId))
                 .ProjectTo<SystemReportDataParameterDetailViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.Sequence).ToListAsync();
         }
     }

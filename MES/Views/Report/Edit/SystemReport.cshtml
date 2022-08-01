@@ -20,7 +20,7 @@
             </div>
 
             <form data-model="@nameof(EditSystemReportViewModel)" asp-action="EditSystemReport" data-valid="1" method="post" id="edit-form" autocomplete="off">
-                <input asp-for="Id" type="hidden" />
+                <input asp-for="Id" type="hidden" value="@Model.Id" />
                 <div class="step-1">
                     <div class="row d-flex align-items-end">
 
