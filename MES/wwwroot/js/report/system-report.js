@@ -381,9 +381,11 @@ function reportWizard(step) {
                             let minimizedParams = [];
                             $.each(r, (i, v) => {
 
+                                // making hidden form template with values from server
                                 let formTemplate = $.parseHTML(reportParameterLookupTemplate);
                                 formTemplate = $($.parseHTML($(formTemplate).html().trim())).removeAttr('class');
 
+                                formTemplate.append(`<input type="hidden" name="RowId" value="${v.RowId}" />`);
                                 formTemplate.find('#Sequence').attr('value', v.Sequence);
                                 formTemplate.find('#SystemReportParameterId').attr('value', v.SystemReportParameterId);
                                 formTemplate.find('#SystemReportParameterId').next().next().attr('value', v.SystemReportParameterTitle);
@@ -401,6 +403,12 @@ function reportWizard(step) {
                                     });
                                 }
                                 formTemplate.find('select[name=FilterColumn]').html(options);
+
+                                let filterColumnOptions = formTemplate.find('select[name=FilterColumn] option'),
+                                    filterOperatorOptions = formTemplate.find('#FilterOperator option');
+
+                                organizeFilterColumnsAndOptions(filterColumnOptions, filterOperatorOptions, v.SystemReportParameterTypeTitle);
+
                                 formTemplate.find('#FilterOperator').attr('value', v.FilterOperator);
                                 formTemplate.find(`#FilterOperator option[value=${v.FilterOperator}]`).attr('selected', 'selected');
 
@@ -408,22 +416,57 @@ function reportWizard(step) {
                                 if (v.SystemicValueId != null)
                                     isSystemic = true;
 
-
+                                //bottom section of form depends on IsSystemic or not
                                 if (isSystemic) {
                                     formTemplate.find('> .row').append(`
 <input type="hidden" value="${v.SystemReportParameterTypeTitle}" id="parameter-type" />
 <div class="form-group col-auto">
         <div class="custom-control custom-switch">
-            <input type="checkbox" class="custom-control-input" name="IsSystemic-${i}" id="isSystemic-${i}" checked="checked" onchange="systemicValueChangeHandler(this)">
-            <label class="custom-control-label" for="isSystemic">${translate('Systemic Value')}</label>
+            <input type="checkbox" class="custom-control-input" name="IsSystemic" id="isSystemic-${i}" checked="checked" onchange="systemicValueChangeHandler(this)">
+            <label class="custom-control-label" for="isSystemic-${i}">${translate('Systemic Value')}</label>
+        </div>
+        <div class="custom-control custom-switch mt-2">
+            <input type="checkbox" class="custom-control-input" name="SystemicValueVisibility" ${v.SystemicValueVisibility ? `checked` : ``} value="${v.SystemicValueVisibility ? true : false}" onchange="systemicValueVisibilityChange(this)" id="value-visibility-${i}">
+            <label class="custom-control-label" for="value-visibility-${i}">${translate('Value Visibility')}</label>
         </div>
     </div>
-<div class="custom-control custom-switch mt-2">
-        <input type="checkbox" class="custom-control-input" name="SystemicValueVisibility" ${v.SystemicValueVisibility ? `checked` : ``} value="${v.SystemicValueVisibility ? true : false}" onchange="systemicValueVisibilityChange(this)" id="value-visibility-${i}">
-        <label class="custom-control-label" for="value-visibility-${i}">${translate('Value Visibility')}</label>
-    </div>
-
 `);
+
+                                    let appendArea = formTemplate.find('> .row');
+                                    $.ajax({
+                                        type: 'Post',
+                                        async: false,
+                                        url: '/Report/GetReportDataParameterSystemicValueByParameterId',
+                                        data: {
+                                            'reportParameterId': v.SystemReportParameterId
+                                        },
+                                        dataType: 'json',
+                                        beforeSend: function () {
+                                            blockUserAction();
+                                        },
+                                        success: function (r) {
+
+                                            let options = '';
+                                            $.each(r, (i, v) => {
+                                                options += `<option value="${v.Id}">${v.ValueTitle}</option>`;
+                                            });
+
+                                            let template = `
+<div class="form-group col">
+<label>${translate('Choose value')}</label>
+<select name="SystemicValueId" class="form-control form-control-sm">${options}</select>
+</div>
+`;
+                                            appendArea.append(template);
+
+                                        },
+                                        error: function (e) {
+                                            notify(e.responseText, 'error');
+                                        },
+                                        complete: function () {
+                                            blockUserAction();
+                                        }
+                                    });
                                 } else {
                                     let type = v.SystemReportParameterType;
                                     formTemplate.find('> .row').append(`
@@ -462,17 +505,13 @@ ${(type != SystemReportParameterType.List && type != SystemReportParameterType.L
 
                                 let data = new ReportParameterModel(v.Sequence, v.SystemReportParameterId, v.FilterColumn, v.FilterOperator, isSystemic, v.DefaultValue, v.SystemReportParameterTypeTitle);
 
-                                minimizedParams.push({ 'Template': makeMinimizedReportParameter(`<form>${formTemplate.html()}</form>`, data, v.SystemReportParameterTitle), 'HasDatepicker': v.SystemReportParameterType == SystemReportParameterType.Datepicker ? true : false });
+                                minimizedParams.push(makeMinimizedReportParameter(`<form>${formTemplate.html()}</form>`, data, v.SystemReportParameterTitle));
                             });
 
                             let paramAppendArea = appendArea.find('#parameters');
                             $.each(minimizedParams, (i, v) => {
                                 activeReportParameterCount++;
-                                paramAppendArea.append(v.Template);
-
-                                if (v.HasDatepicker == SystemReportParameterType.Datepicker)
-                                    initializeDateTimePicker(DateTimePickerType.date, paramAppendArea.find('.date-picker'));
-
+                                paramAppendArea.append(v);
                             });
                             $('<hr />').insertBefore(paramAppendArea);
                             $('<hr class="mt-0" />').insertAfter(paramAppendArea);
@@ -483,6 +522,7 @@ ${(type != SystemReportParameterType.List && type != SystemReportParameterType.L
                     <button class="btn btn-secondary btn-sm" type="button" onclick="searchReportParameters('open')">${translate('Search')}</button>
                 </div>
 `);
+                                $(`${activeReportModalStr} .report-step-3-item #Sequence`).val(calculateSequence());
                             }
 
                         },
@@ -530,7 +570,10 @@ function submitWizard() {
                 blockUserAction();
             },
             success: function (r) {
-
+                showNotificationModal(r);
+                if (r.findIndex(a => a.Type > 0) == -1 && r.findIndex(a => a.Type == 0) > -1) {
+                    $(activeReportModalStr).modal('hide');
+                }
             },
             error: function (e) {
                 notify(e.responseText, 'error');
@@ -620,7 +663,7 @@ function systemicValueChangeHandler(checkbox) {
                 template.insertAfter(appendArea.find('.filter-op'));
 
                 if (template.find('.date-picker').length > 0)
-                    initializeDateTimePicker(DateTimePickerType.date, '.date-picker');
+                    initializeDateTimePicker(DateTimePickerType.date, '.date-picker', false);
 
             },
             error: function (e) {
@@ -722,6 +765,9 @@ function editMinimizedParameter(btn) {
     modal.find('.modal-title').text(translate('Edit report parameter'));
     modal.find('.modal-footer .btn-primary').attr('onclick', `saveEditMinimizedParameter('${$(btn).parents('.min-con-container').attr('id')}')`);
     modal.modal('show');
+
+    if (activeReportModalStr == '#edit-modal' && modal.find('.date-picker').length > 0)
+        initializeDateTimePicker(DateTimePickerType.date, modal.find('.date-picker'), false);
 }
 
 function saveEditMinimizedParameter(id) {
@@ -968,6 +1014,52 @@ function getFilterOperatorName(op) {
     return filterOpName;
 }
 
+function organizeFilterColumnsAndOptions(filterColumnOptions, filterOperatorOptions, parameterType) {
+    filterColumnOptions.removeClass('d-none').addClass('d-block');
+    filterOperatorOptions.removeClass('d-none').addClass('d-block');
+    switch (parameterType) {
+        case 'Lookup':
+            filterColumnOptions.filter(function (index) {
+                return $(this).data('col-type') !== 'Int64';
+            }).removeClass('d-block').addClass('d-none');
+            break;
+        case 'Textbox':
+            filterColumnOptions.filter(function (index) {
+                return $(this).data('col-type') !== 'String';
+            }).removeClass('d-block').addClass('d-none');
+            break;
+        case 'Datepicker':
+            filterColumnOptions.filter(function (index) {
+                return $(this).data('col-type') !== 'DateTime';
+            }).removeClass('d-block').addClass('d-none');
+
+            filterOperatorOptions.filter(function (index) {
+                let value = $(this).val();
+                if (value == '0' || value == '1' || value == '2')
+                    return $(this);
+            }).removeClass('d-block').addClass('d-none');
+            break;
+        case 'Numberbox':
+            filterColumnOptions.filter(function (index) {
+                return $(this).data('col-type') !== 'Int32' && $(this).data('col-type') !== 'Int16';
+            }).removeClass('d-block').addClass('d-none');
+
+            filterOperatorOptions.filter(function (index) {
+                let value = $(this).val();
+                if (value == '0' || value == '1' || value == '2')
+                    return $(this);
+            }).removeClass('d-block').addClass('d-none');
+            break;
+        case 'List':
+            filterColumnOptions.filter(function (index) {
+                return $(this).data('col-type') !== 'Int32' && $(this).data('col-type') !== 'Int16';
+            }).removeClass('d-block').addClass('d-none');
+            break;
+        default:
+            break;
+    }
+}
+
 //data is ReportParameterModel
 function makeMinimizedReportParameter(formTemplate, data, parameterTitle) {
 
@@ -1039,54 +1131,12 @@ function lookupChangeHandler(reportParameterId, itemContainer) {
                 template.insertAfter(appendArea);
 
             if (template.find('.date-picker').length > 0)
-                initializeDateTimePicker(DateTimePickerType.date, '.date-picker');
+                initializeDateTimePicker(DateTimePickerType.date, '.date-picker', false);
 
             //filtering filter column select options based on selected parameter type
             let paramType = itemContainer.find('#parameter-type').val();
 
-            filterColumnOptions.removeClass('d-none').addClass('d-block');
-            filterOperatorOptions.removeClass('d-none').addClass('d-block');
-            switch (paramType) {
-                case 'Lookup':
-                    filterColumnOptions.filter(function (index) {
-                        return $(this).data('col-type') !== 'Int64';
-                    }).removeClass('d-block').addClass('d-none');
-                    break;
-                case 'Textbox':
-                    filterColumnOptions.filter(function (index) {
-                        return $(this).data('col-type') !== 'String';
-                    }).removeClass('d-block').addClass('d-none');
-                    break;
-                case 'Datepicker':
-                    filterColumnOptions.filter(function (index) {
-                        return $(this).data('col-type') !== 'DateTime';
-                    }).removeClass('d-block').addClass('d-none');
-
-                    filterOperatorOptions.filter(function (index) {
-                        let value = $(this).val();
-                        if (value == '0' || value == '1' || value == '2')
-                            return $(this);
-                    }).removeClass('d-block').addClass('d-none');
-                    break;
-                case 'Numberbox':
-                    filterColumnOptions.filter(function (index) {
-                        return $(this).data('col-type') !== 'Int32' && $(this).data('col-type') !== 'Int16';
-                    }).removeClass('d-block').addClass('d-none');
-
-                    filterOperatorOptions.filter(function (index) {
-                        let value = $(this).val();
-                        if (value == '0' || value == '1' || value == '2')
-                            return $(this);
-                    }).removeClass('d-block').addClass('d-none');
-                    break;
-                case 'List':
-                    filterColumnOptions.filter(function (index) {
-                        return $(this).data('col-type') !== 'Int32' && $(this).data('col-type') !== 'Int16';
-                    }).removeClass('d-block').addClass('d-none');
-                    break;
-                default:
-                    break;
-            }
+            organizeFilterColumnsAndOptions(filterColumnOptions, filterOperatorOptions, paramType);
 
             //set all options selected attribute to false
             filterColumnOptions.attr('selected', false);

@@ -12,6 +12,8 @@ namespace MES.Application.Interfaces.System
     {
         public Task<List<PresentationNotifierModel>> CreateSystemReport(CreateSystemReportViewModel input);
 
+        public Task<List<PresentationNotifierModel>> EditSystemReport(EditSystemReportViewModel input);
+
         public Task<IPagedList<SystemReportManagementViewModel>> GetAll(int pageNumber, int pageSize);
 
         public Task<IPagedList<SystemReportManagementViewModel>> GetAll(PagedListRequestModel requestModel);

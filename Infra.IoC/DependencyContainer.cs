@@ -446,6 +446,7 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<EditSystemReportCommand, List<PresentationNotifierModel>>, EditSystemReportHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemReportCommand, List<PresentationNotifierModel>>, DeleteSystemReportHandler>();
             services.AddScoped<IRequestHandler<CreateSystemReportCustomCommand, List<PresentationNotifierModel>>, CreateSystemReportCustomHandler>();
+            services.AddScoped<IRequestHandler<EditSystemReportCustomCommand, List<PresentationNotifierModel>>, EditSystemReportCustomHandler>();
 
             services.AddScoped<IRequestHandler<CreateSystemSecurityRolePermissionCommand, List<PresentationNotifierModel>>, CreateSystemSecurityRolePermissionHandler>();
             services.AddScoped<IRequestHandler<EditSystemSecurityRolePermissionCommand, List<PresentationNotifierModel>>, EditSystemSecurityRolePermissionHandler>();

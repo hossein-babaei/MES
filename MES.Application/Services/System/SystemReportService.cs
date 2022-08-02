@@ -42,14 +42,45 @@ namespace MES.Application.Services.System
                 ReportType = input.ReportType,
                 SystemReportConnectionId = input.SystemReportConnectionId,
                 SystemReportQueryDataId = input.SystemReportQueryDataId,
-                Parameters = new List<Domain.Commands.System.SystemReport.Custom.SystemReportParameterDetailViewModel>(),
+                Parameters = new List<SystemReportParameterDetailCommand>(),
                 Title = input.Title
             };
 
             foreach (var item in input.Parameters)
             {
-                command.Parameters.Add(new Domain.Commands.System.SystemReport.Custom.SystemReportParameterDetailViewModel
+                command.Parameters.Add(new SystemReportParameterDetailCommand
                 {
+                    DefaultValue = item.DefaultValue,
+                    FilterColumn = item.FilterColumn,
+                    FilterOperator = item.FilterOperator,
+                    Sequence = item.Sequence,
+                    SystemicValueId = item.SystemicValueId,
+                    SystemicValueVisibility = item.SystemicValueVisibility,
+                    SystemReportParameterId = item.SystemReportParameterId
+                });
+            }
+
+            return await _bus.SendCommand(command);
+        }
+
+        public async Task<List<PresentationNotifierModel>> EditSystemReport(EditSystemReportViewModel input)
+        {
+            var command = new EditSystemReportCustomCommand
+            {
+                Id = input.Id,
+                ReportDataType = input.ReportDataType,
+                ReportType = input.ReportType,
+                SystemReportConnectionId = input.SystemReportConnectionId,
+                SystemReportQueryDataId = input.SystemReportQueryDataId,
+                Parameters = new List<SystemReportParameterDetailCommand>(),
+                Title = input.Title
+            };
+
+            foreach (var item in input.Parameters)
+            {
+                command.Parameters.Add(new SystemReportParameterDetailCommand
+                {
+                    RowId = item.RowId,
                     DefaultValue = item.DefaultValue,
                     FilterColumn = item.FilterColumn,
                     FilterOperator = item.FilterOperator,

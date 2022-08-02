@@ -73,6 +73,19 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "System Report Wizard Search")]
+        [ActionFunction("System Report", "PagedListRequestModel")]
+        public async Task<IActionResult> SystemReport_Search(PagedListRequestModel request)
+        {
+            var data = await _systemReportService.GetAll(request);
+
+            ViewData["Data"] = data;
+            return Ok(await _viewEngineService.RenderPartialToStringAsync
+                (ControllerContext, ViewData, "~/Views/Report/SystemReport_Search.cshtml", new SystemReportManagementViewModel(), ViewEngineDataCacheLocation.None));
+        }
+
+        [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Report Wizard")]
         [ActionFunction("System Report", "SystemReportViewModel")]
@@ -83,15 +96,12 @@ namespace MES.Mvc.Controllers
             {
                 await SaveChanges();
                 result.Add(SuccessMessage());
-                TempData.Put("NotificationList", result);
             }
             catch (Exception e)
             {
                 result.Add(ExceptionMessage(e.Message));
-                TempData.Put("NotificationList", result);
             }
-
-            return Redirect(Request.Headers["Referer"].ToString());
+            return Json(result);
         }
 
         [HttpGet]
@@ -104,6 +114,27 @@ namespace MES.Mvc.Controllers
 
             return Ok(await _viewEngineService.RenderPartialToStringAsync
                 (ControllerContext, ViewData, "~/Views/Report/Edit/SystemReport.cshtml", item, ViewEngineDataCacheLocation.None));
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.PostUpdate)]
+        [Display(Name = "Save Edit System Report Wizard")]
+        [ActionFunction("System Report", "SystemReportParameterViewModel")]
+        public async Task<IActionResult> EditSystemReport(EditSystemReportViewModel input)
+        {
+            var result = TranslateMessage(await _systemReportService.EditSystemReport(input));
+
+            try
+            {
+                await SaveChanges();
+                result.Add(SuccessMessage());
+            }
+            catch (Exception e)
+            {
+                result.Add(ExceptionMessage(e.Message));
+            }
+
+            return Json(result);
         }
 
         [HttpPost]
