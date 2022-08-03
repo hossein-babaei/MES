@@ -34,6 +34,11 @@ namespace MES.Application.Services.System
             _globalSearchService = globalSearchService;
         }
 
+        public async Task<List<PresentationNotifierModel>> CopyReport(string id)
+        {
+            return await _bus.SendCommand(new CopySystemReportCommand { RowId = id });
+        }
+
         public async Task<List<PresentationNotifierModel>> CreateSystemReport(CreateSystemReportViewModel input)
         {
             var command = new CreateSystemReportCustomCommand
@@ -109,6 +114,11 @@ namespace MES.Application.Services.System
         {
             return await _repository.Get().Include(a => a.SystemReportQueryData).Include(a => a.SystemReportConnection).Where(a => a.RowId.Equals(rowId))
                 .ProjectTo<EditSystemReportViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();
+        }
+
+        public async Task<string> GetLastReportRowId()
+        {
+            return await _repository.Get().Where(a => a.Title.Contains("-Copy")).OrderByDescending(a => a.Id).Select(a => a.RowId).FirstOrDefaultAsync();
         }
     }
 }

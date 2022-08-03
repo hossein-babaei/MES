@@ -28,6 +28,7 @@ namespace MES.Application.ViewModels.System
         [Display(Name = "SystemReportViewModel**SystemReportQueryDataId")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public long SystemReportQueryDataId { get; set; }
+        public long SystemFunctionId { get; set; }
         public string RowId { get; set; }
     }
 

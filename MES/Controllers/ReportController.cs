@@ -155,6 +155,28 @@ namespace MES.Mvc.Controllers
         {
             return Json(await _systemReportDataParameterService.GetReportDataParamterList(reportId));
         }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Copy Existing Report")]
+        [ActionFunction("System Report")]
+        public async Task<IActionResult> CopyReport(string id)
+        {
+            var result = TranslateMessage(await _systemReportService.CopyReport(id));
+
+            try
+            {
+                await SaveChanges();
+                result.Add(SuccessMessage());
+            }
+            catch (Exception e)
+            {
+                result.Add(ExceptionMessage(e.Message));
+            }
+
+            TempData["ShowEditModal"] = await _systemReportService.GetLastReportRowId();
+            return Redirect(Request.Headers["Referer"].ToString());
+        }
         #endregion
 
         #region SystemReportConnection

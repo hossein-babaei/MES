@@ -11,6 +11,8 @@
 }
 
 let selectedQueryDataProperties = [],
+    systemNavigationMapTypes = [],
+    systemNavigationMaps = [],
     initialReportParameters,
     activeReportModalStr = '',
     activeConnectionId = 0,
@@ -210,12 +212,12 @@ function addNewReportParameter(btn) {
     //stepRemoveButtonHandler();
 }
 
-function createReport() {
+async function createReport() {
     activeReportModalStr = '#create-modal';
-    reportWizard(0)
+    await reportWizard(0)
 }
 
-function reportWizard(step) {
+async function reportWizard(step) {
 
     let form = $(`${activeReportModalStr} .modal-body > form`),
         progress = $(`${activeReportModalStr} .progress`),
@@ -246,9 +248,27 @@ function reportWizard(step) {
 
             if (form.valid()) {
 
+                $.validator.setDefaults({ ignore: '' });
+
+                prevBtn.replaceWith(`<button class="btn btn-secondary" type="button" onclick="reportWizard(1)">${translate('Back')}</button>`);
+                nextBtn.replaceWith(`<button class="btn btn-primary" type="button" onclick="reportWizard(3)">${translate('Next')}</button>`);
+
+                progress.prev().text(translate('Step 2'));
+                progress.find('.two').show();
+                progress.find('.three').hide();
+
+                form.find('> div').not('.step-2').hide();
+                $(`${activeReportModalStr} #step-3`).hide();
+                if (form.find('.step-2').length == 0) {
+                    form.append($('#query-type-step-2').html());
+                    form.find('.step-2 input').attr('value', null);
+                }
+                else
+                    form.find('.step-2').show();
+
                 if (activeReportModalStr == '#create-modal') {
                     //getting single connection info ready for user (pre selected)
-                    $.ajax({
+                    await $.ajax({
                         type: 'Post',
                         url: '/Report/GetReportWizardSingleConnection',
                         data: {},
@@ -271,24 +291,6 @@ function reportWizard(step) {
                     });
                 }
 
-                $.validator.setDefaults({ ignore: '' });
-
-                prevBtn.replaceWith(`<button class="btn btn-secondary" type="button" onclick="reportWizard(1)">${translate('Back')}</button>`);
-                nextBtn.replaceWith(`<button class="btn btn-primary" type="button" onclick="reportWizard(3)">${translate('Next')}</button>`);
-
-                progress.prev().text(translate('Step 2'));
-                progress.find('.two').show();
-                progress.find('.three').hide();
-
-                form.find('> div').not('.step-2').hide();
-                $(`${activeReportModalStr} #step-3`).hide();
-                if (form.find('.step-2').length == 0) {
-                    form.append($('#query-type-step-2').html());
-                    form.find('.step-2 input').attr('value', null);
-                }
-                else
-                    form.find('.step-2').show();
-
                 form.data('validator', null);
                 $.validator.unobtrusive.parse(form);
             }
@@ -298,7 +300,7 @@ function reportWizard(step) {
 
             if (form.valid()) {
                 prevBtn.attr('onclick', 'reportWizard(2)');
-                nextBtn.replaceWith(`<button class="btn btn-primary" type="button" onclick="submitWizard()">${translate('Submit')}</button>`);
+                nextBtn.replaceWith(`<button class="btn btn-primary" type="button" onclick="reportWizard(4)">${translate('Submit')}</button>`);
 
                 progress.prev().text(translate('Step 3'));
                 progress.find('.three').show();
@@ -330,7 +332,7 @@ function reportWizard(step) {
 
                 activeConnectionId = form.find('#SystemReportConnectionId').val();
                 if (selectedQueryDataProperties.findIndex(a => a.ConnectionId == activeConnectionId) == -1) {
-                    $.ajax({
+                    await $.ajax({
                         type: 'Post',
                         url: '/Report/GetQueryProperties',
                         data: {
@@ -366,7 +368,7 @@ function reportWizard(step) {
                 }
 
                 if (activeReportModalStr == '#edit-modal' && $(`${activeReportModalStr} #step-3 hr`).length == 0) {
-                    $.ajax({
+                    await $.ajax({
                         type: 'Post',
                         url: '/Report/GetReportDataParamterList',
                         data: {
@@ -376,10 +378,10 @@ function reportWizard(step) {
                         beforeSend: function () {
                             blockUserAction();
                         },
-                        success: function (r) {
+                        success: async function (r) {
 
                             let minimizedParams = [];
-                            $.each(r, (i, v) => {
+                            $.each(r, async (i, v) => {
 
                                 // making hidden form template with values from server
                                 let formTemplate = $.parseHTML(reportParameterLookupTemplate);
@@ -433,9 +435,8 @@ function reportWizard(step) {
 `);
 
                                     let appendArea = formTemplate.find('> .row');
-                                    $.ajax({
+                                    await $.ajax({
                                         type: 'Post',
-                                        async: false,
                                         url: '/Report/GetReportDataParameterSystemicValueByParameterId',
                                         data: {
                                             'reportParameterId': v.SystemReportParameterId
@@ -538,9 +539,72 @@ ${(type != SystemReportParameterType.List && type != SystemReportParameterType.L
                 appendArea.show();
             }
             break;
+        case 4:
+            let result = true; //submitWizard();
+            if (result != false) {
+                //$.each(result, (i, v) => {
+                //    notify(v.Description, v.Type == 0 ? 'success' : 'error');
+                //});
+
+                let appendArea = $(`${activeReportModalStr} #step-4`);
+
+                prevBtn.replaceWith(`<button class="btn btn-secondary" type="button" onclick="reportWizard(3)">${translate('Back')}</button>`);
+                nextBtn.replaceWith(`<button class="btn btn-primary" type="button" onclick="reportWizard(3)">${translate('Finalize')}</button>`);
+
+                progress.prev().text(translate('Step 4'));
+                progress.find('.four').show();
+
+                $(`${activeReportModalStr} #step-3`).hide();
+                $(`${activeReportModalStr} #step-4`).show();
+
+                if (systemNavigationMapTypes.length == 0) {
+                    await $.ajax({
+                        type: 'Post',
+                        url: '/NavigationMap/GetNavigationMapTypeListJson',
+                        data: {},
+                        dataType: 'JSON',
+                        beforeSend: function () {
+                            blockUserAction();
+                        },
+                        success: function (r) {
+                            systemNavigationMapTypes.push(r);
+                        },
+                        error: function (e) {
+                            notify(e.responseText, 'error');
+                        },
+                        complete: function () {
+                            blockUserAction();
+                        }
+                    });
+                }
+                if (systemNavigationMaps.length == 0) {
+                    await $.ajax({
+                        type: 'Post',
+                        url: '/NavigationMap/GetNavigationMapListJson',
+                        data: {},
+                        dataType: 'JSON',
+                        beforeSend: function () {
+                            blockUserAction();
+                        },
+                        success: function (r) {
+                            systemNavigationMaps.push(r);
+                        },
+                        error: function (e) {
+                            notify(e.responseText, 'error');
+                        },
+                        complete: function () {
+                            blockUserAction();
+                        }
+                    });
+                }
+
+                console.log(systemNavigationMapTypes);
+                console.log(systemNavigationMaps);
+            }
+            break;
         default:
             $(activeReportModalStr).modal('show');
-            reportWizard(1);
+            await reportWizard(1);
             break;
     }
 }
@@ -567,22 +631,21 @@ function submitWizard() {
             },
             dataType: 'JSON',
             beforeSend: function () {
-                blockUserAction();
+                preloader();
             },
             success: function (r) {
-                showNotificationModal(r);
-                if (r.findIndex(a => a.Type > 0) == -1 && r.findIndex(a => a.Type == 0) > -1) {
-                    $(activeReportModalStr).modal('hide');
-                }
+                return r;
             },
             error: function (e) {
                 notify(e.responseText, 'error');
+                return false;
             },
             complete: function () {
-                blockUserAction();
+                preloader();
             }
         });
-    }
+    } else 
+        return false;
 }
 
 function systemicValueChangeHandler(checkbox) {
@@ -1076,28 +1139,6 @@ function makeMinimizedReportParameter(formTemplate, data, parameterTitle) {
             </div>`;
 }
 
-$(document).on('change', '#edit-condition-modal input[name=SystemReportParameterId]', function () {
-
-    let reportParameterId = $(this).val(),
-        itemContainer = $(this).parents('.modal-body');
-
-    lookupChangeHandler(reportParameterId, itemContainer);
-});
-
-$(document).on('change', '.step-3 input[name=SystemReportParameterId]', function () {
-
-    let reportParameterId = $(this).val(),
-        itemContainer = $(this).parents('.report-step-3-item');
-
-    lookupChangeHandler(reportParameterId, itemContainer);
-
-    //selectedReportParameters = [];
-    //$.each($(this).parents('.step-3').find('.report-parameter'), (i, v) => {
-    //    selectedReportParameters.push(new ItemsModel('Id', 0, SystemModelPropertyRelationType.none, 'eq', `${$(v).find('input[type=hidden]').val()}`, GlobalSearchConditionType.readOnly, 'long'));
-    //});
-
-});
-
 function lookupChangeHandler(reportParameterId, itemContainer) {
 
     let appendArea = itemContainer.find('.filter-op'),
@@ -1159,6 +1200,38 @@ function lookupChangeHandler(reportParameterId, itemContainer) {
         }
     });
 }
+
+function copyReport(id) {
+    const copyModal = '#copy-modal';
+    $(`${copyModal} input`).val(id);
+    $(copyModal).modal('show');
+}
+
+function submitCopyReport() {
+    $('#copy-modal form').submit();
+}
+
+$(document).on('change', '#edit-condition-modal input[name=SystemReportParameterId]', function () {
+
+    let reportParameterId = $(this).val(),
+        itemContainer = $(this).parents('.modal-body');
+
+    lookupChangeHandler(reportParameterId, itemContainer);
+});
+
+$(document).on('change', '.step-3 input[name=SystemReportParameterId]', function () {
+
+    let reportParameterId = $(this).val(),
+        itemContainer = $(this).parents('.report-step-3-item');
+
+    lookupChangeHandler(reportParameterId, itemContainer);
+
+    //selectedReportParameters = [];
+    //$.each($(this).parents('.step-3').find('.report-parameter'), (i, v) => {
+    //    selectedReportParameters.push(new ItemsModel('Id', 0, SystemModelPropertyRelationType.none, 'eq', `${$(v).find('input[type=hidden]').val()}`, GlobalSearchConditionType.readOnly, 'long'));
+    //});
+
+});
 
 $(document).on('submit', '.modal-dialog form', function (e) {
     if (e.delegateTarget.activeElement.localName != 'button')

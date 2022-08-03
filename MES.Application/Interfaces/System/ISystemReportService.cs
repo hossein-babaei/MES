@@ -10,6 +10,8 @@ namespace MES.Application.Interfaces.System
 {
     public interface ISystemReportService : IService<SystemReport, SystemReportViewModel, CreateSystemReportCommand, EditSystemReportCommand, DeleteSystemReportCommand>
     {
+        public Task<List<PresentationNotifierModel>> CopyReport(string id);
+
         public Task<List<PresentationNotifierModel>> CreateSystemReport(CreateSystemReportViewModel input);
 
         public Task<List<PresentationNotifierModel>> EditSystemReport(EditSystemReportViewModel input);
@@ -19,5 +21,7 @@ namespace MES.Application.Interfaces.System
         public Task<IPagedList<SystemReportManagementViewModel>> GetAll(PagedListRequestModel requestModel);
 
         public Task<EditSystemReportViewModel> GetEditData(string rowId);
+
+        public Task<string> GetLastReportRowId();
     }
 }

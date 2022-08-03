@@ -72,6 +72,8 @@ namespace MES.Domain.Models
 
         public ICollection<SystemFunctionModel> SystemFunctionModels_SystemFunctionId { get; set; }
 
+        public ICollection<SystemReport> SystemReports_SystemFunctionId { get; set; }
+
         [Required]
         [IgnoreProperty]
         [StringLength(36)]

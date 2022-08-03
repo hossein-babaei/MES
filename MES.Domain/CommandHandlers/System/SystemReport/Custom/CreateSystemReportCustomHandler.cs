@@ -1,9 +1,14 @@
 ﻿using AutoMapper;
 using MediatR;
 using MES.Application.Library.PresentationNotifier;
+using MES.Domain.Base.Interfaces;
 using MES.Domain.Commands.System.SystemReport.Custom;
 using MES.Domain.Interfaces.System;
+using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -14,18 +19,40 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
         private readonly IMapper _mapper;
         private readonly IPresentationNotifier _notifier;
         private readonly ISystemReportRepository _repository;
+        private readonly ISystemFunctionRepository _systemFunctionRepository;
+        private readonly ISystemRouteRepository _systemRouteRepository;
+        private readonly ISystemSubModuleRepository _systemSubModuleRepository;
+        private readonly ISystemLanguageRepository _systemLanguageRepository;
+        private readonly ISystemTranslateRepository _systemTranslateRepository;
 
-        public CreateSystemReportCustomHandler(IMapper mapper, IPresentationNotifier notifier, ISystemReportRepository repository)
+        public CreateSystemReportCustomHandler(IMapper mapper, IPresentationNotifier notifier, ISystemReportRepository repository, ISystemFunctionRepository systemFunctionRepository, ISystemRouteRepository systemRouteRepository, ISystemSubModuleRepository systemSubModuleRepository, ISystemTranslateRepository systemTranslateRepository, ISystemLanguageRepository systemLanguageRepository)
         {
             _mapper = mapper;
             _notifier = notifier;
             _repository = repository;
+            _systemFunctionRepository = systemFunctionRepository;
+            _systemRouteRepository = systemRouteRepository;
+            _systemSubModuleRepository = systemSubModuleRepository;
+            _systemTranslateRepository = systemTranslateRepository;
+            _systemLanguageRepository = systemLanguageRepository;
         }
 
         public async Task<List<PresentationNotifierModel>> Handle(CreateSystemReportCustomCommand request, CancellationToken cancellationToken)
         {
+            var func = new Models.SystemFunction
+            {
+                Code = "0",
+                CreateDate = DateTime.Now,
+                Name = request.Title,
+                SubModuleId = _systemSubModuleRepository.Get().Where(a => a.Name.Equals("System")).Select(a => a.Id).Single(),
+                ValidFrom = DateTime.Now
+            };
+
+            _systemFunctionRepository.Add(func);
+
             var item = new Models.System.SystemReport
             {
+                SystemFunction = func,
                 ReportDataType = request.ReportDataType,
                 ReportType = request.ReportType,
                 Title = request.Title,
@@ -49,6 +76,43 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
             }
 
             _repository.Add(item);
+
+            var currentTranslate = new Models.SystemTranslate();
+
+            var languages = await _systemLanguageRepository.Get().Where(a => a.IsActive).AsNoTracking().ToListAsync();
+            long currentLanguageId = languages.Where(a => a.Name.Equals(CultureInfo.CurrentCulture.Name)).Select(a => a.Id).Single();
+            foreach (var language in languages)
+                if (!await _systemTranslateRepository.Get().AnyAsync(a => a.Key == item.Title && a.LanguageId == language.Id))
+                {
+                    var translateItem = new Models.SystemTranslate
+                    {
+                        Key = item.Title,
+                        Value = currentLanguageId == language.Id ? item.Title : "",
+                        LanguageId = language.Id,
+                        Type = Application.Library.Enums.SystemTranslateTypes.NavigationMap,
+                        SystemType = Application.Library.Enums.SystemTranslateSystemTypes.NavigationMap
+                    };
+                    _systemTranslateRepository.Add(translateItem);
+
+                    if (currentLanguageId == language.Id)
+                        currentTranslate = translateItem;
+                }
+                else
+                {
+                    currentTranslate = await _systemTranslateRepository.Get().SingleOrDefaultAsync(a => a.Key == item.Title && a.LanguageId == language.Id);
+                }
+
+            _systemRouteRepository.Add(new Models.SystemRoute
+            {
+                ActionName = "Viewer",
+                ControllerName = "Report",
+                QueryString = item.RowId,
+                Type = Application.Library.Enums.SystemRouteTypes.Export,
+                SystemFunction = func,
+                DisplayName = item.Title,
+                SystemTranslate = currentTranslate
+            });
+            
             return await Task.FromResult(_notifier.GetAll());
         }
     }
