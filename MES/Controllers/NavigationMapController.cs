@@ -420,7 +420,7 @@ namespace MES.Controllers
         [ActionFunction("System Navigation Map")]
         public async Task<IActionResult> GetNavigationMapListJson()
         {
-            return Json(await _systemNavigationMapService.Get());
+            return Json(await _systemNavigationMapService.GetFolders());
         }
         #endregion
 

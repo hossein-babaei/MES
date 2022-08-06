@@ -158,6 +158,7 @@ namespace MES.Application.AutoMapper
             CreateMap<SystemNavigationMap, SystemNavigationMapViewModel>();
             CreateMap<SystemNavigationMap, SidebarNavigationMapViewModel>();
             CreateMap<SystemNavigationMap, NavigationMapPartialViewModel>();
+            CreateMap<SystemNavigationMap, SystemNavigationMapJsonViewModel>();
 
             CreateMap<SystemNavigationMapIconGallery, SystemNavigationMapIconGalleryViewModel>();
 

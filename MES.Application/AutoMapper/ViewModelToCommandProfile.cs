@@ -380,9 +380,9 @@ namespace MES.Application.AutoMapper
                 .ConstructUsing(c => new DeleteSystemFunctionCommand(c.Id));
 
             CreateMap<SystemFunctionModelViewModel, CreateSystemFunctionModelCommand>()
-                .ConstructUsing(c => new CreateSystemFunctionModelCommand(c.SystemModelId, c.SystemFunctionId));
+                .ConstructUsing(c => new CreateSystemFunctionModelCommand(c.Sequence, c.LevelNumber, c.SystemModelId, c.SystemFunctionId));
             CreateMap<SystemFunctionModelViewModel, EditSystemFunctionModelCommand>()
-                .ConstructUsing(c => new EditSystemFunctionModelCommand(c.Id, c.SystemModelId, c.SystemFunctionId));
+                .ConstructUsing(c => new EditSystemFunctionModelCommand(c.Id, c.Sequence, c.LevelNumber, c.SystemModelId, c.SystemFunctionId));
             CreateMap<SystemFunctionModelViewModel, DeleteSystemFunctionModelCommand>()
                 .ConstructUsing(c => new DeleteSystemFunctionModelCommand(c.Id));
 

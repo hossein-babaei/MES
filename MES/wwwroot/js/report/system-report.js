@@ -308,6 +308,7 @@ async function reportWizard(step) {
                 let appendArea = form.parent().find('#step-3');
 
                 form.find('> div').not('.step-3').hide();
+                $(`${activeReportModalStr} #step-4`).hide();
 
                 if (appendArea.find('.step-3').length == 0) {
                     appendArea.html(`
@@ -567,7 +568,7 @@ ${(type != SystemReportParameterType.List && type != SystemReportParameterType.L
                             blockUserAction();
                         },
                         success: function (r) {
-                            systemNavigationMapTypes.push(r);
+                            systemNavigationMapTypes = r;
                         },
                         error: function (e) {
                             notify(e.responseText, 'error');
@@ -587,7 +588,11 @@ ${(type != SystemReportParameterType.List && type != SystemReportParameterType.L
                             blockUserAction();
                         },
                         success: function (r) {
-                            systemNavigationMaps.push(r);
+                            $.each(r, (i, v) => {
+                                let treeIdSlashes = v.TreeId.split('/');
+                                v.LevelNumber = treeIdSlashes.length - 2;
+                            });
+                            systemNavigationMaps = r;
                         },
                         error: function (e) {
                             notify(e.responseText, 'error');
@@ -598,14 +603,74 @@ ${(type != SystemReportParameterType.List && type != SystemReportParameterType.L
                     });
                 }
 
-                console.log(systemNavigationMapTypes);
-                console.log(systemNavigationMaps);
+                let navigationMapTypeOptions = '';
+                $.each(systemNavigationMapTypes, (i, v) => {
+                    navigationMapTypeOptions += `<option value="${v.Id}" ${i == 0 ? 'selected="selected"' : ''}>${v.Title}</option>`;
+                });
+
+
+                appendArea.html(`<div class="row">
+    <div class="col-12">
+        <label>${translate('Navigation Map Type')}</label>
+        <select class="form-control form-control-sm" onchange="navigationMapTypeChangeHandler(this)">
+            ${navigationMapTypeOptions}
+        </select>
+    </div>
+    <div class="col-12"><hr /></div>
+    <div class="col-12" id="append-tree"></div>
+</div>`);
+
+                const defaultTypeId = systemNavigationMapTypes[0].Id,
+                    templateResult = createNavigationMapTreeForWizard(systemNavigationMaps.filter(a => a.TypeId == defaultTypeId && a.ParentId == 0), defaultTypeId);
+                appendArea.find('#append-tree').html(`<div id="tree-${defaultTypeId}">${templateResult}</div>`);
             }
             break;
         default:
             $(activeReportModalStr).modal('show');
             await reportWizard(1);
             break;
+    }
+}
+
+function createNavigationMapTreeForWizard(navigationMapList, typeId) {
+    let treeTemplate = '';
+
+    $.each(navigationMapList, (i, v) => {
+        let directChilds = systemNavigationMaps.filter(a => a.TypeId == typeId && a.ParentId == v.Id && a.LevelNumber == v.LevelNumber + 1);
+        treeTemplate += `<div class="n-tree-node" data-id="${v.Id}">
+            <div style="margin-${isRtl == 0 ? 'left' : 'right'}: ${(v.LevelNumber - 1) * 10}px;">
+                ${directChilds.length > 0 ? `<span class="pointer fa fa-caret-down" onclick="toggleNavTreeNode(this, ${typeId})"></span>` : ''}
+                <span class="n-tree-title pointer ${isRtl == 0 ? 'ml-2' : 'mr-2'}" onclick="setActiveNode(this)">${v.Title} ${directChilds.length > 0 ? `<span class="xs">(${directChilds.length})</span>` : ''}</span>
+                ${directChilds.length > 0 ? createNavigationMapTreeForWizard(directChilds, typeId) : ''}
+            </div>
+        </div>`;
+    });
+
+    return treeTemplate;
+}
+
+function toggleNavTreeNode(t) {
+    $(t).toggleClass('fa-caret-down').toggleClass(isRtl == 0 ? 'fa-caret-right' : 'fa-caret-left');
+    $(t).parent().find('> .n-tree-node').slideToggle(100);
+}
+
+function setActiveNode(t, typeId) {
+    $(`${activeReportModalStr} #tree-${typeId} .n-tree-title`).removeClass('active');
+    $(t).addClass('active');
+}
+
+function navigationMapTypeChangeHandler(select) {
+    let typeId = $(select).val(),
+        tree = $(`${activeReportModalStr} #tree-${typeId}`),
+        appendArea = $(`${activeReportModalStr} #append-tree`);
+
+    if (tree.length > 0) {
+        appendArea.find('> div').hide();
+        tree.show();
+    } else {
+        templateResult = createNavigationMapTreeForWizard(systemNavigationMaps.filter(a => a.TypeId == typeId && a.ParentId == 0), typeId);
+        appendArea.find('> div').hide();
+        appendArea.append(`<div id="tree-${typeId}">${templateResult}</div>`);
     }
 }
 

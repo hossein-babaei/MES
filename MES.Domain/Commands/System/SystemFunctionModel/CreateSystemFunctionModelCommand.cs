@@ -7,8 +7,10 @@
 
         }
 
-        public CreateSystemFunctionModelCommand(long systemModelId, long systemFunctionId)
+        public CreateSystemFunctionModelCommand(int sequence, int levelNumber, long systemModelId, long systemFunctionId)
         {
+            Sequence = sequence;
+            LevelNumber = levelNumber;
             SystemModelId = systemModelId;
             SystemFunctionId = systemFunctionId;
         }

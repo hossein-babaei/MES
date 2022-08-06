@@ -150,6 +150,12 @@ namespace MES.Application.Services.System
                 .ProjectTo<NavigationMapSearchViewModel>(_autoMapper.ConfigurationProvider).Distinct().ToListAsync();
         }
 
+        public async Task<List<SystemNavigationMapJsonViewModel>> GetFolders()
+        {
+            return await _repository.Get().AsNoTracking().Where(a => a.Type == NavigationMapTypes.Folder)
+                .ProjectTo<SystemNavigationMapJsonViewModel>(_autoMapper.ConfigurationProvider).ToListAsync();
+        }
+
         public async Task<List<NavigationMapWithTranslateViewModel>> GetTreeData(long languageId, long typeId)
         {
             var data = await _repository.NavigationMapTreeData(languageId, typeId)

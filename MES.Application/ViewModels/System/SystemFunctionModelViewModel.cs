@@ -5,6 +5,8 @@ namespace MES.Application.ViewModels.System
     public class SystemFunctionModelViewModel
     {
         public long Id { get; set; }
+        public int Sequence { get; set; }
+        public int LevelNumber { get; set; }
         public long SystemFunctionId { get; set; }
         public long SystemModelId { get; set; }
     }

@@ -1349,7 +1349,10 @@ table.sortable td.edited::after {
     z-index: 2000
 }
 
-
+.n-tree-node .active {
+    color: dodgerblue;
+    font-weight: bold
+}
 
 
 
