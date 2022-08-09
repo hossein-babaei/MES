@@ -88,13 +88,21 @@ namespace MES.Mvc.Controllers
         [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Report Wizard")]
-        [ActionFunction("System Report", "SystemReportViewModel")]
+        [ActionFunction("System Report", "CreateSystemReportViewModel")]
         public async Task<IActionResult> CreateSystemReport(CreateSystemReportViewModel input)
         {
             var result = TranslateMessage(await _systemReportService.CreateSystemReport(input));
             try
             {
-                await SaveChanges();
+                await SaveChangesWhitoutDataChangesAlert();
+
+                result.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
+                {
+                    Title = "RowId",
+                    Description = await _systemReportService.GetLastReportRowId(),
+                    Type = ViewNotificationTypes.notification
+                });
+
                 result.Add(SuccessMessage());
             }
             catch (Exception e)
@@ -102,6 +110,30 @@ namespace MES.Mvc.Controllers
                 result.Add(ExceptionMessage(e.Message));
             }
             return Json(result);
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Create System Report Navigation Map")]
+        [ActionFunction("System Report", "SystemReportViewModel")]
+        public async Task<IActionResult> CreateSystemReportNavigationMap(string reportRowId, List<CreateSystemReportNavigationMapViewModel> input)
+        {
+            var result = await _systemReportService.SystemReportNavigationMap(reportRowId, input);
+
+            try
+            {
+                await SaveChangesWhitoutDataChangesAlert();
+
+                result.Add(SuccessMessage());
+                TempData.Put("NotificationList", result);
+            }
+            catch (Exception e)
+            {
+                result.Add(ExceptionMessage(e.Message));
+                TempData.Put("NotificationList", result);
+                return Json(false);
+            }
+            return Json(true);
         }
 
         [HttpGet]
@@ -174,7 +206,7 @@ namespace MES.Mvc.Controllers
                 result.Add(ExceptionMessage(e.Message));
             }
 
-            TempData["ShowEditModal"] = await _systemReportService.GetLastReportRowId();
+            TempData["ShowEditModal"] = await _systemReportService.GetLastReportCopyRowId();
             return Redirect(Request.Headers["Referer"].ToString());
         }
         #endregion

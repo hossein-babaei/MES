@@ -127,4 +127,10 @@ namespace MES.Application.ViewModels.System
         public string ReportQueryDataTitle { get; set; }
         public string RowId { get; set; }
     }
+
+    public class CreateSystemReportNavigationMapViewModel
+    {
+        public long Id { get; set; }
+        public long TypeId { get; set; }
+    }
 }

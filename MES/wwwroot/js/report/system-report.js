@@ -382,8 +382,9 @@ async function reportWizard(step) {
                         success: async function (r) {
 
                             let minimizedParams = [];
-                            $.each(r, async (i, v) => {
 
+                            let i = 0;
+                            for (let v of r) {
                                 // making hidden form template with values from server
                                 let formTemplate = $.parseHTML(reportParameterLookupTemplate);
                                 formTemplate = $($.parseHTML($(formTemplate).html().trim())).removeAttr('class');
@@ -446,11 +447,11 @@ async function reportWizard(step) {
                                         beforeSend: function () {
                                             blockUserAction();
                                         },
-                                        success: function (r) {
+                                        success: function (r2) {
 
                                             let options = '';
-                                            $.each(r, (i, v) => {
-                                                options += `<option value="${v.Id}">${v.ValueTitle}</option>`;
+                                            $.each(r2, (i2, v2) => {
+                                                options += `<option value="${v2.Id}">${v2.ValueTitle}</option>`;
                                             });
 
                                             let template = `
@@ -508,7 +509,9 @@ ${(type != SystemReportParameterType.List && type != SystemReportParameterType.L
                                 let data = new ReportParameterModel(v.Sequence, v.SystemReportParameterId, v.FilterColumn, v.FilterOperator, isSystemic, v.DefaultValue, v.SystemReportParameterTypeTitle);
 
                                 minimizedParams.push(makeMinimizedReportParameter(`<form>${formTemplate.html()}</form>`, data, v.SystemReportParameterTitle));
-                            });
+
+                                i++;
+                            }
 
                             let paramAppendArea = appendArea.find('#parameters');
                             $.each(minimizedParams, (i, v) => {
@@ -541,16 +544,21 @@ ${(type != SystemReportParameterType.List && type != SystemReportParameterType.L
             }
             break;
         case 4:
-            let result = true; //submitWizard();
+            //$(`${activeReportModalStr} #step-4`).data('row-id', 'x');
+            let result = typeof ($(`${activeReportModalStr} #step-4`).data('row-id')) == 'undefined' ? await submitWizard() : true;
             if (result != false) {
-                //$.each(result, (i, v) => {
-                //    notify(v.Description, v.Type == 0 ? 'success' : 'error');
-                //});
+                if (typeof (result) != 'boolean')
+                    $.each(result, (i, v) => {
+                        if (v.Title == 'RowId')
+                            $(`${activeReportModalStr} #step-4`).data('row-id', v.Description);
+                        else
+                            notify(v.Description, v.Type == 0 ? 'success' : 'error');
+                    });
 
                 let appendArea = $(`${activeReportModalStr} #step-4`);
 
                 prevBtn.replaceWith(`<button class="btn btn-secondary" type="button" onclick="reportWizard(3)">${translate('Back')}</button>`);
-                nextBtn.replaceWith(`<button class="btn btn-primary" type="button" onclick="reportWizard(3)">${translate('Finalize')}</button>`);
+                nextBtn.replaceWith(`<button class="btn btn-primary" type="button" onclick="finalizeWizard()">${translate('Finalize')}</button>`);
 
                 progress.prev().text(translate('Step 4'));
                 progress.find('.four').show();
@@ -622,7 +630,7 @@ ${(type != SystemReportParameterType.List && type != SystemReportParameterType.L
 
                 const defaultTypeId = systemNavigationMapTypes[0].Id,
                     templateResult = createNavigationMapTreeForWizard(systemNavigationMaps.filter(a => a.TypeId == defaultTypeId && a.ParentId == 0), defaultTypeId);
-                appendArea.find('#append-tree').html(`<div id="tree-${defaultTypeId}">${templateResult}</div>`);
+                appendArea.find('#append-tree').html(`<div class="n-tree-container" id="tree-${defaultTypeId}" data-type-id="${defaultTypeId}">${templateResult}</div>`);
             }
             break;
         default:
@@ -640,7 +648,7 @@ function createNavigationMapTreeForWizard(navigationMapList, typeId) {
         treeTemplate += `<div class="n-tree-node" data-id="${v.Id}">
             <div style="margin-${isRtl == 0 ? 'left' : 'right'}: ${(v.LevelNumber - 1) * 10}px;">
                 ${directChilds.length > 0 ? `<span class="pointer fa fa-caret-down" onclick="toggleNavTreeNode(this, ${typeId})"></span>` : ''}
-                <span class="n-tree-title pointer ${isRtl == 0 ? 'ml-2' : 'mr-2'}" onclick="setActiveNode(this)">${v.Title} ${directChilds.length > 0 ? `<span class="xs">(${directChilds.length})</span>` : ''}</span>
+                <span class="n-tree-title pointer ${isRtl == 0 ? 'ml-2' : 'mr-2'}" onclick="setActiveNode(this, ${typeId})">${v.Title} ${directChilds.length > 0 ? `<span class="xs">(${directChilds.length})</span>` : ''}</span>
                 ${directChilds.length > 0 ? createNavigationMapTreeForWizard(directChilds, typeId) : ''}
             </div>
         </div>`;
@@ -670,11 +678,11 @@ function navigationMapTypeChangeHandler(select) {
     } else {
         templateResult = createNavigationMapTreeForWizard(systemNavigationMaps.filter(a => a.TypeId == typeId && a.ParentId == 0), typeId);
         appendArea.find('> div').hide();
-        appendArea.append(`<div id="tree-${typeId}">${templateResult}</div>`);
+        appendArea.append(`<div class="n-tree-container" id="tree-${typeId}" data-type-id="${typeId}">${templateResult}</div>`);
     }
 }
 
-function submitWizard() {
+async function submitWizard() {
     let finalObject,
         mainForm = $(`${activeReportModalStr} .modal-body > form`),
         parameterForms = $(`${activeReportModalStr} #step-3 #parameters form`);
@@ -688,7 +696,7 @@ function submitWizard() {
             finalObject['Parameters'][i] = $(v).serializeJSON();
         });
 
-        $.ajax({
+        return await $.ajax({
             type: 'Post',
             url: mainForm.attr('action'),
             data: {
@@ -711,6 +719,40 @@ function submitWizard() {
         });
     } else 
         return false;
+}
+
+function finalizeWizard() {
+
+    let data = [];
+    $.each($(`${activeReportModalStr} #step-4 .n-tree-title.active`), (i, v) => {
+        let nodeId = $(v).parents('.n-tree-node').data('id');
+        let typeId = $(v).parents('.n-tree-container').data('type-id');
+        data.push({ 'Id': nodeId, 'TypeId': typeId });
+    });
+
+    $.ajax({
+        type: 'Post',
+        url: activeReportModalStr == '#edit-modal' ? '' : '/Report/CreateSystemReportNavigationMap',
+        data: {
+            'reportRowId': $(`${activeReportModalStr} #step-4`).data('row-id'),
+            'input': data
+        },
+        dataType: 'JSON',
+        beforeSend: function () {
+            preloader();
+        },
+        success: function (r) {
+            if (r) 
+                window.location.reload(true);
+        },
+        error: function (e) {
+            notify(e.responseText, 'error');
+            return false;
+        },
+        complete: function () {
+            preloader();
+        }
+    });
 }
 
 function systemicValueChangeHandler(checkbox) {

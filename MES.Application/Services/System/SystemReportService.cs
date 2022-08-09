@@ -116,9 +116,34 @@ namespace MES.Application.Services.System
                 .ProjectTo<EditSystemReportViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();
         }
 
-        public async Task<string> GetLastReportRowId()
+        public async Task<string> GetLastReportCopyRowId()
         {
             return await _repository.Get().Where(a => a.Title.Contains("-Copy")).OrderByDescending(a => a.Id).Select(a => a.RowId).FirstOrDefaultAsync();
+        }
+
+        public async Task<string> GetLastReportRowId()
+        {
+            return await _repository.Get().OrderByDescending(a => a.Id).Select(a => a.RowId).FirstOrDefaultAsync();
+        }
+
+        public async Task<List<PresentationNotifierModel>> SystemReportNavigationMap(string reportRowId, List<CreateSystemReportNavigationMapViewModel> input)
+        {
+            var command = new CreateSystemReportNavigationMapCommand
+            {
+                ReportRowId = reportRowId,
+                Items = new List<SystemReportNavigationMapItemsCommand>()
+            };
+
+            foreach (var item in input)
+            {
+                command.Items.Add(new SystemReportNavigationMapItemsCommand
+                {
+                    Id = item.Id,
+                    TypeId = item.TypeId
+                });
+            }
+
+            return await _bus.SendCommand(command);
         }
     }
 }

@@ -14,6 +14,8 @@ namespace MES.Application.Interfaces.System
 
         public Task<List<PresentationNotifierModel>> CreateSystemReport(CreateSystemReportViewModel input);
 
+        public Task<List<PresentationNotifierModel>> SystemReportNavigationMap(string reportRowId, List<CreateSystemReportNavigationMapViewModel> input);
+
         public Task<List<PresentationNotifierModel>> EditSystemReport(EditSystemReportViewModel input);
 
         public Task<IPagedList<SystemReportManagementViewModel>> GetAll(int pageNumber, int pageSize);
@@ -21,6 +23,8 @@ namespace MES.Application.Interfaces.System
         public Task<IPagedList<SystemReportManagementViewModel>> GetAll(PagedListRequestModel requestModel);
 
         public Task<EditSystemReportViewModel> GetEditData(string rowId);
+
+        public Task<string> GetLastReportCopyRowId();
 
         public Task<string> GetLastReportRowId();
     }
