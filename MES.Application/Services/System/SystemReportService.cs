@@ -126,6 +126,16 @@ namespace MES.Application.Services.System
             return await _repository.Get().OrderByDescending(a => a.Id).Select(a => a.RowId).FirstOrDefaultAsync();
         }
 
+        public async Task<SystemReportItemViewerViewModel> GetViewerItem(string rowId)
+        {
+            return await _repository.Get().AsNoTracking().Where(a => a.RowId.Equals(rowId))
+                .Include(a => a.SystemReportQueryData).Include(a => a.SystemReportConnection)
+                .Include(a => a.SystemReportDataParameters_SystemReportId).ThenInclude(a => a.SystemicValue)
+                .Include(a => a.SystemReportDataParameters_SystemReportId).ThenInclude(a => a.SystemReportParameter).ThenInclude(a => a.SystemReportListParameter).ThenInclude(a => a.SystemReportListParameterDetails_ReportListParameterId)
+                .ProjectTo<SystemReportItemViewerViewModel>(_autoMapper.ConfigurationProvider)
+                .FirstOrDefaultAsync();
+        }
+
         public async Task<List<PresentationNotifierModel>> SystemReportNavigationMap(string reportRowId, List<CreateSystemReportNavigationMapViewModel> input)
         {
             var command = new CreateSystemReportNavigationMapCommand

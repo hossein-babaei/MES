@@ -27,8 +27,9 @@ namespace MES.Application.Services.System
         private readonly ISystemTranslateRepository _translateRepository;
         private readonly ISystemLanguageRepository _languageRepository;
         private readonly ISystemRouteRepository _routeRepository;
+        private readonly ISystemReportRepository _reportRepository;
 
-        public SystemNavigationMapService(ISystemNavigationMapRepository repository, IMediatorHandler bus, IMapper autoMapper, ISystemTranslateRepository translateRepository, ISystemLanguageRepository languageRepository, ISystemRouteRepository routeRepository, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemNavigationMapCommand(), new EditSystemNavigationMapCommand(), new DeleteSystemNavigationMapCommand())
+        public SystemNavigationMapService(ISystemNavigationMapRepository repository, IMediatorHandler bus, IMapper autoMapper, ISystemTranslateRepository translateRepository, ISystemLanguageRepository languageRepository, ISystemRouteRepository routeRepository, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService, ISystemReportRepository reportRepository) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemNavigationMapCommand(), new EditSystemNavigationMapCommand(), new DeleteSystemNavigationMapCommand())
         {
             _bus = bus;
             _autoMapper = autoMapper;
@@ -36,6 +37,7 @@ namespace MES.Application.Services.System
             _translateRepository = translateRepository;
             _languageRepository = languageRepository;
             _routeRepository = routeRepository;
+            _reportRepository = reportRepository;
         }
 
         public async Task<bool> AnyChildren(long parentId)
@@ -181,6 +183,12 @@ namespace MES.Application.Services.System
         public async Task<List<SidebarNavigationMapViewModel>> SidebarNavigationMap(long parentId)
         {
             return await _repository.Get().Where(a => a.ParentId.Equals(parentId)).ProjectTo<SidebarNavigationMapViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.Sequence).ToListAsync();
+        }
+
+        public async Task<List<long>> GetNavigationMapIdListRelatedToReport(string reportRowId)
+        {
+            long functionId = await _reportRepository.Get().AsNoTracking().Where(a => a.RowId.Equals(reportRowId)).Select(a => a.SystemFunctionId).SingleAsync();
+            return await _repository.Get().AsNoTracking().Where(a => a.FunctionId.HasValue && a.FunctionId.Value.Equals(functionId)).Select(a => a.ParentId).ToListAsync();
         }
     }
 }

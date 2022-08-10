@@ -32,6 +32,21 @@ namespace MES.Application.ViewModels.System
         public string RowId { get; set; }
     }
 
+    public class SystemReportItemViewerViewModel
+    {
+        public long Id { get; set; }
+        public string Title { get; set; }
+        public SystemReportType ReportType { get; set; }
+        public SystemReportDataType ReportDataType { get; set; }
+        public long SystemReportConnectionId { get; set; }
+        public SystemReportConnectionViewModel SystemReportConnection { get; set; }
+        public long SystemReportQueryDataId { get; set; }
+        public SystemReportQueryDataViewModel SystemReportQueryData { get; set; }
+        public List<SystemReportDataParameterItemViewerViewModel> SystemReportDataParameters { get; set; }
+        public long SystemFunctionId { get; set; }
+        public string RowId { get; set; }
+    }
+
     public class CreateSystemReportViewModel
     {
         [Display(Name = "CreateSystemReportViewModel**Title")]

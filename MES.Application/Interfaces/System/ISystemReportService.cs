@@ -24,6 +24,8 @@ namespace MES.Application.Interfaces.System
 
         public Task<EditSystemReportViewModel> GetEditData(string rowId);
 
+        public Task<SystemReportItemViewerViewModel> GetViewerItem(string rowId);
+
         public Task<string> GetLastReportCopyRowId();
 
         public Task<string> GetLastReportRowId();

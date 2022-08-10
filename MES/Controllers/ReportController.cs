@@ -56,6 +56,20 @@ namespace MES.Mvc.Controllers
             _systemReportDataParameterService = systemReportDataParameterService;
         }
 
+        #region SystemReportViewer
+        [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
+        [Display(Name = "System Report Viewer")]
+        [ActionFunction("System Report Viewer")]
+        public async Task<IActionResult> Viewer(string id)
+        {
+            ViewData["Data"] = await _systemReportService.GetViewerItem(id);
+
+            ViewData["Html"] = await _viewEngineService.RenderViewToStringAsync(ControllerContext, ViewData, "~/Views/Report/Viewer.cshtml", new SystemReportItemViewerViewModel(), ViewEngineDataCacheLocation.None);
+            return View("View");
+        }
+        #endregion
+
         #region SystemReport
         [HttpGet]
         [ActionType(SystemRouteTypes.Read)]
@@ -122,7 +136,6 @@ namespace MES.Mvc.Controllers
 
             try
             {
-                await SaveChangesWhitoutDataChangesAlert();
 
                 result.Add(SuccessMessage());
                 TempData.Put("NotificationList", result);
@@ -158,7 +171,15 @@ namespace MES.Mvc.Controllers
 
             try
             {
-                await SaveChanges();
+                await SaveChangesWhitoutDataChangesAlert();
+
+                result.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
+                {
+                    Title = "RowId",
+                    Description = input.RowId,
+                    Type = ViewNotificationTypes.notification
+                });
+
                 result.Add(SuccessMessage());
             }
             catch (Exception e)

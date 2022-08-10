@@ -171,14 +171,21 @@ namespace MES.Application.AutoMapper
                 .ForMember(dto => dto.SystemReportParameterTitle, conf => conf.MapFrom(a => a.SystemReportParameter.Title))
                 .ForMember(dto => dto.SystemReportParameterType, conf => conf.MapFrom(a => a.SystemReportParameter.ParameterType))
                 .ForMember(dto => dto.SystemReportParameterTypeTitle, conf => conf.MapFrom(a => a.SystemReportParameter.ParameterType.ToString()));
+            CreateMap<SystemReportDataParameter, SystemReportDataParameterItemViewerViewModel>()
+                .ForMember(dto => dto.SystemReportParameter, conf => conf.MapFrom(a => a.SystemReportParameter))
+                .ForMember(dto => dto.SystemicValue, conf => conf.MapFrom(a => a.SystemicValueId.HasValue ? a.SystemicValue : new SystemReportDataParameterSystemicValue()));
 
             CreateMap<SystemReportDataParameterSystemicValue, SystemReportDataParameterSystemicValueViewModel>();
 
             CreateMap<SystemReportListParameter, SystemReportListParameterViewModel>();
+            CreateMap<SystemReportListParameter, SystemReportListParameterItemViewerViewModel>()
+                .ForMember(dto => dto.SystemReportListParameters, conf => conf.MapFrom(a => a.SystemReportListParameterDetails_ReportListParameterId));
 
             CreateMap<SystemReportListParameterDetail, SystemReportListParameterDetailViewModel>();
 
             CreateMap<SystemReportParameter, SystemReportParameterViewModel>();
+            CreateMap<SystemReportParameter, SystemReportParameterItemViewerViewModel>()
+                .ForMember(dto => dto.SystemReportListParameter, conf => conf.MapFrom(a => a.SystemReportListParameter));
 
             CreateMap<SystemReportQueryData, SystemReportQueryDataViewModel>();
 
@@ -186,6 +193,10 @@ namespace MES.Application.AutoMapper
             CreateMap<SystemReport, SystemReportManagementViewModel>()
                 .ForMember(dto => dto.ReportQueryDataTitle, conf => conf.MapFrom(a => a.SystemReportQueryData.Title))
                 .ForMember(dto => dto.ReportConnectionTitle, conf => conf.MapFrom(a => a.SystemReportConnection.Title));
+            CreateMap<SystemReport, SystemReportItemViewerViewModel>()
+                .ForMember(dto => dto.SystemReportConnection, conf => conf.MapFrom(a => a.SystemReportConnection))
+                .ForMember(dto => dto.SystemReportQueryData, conf => conf.MapFrom(a => a.SystemReportQueryData))
+                .ForMember(dto => dto.SystemReportDataParameters, conf => conf.MapFrom(a => a.SystemReportDataParameters_SystemReportId));
 
             CreateMap<SystemReport, EditSystemReportViewModel>()
                 .ForMember(dto => dto.SystemReportQueryDataTitle, conf => conf.MapFrom(a => a.SystemReportQueryData.Title))

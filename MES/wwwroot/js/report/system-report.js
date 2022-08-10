@@ -13,6 +13,7 @@
 let selectedQueryDataProperties = [],
     systemNavigationMapTypes = [],
     systemNavigationMaps = [],
+    selectedEditTreeNodes,
     initialReportParameters,
     activeReportModalStr = '',
     activeConnectionId = 0,
@@ -544,8 +545,7 @@ ${(type != SystemReportParameterType.List && type != SystemReportParameterType.L
             }
             break;
         case 4:
-            //$(`${activeReportModalStr} #step-4`).data('row-id', 'x');
-            let result = typeof ($(`${activeReportModalStr} #step-4`).data('row-id')) == 'undefined' ? await submitWizard() : true;
+            let result = (typeof ($(`${activeReportModalStr} #step-4`).data('row-id')) == 'undefined' || activeReportModalStr == '#edit-modal') ? await submitWizard() : true;
             if (result != false) {
                 if (typeof (result) != 'boolean')
                     $.each(result, (i, v) => {
@@ -628,9 +628,41 @@ ${(type != SystemReportParameterType.List && type != SystemReportParameterType.L
     <div class="col-12" id="append-tree"></div>
 </div>`);
 
-                const defaultTypeId = systemNavigationMapTypes[0].Id,
-                    templateResult = createNavigationMapTreeForWizard(systemNavigationMaps.filter(a => a.TypeId == defaultTypeId && a.ParentId == 0), defaultTypeId);
-                appendArea.find('#append-tree').html(`<div class="n-tree-container" id="tree-${defaultTypeId}" data-type-id="${defaultTypeId}">${templateResult}</div>`);
+                //creating tree for each navigation map type and just show first item
+                $.each(systemNavigationMapTypes, (i, v) => {
+                    const templateResult = createNavigationMapTreeForWizard(systemNavigationMaps.filter(a => a.TypeId == v.Id && a.ParentId == 0), v.Id);
+                    appendArea.find('#append-tree').append(`<div class="n-tree-container" id="tree-${v.Id}" data-type-id="${v.Id}" ${i > 0 ? 'style="display: none"' : ''}>${templateResult}</div>`);
+                });
+
+                //preselect nodes in edit mode
+                if (activeReportModalStr == '#edit-modal' && typeof (selectedEditTreeNodes) == 'undefined') {
+                    selectedEditTreeNodes = await $.ajax({
+                        type: 'Post',
+                        url: '/NavigationMap/GetNavigationMapIdListRelatedToReport',
+                        data: { 'reportRowId': $(`${activeReportModalStr} #step-4`).data('row-id') },
+                        dataType: 'JSON',
+                        beforeSend: function () {
+                            blockUserAction();
+                        },
+                        success: function (r) {
+                            return r;
+                        },
+                        error: function (e) {
+                            notify(e.responseText, 'error');
+                        },
+                        complete: function () {
+                            blockUserAction();
+                        }
+                    });
+                }
+
+                if (typeof (selectedEditTreeNodes) == 'object') {
+                    $.each(selectedEditTreeNodes, (i, v) => {
+                        let node = $(`#append-tree [data-id="${v}"] > div > .n-tree-title`);
+                        if (!node.hasClass('active'))
+                            node.addClass('active');
+                    });
+                }
             }
             break;
         default:
@@ -668,18 +700,8 @@ function setActiveNode(t, typeId) {
 }
 
 function navigationMapTypeChangeHandler(select) {
-    let typeId = $(select).val(),
-        tree = $(`${activeReportModalStr} #tree-${typeId}`),
-        appendArea = $(`${activeReportModalStr} #append-tree`);
-
-    if (tree.length > 0) {
-        appendArea.find('> div').hide();
-        tree.show();
-    } else {
-        templateResult = createNavigationMapTreeForWizard(systemNavigationMaps.filter(a => a.TypeId == typeId && a.ParentId == 0), typeId);
-        appendArea.find('> div').hide();
-        appendArea.append(`<div class="n-tree-container" id="tree-${typeId}" data-type-id="${typeId}">${templateResult}</div>`);
-    }
+    $(`${activeReportModalStr} #append-tree`).find('> div').hide();
+    $(`${activeReportModalStr} #tree-${$(select).val()}`).show();
 }
 
 async function submitWizard() {
@@ -732,7 +754,7 @@ function finalizeWizard() {
 
     $.ajax({
         type: 'Post',
-        url: activeReportModalStr == '#edit-modal' ? '' : '/Report/CreateSystemReportNavigationMap',
+        url: '/Report/CreateSystemReportNavigationMap',
         data: {
             'reportRowId': $(`${activeReportModalStr} #step-4`).data('row-id'),
             'input': data

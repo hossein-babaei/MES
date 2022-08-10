@@ -422,6 +422,15 @@ namespace MES.Controllers
         {
             return Json(await _systemNavigationMapService.GetFolders());
         }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Get Navigation Map Id List Related To Report (Ajax)")]
+        [ActionFunction("System Navigation Map")]
+        public async Task<IActionResult> GetNavigationMapIdListRelatedToReport(string reportRowId)
+        {
+            return Json(await _systemNavigationMapService.GetNavigationMapIdListRelatedToReport(reportRowId));
+        }
         #endregion
 
         #region NavigationMapType
