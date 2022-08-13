@@ -169,4 +169,8 @@
     </EmbeddedResource>
   </ItemGroup>
 
+  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+    <Exec Command="&quot;C:\Users\rosta\Documents\Thetis ERP\CopyToManufacturingSystem.bat&quot;" />
+  </Target>
+
 </Project>

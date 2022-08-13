@@ -1,6 +1,6 @@
 ﻿using MediatR;
 using MES.Application.Library.Enums;
-using MES.Application.Library.Extenstions;
+using MES.Application.Library.Extensions;
 using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Commands.Workflow.WorkflowRecipient.Custom;
 using MES.Domain.Interfaces.Workflow;

@@ -57,8 +57,9 @@ namespace MES.Application.Library.ExpressionBuilder
             var left = Expression.Property(parameter, childProperty);
             var datePart = ExpressionHasDatePart.Day;
             Expression right;
-            if (left.Type == typeof(DateTime))
+            if (left.Type == typeof(DateTime) || Nullable.GetUnderlyingType(left.Type) == typeof(DateTime))
             {
+
                 var splittedDatetime = value.ToString().Split("/");
                 if (splittedDatetime.Length == 1)
                 {
@@ -73,7 +74,7 @@ namespace MES.Application.Library.ExpressionBuilder
                 else if (splittedDatetime.Length == 3)
                     value = DateTime.Parse($"{splittedDatetime[0]}/{splittedDatetime[1]}/{splittedDatetime[2]}");
 
-                right = Expression.Constant(value);
+                right = Expression.Constant(value, left.Type);
             }
 
             else if ((Nullable.GetUnderlyingType(left.Type) ?? left.Type).IsEnum)
@@ -123,6 +124,8 @@ namespace MES.Application.Library.ExpressionBuilder
 
                 right = Expression.Convert(Expression.Constant(value), left.Type);
             }
+
+
             var predicate = BuildStringCondition<Model>(left, comparer, right, value, datePart);
 
             if (!status)
@@ -135,7 +138,7 @@ namespace MES.Application.Library.ExpressionBuilder
         {
             var compareMethod = left.Type.GetMethods().FirstOrDefault(m => m.Name.Equals(Enum.GetName(typeof(ExpressionOperatorComparer), comparer)) && m.GetParameters().Count() == 1);
 
-            if (left.Type == typeof(DateTime))
+            if (left.Type == typeof(DateTime) || Nullable.GetUnderlyingType(left.Type) == typeof(DateTime))
             {
                 if (comparer == ExpressionOperatorComparer.GreaterThan)
                     return Expression.GreaterThan(left, right);
@@ -159,7 +162,7 @@ namespace MES.Application.Library.ExpressionBuilder
                     else if (datePart == ExpressionHasDatePart.Year)
                         value = ((DateTime)value).AddYears(1);
 
-                    var rightEq = Expression.LessThan(left, Expression.Constant(value));
+                    var rightEq = Expression.LessThan(left, Expression.Constant(value, left.Type));
                     return Expression.And(leftEq, rightEq);
                 }
             }

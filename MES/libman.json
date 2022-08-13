@@ -52,8 +52,9 @@
       "destination": "wwwroot/lib/uikit/"
     },
     {
-      "library": "notify.js@3.0.0",
-      "destination": "wwwroot/lib/notify.js/"
+      "provider": "cdnjs",
+      "library": "notify@0.4.2",
+      "destination": "wwwroot/lib/notify/"
     }
   ]
 }

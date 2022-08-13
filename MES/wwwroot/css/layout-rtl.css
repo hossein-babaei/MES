@@ -285,6 +285,7 @@ table tbody tr.active {
 
 .modal-header.ui-draggable-handle {
     cursor: move;
+    background-color: #f0f3f5;
 }
 
 [dir="rtl"] .ml-auto, [dir="rtl"] .mx-auto {
