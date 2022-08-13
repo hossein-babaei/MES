@@ -52,6 +52,7 @@ namespace MES.Application.ViewModels.System
         [Display(Name = "CreateSystemReportViewModel**Title")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        [RegularExpression(@"^[a-zA-Z0-9$@$!%*?&#^-_. +-]+$", ErrorMessage = "Please enter report title in english language.")]
         public string Title { get; set; }
 
         [Display(Name = "CreateSystemReportViewModel**ReportType")]
@@ -80,6 +81,7 @@ namespace MES.Application.ViewModels.System
         [Display(Name = "EditSystemReportViewModel**Title")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        [RegularExpression(@"^[a-zA-Z0-9$@$!%*?&#^-_. +-]+$", ErrorMessage = "Please enter report title in english language.")]
         public string Title { get; set; }
 
         [Display(Name = "EditSystemReportViewModel**ReportType")]

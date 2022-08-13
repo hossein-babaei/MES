@@ -1332,7 +1332,7 @@ function lookupChangeHandler(reportParameterId, itemContainer) {
 
 function copyReport(id) {
     const copyModal = '#copy-modal';
-    $(`${copyModal} input`).val(id);
+    $(`${copyModal} input[name="id"]`).val(id);
     $(copyModal).modal('show');
 }
 

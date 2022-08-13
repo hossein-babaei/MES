@@ -213,9 +213,9 @@ namespace MES.Mvc.Controllers
         [ActionType(SystemRouteTypes.Execute)]
         [Display(Name = "Copy Existing Report")]
         [ActionFunction("System Report")]
-        public async Task<IActionResult> CopyReport(string id)
+        public async Task<IActionResult> CopyReport(string id, string title)
         {
-            var result = TranslateMessage(await _systemReportService.CopyReport(id));
+            var result = TranslateMessage(await _systemReportService.CopyReport(id, title));
 
             try
             {
@@ -644,7 +644,7 @@ namespace MES.Mvc.Controllers
         [ActionFunction("System Report List Parameter Detail", "SystemReportListParameterDetailViewModel")]
         public async Task<IActionResult> CreateSystemReportListParameterDetail(SystemReportListParameterDetailViewModel s)
         {
-            var result = TranslateMessage(await _systemReportListParameterDetailService.Create(s));
+            var result = TranslateMessage(await _systemReportListParameterDetailService.CreateWithTranslate(s));
             try
             {
                 await SaveChanges();
@@ -678,7 +678,7 @@ namespace MES.Mvc.Controllers
         [ActionFunction("System Report List Parameter Detail", "SystemReportListParameterDetailViewModel")]
         public async Task<IActionResult> EditSystemReportListParameterDetail(SystemReportListParameterDetailViewModel s)
         {
-            var result = TranslateMessage(await _systemReportListParameterDetailService.Update(s));
+            var result = TranslateMessage(await _systemReportListParameterDetailService.CreateWithTranslate(s));
 
             try
             {
@@ -747,7 +747,7 @@ namespace MES.Mvc.Controllers
         [ActionFunction("System Report Parameter", "SystemReportParameterViewModel")]
         public async Task<IActionResult> CreateSystemReportParameter(SystemReportParameterViewModel s)
         {
-            var result = TranslateMessage(await _systemReportParameterService.Create(s));
+            var result = TranslateMessage(await _systemReportParameterService.CreateWithTranslate(s));
             try
             {
                 await SaveChanges();
@@ -781,7 +781,7 @@ namespace MES.Mvc.Controllers
         [ActionFunction("System Report Parameter", "SystemReportParameterViewModel")]
         public async Task<IActionResult> EditSystemReportParameter(SystemReportParameterViewModel s)
         {
-            var result = TranslateMessage(await _systemReportParameterService.Update(s));
+            var result = TranslateMessage(await _systemReportParameterService.EditWithTranslate(s));
 
             try
             {

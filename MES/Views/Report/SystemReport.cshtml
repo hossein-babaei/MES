@@ -167,10 +167,16 @@
                 </button>
             </div>
             <div class="modal-body">
+                <h3>@Localizer["Are you sure you want to copy this report?"]</h3>
+                <h5>@Localizer["Note that if you don't enter a title for the new item, (-Copy) will be added to the end of the current title by default."]</h5>
+                <hr />
                 <form id="copy-form" method="post" action="@Url.Action("CopyReport")">
                     <input type="hidden" name="id" />
+                    <div class="form-group">
+                        <label>@Localizer["Please Insert Title For Copy Of This Item"]</label>
+                        <input name="title" class="form-control">
+                    </div>
                 </form>
-                <h3>@Localizer["Are you sure you want to copy this report?"]</h3>
                 <div class="text-center mt-3">
                     <button class="btn btn-primary" onclick="submitCopyReport()" type="button">@Localizer["Yes"]</button>
                     <button class="btn btn-danger" type="button" data-dismiss="modal" aria-label="Close">@Localizer["No"]</button>

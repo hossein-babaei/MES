@@ -34,9 +34,9 @@ namespace MES.Application.Services.System
             _globalSearchService = globalSearchService;
         }
 
-        public async Task<List<PresentationNotifierModel>> CopyReport(string id)
+        public async Task<List<PresentationNotifierModel>> CopyReport(string id, string title)
         {
-            return await _bus.SendCommand(new CopySystemReportCommand { RowId = id });
+            return await _bus.SendCommand(new CopySystemReportCommand { Title = title, RowId = id });
         }
 
         public async Task<List<PresentationNotifierModel>> CreateSystemReport(CreateSystemReportViewModel input)
