@@ -3,6 +3,7 @@ using MES.Application.Library.Enums;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MES.Domain.Models.System
 {
@@ -25,12 +26,19 @@ namespace MES.Domain.Models.System
         public SystemReportDataType ReportDataType { get; set; }
 
         [Required]
+        [ForeignKey(nameof(SystemReportConnection))]
         public long SystemReportConnectionId { get; set; }
         public SystemReportConnection SystemReportConnection { get; set; }
 
         [Required]
+        [ForeignKey(nameof(SystemReportQueryData))]
         public long SystemReportQueryDataId { get; set; }
         public SystemReportQueryData SystemReportQueryData { get; set; }
+
+        [Required]
+        [ForeignKey(nameof(SystemFunction))]
+        public long SystemFunctionId { get; set; }
+        public SystemFunction SystemFunction { get; set; }
 
         public ICollection<SystemReportDataParameter> SystemReportDataParameters_SystemReportId { get; set; }
 

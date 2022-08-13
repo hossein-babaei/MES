@@ -1,0 +1,140 @@
+﻿@using MES.Application.ViewModels.System
+@using MES.Application.SearchModels.System
+@model SystemReportManagementViewModel
+
+@{
+    var data = (IPagedList<SystemReportManagementViewModel>)ViewData["Data"];
+
+    int i = 1;
+    int p = data.PageNumber;
+    if (p > 1)
+        i = (data.PageSize * p) - (data.PageSize - 1);
+
+    bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    string mAuto = "ml-auto";
+    if (isRtl)
+        mAuto = "mr-auto";
+
+    var pagerOptions = X.PagedList.Web.Common.PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new X.PagedList.Web.Common.PagedListRenderOptions
+    {
+        LiElementClasses = new List<string> { "page-item" },
+        PageClasses = new List<string> { "page-link" },
+        UlElementClasses = new List<string> { "pagination justify-content-center" },
+        DisplayLinkToPreviousPage = X.PagedList.Web.Common.PagedListDisplayMode.IfNeeded,
+        DisplayLinkToNextPage = X.PagedList.Web.Common.PagedListDisplayMode.IfNeeded,
+        DisplayLinkToFirstPage = X.PagedList.Web.Common.PagedListDisplayMode.IfNeeded,
+        DisplayLinkToLastPage = X.PagedList.Web.Common.PagedListDisplayMode.IfNeeded,
+    }, new AjaxOptions() { HttpMethod = "POST", UpdateTargetId = "append", LoadingElementId = "preloader", OnSuccess = "advancedSearchPagingHandler" });
+}
+
+<div>
+    <div class="card-body">
+        <div class="overflow-auto">
+            <table class="table table-sm table-responsive-sm table-bordered m-0 sortable" id="@nameof(SystemReportManagementViewModel)"
+                   data-url="@Url.Action("SystemReport_Search")" data-model="@nameof(SystemReportSearchModel)" data-sort-column="reset" data-page="@data.PageNumber" data-page-size="@data.PageSize" data-sort-type="desc" data-edit-controller="Report">
+                <thead>
+                    <tr>
+                        <th class="d-none">@Localizer["Select"]</th>
+                        <th data-col="reset" title="@Localizer["Reset Sort"]" width="50">#</th>
+                        <th data-col="Title">@Html.DisplayNameFor(model => model.Title)</th>
+                        <th data-col="ReportType">@Html.DisplayNameFor(model => model.ReportType)</th>
+                        <th data-col="ReportDataType">@Html.DisplayNameFor(model => model.ReportDataType)</th>
+                        <th data-col="ReportConnectionTitle">@Html.DisplayNameFor(model => model.ReportConnectionTitle)</th>
+                        <th data-col="ReportQueryDataTitle">@Html.DisplayNameFor(model => model.ReportQueryDataTitle)</th>
+                        <th class="s-d-none">@Localizer["Edit"]</th>
+                        <th class="s-d-none">@Localizer["Extra"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in data)
+                    {
+                        string reportType = (item.ReportType) switch
+                        {
+                            SystemReportType.DataSheet => Localizer["DataSheet"],
+                            _ => ""
+                        };
+
+                        string reportDataType = (item.ReportDataType) switch
+                        {
+                            SystemReportDataType.Model => Localizer["Model"],
+                            SystemReportDataType.Query => Localizer["Query"],
+                            SystemReportDataType.StoredProcedures => Localizer["Stored procedures"],
+                            _ => ""
+                        };
+                        <tr data-row-id="@item.RowId">
+                            <td class="d-none">
+                                <div class="form-group form-check">
+                                    <input type="checkbox" value="@item.Id" class="form-check-input" />
+                                </div>
+                            </td>
+                            <td>@i</td>
+
+                            <td data-td="Title" class="h6 editable" data-initial-val="@item.Title" data-val="" data-input-type="@((int)InlineEditDataType.Text)" data-col-name="Title">@item.Title</td>
+
+                            <td data-td="ReportType" class="editable" data-initial-val="@((int)item.ReportType)" data-initial-text="@reportType" data-val="" data-text=""
+                                data-input-type="@((int)InlineEditDataType.Enum)" data-enum-name="SystemReportType" data-col-name="ReportType">
+                                @reportType
+                            </td>
+
+                            <td data-td="ReportDataType" class="editable" data-initial-val="@((int)item.ReportDataType)" data-initial-text="@reportDataType" data-val="" data-text=""
+                                data-input-type="@((int)InlineEditDataType.Enum)" data-enum-name="SystemReportDataType" data-col-name="ReportDataType">
+                                @reportDataType
+                            </td>
+
+                            <td data-td="ReportConnectionTitle">@item.ReportConnectionTitle</td>
+
+                            <td data-td="ReportQueryDataTitle">@item.ReportQueryDataTitle</td>
+
+                            <td class="s-d-none">
+                                <button class="btn btn-info btn-sm" onclick="getEdit('@item.RowId')">
+                                    @Localizer["Edit"]
+                                </button>
+                            </td>
+                            <td class="s-d-none">
+                                <div class="dropdown">
+                                    <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton-@i" data-toggle="dropdown" data-boundary="window" aria-haspopup="true" aria-expanded="false">
+                                        @Localizer["Extra"]
+                                    </button>
+                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                        <a class="dropdown-item" href="#">Print</a>
+                                        <a class="dropdown-item" href="#">Report</a>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        i++;
+                    }
+                </tbody>
+            </table>
+            <input type="hidden" value="" />
+        </div>
+    </div>
+    <div class="card-footer">
+
+        <div class="container">
+            <div class="row overflow-auto">
+                <div class="col-auto text-md-center mb-2 mb-sm-0">
+                    @Html.PagedListPager(data, page => Url.Action("SystemReport_Search", new PagedListRequestModel
+            {
+                Input = data.SearchDataResponse.Input,
+                PageNumber = page,
+                PageSize = data.PageSize,
+                SortBy = data.SearchDataResponse.SortBy,
+                SortType = data.SearchDataResponse.SortType,
+                TargetControllerForEditUrl = data.SearchDataResponse.TargetControllerForEditUrl
+            }), pagerOptions)
+                </div>
+                <div class="col-auto @mAuto text-center">
+                    <label class="xs">@Localizer["Page size"]: </label>
+                    <select class="form-control w45p form-control-sm d-inline-block" onchange="changePageSize(this)">
+                        @for (int s = 15; s <= 50; s += 5)
+                        {
+                            <!option value="@s" @if (data.PageSize.Equals(s)) { <text> selected="selected" </text> }>@s</!option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

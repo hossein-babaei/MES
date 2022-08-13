@@ -178,4 +178,17 @@ namespace MES.Application.ViewModels.System
         public bool IsChild { get; set; }
         public long? RouteId { get; set; }
     }
+
+    public class SystemNavigationMapJsonViewModel
+    {
+        public long Id { get; set; }
+        public string Title { get; set; }
+        public NavigationMapTypes Type { get; set; } = NavigationMapTypes.Function;
+        public int Sequence { get; set; } = 1;
+        public long ParentId { get; set; } = 0;
+        public bool IsChild { get; set; }
+        public string TreeId { get; set; }
+        public long TypeId { get; set; }
+        public string RowId { get; set; }
+    }
 }

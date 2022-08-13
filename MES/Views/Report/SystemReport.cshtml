@@ -18,8 +18,17 @@
 }
 
 <div class="scripts">
+    <script src="~/lib/jquery.serializeJSON/jquery.serializejson.min.js" asp-append-version="true"></script>
     <script src="~/js/table-inline-edit.js" asp-append-version="true"></script>
     <script src="~/js/report/system-report.js" asp-append-version="true"></script>
+    @if (TempData["ShowEditModal"] != null)
+    {
+        <script>
+            $(function () {
+                getEdit('@TempData["ShowEditModal"].ToString()');
+            });
+        </script>
+    }
 </div>
 
 <ol class="breadcrumb">
@@ -34,7 +43,7 @@
         <div class="card-header">
             <div class="row">
                 <div class="col-auto">
-                    <button class="btn btn-primary" onclick="createReport(0)">@Localizer["Report wizard"]</button>
+                    <button class="btn btn-primary" onclick="createReport()">@Localizer["Report wizard"]</button>
                 </div>
                 <div class="col-auto">
                     <button class="btn btn-secondary search-btn" onclick="globalSearch('@nameof(SystemReportSearchModel)')">@Localizer["Search"]</button>
@@ -110,7 +119,7 @@
                                         </button>
                                         <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
                                             <a class="dropdown-item" href="#">Print</a>
-                                            <a class="dropdown-item" href="#">Report</a>
+                                            <a class="dropdown-item" onclick="copyReport('@item.RowId')">@Localizer["Copy"]</a>
                                         </div>
                                     </div>
                                 </td>
@@ -144,7 +153,35 @@
         </div>
     </div>
 </div>
-<div class="modal fade system-hub" id="create-modal" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal fade" id="create-modal" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="static" data-keyboard="false">
     <partial name="~/Views/Report/Create/SystemReport.cshtml" model="@(new SystemReportViewModel())" />
 </div>
-<div class="modal fade system-hub" id="edit-modal" tabindex="-1" role="dialog" aria-hidden="true"></div>
+<div class="modal fade" id="edit-modal" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="static" data-keyboard="false"></div>
+<div class="modal fade" id="copy-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">@Localizer["Copy"]</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <h3>@Localizer["Are you sure you want to copy this report?"]</h3>
+                <h5>@Localizer["Note that if you don't enter a title for the new item, (-Copy) will be added to the end of the current title by default."]</h5>
+                <hr />
+                <form id="copy-form" method="post" action="@Url.Action("CopyReport")">
+                    <input type="hidden" name="id" />
+                    <div class="form-group">
+                        <label>@Localizer["Please Insert Title For Copy Of This Item"]</label>
+                        <input name="title" class="form-control">
+                    </div>
+                </form>
+                <div class="text-center mt-3">
+                    <button class="btn btn-primary" onclick="submitCopyReport()" type="button">@Localizer["Yes"]</button>
+                    <button class="btn btn-danger" type="button" data-dismiss="modal" aria-label="Close">@Localizer["No"]</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -39,8 +39,9 @@ namespace MES.Mvc.Controllers
         private readonly ISystemReportService _systemReportService;
         private readonly ISystemReportListParameterService _systemReportListParameterService;
         private readonly ISystemReportDataParameterSystemicValueService _systemReportDataParameterSystemicValueService;
+        private readonly ISystemReportDataParameterService _systemReportDataParameterService;
 
-        public ReportController(IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, ISystemReportConnectionService reportConnectionService, GenerateViewNotification notification, IViewEngineService viewEngineService, ISystemReportQueryDataService systemReportQueryDataService, ISystemReportListParameterDetailService systemReportListParameterDetailService, ISystemReportParameterService systemReportParameterService, ISystemReportService systemReportService, ISystemReportListParameterService systemReportListParameterService, ISystemReportDataParameterSystemicValueService systemReportDataParameterSystemicValueService)
+        public ReportController(IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, ISystemReportConnectionService reportConnectionService, GenerateViewNotification notification, IViewEngineService viewEngineService, ISystemReportQueryDataService systemReportQueryDataService, ISystemReportListParameterDetailService systemReportListParameterDetailService, ISystemReportParameterService systemReportParameterService, ISystemReportService systemReportService, ISystemReportListParameterService systemReportListParameterService, ISystemReportDataParameterSystemicValueService systemReportDataParameterSystemicValueService, ISystemReportDataParameterService systemReportDataParameterService)
             : base(unitOfWork, systemHub, localizer)
         {
             _reportConnectionService = reportConnectionService;
@@ -52,7 +53,22 @@ namespace MES.Mvc.Controllers
             _systemReportService = systemReportService;
             _systemReportListParameterService = systemReportListParameterService;
             _systemReportDataParameterSystemicValueService = systemReportDataParameterSystemicValueService;
+            _systemReportDataParameterService = systemReportDataParameterService;
         }
+
+        #region SystemReportViewer
+        [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
+        [Display(Name = "System Report Viewer")]
+        [ActionFunction("System Report Viewer")]
+        public async Task<IActionResult> Viewer(string id)
+        {
+            ViewData["Data"] = await _systemReportService.GetViewerItem(id);
+
+            ViewData["Html"] = await _viewEngineService.RenderViewToStringAsync(ControllerContext, ViewData, "~/Views/Report/Viewer.cshtml", new SystemReportItemViewerViewModel(), ViewEngineDataCacheLocation.None);
+            return View("View");
+        }
+        #endregion
 
         #region SystemReport
         [HttpGet]
@@ -71,15 +87,56 @@ namespace MES.Mvc.Controllers
         }
 
         [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "System Report Wizard Search")]
+        [ActionFunction("System Report", "PagedListRequestModel")]
+        public async Task<IActionResult> SystemReport_Search(PagedListRequestModel request)
+        {
+            var data = await _systemReportService.GetAll(request);
+
+            ViewData["Data"] = data;
+            return Ok(await _viewEngineService.RenderPartialToStringAsync
+                (ControllerContext, ViewData, "~/Views/Report/SystemReport_Search.cshtml", new SystemReportManagementViewModel(), ViewEngineDataCacheLocation.None));
+        }
+
+        [HttpPost]
         [ActionType(SystemRouteTypes.Create)]
         [Display(Name = "Create System Report Wizard")]
-        [ActionFunction("System Report", "SystemReportViewModel")]
-        public async Task<IActionResult> CreateSystemReport(SystemReportViewModel s, string[] SystemReportParameterId)
+        [ActionFunction("System Report", "CreateSystemReportViewModel")]
+        public async Task<IActionResult> CreateSystemReport(CreateSystemReportViewModel input)
         {
-            var result = TranslateMessage(await _systemReportService.CreateSystemReport(s, SystemReportParameterId));
+            var result = TranslateMessage(await _systemReportService.CreateSystemReport(input));
             try
             {
-                await SaveChanges();
+                await SaveChangesWhitoutDataChangesAlert();
+
+                result.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
+                {
+                    Title = "RowId",
+                    Description = await _systemReportService.GetLastReportRowId(),
+                    Type = ViewNotificationTypes.notification
+                });
+
+                result.Add(SuccessMessage());
+            }
+            catch (Exception e)
+            {
+                result.Add(ExceptionMessage(e.Message));
+            }
+            return Json(result);
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Create System Report Navigation Map")]
+        [ActionFunction("System Report", "SystemReportViewModel")]
+        public async Task<IActionResult> CreateSystemReportNavigationMap(string reportRowId, List<CreateSystemReportNavigationMapViewModel> input)
+        {
+            var result = await _systemReportService.SystemReportNavigationMap(reportRowId, input);
+
+            try
+            {
+
                 result.Add(SuccessMessage());
                 TempData.Put("NotificationList", result);
             }
@@ -87,9 +144,50 @@ namespace MES.Mvc.Controllers
             {
                 result.Add(ExceptionMessage(e.Message));
                 TempData.Put("NotificationList", result);
+                return Json(false);
+            }
+            return Json(true);
+        }
+
+        [HttpGet]
+        [ActionType(SystemRouteTypes.GetUpdate)]
+        [Display(Name = "Edit System Report Wizard")]
+        [ActionFunction("System Report")]
+        public async Task<IActionResult> EditSystemReport(string id)
+        {
+            var item = await _systemReportService.GetEditData(id);
+
+            return Ok(await _viewEngineService.RenderPartialToStringAsync
+                (ControllerContext, ViewData, "~/Views/Report/Edit/SystemReport.cshtml", item, ViewEngineDataCacheLocation.None));
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.PostUpdate)]
+        [Display(Name = "Save Edit System Report Wizard")]
+        [ActionFunction("System Report", "SystemReportParameterViewModel")]
+        public async Task<IActionResult> EditSystemReport(EditSystemReportViewModel input)
+        {
+            var result = TranslateMessage(await _systemReportService.EditSystemReport(input));
+
+            try
+            {
+                await SaveChangesWhitoutDataChangesAlert();
+
+                result.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
+                {
+                    Title = "RowId",
+                    Description = input.RowId,
+                    Type = ViewNotificationTypes.notification
+                });
+
+                result.Add(SuccessMessage());
+            }
+            catch (Exception e)
+            {
+                result.Add(ExceptionMessage(e.Message));
             }
 
-            return Redirect(Request.Headers["Referer"].ToString());
+            return Json(result);
         }
 
         [HttpPost]
@@ -100,6 +198,37 @@ namespace MES.Mvc.Controllers
         {
             var parameterType = await _systemReportParameterService.GetParameterTypeById(reportParameterId);
             return Json(await _systemReportDataParameterSystemicValueService.GetByType(parameterType));
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Get Report Data Paramter List By Report Id")]
+        [ActionFunction("System Report")]
+        public async Task<IActionResult> GetReportDataParamterList(long reportId)
+        {
+            return Json(await _systemReportDataParameterService.GetReportDataParamterList(reportId));
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Execute)]
+        [Display(Name = "Copy Existing Report")]
+        [ActionFunction("System Report")]
+        public async Task<IActionResult> CopyReport(string id, string title)
+        {
+            var result = TranslateMessage(await _systemReportService.CopyReport(id, title));
+
+            try
+            {
+                await SaveChanges();
+                result.Add(SuccessMessage());
+            }
+            catch (Exception e)
+            {
+                result.Add(ExceptionMessage(e.Message));
+            }
+
+            TempData["ShowEditModal"] = await _systemReportService.GetLastReportCopyRowId();
+            return Redirect(Request.Headers["Referer"].ToString());
         }
         #endregion
 
@@ -515,7 +644,7 @@ namespace MES.Mvc.Controllers
         [ActionFunction("System Report List Parameter Detail", "SystemReportListParameterDetailViewModel")]
         public async Task<IActionResult> CreateSystemReportListParameterDetail(SystemReportListParameterDetailViewModel s)
         {
-            var result = TranslateMessage(await _systemReportListParameterDetailService.Create(s));
+            var result = TranslateMessage(await _systemReportListParameterDetailService.CreateWithTranslate(s));
             try
             {
                 await SaveChanges();
@@ -549,7 +678,7 @@ namespace MES.Mvc.Controllers
         [ActionFunction("System Report List Parameter Detail", "SystemReportListParameterDetailViewModel")]
         public async Task<IActionResult> EditSystemReportListParameterDetail(SystemReportListParameterDetailViewModel s)
         {
-            var result = TranslateMessage(await _systemReportListParameterDetailService.Update(s));
+            var result = TranslateMessage(await _systemReportListParameterDetailService.CreateWithTranslate(s));
 
             try
             {
@@ -618,7 +747,7 @@ namespace MES.Mvc.Controllers
         [ActionFunction("System Report Parameter", "SystemReportParameterViewModel")]
         public async Task<IActionResult> CreateSystemReportParameter(SystemReportParameterViewModel s)
         {
-            var result = TranslateMessage(await _systemReportParameterService.Create(s));
+            var result = TranslateMessage(await _systemReportParameterService.CreateWithTranslate(s));
             try
             {
                 await SaveChanges();
@@ -652,7 +781,7 @@ namespace MES.Mvc.Controllers
         [ActionFunction("System Report Parameter", "SystemReportParameterViewModel")]
         public async Task<IActionResult> EditSystemReportParameter(SystemReportParameterViewModel s)
         {
-            var result = TranslateMessage(await _systemReportParameterService.Update(s));
+            var result = TranslateMessage(await _systemReportParameterService.EditWithTranslate(s));
 
             try
             {

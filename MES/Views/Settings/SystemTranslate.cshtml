@@ -49,9 +49,13 @@
                     @*<button class="btn btn-dark" data-toggle="modal" data-target="#search-modal">@Localizer["Search"]</button>*@
                 </div>
                 <div class="col-auto">
-                    <input class="form-control" />
-                    <button class="btn btn-secondary" onclick="globalLookup('SystemTranslateSearchModel', $(this).prev(), $(this).next())">@Localizer["lookup"]</button>
-                    <input type="hidden" />
+                    <div class="input-group">
+                        <input id="SystemReportParameterId" name="SystemReportParameterId" type="hidden" />
+                        <div class="input-group-prepend" onclick="globalLookup('SystemTranslateSearchModel', $(this).next(), $(this).prev())">
+                            <div class="input-group-text"><i class="fa fa-search"></i></div>
+                        </div>
+                        <input type="text" class="form-control" readonly>
+                    </div>
                 </div>
             </div>
         </div>

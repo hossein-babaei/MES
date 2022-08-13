@@ -412,7 +412,7 @@ $('img.svg').each(function () {
     imgToSvg(this);
 });
 
-function initializeDateTimePicker(type, selector) {
+function initializeDateTimePicker(type, selector, minimumDateEnabled = true) {
     let calType = 'persian';
     let initialValType = 'persian';
     if (isRtl == 0) {
@@ -458,7 +458,7 @@ function initializeDateTimePicker(type, selector) {
                 initialValueType: initialValType,
                 initialValue: true,
                 autoClose: true,
-                minDate: new persianDate().unix() * 1000,
+                minDate: minimumDateEnabled ? new persianDate().unix() * 1000 : null,
                 timePicker: {
                     enabled: false
                 },
@@ -482,7 +482,7 @@ function initializeDateTimePicker(type, selector) {
                 calendarType: calType,
                 initialValue: false,
                 autoClose: true,
-                minDate: new persianDate().unix() * 1000,
+                minDate: minimumDateEnabled ? new persianDate().unix() * 1000 : null,
                 timePicker: {
                     enabled: false
                 },
@@ -507,7 +507,7 @@ function initializeDateTimePicker(type, selector) {
                 initialValueType: initialValType,
                 initialValue: true,
                 autoClose: true,
-                minDate: new persianDate().unix() * 1000,
+                minDate: minimumDateEnabled ? new persianDate().unix() * 1000 : null,
                 timePicker: {
                     enabled: true,
                     second: {
@@ -534,7 +534,7 @@ function initializeDateTimePicker(type, selector) {
                 calendarType: calType,
                 initialValue: false,
                 autoClose: true,
-                minDate: new persianDate().unix() * 1000,
+                minDate: minimumDateEnabled ? new persianDate().unix() * 1000 : null,
                 timePicker: {
                     enabled: true,
                     second: {

@@ -10,6 +10,23 @@ namespace MES.Application.ViewModels.System
         public string FilterColumn { get; set; }
         public ReportFilterOperator FilterOperator { get; set; }
         public string DefaultValue { get; set; }
+        public bool SystemicValueVisibility { get; set; }
+        public long? SystemicValueId { get; set; }
+        public string RowId { get; set; }
+    }
+
+    public class SystemReportDataParameterItemViewerViewModel
+    {
+        public long Id { get; set; }
+        public long SystemReportId { get; set; }
+        public long SystemReportParameterId { get; set; }
+        public SystemReportParameterItemViewerViewModel SystemReportParameter { get; set; }
+        public string FilterColumn { get; set; }
+        public ReportFilterOperator FilterOperator { get; set; }
+        public string DefaultValue { get; set; }
+        public bool SystemicValueVisibility { get; set; }
+        public long? SystemicValueId { get; set; }
+        public SystemReportDataParameterSystemicValueViewModel SystemicValue { get; set; }
         public string RowId { get; set; }
     }
 }

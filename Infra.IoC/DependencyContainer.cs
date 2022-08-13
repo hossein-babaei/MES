@@ -76,6 +76,7 @@ using MES.Domain.CommandHandlers.System.SystemReportDataParameterSystemicValue;
 using MES.Domain.CommandHandlers.System.SystemReportListParameter;
 using MES.Domain.CommandHandlers.System.SystemReportListParameterDetail;
 using MES.Domain.CommandHandlers.System.SystemReportParameter;
+using MES.Domain.CommandHandlers.System.SystemReportParameter.Custom;
 using MES.Domain.CommandHandlers.System.SystemReportQueryData;
 using MES.Domain.CommandHandlers.System.SystemRole;
 using MES.Domain.CommandHandlers.System.SystemRoute;
@@ -159,6 +160,7 @@ using MES.Domain.Commands.System.SystemReportDataParameterSystemicValue;
 using MES.Domain.Commands.System.SystemReportListParameter;
 using MES.Domain.Commands.System.SystemReportListParameterDetail;
 using MES.Domain.Commands.System.SystemReportParameter;
+using MES.Domain.Commands.System.SystemReportParameter.Custom;
 using MES.Domain.Commands.System.SystemReportQueryData;
 using MES.Domain.Commands.System.SystemRole;
 using MES.Domain.Commands.System.SystemRoute;
@@ -437,6 +439,8 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<CreateSystemReportParameterCommand, List<PresentationNotifierModel>>, CreateSystemReportParameterHandler>();
             services.AddScoped<IRequestHandler<EditSystemReportParameterCommand, List<PresentationNotifierModel>>, EditSystemReportParameterHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemReportParameterCommand, List<PresentationNotifierModel>>, DeleteSystemReportParameterHandler>();
+            services.AddScoped<IRequestHandler<CreateSystemReportParameterWithTranslateCommand, List<PresentationNotifierModel>>, CreateSystemReportParameterWithTranslateHandler>();
+            services.AddScoped<IRequestHandler<EditSystemReportParameterWithTranslateCommand, List<PresentationNotifierModel>>, EditSystemReportParameterWithTranslateHandler>();
 
             services.AddScoped<IRequestHandler<CreateSystemReportQueryDataCommand, List<PresentationNotifierModel>>, CreateSystemReportQueryDataHandler>();
             services.AddScoped<IRequestHandler<EditSystemReportQueryDataCommand, List<PresentationNotifierModel>>, EditSystemReportQueryDataHandler>();
@@ -446,6 +450,9 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<EditSystemReportCommand, List<PresentationNotifierModel>>, EditSystemReportHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemReportCommand, List<PresentationNotifierModel>>, DeleteSystemReportHandler>();
             services.AddScoped<IRequestHandler<CreateSystemReportCustomCommand, List<PresentationNotifierModel>>, CreateSystemReportCustomHandler>();
+            services.AddScoped<IRequestHandler<EditSystemReportCustomCommand, List<PresentationNotifierModel>>, EditSystemReportCustomHandler>();
+            services.AddScoped<IRequestHandler<CopySystemReportCommand, List<PresentationNotifierModel>>, CopySystemReportHandler>();
+            services.AddScoped<IRequestHandler<CreateSystemReportNavigationMapCommand, List<PresentationNotifierModel>>, CreateSystemReportNavigationMapHandler>();
 
             services.AddScoped<IRequestHandler<CreateSystemSecurityRolePermissionCommand, List<PresentationNotifierModel>>, CreateSystemSecurityRolePermissionHandler>();
             services.AddScoped<IRequestHandler<EditSystemSecurityRolePermissionCommand, List<PresentationNotifierModel>>, EditSystemSecurityRolePermissionHandler>();

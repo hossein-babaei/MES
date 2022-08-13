@@ -34,17 +34,69 @@ namespace MES.Application.Services.System
             _globalSearchService = globalSearchService;
         }
 
-        public async Task<List<PresentationNotifierModel>> CreateSystemReport(SystemReportViewModel input, string[] SystemReportParameterId)
+        public async Task<List<PresentationNotifierModel>> CopyReport(string id, string title)
         {
-            return await _bus.SendCommand(new CreateSystemReportCustomCommand
+            return await _bus.SendCommand(new CopySystemReportCommand { Title = title, RowId = id });
+        }
+
+        public async Task<List<PresentationNotifierModel>> CreateSystemReport(CreateSystemReportViewModel input)
+        {
+            var command = new CreateSystemReportCustomCommand
             {
                 ReportDataType = input.ReportDataType,
                 ReportType = input.ReportType,
                 SystemReportConnectionId = input.SystemReportConnectionId,
                 SystemReportQueryDataId = input.SystemReportQueryDataId,
-                SystemReportParameterId = SystemReportParameterId,
+                Parameters = new List<SystemReportParameterDetailCommand>(),
                 Title = input.Title
-            });
+            };
+
+            foreach (var item in input.Parameters)
+            {
+                command.Parameters.Add(new SystemReportParameterDetailCommand
+                {
+                    DefaultValue = item.DefaultValue,
+                    FilterColumn = item.FilterColumn,
+                    FilterOperator = item.FilterOperator,
+                    Sequence = item.Sequence,
+                    SystemicValueId = item.SystemicValueId,
+                    SystemicValueVisibility = item.SystemicValueVisibility,
+                    SystemReportParameterId = item.SystemReportParameterId
+                });
+            }
+
+            return await _bus.SendCommand(command);
+        }
+
+        public async Task<List<PresentationNotifierModel>> EditSystemReport(EditSystemReportViewModel input)
+        {
+            var command = new EditSystemReportCustomCommand
+            {
+                Id = input.Id,
+                ReportDataType = input.ReportDataType,
+                ReportType = input.ReportType,
+                SystemReportConnectionId = input.SystemReportConnectionId,
+                SystemReportQueryDataId = input.SystemReportQueryDataId,
+                Parameters = new List<SystemReportParameterDetailCommand>(),
+                Title = input.Title
+            };
+
+            foreach (var item in input.Parameters)
+            {
+                command.Parameters.Add(new SystemReportParameterDetailCommand
+                {
+                    RowId = item.RowId,
+                    DefaultValue = item.DefaultValue,
+                    FilterColumn = item.FilterColumn,
+                    FilterOperator = item.FilterOperator,
+                    Sequence = item.Sequence,
+                    SystemicValueId = item.SystemicValueId,
+                    SystemicValueVisibility = item.SystemicValueVisibility,
+                    SystemReportParameterId = item.SystemReportParameterId
+                });
+            }
+
+            return await _bus.SendCommand(command);
         }
 
         public async Task<IPagedList<SystemReportManagementViewModel>> GetAll(int pageNumber, int pageSize)
@@ -56,6 +108,52 @@ namespace MES.Application.Services.System
         {
             return await _repository.Get(_globalSearchService.MakeExpression<SystemReport>(requestModel, nameof(SystemReport.Title), "asc")).AsNoTracking()
                 .ProjectTo<SystemReportManagementViewModel>(_autoMapper.ConfigurationProvider).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
+        }
+
+        public async Task<EditSystemReportViewModel> GetEditData(string rowId)
+        {
+            return await _repository.Get().Include(a => a.SystemReportQueryData).Include(a => a.SystemReportConnection).Where(a => a.RowId.Equals(rowId))
+                .ProjectTo<EditSystemReportViewModel>(_autoMapper.ConfigurationProvider).FirstOrDefaultAsync();
+        }
+
+        public async Task<string> GetLastReportCopyRowId()
+        {
+            return await _repository.Get().Where(a => a.Title.Contains("-Copy")).OrderByDescending(a => a.Id).Select(a => a.RowId).FirstOrDefaultAsync();
+        }
+
+        public async Task<string> GetLastReportRowId()
+        {
+            return await _repository.Get().OrderByDescending(a => a.Id).Select(a => a.RowId).FirstOrDefaultAsync();
+        }
+
+        public async Task<SystemReportItemViewerViewModel> GetViewerItem(string rowId)
+        {
+            return await _repository.Get().AsNoTracking().Where(a => a.RowId.Equals(rowId))
+                .Include(a => a.SystemReportQueryData).Include(a => a.SystemReportConnection)
+                .Include(a => a.SystemReportDataParameters_SystemReportId).ThenInclude(a => a.SystemicValue)
+                .Include(a => a.SystemReportDataParameters_SystemReportId).ThenInclude(a => a.SystemReportParameter).ThenInclude(a => a.SystemReportListParameter).ThenInclude(a => a.SystemReportListParameterDetails_ReportListParameterId)
+                .ProjectTo<SystemReportItemViewerViewModel>(_autoMapper.ConfigurationProvider)
+                .FirstOrDefaultAsync();
+        }
+
+        public async Task<List<PresentationNotifierModel>> SystemReportNavigationMap(string reportRowId, List<CreateSystemReportNavigationMapViewModel> input)
+        {
+            var command = new CreateSystemReportNavigationMapCommand
+            {
+                ReportRowId = reportRowId,
+                Items = new List<SystemReportNavigationMapItemsCommand>()
+            };
+
+            foreach (var item in input)
+            {
+                command.Items.Add(new SystemReportNavigationMapItemsCommand
+                {
+                    Id = item.Id,
+                    TypeId = item.TypeId
+                });
+            }
+
+            return await _bus.SendCommand(command);
         }
     }
 }

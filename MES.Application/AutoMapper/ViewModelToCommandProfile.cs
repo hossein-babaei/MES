@@ -366,9 +366,9 @@ namespace MES.Application.AutoMapper
                 .ConstructUsing(c => new DeleteSystemReportQueryDataCommand(c.Id));
 
             CreateMap<SystemReportViewModel, CreateSystemReportCommand>()
-                .ConstructUsing(c => new CreateSystemReportCommand(c.Title, c.ReportType, c.ReportDataType, c.SystemReportConnectionId, c.SystemReportQueryDataId));
+                .ConstructUsing(c => new CreateSystemReportCommand(c.Title, c.ReportType, c.ReportDataType, c.SystemReportConnectionId, c.SystemReportQueryDataId, c.SystemFunctionId));
             CreateMap<SystemReportViewModel, EditSystemReportCommand>()
-                .ConstructUsing(c => new EditSystemReportCommand(c.Id, c.Title, c.ReportType, c.ReportDataType, c.SystemReportConnectionId, c.SystemReportQueryDataId));
+                .ConstructUsing(c => new EditSystemReportCommand(c.Id, c.Title, c.ReportType, c.ReportDataType, c.SystemReportConnectionId, c.SystemReportQueryDataId, c.SystemFunctionId));
             CreateMap<SystemReportViewModel, DeleteSystemReportCommand>()
                 .ConstructUsing(c => new DeleteSystemReportCommand(c.Id));
 
@@ -380,9 +380,9 @@ namespace MES.Application.AutoMapper
                 .ConstructUsing(c => new DeleteSystemFunctionCommand(c.Id));
 
             CreateMap<SystemFunctionModelViewModel, CreateSystemFunctionModelCommand>()
-                .ConstructUsing(c => new CreateSystemFunctionModelCommand(c.SystemModelId, c.SystemFunctionId));
+                .ConstructUsing(c => new CreateSystemFunctionModelCommand(c.Sequence, c.LevelNumber, c.SystemModelId, c.SystemFunctionId));
             CreateMap<SystemFunctionModelViewModel, EditSystemFunctionModelCommand>()
-                .ConstructUsing(c => new EditSystemFunctionModelCommand(c.Id, c.SystemModelId, c.SystemFunctionId));
+                .ConstructUsing(c => new EditSystemFunctionModelCommand(c.Id, c.Sequence, c.LevelNumber, c.SystemModelId, c.SystemFunctionId));
             CreateMap<SystemFunctionModelViewModel, DeleteSystemFunctionModelCommand>()
                 .ConstructUsing(c => new DeleteSystemFunctionModelCommand(c.Id));
 

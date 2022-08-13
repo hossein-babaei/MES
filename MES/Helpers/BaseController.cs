@@ -90,6 +90,18 @@ namespace MES.Mvc.Helpers
             }
         }
 
+        public async Task SaveChangesWhitoutDataChangesAlert()
+        {
+            try
+            {
+                await _unitOfWork.CommitAsync();
+            }
+            catch (System.Exception ex)
+            {
+                throw new System.Exception(ex.Message, ex.InnerException);
+            }
+        }
+
         public PresentationNotifierModel SuccessMessage()
         {
             return new PresentationNotifierModel

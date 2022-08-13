@@ -11,6 +11,8 @@ namespace MES.Domain.Models.System
         [Key]
         public long Id { get; set; }
 
+        public int Sequence { get; set; }
+
         [Required]
         public long SystemReportId { get; set; }
         public SystemReport SystemReport { get; set; }
@@ -36,8 +38,7 @@ namespace MES.Domain.Models.System
         public bool SystemicValueVisibility { get; set; }
 
         [ForeignKey(nameof(SystemicValue))]
-        [Required(ErrorMessage = "Filling {0} is required.")]
-        public long SystemicValueId { get; set; }
+        public long? SystemicValueId { get; set; }
         public SystemReportDataParameterSystemicValue SystemicValue { get; set; }
 
         [Required]

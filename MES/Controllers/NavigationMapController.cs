@@ -413,6 +413,24 @@ namespace MES.Controllers
                 return PartialView("_SearchNavigationMap", data);
             }
         }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Get Navigation Maps Json (Ajax)")]
+        [ActionFunction("System Navigation Map")]
+        public async Task<IActionResult> GetNavigationMapListJson()
+        {
+            return Json(await _systemNavigationMapService.GetFolders());
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Get Navigation Map Id List Related To Report (Ajax)")]
+        [ActionFunction("System Navigation Map")]
+        public async Task<IActionResult> GetNavigationMapIdListRelatedToReport(string reportRowId)
+        {
+            return Json(await _systemNavigationMapService.GetNavigationMapIdListRelatedToReport(reportRowId));
+        }
         #endregion
 
         #region NavigationMapType
@@ -513,6 +531,15 @@ namespace MES.Controllers
                 TempData.Put("Notification", _notification.GlobalFormInvalid());
 
             return RedirectToAction(nameof(NavigationMapType));
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Navigation Map Type List (Ajax)")]
+        [ActionFunction("System Navigation Type")]
+        public async Task<IActionResult> GetNavigationMapTypeListJson()
+        {
+            return Json(await _systemNavigationMapTypeService.Get());
         }
         #endregion
 

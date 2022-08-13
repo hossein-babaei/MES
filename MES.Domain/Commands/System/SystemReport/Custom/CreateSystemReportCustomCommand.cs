@@ -1,7 +1,10 @@
-﻿namespace MES.Domain.Commands.System.SystemReport.Custom
+﻿using MES.Application.Library.Enums;
+using System.Collections.Generic;
+
+namespace MES.Domain.Commands.System.SystemReport.Custom
 {
     public class CreateSystemReportCustomCommand : SystemReportCommand
     {
-        public string[] SystemReportParameterId { get; set; }
+        public List<SystemReportParameterDetailCommand> Parameters { get; set; }
     }
 }

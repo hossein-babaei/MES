@@ -13,6 +13,7 @@ using System.Threading.Tasks;
 using System.Linq;
 using X.PagedList;
 using MES.Application.Library.GlobalSearch;
+using System.Collections.Generic;
 
 namespace MES.Application.Services.System
 {
@@ -36,6 +37,12 @@ namespace MES.Application.Services.System
         {
             return await _repository.RawSql(query).AsNoTracking()
                 .ProjectTo<SystemReportDataParameterViewModel>(_autoMapper.ConfigurationProvider).OrderBy(requestModel.SortBy, requestModel.SortType).ToPagedListAsync(requestModel);
+        }
+
+        public async Task<List<SystemReportDataParameterDetailViewModel>> GetReportDataParamterList(long reportId)
+        {
+            return await _repository.Get().Include(a => a.SystemReportParameter).Where(a => a.SystemReportId.Equals(reportId))
+                .ProjectTo<SystemReportDataParameterDetailViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.Sequence).ToListAsync();
         }
     }
 }

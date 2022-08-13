@@ -22,5 +22,7 @@ namespace MES.Application.Interfaces.System
         public Task<List<NavigationMapPartialViewModel>> GetParents(HierarchyId treeId);
         public Task<List<NavigationMapPartialViewModel>> GetChildren(long parentId);
         public Task<List<NavigationMapSearchViewModel>> GetSearchData(string keyword, long languageId, long typeId, List<long> userNavigationMapIdList);
+        public Task<List<SystemNavigationMapJsonViewModel>> GetFolders();
+        public Task<List<long>> GetNavigationMapIdListRelatedToReport(string reportRowId);
     }
 }

@@ -298,6 +298,10 @@ table tbody tr.active {
     margin-left: unset !important
 }
 
+.input-group {
+    background: #fff
+}
+
 .kendo-custom-col .k-button-icontext .k-icon {
     margin: 0
 }
@@ -1346,7 +1350,10 @@ table.sortable td.edited::after {
     z-index: 2000
 }
 
-
+.n-tree-node .active {
+    color: dodgerblue;
+    font-weight: bold
+}
 
 
 
