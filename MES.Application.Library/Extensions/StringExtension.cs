@@ -1,6 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
-namespace MES.Application.Web.Extensions
+namespace MES.Application.Library.Extensions
 {
     public static class StringExtension
     {
@@ -74,6 +75,15 @@ namespace MES.Application.Web.Extensions
         {
             Dictionary<char, char> LettersDictionary = new Dictionary<char, char>
             {
+                ['ك'] = 'ک',
+                ['د'] = 'د',
+                ['ب'] = 'ب',
+                ['ز'] = 'ز',
+                ['ذ'] = 'ذ',
+                ['ش'] = 'ش',
+                ['س'] = 'س',
+                ['ى'] = 'ی',
+                ['ي'] = 'ی',
                 ['۰'] = '0',
                 ['۱'] = '1',
                 ['۲'] = '2',
@@ -93,6 +103,53 @@ namespace MES.Application.Web.Extensions
                 }
             }
             return persianStr;
+        }
+        public static string ArabicToPersian(this string arabicStr)
+        {
+            Dictionary<char, char> LettersDictionary = new Dictionary<char, char>
+            {
+                ['ك'] = 'ک',
+                ['د'] = 'د',
+                ['ب'] = 'ب',
+                ['ز'] = 'ز',
+                ['ذ'] = 'ذ',
+                ['ش'] = 'ش',
+                ['س'] = 'س',
+                ['ى'] = 'ی',
+                ['ي'] = 'ی',
+                ['١'] = '۱',
+                ['٢'] = '۲',
+                ['٣'] = '۳',
+                ['٤'] = '۴',
+                ['٥'] = '۵',
+                ['٦'] = '۶',
+                ['٧'] = '۷',
+                ['٨'] = '۸',
+                ['٩'] = '۹',
+                ['٠'] = '۰'
+            };
+            foreach (var item in arabicStr)
+            {
+                if (LettersDictionary.ContainsKey(item))
+                {
+                    arabicStr = arabicStr.Replace(item, LettersDictionary[item]);
+                }
+            }
+            return arabicStr;
+        }
+
+        public static DateTime StringToDateTime(this string str)
+        {
+            if (str is null)
+                return new DateTime();
+
+            var splittedDatetime = str.Split("/");
+
+            if (splittedDatetime.Length == 1)
+                return DateTime.Parse(str);
+
+            var date = DateTime.Parse($"{splittedDatetime[0]}/{splittedDatetime[1]}/{splittedDatetime[2]}");
+            return new DateTime(date.Year, date.Month, date.Day, date.Hour, date.Minute, date.Second);
         }
     }
 }

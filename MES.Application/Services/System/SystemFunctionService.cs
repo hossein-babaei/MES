@@ -2,7 +2,7 @@
 using AutoMapper.QueryableExtensions;
 using MES.Application.Interfaces.System;
 using MES.Application.Library.Enums;
-using MES.Application.Library.Extenstions;
+using MES.Application.Library.Extensions;
 using MES.Application.Library.GlobalSearch;
 using MES.Application.Library.ModelValidator;
 using MES.Application.Library.PresentationNotifier;

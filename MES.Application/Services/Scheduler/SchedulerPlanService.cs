@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
 using MES.Application.Interfaces.Scheduler;
-using MES.Application.Library.Extenstions;
+using MES.Application.Library.Extensions;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.ViewModels.Scheduler;
 using MES.Domain.Commands.Scheduler.SchedulerPlan;

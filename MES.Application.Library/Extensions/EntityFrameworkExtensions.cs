@@ -5,7 +5,7 @@ using System.Reflection;
 using System.Linq.Dynamic.Core;
 using System;
 
-namespace MES.Application.Library.Extenstions
+namespace MES.Application.Library.Extensions
 {
     public static class EntityFrameworkExtensions
     {

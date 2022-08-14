@@ -8,7 +8,7 @@ using MES.Domain.Core.Bus;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
 using Microsoft.EntityFrameworkCore;
-using MES.Application.Library.Extenstions;
+using MES.Application.Library.Extensions;
 using System.Linq;
 using System.Threading.Tasks;
 using X.PagedList;
