@@ -12,6 +12,7 @@
         <div class="modal-body">
             <form data-model="@nameof(SystemReportListParameterDetailViewModel)" asp-action="EditSystemReportListParameterDetail" data-valid="1" method="post" id="edit-form" autocomplete="off">
                 <input asp-for="Id" value="@Model.Id" type="hidden" />
+                <input asp-for="ReportListParameterId" type="hidden" />
                 <div class="container">
                     <div class="row d-flex align-items-end">
 

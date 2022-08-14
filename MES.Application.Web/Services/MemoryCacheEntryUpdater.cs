@@ -105,5 +105,11 @@ namespace MES.Application.Web.Services
                 await BuildUserNavigationMap.Build(_memoryCache, _systemNavigationMapService, navigationMapTypeId, userName);
             }
         }
+
+        public void RemoveUserNavigationMapCacheList()
+        {
+            foreach (var cacheKey in _memoryCache.CacheKeys(MemoryCacheIds.NavigationMap.ToString()))
+                _memoryCache.Remove(cacheKey);
+        }
     }
 }

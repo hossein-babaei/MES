@@ -8,6 +8,7 @@ namespace MES.Application.Web.Interfaces
         Task UpdateNavigationMapTypeCache();
         Task UpdateUserSecurityTree(string userId, string userName);
         Task UpdateUserProfileCache(string userId, string userName);
+        void RemoveUserNavigationMapCacheList();
         void RemoveUserNavigationMapCacheList(long navigationMapTypeId);
         Task UpdateSecurityRouteWithFunctionCache(string languageName);
 

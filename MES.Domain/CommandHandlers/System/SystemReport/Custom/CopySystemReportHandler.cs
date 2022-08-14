@@ -3,8 +3,13 @@ using MediatR;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Messages;
 using MES.Application.Library.PresentationNotifier;
+using MES.Domain.Base.Interfaces;
 using MES.Domain.Commands.System.SystemReport.Custom;
+using MES.Domain.Interfaces.Helpers;
 using MES.Domain.Interfaces.System;
+using MES.Domain.Models;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -26,8 +31,13 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
         private readonly ISystemSubModuleRepository _systemSubModuleRepository;
         private readonly ISystemLanguageRepository _systemLanguageRepository;
         private readonly ISystemTranslateRepository _systemTranslateRepository;
+        private readonly ISystemNavigationMapRepository _navigationMapRepository;
+        private readonly IExecuteSqlRawAsyncRepository _executeSqlRawAsync;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public CopySystemReportHandler(IMapper mapper, IPresentationNotifier notifier, ISystemReportRepository repository, ISystemFunctionRepository systemFunctionRepository, ISystemRouteRepository systemRouteRepository, ISystemSubModuleRepository systemSubModuleRepository, ISystemLanguageRepository systemLanguageRepository, ISystemTranslateRepository systemTranslateRepository)
+        public CopySystemReportHandler(IMapper mapper, IPresentationNotifier notifier, ISystemReportRepository repository, ISystemFunctionRepository systemFunctionRepository, ISystemRouteRepository systemRouteRepository, ISystemSubModuleRepository systemSubModuleRepository, ISystemLanguageRepository systemLanguageRepository, ISystemTranslateRepository systemTranslateRepository, ISystemNavigationMapRepository navigationMapRepository, IExecuteSqlRawAsyncRepository executeSqlRawAsync, IUnitOfWork unitOfWork, UserManager<ApplicationUser> userManager, IHttpContextAccessor httpContextAccessor)
         {
             _mapper = mapper;
             _notifier = notifier;
@@ -37,6 +47,11 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
             _systemSubModuleRepository = systemSubModuleRepository;
             _systemLanguageRepository = systemLanguageRepository;
             _systemTranslateRepository = systemTranslateRepository;
+            _navigationMapRepository = navigationMapRepository;
+            _executeSqlRawAsync = executeSqlRawAsync;
+            _unitOfWork = unitOfWork;
+            _userManager = userManager;
+            _httpContextAccessor = httpContextAccessor;
         }
 
         public async Task<List<PresentationNotifierModel>> Handle(CopySystemReportCommand request, CancellationToken cancellationToken)
@@ -58,7 +73,8 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
                 CreateDate = DateTime.Now,
                 Name = request.Title,
                 SubModuleId = _systemSubModuleRepository.Get().Where(a => a.Name.Equals("System")).Select(a => a.Id).Single(),
-                ValidFrom = DateTime.Now
+                ValidFrom = DateTime.Now,
+                CreatorId = _userManager.GetUserId(_httpContextAccessor.HttpContext.User)
             };
 
             _systemFunctionRepository.Add(func);
@@ -121,7 +137,7 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
                     currentTranslate = await _systemTranslateRepository.Get().SingleOrDefaultAsync(a => a.Key == item.Title && a.LanguageId == language.Id);
                 }
 
-            _systemRouteRepository.Add(new Models.SystemRoute
+            var route = new Models.SystemRoute
             {
                 ActionName = "Viewer",
                 ControllerName = "Report",
@@ -130,7 +146,49 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
                 SystemFunction = func,
                 DisplayName = item.Title,
                 SystemTranslate = currentTranslate
-            });
+            };
+            _systemRouteRepository.Add(route);
+
+            try
+            {
+                await _unitOfWork.CommitAsync();
+            }
+            catch (global::System.Exception ex)
+            {
+                throw new global::System.Exception(ex.Message, ex.InnerException);
+            }
+
+            //making navigation map
+            var itemToCopyRoute = await _systemRouteRepository.Get().AsNoTracking().Where(a => a.FunctionId.HasValue && a.FunctionId.Value.Equals(itemToCopy.SystemFunctionId)).FirstOrDefaultAsync();
+            var currentNavigationMaps = await _navigationMapRepository.Get().Where(a => a.FunctionId.Equals(itemToCopy.SystemFunctionId) && a.RouteId.Equals(itemToCopyRoute.Id)).ToListAsync();
+            foreach (var nav in currentNavigationMaps)
+            {
+                var nMap = new Models.SystemNavigationMap
+                {
+                    SystemFunction = func,
+                    IsChild = true,
+                    ParentId = nav.ParentId,
+                    SystemSecurityRoute = route,
+                    Type = NavigationMapTypes.Function,
+                    TypeId = nav.TypeId,
+                    Title = request.Title,
+                    Sequence = 1,
+                    Url = $"/{route.ControllerName}/{route.ActionName}/{route.QueryString}"
+                };
+
+                _navigationMapRepository.Add(nMap);
+
+                try
+                {
+                    await _unitOfWork.CommitAsync();
+
+                    await _executeSqlRawAsync.CreateNavigationMapTreeId(nMap.Id);
+                }
+                catch (global::System.Exception ex)
+                {
+                    throw new global::System.Exception(ex.Message, ex.InnerException);
+                }
+            }
 
             return await Task.FromResult(_notifier.GetAll());
         }

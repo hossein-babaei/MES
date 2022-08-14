@@ -1,7 +1,133 @@
-﻿
+﻿@using MES.Application.ViewModels.System
+
 @{
-    ViewData["Title"] = "Viewer";
+    var data = (SystemReportItemViewerViewModel)ViewData["Data"];
+    TempData["Title"] = data.Title;
+
+    string reportType = "";
+    switch (data.ReportType)
+    {
+        case SystemReportType.DataSheet:
+            reportType = Localizer["Datasheet"];
+            break;
+        default:
+            break;
+    }
+
+    string reportDataType = "";
+    switch (data.ReportDataType)
+    {
+        case SystemReportDataType.Query:
+            reportDataType = Localizer["Query"];
+            break;
+        case SystemReportDataType.StoredProcedures:
+            reportDataType = Localizer["Stored Procedures"];
+            break;
+        case SystemReportDataType.Model:
+            reportDataType = Localizer["Model"];
+            break;
+        default:
+            break;
+    }
+
+    string databaseType = "";
+    switch (data.SystemReportConnection.DatabaseType)
+    {
+        case SystemReportDatabaseType.Sql:
+            databaseType = Localizer["Sql"];
+            break;
+        case SystemReportDatabaseType.Mongo:
+            databaseType = Localizer["Mongo"];
+            break;
+        case SystemReportDatabaseType.Excel:
+            databaseType = Localizer["Excel"];
+            break;
+        default:
+            break;
+    }
 }
 
-<h1>Viewer</h1>
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
+    </li>
+    <li class="breadcrumb-item active">@TempData["Title"]</li>
+</ol>
 
+<div class="container-fluid">
+    <div class="row">
+        <div class="col">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h4 class="card-title">@Localizer["Report Detail"]</h4>
+                    <hr />
+                    <div class="row">
+                        <div class="col">
+                            <p class="card-text">@Localizer["Title"]</p>
+                            <h5 class="card-title">@data.Title</h5>
+                        </div>
+                        <div class="col">
+                            <p class="card-text">@Localizer["Type"]</p>
+                            <h5 class="card-title">@reportType</h5>
+                        </div>
+                        <div class="col">
+                            <p class="card-text">@Localizer["Type"]</p>
+                            <h5 class="card-title">@reportDataType</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h4 class="card-title">@Localizer["Connection Detail"]</h4>
+                    <hr />
+                    <div class="row">
+                        <div class="col">
+                            <p class="card-text">@Localizer["Title"]</p>
+                            <h5 class="card-title">@data.SystemReportConnection.Title</h5>
+                        </div>
+                        <div class="col">
+                            <p class="card-text">@Localizer["Database Type"]</p>
+                            <h5 class="card-title">@databaseType</h5>
+                        </div>
+                        <div class="col">
+                            <p class="card-text">@Localizer["Connection String"]</p>
+                            <h5 class="card-title">@data.SystemReportConnection.ConnectionString</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@*<div class="row">
+    <div class="col-auto">
+        <div class="card text-center">
+            <div class="card-body">
+                <p class="card-text">@Localizer["Report Title"]</p>
+                <h5 class="card-title">@data.Title</h5>
+            </div>
+        </div>
+    </div>
+    <div class="col-auto">
+        <div class="card text-center">
+            <div class="card-body">
+                <p class="card-text">@Localizer["Report Type"]</p>
+                <h5 class="card-title">@reportType</h5>
+            </div>
+        </div>
+    </div>
+    <div class="col-auto">
+        <div class="card text-center">
+            <div class="card-body">
+                <p class="card-text">@Localizer["Report Data Type"]</p>
+                <h5 class="card-title">@reportDataType</h5>
+            </div>
+        </div>
+    </div>
+</div>*@

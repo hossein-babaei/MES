@@ -75,6 +75,7 @@ using MES.Domain.CommandHandlers.System.SystemReportDataParameter;
 using MES.Domain.CommandHandlers.System.SystemReportDataParameterSystemicValue;
 using MES.Domain.CommandHandlers.System.SystemReportListParameter;
 using MES.Domain.CommandHandlers.System.SystemReportListParameterDetail;
+using MES.Domain.CommandHandlers.System.SystemReportListParameterDetail.Custom;
 using MES.Domain.CommandHandlers.System.SystemReportParameter;
 using MES.Domain.CommandHandlers.System.SystemReportParameter.Custom;
 using MES.Domain.CommandHandlers.System.SystemReportQueryData;
@@ -159,6 +160,7 @@ using MES.Domain.Commands.System.SystemReportDataParameter;
 using MES.Domain.Commands.System.SystemReportDataParameterSystemicValue;
 using MES.Domain.Commands.System.SystemReportListParameter;
 using MES.Domain.Commands.System.SystemReportListParameterDetail;
+using MES.Domain.Commands.System.SystemReportListParameterDetail.Custom;
 using MES.Domain.Commands.System.SystemReportParameter;
 using MES.Domain.Commands.System.SystemReportParameter.Custom;
 using MES.Domain.Commands.System.SystemReportQueryData;
@@ -435,6 +437,8 @@ namespace MES.IoC
             services.AddScoped<IRequestHandler<CreateSystemReportListParameterDetailCommand, List<PresentationNotifierModel>>, CreateSystemReportListParameterDetailHandler>();
             services.AddScoped<IRequestHandler<EditSystemReportListParameterDetailCommand, List<PresentationNotifierModel>>, EditSystemReportListParameterDetailHandler>();
             services.AddScoped<IRequestHandler<DeleteSystemReportListParameterDetailCommand, List<PresentationNotifierModel>>, DeleteSystemReportListParameterDetailHandler>();
+            services.AddScoped<IRequestHandler<CreateSystemReportListParameterDetailWithTranslateCommand, List<PresentationNotifierModel>>, CreateSystemReportListParameterDetailWithTranslateHandler>();
+            services.AddScoped<IRequestHandler<EditSystemReportListParameterDetailWithTranslateCommand, List<PresentationNotifierModel>>, EditSystemReportListParameterDetailWithTranslateHandler>();
 
             services.AddScoped<IRequestHandler<CreateSystemReportParameterCommand, List<PresentationNotifierModel>>, CreateSystemReportParameterHandler>();
             services.AddScoped<IRequestHandler<EditSystemReportParameterCommand, List<PresentationNotifierModel>>, EditSystemReportParameterHandler>();

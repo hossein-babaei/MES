@@ -16,6 +16,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Security.Claims;
+using Microsoft.AspNetCore.Http;
 
 namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
 {
@@ -30,8 +31,9 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
         private readonly ISystemLanguageRepository _systemLanguageRepository;
         private readonly ISystemTranslateRepository _systemTranslateRepository;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public CreateSystemReportCustomHandler(IMapper mapper, IPresentationNotifier notifier, ISystemReportRepository repository, ISystemFunctionRepository systemFunctionRepository, ISystemRouteRepository systemRouteRepository, ISystemSubModuleRepository systemSubModuleRepository, ISystemTranslateRepository systemTranslateRepository, ISystemLanguageRepository systemLanguageRepository, UserManager<ApplicationUser> userManager)
+        public CreateSystemReportCustomHandler(IMapper mapper, IPresentationNotifier notifier, ISystemReportRepository repository, ISystemFunctionRepository systemFunctionRepository, ISystemRouteRepository systemRouteRepository, ISystemSubModuleRepository systemSubModuleRepository, ISystemTranslateRepository systemTranslateRepository, ISystemLanguageRepository systemLanguageRepository, UserManager<ApplicationUser> userManager, IHttpContextAccessor httpContextAccessor)
         {
             _mapper = mapper;
             _notifier = notifier;
@@ -42,6 +44,7 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
             _systemTranslateRepository = systemTranslateRepository;
             _systemLanguageRepository = systemLanguageRepository;
             _userManager = userManager;
+            _httpContextAccessor = httpContextAccessor;
         }
 
         public async Task<List<PresentationNotifierModel>> Handle(CreateSystemReportCustomCommand request, CancellationToken cancellationToken)
@@ -59,7 +62,7 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
                 Name = request.Title,
                 SubModuleId = _systemSubModuleRepository.Get().Where(a => a.Name.Equals("System")).Select(a => a.Id).Single(),
                 ValidFrom = DateTime.Now,
-                CreatorId = _userManager.GetUserId(ClaimsPrincipal.Current)
+                CreatorId = _userManager.GetUserId(_httpContextAccessor.HttpContext.User)
             };
 
             _systemFunctionRepository.Add(func);

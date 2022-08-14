@@ -5,6 +5,7 @@ using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Commands.System.SystemReport.Custom;
 using MES.Domain.Interfaces.System;
 using MES.Domain.Models;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
@@ -26,8 +27,9 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
         private readonly ISystemLanguageRepository _systemLanguageRepository;
         private readonly ISystemTranslateRepository _systemTranslateRepository;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public EditSystemReportCustomHandler(IMapper mapper, IPresentationNotifier notifier, ISystemReportRepository repository, ISystemFunctionRepository systemFunctionRepository, ISystemRouteRepository systemRouteRepository, ISystemLanguageRepository systemLanguageRepository, ISystemTranslateRepository systemTranslateRepository, UserManager<ApplicationUser> userManager)
+        public EditSystemReportCustomHandler(IMapper mapper, IPresentationNotifier notifier, ISystemReportRepository repository, ISystemFunctionRepository systemFunctionRepository, ISystemRouteRepository systemRouteRepository, ISystemLanguageRepository systemLanguageRepository, ISystemTranslateRepository systemTranslateRepository, UserManager<ApplicationUser> userManager, IHttpContextAccessor httpContextAccessor)
         {
             _mapper = mapper;
             _notifier = notifier;
@@ -37,6 +39,7 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
             _systemLanguageRepository = systemLanguageRepository;
             _systemTranslateRepository = systemTranslateRepository;
             _userManager = userManager;
+            _httpContextAccessor = httpContextAccessor;
         }
 
         public async Task<List<PresentationNotifierModel>> Handle(EditSystemReportCustomCommand request, CancellationToken cancellationToken)
@@ -49,7 +52,7 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
                 //updating function
                 var function = await _systemFunctionRepository.Get().SingleOrDefaultAsync(a => a.Id.Equals(item.SystemFunctionId));
                 function.Name = request.Title;
-                function.CreatorId = _userManager.GetUserId(ClaimsPrincipal.Current);
+                function.CreatorId = _userManager.GetUserId(_httpContextAccessor.HttpContext.User);
                 //
 
                 //removing translates
@@ -100,17 +103,40 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
             item.SystemReportConnectionId = request.SystemReportConnectionId;
             item.SystemReportQueryDataId = request.SystemReportQueryDataId;
             item.Title = request.Title;
-            
+
+            var removedParameters = item.SystemReportDataParameters_SystemReportId.Where(a => !request.Parameters.Select(b => b.RowId).Contains(a.RowId)).ToList();
+            if (removedParameters.Any())
+                foreach (var itemToRemoved in removedParameters)
+                    item.SystemReportDataParameters_SystemReportId.Remove(itemToRemoved);
+
+
             foreach (var parameter in request.Parameters)
             {
                 var thisParameter = item.SystemReportDataParameters_SystemReportId.FirstOrDefault(a => a.RowId.Equals(parameter.RowId));
-                thisParameter.DefaultValue = parameter.DefaultValue;
-                thisParameter.FilterColumn = parameter.FilterColumn;
-                thisParameter.FilterOperator = parameter.FilterOperator;
-                thisParameter.Sequence = parameter.Sequence;
-                thisParameter.SystemicValueId = parameter.SystemicValueId;
-                thisParameter.SystemicValueVisibility = parameter.SystemicValueVisibility;
-                thisParameter.SystemReportParameterId = parameter.SystemReportParameterId;
+                if (thisParameter is null)
+                {
+                    item.SystemReportDataParameters_SystemReportId.Add(new Models.System.SystemReportDataParameter
+                    {
+                        DefaultValue = parameter.DefaultValue,
+                        FilterColumn = parameter.FilterColumn,
+                        FilterOperator = parameter.FilterOperator,
+                        Sequence = parameter.Sequence,
+                        SystemicValueId = parameter.SystemicValueId.HasValue ? parameter.SystemicValueId.Value : null,
+                        SystemicValueVisibility = parameter.SystemicValueVisibility,
+                        SystemReport = item,
+                        SystemReportParameterId = parameter.SystemReportParameterId
+                    });
+                }
+                else
+                {
+                    thisParameter.DefaultValue = parameter.DefaultValue;
+                    thisParameter.FilterColumn = parameter.FilterColumn;
+                    thisParameter.FilterOperator = parameter.FilterOperator;
+                    thisParameter.Sequence = parameter.Sequence;
+                    thisParameter.SystemicValueId = parameter.SystemicValueId;
+                    thisParameter.SystemicValueVisibility = parameter.SystemicValueVisibility;
+                    thisParameter.SystemReportParameterId = parameter.SystemReportParameterId;
+                }
             }
 
             _repository.Update(item);

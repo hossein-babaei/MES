@@ -16,6 +16,7 @@ using MES.Application.Library.GlobalSearch;
 using System.Collections.Generic;
 using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Commands.System.SystemReport.Custom;
+using System.Globalization;
 
 namespace MES.Application.Services.System
 {
@@ -25,13 +26,17 @@ namespace MES.Application.Services.System
         private readonly IMapper _autoMapper;
         private readonly ISystemReportRepository _repository;
         private readonly IGlobalSearchService _globalSearchService;
+        private readonly ISystemLanguageRepository _systemLanguageRepository;
+        private readonly ISystemTranslateRepository _systemTranslateRepository;
 
-        public SystemReportService(ISystemReportRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemReportCommand(), new EditSystemReportCommand(), new DeleteSystemReportCommand())
+        public SystemReportService(ISystemReportRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService, ISystemLanguageRepository systemLanguageRepository, ISystemTranslateRepository systemTranslateRepository) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemReportCommand(), new EditSystemReportCommand(), new DeleteSystemReportCommand())
         {
             _bus = bus;
             _autoMapper = autoMapper;
             _repository = repository;
             _globalSearchService = globalSearchService;
+            _systemLanguageRepository = systemLanguageRepository;
+            _systemTranslateRepository = systemTranslateRepository;
         }
 
         public async Task<List<PresentationNotifierModel>> CopyReport(string id, string title)
@@ -128,12 +133,56 @@ namespace MES.Application.Services.System
 
         public async Task<SystemReportItemViewerViewModel> GetViewerItem(string rowId)
         {
-            return await _repository.Get().AsNoTracking().Where(a => a.RowId.Equals(rowId))
+            var data = await _repository.Get().AsNoTracking().Where(a => a.RowId.Equals(rowId))
                 .Include(a => a.SystemReportQueryData).Include(a => a.SystemReportConnection)
                 .Include(a => a.SystemReportDataParameters_SystemReportId).ThenInclude(a => a.SystemicValue)
                 .Include(a => a.SystemReportDataParameters_SystemReportId).ThenInclude(a => a.SystemReportParameter).ThenInclude(a => a.SystemReportListParameter).ThenInclude(a => a.SystemReportListParameterDetails_ReportListParameterId)
                 .ProjectTo<SystemReportItemViewerViewModel>(_autoMapper.ConfigurationProvider)
                 .FirstOrDefaultAsync();
+
+            long currentLanguageId = await _systemLanguageRepository.Get().AsNoTracking().Where(a => a.Name.Equals(CultureInfo.CurrentCulture.Name)).Select(a => a.Id).FirstAsync();
+            data.Title = await _systemTranslateRepository.Get().AsNoTracking().Where(a => a.Key.Equals(data.Title) && a.LanguageId.Equals(currentLanguageId) && a.Type == Library.Enums.SystemTranslateTypes.NavigationMap).Select(a => a.Value).FirstOrDefaultAsync() ?? data.Title;
+
+            var keys = new List<string>();
+            foreach (var dataParam in data.SystemReportDataParameters)
+            {
+                keys.Add(dataParam.FilterColumn);
+                keys.Add(dataParam.SystemReportParameter.Title);
+
+                if (dataParam.SystemicValueId.HasValue)
+                    keys.Add(dataParam.SystemicValue.ValueTitle);
+
+                if (dataParam.SystemReportParameter.SystemReportListParameterId.HasValue)
+                {
+                    foreach (var listItem in dataParam.SystemReportParameter.SystemReportListParameter.SystemReportListParameters)
+                    {
+                        keys.Add(listItem.ListKey);
+                        keys.Add(listItem.ListValue);
+                    }
+                }
+            }
+
+            keys = keys.Distinct().ToList();
+
+            var translates = await _systemTranslateRepository.Get().AsNoTracking().Where(a => keys.Contains(a.Key) && a.LanguageId.Equals(currentLanguageId) && a.Type == Library.Enums.SystemTranslateTypes.ViewsAndContents).Select(a => new { a.Key, a.Value }).ToListAsync();
+            foreach (var dataParam in data.SystemReportDataParameters)
+            {
+                dataParam.FilterColumn = translates.Where(a => a.Key.Equals(dataParam.FilterColumn)).Select(a => a.Value).FirstOrDefault() ?? dataParam.FilterColumn;
+                dataParam.SystemReportParameter.Title = translates.Where(a => a.Key.Equals(dataParam.SystemReportParameter.Title)).Select(a => a.Value).FirstOrDefault() ?? dataParam.SystemReportParameter.Title;
+
+                if (dataParam.SystemicValueId.HasValue)
+                    dataParam.SystemicValue.ValueTitle = translates.Where(a => a.Key.Equals(dataParam.SystemicValue.ValueTitle)).Select(a => a.Value).FirstOrDefault() ?? dataParam.SystemicValue.ValueTitle;
+
+                if (dataParam.SystemReportParameter.SystemReportListParameterId.HasValue)
+                    foreach (var listItem in dataParam.SystemReportParameter.SystemReportListParameter.SystemReportListParameters)
+                    {
+                        listItem.ListKey = translates.Where(a => a.Key.Equals(listItem.ListKey)).Select(a => a.Value).FirstOrDefault() ?? listItem.ListKey;
+                        listItem.ListValue = translates.Where(a => a.Key.Equals(listItem.ListValue)).Select(a => a.Value).FirstOrDefault() ?? listItem.ListValue;
+                    }
+                
+            }
+
+            return data;
         }
 
         public async Task<List<PresentationNotifierModel>> SystemReportNavigationMap(string reportRowId, List<CreateSystemReportNavigationMapViewModel> input)

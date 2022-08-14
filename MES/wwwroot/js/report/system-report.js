@@ -545,7 +545,7 @@ ${(type != SystemReportParameterType.List && type != SystemReportParameterType.L
             }
             break;
         case 4:
-            let result = (typeof ($(`${activeReportModalStr} #step-4`).data('row-id')) == 'undefined' || activeReportModalStr == '#edit-modal') ? await submitWizard() : true;
+            let result = (typeof ($(`${activeReportModalStr} #step-4`).data('row-id')) == 'undefined' || $(`${activeReportModalStr} #step-4`).data('row-id') == '' || activeReportModalStr == '#edit-modal') ? await submitWizard() : true;
             if (result != false) {
                 if (typeof (result) != 'boolean')
                     $.each(result, (i, v) => {

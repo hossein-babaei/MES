@@ -3,6 +3,7 @@ using MES.Application.Interfaces.System;
 using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
 using MES.Application.Library.Models;
+using MES.Application.Library.PresentationNotifier;
 using MES.Application.Library.StaticContents;
 using MES.Application.ViewModels.System;
 using MES.Application.Web.Extensions;
@@ -20,6 +21,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Data.SqlClient;
+using System.Linq;
 using System.Threading.Tasks;
 using X.PagedList;
 
@@ -40,8 +42,9 @@ namespace MES.Mvc.Controllers
         private readonly ISystemReportListParameterService _systemReportListParameterService;
         private readonly ISystemReportDataParameterSystemicValueService _systemReportDataParameterSystemicValueService;
         private readonly ISystemReportDataParameterService _systemReportDataParameterService;
+        private readonly IMemoryCacheEntryUpdater _memoryCacheEntryUpdater;
 
-        public ReportController(IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, ISystemReportConnectionService reportConnectionService, GenerateViewNotification notification, IViewEngineService viewEngineService, ISystemReportQueryDataService systemReportQueryDataService, ISystemReportListParameterDetailService systemReportListParameterDetailService, ISystemReportParameterService systemReportParameterService, ISystemReportService systemReportService, ISystemReportListParameterService systemReportListParameterService, ISystemReportDataParameterSystemicValueService systemReportDataParameterSystemicValueService, ISystemReportDataParameterService systemReportDataParameterService)
+        public ReportController(IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, ISystemReportConnectionService reportConnectionService, GenerateViewNotification notification, IViewEngineService viewEngineService, ISystemReportQueryDataService systemReportQueryDataService, ISystemReportListParameterDetailService systemReportListParameterDetailService, ISystemReportParameterService systemReportParameterService, ISystemReportService systemReportService, ISystemReportListParameterService systemReportListParameterService, ISystemReportDataParameterSystemicValueService systemReportDataParameterSystemicValueService, ISystemReportDataParameterService systemReportDataParameterService, IMemoryCacheEntryUpdater memoryCacheEntryUpdater)
             : base(unitOfWork, systemHub, localizer)
         {
             _reportConnectionService = reportConnectionService;
@@ -54,6 +57,7 @@ namespace MES.Mvc.Controllers
             _systemReportListParameterService = systemReportListParameterService;
             _systemReportDataParameterSystemicValueService = systemReportDataParameterSystemicValueService;
             _systemReportDataParameterService = systemReportDataParameterService;
+            _memoryCacheEntryUpdater = memoryCacheEntryUpdater;
         }
 
         #region SystemReportViewer
@@ -110,7 +114,7 @@ namespace MES.Mvc.Controllers
             {
                 await SaveChangesWhitoutDataChangesAlert();
 
-                result.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
+                result.Add(new PresentationNotifierModel
                 {
                     Title = "RowId",
                     Description = await _systemReportService.GetLastReportRowId(),
@@ -132,18 +136,21 @@ namespace MES.Mvc.Controllers
         [ActionFunction("System Report", "SystemReportViewModel")]
         public async Task<IActionResult> CreateSystemReportNavigationMap(string reportRowId, List<CreateSystemReportNavigationMapViewModel> input)
         {
-            var result = await _systemReportService.SystemReportNavigationMap(reportRowId, input);
-
             try
             {
+                var result = await _systemReportService.SystemReportNavigationMap(reportRowId, input);
 
-                result.Add(SuccessMessage());
+                if (!result.Any(a => a.Type == ViewNotificationTypes.error))
+                {
+                    result.Add(SuccessMessage());
+                    _memoryCacheEntryUpdater.RemoveUserNavigationMapCacheList();
+                }
+
                 TempData.Put("NotificationList", result);
             }
             catch (Exception e)
             {
-                result.Add(ExceptionMessage(e.Message));
-                TempData.Put("NotificationList", result);
+                TempData.Put("NotificationList", new List<PresentationNotifierModel> { new PresentationNotifierModel { Title = "Error", Description = e.Message, Type = ViewNotificationTypes.error } });
                 return Json(false);
             }
             return Json(true);
@@ -215,19 +222,23 @@ namespace MES.Mvc.Controllers
         [ActionFunction("System Report")]
         public async Task<IActionResult> CopyReport(string id, string title)
         {
-            var result = TranslateMessage(await _systemReportService.CopyReport(id, title));
-
             try
             {
-                await SaveChanges();
+                var result = TranslateMessage(await _systemReportService.CopyReport(id, title));
+                if (!result.Any(a => a.Type == ViewNotificationTypes.error))
+                {
+                    result.Add(SuccessMessage());
+                    _memoryCacheEntryUpdater.RemoveUserNavigationMapCacheList();
+                }
                 result.Add(SuccessMessage());
+                TempData.Put("NotificationList", result);
+                TempData["ShowEditModal"] = await _systemReportService.GetLastReportCopyRowId();
             }
             catch (Exception e)
             {
-                result.Add(ExceptionMessage(e.Message));
+                TempData.Put("NotificationList", new List<PresentationNotifierModel> { new PresentationNotifierModel { Title = "Error", Description = e.Message, Type = ViewNotificationTypes.error } });
             }
 
-            TempData["ShowEditModal"] = await _systemReportService.GetLastReportCopyRowId();
             return Redirect(Request.Headers["Referer"].ToString());
         }
         #endregion
@@ -678,7 +689,7 @@ namespace MES.Mvc.Controllers
         [ActionFunction("System Report List Parameter Detail", "SystemReportListParameterDetailViewModel")]
         public async Task<IActionResult> EditSystemReportListParameterDetail(SystemReportListParameterDetailViewModel s)
         {
-            var result = TranslateMessage(await _systemReportListParameterDetailService.CreateWithTranslate(s));
+            var result = TranslateMessage(await _systemReportListParameterDetailService.EditWithTranslate(s));
 
             try
             {
