@@ -87,6 +87,7 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
                 SystemReportConnectionId = itemToCopy.SystemReportConnectionId,
                 SystemReportQueryDataId = itemToCopy.SystemReportQueryDataId,
                 Title = request.Title,
+                MaximumParameterDisplayColumn = itemToCopy.MaximumParameterDisplayColumn,
                 SystemReportDataParameters_SystemReportId = new List<Models.System.SystemReportDataParameter>()
             };
 

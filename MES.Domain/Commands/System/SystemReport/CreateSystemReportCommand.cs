@@ -9,11 +9,12 @@ namespace MES.Domain.Commands.System.SystemReport
 
         }
 
-        public CreateSystemReportCommand(string title, SystemReportType systemReportType, SystemReportDataType systemReportDataType, long systemReportConnectionId, long systemReportQueryDataId, long systemFunctionId)
+        public CreateSystemReportCommand(string title, SystemReportType systemReportType, SystemReportDataType systemReportDataType, int? maximumParameterDisplayColumn, long systemReportConnectionId, long systemReportQueryDataId, long systemFunctionId)
         {
             Title = title;
             ReportType = systemReportType;
             ReportDataType = systemReportDataType;
+            MaximumParameterDisplayColumn = maximumParameterDisplayColumn;
             SystemReportConnectionId = systemReportConnectionId;
             SystemReportQueryDataId = systemReportQueryDataId;
             SystemFunctionId = systemFunctionId;

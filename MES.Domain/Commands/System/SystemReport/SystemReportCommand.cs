@@ -9,6 +9,7 @@ namespace MES.Domain.Commands.System.SystemReport
         public string Title { get; set; }
         public SystemReportType ReportType { get; set; }
         public SystemReportDataType ReportDataType { get; set; }
+        public int? MaximumParameterDisplayColumn { get; set; }
         public long SystemReportConnectionId { get; set; }
         public long SystemReportQueryDataId { get; set; }
         public long SystemFunctionId { get; set; }

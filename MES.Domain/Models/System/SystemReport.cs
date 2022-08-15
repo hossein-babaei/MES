@@ -25,6 +25,9 @@ namespace MES.Domain.Models.System
         [Required(ErrorMessage = "Filling {0} is required.")]
         public SystemReportDataType ReportDataType { get; set; }
 
+        [Display(Name = "SystemReport**MaximumParameterDisplayColumn")]
+        public int? MaximumParameterDisplayColumn { get; set; }
+
         [Required]
         [ForeignKey(nameof(SystemReportConnection))]
         public long SystemReportConnectionId { get; set; }

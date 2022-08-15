@@ -478,5 +478,11 @@
     "inputFiles": [
       "wwwroot/js/report/system-report-list-parameter-detail.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/report/viewer.min.js",
+    "inputFiles": [
+      "wwwroot/js/report/viewer.js"
+    ]
   }
 ]

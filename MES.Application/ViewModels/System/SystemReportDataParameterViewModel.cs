@@ -5,6 +5,7 @@ namespace MES.Application.ViewModels.System
     public class SystemReportDataParameterViewModel
     {
         public long Id { get; set; }
+        public int Sequence { get; set; }
         public long SystemReportId { get; set; }
         public long SystemReportParameterId { get; set; }
         public string FilterColumn { get; set; }
@@ -18,6 +19,7 @@ namespace MES.Application.ViewModels.System
     public class SystemReportDataParameterItemViewerViewModel
     {
         public long Id { get; set; }
+        public int Sequence { get; set; }
         public long SystemReportId { get; set; }
         public long SystemReportParameterId { get; set; }
         public SystemReportParameterItemViewerViewModel SystemReportParameter { get; set; }

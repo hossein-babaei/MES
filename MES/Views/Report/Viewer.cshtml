@@ -47,6 +47,10 @@
     }
 }
 
+<div class="scripts">
+    <script src="~/js/report/viewer.min.js" asp-append-version="true"></script>
+</div>
+
 <ol class="breadcrumb">
     <li class="breadcrumb-item">
         <a asp-action="Index" asp-controller="Home">@Localizer["Dashboard"]</a>
@@ -55,24 +59,258 @@
 </ol>
 
 <div class="container-fluid">
-    <div class="row">
-        <div class="col">
-            <div class="card text-center">
-                <div class="card-body">
-                    <h4 class="card-title">@Localizer["Report Detail"]</h4>
-                    <hr />
-                    <div class="row">
-                        <div class="col">
-                            <p class="card-text">@Localizer["Title"]</p>
-                            <h5 class="card-title">@data.Title</h5>
+    <div class="card">
+        <div class="card-header text-center">
+            @Localizer["Report Summary"]
+        </div>
+        <div class="card-body">
+            <div class="row text-center">
+                <div class="col">
+                    <p class="card-text text-primary">@Localizer["Title"]</p>
+                    <h5 class="card-title">@data.Title</h5>
+                </div>
+                <div class="col">
+                    <p class="card-text text-primary">@Localizer["Type"]</p>
+                    <h5 class="card-title">@reportType</h5>
+                </div>
+                <div class="col">
+                    <p class="card-text text-primary">@Localizer["Type"]</p>
+                    <h5 class="card-title">@reportDataType</h5>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h4 class="card-title">@Localizer["Connection Detail"]</h4>
+                            <hr />
+                            <div class="row">
+                                <div class="col">
+                                    <p class="card-text text-primary">@Localizer["Title"]</p>
+                                    <h5 class="card-title">@data.SystemReportConnection.Title</h5>
+                                </div>
+                                <div class="col">
+                                    <p class="card-text text-primary">@Localizer["Database Type"]</p>
+                                    <h5 class="card-title">@databaseType</h5>
+                                </div>
+                                <div class="col">
+                                    <p class="card-text text-primary">@Localizer["Connection String"]</p>
+                                    <h5 class="card-title">@data.SystemReportConnection.ConnectionString</h5>
+                                </div>
+                            </div>
                         </div>
-                        <div class="col">
-                            <p class="card-text">@Localizer["Type"]</p>
-                            <h5 class="card-title">@reportType</h5>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h4 class="card-title">@Localizer["Query Detail"]</h4>
+                            <hr />
+                            <div class="row">
+                                <div class="col">
+                                    <p class="card-text text-primary">@Localizer["Title"]</p>
+                                    <h5 class="card-title">@data.SystemReportQueryData.Title</h5>
+                                </div>
+                                <div class="col">
+                                    <p class="card-text text-primary">@Localizer["Query String"]</p>
+                                    <h5 class="card-title">@data.SystemReportQueryData.QueryString</h5>
+                                </div>
+                            </div>
                         </div>
-                        <div class="col">
-                            <p class="card-text">@Localizer["Type"]</p>
-                            <h5 class="card-title">@reportDataType</h5>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <div class="card text-center">
+                        <div class="card-body">
+
+                            <div class="row d-flex align-items-end">
+                                @foreach (var item in data.SystemReportDataParameters.Where(a => !a.SystemicValueId.HasValue))
+                                {
+                                    string filterOpSign = "";
+                                    switch (item.FilterOperator)
+                                    {
+                                        case ReportFilterOperator.Contains:
+                                            filterOpSign = Localizer["Contains"];
+                                            break;
+                                        case ReportFilterOperator.StartsWith:
+                                            filterOpSign = Localizer["Starts with"];
+                                            break;
+                                        case ReportFilterOperator.EndsWith:
+                                            filterOpSign = Localizer["Ends with"];
+                                            break;
+                                        case ReportFilterOperator.Equals:
+                                            filterOpSign = "=";
+                                            break;
+                                        case ReportFilterOperator.GreaterThan:
+                                            filterOpSign = ">";
+                                            break;
+                                        case ReportFilterOperator.GreaterThanOrEqual:
+                                            filterOpSign = ">=";
+                                            break;
+                                        case ReportFilterOperator.LessThan:
+                                            filterOpSign = "<";
+                                            break;
+                                        case ReportFilterOperator.LessThanOrEqual:
+                                            filterOpSign = "<=";
+                                            break;
+                                        default:
+                                            break;
+                                    }
+
+                                    switch (item.SystemReportParameter.ParameterType)
+                                    {
+                                        case SystemReportParameterType.List:
+                                            <div class="form-group col-auto">
+                                                <div class="input-group mb-2">
+                                                    <div class="input-group-prepend">
+                                                        <div class="input-group-text">@item.FilterColumn (@filterOpSign)</div>
+                                                    </div>
+                                                    <select class="form-control">
+                                                        @foreach (var listItem in item.SystemReportParameter.SystemReportListParameter.SystemReportListParameters)
+                                                        {
+                                                            if (string.IsNullOrWhiteSpace(item.DefaultValue))
+                                                            {
+                                                                <option value="@listItem.ListKey">@listItem.ListValue</option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <!option value="@listItem.ListKey"
+                                                                         @if (item.DefaultValue.Equals(listItem.ListKey)) { <text> selected="selected" </text> } )>
+                                                                    @listItem.ListValue
+                                                                </!option>
+                                                            }
+                                                        }
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            break;
+                                        case SystemReportParameterType.Numberbox:
+                                            <div class="form-group col-auto">
+                                                <div class="input-group mb-2">
+                                                    <div class="input-group-prepend">
+                                                        <div class="input-group-text">@item.FilterColumn (@filterOpSign)</div>
+                                                    </div>
+                                                    @if (string.IsNullOrWhiteSpace(item.DefaultValue))
+                                                    {
+                                                        <input type="number" class="form-control" placeholder="@Localizer["Please enter number ..."]">
+                                                    }
+                                                    else
+                                                    {
+                                                        <input type="number" class="form-control" value="@item.DefaultValue">
+                                                    }
+                                                </div>
+                                            </div>
+                                            break;
+                                        case SystemReportParameterType.Datepicker:
+                                            <div class="form-group col-auto">
+                                                <div class="input-group mb-2">
+                                                    <div class="input-group-prepend">
+                                                        <div class="input-group-text">@item.FilterColumn (@filterOpSign)</div>
+                                                    </div>
+                                                    <input type="text" class="form-control date-picker" readonly value="@item.DefaultValue">
+                                                </div>
+                                            </div>
+                                            break;
+                                        case SystemReportParameterType.Lookup:
+                                            break;
+                                        case SystemReportParameterType.Textbox:
+                                            <div class="form-group col-auto">
+                                                <div class="input-group mb-2">
+                                                    <div class="input-group-prepend">
+                                                        <div class="input-group-text">@item.FilterColumn (@filterOpSign)</div>
+                                                    </div>
+                                                    @if (string.IsNullOrWhiteSpace(item.DefaultValue))
+                                                    {
+                                                        <input type="text" class="form-control" placeholder="@Localizer["Please enter your text ..."]">
+                                                    }
+                                                    else
+                                                    {
+                                                        <input type="text" class="form-control" value="@item.DefaultValue">
+                                                    }
+                                                </div>
+                                            </div>
+                                            break;
+                                        default:
+                                            break;
+                                    }
+                                    @*<div class="row">
+                    <div class="col">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h5 class="card-title">#@item.Sequence - @item.SystemReportParameter.Title</h5>
+                                <hr />
+                                <div class="row">
+                                    <div class="col">
+                                        <p class="card-text text-primary">@Localizer["Filter Column"]</p>
+                                        <h5 class="card-title">@item.FilterColumn</h5>
+                                    </div>
+                                    <div class="col">
+                                        <p class="card-text text-primary">@Localizer["Filter Operator"]</p>
+                                        <h5 class="card-title">@item.FilterOperator</h5>
+                                    </div>
+                                    @if (item.SystemicValueId.HasValue)
+                                    {
+                                        string valueType = "";
+                                        switch (item.SystemicValue.ValueType)
+                                        {
+                                            case SystemReportParameterType.List:
+                                                valueType = Localizer["List"];
+                                                break;
+                                            case SystemReportParameterType.Numberbox:
+                                                valueType = Localizer["Numberbox"];
+                                                break;
+                                            case SystemReportParameterType.Datepicker:
+                                                valueType = Localizer["Datepicker"];
+                                                break;
+                                            case SystemReportParameterType.Lookup:
+                                                valueType = Localizer["Lookup"];
+                                                break;
+                                            case SystemReportParameterType.Textbox:
+                                                valueType = Localizer["Textbox"];
+                                                break;
+                                            default:
+                                                break;
+                                        }
+                                        <div class="col">
+                                            <p class="card-text text-primary">@Localizer["Value Title"]</p>
+                                            <h5 class="card-title">
+                                                @item.SystemicValue.ValueTitle
+                                                <br />
+                                                @if (item.SystemicValueVisibility)
+                                                {
+                                                    <span class="text-success font-weight-light font-sm">(@Localizer["Visible"])</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-danger font-weight-light font-sm">(@Localizer["Invisible"])</span>
+                                                }
+                                            </h5>
+                                        </div>
+                                        <div class="col">
+                                            <p class="card-text text-primary">@Localizer["Value Type"]</p>
+                                            <h5 class="card-title">@valueType</h5>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="col">
+                                            <p class="card-text text-primary">@Localizer["Default Value"]</p>
+                                            <h5 class="card-title">@item.DefaultValue</h5>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>*@
+                                }
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -80,54 +318,30 @@
         </div>
     </div>
 
-    <div class="row">
-        <div class="col">
+</div>
+@*<div class="row">
+        <div class="col-auto">
             <div class="card text-center">
                 <div class="card-body">
-                    <h4 class="card-title">@Localizer["Connection Detail"]</h4>
-                    <hr />
-                    <div class="row">
-                        <div class="col">
-                            <p class="card-text">@Localizer["Title"]</p>
-                            <h5 class="card-title">@data.SystemReportConnection.Title</h5>
-                        </div>
-                        <div class="col">
-                            <p class="card-text">@Localizer["Database Type"]</p>
-                            <h5 class="card-title">@databaseType</h5>
-                        </div>
-                        <div class="col">
-                            <p class="card-text">@Localizer["Connection String"]</p>
-                            <h5 class="card-title">@data.SystemReportConnection.ConnectionString</h5>
-                        </div>
-                    </div>
+                    <p class="card-text">@Localizer["Report Title"]</p>
+                    <h5 class="card-title">@data.Title</h5>
                 </div>
             </div>
         </div>
-    </div>
-</div>
-@*<div class="row">
-    <div class="col-auto">
-        <div class="card text-center">
-            <div class="card-body">
-                <p class="card-text">@Localizer["Report Title"]</p>
-                <h5 class="card-title">@data.Title</h5>
+        <div class="col-auto">
+            <div class="card text-center">
+                <div class="card-body">
+                    <p class="card-text">@Localizer["Report Type"]</p>
+                    <h5 class="card-title">@reportType</h5>
+                </div>
             </div>
         </div>
-    </div>
-    <div class="col-auto">
-        <div class="card text-center">
-            <div class="card-body">
-                <p class="card-text">@Localizer["Report Type"]</p>
-                <h5 class="card-title">@reportType</h5>
+        <div class="col-auto">
+            <div class="card text-center">
+                <div class="card-body">
+                    <p class="card-text">@Localizer["Report Data Type"]</p>
+                    <h5 class="card-title">@reportDataType</h5>
+                </div>
             </div>
         </div>
-    </div>
-    <div class="col-auto">
-        <div class="card text-center">
-            <div class="card-body">
-                <p class="card-text">@Localizer["Report Data Type"]</p>
-                <h5 class="card-title">@reportDataType</h5>
-            </div>
-        </div>
-    </div>
-</div>*@
+    </div>*@

@@ -21,6 +21,9 @@ namespace MES.Application.ViewModels.System
         [Required(ErrorMessage = "Filling {0} is required.")]
         public SystemReportDataType ReportDataType { get; set; }
 
+        [Display(Name = "SystemReportViewModel**MaximumParameterDisplayColumn")]
+        public int? MaximumParameterDisplayColumn { get; set; }
+
         [Display(Name = "SystemReportViewModel**SystemReportConnectionId")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public long SystemReportConnectionId { get; set; }
@@ -39,6 +42,7 @@ namespace MES.Application.ViewModels.System
         public SystemReportType ReportType { get; set; }
         public SystemReportDataType ReportDataType { get; set; }
         public long SystemReportConnectionId { get; set; }
+        public int? MaximumParameterDisplayColumn { get; set; }
         public SystemReportConnectionViewModel SystemReportConnection { get; set; }
         public long SystemReportQueryDataId { get; set; }
         public SystemReportQueryDataViewModel SystemReportQueryData { get; set; }
@@ -62,6 +66,9 @@ namespace MES.Application.ViewModels.System
         [Display(Name = "CreateSystemReportViewModel**ReportDataType")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public SystemReportDataType ReportDataType { get; set; }
+
+        [Display(Name = "CreateSystemReportViewModel**MaximumParameterDisplayColumn")]
+        public int? MaximumParameterDisplayColumn { get; set; }
 
         [Display(Name = "CreateSystemReportViewModel**SystemReportConnectionId")]
         [Required(ErrorMessage = "Filling {0} is required.")]
@@ -91,6 +98,9 @@ namespace MES.Application.ViewModels.System
         [Display(Name = "EditSystemReportViewModel**ReportDataType")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public SystemReportDataType ReportDataType { get; set; }
+
+        [Display(Name = "EditSystemReportViewModel**MaximumParameterDisplayColumn")]
+        public int? MaximumParameterDisplayColumn { get; set; }
 
         [Display(Name = "EditSystemReportViewModel**SystemReportConnectionId")]
         [Required(ErrorMessage = "Filling {0} is required.")]
@@ -136,6 +146,9 @@ namespace MES.Application.ViewModels.System
 
         [Display(Name = "SystemReportManagementViewModel**ReportDataType")]
         public SystemReportDataType ReportDataType { get; set; }
+
+        [Display(Name = "SystemReportManagementViewModel**MaximumParameterDisplayColumn")]
+        public int? MaximumParameterDisplayColumn { get; set; }
 
         [Display(Name = "SystemReportManagementViewModel**ReportConnectionTitle")]
         public string ReportConnectionTitle { get; set; }
