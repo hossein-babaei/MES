@@ -39,6 +39,7 @@
                         <th data-col="Title">@Html.DisplayNameFor(model => model.Title)</th>
                         <th data-col="ReportType">@Html.DisplayNameFor(model => model.ReportType)</th>
                         <th data-col="ReportDataType">@Html.DisplayNameFor(model => model.ReportDataType)</th>
+                        <th data-col="MaximumParameterDisplayColumn">@Html.DisplayNameFor(model => model.MaximumParameterDisplayColumn)</th>
                         <th data-col="ReportConnectionTitle">@Html.DisplayNameFor(model => model.ReportConnectionTitle)</th>
                         <th data-col="ReportQueryDataTitle">@Html.DisplayNameFor(model => model.ReportQueryDataTitle)</th>
                         <th class="s-d-none">@Localizer["Edit"]</th>
@@ -79,6 +80,10 @@
                             <td data-td="ReportDataType" class="editable" data-initial-val="@((int)item.ReportDataType)" data-initial-text="@reportDataType" data-val="" data-text=""
                                 data-input-type="@((int)InlineEditDataType.Enum)" data-enum-name="SystemReportDataType" data-col-name="ReportDataType">
                                 @reportDataType
+                            </td>
+
+                            <td data-td="MaximumParameterDisplayColumn">
+                                @(item.MaximumParameterDisplayColumn.HasValue ? item.MaximumParameterDisplayColumn.Value : Localizer["Not Set"])
                             </td>
 
                             <td data-td="ReportConnectionTitle">@item.ReportConnectionTitle</td>

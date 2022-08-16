@@ -37,6 +37,12 @@ namespace MES.Domain.Models.System
         [Required(ErrorMessage = "Filling {0} is required.")]
         public bool SystemicValueVisibility { get; set; }
 
+        [Display(Name = "SystemReportDataParameter**Row")]
+        public int? Row { get; set; }
+
+        [Display(Name = "SystemReportDataParameter**Column")]
+        public int? Column { get; set; }
+
         [ForeignKey(nameof(SystemicValue))]
         public long? SystemicValueId { get; set; }
         public SystemReportDataParameterSystemicValue SystemicValue { get; set; }

@@ -429,6 +429,46 @@ namespace MES.Application.Web
 
                             if (lines[i].Contains("<input") || lines[i].Contains("<select"))
                             {
+                                if (lines[i].Contains("view-engine-skip"))
+                                {
+                                    startIndex = lines[i].IndexOf("<input");
+
+                                    endIndex = lines[i].IndexOf(">");
+                                    while(endIndex == -1)
+                                    {
+                                        i++;
+                                        endIndex = lines[i].IndexOf(">");
+                                        endLine = i;
+                                    }
+
+                                    if (i == startLine)
+                                    {
+                                        string strToAppend = lines[startLine];
+
+                                        strToAppend = strToAppend.Remove(0, startIndex);
+                                        if (endIndex + 1 != lines[startLine].Length)
+                                            strToAppend = lines[startLine].Remove(endIndex + 1, lines[startLine].Length);
+                                        sectionStringBuilder.AppendLine(strToAppend);
+
+                                        lines[startLine] = lines[startLine].Remove(startIndex, (endIndex + 1) - startIndex);
+                                    }
+                                    else
+                                    {
+                                        for (int j = startLine; j < endLine; j++)
+                                            sectionStringBuilder.AppendLine(lines[j]);
+
+                                        if (endIndex + 1 != lines[endLine].Length)
+                                            sectionStringBuilder.AppendLine(lines[endLine].Remove(endIndex, lines[endLine].Length));
+                                        else
+                                            sectionStringBuilder.AppendLine(lines[endLine]);
+
+                                        lines[endLine] = lines[endLine].Remove(0, endIndex + 1);
+                                    }
+
+                                    i--;
+                                    continue;
+                                }
+
                                 if (lines[i].Contains("<input") && !lines[i].Contains("__RequestVerificationToken"))
                                 {
                                     if (lines[i].Contains("name=\"Id\""))
@@ -442,6 +482,22 @@ namespace MES.Application.Web
                                     endIndex = lines[i].IndexOf(">");
                                     while (!lines[i].Contains("id="))
                                         i++;
+
+                                    // this condition is for skip inputs that has no id
+                                    if (endIndex > -1 && i > startLine)
+                                    {
+                                        string strToAppend = lines[startLine];
+                                        if (endIndex + 1 != lines[startLine].Length)
+                                            strToAppend = lines[startLine].Remove(endIndex + 1, lines[startLine].Length);
+
+                                        strToAppend = strToAppend.Remove(0, startIndex);
+                                        sectionStringBuilder.AppendLine(strToAppend);
+
+                                        lines[startLine] = lines[startLine].Remove(startIndex, (endIndex + 1) - startIndex);
+
+                                        i = startLine;
+                                        continue;
+                                    }
 
                                     propName = lines[i][(lines[i].IndexOf("id=") + 4)..lines[i].IndexOf("\"", lines[i].IndexOf("id=") + 4)];
                                     i = startLine;

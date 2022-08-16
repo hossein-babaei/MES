@@ -482,36 +482,36 @@ namespace MES.Controllers
             if (translatesToRemove.Any())
                 db.RemoveRange(translatesToRemove);
 
-            var functionsToRemove = currentFunctions.Select(o => o.ShallowCopy()).Where(a => !a.ValidTo.HasValue && !freshFunctions.Select(a => a.FunctionName).Contains(a.Name)).ToList();
-            if (functionsToBeRemove.Any())
-                functionsToRemove.AddRange(functionsToBeRemove);
+            //var functionsToRemove = currentFunctions.Select(o => o.ShallowCopy()).Where(a => !a.ValidTo.HasValue && !freshFunctions.Select(a => a.FunctionName).Contains(a.Name)).ToList();
+            //if (functionsToBeRemove.Any())
+            //    functionsToRemove.AddRange(functionsToBeRemove);
 
-            if (functionsToRemove.Any())
-            {
-                //removing navigation maps related to functions
-                var navigationMaps = await db.NavigationMap.Where(a => a.FunctionId.HasValue && functionsToRemove.Select(b => b.Id).Contains(a.FunctionId.Value)).ToListAsync();
-                if (navigationMaps.Any())
-                    db.RemoveRange(navigationMaps);
+            //if (functionsToRemove.Any())
+            //{
+            //    //removing navigation maps related to functions
+            //    var navigationMaps = await db.NavigationMap.Where(a => a.FunctionId.HasValue && functionsToRemove.Select(b => b.Id).Contains(a.FunctionId.Value)).ToListAsync();
+            //    if (navigationMaps.Any())
+            //        db.RemoveRange(navigationMaps);
 
-                //removing routes related to functions
-                var routes = currentData.Where(a => a.FunctionId.HasValue && functionsToRemove.Select(b => b.Id).Contains(a.FunctionId.Value)).Select(o => o.ShallowCopy()).ToList();
-                if (routes.Any())
-                {
-                    foreach (var route in routes)
-                        currentData.Remove(route);
+            //    //removing routes related to functions
+            //    var routes = currentData.Where(a => a.FunctionId.HasValue && functionsToRemove.Select(b => b.Id).Contains(a.FunctionId.Value)).Select(o => o.ShallowCopy()).ToList();
+            //    if (routes.Any())
+            //    {
+            //        foreach (var route in routes)
+            //            currentData.Remove(route);
 
-                    db.RemoveRange(routes);
-                }
+            //        db.RemoveRange(routes);
+            //    }
 
-                foreach (var func in functionsToRemove)
-                {
-                    currentFunctions.Remove(func);
-                    func.ValidTo = DateTime.Now;
-                }
-                db.UpdateRange(functionsToRemove);
+            //    foreach (var func in functionsToRemove)
+            //    {
+            //        currentFunctions.Remove(func);
+            //        func.ValidTo = DateTime.Now;
+            //    }
+            //    db.UpdateRange(functionsToRemove);
 
-                await db.SaveChangesAsync();
-            }
+            //    await db.SaveChangesAsync();
+            //}
 
             var functionsToCreate = freshFunctions.Where(a => !currentFunctions.Select(a => a.Name).Contains(a.FunctionName));
             if (functionsToCreate.Any())
@@ -582,9 +582,9 @@ namespace MES.Controllers
                 #endregion
 
 
-                if (currentData.Any(a => a.ActionName.Equals(item.ActionName) && a.ControllerName.Equals(item.ControllerName) && a.Type.Equals(item.Type)))
+                if (currentData.Any(a => a.ActionName.Equals(item.ActionName) && a.DisplayName.Equals(item.DisplayName) && a.ControllerName.Equals(item.ControllerName) && a.Type.Equals(item.Type)))
                 {
-                    var currentItem = currentData.Single(a => a.ActionName.Equals(item.ActionName) && a.ControllerName.Equals(item.ControllerName) && a.Type.Equals(item.Type));
+                    var currentItem = currentData.Single(a => a.ActionName.Equals(item.ActionName) && a.ControllerName.Equals(item.ControllerName) && a.DisplayName.Equals(item.DisplayName) && a.Type.Equals(item.Type));
 
                     if (!currentItem.FunctionId.HasValue)
                         currentItem.FunctionId = functionId;

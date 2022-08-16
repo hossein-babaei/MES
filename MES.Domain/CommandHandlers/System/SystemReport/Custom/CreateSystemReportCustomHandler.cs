@@ -75,6 +75,7 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
                 Title = request.Title,
                 SystemReportConnectionId = request.SystemReportConnectionId,
                 SystemReportQueryDataId = request.SystemReportQueryDataId,
+                MaximumParameterDisplayColumn = request.MaximumParameterDisplayColumn,
                 SystemReportDataParameters_SystemReportId = new List<Models.System.SystemReportDataParameter>()
             };
             foreach (var parameter in request.Parameters)

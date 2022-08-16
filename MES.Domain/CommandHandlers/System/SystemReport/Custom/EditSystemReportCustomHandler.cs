@@ -103,6 +103,7 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
             item.SystemReportConnectionId = request.SystemReportConnectionId;
             item.SystemReportQueryDataId = request.SystemReportQueryDataId;
             item.Title = request.Title;
+            item.MaximumParameterDisplayColumn = request.MaximumParameterDisplayColumn;
 
             var removedParameters = item.SystemReportDataParameters_SystemReportId.Where(a => !request.Parameters.Select(b => b.RowId).Contains(a.RowId)).ToList();
             if (removedParameters.Any())
