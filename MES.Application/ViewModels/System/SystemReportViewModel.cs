@@ -131,6 +131,8 @@ namespace MES.Application.ViewModels.System
         public string DefaultValue { get; set; }
         public long? SystemicValueId { get; set; }
         public bool SystemicValueVisibility { get; set; }
+        public int? Row { get; set; }
+        public int? Column { get; set; }
         public ReportFilterOperator FilterOperator { get; set; }
     }
 

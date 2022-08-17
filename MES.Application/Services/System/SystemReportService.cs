@@ -53,6 +53,7 @@ namespace MES.Application.Services.System
                 SystemReportConnectionId = input.SystemReportConnectionId,
                 SystemReportQueryDataId = input.SystemReportQueryDataId,
                 Parameters = new List<SystemReportParameterDetailCommand>(),
+                MaximumParameterDisplayColumn = input.MaximumParameterDisplayColumn,
                 Title = input.Title
             };
 
@@ -66,7 +67,9 @@ namespace MES.Application.Services.System
                     Sequence = item.Sequence,
                     SystemicValueId = item.SystemicValueId,
                     SystemicValueVisibility = item.SystemicValueVisibility,
-                    SystemReportParameterId = item.SystemReportParameterId
+                    SystemReportParameterId = item.SystemReportParameterId,
+                    Row = item.Row,
+                    Column = item.Column
                 });
             }
 
@@ -83,6 +86,7 @@ namespace MES.Application.Services.System
                 SystemReportConnectionId = input.SystemReportConnectionId,
                 SystemReportQueryDataId = input.SystemReportQueryDataId,
                 Parameters = new List<SystemReportParameterDetailCommand>(),
+                MaximumParameterDisplayColumn = input.MaximumParameterDisplayColumn,
                 Title = input.Title
             };
 
@@ -97,7 +101,9 @@ namespace MES.Application.Services.System
                     Sequence = item.Sequence,
                     SystemicValueId = item.SystemicValueId,
                     SystemicValueVisibility = item.SystemicValueVisibility,
-                    SystemReportParameterId = item.SystemReportParameterId
+                    SystemReportParameterId = item.SystemReportParameterId,
+                    Row = item.Row,
+                    Column = item.Column
                 });
             }
 

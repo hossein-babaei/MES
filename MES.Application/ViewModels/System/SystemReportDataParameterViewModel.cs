@@ -13,6 +13,8 @@ namespace MES.Application.ViewModels.System
         public string DefaultValue { get; set; }
         public bool SystemicValueVisibility { get; set; }
         public long? SystemicValueId { get; set; }
+        public int? Row { get; set; }
+        public int? Column { get; set; }
         public string RowId { get; set; }
     }
 
@@ -29,6 +31,8 @@ namespace MES.Application.ViewModels.System
         public bool SystemicValueVisibility { get; set; }
         public long? SystemicValueId { get; set; }
         public SystemReportDataParameterSystemicValueViewModel SystemicValue { get; set; }
+        public int? Row { get; set; }
+        public int? Column { get; set; }
         public string RowId { get; set; }
     }
 }

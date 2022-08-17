@@ -89,7 +89,9 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
                     FilterOperator = parameter.FilterOperator,
                     Sequence = parameter.Sequence,
                     SystemicValueId = parameter.SystemicValueId.HasValue ? parameter.SystemicValueId.Value : null,
-                    SystemicValueVisibility = parameter.SystemicValueVisibility
+                    SystemicValueVisibility = parameter.SystemicValueVisibility,
+                    Row = parameter.Row,
+                    Column = parameter.Column
                 });
             }
 

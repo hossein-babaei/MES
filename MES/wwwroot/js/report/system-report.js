@@ -1,5 +1,5 @@
 ﻿class ReportParameterModel {
-    constructor(sequence, systemReportParameterId, filterColumn, filterOperator, isSystemic, defaultValue, parameterType) {
+    constructor(sequence, systemReportParameterId, filterColumn, filterOperator, isSystemic, defaultValue, parameterType, row = '', column = '') {
         this.Sequence = sequence;
         this.SystemReportParameterId = systemReportParameterId;
         this.FilterColumn = filterColumn;
@@ -7,6 +7,8 @@
         this.IsSystemic = isSystemic;
         this.DefaultValue = defaultValue;
         this.ParameterType = parameterType;
+        this.Row = row;
+        this.Column = column;
     }
 }
 
@@ -116,6 +118,28 @@ function sortMinimizedParameters() {
 //data is ReportParameterModel
 function validateStepThreeItem(data) {
 
+    let isNumberRegex = /^[0-9]+$/;
+    maximumColumn = $(`${activeReportModalStr} #MaximumParameterDisplayColumn`);
+    if (maximumColumn.length > 0 && !$('#edit-condition-modal').hasClass('show')) {
+        if (data.Row == '' || !data.Row.match(isNumberRegex))
+            return { 'message': translate('Please enter a number on the row.'), status: 'error' };
+
+        if (data.Column == '' || !data.Column.match(isNumberRegex))
+            return { 'message': translate('Please enter a number on the column.'), status: 'error' };
+
+        let max = maximumColumn.val();
+        if (parseInt(data.Column) > parseInt(max))
+            return { 'message': translate('The inserted column is larger than the maximum number of inserted columns.'), status: 'error' };
+
+        let currentRowColumns = [];
+        $.each($(`${activeReportModalStr} #step-3 #parameters > div`), (i, v) => {
+            currentRowColumns.push({ 'r': $(v).find('#Row').val(), 'c': $(v).find('#Column').val() });
+        });
+
+        if (currentRowColumns.findIndex(a => a.r == data.Row) > -1 && currentRowColumns.findIndex(a => a.c == data.Column) > -1)
+            return { 'message': translate('Your selected row and column have already been inserted.'), status: 'error' };
+    }
+
     if (data.SystemReportParameterId == '')
         return { 'message': translate('Please select report parameter.'), status: 'error' };
 
@@ -125,8 +149,7 @@ function validateStepThreeItem(data) {
             return { 'message': translate('Please add default value.'), status: 'error' };
 
         if (data.ParameterType == 'Numberbox') {
-            let regex = /^[0-9]+$/;
-            if (!data.DefaultValue.match(regex))
+            if (!data.DefaultValue.match(isNumberRegex))
                 return { 'message': translate('Please type number.'), status: 'error' };
         }
 
@@ -145,7 +168,7 @@ function addNewReportParameter(btn) {
 
     //convert to minimized parameter
     let item = $(btn).parents('.step-3').find('.report-step-3-item'),
-        data = new ReportParameterModel(item.find('#Sequence').val(), item.find('#SystemReportParameterId').val(), item.find('#FilterColumn').val(), item.find('#FilterOperator').val(), item.find('input[name=IsSystemic]').is(':checked'), item.find('#DefaultValue').val(), item.find('#parameter-type').val());
+        data = new ReportParameterModel(item.find('#Sequence').val(), item.find('#SystemReportParameterId').val(), item.find('#FilterColumn').val(), item.find('#FilterOperator').val(), item.find('input[name=IsSystemic]').is(':checked'), item.find('#DefaultValue').val(), item.find('#parameter-type').val(), item.find('#Row').length == 0 ? '' : item.find('#Row').val(), item.find('#Column').length == 0 ? '' : item.find('#Column').val());
 
     //validation
     let validationResult = validateStepThreeItem(data);
@@ -192,7 +215,7 @@ function addNewReportParameter(btn) {
     sortMinimizedParameters();
     //
 
-    let template = reportParameterLookupTemplate;
+    let template = getStep3ItemTemplateWithRowAndColumn();
 
     let options = '';
     $.each(selectedQueryDataProperties.find(a => a.ConnectionId == activeConnectionId).Data, (i, v) => {
@@ -315,22 +338,7 @@ async function reportWizard(step) {
                 //#region => Handling Row and Column inputs when step 3 template not created before
                 if (appendArea.find('.step-3').length == 0) {
 
-                    let template = reportParameterLookupTemplate;
-                    if ($(`${activeReportModalStr} #MaximumParameterDisplayColumn`).length > 0) {
-                        let htmlTemplate = $($.parseHTML(template));
-                        htmlTemplate.find('.report-step-3-item > div').append(`
-            <div class="col-12"></div>
-            <div class="form-group col-md-6 row-number">
-                <label>${translate('Row Number In Viewer')}</label>
-                <input class="form-control form-control-sm" id="Row" name="Row" type="number" min="1" />
-            </div>
-            <div class="form-group col-md-6 column">
-                <label>${translate('Column Number In Viewer')}</label>
-                <input class="form-control form-control-sm" id="Column" name="Column" type="number" min="1" max="${$(`${activeReportModalStr} #MaximumParameterDisplayColumn`).val()}" />
-            </div>
-                    `);
-                        template = htmlTemplate[0].outerHTML;
-                    }
+                    let template = getStep3ItemTemplateWithRowAndColumn();
                     //#endregion
 
                     appendArea.html(`
@@ -574,7 +582,7 @@ ${(type != SystemReportParameterType.List && type != SystemReportParameterType.L
 `);
                                 }
 
-                                let data = new ReportParameterModel(v.Sequence, v.SystemReportParameterId, v.FilterColumn, v.FilterOperator, isSystemic, v.DefaultValue, v.SystemReportParameterTypeTitle);
+                                let data = new ReportParameterModel(v.Sequence, v.SystemReportParameterId, v.FilterColumn, v.FilterOperator, isSystemic, v.DefaultValue, v.SystemReportParameterTypeTitle, v.Row, v.Column);
 
                                 minimizedParams.push(makeMinimizedReportParameter(`<form>${formTemplate.html()}</form>`, data, v.SystemReportParameterTitle));
 
@@ -629,6 +637,7 @@ ${(type != SystemReportParameterType.List && type != SystemReportParameterType.L
             </div>
                             `);
                         });
+
                     } else if ($(`${activeReportModalStr} #MaximumParameterDisplayColumn`).length == 0 && appendArea.find('input[name=Row]').length > 0) {
                         $.each(appendArea.find('.report-step-3-item > div'), (i, v) => {
 
@@ -878,10 +887,11 @@ function finalizeWizard() {
 
 function systemicValueChangeHandler(checkbox) {
 
-    let reportParameterId = $(checkbox).parents('.report-step-3-item').find('#SystemReportParameterId').val();
+    let isEditModalActive = $('#edit-condition-modal').hasClass('show'),
+        reportParameterId = $(checkbox).parents('.report-step-3-item').find('#SystemReportParameterId').val();
 
     //condition for edit modal
-    if ($(checkbox).parents('.report-step-3-item').length == 0)
+    if (isEditModalActive)
         reportParameterId = $(checkbox).parents('.modal-body').find('#SystemReportParameterId').val();
 
     if ($(checkbox).is(":checked")) {
@@ -910,8 +920,8 @@ function systemicValueChangeHandler(checkbox) {
                 appendArea.html(template);
 
                 $(checkbox).parents('.col-auto').append(`<div class="custom-control custom-switch mt-2">
-        <input type="checkbox" class="custom-control-input" name="SystemicValueVisibility" value="false" onchange="systemicValueVisibilityChange(this)" id="value-visibility-${activeReportParameterCount}">
-        <label class="custom-control-label" for="value-visibility-${activeReportParameterCount}">${translate('Value Visibility')}</label>
+        <input type="checkbox" class="custom-control-input" name="SystemicValueVisibility" value="false" onchange="systemicValueVisibilityChange(this)" id="value-visibility-${activeReportParameterCount}${isEditModalActive ? '-edit' : ''}">
+        <label class="custom-control-label" for="value-visibility-${activeReportParameterCount}${isEditModalActive ? '-edit' : ''}">${translate('Value Visibility')}</label>
     </div>`);
 
             },
@@ -927,7 +937,7 @@ function systemicValueChangeHandler(checkbox) {
         let appendArea = $(checkbox).parents('.report-step-3-item');
 
         //condition for edit modal
-        if ($(checkbox).parents('.report-step-3-item').length == 0)
+        if (isEditModalActive)
             appendArea = $(checkbox).parents('.modal-body');
 
         $.ajax({
@@ -1062,8 +1072,42 @@ function editMinimizedParameter(btn) {
 }
 
 function saveEditMinimizedParameter(id) {
-    let modal = $('#edit-condition-modal'),
-        form = modal.find('.modal-body form');
+    let isNumberRegex = /^[0-9]+$/,
+        modal = $('#edit-condition-modal'),
+        form = modal.find('.modal-body form'),
+        maximumColumn = $(`${activeReportModalStr} #MaximumParameterDisplayColumn`);
+
+    maximumColumn = $(`${activeReportModalStr} #MaximumParameterDisplayColumn`);
+    if (maximumColumn.length > 0) {
+        let column = form.find('#Column').val(),
+            row = form.find('#Row').val();
+        if (row == '' || !row.match(isNumberRegex)) {
+            notify(translate('Please enter a number on the row.'), 'error');
+            return false;
+        }
+
+        if (column == '' || !column.match(isNumberRegex)) {
+            notify(translate('Please enter a number on the column.'), 'error');
+            return false;
+        }
+
+        let max = maximumColumn.val();
+        if (parseInt(column) > parseInt(max)) {
+            notify(translate('The inserted column is larger than the maximum number of inserted columns.'), 'error');
+            return false;
+        }
+
+        let currentRowColumns = [];
+        $.each($(`${activeReportModalStr} #step-3 #parameters > div`), (i, v) => {
+            if ($(v).find(`#${id}`).length == 0)
+                currentRowColumns.push({ 'r': $(v).find('#Row').val(), 'c': $(v).find('#Column').val() });
+        });
+
+        if (currentRowColumns.findIndex(a => a.r == row) > -1 && currentRowColumns.findIndex(a => a.c == column) > -1) {
+            notify(translate('Your selected row and column have already been inserted.'), 'error');
+            return false;
+        }
+    }
 
     form.find('input').each(function () {
         if ($(this).attr('type') == 'checkbox') {
@@ -1083,7 +1127,7 @@ function saveEditMinimizedParameter(id) {
 
     //clone form into memory
     let copy = form.clone(),
-        data = new ReportParameterModel(copy.find('#Sequence').val(), copy.find('#SystemReportParameterId').val(), copy.find('#FilterColumn').val(), copy.find('#FilterOperator').val(), copy.find('input[name=IsSystemic]').is(':checked'), copy.find('#DefaultValue').val(), copy.find('#parameter-type').val()),
+        data = new ReportParameterModel(copy.find('#Sequence').val(), copy.find('#SystemReportParameterId').val(), copy.find('#FilterColumn').val(), copy.find('#FilterOperator').val(), copy.find('input[name=IsSystemic]').is(':checked'), copy.find('#DefaultValue').val(), copy.find('#parameter-type').val(), copy.find('#Row').length == 0 ? '' : copy.find('#Row').val(), copy.find('#Column').length == 0 ? '' : copy.find('#Column').val()),
         minimizedParameter = makeMinimizedReportParameter(`<form>${copy.html()}</form>`, data, copy.find('#SystemReportParameterId').next().next().val())
 
     //validation
@@ -1355,7 +1399,7 @@ function organizeFilterColumnsAndOptions(filterColumnOptions, filterOperatorOpti
 function makeMinimizedReportParameter(formTemplate, data, parameterTitle) {
 
     return `<div class="col-auto form-group">
-                <div class="min-con-container" id="parameter-${Date.now()} data-row-id="${data.RowId}""
+                <div class="min-con-container" id="parameter-${Date.now()}" data-row-id="${data.RowId}""
                                         data-column="${data.FilterColumn}" data-parameter-title="${parameterTitle}" data-parameter-type="${data.ParameterType}" data-operator="${data.FilterOperator}" data-sequence="${data.Sequence}" >
                                             <div class="minimized-condition">
                                                 <div class="d-none">${formTemplate}</div>
@@ -1459,6 +1503,27 @@ function manualColumnArrangeChangeHandler(checkbox) {
     } else {
         $(checkbox).parent().parent().next().remove();
     }
+}
+
+function getStep3ItemTemplateWithRowAndColumn() {
+    let template = reportParameterLookupTemplate;
+
+    if ($(`${activeReportModalStr} #MaximumParameterDisplayColumn`).length > 0) {
+        let htmlTemplate = $($.parseHTML(template));
+        htmlTemplate.find('.report-step-3-item > div').append(`
+            <div class="col-12"></div>
+            <div class="form-group col-md-6 row-number">
+                <label>${translate('Row Number In Viewer')}</label>
+                <input class="form-control form-control-sm" id="Row" name="Row" type="number" min="1" />
+            </div>
+            <div class="form-group col-md-6 column">
+                <label>${translate('Column Number In Viewer')}</label>
+                <input class="form-control form-control-sm" id="Column" name="Column" type="number" min="1" max="${$(`${activeReportModalStr} #MaximumParameterDisplayColumn`).val()}" />
+            </div>
+                    `);
+        template = htmlTemplate[0].outerHTML;
+    }
+    return template;
 }
 
 $(document).on('change', '#edit-condition-modal input[name=SystemReportParameterId]', function () {

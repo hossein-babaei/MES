@@ -11,5 +11,9 @@ namespace MES.Domain.Commands.System.SystemReportDataParameter
         public string FilterColumn { get; set; }
         public ReportFilterOperator FilterOperator { get; set; }
         public string DefaultValue { get; set; }
+        public bool SystemicValueVisibility { get; set; }
+        public long? SystemicValueId { get; set; }
+        public int? Row { get; set; }
+        public int? Column { get; set; }
     }
 }

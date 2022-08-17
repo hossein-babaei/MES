@@ -125,7 +125,9 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
                         SystemicValueId = parameter.SystemicValueId.HasValue ? parameter.SystemicValueId.Value : null,
                         SystemicValueVisibility = parameter.SystemicValueVisibility,
                         SystemReport = item,
-                        SystemReportParameterId = parameter.SystemReportParameterId
+                        SystemReportParameterId = parameter.SystemReportParameterId,
+                        Row = parameter.Row,
+                        Column = parameter.Column
                     });
                 }
                 else
@@ -137,6 +139,8 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
                     thisParameter.SystemicValueId = parameter.SystemicValueId;
                     thisParameter.SystemicValueVisibility = parameter.SystemicValueVisibility;
                     thisParameter.SystemReportParameterId = parameter.SystemReportParameterId;
+                    thisParameter.Row = parameter.Row;
+                    thisParameter.Column = parameter.Column;
                 }
             }
 

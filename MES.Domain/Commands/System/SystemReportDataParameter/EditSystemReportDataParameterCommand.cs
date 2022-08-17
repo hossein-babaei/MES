@@ -9,7 +9,7 @@ namespace MES.Domain.Commands.System.SystemReportDataParameter
 
         }
 
-        public EditSystemReportDataParameterCommand(long id, long systemReportId, long systemReportParameterId, string filterColumn, ReportFilterOperator filterOperator, string defaultValue)
+        public EditSystemReportDataParameterCommand(long id, long systemReportId, long systemReportParameterId, string filterColumn, ReportFilterOperator filterOperator, string defaultValue, bool systemicValueVisibility, long? systemicValueId, int? row, int? column)
         {
             Id = id;
             SystemReportId = systemReportId;
@@ -17,6 +17,10 @@ namespace MES.Domain.Commands.System.SystemReportDataParameter
             FilterColumn = filterColumn;
             FilterOperator = filterOperator;
             DefaultValue = defaultValue;
+            SystemicValueVisibility = systemicValueVisibility;
+            SystemicValueId = systemicValueId;
+            Row = row;
+            Column = column;
         }
     }
 }

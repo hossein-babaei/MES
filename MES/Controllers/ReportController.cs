@@ -180,7 +180,7 @@ namespace MES.Mvc.Controllers
             {
                 await SaveChangesWhitoutDataChangesAlert();
 
-                result.Add(new Application.Library.PresentationNotifier.PresentationNotifierModel
+                result.Add(new PresentationNotifierModel
                 {
                     Title = "RowId",
                     Description = input.RowId,

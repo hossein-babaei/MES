@@ -102,7 +102,9 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
                     SystemicValueId = dataParam.SystemicValueId,
                     SystemicValueVisibility = dataParam.SystemicValueVisibility,
                     SystemReport = item,
-                    SystemReportParameterId = dataParam.SystemReportParameterId
+                    SystemReportParameterId = dataParam.SystemReportParameterId,
+                    Row = dataParam.Row,
+                    Column = dataParam.Column
                 });
             }
 

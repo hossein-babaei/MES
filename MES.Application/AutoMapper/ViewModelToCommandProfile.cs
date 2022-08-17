@@ -324,9 +324,9 @@ namespace MES.Application.AutoMapper
                 .ConstructUsing(c => new DeleteSystemReportConnectionCommand(c.Id));
 
             CreateMap<SystemReportDataParameterViewModel, CreateSystemReportDataParameterCommand>()
-                .ConstructUsing(c => new CreateSystemReportDataParameterCommand(c.SystemReportId, c.SystemReportParameterId, c.FilterColumn, c.FilterOperator, c.DefaultValue));
+                .ConstructUsing(c => new CreateSystemReportDataParameterCommand(c.SystemReportId, c.SystemReportParameterId, c.FilterColumn, c.FilterOperator, c.DefaultValue, c.SystemicValueVisibility, c.SystemicValueId, c.Row, c.Column));
             CreateMap<SystemReportDataParameterViewModel, EditSystemReportDataParameterCommand>()
-                .ConstructUsing(c => new EditSystemReportDataParameterCommand(c.Id, c.SystemReportId, c.SystemReportParameterId, c.FilterColumn, c.FilterOperator, c.DefaultValue));
+                .ConstructUsing(c => new EditSystemReportDataParameterCommand(c.Id, c.SystemReportId, c.SystemReportParameterId, c.FilterColumn, c.FilterOperator, c.DefaultValue, c.SystemicValueVisibility, c.SystemicValueId, c.Row, c.Column));
             CreateMap<SystemReportDataParameterViewModel, DeleteSystemReportDataParameterCommand>()
                 .ConstructUsing(c => new DeleteSystemReportDataParameterCommand(c.Id));
 

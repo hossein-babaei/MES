@@ -88,7 +88,14 @@ namespace MES.Application.Library.StaticContents
                 "All",
                 "Operator",
                 "Parameter Title",
-                "Parameter Type"
+                "Parameter Type",
+                "The inserted column is larger than the maximum number of inserted columns.",
+                "Row Number In Viewer",
+                "Column Number In Viewer",
+                "Viewer Maximum Column",
+                "Please enter a number on the row.",
+                "Please enter a number on the column.",
+                "Your selected row and column have already been inserted."
             };
         }
     }
