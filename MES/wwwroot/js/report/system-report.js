@@ -136,7 +136,7 @@ function validateStepThreeItem(data) {
             currentRowColumns.push({ 'r': $(v).find('#Row').val(), 'c': $(v).find('#Column').val() });
         });
 
-        if (currentRowColumns.findIndex(a => a.r == data.Row) > -1 && currentRowColumns.findIndex(a => a.c == data.Column) > -1)
+        if (currentRowColumns.findIndex(a => a.r == data.Row && a.c == data.Column) > -1)
             return { 'message': translate('Your selected row and column have already been inserted.'), status: 'error' };
     }
 
@@ -196,7 +196,7 @@ function addNewReportParameter(btn) {
     //clone form into memory
     let copy = item.clone();
 
-    minimizedParameter = makeMinimizedReportParameter(`<form>${copy.html()}</form>`, data, item.find('#SystemReportParameterId').next().next().val())
+    minimizedParameter = makeMinimizedReportParameter(`<form>${copy.html()}</form>`, data, item.find('#SystemReportParameterId').next().next().val());
 
     let paramAppendArea = $(btn).parents('.step-3').find('#parameters');
     paramAppendArea.append(minimizedParameter);
@@ -1103,7 +1103,7 @@ function saveEditMinimizedParameter(id) {
                 currentRowColumns.push({ 'r': $(v).find('#Row').val(), 'c': $(v).find('#Column').val() });
         });
 
-        if (currentRowColumns.findIndex(a => a.r == row) > -1 && currentRowColumns.findIndex(a => a.c == column) > -1) {
+        if (currentRowColumns.findIndex(a => a.r == row && a.c == column) > -1) {
             notify(translate('Your selected row and column have already been inserted.'), 'error');
             return false;
         }
@@ -1399,7 +1399,7 @@ function organizeFilterColumnsAndOptions(filterColumnOptions, filterOperatorOpti
 function makeMinimizedReportParameter(formTemplate, data, parameterTitle) {
 
     return `<div class="col-auto form-group">
-                <div class="min-con-container" id="parameter-${Date.now()}" data-row-id="${data.RowId}""
+                <div class="min-con-container" id="parameter-${Date.now()}" data-row-id="${data.RowId}"
                                         data-column="${data.FilterColumn}" data-parameter-title="${parameterTitle}" data-parameter-type="${data.ParameterType}" data-operator="${data.FilterOperator}" data-sequence="${data.Sequence}" >
                                             <div class="minimized-condition">
                                                 <div class="d-none">${formTemplate}</div>
@@ -1484,14 +1484,17 @@ function submitCopyReport() {
 }
 
 function manualColumnArrangeChangeHandler(checkbox) {
+
     if ($(checkbox).is(':checked')) {
-        $(checkbox).parent().parent().parent().append(`
+        if ($(checkbox).parent().parent().parent().find('#MaximumParameterDisplayColumn').length == 0)
+            $(checkbox).parent().parent().parent().append(`
                                             <div class="col">
                                                 <div class="input-group mb-2">
                                                     <div class="input-group-prepend">
                                                         <div class="input-group-text">${translate('Viewer Maximum Column')}</div>
                                                     </div>
-                                                    <select class="form-control" id="MaximumParameterDisplayColumn" name="MaximumParameterDisplayColumn">
+                                                    <select class="form-control" id="MaximumParameterDisplayColumn" name="MaximumParameterDisplayColumn"
+                                                            data-last-value="2" data-last-selected="2" onchange="maxColumnChangeHandler(this)">
                                                         <option value="2">2</option>
                                                         <option value="3">3</option>
                                                         <option value="4">4</option>
@@ -1500,9 +1503,91 @@ function manualColumnArrangeChangeHandler(checkbox) {
                                                 </div>
                                             </div>
         `);
+
+        if ($(`${activeReportModalStr} #step-3 #parameters .min-con-container`).length > 0) {
+            setDefaultRowAndColumn();
+        }
+
     } else {
-        $(checkbox).parent().parent().next().remove();
+
+        if ($(`${activeReportModalStr} #step-3 #parameters .min-con-container`).length > 0) {
+            makePromptModalForArrange('manualColumnArrangeConfirm');
+
+            $('#prompt-modal').modal('show');
+            $(checkbox).prop('checked', true);
+        } else {
+            $(checkbox).parent().parent().next().remove();
+        }
+
     }
+}
+
+function maxColumnChangeHandler(select) {
+    $(select).data('last-selected', $(select).val());
+    if ($(`${activeReportModalStr} #step-3 #parameters .min-con-container`).length > 0) {
+        makePromptModalForArrange('maxColumnChangeConfirm');
+        $('#prompt-modal').modal('show');
+        $(select).val($(select).data('last-value'));
+    }
+}
+
+function maxColumnChangeConfirm() {
+    let select = $(`${activeReportModalStr} #MaximumParameterDisplayColumn`);
+    select.val(select.data('last-selected'));
+    select.data('last-value', select.data('last-selected'));
+    $('#prompt-modal').modal('hide');
+    setDefaultRowAndColumn();
+}
+
+function setDefaultRowAndColumn() {
+
+    $.each($(`${activeReportModalStr} #step-3 #parameters .min-con-container form`), (index, item) => {
+
+        index += 1;
+        let maxCol = parseInt($(`${activeReportModalStr} #MaximumParameterDisplayColumn`).val()),
+            row = Math.ceil(index / maxCol),
+            col = index - ((row - 1) * maxCol);
+
+        $(item).find('.row-number').remove();
+        $(item).find('.column').remove();
+
+        $(item).find('> div').append(`
+            <div class="form-group col-md-6 row-number">
+                <label>${translate('Row Number In Viewer')}</label>
+                <input class="form-control form-control-sm" id="Row" name="Row" type="number" value="${row}" min="1" />
+            </div>
+            <div class="form-group col-md-6 column">
+                <label>${translate('Column Number In Viewer')}</label>
+                <input class="form-control form-control-sm" id="Column" name="Column" type="number" value="${col}" min="1" max="${maxCol}" />
+            </div>
+`);
+    });
+
+}
+
+function makePromptModalForArrange(confirmFunction) {
+    if ($('#modal-section #prompt-modal').length == 0) {
+        $('#modal-section').append(`
+    <div class="modal fade" id="prompt-modal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <h4>${translate('The parameters you added in the third step will lose their rows and columns. Are you sure?')}</h4>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">${translate('No')}</button>
+                    <button class="btn btn-primary" type="button" onclick="${confirmFunction}()">${translate('Yes')}</button>
+                </div>
+            </div>
+        </div>
+    </div>`);
+    }
+}
+
+function manualColumnArrangeConfirm() {
+    $(`${activeReportModalStr} #arrange`).prop('checked', false);
+    $(`${activeReportModalStr} #arrange`).parent().parent().next().remove();
+    $('#prompt-modal').modal('hide');
 }
 
 function getStep3ItemTemplateWithRowAndColumn() {
