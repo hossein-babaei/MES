@@ -21,6 +21,7 @@ let selectedQueryDataProperties = [],
     activeReportModalStr = '',
     activeConnectionId = 0,
     activeReportParameterCount = 1,
+    initialMaximumParameterDisplayColumn = 0,
     reportParameterLookupTemplate = `<div class="col-12">
     <form class="report-step-3-item">
         <div class="row d-flex align-items-center">
@@ -78,6 +79,9 @@ function getEdit(id) {
         },
         success: function (r) {
             $('#edit-modal').html(r);
+            initialMaximumParameterDisplayColumn =
+                $(`${activeReportModalStr} #MaximumParameterDisplayColumn`).length > 0 ?
+                $(`${activeReportModalStr} #MaximumParameterDisplayColumn`).val() : 0;
         },
         error: function (e) {
             notify(e.responseText, 'error');
@@ -362,8 +366,8 @@ async function reportWizard(step) {
                 } else {
 
                     //#region => handling Row and Column inputs when step 3 template created before
-                    let rowInput = $(`${activeReportModalStr} .step-3 #Row`),
-                        columnInput = $(`${activeReportModalStr} .step-3 #Column`),
+                    let rowInput = $(`${activeReportModalStr} .step-3 #append #Row`),
+                        columnInput = $(`${activeReportModalStr} .step-3 #append #Column`),
                         maxColumnInput = $(`${activeReportModalStr} #MaximumParameterDisplayColumn`);
 
                     if (maxColumnInput.length > 0 && columnInput.length == 0) {
@@ -453,21 +457,6 @@ async function reportWizard(step) {
                                 formTemplate.find('#Sequence').attr('value', v.Sequence);
                                 formTemplate.find('#SystemReportParameterId').attr('value', v.SystemReportParameterId);
                                 formTemplate.find('#SystemReportParameterId').next().next().attr('value', v.SystemReportParameterTitle);
-
-
-                                if ($(`${activeReportModalStr} #MaximumParameterDisplayColumn`).length > 0) {
-                                    formTemplate.find('.report-step-3-item > div').append(`
-            <div class="col-12"></div>
-            <div class="form-group col-md-6 row-number">
-                <label>${translate('Row Number In Viewer')}</label>
-                <input class="form-control form-control-sm" id="Row-${i}" name="Row" value="${v.Row}" type="number" min="1" />
-            </div>
-            <div class="form-group col-md-6 column">
-                <label>${translate('Column Number In Viewer')}</label>
-                <input class="form-control form-control-sm" id="Column-${i}" name="Column" value=${v.Column} type="number" min="1" max="${$(`${activeReportModalStr} #MaximumParameterDisplayColumn`).val()}" />
-            </div>
-                    `);
-                                }
 
 
                                 let options = '';
@@ -582,6 +571,22 @@ ${(type != SystemReportParameterType.List && type != SystemReportParameterType.L
 `);
                                 }
 
+
+
+                                if ($(`${activeReportModalStr} #MaximumParameterDisplayColumn`).length > 0) {
+                                    formTemplate.find('> .row').append(`
+            <div class="col-12"></div>
+            <div class="form-group col-md-6 row-number">
+                <label>${translate('Row Number In Viewer')}</label>
+                <input class="form-control form-control-sm" id="Row-${i}" name="Row" value="${v.Row}" type="number" min="1" />
+            </div>
+            <div class="form-group col-md-6 column">
+                <label>${translate('Column Number In Viewer')}</label>
+                <input class="form-control form-control-sm" id="Column-${i}" name="Column" value=${v.Column} type="number" min="1" max="${$(`${activeReportModalStr} #MaximumParameterDisplayColumn`).val()}" />
+            </div>
+                    `);
+                                }
+
                                 let data = new ReportParameterModel(v.Sequence, v.SystemReportParameterId, v.FilterColumn, v.FilterOperator, isSystemic, v.DefaultValue, v.SystemReportParameterTypeTitle, v.Row, v.Column);
 
                                 minimizedParams.push(makeMinimizedReportParameter(`<form>${formTemplate.html()}</form>`, data, v.SystemReportParameterTitle));
@@ -604,6 +609,10 @@ ${(type != SystemReportParameterType.List && type != SystemReportParameterType.L
                 </div>
 `);
                                 $(`${activeReportModalStr} .report-step-3-item #Sequence`).val(calculateSequence());
+                            }
+
+                            if ($(`${activeReportModalStr} #MaximumParameterDisplayColumn`).length > 0 && $(`${activeReportModalStr} #MaximumParameterDisplayColumn`).val() != initialMaximumParameterDisplayColumn) {
+                                setDefaultRowAndColumn();
                             }
 
                         },
@@ -639,7 +648,10 @@ ${(type != SystemReportParameterType.List && type != SystemReportParameterType.L
                         });
 
                     } else if ($(`${activeReportModalStr} #MaximumParameterDisplayColumn`).length == 0 && appendArea.find('input[name=Row]').length > 0) {
-                        $.each(appendArea.find('.report-step-3-item > div'), (i, v) => {
+
+                        appendArea.find('.report-step-3-item .row-number').remove();
+                        appendArea.find('.report-step-3-item .column').remove();
+                        $.each(appendArea.find('form'), (i, v) => {
 
                             $(v).find('.row-number').remove();
                             $(v).find('.column').remove();
@@ -1510,7 +1522,7 @@ function manualColumnArrangeChangeHandler(checkbox) {
 
     } else {
 
-        if ($(`${activeReportModalStr} #step-3 #parameters .min-con-container`).length > 0) {
+        if ($(`${activeReportModalStr} #step-3 #parameters .min-con-container`).length > 0 || activeReportModalStr == '#edit-modal') {
             makePromptModalForArrange('manualColumnArrangeConfirm');
 
             $('#prompt-modal').modal('show');
@@ -1524,7 +1536,7 @@ function manualColumnArrangeChangeHandler(checkbox) {
 
 function maxColumnChangeHandler(select) {
     $(select).data('last-selected', $(select).val());
-    if ($(`${activeReportModalStr} #step-3 #parameters .min-con-container`).length > 0) {
+    if ($(`${activeReportModalStr} #step-3 #parameters .min-con-container`).length > 0 || activeReportModalStr == '#edit-modal') {
         makePromptModalForArrange('maxColumnChangeConfirm');
         $('#prompt-modal').modal('show');
         $(select).val($(select).data('last-value'));
@@ -1552,6 +1564,7 @@ function setDefaultRowAndColumn() {
         $(item).find('.column').remove();
 
         $(item).find('> div').append(`
+            ${activeReportModalStr == '#edit-modal' ? '<div class="col-12"></div>' : ''}
             <div class="form-group col-md-6 row-number">
                 <label>${translate('Row Number In Viewer')}</label>
                 <input class="form-control form-control-sm" id="Row" name="Row" type="number" value="${row}" min="1" />
@@ -1581,12 +1594,14 @@ function makePromptModalForArrange(confirmFunction) {
             </div>
         </div>
     </div>`);
-    }
+    } else 
+        $('#modal-section #prompt-modal .btn-primary').attr('onclick', `${confirmFunction}()`);
 }
 
 function manualColumnArrangeConfirm() {
-    $(`${activeReportModalStr} #arrange`).prop('checked', false);
-    $(`${activeReportModalStr} #arrange`).parent().parent().next().remove();
+    let checkbox = $(`${activeReportModalStr} #arrange${activeReportModalStr == '#edit-modal' ? '-edit' : ''}`);
+    checkbox.prop('checked', false);
+    checkbox.parent().parent().next().remove();
     $('#prompt-modal').modal('hide');
 }
 

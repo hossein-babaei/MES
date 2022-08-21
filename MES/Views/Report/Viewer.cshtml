@@ -128,189 +128,322 @@
                 <div class="col">
                     <div class="card text-center">
                         <div class="card-body">
+                            @{
+                                string colWidthClass = "col-auto";
 
-                            <div class="row d-flex align-items-end">
-                                @foreach (var item in data.SystemReportDataParameters.Where(a => !a.SystemicValueId.HasValue))
+                                if (data.MaximumParameterDisplayColumn.HasValue)
                                 {
-                                    string filterOpSign = "";
-                                    switch (item.FilterOperator)
+                                    switch (data.MaximumParameterDisplayColumn.Value)
                                     {
-                                        case ReportFilterOperator.Contains:
-                                            filterOpSign = Localizer["Contains"];
+                                        case 2:
+                                            colWidthClass = "col-sm-6";
                                             break;
-                                        case ReportFilterOperator.StartsWith:
-                                            filterOpSign = Localizer["Starts with"];
+                                        case 3:
+                                            colWidthClass = "col-sm-4";
                                             break;
-                                        case ReportFilterOperator.EndsWith:
-                                            filterOpSign = Localizer["Ends with"];
+                                        case 4:
+                                            colWidthClass = "col-sm-3";
                                             break;
-                                        case ReportFilterOperator.Equals:
-                                            filterOpSign = "=";
-                                            break;
-                                        case ReportFilterOperator.GreaterThan:
-                                            filterOpSign = ">";
-                                            break;
-                                        case ReportFilterOperator.GreaterThanOrEqual:
-                                            filterOpSign = ">=";
-                                            break;
-                                        case ReportFilterOperator.LessThan:
-                                            filterOpSign = "<";
-                                            break;
-                                        case ReportFilterOperator.LessThanOrEqual:
-                                            filterOpSign = "<=";
+                                        case 6:
+                                            colWidthClass = "col-sm-2";
                                             break;
                                         default:
                                             break;
                                     }
 
-                                    switch (item.SystemReportParameter.ParameterType)
+                                    for (int row = 1; row <= data.SystemReportDataParameters.Max(a => a.Row.Value); row++)
                                     {
-                                        case SystemReportParameterType.List:
-                                            <div class="form-group col-auto">
-                                                <div class="input-group mb-2">
-                                                    <div class="input-group-prepend">
-                                                        <div class="input-group-text">@item.FilterColumn (@filterOpSign)</div>
-                                                    </div>
-                                                    <select class="form-control">
-                                                        @foreach (var listItem in item.SystemReportParameter.SystemReportListParameter.SystemReportListParameters)
-                                                        {
-                                                            if (string.IsNullOrWhiteSpace(item.DefaultValue))
+                                        <div id="row-@row" class="row d-flex align-items-end">
+                                            @foreach (var item in data.SystemReportDataParameters.Where(a => a.Row.Value.Equals(row) && !a.SystemicValueId.HasValue).OrderBy(a => a.Column.Value))
+                                            {
+                                                string filterOpSign = "";
+                                                switch (item.FilterOperator)
+                                                {
+                                                    case ReportFilterOperator.Contains:
+                                                        filterOpSign = Localizer["Contains"];
+                                                        break;
+                                                    case ReportFilterOperator.StartsWith:
+                                                        filterOpSign = Localizer["Starts with"];
+                                                        break;
+                                                    case ReportFilterOperator.EndsWith:
+                                                        filterOpSign = Localizer["Ends with"];
+                                                        break;
+                                                    case ReportFilterOperator.Equals:
+                                                        filterOpSign = "=";
+                                                        break;
+                                                    case ReportFilterOperator.GreaterThan:
+                                                        filterOpSign = ">";
+                                                        break;
+                                                    case ReportFilterOperator.GreaterThanOrEqual:
+                                                        filterOpSign = ">=";
+                                                        break;
+                                                    case ReportFilterOperator.LessThan:
+                                                        filterOpSign = "<";
+                                                        break;
+                                                    case ReportFilterOperator.LessThanOrEqual:
+                                                        filterOpSign = "<=";
+                                                        break;
+                                                    default:
+                                                        break;
+                                                }
+
+                                                switch (item.SystemReportParameter.ParameterType)
+                                                {
+                                                    case SystemReportParameterType.List:
+                                                        <div class="@colWidthClass">
+                                                            @if (data.MaximumParameterDisplayColumn.Value == 6)
                                                             {
-                                                                <option value="@listItem.ListKey">@listItem.ListValue</option>
+                                                                <label>@item.FilterColumn (@filterOpSign)</label>
+                                                                <select class="form-control">
+                                                                    @foreach (var listItem in item.SystemReportParameter.SystemReportListParameter.SystemReportListParameters)
+                                                                    {
+                                                                        if (string.IsNullOrWhiteSpace(item.DefaultValue))
+                                                                        {
+                                                                            <option value="@listItem.ListKey">@listItem.ListValue</option>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <!option value="@listItem.ListKey"
+                                                                                     @if (item.DefaultValue.Equals(listItem.ListKey)) { <text> selected="selected" </text> } )>
+                                                                                @listItem.ListValue
+                                                                            </!option>
+                                                                        }
+                                                                    }
+                                                                </select>
                                                             }
                                                             else
                                                             {
-                                                                <!option value="@listItem.ListKey"
-                                                                         @if (item.DefaultValue.Equals(listItem.ListKey)) { <text> selected="selected" </text> } )>
-                                                                    @listItem.ListValue
-                                                                </!option>
+                                                                <div class="input-group">
+                                                                    <div class="input-group-prepend">
+                                                                        <div class="input-group-text">@item.FilterColumn (@filterOpSign)</div>
+                                                                    </div>
+                                                                    <select class="form-control">
+                                                                        @foreach (var listItem in item.SystemReportParameter.SystemReportListParameter.SystemReportListParameters)
+                                                                        {
+                                                                            if (string.IsNullOrWhiteSpace(item.DefaultValue))
+                                                                            {
+                                                                                <option value="@listItem.ListKey">@listItem.ListValue</option>
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <!option value="@listItem.ListKey"
+                                                                                         @if (item.DefaultValue.Equals(listItem.ListKey)) { <text> selected="selected" </text> } )>
+                                                                                    @listItem.ListValue
+                                                                                </!option>
+                                                                            }
+                                                                        }
+                                                                    </select>
+                                                                </div>
                                                             }
-                                                        }
-                                                    </select>
-                                                </div>
-                                            </div>
-                                            break;
-                                        case SystemReportParameterType.Numberbox:
-                                            <div class="form-group col-auto">
-                                                <div class="input-group mb-2">
-                                                    <div class="input-group-prepend">
-                                                        <div class="input-group-text">@item.FilterColumn (@filterOpSign)</div>
-                                                    </div>
-                                                    @if (string.IsNullOrWhiteSpace(item.DefaultValue))
-                                                    {
-                                                        <input type="number" class="form-control" placeholder="@Localizer["Please enter number ..."]">
-                                                    }
-                                                    else
-                                                    {
-                                                        <input type="number" class="form-control" value="@item.DefaultValue">
-                                                    }
-                                                </div>
-                                            </div>
-                                            break;
-                                        case SystemReportParameterType.Datepicker:
-                                            <div class="form-group col-auto">
-                                                <div class="input-group mb-2">
-                                                    <div class="input-group-prepend">
-                                                        <div class="input-group-text">@item.FilterColumn (@filterOpSign)</div>
-                                                    </div>
-                                                    <input type="text" class="form-control date-picker" readonly value="@item.DefaultValue">
-                                                </div>
-                                            </div>
-                                            break;
-                                        case SystemReportParameterType.Lookup:
-                                            break;
-                                        case SystemReportParameterType.Textbox:
-                                            <div class="form-group col-auto">
-                                                <div class="input-group mb-2">
-                                                    <div class="input-group-prepend">
-                                                        <div class="input-group-text">@item.FilterColumn (@filterOpSign)</div>
-                                                    </div>
-                                                    @if (string.IsNullOrWhiteSpace(item.DefaultValue))
-                                                    {
-                                                        <input type="text" class="form-control" placeholder="@Localizer["Please enter your text ..."]">
-                                                    }
-                                                    else
-                                                    {
-                                                        <input type="text" class="form-control" value="@item.DefaultValue">
-                                                    }
-                                                </div>
-                                            </div>
-                                            break;
-                                        default:
-                                            break;
-                                    }
-                                    @*<div class="row">
-                    <div class="col">
-                        <div class="card text-center">
-                            <div class="card-body">
-                                <h5 class="card-title">#@item.Sequence - @item.SystemReportParameter.Title</h5>
-                                <hr />
-                                <div class="row">
-                                    <div class="col">
-                                        <p class="card-text text-primary">@Localizer["Filter Column"]</p>
-                                        <h5 class="card-title">@item.FilterColumn</h5>
-                                    </div>
-                                    <div class="col">
-                                        <p class="card-text text-primary">@Localizer["Filter Operator"]</p>
-                                        <h5 class="card-title">@item.FilterOperator</h5>
-                                    </div>
-                                    @if (item.SystemicValueId.HasValue)
-                                    {
-                                        string valueType = "";
-                                        switch (item.SystemicValue.ValueType)
-                                        {
-                                            case SystemReportParameterType.List:
-                                                valueType = Localizer["List"];
-                                                break;
-                                            case SystemReportParameterType.Numberbox:
-                                                valueType = Localizer["Numberbox"];
-                                                break;
-                                            case SystemReportParameterType.Datepicker:
-                                                valueType = Localizer["Datepicker"];
-                                                break;
-                                            case SystemReportParameterType.Lookup:
-                                                valueType = Localizer["Lookup"];
-                                                break;
-                                            case SystemReportParameterType.Textbox:
-                                                valueType = Localizer["Textbox"];
-                                                break;
-                                            default:
-                                                break;
-                                        }
-                                        <div class="col">
-                                            <p class="card-text text-primary">@Localizer["Value Title"]</p>
-                                            <h5 class="card-title">
-                                                @item.SystemicValue.ValueTitle
-                                                <br />
-                                                @if (item.SystemicValueVisibility)
-                                                {
-                                                    <span class="text-success font-weight-light font-sm">(@Localizer["Visible"])</span>
+                                                        </div>
+                                                        break;
+                                                    case SystemReportParameterType.Numberbox:
+                                                        <div class="@colWidthClass">
+                                                            @if (data.MaximumParameterDisplayColumn.Value == 6)
+                                                            {
+                                                                <label>@item.FilterColumn (@filterOpSign)</label>
+                                                                @if (string.IsNullOrWhiteSpace(item.DefaultValue))
+                                                                {
+                                                                    <input type="number" class="form-control" placeholder="@Localizer["Please enter number ..."]">
+                                                                }
+                                                                else
+                                                                {
+                                                                    <input type="number" class="form-control" value="@item.DefaultValue">
+                                                                }
+                                                            }
+                                                            else
+                                                            {
+                                                                <div class="input-group">
+                                                                    <div class="input-group-prepend">
+                                                                        <div class="input-group-text">@item.FilterColumn (@filterOpSign)</div>
+                                                                    </div>
+                                                                    @if (string.IsNullOrWhiteSpace(item.DefaultValue))
+                                                                    {
+                                                                        <input type="number" class="form-control" placeholder="@Localizer["Please enter number ..."]">
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <input type="number" class="form-control" value="@item.DefaultValue">
+                                                                    }
+                                                                </div>
+                                                            }
+                                                        </div>
+                                                        break;
+                                                    case SystemReportParameterType.Datepicker:
+                                                        <div class="@colWidthClass">
+                                                            @if (data.MaximumParameterDisplayColumn.Value == 6)
+                                                            {
+                                                                <label>@item.FilterColumn (@filterOpSign)</label>
+                                                                <input type="text" class="form-control date-picker" readonly value="@item.DefaultValue">
+                                                            }
+                                                            else
+                                                            {
+                                                                <div class="input-group">
+                                                                    <div class="input-group-prepend">
+                                                                        <div class="input-group-text">@item.FilterColumn (@filterOpSign)</div>
+                                                                    </div>
+                                                                    <input type="text" class="form-control date-picker" readonly value="@item.DefaultValue">
+                                                                </div>
+                                                            }
+                                                        </div>
+                                                        break;
+                                                    case SystemReportParameterType.Lookup:
+                                                        break;
+                                                    case SystemReportParameterType.Textbox:
+                                                        <div class="@colWidthClass">
+                                                            @if (data.MaximumParameterDisplayColumn.Value == 6)
+                                                            {
+                                                                <label>@item.FilterColumn (@filterOpSign)</label>
+                                                                @if (string.IsNullOrWhiteSpace(item.DefaultValue))
+                                                                {
+                                                                    <input type="text" class="form-control" placeholder="@Localizer["Please enter your text ..."]">
+                                                                }
+                                                                else
+                                                                {
+                                                                    <input type="text" class="form-control" value="@item.DefaultValue">
+                                                                }
+                                                            }
+                                                            else
+                                                            {
+                                                                <div class="input-group">
+                                                                    <div class="input-group-prepend">
+                                                                        <div class="input-group-text">@item.FilterColumn (@filterOpSign)</div>
+                                                                    </div>
+                                                                    @if (string.IsNullOrWhiteSpace(item.DefaultValue))
+                                                                    {
+                                                                        <input type="text" class="form-control" placeholder="@Localizer["Please enter your text ..."]">
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <input type="text" class="form-control" value="@item.DefaultValue">
+                                                                    }
+                                                                </div>
+                                                            }
+                                                        </div>
+                                                        break;
+                                                    default:
+                                                        break;
                                                 }
-                                                else
-                                                {
-                                                    <span class="text-danger font-weight-light font-sm">(@Localizer["Invisible"])</span>
-                                                }
-                                            </h5>
-                                        </div>
-                                        <div class="col">
-                                            <p class="card-text text-primary">@Localizer["Value Type"]</p>
-                                            <h5 class="card-title">@valueType</h5>
+                                            }
                                         </div>
                                     }
-                                    else
-                                    {
-                                        <div class="col">
-                                            <p class="card-text text-primary">@Localizer["Default Value"]</p>
-                                            <h5 class="card-title">@item.DefaultValue</h5>
-                                        </div>
-                                    }
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>*@
                                 }
-                            </div>
+                                else
+                                {
+                                    <div class="row d-flex align-items-end">
+                                        @foreach (var item in data.SystemReportDataParameters.Where(a => !a.SystemicValueId.HasValue))
+                                        {
+                                            string filterOpSign = "";
+                                            switch (item.FilterOperator)
+                                            {
+                                                case ReportFilterOperator.Contains:
+                                                    filterOpSign = Localizer["Contains"];
+                                                    break;
+                                                case ReportFilterOperator.StartsWith:
+                                                    filterOpSign = Localizer["Starts with"];
+                                                    break;
+                                                case ReportFilterOperator.EndsWith:
+                                                    filterOpSign = Localizer["Ends with"];
+                                                    break;
+                                                case ReportFilterOperator.Equals:
+                                                    filterOpSign = "=";
+                                                    break;
+                                                case ReportFilterOperator.GreaterThan:
+                                                    filterOpSign = ">";
+                                                    break;
+                                                case ReportFilterOperator.GreaterThanOrEqual:
+                                                    filterOpSign = ">=";
+                                                    break;
+                                                case ReportFilterOperator.LessThan:
+                                                    filterOpSign = "<";
+                                                    break;
+                                                case ReportFilterOperator.LessThanOrEqual:
+                                                    filterOpSign = "<=";
+                                                    break;
+                                                default:
+                                                    break;
+                                            }
+
+                                            switch (item.SystemReportParameter.ParameterType)
+                                            {
+                                                case SystemReportParameterType.List:
+                                                    <div class="form-group @colWidthClass">
+                                                        <div class="input-group">
+                                                            <div class="input-group-prepend">
+                                                                <div class="input-group-text">@item.FilterColumn (@filterOpSign)</div>
+                                                            </div>
+                                                            <select class="form-control">
+                                                                @foreach (var listItem in item.SystemReportParameter.SystemReportListParameter.SystemReportListParameters)
+                                                                {
+                                                                    if (string.IsNullOrWhiteSpace(item.DefaultValue))
+                                                                    {
+                                                                        <option value="@listItem.ListKey">@listItem.ListValue</option>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <!option value="@listItem.ListKey"
+                                                                                 @if (item.DefaultValue.Equals(listItem.ListKey)) { <text> selected="selected" </text> } )>
+                                                                            @listItem.ListValue
+                                                                        </!option>
+                                                                    }
+                                                                }
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    break;
+                                                case SystemReportParameterType.Numberbox:
+                                                    <div class="form-group @colWidthClass">
+                                                        <div class="input-group">
+                                                            <div class="input-group-prepend">
+                                                                <div class="input-group-text">@item.FilterColumn (@filterOpSign)</div>
+                                                            </div>
+                                                            @if (string.IsNullOrWhiteSpace(item.DefaultValue))
+                                                            {
+                                                                <input type="number" class="form-control" placeholder="@Localizer["Please enter number ..."]">
+                                                            }
+                                                            else
+                                                            {
+                                                                <input type="number" class="form-control" value="@item.DefaultValue">
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                    break;
+                                                case SystemReportParameterType.Datepicker:
+                                                    <div class="form-group @colWidthClass">
+                                                        <div class="input-group">
+                                                            <div class="input-group-prepend">
+                                                                <div class="input-group-text">@item.FilterColumn (@filterOpSign)</div>
+                                                            </div>
+                                                            <input type="text" class="form-control date-picker" readonly value="@item.DefaultValue">
+                                                        </div>
+                                                    </div>
+                                                    break;
+                                                case SystemReportParameterType.Lookup:
+                                                    break;
+                                                case SystemReportParameterType.Textbox:
+                                                    <div class="form-group @colWidthClass">
+                                                        <div class="input-group">
+                                                            <div class="input-group-prepend">
+                                                                <div class="input-group-text">@item.FilterColumn (@filterOpSign)</div>
+                                                            </div>
+                                                            @if (string.IsNullOrWhiteSpace(item.DefaultValue))
+                                                            {
+                                                                <input type="text" class="form-control" placeholder="@Localizer["Please enter your text ..."]">
+                                                            }
+                                                            else
+                                                            {
+                                                                <input type="text" class="form-control" value="@item.DefaultValue">
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                    break;
+                                                default:
+                                                    break;
+                                            }
+                                        }
+                                    </div>
+                                }
+                            }
                         </div>
                     </div>
                 </div>

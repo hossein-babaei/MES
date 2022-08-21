@@ -54,9 +54,9 @@
                             <div class="row">
                                 <div class="col-auto">
                                     <div class="custom-control custom-switch">
-                                        <input type="checkbox" class="custom-control-input view-engine-skip" id="arrange" onchange="manualColumnArrangeChangeHandler(this)"
+                                        <input type="checkbox" class="custom-control-input view-engine-skip" id="arrange-edit" onchange="manualColumnArrangeChangeHandler(this)"
                                                @if (Model.MaximumParameterDisplayColumn.HasValue) { <text> checked="checked" </text> }>
-                                        <label class="custom-control-label" for="arrange">@Localizer["Manual Column Arrange"]</label>
+                                        <label class="custom-control-label" for="arrange-edit">@Localizer["Manual Column Arrange"]</label>
                                     </div>
                                 </div>
                                 @if (Model.MaximumParameterDisplayColumn.HasValue)
@@ -67,7 +67,7 @@
                                                 <div class="input-group-text">@Localizer["Viewer Maximum Column"]</div>
                                             </div>
                                             <select class="form-control" id="MaximumParameterDisplayColumn" name="MaximumParameterDisplayColumn"
-                                                    data-last-value="2" data-last-selected="2" onchange="maxColumnChangeHandler(this)">
+                                                    data-last-value="@Model.MaximumParameterDisplayColumn.Value" data-last-selected="@Model.MaximumParameterDisplayColumn.Value" onchange="maxColumnChangeHandler(this)">
                                                 <!option value="2" @if (Model.MaximumParameterDisplayColumn.Value.Equals(2)) { <text> selected="selected" </text> }>2</!option>
                                                 <!option value="3" @if (Model.MaximumParameterDisplayColumn.Value.Equals(3)) { <text> selected="selected" </text> }>3</!option>
                                                 <!option value="4" @if (Model.MaximumParameterDisplayColumn.Value.Equals(4)) { <text> selected="selected" </text> }>4</!option>
