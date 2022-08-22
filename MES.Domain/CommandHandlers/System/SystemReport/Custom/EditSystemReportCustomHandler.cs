@@ -119,6 +119,7 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
                     item.SystemReportDataParameters_SystemReportId.Add(new Models.System.SystemReportDataParameter
                     {
                         DefaultValue = parameter.DefaultValue,
+                        LookupPlaceholder = parameter.LookupPlaceholder,
                         FilterColumn = parameter.FilterColumn,
                         FilterOperator = parameter.FilterOperator,
                         Sequence = parameter.Sequence,

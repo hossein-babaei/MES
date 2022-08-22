@@ -1,5 +1,5 @@
 ﻿class ReportParameterModel {
-    constructor(sequence, systemReportParameterId, filterColumn, filterOperator, isSystemic, defaultValue, parameterType, row = '', column = '') {
+    constructor(sequence, systemReportParameterId, filterColumn, filterOperator, isSystemic, defaultValue, parameterType, row = '', column = '', lookupPlaceholder = '') {
         this.Sequence = sequence;
         this.SystemReportParameterId = systemReportParameterId;
         this.FilterColumn = filterColumn;
@@ -9,6 +9,7 @@
         this.ParameterType = parameterType;
         this.Row = row;
         this.Column = column;
+        this.LookupPlaceholder = lookupPlaceholder;
     }
 }
 
@@ -172,7 +173,8 @@ function addNewReportParameter(btn) {
 
     //convert to minimized parameter
     let item = $(btn).parents('.step-3').find('.report-step-3-item'),
-        data = new ReportParameterModel(item.find('#Sequence').val(), item.find('#SystemReportParameterId').val(), item.find('#FilterColumn').val(), item.find('#FilterOperator').val(), item.find('input[name=IsSystemic]').is(':checked'), item.find('#DefaultValue').val(), item.find('#parameter-type').val(), item.find('#Row').length == 0 ? '' : item.find('#Row').val(), item.find('#Column').length == 0 ? '' : item.find('#Column').val());
+        data = new ReportParameterModel(item.find('#Sequence').val(), item.find('#SystemReportParameterId').val(), item.find('#FilterColumn').val(), item.find('#FilterOperator').val(), item.find('input[name=IsSystemic]').is(':checked'), item.find('#DefaultValue').val(), item.find('#parameter-type').val(),
+            item.find('#Row').length == 0 ? '' : item.find('#Row').val(), item.find('#Column').length == 0 ? '' : item.find('#Column').val(), item.find('#LookupPlaceholder').length == 0 ? '' : item.find('#LookupPlaceholder').val());
 
     //validation
     let validationResult = validateStepThreeItem(data);
@@ -563,7 +565,16 @@ ${(type != SystemReportParameterType.List && type != SystemReportParameterType.L
 ` : type == SystemReportParameterType.Datepicker ? `
             <label>${translate('Default value')}</label>
             <input class="form-control form-control-sm date-picker" id="DefaultValue" name="DefaultValue" type="text" value="${v.DefaultValue}" readonly />
-` : type == SystemReportParameterType.Lookup ? `` : SystemReportParameterType.Textbox ? `
+` : type == SystemReportParameterType.Lookup ? `
+            <label>${translate('Default value')}</label>
+            <div class="input-group">
+                <input id="DefaultValue" name="DefaultValue" type="hidden" value=${v.DefaultValue} />
+                <div class="input-group-prepend" onclick="globalLookup('SystemSearchModelSearchModel', $(this).next(), $(this).prev())">
+                    <div class="input-group-text"><i class="fa fa-search"></i></div>
+                </div>
+                <input id="LookupPlaceholder" name="LookupPlaceholder" type="text" class="form-control form-control-sm" value="${v.LookupPlaceholder}" readonly>
+            </div>
+` : SystemReportParameterType.Textbox ? `
             <label>${translate('Default value')}</label>
             <input class="form-control form-control-sm" id="DefaultValue" name="DefaultValue" type="text" value="${v.DefaultValue}" />
 ` : ``}
@@ -578,16 +589,16 @@ ${(type != SystemReportParameterType.List && type != SystemReportParameterType.L
             <div class="col-12"></div>
             <div class="form-group col-md-6 row-number">
                 <label>${translate('Row Number In Viewer')}</label>
-                <input class="form-control form-control-sm" id="Row-${i}" name="Row" value="${v.Row}" type="number" min="1" />
+                <input class="form-control form-control-sm" id="Row" name="Row" value="${v.Row}" type="number" min="1" />
             </div>
             <div class="form-group col-md-6 column">
                 <label>${translate('Column Number In Viewer')}</label>
-                <input class="form-control form-control-sm" id="Column-${i}" name="Column" value=${v.Column} type="number" min="1" max="${$(`${activeReportModalStr} #MaximumParameterDisplayColumn`).val()}" />
+                <input class="form-control form-control-sm" id="Column" name="Column" value=${v.Column} type="number" min="1" max="${$(`${activeReportModalStr} #MaximumParameterDisplayColumn`).val()}" />
             </div>
                     `);
                                 }
 
-                                let data = new ReportParameterModel(v.Sequence, v.SystemReportParameterId, v.FilterColumn, v.FilterOperator, isSystemic, v.DefaultValue, v.SystemReportParameterTypeTitle, v.Row, v.Column);
+                                let data = new ReportParameterModel(v.Sequence, v.SystemReportParameterId, v.FilterColumn, v.FilterOperator, isSystemic, v.DefaultValue, v.SystemReportParameterTypeTitle, v.Row, v.Column, v.LookupPlaceholder);
 
                                 minimizedParams.push(makeMinimizedReportParameter(`<form>${formTemplate.html()}</form>`, data, v.SystemReportParameterTitle));
 
@@ -638,11 +649,11 @@ ${(type != SystemReportParameterType.List && type != SystemReportParameterType.L
             <div class="col-12"></div>
             <div class="form-group col-md-6 row-number">
                 <label>${translate('Row Number In Viewer')}</label>
-                <input class="form-control form-control-sm" id="Row-${i}" name="Row" value="${data.Row}" type="number" min="1" />
+                <input class="form-control form-control-sm" id="Row" name="Row" value="${data.Row}" type="number" min="1" />
             </div>
             <div class="form-group col-md-6 column">
                 <label>${translate('Column Number In Viewer')}</label>
-                <input class="form-control form-control-sm" id="Column-${i}" name="Column" value=${data.Column > currentMaximum ? '' : data.Column} type="number" min="1" max="${currentMaximum}" />
+                <input class="form-control form-control-sm" id="Column" name="Column" value=${data.Column > currentMaximum ? '' : data.Column} type="number" min="1" max="${currentMaximum}" />
             </div>
                             `);
                         });
@@ -1139,7 +1150,8 @@ function saveEditMinimizedParameter(id) {
 
     //clone form into memory
     let copy = form.clone(),
-        data = new ReportParameterModel(copy.find('#Sequence').val(), copy.find('#SystemReportParameterId').val(), copy.find('#FilterColumn').val(), copy.find('#FilterOperator').val(), copy.find('input[name=IsSystemic]').is(':checked'), copy.find('#DefaultValue').val(), copy.find('#parameter-type').val(), copy.find('#Row').length == 0 ? '' : copy.find('#Row').val(), copy.find('#Column').length == 0 ? '' : copy.find('#Column').val()),
+        data = new ReportParameterModel(copy.find('#Sequence').val(), copy.find('#SystemReportParameterId').val(), copy.find('#FilterColumn').val(), copy.find('#FilterOperator').val(), copy.find('input[name=IsSystemic]').is(':checked'), copy.find('#DefaultValue').val(), copy.find('#parameter-type').val(),
+            copy.find('#Row').length == 0 ? '' : copy.find('#Row').val(), copy.find('#Column').length == 0 ? '' : copy.find('#Column').val(), copy.find('#LookupPlaceholder').length == 0 ? '' : copy.find('#LookupPlaceholder').val()),
         minimizedParameter = makeMinimizedReportParameter(`<form>${copy.html()}</form>`, data, copy.find('#SystemReportParameterId').next().next().val())
 
     //validation
@@ -1367,7 +1379,13 @@ function organizeFilterColumnsAndOptions(filterColumnOptions, filterOperatorOpti
     switch (parameterType) {
         case 'Lookup':
             filterColumnOptions.filter(function (index) {
-                return $(this).data('col-type') !== 'Int64';
+                return $(this).attr('value') !== 'Id';
+            }).removeClass('d-block').addClass('d-none');
+
+            filterOperatorOptions.filter(function (index) {
+                let value = $(this).val();
+                if (value != '3')
+                    return $(this);
             }).removeClass('d-block').addClass('d-none');
             break;
         case 'Textbox':

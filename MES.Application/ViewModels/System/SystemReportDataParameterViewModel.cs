@@ -11,6 +11,7 @@ namespace MES.Application.ViewModels.System
         public string FilterColumn { get; set; }
         public ReportFilterOperator FilterOperator { get; set; }
         public string DefaultValue { get; set; }
+        public string LookupPlaceholder { get; set; }
         public bool SystemicValueVisibility { get; set; }
         public long? SystemicValueId { get; set; }
         public int? Row { get; set; }
@@ -28,11 +29,13 @@ namespace MES.Application.ViewModels.System
         public string FilterColumn { get; set; }
         public ReportFilterOperator FilterOperator { get; set; }
         public string DefaultValue { get; set; }
+        public string LookupPlaceholder { get; set; }
         public bool SystemicValueVisibility { get; set; }
         public long? SystemicValueId { get; set; }
         public SystemReportDataParameterSystemicValueViewModel SystemicValue { get; set; }
         public int? Row { get; set; }
         public int? Column { get; set; }
+        public string LookupModelName { get; set; }
         public string RowId { get; set; }
     }
 }

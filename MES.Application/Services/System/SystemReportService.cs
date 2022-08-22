@@ -17,6 +17,10 @@ using System.Collections.Generic;
 using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Commands.System.SystemReport.Custom;
 using System.Globalization;
+using Microsoft.Extensions.Caching.Memory;
+using MES.Application.Library.Enums;
+using MES.Application.Library.Models;
+using System;
 
 namespace MES.Application.Services.System
 {
@@ -28,8 +32,9 @@ namespace MES.Application.Services.System
         private readonly IGlobalSearchService _globalSearchService;
         private readonly ISystemLanguageRepository _systemLanguageRepository;
         private readonly ISystemTranslateRepository _systemTranslateRepository;
+        private readonly IMemoryCache _memoryCache;
 
-        public SystemReportService(ISystemReportRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService, ISystemLanguageRepository systemLanguageRepository, ISystemTranslateRepository systemTranslateRepository) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemReportCommand(), new EditSystemReportCommand(), new DeleteSystemReportCommand())
+        public SystemReportService(ISystemReportRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService, ISystemLanguageRepository systemLanguageRepository, ISystemTranslateRepository systemTranslateRepository, IMemoryCache memoryCache) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemReportCommand(), new EditSystemReportCommand(), new DeleteSystemReportCommand())
         {
             _bus = bus;
             _autoMapper = autoMapper;
@@ -37,6 +42,7 @@ namespace MES.Application.Services.System
             _globalSearchService = globalSearchService;
             _systemLanguageRepository = systemLanguageRepository;
             _systemTranslateRepository = systemTranslateRepository;
+            _memoryCache = memoryCache;
         }
 
         public async Task<List<PresentationNotifierModel>> CopyReport(string id, string title)
@@ -186,6 +192,16 @@ namespace MES.Application.Services.System
                         listItem.ListValue = translates.Where(a => a.Key.Equals(listItem.ListValue)).Select(a => a.Value).FirstOrDefault() ?? listItem.ListValue;
                     }
                 
+            }
+
+            //handling lookup titles
+            if (data.SystemReportDataParameters.Any(a => a.SystemReportParameter.ParameterType == SystemReportParameterType.Lookup))
+            {
+                var lookups = data.SystemReportDataParameters.Where(a => a.SystemReportParameter.ParameterType == SystemReportParameterType.Lookup).ToList();
+                var searchModels = _memoryCache.Get<List<SystemSearchModelsCacheModel>>(MemoryCacheIds.SystemSearchModel.ToString());
+
+                foreach (var lookup in lookups)
+                    lookup.LookupModelName = searchModels.Single(a => a.Id.Equals(Convert.ToInt64(lookup.DefaultValue))).Name;
             }
 
             return data;

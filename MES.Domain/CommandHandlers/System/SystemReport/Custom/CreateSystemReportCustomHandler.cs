@@ -85,6 +85,7 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
                     SystemReport = item,
                     SystemReportParameterId = parameter.SystemReportParameterId,
                     DefaultValue = parameter.DefaultValue,
+                    LookupPlaceholder = parameter.LookupPlaceholder,
                     FilterColumn = parameter.FilterColumn,
                     FilterOperator = parameter.FilterOperator,
                     Sequence = parameter.Sequence,

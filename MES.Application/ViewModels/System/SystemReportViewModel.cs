@@ -129,6 +129,7 @@ namespace MES.Application.ViewModels.System
         public int Sequence { get; set; }
         public string FilterColumn { get; set; }
         public string DefaultValue { get; set; }
+        public string LookupPlaceholder { get; set; }
         public long? SystemicValueId { get; set; }
         public bool SystemicValueVisibility { get; set; }
         public int? Row { get; set; }

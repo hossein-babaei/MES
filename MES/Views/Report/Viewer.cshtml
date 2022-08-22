@@ -153,7 +153,7 @@
 
                                     for (int row = 1; row <= data.SystemReportDataParameters.Max(a => a.Row.Value); row++)
                                     {
-                                        <div id="row-@row" class="row d-flex align-items-end">
+                                        <div id="row-@row" class="row d-flex align-items-end @(row > 1 ? "mt-3" : "")">
                                             @foreach (var item in data.SystemReportDataParameters.Where(a => a.Row.Value.Equals(row) && !a.SystemicValueId.HasValue).OrderBy(a => a.Column.Value))
                                             {
                                                 string filterOpSign = "";
@@ -288,6 +288,18 @@
                                                         </div>
                                                         break;
                                                     case SystemReportParameterType.Lookup:
+                                                        <div class="@colWidthClass">
+                                                            <div class="input-group">
+                                                                <div class="input-group-prepend">
+                                                                    <div class="input-group-text">@item.FilterColumn (@filterOpSign)</div>
+                                                                </div>
+                                                                <input type="text" class="form-control" value="@item.LookupPlaceholder" readonly>
+                                                                <div class="input-group-append" onclick="globalLookup('@item.LookupModelName', $(this).prev(), $(this).next())">
+                                                                    <div class="input-group-text"><i class="fa fa-search"></i></div>
+                                                                </div>
+                                                                <input value="@item.DefaultValue" type="hidden" />
+                                                            </div>
+                                                        </div>
                                                         break;
                                                     case SystemReportParameterType.Textbox:
                                                         <div class="@colWidthClass">

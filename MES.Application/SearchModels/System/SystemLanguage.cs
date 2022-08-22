@@ -10,6 +10,9 @@ namespace MES.Application.SearchModels
     {
         [SelectedByDefaultForSearch]
         public string Name { get; set; }
+
+        [LookupStatus]
+        [LookupDisplayValue]
         public string DisplayName { get; set; }
         public string NativeName { get; set; }
         public string LanguageShortName { get; set; }

@@ -33,6 +33,10 @@ namespace MES.Domain.Models.System
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
         public string DefaultValue { get; set; }
 
+        [Display(Name = "SystemReportDataParameter**LookupPlaceholder")]
+        [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+        public string LookupPlaceholder { get; set; }
+
         [Display(Name = "SystemReportDataParameter**SystemicValueVisibility")]
         [Required(ErrorMessage = "Filling {0} is required.")]
         public bool SystemicValueVisibility { get; set; }

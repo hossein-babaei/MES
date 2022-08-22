@@ -11,13 +11,13 @@
             <thead>
                 <tr>
                     <th class="d-none">@Localizer["Select"]</th>
-                    <th>#</th>
-                    <th>@Localizer["Flag"]</th>
-                    <th>@Html.DisplayNameFor(a => a.Name)</th>
-                    <th>@Html.DisplayNameFor(a => a.DisplayName)</th>
-                    <th>@Html.DisplayNameFor(a => a.NativeName)</th>
-                    <th>@Html.DisplayNameFor(a => a.LanguageShortName)</th>
-                    <th>@Html.DisplayNameFor(a => a.IsActive)</th>
+                    <th data-col="reset" title="@Localizer["Reset Sort"]">#</th>
+                    <th data-col="RegionShortName">@Localizer["Flag"]</th>
+                    <th data-col="Name">@Html.DisplayNameFor(a => a.Name)</th>
+                    <th data-col="DisplayName">@Html.DisplayNameFor(a => a.DisplayName)</th>
+                    <th data-col="NativeName">@Html.DisplayNameFor(a => a.NativeName)</th>
+                    <th data-col="LanguageShortName">@Html.DisplayNameFor(a => a.LanguageShortName)</th>
+                    <th data-col="IsActive">@Html.DisplayNameFor(a => a.IsActive)</th>
                     <th class="s-d-none">@Localizer["Edit"]</th>
                 </tr>
             </thead>
@@ -32,11 +32,11 @@
                         </td>
                         <td>@i</td>
                         <td><i class="flag-icon flag-icon-@item.RegionShortName.ToLowerInvariant() h5"></i></td>
-                        <td>@item.Name</td>
-                        <td>@item.DisplayName</td>
-                        <td>@item.NativeName</td>
-                        <td>@item.LanguageShortName</td>
-                        <td>
+                        <td data-col-name="Name">@item.Name</td>
+                        <td data-col-name="DisplayName">@item.DisplayName</td>
+                        <td data-col-name="NativeName">@item.NativeName</td>
+                        <td data-col-name="LanguageShortName">@item.LanguageShortName</td>
+                        <td data-col-name="IsActive">
                             @if (item.IsActive)
                             {
                                 <span class="badge badge-success">@Localizer["Active"]</span>
