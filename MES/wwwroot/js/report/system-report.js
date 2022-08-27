@@ -82,7 +82,7 @@ function getEdit(id) {
             $('#edit-modal').html(r);
             initialMaximumParameterDisplayColumn =
                 $(`${activeReportModalStr} #MaximumParameterDisplayColumn`).length > 0 ?
-                $(`${activeReportModalStr} #MaximumParameterDisplayColumn`).val() : 0;
+                    $(`${activeReportModalStr} #MaximumParameterDisplayColumn`).val() : 0;
         },
         error: function (e) {
             notify(e.responseText, 'error');
@@ -147,6 +147,10 @@ function validateStepThreeItem(data) {
 
     if (data.SystemReportParameterId == '')
         return { 'message': translate('Please select report parameter.'), status: 'error' };
+
+    if (data.ParameterType == 'Lookup' && (data.LookupPlaceholder == '' || typeof (data.DefaultValue) == 'undefined') || data.DefaultValue == '') {
+        return { 'message': translate('Please add default value.'), status: 'error' };
+    }
 
     if (!data.IsSystemic) {
 
@@ -566,19 +570,31 @@ ${(type != SystemReportParameterType.List && type != SystemReportParameterType.L
             <label>${translate('Default value')}</label>
             <input class="form-control form-control-sm date-picker" id="DefaultValue" name="DefaultValue" type="text" value="${v.DefaultValue}" readonly />
 ` : type == SystemReportParameterType.Lookup ? `
-            <label>${translate('Default value')}</label>
+            <label>${translate('Choose lookup')}</label>
             <div class="input-group">
-                <input id="DefaultValue" name="DefaultValue" type="hidden" value=${v.DefaultValue} />
+                <input id="LookupPlaceholder" name="LookupPlaceholder" type="hidden" onchange="selectedParameterLookupChangeHandler(this)" value=${v.LookupPlaceholder} />
                 <div class="input-group-prepend" onclick="globalLookup('SystemSearchModelSearchModel', $(this).next(), $(this).prev())">
                     <div class="input-group-text"><i class="fa fa-search"></i></div>
                 </div>
-                <input id="LookupPlaceholder" name="LookupPlaceholder" type="text" class="form-control form-control-sm" value="${v.LookupPlaceholder}" readonly>
+                <input type="text" class="form-control form-control-sm" value="${v.LookupPlaceholder.split('**')[0]}" readonly>
             </div>
 ` : SystemReportParameterType.Textbox ? `
             <label>${translate('Default value')}</label>
             <input class="form-control form-control-sm" id="DefaultValue" name="DefaultValue" type="text" value="${v.DefaultValue}" />
 ` : ``}
 </div>
+${type == SystemReportParameterType.Lookup ? `
+            <div class="form-group col-12 lookup-default-value">
+                <label>${translate('Default value')}</label>
+                <div class="input-group">
+                    <input id="DefaultValue" name="DefaultValue" type="hidden" value="${v.DefaultValue}" />
+                    <div class="input-group-prepend" onclick="globalLookup('${v.LookupPlaceholder.split('**')[0]}', $(this).next(), $(this).prev())">
+                        <div class="input-group-text"><i class="fa fa-search"></i></div>
+                    </div>
+                    <input type="text" class="form-control form-control-sm" readonly>
+                </div>
+            </div>
+` : ''}
 `);
                                 }
 
@@ -1466,7 +1482,14 @@ function lookupChangeHandler(reportParameterId, itemContainer) {
             checkbox.attr('id', `isSystemic-${activeReportParameterCount}`);
 
             if (appendArea.next().attr('id') == 'parameter-type') {
-                appendArea.next().next().next().remove();
+
+                let lastParameterType = appendArea.next().val();
+                if (lastParameterType == 'Lookup' && appendArea.next().next().next().hasClass('lookup-default-value'))
+                    appendArea.next().next().next().remove();
+
+                if (lastParameterType != 'Lookup' && !appendArea.next().next().next().hasClass('col-12'))
+                    appendArea.next().next().next().remove();
+
                 appendArea.next().next().replaceWith(template);
                 appendArea.next().remove();
             }
@@ -1501,6 +1524,31 @@ function lookupChangeHandler(reportParameterId, itemContainer) {
             blockUserAction();
         }
     });
+}
+
+function selectedParameterLookupChangeHandler(t) {
+    setTimeout(() => {
+        let lookupName = $(t).next().next().val(),
+            template = `
+<div class="form-group col-12 lookup-default-value">
+    <label>${translate('Default value')}</label>
+    <div class="input-group">
+                <input id="DefaultValue" name="DefaultValue" type="hidden" />
+                <div class="input-group-prepend" onclick="globalLookup('${lookupName}', $(this).next(), $(this).prev())">
+                    <div class="input-group-text"><i class="fa fa-search"></i></div>
+                </div>
+                <input type="text" class="form-control form-control-sm" readonly>
+            </div>
+</div>
+`;
+        $(t).val(`${lookupName}**${$(t).val()}`);
+
+        if ($(t).parent().parent().next().hasClass('lookup-default-value'))
+            $(t).parent().parent().next().replaceWith(template);
+        else
+            $(template).insertAfter($(t).parent().parent());
+
+    }, 200);
 }
 
 function copyReport(id) {
@@ -1612,7 +1660,7 @@ function makePromptModalForArrange(confirmFunction) {
             </div>
         </div>
     </div>`);
-    } else 
+    } else
         $('#modal-section #prompt-modal .btn-primary').attr('onclick', `${confirmFunction}()`);
 }
 

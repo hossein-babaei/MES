@@ -61,7 +61,12 @@
 <div class="container-fluid">
     <div class="card">
         <div class="card-header text-center">
-            @Localizer["Report Summary"]
+            <div class="row">
+                <div class="col"><span>@Localizer["Report Summary"]</span></div>
+                <div class="col-auto">
+                    <button class="btn btn-success btn-sm" type="button" onclick="showReport(@data.Id)">@Localizer["Show Report"]</button>
+                </div>
+            </div>
         </div>
         <div class="card-body">
             <div class="row text-center">
@@ -126,7 +131,7 @@
             </div>
             <div class="row">
                 <div class="col">
-                    <div class="card text-center">
+                    <div class="card param-card text-center">
                         <div class="card-body">
                             @{
                                 string colWidthClass = "col-auto";
@@ -288,13 +293,17 @@
                                                         </div>
                                                         break;
                                                     case SystemReportParameterType.Lookup:
+
+                                                        string[] lookupSplited = item.LookupPlaceholder.Split("**");
+                                                        var lookupModelName = lookupSplited[0];
+
                                                         <div class="@colWidthClass">
                                                             <div class="input-group">
                                                                 <div class="input-group-prepend">
                                                                     <div class="input-group-text">@item.FilterColumn (@filterOpSign)</div>
                                                                 </div>
-                                                                <input type="text" class="form-control" value="@item.LookupPlaceholder" readonly>
-                                                                <div class="input-group-append" onclick="globalLookup('@item.LookupModelName', $(this).prev(), $(this).next())">
+                                                                <input type="text" class="form-control" value="@item.DefaultValue" readonly>
+                                                                <div class="input-group-append" onclick="globalLookup('@lookupModelName', $(this).prev(), $(this).next())">
                                                                     <div class="input-group-text"><i class="fa fa-search"></i></div>
                                                                 </div>
                                                                 <input value="@item.DefaultValue" type="hidden" />
@@ -336,6 +345,7 @@
                                                     default:
                                                         break;
                                                 }
+                                                <input class="param-id" data-param-type="@((int)item.SystemReportParameter.ParameterType)" type="hidden" value="@item.Id" />
                                             }
                                         </div>
                                     }
@@ -452,6 +462,7 @@
                                                 default:
                                                     break;
                                             }
+                                            <input class="param-id" data-param-type="@((int)item.SystemReportParameter.ParameterType)" type="hidden" value="@item.Id" />
                                         }
                                     </div>
                                 }

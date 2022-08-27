@@ -35,7 +35,6 @@ namespace MES.Application.ViewModels.System
         public SystemReportDataParameterSystemicValueViewModel SystemicValue { get; set; }
         public int? Row { get; set; }
         public int? Column { get; set; }
-        public string LookupModelName { get; set; }
         public string RowId { get; set; }
     }
 }

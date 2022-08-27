@@ -166,4 +166,16 @@ namespace MES.Application.ViewModels.System
         public long Id { get; set; }
         public long TypeId { get; set; }
     }
+
+    public class ShowReportInputViewModel
+    {
+        public long Id { get; set; }
+        public List<ShowReportParametersViewModel> Parameters { get; set; }
+    }
+
+    public class ShowReportParametersViewModel
+    {
+        public long Id { get; set; }
+        public string Value { get; set; }
+    }
 }

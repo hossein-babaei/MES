@@ -468,12 +468,6 @@
     ]
   },
   {
-    "outputFileName": "wwwroot/js/report/system-report.min.js",
-    "inputFiles": [
-      "wwwroot/js/report/system-report.js"
-    ]
-  },
-  {
     "outputFileName": "wwwroot/js/report/system-report-list-parameter-detail.min.js",
     "inputFiles": [
       "wwwroot/js/report/system-report-list-parameter-detail.js"

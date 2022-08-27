@@ -37,11 +37,11 @@
         case SystemReportParameterType.Lookup:
             <label>@Localizer["Choose lookup"]</label>
             <div class="input-group">
-                <input id="DefaultValue" name="DefaultValue" type="hidden" />
+                <input id="LookupPlaceholder" name="LookupPlaceholder" type="hidden" onchange="selectedParameterLookupChangeHandler(this)" />
                 <div class="input-group-prepend" onclick="globalLookup('SystemSearchModelSearchModel', $(this).next(), $(this).prev())">
                     <div class="input-group-text"><i class="fa fa-search"></i></div>
                 </div>
-                <input id="LookupPlaceholder" name="LookupPlaceholder" type="text" class="form-control form-control-sm" readonly>
+                <input type="text" class="form-control form-control-sm" readonly>
             </div>
             break;
         case SystemReportParameterType.Textbox:

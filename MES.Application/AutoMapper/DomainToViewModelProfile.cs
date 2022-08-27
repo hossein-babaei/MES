@@ -194,6 +194,7 @@ namespace MES.Application.AutoMapper
                 .ForMember(dto => dto.ReportQueryDataTitle, conf => conf.MapFrom(a => a.SystemReportQueryData.Title))
                 .ForMember(dto => dto.ReportConnectionTitle, conf => conf.MapFrom(a => a.SystemReportConnection.Title));
             CreateMap<SystemReport, SystemReportItemViewerViewModel>()
+                //.ForMember(dto => dto.Title, conf => conf.MapFrom(a => a.Title))
                 .ForMember(dto => dto.SystemReportConnection, conf => conf.MapFrom(a => a.SystemReportConnection))
                 .ForMember(dto => dto.SystemReportQueryData, conf => conf.MapFrom(a => a.SystemReportQueryData))
                 .ForMember(dto => dto.SystemReportDataParameters, conf => conf.MapFrom(a => a.SystemReportDataParameters_SystemReportId));

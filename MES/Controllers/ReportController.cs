@@ -72,6 +72,16 @@ namespace MES.Mvc.Controllers
             ViewData["Html"] = await _viewEngineService.RenderViewToStringAsync(ControllerContext, ViewData, "~/Views/Report/Viewer.cshtml", new SystemReportItemViewerViewModel(), ViewEngineDataCacheLocation.None);
             return View("View");
         }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Export)]
+        [Display(Name = "Show System Report Item")]
+        [ActionFunction("System Report Viewer")]
+        public async Task<IActionResult> ShowReport(ShowReportInputViewModel input)
+        {
+            var data = await _systemReportService.ProccessViewerPostRequest(input);
+            return Ok();
+        }
         #endregion
 
         #region SystemReport
@@ -819,4 +829,6 @@ namespace MES.Mvc.Controllers
         }
         #endregion
     }
+
+    
 }
