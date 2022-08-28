@@ -9,6 +9,7 @@ namespace MES.Application.ViewModels.System
         public long SystemReportId { get; set; }
         public long SystemReportParameterId { get; set; }
         public string FilterColumn { get; set; }
+        public string FilterColumnType { get; set; }
         public ReportFilterOperator FilterOperator { get; set; }
         public string DefaultValue { get; set; }
         public string LookupPlaceholder { get; set; }
@@ -27,6 +28,7 @@ namespace MES.Application.ViewModels.System
         public long SystemReportParameterId { get; set; }
         public SystemReportParameterItemViewerViewModel SystemReportParameter { get; set; }
         public string FilterColumn { get; set; }
+        public string FilterColumnType { get; set; }
         public ReportFilterOperator FilterOperator { get; set; }
         public string DefaultValue { get; set; }
         public string LookupPlaceholder { get; set; }

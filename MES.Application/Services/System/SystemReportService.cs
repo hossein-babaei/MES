@@ -17,6 +17,12 @@ using System.Collections.Generic;
 using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Commands.System.SystemReport.Custom;
 using System.Globalization;
+using MES.Application.Library.Models;
+using System;
+using Microsoft.AspNetCore.Http;
+using System.Security.Claims;
+using MES.Application.Library.Enums;
+using MES.Application.Library.WhereClauseBuilder.Models;
 
 namespace MES.Application.Services.System
 {
@@ -28,8 +34,9 @@ namespace MES.Application.Services.System
         private readonly IGlobalSearchService _globalSearchService;
         private readonly ISystemLanguageRepository _systemLanguageRepository;
         private readonly ISystemTranslateRepository _systemTranslateRepository;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public SystemReportService(ISystemReportRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService, ISystemLanguageRepository systemLanguageRepository, ISystemTranslateRepository systemTranslateRepository) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemReportCommand(), new EditSystemReportCommand(), new DeleteSystemReportCommand())
+        public SystemReportService(ISystemReportRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService, ISystemLanguageRepository systemLanguageRepository, ISystemTranslateRepository systemTranslateRepository, IHttpContextAccessor httpContextAccessor) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemReportCommand(), new EditSystemReportCommand(), new DeleteSystemReportCommand())
         {
             _bus = bus;
             _autoMapper = autoMapper;
@@ -37,10 +44,12 @@ namespace MES.Application.Services.System
             _globalSearchService = globalSearchService;
             _systemLanguageRepository = systemLanguageRepository;
             _systemTranslateRepository = systemTranslateRepository;
+            _httpContextAccessor = httpContextAccessor;
         }
 
         public async Task<List<PresentationNotifierModel>> CopyReport(string id, string title)
         {
+
             return await _bus.SendCommand(new CopySystemReportCommand { Title = title, RowId = id });
         }
 
@@ -185,7 +194,7 @@ namespace MES.Application.Services.System
                         listItem.ListKey = translates.Where(a => a.Key.Equals(listItem.ListKey)).Select(a => a.Value).FirstOrDefault() ?? listItem.ListKey;
                         listItem.ListValue = translates.Where(a => a.Key.Equals(listItem.ListValue)).Select(a => a.Value).FirstOrDefault() ?? listItem.ListValue;
                     }
-                
+
             }
 
             //handling lookup titles
@@ -215,6 +224,82 @@ namespace MES.Application.Services.System
                 var dataParam = data.SystemReportDataParameters.Single(a => a.Id.Equals(param.Id));
                 dataParam.DefaultValue = param.Value;
             }
+
+            var exprData = new List<MakeWhereInputModel>();
+
+            foreach (var item in data.SystemReportDataParameters)
+            {
+                //processing systemic value
+                if (item.SystemicValueId.HasValue)
+                {
+                    if (item.SystemicValue.ValueType == SystemReportParameterType.Datepicker)
+                    {
+                        var now = DateTime.Now;
+                        //var pc = new PersianCalendar();
+                        //pc.
+
+                        if (item.SystemicValue.ValueTitle == "Now")
+                            item.DefaultValue = now.ToString("yyyy/MM/dd");
+
+                        else if (item.SystemicValue.ValueTitle == "Beginning of the year")
+                            item.DefaultValue = $"{now.Year}/01/01";
+
+                        else if (item.SystemicValue.ValueTitle == "End of the year")
+                        {
+                            var firstDay = new DateTime(now.Year, 1, 1);
+                            var lastDay = firstDay.AddYears(1).AddTicks(-1);
+                            item.DefaultValue = lastDay.ToString("yyyy/MM/dd");
+                        }
+                        else if (item.SystemicValue.ValueTitle == "Beginning of the month")
+                            item.DefaultValue = $"{now.Year}/{now.Month}/01";
+
+                        else if (item.SystemicValue.ValueTitle == "End of the month")
+                        {
+                            var firstDay = new DateTime(now.Year, now.Month, 1);
+                            var lastDay = firstDay.AddMonths(1).AddTicks(-1);
+                            item.DefaultValue = lastDay.ToString("yyyy/MM/dd");
+                        }
+                        else if (item.SystemicValue.ValueTitle == "Beginning of the week")
+                            item.DefaultValue = now.AddDays(-(int)now.DayOfWeek).ToString("yyyy/MM/dd");
+
+                        else if (item.SystemicValue.ValueTitle == "End of the week")
+                        {
+                            var thisWeekStart = now.AddDays(-(int)now.DayOfWeek);
+                            item.DefaultValue = thisWeekStart.AddDays(7).AddTicks(-1).ToString("yyyy/MM/dd");
+                        }
+                    }
+                    else if (item.SystemicValue.ValueType == SystemReportParameterType.Textbox)
+                    {
+                        if (item.SystemicValue.ValueTitle == "Current User")
+                            item.DefaultValue = _httpContextAccessor.HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+                    }
+                }
+
+                string op = item.FilterOperator switch
+                {
+                    ReportFilterOperator.Contains => "%a%",
+                    ReportFilterOperator.StartsWith => "a%",
+                    ReportFilterOperator.EndsWith => "%a",
+                    ReportFilterOperator.Equals => "eq",
+                    ReportFilterOperator.GreaterThan => ">",
+                    ReportFilterOperator.GreaterThanOrEqual => ">eq",
+                    ReportFilterOperator.LessThan => "<",
+                    ReportFilterOperator.LessThanOrEqual => "<eq",
+                    _ => "eq",
+                };
+                exprData.Add(new MakeWhereInputModel
+                {
+                    Glue = "And",
+                    TableColumn = item.FilterColumn,
+                    Type = op,
+                    Status = 1,
+                    ColumnRelationType = SystemModelPropertyRelationType.None,
+                    Keyword = item.DefaultValue,
+                    ColumnType = "String" // must work on it
+                });
+            }
+
+
 
             return data;
         }

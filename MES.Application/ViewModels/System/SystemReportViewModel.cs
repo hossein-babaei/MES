@@ -128,6 +128,7 @@ namespace MES.Application.ViewModels.System
         public string SystemReportParameterTypeTitle { get; set; }
         public int Sequence { get; set; }
         public string FilterColumn { get; set; }
+        public string FilterColumnType { get; set; }
         public string DefaultValue { get; set; }
         public string LookupPlaceholder { get; set; }
         public long? SystemicValueId { get; set; }

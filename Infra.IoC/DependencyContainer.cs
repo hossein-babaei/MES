@@ -11,6 +11,7 @@ using MES.Application.Library.Localizer;
 using MES.Application.Library.Models;
 using MES.Application.Library.ModelValidator;
 using MES.Application.Library.PresentationNotifier;
+using MES.Application.Library.WhereClauseBuilder;
 using MES.Application.Services;
 using MES.Application.Services.Message;
 using MES.Application.Services.Scheduler;
@@ -242,6 +243,13 @@ namespace MES.IoC
             services.AddScoped<IPresentationNotifier, PresentationNotifier>();
 
             services.AddScoped<IGlobalSearchService, GlobalSearchService>();
+            services.AddScoped<IExecuteSqlRawAsyncRepository, ExecuteSqlRawAsyncRepository>();
+            services.AddScoped<IExecuteSqlRawAsyncService, ExecuteSqlRawAsyncService>();
+            services.AddScoped<IReadTranslates, ReadTranslates>();
+            services.AddScoped<IMemoryCacheEntryUpdater, MemoryCacheEntryUpdater>();
+            services.AddScoped<IModelStateValidator, ModelStateValidator>();
+            services.AddSingleton<ILuckySheetService, LuckySheetService>();
+            services.AddScoped<IWhereClauseBuilderService, WhereClauseBuilderService>();
 
             //Domain InMemoryBus MediatR
             services.AddScoped<IMediatorHandler, InMemoryBus>();
@@ -694,14 +702,6 @@ namespace MES.IoC
 
             services.AddScoped<ISecurityPermissionFunctions, SecurityPermissionFunctions>();
             services.AddScoped<ISecurityPermissionFunctionService, SecurityPermissionFunctionService>();
-
-            //Other Helpers
-            services.AddScoped<IExecuteSqlRawAsyncRepository, ExecuteSqlRawAsyncRepository>();
-            services.AddScoped<IExecuteSqlRawAsyncService, ExecuteSqlRawAsyncService>();
-            services.AddScoped<IReadTranslates, ReadTranslates>();
-            services.AddScoped<IMemoryCacheEntryUpdater, MemoryCacheEntryUpdater>();
-            services.AddScoped<IModelStateValidator, ModelStateValidator>();
-            services.AddSingleton<ILuckySheetService, LuckySheetService>();
         }
     }
 

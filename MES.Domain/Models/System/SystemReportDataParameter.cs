@@ -25,8 +25,14 @@ namespace MES.Domain.Models.System
         [Required(ErrorMessage = "Filling {0} is required.")]
         public string FilterColumn { get; set; }
 
+        [Display(Name = "SystemReportDataParameter**ColumnFilter")]
+        [Required(ErrorMessage = "Filling {0} is required.")]
+        [StringLength(64)]
+        public string FilterColumnType { get; set; }
+
         [Display(Name = "SystemReportDataParameter**FilterOperator")]
         [Required(ErrorMessage = "Filling {0} is required.")]
+        [StringLength(8)]
         public ReportFilterOperator FilterOperator { get; set; }
 
         [Display(Name = "SystemReportDataParameter**DefaultValue")]

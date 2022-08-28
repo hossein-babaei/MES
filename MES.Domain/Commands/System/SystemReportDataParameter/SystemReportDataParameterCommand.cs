@@ -10,6 +10,7 @@ namespace MES.Domain.Commands.System.SystemReportDataParameter
         public long SystemReportParameterId { get; set; }
         public string FilterColumn { get; set; }
         public ReportFilterOperator FilterOperator { get; set; }
+        public string FilterColumnType { get; set; }
         public string DefaultValue { get; set; }
         public string LookupPlaceholder { get; set; }
         public bool SystemicValueVisibility { get; set; }

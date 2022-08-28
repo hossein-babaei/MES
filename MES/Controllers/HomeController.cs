@@ -53,6 +53,11 @@ using MES.Application.Library.Helpers;
 
 namespace MES.Controllers
 {
+    public class ReportResult
+    {
+        public long Id { get; set; }
+        public string Key { get; set; }
+    }
     [Module("Administration")]
     [SubModule("System", "SYS")]
     public class HomeController : BaseController
@@ -91,6 +96,8 @@ namespace MES.Controllers
         [ActionFunction("System Dashboard")]
         public async Task<IActionResult> Index()
         {
+
+            var a = db.SqlQuery<ReportResult>("Select * from SystemTranslate");
             //var x1 = ConnectionStringValidator.Sql("Server=.;Database=MES;Trusted_Connection=True;MultipleActiveResultSets=true");
             //var x2 = ConnectionStringValidator.Sql("Server=.;Database=MES;User Id=sa;Password=123;MultipleActiveResultSets=true");
             //var x3 = ConnectionStringValidator.Mongo("mongodb://app:user@db1.example.net,app:user@db2.example.net:2500/?replicaSet=test&connectTimeoutMS=300000");

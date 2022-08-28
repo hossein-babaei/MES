@@ -42,7 +42,8 @@ let selectedQueryDataProperties = [],
             </div>
             <div class="form-group col-md-8 filter-column">
                 <label>${translate('Filter column')}</label>
-                <select class="form-control form-control-sm" id="FilterColumn" name="FilterColumn"></select>
+                <select class="form-control form-control-sm" id="FilterColumn" name="FilterColumn" onchange="filterColumnChangeHandler(this)"></select>
+                <input type="hidden" name="FilterColumnType" />
             </div>
             <div class="form-group col-md-4 filter-op">
                 <label>${translate('Filter operator')}</label>
@@ -416,6 +417,10 @@ async function reportWizard(step) {
 
                             let options = '';
                             $.each(r, (i, v) => {
+
+                                if (i == 0)
+                                    appendArea.find('.report-step-3-item input[name=FilterColumnType]').val(v.Item2);
+
                                 options += `<option value="${v.Item1}" data-col-type="${v.Item2}">${v.Item1}</option>`;
                             });
                             appendArea.find('.report-step-3-item select[name=FilterColumn]').html(options);
@@ -430,6 +435,10 @@ async function reportWizard(step) {
                 } else {
                     let options = '';
                     $.each(selectedQueryDataProperties.find(a => a.ConnectionId == activeConnectionId).Data, (i, v) => {
+
+                        if (i == 0)
+                            appendArea.find('.report-step-3-item input[name=FilterColumnType]').val(v.Item2);
+
                         options += `<option value="${v.Item1}" data-col-type="${v.Item2}">${v.Item1}</option>`;
                     });
                     appendArea.find('.report-step-3-item select[name=FilterColumn]').html(options);
@@ -486,6 +495,8 @@ async function reportWizard(step) {
 
                                 formTemplate.find('#FilterOperator').attr('value', v.FilterOperator);
                                 formTemplate.find(`#FilterOperator option[value=${v.FilterOperator}]`).attr('selected', 'selected');
+
+                                formTemplate.find('input[name=FilterColumnType]').val(formTemplate.find(`#FilterColumn option:selected`).data('col-type'));
 
                                 let isSystemic = false;
                                 if (v.SystemicValueId != null)
@@ -1516,6 +1527,9 @@ function lookupChangeHandler(reportParameterId, itemContainer) {
             $(itemContainer.find('select[name=FilterOperator]'))
                 .val($(itemContainer.find('select[name=FilterOperator]').find('option.d-block')[0]).attr('value'));
 
+            //change FilterColumnType value
+            $(itemContainer.find('input[name=FilterColumnType]').val($(itemContainer.find('select[name=FilterColumn] option:selected')).data('col-type')));
+
         },
         error: function (e) {
             notify(e.responseText, 'error');
@@ -1690,6 +1704,11 @@ function getStep3ItemTemplateWithRowAndColumn() {
         template = htmlTemplate[0].outerHTML;
     }
     return template;
+}
+
+function filterColumnChangeHandler(select) {
+    let columnType = $(select).find('option:selected').data('col-type');
+    $(select).next().val(columnType);
 }
 
 $(document).on('change', '#edit-condition-modal input[name=SystemReportParameterId]', function () {
