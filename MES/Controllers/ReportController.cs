@@ -79,7 +79,7 @@ namespace MES.Mvc.Controllers
         [ActionFunction("System Report Viewer")]
         public async Task<IActionResult> ShowReport(ShowReportInputViewModel input)
         {
-            var data = await _systemReportService.ProccessViewerPostRequest(input);
+            var data = await _systemReportService.ProcessViewerPostRequest(input);
             return Ok();
         }
         #endregion

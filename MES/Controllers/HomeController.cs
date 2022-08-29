@@ -96,7 +96,6 @@ namespace MES.Controllers
         [ActionFunction("System Dashboard")]
         public async Task<IActionResult> Index()
         {
-
             var a = db.SqlQuery<ReportResult>("Select * from SystemTranslate");
             //var x1 = ConnectionStringValidator.Sql("Server=.;Database=MES;Trusted_Connection=True;MultipleActiveResultSets=true");
             //var x2 = ConnectionStringValidator.Sql("Server=.;Database=MES;User Id=sa;Password=123;MultipleActiveResultSets=true");

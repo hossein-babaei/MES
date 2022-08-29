@@ -72,6 +72,7 @@ namespace MES.Application.Services.System
                 {
                     DefaultValue = item.DefaultValue,
                     FilterColumn = item.FilterColumn,
+                    FilterColumnType = item.FilterColumnType,
                     FilterOperator = item.FilterOperator,
                     Sequence = item.Sequence,
                     SystemicValueId = item.SystemicValueId,
@@ -106,6 +107,7 @@ namespace MES.Application.Services.System
                     RowId = item.RowId,
                     DefaultValue = item.DefaultValue,
                     FilterColumn = item.FilterColumn,
+                    FilterColumnType = item.FilterColumnType,
                     FilterOperator = item.FilterOperator,
                     Sequence = item.Sequence,
                     SystemicValueId = item.SystemicValueId,
@@ -210,7 +212,7 @@ namespace MES.Application.Services.System
             return data;
         }
 
-        public async Task<SystemReportItemViewerViewModel> ProccessViewerPostRequest(ShowReportInputViewModel input)
+        public async Task<SystemReportItemViewerViewModel> ProcessViewerPostRequest(ShowReportInputViewModel input)
         {
             var data = await _repository.Get().AsNoTracking().Where(a => a.Id.Equals(input.Id))
                 .Include(a => a.SystemReportQueryData).Include(a => a.SystemReportConnection)
@@ -235,8 +237,6 @@ namespace MES.Application.Services.System
                     if (item.SystemicValue.ValueType == SystemReportParameterType.Datepicker)
                     {
                         var now = DateTime.Now;
-                        //var pc = new PersianCalendar();
-                        //pc.
 
                         if (item.SystemicValue.ValueTitle == "Now")
                             item.DefaultValue = now.ToString("yyyy/MM/dd");
@@ -244,29 +244,60 @@ namespace MES.Application.Services.System
                         else if (item.SystemicValue.ValueTitle == "Beginning of the year")
                             item.DefaultValue = $"{now.Year}/01/01";
 
-                        else if (item.SystemicValue.ValueTitle == "End of the year")
+                        if (CultureInfo.CurrentCulture.Name.ToLower().Equals("fa-ir"))
                         {
-                            var firstDay = new DateTime(now.Year, 1, 1);
-                            var lastDay = firstDay.AddYears(1).AddTicks(-1);
-                            item.DefaultValue = lastDay.ToString("yyyy/MM/dd");
-                        }
-                        else if (item.SystemicValue.ValueTitle == "Beginning of the month")
-                            item.DefaultValue = $"{now.Year}/{now.Month}/01";
+                            var pc = new PersianCalendar();
+                            if (item.SystemicValue.ValueTitle == "End of the year")
+                            {
+                                var firstDay = pc.ToDateTime(pc.GetYear(now), 1, 1, 0, 0, 0, 0);
+                                var lastDay = firstDay.AddYears(1).AddTicks(-1);
+                                item.DefaultValue = lastDay.ToString("yyyy/MM/dd");
+                            }
+                            else if (item.SystemicValue.ValueTitle == "Beginning of the month")
+                                item.DefaultValue = $"{pc.GetYear(now)}/{pc.GetMonth(now)}/01";
 
-                        else if (item.SystemicValue.ValueTitle == "End of the month")
-                        {
-                            var firstDay = new DateTime(now.Year, now.Month, 1);
-                            var lastDay = firstDay.AddMonths(1).AddTicks(-1);
-                            item.DefaultValue = lastDay.ToString("yyyy/MM/dd");
-                        }
-                        else if (item.SystemicValue.ValueTitle == "Beginning of the week")
-                            item.DefaultValue = now.AddDays(-(int)now.DayOfWeek).ToString("yyyy/MM/dd");
+                            else if (item.SystemicValue.ValueTitle == "End of the month")
+                            {
+                                var firstDay = pc.ToDateTime(pc.GetYear(now), pc.GetMonth(now), 1, 0, 0, 0, 0);
+                                var lastDay = firstDay.AddMonths(1).AddTicks(-1);
+                                item.DefaultValue = lastDay.ToString("yyyy/MM/dd");
+                            }
+                            else if (item.SystemicValue.ValueTitle == "Beginning of the week")
+                                item.DefaultValue = new DateTime(now.Year, now.Month, now.Day).AddDays(-(int)now.DayOfWeek).AddDays(-1).ToString("yyyy/MM/dd");
 
-                        else if (item.SystemicValue.ValueTitle == "End of the week")
-                        {
-                            var thisWeekStart = now.AddDays(-(int)now.DayOfWeek);
-                            item.DefaultValue = thisWeekStart.AddDays(7).AddTicks(-1).ToString("yyyy/MM/dd");
+                            else if (item.SystemicValue.ValueTitle == "End of the week")
+                            {
+                                var thisWeekStart = new DateTime(now.Year, now.Month, now.Day).AddDays(-(int)now.DayOfWeek).AddDays(-1);
+                                item.DefaultValue = thisWeekStart.AddDays(7).AddTicks(-1).ToString("yyyy/MM/dd");
+                            }
                         }
+                        else
+                        {
+                            if (item.SystemicValue.ValueTitle == "End of the year")
+                            {
+                                var firstDay = new DateTime(now.Year, 1, 1);
+                                var lastDay = firstDay.AddYears(1).AddTicks(-1);
+                                item.DefaultValue = lastDay.ToString("yyyy/MM/dd");
+                            }
+                            else if (item.SystemicValue.ValueTitle == "Beginning of the month")
+                                item.DefaultValue = $"{now.Year}/{now.Month}/01";
+
+                            else if (item.SystemicValue.ValueTitle == "End of the month")
+                            {
+                                var firstDay = new DateTime(now.Year, now.Month, 1);
+                                var lastDay = firstDay.AddMonths(1).AddTicks(-1);
+                                item.DefaultValue = lastDay.ToString("yyyy/MM/dd");
+                            }
+                            else if (item.SystemicValue.ValueTitle == "Beginning of the week")
+                                item.DefaultValue = new DateTime(now.Year, now.Month, now.Day).AddDays(-(int)now.DayOfWeek).ToString("yyyy/MM/dd");
+
+                            else if (item.SystemicValue.ValueTitle == "End of the week")
+                            {
+                                var thisWeekStart = new DateTime(now.Year, now.Month, now.Day).AddDays(-(int)now.DayOfWeek);
+                                item.DefaultValue = thisWeekStart.AddDays(7).AddTicks(-1).ToString("yyyy/MM/dd");
+                            }
+                        }
+
                     }
                     else if (item.SystemicValue.ValueType == SystemReportParameterType.Textbox)
                     {
@@ -295,11 +326,9 @@ namespace MES.Application.Services.System
                     Status = 1,
                     ColumnRelationType = SystemModelPropertyRelationType.None,
                     Keyword = item.DefaultValue,
-                    ColumnType = "String" // must work on it
+                    ColumnType = item.FilterColumnType
                 });
             }
-
-
 
             return data;
         }

@@ -7,6 +7,7 @@ namespace MES.Domain.Commands.System.SystemReport.Custom
         public long SystemReportParameterId { get; set; }
         public int Sequence { get; set; }
         public string FilterColumn { get; set; }
+        public string FilterColumnType { get; set; }
         public string DefaultValue { get; set; }
         public string LookupPlaceholder { get; set; }
         public long? SystemicValueId { get; set; }
