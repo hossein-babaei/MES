@@ -98,6 +98,10 @@ const SearchFormContentType =
 }
 Object.freeze(SearchFormContentType);
 
+const SystemReportType = {
+    'DataSheet': 0
+}
+
 const SystemReportDataType =
 {
     'Model': 2,

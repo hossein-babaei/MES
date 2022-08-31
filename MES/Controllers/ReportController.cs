@@ -2,6 +2,7 @@
 using MES.Application.Interfaces.System;
 using MES.Application.Library.Attributes;
 using MES.Application.Library.Enums;
+using MES.Application.Library.Extensions;
 using MES.Application.Library.Models;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.Library.StaticContents;
@@ -9,12 +10,15 @@ using MES.Application.ViewModels.System;
 using MES.Application.Web.Extensions;
 using MES.Application.Web.Interfaces;
 using MES.Domain.Base.Interfaces;
+using MES.Domain.Models;
 using MES.Hubs;
 using MES.Mvc.Helpers;
 using MES.Mvc.Models;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Localization;
 using MongoDB.Driver;
 using System;
@@ -43,8 +47,10 @@ namespace MES.Mvc.Controllers
         private readonly ISystemReportDataParameterSystemicValueService _systemReportDataParameterSystemicValueService;
         private readonly ISystemReportDataParameterService _systemReportDataParameterService;
         private readonly IMemoryCacheEntryUpdater _memoryCacheEntryUpdater;
+        private readonly IMemoryCache _memoryCache;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public ReportController(IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, ISystemReportConnectionService reportConnectionService, GenerateViewNotification notification, IViewEngineService viewEngineService, ISystemReportQueryDataService systemReportQueryDataService, ISystemReportListParameterDetailService systemReportListParameterDetailService, ISystemReportParameterService systemReportParameterService, ISystemReportService systemReportService, ISystemReportListParameterService systemReportListParameterService, ISystemReportDataParameterSystemicValueService systemReportDataParameterSystemicValueService, ISystemReportDataParameterService systemReportDataParameterService, IMemoryCacheEntryUpdater memoryCacheEntryUpdater)
+        public ReportController(IStringLocalizer<MessageResource> localizer, IUnitOfWork unitOfWork, IHubContext<SystemHub> systemHub, ISystemReportConnectionService reportConnectionService, GenerateViewNotification notification, IViewEngineService viewEngineService, ISystemReportQueryDataService systemReportQueryDataService, ISystemReportListParameterDetailService systemReportListParameterDetailService, ISystemReportParameterService systemReportParameterService, ISystemReportService systemReportService, ISystemReportListParameterService systemReportListParameterService, ISystemReportDataParameterSystemicValueService systemReportDataParameterSystemicValueService, ISystemReportDataParameterService systemReportDataParameterService, IMemoryCacheEntryUpdater memoryCacheEntryUpdater, IMemoryCache memoryCache, UserManager<ApplicationUser> userManager)
             : base(unitOfWork, systemHub, localizer)
         {
             _reportConnectionService = reportConnectionService;
@@ -58,6 +64,8 @@ namespace MES.Mvc.Controllers
             _systemReportDataParameterSystemicValueService = systemReportDataParameterSystemicValueService;
             _systemReportDataParameterService = systemReportDataParameterService;
             _memoryCacheEntryUpdater = memoryCacheEntryUpdater;
+            _memoryCache = memoryCache;
+            _userManager = userManager;
         }
 
         #region SystemReportViewer
@@ -75,13 +83,34 @@ namespace MES.Mvc.Controllers
 
         [HttpPost]
         [ActionType(SystemRouteTypes.Export)]
-        [Display(Name = "Show System Report Item")]
+        [Display(Name = "Show System Report Item For Datasheet Type")]
         [ActionFunction("System Report Viewer")]
-        public async Task<IActionResult> ShowReport(ShowReportInputViewModel input)
+        public async Task<IActionResult> ShowReportDataSheet(ShowReportInputViewModel input)
         {
-            var data = await _systemReportService.ProcessViewerPostRequest(input);
-            return Ok();
+            var data = await _systemReportService.ProcessViewerDatasheetPostRequest(input);
+
+            //string cacheKey = $"Report-{_userManager.GetUserId(User)}-{input.Id}";
+            //if (_memoryCache.Get(cacheKey) != null)
+            //    _memoryCache.Remove(cacheKey);
+
+            //_memoryCache.Set(cacheKey, data.Data, new MemoryCacheEntryOptions { SlidingExpiration = TimeSpan.FromMinutes(15) });
+
+            return Json(new { SheetData = data.SheetData, SheetBytes = data.SheetBytes });
         }
+
+        //public async Task<IActionResult> SaveReportDataSheet(ShowReportInputViewModel input)
+        //{
+        //    string cacheKey = $"Report-{_userManager.GetUserId(User)}-{input.Id}";
+        //    if (!_memoryCache.TryGetValue(cacheKey, out List<dynamic> data))
+        //    {
+        //        var freshData = await _systemReportService.ProcessViewerDatasheetPostRequest(input);
+        //        data = freshData.Data;
+
+        //        _memoryCache.Set(cacheKey, data, new MemoryCacheEntryOptions { SlidingExpiration = TimeSpan.FromMinutes(15) });
+        //    }
+
+
+        //}
         #endregion
 
         #region SystemReport

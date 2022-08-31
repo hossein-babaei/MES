@@ -23,6 +23,7 @@ using Microsoft.AspNetCore.Http;
 using System.Security.Claims;
 using MES.Application.Library.Enums;
 using MES.Application.Library.WhereClauseBuilder.Models;
+using MES.Application.Library.WhereClauseBuilder;
 
 namespace MES.Application.Services.System
 {
@@ -35,8 +36,9 @@ namespace MES.Application.Services.System
         private readonly ISystemLanguageRepository _systemLanguageRepository;
         private readonly ISystemTranslateRepository _systemTranslateRepository;
         private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly IWhereClauseBuilderService _whereClauseBuilderService;
 
-        public SystemReportService(ISystemReportRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService, ISystemLanguageRepository systemLanguageRepository, ISystemTranslateRepository systemTranslateRepository, IHttpContextAccessor httpContextAccessor) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemReportCommand(), new EditSystemReportCommand(), new DeleteSystemReportCommand())
+        public SystemReportService(ISystemReportRepository repository, IMediatorHandler bus, IMapper autoMapper, IModelStateValidator modelValidator, IGlobalSearchService globalSearchService, ISystemLanguageRepository systemLanguageRepository, ISystemTranslateRepository systemTranslateRepository, IHttpContextAccessor httpContextAccessor, IWhereClauseBuilderService whereClauseBuilderService) : base(globalSearchService, modelValidator, repository, bus, autoMapper, new CreateSystemReportCommand(), new EditSystemReportCommand(), new DeleteSystemReportCommand())
         {
             _bus = bus;
             _autoMapper = autoMapper;
@@ -45,6 +47,7 @@ namespace MES.Application.Services.System
             _systemLanguageRepository = systemLanguageRepository;
             _systemTranslateRepository = systemTranslateRepository;
             _httpContextAccessor = httpContextAccessor;
+            _whereClauseBuilderService = whereClauseBuilderService;
         }
 
         public async Task<List<PresentationNotifierModel>> CopyReport(string id, string title)
@@ -158,7 +161,8 @@ namespace MES.Application.Services.System
                 .FirstOrDefaultAsync();
 
             long currentLanguageId = await _systemLanguageRepository.Get().AsNoTracking().Where(a => a.Name.Equals(CultureInfo.CurrentCulture.Name)).Select(a => a.Id).FirstAsync();
-            data.Title = await _systemTranslateRepository.Get().AsNoTracking().Where(a => a.Key.Equals(data.Title) && a.LanguageId.Equals(currentLanguageId) && a.Type == Library.Enums.SystemTranslateTypes.NavigationMap).Select(a => a.Value).FirstOrDefaultAsync() ?? data.Title;
+            var titleTranslate = await _systemTranslateRepository.Get().AsNoTracking().Where(a => a.Key.Equals(data.Title) && a.LanguageId.Equals(currentLanguageId) && a.Type == SystemTranslateTypes.NavigationMap).Select(a => a.Value).FirstOrDefaultAsync();
+            data.Title = titleTranslate == null || string.IsNullOrWhiteSpace(titleTranslate) ? data.Title : titleTranslate;
 
             var keys = new List<string>();
             foreach (var dataParam in data.SystemReportDataParameters)
@@ -181,7 +185,7 @@ namespace MES.Application.Services.System
 
             keys = keys.Distinct().ToList();
 
-            var translates = await _systemTranslateRepository.Get().AsNoTracking().Where(a => keys.Contains(a.Key) && a.LanguageId.Equals(currentLanguageId) && a.Type == Library.Enums.SystemTranslateTypes.ViewsAndContents).Select(a => new { a.Key, a.Value }).ToListAsync();
+            var translates = await _systemTranslateRepository.Get().AsNoTracking().Where(a => keys.Contains(a.Key) && a.LanguageId.Equals(currentLanguageId) && a.Type == SystemTranslateTypes.ViewsAndContents).Select(a => new { a.Key, a.Value }).ToListAsync();
             foreach (var dataParam in data.SystemReportDataParameters)
             {
                 dataParam.FilterColumn = translates.Where(a => a.Key.Equals(dataParam.FilterColumn)).Select(a => a.Value).FirstOrDefault() ?? dataParam.FilterColumn;
@@ -212,7 +216,7 @@ namespace MES.Application.Services.System
             return data;
         }
 
-        public async Task<SystemReportItemViewerViewModel> ProcessViewerPostRequest(ShowReportInputViewModel input)
+        public async Task<(string SheetData, byte[] SheetBytes)> ProcessViewerDatasheetPostRequest(ShowReportInputViewModel input)
         {
             var data = await _repository.Get().AsNoTracking().Where(a => a.Id.Equals(input.Id))
                 .Include(a => a.SystemReportQueryData).Include(a => a.SystemReportConnection)
@@ -239,7 +243,7 @@ namespace MES.Application.Services.System
                         var now = DateTime.Now;
 
                         if (item.SystemicValue.ValueTitle == "Now")
-                            item.DefaultValue = now.ToString("yyyy/MM/dd");
+                            item.DefaultValue = $"{now.Year}/{now.Month}/{now.Day}";
 
                         else if (item.SystemicValue.ValueTitle == "Beginning of the year")
                             item.DefaultValue = $"{now.Year}/01/01";
@@ -305,6 +309,16 @@ namespace MES.Application.Services.System
                             item.DefaultValue = _httpContextAccessor.HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
                     }
                 }
+                else
+                {
+                    if (item.FilterColumnType == "DateTime" && Convert.ToInt32(item.DefaultValue.Split('/')[0].PersianToEnglish()) < 1900)
+                    {
+                        string[] dateString = item.DefaultValue.PersianToEnglish().Split('/');
+                        var pc = new PersianCalendar();
+                        var date = pc.ToDateTime(Convert.ToInt32(dateString[0]), Convert.ToInt32(dateString[1]), Convert.ToInt32(dateString[2]), 0, 0, 0, 0);
+                        item.DefaultValue = $"{date.Year}/{date.Month}/{date.Day}";
+                    }
+                }
 
                 string op = item.FilterOperator switch
                 {
@@ -325,12 +339,12 @@ namespace MES.Application.Services.System
                     Type = op,
                     Status = 1,
                     ColumnRelationType = SystemModelPropertyRelationType.None,
-                    Keyword = item.DefaultValue,
+                    Keyword = item.DefaultValue.PersianToEnglish(),
                     ColumnType = item.FilterColumnType
                 });
             }
 
-            return data;
+            return _repository.ProcessViewerDatasheetPostRequest(data.SystemReportConnection.ConnectionString, data.SystemReportQueryData.QueryString, data.Title, exprData);
         }
 
         public async Task<List<PresentationNotifierModel>> SystemReportNavigationMap(string reportRowId, List<CreateSystemReportNavigationMapViewModel> input)

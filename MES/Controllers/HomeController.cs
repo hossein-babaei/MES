@@ -46,10 +46,8 @@ using MES.Application.Web.Security;
 using MES.Application.Web.Extensions;
 using MES.Mvc.Helpers;
 using Microsoft.Extensions.Localization;
-using MES.Application.Library.Extender;
-using MES.Application.Web.Interfaces;
 using MES.Application.DataSheetModels.System;
-using MES.Application.Library.Helpers;
+using MES.Application.Library.LuckySheet;
 
 namespace MES.Controllers
 {
@@ -288,9 +286,9 @@ namespace MES.Controllers
                 Type = a.Type.ToString(),
                 Value = a.Value,
                 LanguageName = a.SystemLanguage.Name
-            }).ToListAsync();
+            }).ToListAsync<dynamic>();
 
-            string jsonData = _luckySheetService.MakeSheetData(data, new MakeSheetDataInputModel
+            string jsonData = _luckySheetService.MakeSheetData<SystemTranslateSheetModel>(data, new MakeSheetDataInputModel
             {
                 SheetName = "System Translates",
                 Index = 0,

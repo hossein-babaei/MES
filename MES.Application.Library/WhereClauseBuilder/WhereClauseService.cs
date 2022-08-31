@@ -457,18 +457,18 @@ namespace MES.Application.Library.WhereClauseBuilder
                     _ => $"{tableColumn} = {keyword}",
                 };
             }
-            else if (columnType.Equals("DateTime"))
-            {
-                condition += type switch
-                {
-                    "eq" => $"{tableColumn}.Date = \"{keyword}\"",
-                    ">" => $"{tableColumn}.Date > \"{keyword}\"",
-                    "<" => $"{tableColumn}.Date < \"{keyword}\"",
-                    ">eq" => $"{tableColumn}.Date >= \"{keyword}\"",
-                    "<eq" => $"{tableColumn}.Date <= \"{keyword}\"",
-                    _ => $"{tableColumn}.Date = \"{keyword}\"",
-                };
-            }
+            //else if (columnType.Equals("DateTime"))
+            //{
+            //    condition += type switch
+            //    {
+            //        "eq" => $"{tableColumn}.Date = \"{keyword}\"",
+            //        ">" => $"{tableColumn}.Date > \"{keyword}\"",
+            //        "<" => $"{tableColumn}.Date < \"{keyword}\"",
+            //        ">eq" => $"{tableColumn}.Date >= \"{keyword}\"",
+            //        "<eq" => $"{tableColumn}.Date <= \"{keyword}\"",
+            //        _ => $"{tableColumn}.Date = \"{keyword}\"",
+            //    };
+            //}
             else if (columnType.Equals("bool"))
             {
                 // not tested
@@ -495,15 +495,15 @@ namespace MES.Application.Library.WhereClauseBuilder
                 keyword = keyword.ToLower();
                 condition += type switch
                 {
-                    "%a%" => $"{tableColumn}.ToLower().Contains(\"{keyword}\")",
-                    "a%" => $"{tableColumn}.ToLower().StartsWith(\"{keyword}\")",
-                    "%a" => $"{tableColumn}.ToLower().EndsWith(\"{keyword}\")",
-                    "eq" => $"{tableColumn}.ToLower().Equals(\"{keyword}\")",
-                    ">" => $"{tableColumn}.ToLower() > \"{keyword}\"",
-                    "<" => $"{tableColumn}.ToLower() < \"{keyword}\"",
-                    ">eq" => $"{tableColumn}.ToLower() >= \"{keyword}\"",
-                    "<eq" => $"{tableColumn}.ToLower() <= \"{keyword}\"",
-                    _ => $"{tableColumn}.ToLower().Equals(\"{keyword}\")",
+                    "%a%" => $"{tableColumn} LIKE '%{keyword}%'",
+                    "a%" => $"{tableColumn} LIKE '{keyword}%'",
+                    "%a" => $"{tableColumn} LIKE '%{keyword}'",
+                    "eq" => $"{tableColumn} = '{keyword}'",
+                    ">" => $"{tableColumn} > '{keyword}'",
+                    "<" => $"{tableColumn} < '{keyword}'",
+                    ">eq" => $"{tableColumn} >= '{keyword}'",
+                    "<eq" => $"{tableColumn} <= '{keyword}'",
+                    _ => $"{tableColumn} = '{keyword}'",
                 };
             }
 

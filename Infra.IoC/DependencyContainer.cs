@@ -8,6 +8,7 @@ using MES.Application.Interfaces.Workflow;
 using MES.Application.Interfaces.WorkflowProcess;
 using MES.Application.Library.GlobalSearch;
 using MES.Application.Library.Localizer;
+using MES.Application.Library.LuckySheet;
 using MES.Application.Library.Models;
 using MES.Application.Library.ModelValidator;
 using MES.Application.Library.PresentationNotifier;

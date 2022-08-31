@@ -5,6 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="ClosedXML" Version="0.96.0" />
     <PackageReference Include="DevExpress.Xpo" Version="21.1.4" />
   </ItemGroup>
 

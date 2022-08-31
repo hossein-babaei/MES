@@ -2,20 +2,31 @@
 using MES.Application.Library.Enums;
 using MES.Application.Library.Extender;
 using MES.Application.Library.Models;
-using MES.Application.Web.Interfaces;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
 
-namespace MES.Application.Web.Services
+namespace MES.Application.Library.LuckySheet
 {
     public class LuckySheetService : ILuckySheetService
     {
-        public string MakeSheetData<Model>(List<Model> data, MakeSheetDataInputModel input) where Model : class
-        { 
+        public string MakeSheetData(Type itemType, List<dynamic> data, MakeSheetDataInputModel input)
+        {
+            var dataModel = MakeSheetDataModel(itemType, data, input);
+            return $"[{JsonConvert.SerializeObject(dataModel).Replace("@type", "type")}]";
+        }
+
+        public string MakeSheetData<Model>(List<dynamic> data, MakeSheetDataInputModel input) where Model : class
+        {
             Type itemType = typeof(Model);
-            PropertyInfo[] props = itemType.GetProperties();
+            var dataModel = MakeSheetDataModel(itemType, data, input);
+            return $"[{JsonConvert.SerializeObject(dataModel).Replace("@type", "type")}]";
+        }
+
+        private SheetModel MakeSheetDataModel(Type type, List<dynamic> data, MakeSheetDataInputModel input)
+        {
+            PropertyInfo[] props = type.GetProperties();
             int propCount = props.Length;
             int[] maximumColumnLength = new int[propCount];
             int[] dataColumnLength = new int[propCount];
@@ -57,7 +68,7 @@ namespace MES.Application.Web.Services
                         SheetDataFormatAttribute dataFormat = attr as SheetDataFormatAttribute;
                         formats[i] = dataFormat.Format;
                     }
-                    else if(attr is SheetCellTextWrapAttribute)
+                    else if (attr is SheetCellTextWrapAttribute)
                     {
                         SheetCellTextWrapAttribute textWrap = attr as SheetCellTextWrapAttribute;
                         textWraps[i] = (int)textWrap.TextWrap;
@@ -152,7 +163,7 @@ namespace MES.Application.Web.Services
             {
                 columnlen = MakeSheetColumnLengthData(colIndexValueList)
             };
-            return $"[{JsonConvert.SerializeObject(dataModel).Replace("@type", "type")}]";
+            return dataModel;
         }
 
         private int CalculateColumnLengthInPixel(string value)

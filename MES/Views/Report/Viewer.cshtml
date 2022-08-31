@@ -46,9 +46,16 @@
             break;
     }
 }
-
+<div class="links">
+    <link href="~/lib/luckysheet/dist/plugins/css/pluginsCss.min.css" rel="stylesheet" />
+    <link href="~/lib/luckysheet/dist/plugins/plugins.min.css" rel="stylesheet" />
+    <link href="~/lib/luckysheet/dist/css/luckysheet.css" rel="stylesheet" />
+    <link href="~/lib/luckysheet/dist/assets/iconfont/iconfont.min.css" rel="stylesheet" />
+    <script src="~/lib/luckysheet/dist/plugins/js/plugin.js"></script>
+    <script src="~/lib/luckysheet/dist/luckysheet.js" asp-append-version="true"></script>
+</div>
 <div class="scripts">
-    <script src="~/js/report/viewer.min.js" asp-append-version="true"></script>
+    <script src="~/js/report/viewer.js" asp-append-version="true"></script>
 </div>
 
 <ol class="breadcrumb">
@@ -64,7 +71,7 @@
             <div class="row">
                 <div class="col"><span>@Localizer["Report Summary"]</span></div>
                 <div class="col-auto">
-                    <button class="btn btn-success btn-sm" type="button" onclick="showReport(@data.Id)">@Localizer["Show Report"]</button>
+                    <button class="btn btn-success btn-sm" type="button" onclick="showReport(@data.Id, @((int)data.ReportType), '@data.Title')">@Localizer["Show Report"]</button>
                 </div>
             </div>
         </div>

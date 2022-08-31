@@ -28,7 +28,7 @@ namespace MES.Application.Interfaces.System
 
         public Task<SystemReportItemViewerViewModel> GetViewerItem(string rowId);
 
-        public Task<SystemReportItemViewerViewModel> ProcessViewerPostRequest(ShowReportInputViewModel input);
+        public Task<(string SheetData, byte[] SheetBytes)> ProcessViewerDatasheetPostRequest(ShowReportInputViewModel input);
 
         public Task<List<PresentationNotifierModel>> SystemReportNavigationMap(string reportRowId, List<CreateSystemReportNavigationMapViewModel> input);
     }
