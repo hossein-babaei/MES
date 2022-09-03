@@ -69,14 +69,14 @@
     <div class="card">
         <div class="card-header text-center">
             <div class="row">
-                <div class="col"><span>@Localizer["Report Summary"]</span></div>
+                <div class="col"><span>@TempData["Title"]</span></div>
                 <div class="col-auto">
                     <button class="btn btn-success btn-sm" type="button" onclick="showReport(@data.Id, @((int)data.ReportType), '@data.Title')">@Localizer["Show Report"]</button>
                 </div>
             </div>
         </div>
         <div class="card-body">
-            <div class="row text-center">
+            @*<div class="row text-center">
                 <div class="col">
                     <p class="card-text text-primary">@Localizer["Title"]</p>
                     <h5 class="card-title">@data.Title</h5>
@@ -89,9 +89,9 @@
                     <p class="card-text text-primary">@Localizer["Type"]</p>
                     <h5 class="card-title">@reportDataType</h5>
                 </div>
-            </div>
+            </div>*@
 
-            <div class="row mt-4">
+            @*<div class="row mt-4">
                 <div class="col">
                     <div class="card text-center">
                         <div class="card-body">
@@ -135,8 +135,9 @@
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="row">
+            </div>*@
+
+            <div class="row mt-4">
                 <div class="col">
                     <div class="card param-card text-center">
                         <div class="card-body">
@@ -166,7 +167,7 @@
                                     for (int row = 1; row <= data.SystemReportDataParameters.Max(a => a.Row.Value); row++)
                                     {
                                         <div id="row-@row" class="row d-flex align-items-end @(row > 1 ? "mt-3" : "")">
-                                            @foreach (var item in data.SystemReportDataParameters.Where(a => a.Row.Value.Equals(row) && !a.SystemicValueId.HasValue).OrderBy(a => a.Column.Value))
+                                            @foreach (var item in data.SystemReportDataParameters.Where(a => a.Row.Value.Equals(row) && (!a.SystemicValueId.HasValue || (a.SystemicValueVisibility && a.SystemicValueId.HasValue))).OrderBy(a => a.Column.Value))
                                             {
                                                 string filterOpSign = "";
                                                 switch (item.FilterOperator)
@@ -360,7 +361,7 @@
                                 else
                                 {
                                     <div class="row d-flex align-items-end">
-                                        @foreach (var item in data.SystemReportDataParameters.Where(a => !a.SystemicValueId.HasValue))
+                                        @foreach (var item in data.SystemReportDataParameters.Where(a => (!a.SystemicValueId.HasValue || (a.SystemicValueVisibility && a.SystemicValueId.HasValue))))
                                         {
                                             string filterOpSign = "";
                                             switch (item.FilterOperator)

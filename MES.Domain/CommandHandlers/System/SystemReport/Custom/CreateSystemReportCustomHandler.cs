@@ -110,20 +110,17 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
             {
                 foreach (var paramColName in parameterColumnNames)
                 {
-                    if (!await _systemTranslateRepository.Get().AnyAsync(a => a.Key == paramColName && a.LanguageId == language.Id && a.Type == SystemTranslateTypes.ViewsAndContents))
-                    {
-                        var possibleTranslate = possibleTranslates.FirstOrDefault(a => a.LanguageId.Equals(currentLanguageId) && a.Key.Equals(paramColName));
+                    var possibleTranslate = possibleTranslates.FirstOrDefault(a => a.LanguageId.Equals(currentLanguageId) && a.Key.Equals(paramColName));
 
-                        var translateItem = new Models.SystemTranslate
-                        {
-                            Key = item.Title,
-                            Value = possibleTranslate is not null ? possibleTranslate.Value : currentLanguageId == language.Id ? paramColName : "",
-                            LanguageId = language.Id,
-                            Type = SystemTranslateTypes.NavigationMap,
-                            SystemType = SystemTranslateSystemTypes.NavigationMap
-                        };
-                        _systemTranslateRepository.Add(translateItem);
-                    }
+                    var translateItem = new Models.SystemTranslate
+                    {
+                        Key = $"{item.Title}**{paramColName}",
+                        Value = possibleTranslate is not null ? possibleTranslate.Value : currentLanguageId == language.Id ? paramColName : "",
+                        LanguageId = language.Id,
+                        Type = SystemTranslateTypes.DataAnnotations,
+                        SystemType = SystemTranslateSystemTypes.AnnotationDisplayName
+                    };
+                    _systemTranslateRepository.Add(translateItem);
                 }
 
                 if (!await _systemTranslateRepository.Get().AnyAsync(a => a.Key == item.Title && a.LanguageId == language.Id && a.Type == SystemTranslateTypes.NavigationMap))

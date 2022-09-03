@@ -29,6 +29,7 @@ namespace MES.Application.Library.LuckySheet
             PropertyInfo[] props = type.GetProperties();
             int propCount = props.Length;
             int[] maximumColumnLength = new int[propCount];
+            int[] minimumColumnLength = new int[propCount];
             int[] dataColumnLength = new int[propCount];
             int[] textWraps = new int[propCount];
             SheetDataFormatEnum[] formats = new SheetDataFormatEnum[propCount];
@@ -91,6 +92,7 @@ namespace MES.Application.Library.LuckySheet
                         }
                     }
                 });
+                minimumColumnLength[i] = CalculateColumnLengthInPixel(props[i].Name);
             }
 
             foreach (var item in data)
@@ -101,6 +103,7 @@ namespace MES.Application.Library.LuckySheet
                 {
                     var cellFormat = formats[i];
                     int cellMaxWidth = maximumColumnLength[i];
+                    int cellMinWidth = minimumColumnLength[i];
                     SheetCellFormatModel ct = new();
 
                     switch (cellFormat)
@@ -135,6 +138,9 @@ namespace MES.Application.Library.LuckySheet
                         else
                             dataColumnLength[i] = cellMaxWidth;
                     }
+
+                    if (dataColumnLength[i] < cellMinWidth)
+                        dataColumnLength[i] = cellMinWidth;
 
                     var cellData = new SheetCellDataModel
                     {

@@ -73,6 +73,7 @@ namespace MES.Application.Services.System
             {
                 command.Parameters.Add(new SystemReportParameterDetailCommand
                 {
+                    LookupPlaceholder = item.LookupPlaceholder,
                     DefaultValue = item.DefaultValue,
                     FilterColumn = item.FilterColumn,
                     FilterColumnType = item.FilterColumnType,
@@ -108,6 +109,7 @@ namespace MES.Application.Services.System
                 command.Parameters.Add(new SystemReportParameterDetailCommand
                 {
                     RowId = item.RowId,
+                    LookupPlaceholder = item.LookupPlaceholder,
                     DefaultValue = item.DefaultValue,
                     FilterColumn = item.FilterColumn,
                     FilterColumnType = item.FilterColumnType,
@@ -233,6 +235,7 @@ namespace MES.Application.Services.System
 
             var exprData = new List<MakeWhereInputModel>();
 
+            List<(string FilterColumn, ReportFilterOperator FilterOperator, string Value)> filters = new();
             foreach (var item in data.SystemReportDataParameters)
             {
                 //processing systemic value
@@ -320,6 +323,8 @@ namespace MES.Application.Services.System
                     }
                 }
 
+                filters.Add((item.FilterColumn, item.FilterOperator, item.DefaultValue));
+
                 string op = item.FilterOperator switch
                 {
                     ReportFilterOperator.Contains => "%a%",
@@ -344,7 +349,7 @@ namespace MES.Application.Services.System
                 });
             }
 
-            return _repository.ProcessViewerDatasheetPostRequest(data.SystemReportConnection.ConnectionString, data.SystemReportQueryData.QueryString, data.Title, exprData);
+            return await _repository.ProcessViewerDatasheetPostRequest(data.SystemReportConnection.ConnectionString, data.SystemReportQueryData.QueryString, data.Title, filters, exprData);
         }
 
         public async Task<List<PresentationNotifierModel>> SystemReportNavigationMap(string reportRowId, List<CreateSystemReportNavigationMapViewModel> input)

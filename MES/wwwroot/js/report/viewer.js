@@ -41,7 +41,7 @@ function showReport(id, reportType, reportTitle) {
             data: report,
             dataType: 'json',
             beforeSend: function () {
-                blockUserAction();
+                preloader();
             },
             success: function (r) {
                 $('body').append(`<div id="sheet-container" style="margin:0px;padding:0px;position:fixed;width:100%;height:100%;left: 0px;top: 0px; background: #fff; z-index: 2000; direction: ltr">
@@ -69,7 +69,7 @@ function showReport(id, reportType, reportTitle) {
                 notify(e.responseText, 'error');
             },
             complete: function () {
-                blockUserAction();
+                preloader();
             }
         });
     }

@@ -1406,7 +1406,7 @@ function organizeFilterColumnsAndOptions(filterColumnOptions, filterOperatorOpti
     switch (parameterType) {
         case 'Lookup':
             filterColumnOptions.filter(function (index) {
-                return $(this).attr('value') !== 'Id';
+                return $(this).data('col-type') !== 'Int64';
             }).removeClass('d-block').addClass('d-none');
 
             filterOperatorOptions.filter(function (index) {

@@ -45,6 +45,10 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
         public async Task<List<PresentationNotifierModel>> Handle(EditSystemReportCustomCommand request, CancellationToken cancellationToken)
         {
             var item = await _repository.Get().Include(a => a.SystemReportDataParameters_SystemReportId).FirstOrDefaultAsync(a => a.Id.Equals(request.Id));
+            string oldTitle = item.Title;
+
+            var languages = await _systemLanguageRepository.Get().Where(a => a.IsActive).AsNoTracking().ToListAsync();
+            long currentLanguageId = languages.Where(a => a.Name.Equals(CultureInfo.CurrentCulture.Name)).Select(a => a.Id).Single();
 
             //if user entered new title, we change function name and route display name and delete existing translates and creating new translates
             if (item.Title != request.Title)
@@ -62,8 +66,6 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
 
                 //creating new translates
                 var currentTranslate = new Models.SystemTranslate();
-                var languages = await _systemLanguageRepository.Get().Where(a => a.IsActive).AsNoTracking().ToListAsync();
-                long currentLanguageId = languages.Where(a => a.Name.Equals(CultureInfo.CurrentCulture.Name)).Select(a => a.Id).Single();
 
                 var thisTitleTranslates = await _systemTranslateRepository.Get().AsNoTracking().Where(a => a.Key.Equals(request.Title) || a.Key.EndsWith($"**{request.Title}")).ToListAsync();
 
@@ -97,7 +99,6 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
                 //
             }
 
-
             item.ReportDataType = request.ReportDataType;
             item.ReportType = request.ReportType;
             item.SystemReportConnectionId = request.SystemReportConnectionId;
@@ -121,6 +122,7 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
                         DefaultValue = parameter.DefaultValue,
                         LookupPlaceholder = parameter.LookupPlaceholder,
                         FilterColumn = parameter.FilterColumn,
+                        FilterColumnType = parameter.FilterColumnType,
                         FilterOperator = parameter.FilterOperator,
                         Sequence = parameter.Sequence,
                         SystemicValueId = parameter.SystemicValueId.HasValue ? parameter.SystemicValueId.Value : null,
@@ -134,7 +136,9 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
                 else
                 {
                     thisParameter.DefaultValue = parameter.DefaultValue;
+                    thisParameter.LookupPlaceholder = parameter.LookupPlaceholder;
                     thisParameter.FilterColumn = parameter.FilterColumn;
+                    thisParameter.FilterColumnType = parameter.FilterColumnType;
                     thisParameter.FilterOperator = parameter.FilterOperator;
                     thisParameter.Sequence = parameter.Sequence;
                     thisParameter.SystemicValueId = parameter.SystemicValueId;
@@ -143,6 +147,39 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
                     thisParameter.Row = parameter.Row;
                     thisParameter.Column = parameter.Column;
                 }
+
+                List<Models.SystemTranslate> oldColumnTranslates = await _systemTranslateRepository.Get().Where(a => a.Key.StartsWith($"{oldTitle}**") && a.Type == SystemTranslateTypes.DataAnnotations).ToListAsync();
+                if (oldColumnTranslates.Any(a => a.Key.Equals($"{oldTitle}**{parameter.FilterColumn}")))
+                {
+                    var translates = oldColumnTranslates.Where(a => a.Key.Equals($"{oldTitle}**{parameter.FilterColumn}")).ToList();
+                    foreach (var translateItem in translates)
+                    {
+                        _systemTranslateRepository.Add(new Models.SystemTranslate
+                        {
+                            Key = $"{item.Title}**{parameter.FilterColumn}",
+                            Value = translateItem.Value,
+                            LanguageId = translateItem.LanguageId,
+                            Type = SystemTranslateTypes.DataAnnotations,
+                            SystemType = SystemTranslateSystemTypes.AnnotationDisplayName
+                        });
+                    }
+                }
+                else
+                {
+                    foreach (var language in languages)
+                    {
+                        _systemTranslateRepository.Add(new Models.SystemTranslate
+                        {
+                            Key = $"{item.Title}**{parameter.FilterColumn}",
+                            Value = CultureInfo.CurrentCulture.Name == language.Name ? parameter.FilterColumn : "",
+                            LanguageId = language.Id,
+                            Type = SystemTranslateTypes.DataAnnotations,
+                            SystemType = SystemTranslateSystemTypes.AnnotationDisplayName
+                        });
+                    }
+                }
+
+                _systemTranslateRepository.DeleteRange(oldColumnTranslates);
             }
 
             _repository.Update(item);

@@ -17,23 +17,28 @@ using MES.Application.Library.Attributes;
 using ClosedXML.Excel;
 using System.Globalization;
 using System.Linq;
+using Microsoft.AspNetCore.Http;
+using System;
+using Microsoft.EntityFrameworkCore;
+using System.Threading.Tasks;
 
 namespace MES.Infra.Data.Repository.System
 {
     public class SystemReportRepository : Repository<SystemReport>, ISystemReportRepository
     {
-
         private readonly ILuckySheetService _luckySheetService;
+        private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly IWhereClauseBuilderService _whereClauseBuilderService;
 
-        public SystemReportRepository(DbFactory dbFactory, ILuckySheetService luckySheetService, IWhereClauseBuilderService whereClauseBuilderService) : base(dbFactory)
+        public SystemReportRepository(DbFactory dbFactory, ILuckySheetService luckySheetService, IHttpContextAccessor httpContextAccessor, IWhereClauseBuilderService whereClauseBuilderService) : base(dbFactory)
         {
             _validation = Validation;
             _luckySheetService = luckySheetService;
+            _httpContextAccessor = httpContextAccessor;
             _whereClauseBuilderService = whereClauseBuilderService;
         }
 
-        public (string SheetData, byte[] SheetBytes) ProcessViewerDatasheetPostRequest(string connectionString, string queryString, string reportTitle, List<MakeWhereInputModel> whereCluaseList)
+        public async Task<(string SheetData, byte[] SheetBytes)> ProcessViewerDatasheetPostRequest(string connectionString, string queryString, string reportTitle, List<(string FilterColumn, ReportFilterOperator FilterOperator, string Value)> filters, List<MakeWhereInputModel> whereCluaseList)
         {
             var whereCluase = _whereClauseBuilderService.MakeWhereCondition(whereCluaseList);
 
@@ -95,39 +100,126 @@ namespace MES.Infra.Data.Repository.System
             var ws = workbook.Worksheets.Add(reportTitle);
             ws.RightToLeft = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
 
+            var columnsTranslateKeys = new List<string>();
+            foreach (var filter in filters)
+                columnsTranslateKeys.Add($"{reportTitle}**{filter.FilterColumn}");
+            var requiredTranslateKeys = new List<string>() { "Creator Username", "Report Create Date", "Report Filters", "Report Data" };
+
+            var requiredTranslates = await _dbFactory.DbContext.SystemTranslate.AsNoTracking()
+                .Where(a => (requiredTranslateKeys.Contains(a.Key) && a.Type == SystemTranslateTypes.ViewsAndContents) &&
+                (columnsTranslateKeys.Contains(a.Key) && a.Type == SystemTranslateTypes.DataAnnotations) &&
+                a.LanguageId.Equals(_dbFactory.DbContext.SystemLanguage.AsNoTracking().Where(b => b.Name.Equals(CultureInfo.CurrentCulture.Name))
+                .Select(b => b.Id).Single())).Select(a => new { a.Key, a.Value }).ToListAsync();
+
+            //row 1
             ws.Cell(1, 1).Value = docTitle;
 
-            for (int i = 0; i < columns.Count; i++)
-                ws.Cell(2, i + 1).Value = columns[i].ColumnName;
-
-
-            var rngTable = ws.Range(ws.Cell(1, 1), ws.Cell(2, columns.Count));
+            var rngTable = ws.Range(ws.Cell(1, 1), ws.Cell(1, columns.Count));
             rngTable.FirstRow().Merge();
 
             rngTable.FirstRow().Style
                 .Font.SetBold()
                 .Font.SetFontSize(15)
-                    .Fill.SetBackgroundColor(XLColor.LightGray)
-                        .Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
+                    .Fill.SetBackgroundColor(XLColor.LightGray);
+            //
+            //row 2
+            ws.Cell(2, 1).Value = $"{requiredTranslates.Where(a => a.Key.Equals("Creator Username")).Select(a => a.Value).SingleOrDefault() ?? "Creator Username"}: {_httpContextAccessor.HttpContext.User.Identity.Name}";
 
-            var rngHeaders = rngTable.Range(rngTable.Cell(2, 1), rngTable.Cell(2, columns.Count)); // The address is relative to rngTable (NOT the worksheet)
-            rngHeaders.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-            rngHeaders.Style.Font.Bold = true;
-            rngHeaders.Style.Font.FontColor = XLColor.Black;
+            var rngTable2 = ws.Range(ws.Cell(2, 1), ws.Cell(2, columns.Count));
+            rngTable2.FirstRow().Merge();
+
+            rngTable2.FirstRow().Style
+                .Font.SetItalic()
+                .Font.SetUnderline()
+                .Font.SetFontSize(13);
+            //
+            //row 3
+            ws.Cell(3, 1).Value = $"{requiredTranslates.Where(a => a.Key.Equals("Report Create Date")).Select(a => a.Value).SingleOrDefault() ?? "Report Create Date"}: {DateTime.Now:yyyy/MM/dd - HH:mm}";
+            var rngTable3 = ws.Range(ws.Cell(3, 1), ws.Cell(3, columns.Count));
+            rngTable3.FirstRow().Merge();
+
+            rngTable3.FirstRow().Style
+                .Font.SetItalic()
+                .Font.SetUnderline()
+                .Font.SetFontSize(13);
+            //
+            //row 4
+            ws.Cell(4, 1).Value = requiredTranslates.Where(a => a.Key.Equals("Report Filters")).Select(a => a.Value).SingleOrDefault() ?? "Report Filters";
+            var rngTable4 = ws.Range(ws.Cell(4, 1), ws.Cell(4, columns.Count));
+            rngTable4.FirstRow().Merge();
+
+            rngTable4.FirstRow().Style
+                .Font.SetBold()
+                .Font.SetFontSize(15)
+                    .Fill.SetBackgroundColor(XLColor.LightGray);
+            //
+            //row 5
+            string filtersSting = "";
+            foreach (var filter in filters)
+            {
+                string op = filter.FilterOperator switch
+                {
+                    ReportFilterOperator.Contains => "Contains",
+                    ReportFilterOperator.StartsWith => "Starts With",
+                    ReportFilterOperator.EndsWith => "Ends With",
+                    ReportFilterOperator.Equals => "=",
+                    ReportFilterOperator.GreaterThan => ">",
+                    ReportFilterOperator.GreaterThanOrEqual => ">=",
+                    ReportFilterOperator.LessThan => "<",
+                    ReportFilterOperator.LessThanOrEqual => "<=",
+                    _ => "Undefined",
+                };
+
+                filtersSting += $"{requiredTranslates.Where(a => a.Key.Equals($"{reportTitle}**{filter.FilterColumn}")).Select(a => a.Value).SingleOrDefault() ?? filter.FilterColumn} {op} {filter.Value}";
+                if (!filter.Equals(filters.Last()))
+                    filtersSting += "; ";
+            }
+
+            ws.Cell(5, 1).Value = filtersSting;
+            var rngTable5 = ws.Range(ws.Cell(5, 1), ws.Cell(5, columns.Count));
+            rngTable5.FirstRow().Merge();
+
+            rngTable5.FirstRow().Style
+               .Font.SetItalic()
+               .Font.SetUnderline()
+               .Font.SetFontSize(13);
+            //
+            //row 6
+            ws.Cell(6, 1).Value = requiredTranslates.Where(a => a.Key.Equals("Report Data")).Select(a => a.Value).SingleOrDefault() ?? "Report Data";
+            var rngTable6 = ws.Range(ws.Cell(6, 1), ws.Cell(6, columns.Count));
+            rngTable6.FirstRow().Merge();
+
+            rngTable6.FirstRow().Style
+                .Font.SetBold()
+                .Font.SetFontSize(15)
+                    .Fill.SetBackgroundColor(XLColor.LightGray);
+            //
+
+            for (int i = 0; i < columns.Count; i++)
+                ws.Cell(7, i + 1).Value = columns[i].ColumnName;
+
+            var rngHeaders = ws.Range(ws.Cell(7, 1), ws.Cell(7, columns.Count));
+            rngHeaders.Style
+                .Font.SetBold()
+                .Font.SetFontColor(XLColor.White)
+                .Fill.SetBackgroundColor(XLColor.Black)
+                .Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
+            rngHeaders.SetAutoFilter();
 
 
             for (int i = 0; i < data.Count; i++)
                 for (int j = 0; j < columns.Count; j++)
                     if (!skippedIndexList.Contains(j))
-                        ws.Cell(i + 3, j + 1).Value = returnedClass.GetProperty(columns[j].ColumnName).GetValue(data[i]);
+                        ws.Cell(i + 8, j + 1).Value = returnedClass.GetProperty(columns[j].ColumnName).GetValue(data[i]);
 
 
             ws.Columns().AdjustToContents();
+            ws.PageSetup.PrintAreas.Add(ws.RangeUsed().RangeAddress.FirstAddress, ws.RangeUsed().RangeAddress.LastAddress);
 
             using var stream = new sys.IO.MemoryStream();
             workbook.SaveAs(stream);
             var content = stream.ToArray();
-            
+
             return (sheetData, content);
         }
 
