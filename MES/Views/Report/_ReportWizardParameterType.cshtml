@@ -31,8 +31,11 @@
             <input class="form-control form-control-sm" id="DefaultValue" name="DefaultValue" type="number" />
             break;
         case SystemReportParameterType.Datepicker:
-            <label>@Localizer["Default value"]</label>
-            <input class="form-control form-control-sm date-picker" id="DefaultValue" name="DefaultValue" type="text" readonly />
+            <div class="position-relative">
+                <label>@Localizer["Default value"]</label>
+                <input class="form-control form-control-sm date-picker" id="DefaultValue" name="DefaultValue" type="text" readonly />
+                <span class="fa fa-times position-absolute pointer" onclick="resetDefaultDatepickerValue(this)" style="@(CultureInfo.CurrentCulture.TextInfo.IsRightToLeft ? "left: 5px;" : "right: 5px;") top: 35px"></span>
+            </div>
             break;
         case SystemReportParameterType.Lookup:
             <label>@Localizer["Choose lookup"]</label>

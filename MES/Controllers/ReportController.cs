@@ -250,9 +250,9 @@ namespace MES.Mvc.Controllers
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Get Report Data Paramter List By Report Id")]
         [ActionFunction("System Report")]
-        public async Task<IActionResult> GetReportDataParamterList(long reportId)
+        public async Task<IActionResult> GetReportDataParamterList(long reportId, long queryDataId)
         {
-            return Json(await _systemReportDataParameterService.GetReportDataParamterList(reportId));
+            return Json(await _systemReportDataParameterService.GetReportDataParamterList(reportId, queryDataId));
         }
 
         [HttpPost]

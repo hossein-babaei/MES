@@ -33,15 +33,16 @@ namespace MES.Domain.Models.System
         public long SystemReportConnectionId { get; set; }
         public SystemReportConnection SystemReportConnection { get; set; }
 
-        [Required]
         [ForeignKey(nameof(SystemReportQueryData))]
-        public long SystemReportQueryDataId { get; set; }
+        public long? SystemReportQueryDataId { get; set; }
         public SystemReportQueryData SystemReportQueryData { get; set; }
 
         [Required]
         [ForeignKey(nameof(SystemFunction))]
         public long SystemFunctionId { get; set; }
         public SystemFunction SystemFunction { get; set; }
+
+        public string StoredProcedureName { get; set; }
 
         public ICollection<SystemReportDataParameter> SystemReportDataParameters_SystemReportId { get; set; }
 

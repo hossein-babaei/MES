@@ -169,6 +169,15 @@ namespace MES.Application.Services.System
             var keys = new List<string>();
             foreach (var dataParam in data.SystemReportDataParameters)
             {
+                //date conversion
+                if (CultureInfo.CurrentCulture.Name == "fa-IR" && !dataParam.SystemicValueId.HasValue && !string.IsNullOrWhiteSpace(dataParam.DefaultValue) && dataParam.SystemReportParameter.ParameterType == SystemReportParameterType.Datepicker)
+                {
+                    var dateStringArr = dataParam.DefaultValue.Split('/');
+                    var date = new DateTime(Convert.ToInt32(dateStringArr[0]), Convert.ToInt32(dateStringArr[1]), Convert.ToInt32(dateStringArr[2]), 0, 0, 0, 0);
+                    dataParam.DefaultValue = date.ToString("yyyy/MM/dd");
+                }
+                //
+
                 keys.Add(dataParam.FilterColumn);
                 keys.Add(dataParam.SystemReportParameter.Title);
 
@@ -323,7 +332,13 @@ namespace MES.Application.Services.System
                     }
                 }
 
-                filters.Add((item.FilterColumn, item.FilterOperator, item.DefaultValue));
+                if (CultureInfo.CurrentCulture.Name == "fa-IR" && (item.FilterColumnType == "DateTime" || (item.SystemicValueId.HasValue && item.SystemicValue.ValueType == SystemReportParameterType.Datepicker)))
+                {
+                    string[] dateString = item.DefaultValue.Split('/');
+                    filters.Add((item.FilterColumn, item.FilterOperator, new DateTime(Convert.ToInt32(dateString[0]), Convert.ToInt32(dateString[1]), Convert.ToInt32(dateString[2]), 0, 0, 0, 0).ToString("yyyy/MM/dd")));
+                }
+                else
+                    filters.Add((item.FilterColumn, item.FilterOperator, item.DefaultValue));
 
                 string op = item.FilterOperator switch
                 {

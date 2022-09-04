@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using MediatR;
 using MES.Application.Library.Enums;
+using MES.Application.Library.Extensions;
 using MES.Application.Library.PresentationNotifier;
 using MES.Domain.Commands.System.SystemReport.Custom;
 using MES.Domain.Interfaces.System;
@@ -8,6 +9,7 @@ using MES.Domain.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -28,8 +30,9 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
         private readonly ISystemTranslateRepository _systemTranslateRepository;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly ISystemReportParameterRepository _systemReportParameterRepository;
 
-        public EditSystemReportCustomHandler(IMapper mapper, IPresentationNotifier notifier, ISystemReportRepository repository, ISystemFunctionRepository systemFunctionRepository, ISystemRouteRepository systemRouteRepository, ISystemLanguageRepository systemLanguageRepository, ISystemTranslateRepository systemTranslateRepository, UserManager<ApplicationUser> userManager, IHttpContextAccessor httpContextAccessor)
+        public EditSystemReportCustomHandler(IMapper mapper, IPresentationNotifier notifier, ISystemReportRepository repository, ISystemFunctionRepository systemFunctionRepository, ISystemRouteRepository systemRouteRepository, ISystemLanguageRepository systemLanguageRepository, ISystemTranslateRepository systemTranslateRepository, UserManager<ApplicationUser> userManager, IHttpContextAccessor httpContextAccessor, ISystemReportParameterRepository systemReportParameterRepository)
         {
             _mapper = mapper;
             _notifier = notifier;
@@ -40,6 +43,7 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
             _systemTranslateRepository = systemTranslateRepository;
             _userManager = userManager;
             _httpContextAccessor = httpContextAccessor;
+            _systemReportParameterRepository = systemReportParameterRepository;
         }
 
         public async Task<List<PresentationNotifierModel>> Handle(EditSystemReportCustomCommand request, CancellationToken cancellationToken)
@@ -114,6 +118,20 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
 
             foreach (var parameter in request.Parameters)
             {
+                parameter.DefaultValue = parameter.DefaultValue.PersianToEnglish();
+                //handling date conversion
+                if (CultureInfo.CurrentCulture.Name == "fa-IR" && !parameter.SystemicValueId.HasValue && !string.IsNullOrWhiteSpace(parameter.DefaultValue))
+                {
+                    var parameterType = await _systemReportParameterRepository.Get().AsNoTracking().Where(a => a.Id.Equals(parameter.SystemReportParameterId)).Select(a => a.ParameterType).FirstAsync();
+                    if (parameterType == SystemReportParameterType.Datepicker)
+                    {
+                        var dateStringArr = parameter.DefaultValue.Split('/');
+                        var pc = new PersianCalendar();
+                        var date = pc.ToDateTime(Convert.ToInt32(dateStringArr[0]), Convert.ToInt32(dateStringArr[1]), Convert.ToInt32(dateStringArr[2]), 0, 0, 0, 0);
+                        parameter.DefaultValue = $"{date.Year}/{date.Month}/{date.Day}";
+                    }
+                }
+                //
                 var thisParameter = item.SystemReportDataParameters_SystemReportId.FirstOrDefault(a => a.RowId.Equals(parameter.RowId));
                 if (thisParameter is null)
                 {

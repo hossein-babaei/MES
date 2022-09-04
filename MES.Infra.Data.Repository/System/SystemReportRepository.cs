@@ -98,7 +98,8 @@ namespace MES.Infra.Data.Repository.System
 
             using var workbook = new XLWorkbook();
             var ws = workbook.Worksheets.Add(reportTitle);
-            ws.RightToLeft = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+            bool isRtl = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+            ws.RightToLeft = isRtl;
 
             var columnsTranslateKeys = new List<string>();
             foreach (var filter in filters)
@@ -214,6 +215,7 @@ namespace MES.Infra.Data.Repository.System
 
 
             ws.Columns().AdjustToContents();
+            ws.RangeUsed().Style.Alignment.SetHorizontal(isRtl ? XLAlignmentHorizontalValues.Right : XLAlignmentHorizontalValues.Left);
             ws.PageSetup.PrintAreas.Add(ws.RangeUsed().RangeAddress.FirstAddress, ws.RangeUsed().RangeAddress.LastAddress);
 
             using var stream = new sys.IO.MemoryStream();
