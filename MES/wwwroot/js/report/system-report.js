@@ -14,6 +14,7 @@
 }
 
 let selectedQueryDataProperties = [],
+    selectedStoredProcedureParameters = [],
     systemNavigationMapTypes = [],
     systemNavigationMaps = [],
     reportDataParamterList = [],
@@ -296,14 +297,10 @@ async function reportWizard(step) {
                 progress.find('.two').show();
                 progress.find('.three').hide();
 
-                form.find('> div').not('.step-2').hide();
-                $(`${activeReportModalStr} #step-3`).hide();
                 if (form.find('.step-2').length == 0) {
                     form.append($('#query-type-step-2').html());
                     form.find('.step-2 input').attr('value', null);
                 }
-                else
-                    form.find('.step-2').show();
 
                 if (activeReportModalStr == '#create-modal') {
                     //getting single connection info ready for user (pre selected)
@@ -330,6 +327,63 @@ async function reportWizard(step) {
                     });
                 } else
                     currentQueryDataId = parseInt(form.find('.step-2 #SystemReportQueryDataId').val());
+
+                //#region Handling step 2 report data type
+                let dataTypeTemplate = '',
+                    reportDataType = parseInt(form.find('#ReportDataType').val());
+
+                if (
+                    (
+                        activeReportModalStr == '#edit-modal' &&
+                        reportDataType != parseInt($(`${activeReportModalStr} #step-2-append > div`).data('type'))
+                    ) ||
+                    (
+                        activeReportModalStr == '#create-modal' &&
+                        (
+                            $(`${activeReportModalStr} #step-2-append`).html() == '') ||
+                        (
+                            $(`${activeReportModalStr} #step-2-append`).html() != '' &&
+                            reportDataType != parseInt($(`${activeReportModalStr} #step-2-append > div`).data('type'))
+                        )
+                    )
+                ) {
+
+                    switch (reportDataType) {
+                        case SystemReportDataType.Query:
+                            dataTypeTemplate = `
+                            <label>${translate('Choose query data')}</label>
+                            <div class="input-group mb-2" data-type="${SystemReportDataType.Query}">
+                                <input name="SystemReportQueryDataId" id="SystemReportQueryDataId" type="hidden" />
+                                <div class="input-group-prepend" onclick="globalLookup('SystemReportQueryDataSearchModel', $(this).next(), $(this).prev())">
+                                    <div class="input-group-text"><i class="fa fa-search"></i></div>
+                                </div>
+                                <input type="text" class="form-control" readonly>
+                            </div>`;
+                            break;
+                        case SystemReportDataType.StoredProcedures:
+                            dataTypeTemplate = `
+                            <label>${translate('Choose stored procedure')}</label>
+                            <div class="input-group mb-2" data-type="${SystemReportDataType.StoredProcedures}">
+                                <input name="StoredProcedureName" id="StoredProcedureName" type="hidden" />
+                                <div class="input-group-prepend" onclick="globalLookup('StoredProcedureMasterSearchModel', $(this).next(), $(this).prev())">
+                                    <div class="input-group-text"><i class="fa fa-search"></i></div>
+                                </div>
+                                <input type="text" class="form-control" readonly>
+                            </div>`;
+                            break;
+                        case SystemReportDataType.Model:
+                            return false;
+                        default:
+                            return false;
+                    }
+
+                    $(`${activeReportModalStr} #step-2-append`).html(dataTypeTemplate);
+                }
+                //#endregion 
+
+                form.find('> div').not('.step-2').hide();
+                $(`${activeReportModalStr} #step-3`).hide();
+                form.find('.step-2').show();
 
                 form.data('validator', null);
                 $.validator.unobtrusive.parse(form);
@@ -402,52 +456,102 @@ async function reportWizard(step) {
 
                 }
 
-                //#region => getting model properties based on SystemReportQueryDataId
+                let reportDataType = parseInt(form.find('#ReportDataType').val());
                 activeConnectionId = form.find('#SystemReportConnectionId').val();
-                if (selectedQueryDataProperties.findIndex(a => a.ConnectionId == activeConnectionId && a.QueryDataId == currentQueryDataId) == -1) {
-                    await $.ajax({
-                        type: 'Post',
-                        url: '/Report/GetQueryProperties',
-                        data: {
-                            'reportQueryDataId': form.find('#SystemReportQueryDataId').val(),
-                            'reportConnectionId': activeConnectionId
-                        },
-                        dataType: 'json',
-                        beforeSend: function () {
-                            blockUserAction();
-                        },
-                        success: function (r) {
-                            selectedQueryDataProperties.push({ 'ConnectionId': activeConnectionId, 'QueryDataId': currentQueryDataId, 'Data': r });
 
-                            let options = '';
-                            $.each(r, (i, v) => {
+                if (reportDataType == SystemReportDataType.Query) {
+                    //#region => getting model properties based on SystemReportQueryDataId
+                    if (selectedQueryDataProperties.findIndex(a => a.ConnectionId == activeConnectionId && a.QueryDataId == currentQueryDataId) == -1) {
+                        await $.ajax({
+                            type: 'Post',
+                            url: '/Report/GetQueryProperties',
+                            data: {
+                                'reportQueryDataId': form.find('#SystemReportQueryDataId').val(),
+                                'reportConnectionId': activeConnectionId
+                            },
+                            dataType: 'json',
+                            beforeSend: function () {
+                                blockUserAction();
+                            },
+                            success: function (r) {
+                                selectedQueryDataProperties.push({ 'ConnectionId': activeConnectionId, 'QueryDataId': currentQueryDataId, 'Data': r });
 
-                                if (i == 0)
-                                    appendArea.find('.report-step-3-item input[name=FilterColumnType]').val(v.Item2);
+                                let options = '';
+                                $.each(r, (i, v) => {
 
-                                options += `<option value="${v.Item1}" data-col-type="${v.Item2}">${v.Item1}</option>`;
-                            });
-                            appendArea.find('.report-step-3-item select[name=FilterColumn]').html(options);
-                        },
-                        error: function (e) {
-                            notify(e.responseText, 'error');
-                        },
-                        complete: function () {
-                            blockUserAction();
-                        }
-                    });
-                } else {
-                    let options = '';
-                    $.each(selectedQueryDataProperties.find(a => a.ConnectionId == activeConnectionId && a.QueryDataId == currentQueryDataId).Data, (i, v) => {
+                                    if (i == 0)
+                                        appendArea.find('.report-step-3-item input[name=FilterColumnType]').val(v.Item2);
 
-                        if (i == 0)
-                            appendArea.find('.report-step-3-item input[name=FilterColumnType]').val(v.Item2);
+                                    options += `<option value="${v.Item1}" data-col-type="${v.Item2}">${v.Item1}</option>`;
+                                });
+                                appendArea.find('.report-step-3-item select[name=FilterColumn]').html(options);
+                            },
+                            error: function (e) {
+                                notify(e.responseText, 'error');
+                            },
+                            complete: function () {
+                                blockUserAction();
+                            }
+                        });
+                    } else {
+                        let options = '';
+                        $.each(selectedQueryDataProperties.find(a => a.ConnectionId == activeConnectionId && a.QueryDataId == currentQueryDataId).Data, (i, v) => {
 
-                        options += `<option value="${v.Item1}" data-col-type="${v.Item2}">${v.Item1}</option>`;
-                    });
-                    appendArea.find('.report-step-3-item select[name=FilterColumn]').html(options);
-                }
+                            if (i == 0)
+                                appendArea.find('.report-step-3-item input[name=FilterColumnType]').val(v.Item2);
+
+                            options += `<option value="${v.Item1}" data-col-type="${v.Item2}">${v.Item1}</option>`;
+                        });
+                        appendArea.find('.report-step-3-item select[name=FilterColumn]').html(options);
+                    }
                 //#endregion
+                } else if (reportDataType == SystemReportDataType.StoredProcedures) {
+                    //#region => getting sp parameters based on sp name
+                    let spName = form.find('#StoredProcedureName').val();
+                    if (selectedStoredProcedureParameters.findIndex(a => a.ConnectionId == activeConnectionId && a.StoredProcedureName == spName) == -1) {
+                        await $.ajax({
+                            type: 'Post',
+                            url: '/Home/GetStoredProcedureDetailByName',
+                            data: {
+                                'spName': spName
+                            },
+                            dataType: 'json',
+                            beforeSend: function () {
+                                blockUserAction();
+                            },
+                            success: function (r) {
+                                selectedStoredProcedureParameters.push({ 'ConnectionId': activeConnectionId, 'StoredProcedureName': spName, 'Data': r });
+
+                                let options = '';
+                                $.each(r, (i, v) => {
+
+                                    if (i == 0)
+                                        appendArea.find('.report-step-3-item input[name=FilterColumnType]').val(v.Item2);
+
+                                    options += `<option value="${v.Item1}" data-col-type="${v.Item2}">${v.Item1}</option>`;
+                                });
+                                appendArea.find('.report-step-3-item select[name=FilterColumn]').html(options);
+                            },
+                            error: function (e) {
+                                notify(e.responseText, 'error');
+                            },
+                            complete: function () {
+                                blockUserAction();
+                            }
+                        });
+                    } else {
+                        let options = '';
+                        $.each(selectedStoredProcedureParameters.find(a => a.ConnectionId == activeConnectionId && a.StoredProcedureName == spName).Data, (i, v) => {
+
+                            if (i == 0)
+                                appendArea.find('.report-step-3-item input[name=FilterColumnType]').val(v.Item2);
+
+                            options += `<option value="${v.Item1}" data-col-type="${v.Item2}">${v.Item1}</option>`;
+                        });
+                        appendArea.find('.report-step-3-item select[name=FilterColumn]').html(options);
+                    }
+                //#endregion
+                }
 
                 //#region => handling edit scenario
                 if (activeReportModalStr == '#edit-modal' && reportDataParamterList.length == 0) {

@@ -1,6 +1,4 @@
-﻿using Helpers;
-using MD.PersianDateTime.Standard;
-using MES.Domain.Models;
+﻿using MES.Domain.Models;
 using MES.Infra.Data.Context;
 using MES.Mvc.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -11,51 +9,42 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using RestSharp;
-using RestSharp.Authenticators;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Net;
-using System.Net.Http;
 using System.Threading.Tasks;
-using MES.Mvc.Controllers;
 using MES.Application.Library.Enums;
-using MES.Application.Library.Localizer;
 using MES.Application.Interfaces.System;
 using MES.Application.ViewModels.System;
 using MES.Domain.Base.Interfaces;
 using MES.Application.Library.PresentationNotifier;
 using System.Collections.Generic;
-using MES.Application.Interfaces.Workflow;
-using MES.Application.Library.DTO;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Caching.Distributed;
 using Newtonsoft.Json;
-using Microsoft.AspNetCore.HttpOverrides;
 using MES.Application.Library.Extensions;
 using MES.Application.Library.Models;
 using Microsoft.AspNetCore.SignalR;
 using MES.Hubs;
 using MES.Infra.Data.MongoClient.Services;
-using MES.Infra.Data.MongoClient;
 using MES.Application.Library.Attributes;
-using MongoDB.Bson;
 using MES.Application.Web.Security;
 using MES.Application.Web.Extensions;
 using MES.Mvc.Helpers;
 using Microsoft.Extensions.Localization;
 using MES.Application.DataSheetModels.System;
 using MES.Application.Library.LuckySheet;
+using MES.Application.Web.Interfaces;
+using X.PagedList;
+using MES.Application.ViewModels.StoredProcedure;
+using MES.Application.Library.StaticContents;
+using MES.Application.Interfaces.Helpers;
 
 namespace MES.Controllers
 {
-    public class ReportResult
-    {
-        public long Id { get; set; }
-        public string Key { get; set; }
-    }
     [Module("Administration")]
     [SubModule("System", "SYS")]
     public class HomeController : BaseController
@@ -71,8 +60,10 @@ namespace MES.Controllers
         private readonly ISystemHelpService _systemHelpService;
         private readonly ISystemLanguageService _systemLanguageService;
         private readonly ILuckySheetService _luckySheetService;
+        private readonly IStoredProcedureService _storedProcedureService;
+        private readonly IViewEngineService _viewEngineService;
 
-        public HomeController(IUnitOfWork unitOfWork, IStringLocalizer<MessageResource> localizer, ApplicationDbContext context, IDistributedCache distributedCache, IMemoryCache memoryCache, ILogger<HomeController> logger, IHubContext<SystemHub> systemHub, UserManager<ApplicationUser> userManager, LogDetailService logMonitorService, SystemSubModuleMongoService systemSubModuleMongoService, ISystemHelpService systemHelpService, ISystemLanguageService systemLanguageService, ILuckySheetService luckySheetService)
+        public HomeController(IUnitOfWork unitOfWork, IStringLocalizer<MessageResource> localizer, ApplicationDbContext context, IDistributedCache distributedCache, IMemoryCache memoryCache, ILogger<HomeController> logger, IHubContext<SystemHub> systemHub, UserManager<ApplicationUser> userManager, LogDetailService logMonitorService, SystemSubModuleMongoService systemSubModuleMongoService, ISystemHelpService systemHelpService, ISystemLanguageService systemLanguageService, ILuckySheetService luckySheetService, IStoredProcedureService storedProcedureService, IViewEngineService viewEngineService)
              : base(unitOfWork, systemHub, localizer)
         {
             db = context;
@@ -85,6 +76,8 @@ namespace MES.Controllers
             _systemHelpService = systemHelpService;
             _systemLanguageService = systemLanguageService;
             _luckySheetService = luckySheetService;
+            _storedProcedureService = storedProcedureService;
+            _viewEngineService = viewEngineService;
         }
 
         [Authorize("Authorization")]
@@ -94,7 +87,7 @@ namespace MES.Controllers
         [ActionFunction("System Dashboard")]
         public async Task<IActionResult> Index()
         {
-            var a = db.SqlQuery<ReportResult>("Select * from SystemTranslate");
+            //var spTypeConversionTest = await _storedProcedureService.StoredProcedureDetails("GetSystemTranslate");
             //var x1 = ConnectionStringValidator.Sql("Server=.;Database=MES;Trusted_Connection=True;MultipleActiveResultSets=true");
             //var x2 = ConnectionStringValidator.Sql("Server=.;Database=MES;User Id=sa;Password=123;MultipleActiveResultSets=true");
             //var x3 = ConnectionStringValidator.Mongo("mongodb://app:user@db1.example.net,app:user@db2.example.net:2500/?replicaSet=test&connectTimeoutMS=300000");
@@ -219,6 +212,41 @@ namespace MES.Controllers
 
             return View();
         }
+
+        [HttpGet]
+        [ActionType(SystemRouteTypes.Read)]
+        [Display(Name = "Stored Procedure Master")]
+        [ActionFunction("Stored Procedure Master", "StoredProcedureMasterViewModel")]
+        public async Task<IActionResult> StoredProcedureMaster(int? p, int? size)
+        {
+            int pageNum = p ?? 1;
+            int pageSize = size ?? PagedListDefaults.GetPageSize();
+
+            ViewData["Data"] = await _storedProcedureService.StoredProcedures(pageNum, pageSize);
+            ViewData["Html"] = await _viewEngineService.RenderViewToStringAsync(ControllerContext, ViewData, "~/Views/Home/StoredProcedureMaster.cshtml", new StoredProcedureMasterViewModel(), ViewEngineDataCacheLocation.None);
+            return View("View");
+        }
+
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Stored Procedure Master Search")]
+        [ActionFunction("Stored Procedure Master", "StoredProcedureMasterViewModel")]
+        public async Task<IActionResult> StoredProcedureMaster_Search(PagedListRequestModel request)
+        {
+            ViewData["Data"] = await _storedProcedureService.StoredProcedures(request);
+
+            return Ok(await _viewEngineService.RenderPartialToStringAsync
+                (ControllerContext, ViewData, "~/Views/Home/StoredProcedureMaster_Search.cshtml", new StoredProcedureMasterViewModel(), ViewEngineDataCacheLocation.None));
+        }
+
+        //[HttpPost]
+        //[ActionType(SystemRouteTypes.Other)]
+        //[Display(Name = "Get Stored Procedure Detail By Name")]
+        //[ActionFunction("Stored Procedure Master")]
+        //public async Task<IActionResult> GetStoredProcedureDetailByName(string spName)
+        //{
+
+        //}
 
         public IActionResult Sheet()
         {

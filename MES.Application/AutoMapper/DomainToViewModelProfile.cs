@@ -3,6 +3,7 @@ using MES.Application.Library.Enums;
 using MES.Application.Library.Models;
 using MES.Application.ViewModels.Message;
 using MES.Application.ViewModels.Scheduler;
+using MES.Application.ViewModels.StoredProcedure;
 using MES.Application.ViewModels.SupportTicketing;
 using MES.Application.ViewModels.System;
 using MES.Application.ViewModels.Workflow;
@@ -10,6 +11,7 @@ using MES.Application.ViewModels.WorkflowProcess;
 using MES.Domain.Models;
 using MES.Domain.Models.Message;
 using MES.Domain.Models.Scheduler;
+using MES.Domain.Models.StoredProcedure;
 using MES.Domain.Models.System;
 using MES.Domain.Models.Workflow;
 using MES.Domain.Models.WorkflowProcess;
@@ -191,7 +193,6 @@ namespace MES.Application.AutoMapper
 
             CreateMap<SystemReport, SystemReportViewModel>();
             CreateMap<SystemReport, SystemReportManagementViewModel>()
-                .ForMember(dto => dto.ReportQueryDataTitle, conf => conf.MapFrom(a => a.SystemReportQueryData.Title))
                 .ForMember(dto => dto.ReportConnectionTitle, conf => conf.MapFrom(a => a.SystemReportConnection.Title));
             CreateMap<SystemReport, SystemReportItemViewerViewModel>()
                 //.ForMember(dto => dto.Title, conf => conf.MapFrom(a => a.Title))
@@ -200,7 +201,7 @@ namespace MES.Application.AutoMapper
                 .ForMember(dto => dto.SystemReportDataParameters, conf => conf.MapFrom(a => a.SystemReportDataParameters_SystemReportId));
 
             CreateMap<SystemReport, EditSystemReportViewModel>()
-                .ForMember(dto => dto.SystemReportQueryDataTitle, conf => conf.MapFrom(a => a.SystemReportQueryData.Title))
+                .ForMember(dto => dto.SystemReportQueryDataTitle, conf => conf.MapFrom(a => a.SystemReportQueryDataId.HasValue ? a.SystemReportQueryData.Title : ""))
                 .ForMember(dto => dto.SystemReportConnectionTitle, conf => conf.MapFrom(a => a.SystemReportConnection.Title));
 
             CreateMap<SystemSecurityRolePermission, SystemSecurityRolePermissionViewModel>();
@@ -260,6 +261,9 @@ namespace MES.Application.AutoMapper
             CreateMap<WorkflowTempInfo, WorkflowTempInfoViewModel>();
 
             CreateMap<WorkflowProcessTemplate, WorkflowProcessTemplateViewModel>();
+
+            CreateMap<StoredProcedureMaster, StoredProcedureMasterViewModel>();
+            CreateMap<StoredProcedureDetail, StoredProcedureDetailViewModel>();
         }
     }
 }

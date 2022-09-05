@@ -1,8 +1,8 @@
-﻿using MES.Application.Interfaces;
+﻿using MES.Application.Interfaces.Helpers;
 using MES.Domain.Interfaces.Helpers;
 using System.Threading.Tasks;
 
-namespace MES.Application.Services
+namespace MES.Application.Services.Helpers
 {
     public class ExecuteSqlRawAsyncService : IExecuteSqlRawAsyncService
     {

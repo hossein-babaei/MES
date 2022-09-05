@@ -11,7 +11,8 @@ namespace MES.Domain.Commands.System.SystemReport
         public SystemReportDataType ReportDataType { get; set; }
         public int? MaximumParameterDisplayColumn { get; set; }
         public long SystemReportConnectionId { get; set; }
-        public long SystemReportQueryDataId { get; set; }
+        public long? SystemReportQueryDataId { get; set; }
+        public string StoredProcedureName { get; set; }
         public long SystemFunctionId { get; set; }
     }
 }

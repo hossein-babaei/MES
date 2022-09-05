@@ -29,8 +29,10 @@ namespace MES.Application.ViewModels.System
         public long SystemReportConnectionId { get; set; }
 
         [Display(Name = "SystemReportViewModel**SystemReportQueryDataId")]
-        [Required(ErrorMessage = "Filling {0} is required.")]
-        public long SystemReportQueryDataId { get; set; }
+        public long? SystemReportQueryDataId { get; set; }
+
+        [Display(Name = "SystemReportViewModel**StoredProcedureName")]
+        public string StoredProcedureName { get; set; }
         public long SystemFunctionId { get; set; }
         public string RowId { get; set; }
     }
@@ -44,8 +46,9 @@ namespace MES.Application.ViewModels.System
         public long SystemReportConnectionId { get; set; }
         public int? MaximumParameterDisplayColumn { get; set; }
         public SystemReportConnectionViewModel SystemReportConnection { get; set; }
-        public long SystemReportQueryDataId { get; set; }
+        public long? SystemReportQueryDataId { get; set; }
         public SystemReportQueryDataViewModel SystemReportQueryData { get; set; }
+        public string StoredProcedureName { get; set; }
         public List<SystemReportDataParameterItemViewerViewModel> SystemReportDataParameters { get; set; }
         public long SystemFunctionId { get; set; }
         public string RowId { get; set; }
@@ -75,9 +78,10 @@ namespace MES.Application.ViewModels.System
         public long SystemReportConnectionId { get; set; }
 
         [Display(Name = "CreateSystemReportViewModel**SystemReportQueryDataId")]
-        [Required(ErrorMessage = "Filling {0} is required.")]
-        public long SystemReportQueryDataId { get; set; }
+        public long? SystemReportQueryDataId { get; set; }
 
+        [Display(Name = "CreateSystemReportViewModel**StoredProcedureName")]
+        public string StoredProcedureName { get; set; }
         public List<SystemReportDataParameterDetailViewModel> Parameters { get; set; }
     }
 
@@ -109,10 +113,12 @@ namespace MES.Application.ViewModels.System
         public string SystemReportConnectionTitle { get; set; }
 
         [Display(Name = "EditSystemReportViewModel**SystemReportQueryDataId")]
-        [Required(ErrorMessage = "Filling {0} is required.")]
-        public long SystemReportQueryDataId { get; set; }
+        public long? SystemReportQueryDataId { get; set; }
 
         public string SystemReportQueryDataTitle { get; set; }
+
+        [Display(Name = "EditSystemReportViewModel**StoredProcedureName")]
+        public string StoredProcedureName { get; set; }
 
         public string RowId { get; set; }
 
@@ -156,9 +162,6 @@ namespace MES.Application.ViewModels.System
 
         [Display(Name = "SystemReportManagementViewModel**ReportConnectionTitle")]
         public string ReportConnectionTitle { get; set; }
-
-        [Display(Name = "SystemReportManagementViewModel**ReportQueryData")]
-        public string ReportQueryDataTitle { get; set; }
         public string RowId { get; set; }
     }
 

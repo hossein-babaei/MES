@@ -1,10 +1,10 @@
-﻿using MES.Application.Interfaces;
+﻿using MES.Application.Interfaces.Helpers;
 using MES.Domain.Interfaces;
 using MES.Domain.Models;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace MES.Application.Services
+namespace MES.Application.Services.Helpers
 {
     public class SecurityPermissionFunctionService : ISecurityPermissionFunctionService
     {

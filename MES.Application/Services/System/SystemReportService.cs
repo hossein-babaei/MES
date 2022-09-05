@@ -64,6 +64,7 @@ namespace MES.Application.Services.System
                 ReportType = input.ReportType,
                 SystemReportConnectionId = input.SystemReportConnectionId,
                 SystemReportQueryDataId = input.SystemReportQueryDataId,
+                StoredProcedureName = input.StoredProcedureName,
                 Parameters = new List<SystemReportParameterDetailCommand>(),
                 MaximumParameterDisplayColumn = input.MaximumParameterDisplayColumn,
                 Title = input.Title
@@ -99,6 +100,7 @@ namespace MES.Application.Services.System
                 ReportType = input.ReportType,
                 SystemReportConnectionId = input.SystemReportConnectionId,
                 SystemReportQueryDataId = input.SystemReportQueryDataId,
+                StoredProcedureName = input.StoredProcedureName,
                 Parameters = new List<SystemReportParameterDetailCommand>(),
                 MaximumParameterDisplayColumn = input.MaximumParameterDisplayColumn,
                 Title = input.Title

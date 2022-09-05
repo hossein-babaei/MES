@@ -9,7 +9,7 @@ namespace MES.Domain.Commands.System.SystemReport
 
         }
 
-        public EditSystemReportCommand(long id, string title, SystemReportType systemReportType, SystemReportDataType systemReportDataType, int? maximumParameterDisplayColumn, long systemReportConnectionId, long systemReportQueryDataId, long systemFunctionId)
+        public EditSystemReportCommand(long id, string title, SystemReportType systemReportType, SystemReportDataType systemReportDataType, int? maximumParameterDisplayColumn, long systemReportConnectionId, long? systemReportQueryDataId, string storedProcedureName, long systemFunctionId)
         {
             Id = id;
             Title = title;
@@ -18,6 +18,7 @@ namespace MES.Domain.Commands.System.SystemReport
             MaximumParameterDisplayColumn = maximumParameterDisplayColumn;
             SystemReportConnectionId = systemReportConnectionId;
             SystemReportQueryDataId = systemReportQueryDataId;
+            StoredProcedureName = storedProcedureName;
             SystemFunctionId = systemFunctionId;
         }
     }

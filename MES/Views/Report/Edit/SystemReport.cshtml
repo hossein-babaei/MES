@@ -97,16 +97,31 @@
                             </div>
                             <span asp-validation-for="SystemReportConnectionId" class="text-danger"></span>
                         </div>
-                        <div class="form-group col-12">
-                            <label>@Localizer["Choose query data"]</label>
-                            <div class="input-group mb-2">
-                                <input asp-for="SystemReportQueryDataId" type="hidden" />
-                                <div class="input-group-prepend" onclick="globalLookup('SystemReportQueryDataSearchModel', $(this).next(), $(this).prev())">
-                                    <div class="input-group-text"><i class="fa fa-search"></i></div>
+                        <div class="form-group col-12" id="step-2-append">
+                            @if (Model.SystemReportQueryDataId.HasValue)
+                            {
+                                <label>@Localizer["Choose query data"]</label>
+                                <div class="input-group mb-2" data-type="@((int)SystemReportDataType.Query)">
+                                    <input asp-for="SystemReportQueryDataId" type="hidden" />
+                                    <div class="input-group-prepend" onclick="globalLookup('SystemReportQueryDataSearchModel', $(this).next(), $(this).prev())">
+                                        <div class="input-group-text"><i class="fa fa-search"></i></div>
+                                    </div>
+                                    <input type="text" value="@Model.SystemReportQueryDataTitle" class="form-control" readonly>
                                 </div>
-                                <input type="text" value="@Model.SystemReportQueryDataTitle" class="form-control" readonly>
-                            </div>
-                            <span asp-validation-for="SystemReportQueryDataId" class="text-danger"></span>
+                                <span asp-validation-for="SystemReportQueryDataId" class="text-danger"></span>
+                            }
+                            else
+                            {
+                                <label>@Localizer["Choose stored procedure"]</label>
+                                <div class="input-group mb-2" data-type="@((int)SystemReportDataType.StoredProcedures)">
+                                    <input asp-for="StoredProcedureName" type="hidden" />
+                                    <div class="input-group-prepend" onclick="globalLookup('StoredProcedureMasterSearchModel', $(this).next(), $(this).prev())">
+                                        <div class="input-group-text"><i class="fa fa-search"></i></div>
+                                    </div>
+                                    <input type="text" class="form-control" readonly>
+                                </div>
+                                <span asp-validation-for="StoredProcedureName" class="text-danger"></span>
+                            }
                         </div>
                     </div>
                 </div>

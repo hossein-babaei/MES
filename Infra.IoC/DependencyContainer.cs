@@ -1,5 +1,5 @@
 ﻿using MediatR;
-using MES.Application.Interfaces;
+using MES.Application.Interfaces.Helpers;
 using MES.Application.Interfaces.Message;
 using MES.Application.Interfaces.Scheduler;
 using MES.Application.Interfaces.SupportTicketing;
@@ -13,7 +13,7 @@ using MES.Application.Library.Models;
 using MES.Application.Library.ModelValidator;
 using MES.Application.Library.PresentationNotifier;
 using MES.Application.Library.WhereClauseBuilder;
-using MES.Application.Services;
+using MES.Application.Services.Helpers;
 using MES.Application.Services.Message;
 using MES.Application.Services.Scheduler;
 using MES.Application.Services.SupportTicketing;
@@ -629,6 +629,8 @@ namespace MES.IoC
 
             services.AddScoped<IWorkflowProcessTemplateService, WorkflowProcessTemplateService>();
 
+            services.AddScoped<IStoredProcedureService, StoredProcedureService>();
+
             //Infra.Data Layer
             services.AddScoped<IMessageGroupRepository, MessageGroupRepository>();
             services.AddScoped<IMessageRecipientRepository, MessageRecipientRepository>();
@@ -700,6 +702,8 @@ namespace MES.IoC
             services.AddScoped<IWorkflowProcessTemplateRepository, WorkflowProcessTemplateRepository>();
 
             services.AddScoped<IDatabaseViewsRepository, DatabaseViewsRepository>();
+
+            services.AddScoped<IStoredProcedureRepository, StoredProcedureRepository>();
 
             services.AddScoped<ISecurityPermissionFunctions, SecurityPermissionFunctions>();
             services.AddScoped<ISecurityPermissionFunctionService, SecurityPermissionFunctionService>();

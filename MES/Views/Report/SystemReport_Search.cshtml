@@ -41,7 +41,6 @@
                         <th data-col="ReportDataType">@Html.DisplayNameFor(model => model.ReportDataType)</th>
                         <th data-col="MaximumParameterDisplayColumn">@Html.DisplayNameFor(model => model.MaximumParameterDisplayColumn)</th>
                         <th data-col="ReportConnectionTitle">@Html.DisplayNameFor(model => model.ReportConnectionTitle)</th>
-                        <th data-col="ReportQueryDataTitle">@Html.DisplayNameFor(model => model.ReportQueryDataTitle)</th>
                         <th class="s-d-none">@Localizer["Edit"]</th>
                         <th class="s-d-none">@Localizer["Extra"]</th>
                     </tr>
@@ -87,8 +86,6 @@
                             </td>
 
                             <td data-td="ReportConnectionTitle">@item.ReportConnectionTitle</td>
-
-                            <td data-td="ReportQueryDataTitle">@item.ReportQueryDataTitle</td>
 
                             <td class="s-d-none">
                                 <button class="btn btn-info btn-sm" onclick="getEdit('@item.RowId')">

@@ -1,5 +1,3 @@
-using MES.Application.Interfaces;
-using MES.Application.Services;
 using MES.Domain.Interfaces.Helpers;
 using MES.Domain.Models;
 using MES.Infra.Data.Context;
@@ -17,6 +15,8 @@ using System.Text;
 using MES.Infra.Data.Repository.Helpers;
 using MES.Infra.Data.Base;
 using System;
+using MES.Application.Interfaces.Helpers;
+using MES.Application.Services.Helpers;
 
 namespace MES.Api
 {

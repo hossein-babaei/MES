@@ -1,8 +1,7 @@
-﻿using MES.Application.Interfaces;
+﻿using MES.Application.Interfaces.Helpers;
 using MES.Domain.Models;
 using MES.Infra.Data.Context;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System;

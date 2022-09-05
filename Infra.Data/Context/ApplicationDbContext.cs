@@ -1,6 +1,7 @@
 ﻿using MES.Domain.Models;
 using MES.Domain.Models.Message;
 using MES.Domain.Models.Scheduler;
+using MES.Domain.Models.StoredProcedure;
 using MES.Domain.Models.System;
 using MES.Domain.Models.Workflow;
 using MES.Domain.Models.WorkflowProcess;
@@ -86,6 +87,9 @@ namespace MES.Infra.Data.Context
         public DbSet<WorkflowStep> WorkflowStep { get; set; }
         public DbSet<WorkflowStepData> WorkflowStepData { get; set; }
         public DbSet<WorkflowTempInfo> WorkflowTempInfo { get; set; }
+
+        public DbSet<StoredProcedureMaster> StoredProcedureMaster { get; set; }
+        public DbSet<StoredProcedureDetail> StoredProcedureDetail { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -201,6 +205,11 @@ namespace MES.Infra.Data.Context
             modelBuilder.Entity<WorkflowProcessTemplate>().HasOne(i => i.Modifier).WithMany(a => a.WorkflowProcessTemplate_ModifierId).OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<WorkflowRecipient>().HasOne(i => i.WorkflowMessage).WithMany(a => a.Recipients).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<StoredProcedureMaster>().HasNoKey();
+            modelBuilder.Entity<StoredProcedureDetail>().HasNoKey();
+            modelBuilder.Entity<StoredProcedureMaster>().Metadata.SetIsTableExcludedFromMigrations(true);
+            modelBuilder.Entity<StoredProcedureDetail>().Metadata.SetIsTableExcludedFromMigrations(true);
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder builder)

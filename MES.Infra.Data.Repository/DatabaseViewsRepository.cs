@@ -1,7 +1,6 @@
 ﻿using MES.Domain.Interfaces;
 using MES.Domain.Views;
 using MES.Infra.Data.Context;
-using Microsoft.EntityFrameworkCore;
 using System;
 using System.Linq;
 using System.Linq.Expressions;

@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace MES.Application.Interfaces
+namespace MES.Application.Interfaces.Helpers
 {
     public interface ISecurityPermissionFunctionService
     {
