@@ -21,6 +21,7 @@ using Microsoft.AspNetCore.Http;
 using System;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
+using System.Data.Common;
 
 namespace MES.Infra.Data.Repository.System
 {
@@ -38,12 +39,38 @@ namespace MES.Infra.Data.Repository.System
             _whereClauseBuilderService = whereClauseBuilderService;
         }
 
-        public async Task<(string SheetData, byte[] SheetBytes)> ProcessViewerDatasheetPostRequest(string connectionString, string queryString, string reportTitle, List<(string FilterColumn, ReportFilterOperator FilterOperator, string Value)> filters, List<MakeWhereInputModel> whereCluaseList)
+        public async Task<(string SheetData, byte[] SheetBytes)> ProcessViewerDatasheetPostRequest(string connectionString, string queryString, string reportTitle, SystemReportDataType reportDataType, string storedProcedureName, List<(string FilterColumn, ReportFilterOperator FilterOperator, string Value)> filters, List<MakeWhereInputModel> whereCluaseList)
         {
             var whereCluase = _whereClauseBuilderService.MakeWhereCondition(whereCluaseList);
 
+            if (reportDataType == SystemReportDataType.StoredProcedures)
+            {
+                var spDetail = await _dbFactory.DbContext.StoredProcedureDetail
+                   .FromSqlRaw($"Select replace(p.name,'@','') as ParameterName, t.name as ParameterType from sys.parameters p join sys.types t on p.system_type_id = t.system_type_id and p.user_type_id = t.user_type_id Where p.object_id in (Select procedures.object_id From sys.procedures where name not like 'sp_%' and procedures.name = '{storedProcedureName}')")
+                   .ToListAsync();
+
+                whereCluase = whereCluase.Replace("And", ",").Replace("LIKE", "=").Replace("%", "").Replace(">", "=").Replace(">=", "=").Replace("<", "=").Replace("<=", "=");
+                foreach (var item in spDetail)
+                    whereCluase = whereCluase.Replace(item.ParameterName, $"@{item.ParameterName}");
+
+                queryString = $"exec {storedProcedureName} {whereCluase}";
+            }
+
             SqlDataAccess sqlDataAccess = new(connectionString);
             var columns = sqlDataAccess.GetTableColumns(queryString);
+
+            //if (reportDataType == SystemReportDataType.Query)
+            //    columns = sqlDataAccess.GetTableColumns(queryString);
+            //else if (reportDataType == SystemReportDataType.StoredProcedures)
+            //{
+            //    columns = sqlDataAccess.GetTableColumns(queryString);
+            //    var spDetail = await _dbFactory.DbContext.StoredProcedureDetail
+            //        .FromSqlRaw($"Select replace(p.name,'@','') as ParameterName, t.name as ParameterType from sys.parameters p join sys.types t on p.system_type_id = t.system_type_id and p.user_type_id = t.user_type_id Where p.object_id in (Select procedures.object_id From sys.procedures where name not like 'sp_%' and procedures.name = '{storedProcedureName}')")
+            //        .ToListAsync();
+
+            //    foreach (var item in spDetail)
+            //        columns.Add((item.ParameterName, SqlServerDataTypeMapper.MapType(item.ParameterType)));
+            //}
 
             if (columns.Any(a => a.ColumnName.Equals("RowVersion")))
                 columns.Remove(columns.SingleOrDefault(a => a.ColumnName.Equals("RowVersion")));
@@ -68,13 +95,17 @@ namespace MES.Infra.Data.Repository.System
             var returnedClass = typeExtender.FetchType();
             PropertyInfo[] props = returnedClass.GetProperties();
             List<dynamic> data = new();
-
+            DbDataReader dataReader;
             var sql = new SqlDataAccess(connectionString);
-            var dataReader = sql.GetDataReader($"{queryString} Where {whereCluase}", null, sys.Data.CommandType.Text);
+
+            if (reportDataType == SystemReportDataType.Query)
+                dataReader = sql.GetDataReader($"{queryString} Where {whereCluase}", null, sys.Data.CommandType.Text);
+            else
+                dataReader = sql.GetDataReader(queryString, null, sys.Data.CommandType.Text);
 
             while (dataReader.Read())
             {
-                var obj = sys.Activator.CreateInstance(returnedClass);
+                var obj = Activator.CreateInstance(returnedClass);
 
 
                 for (int i = 0; i < props.Length; i++)

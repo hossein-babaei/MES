@@ -21,6 +21,7 @@ let selectedQueryDataProperties = [],
     selectedEditTreeNodes,
     step3ParametersCache = [],
     currentQueryDataId = 0,
+    currentSpName = '',
     initialReportParameters,
     activeReportModalStr = '',
     activeConnectionId = 0,
@@ -230,12 +231,8 @@ function addNewReportParameter(btn) {
     sortMinimizedParameters();
     //
 
-    let template = getStep3ItemTemplateWithRowAndColumn();
-
-    let options = '';
-    $.each(selectedQueryDataProperties.find(a => a.ConnectionId == activeConnectionId && a.QueryDataId == currentQueryDataId).Data, (i, v) => {
-        options += `<option value="${v.Item1}" data-col-type="${v.Item2}">${v.Item1}</option>`;
-    });
+    let template = getStep3ItemTemplateWithRowAndColumn(),
+        options = makeFilterColumnOptions(parseInt($(`${activeReportModalStr} #ReportDataType`).val()));
 
     template = template.substr(0, template.indexOf('name="FilterColumn"') + 20)
         + options +
@@ -325,8 +322,10 @@ async function reportWizard(step) {
                             blockUserAction();
                         }
                     });
-                } else
+                } else {
+                    currentSpName = form.find('.step-2 #StoredProcedureName').val();
                     currentQueryDataId = parseInt(form.find('.step-2 #SystemReportQueryDataId').val());
+                }
 
                 //#region Handling step 2 report data type
                 let dataTypeTemplate = '',
@@ -504,31 +503,30 @@ async function reportWizard(step) {
                         });
                         appendArea.find('.report-step-3-item select[name=FilterColumn]').html(options);
                     }
-                //#endregion
+                    //#endregion
                 } else if (reportDataType == SystemReportDataType.StoredProcedures) {
                     //#region => getting sp parameters based on sp name
-                    let spName = form.find('#StoredProcedureName').val();
-                    if (selectedStoredProcedureParameters.findIndex(a => a.ConnectionId == activeConnectionId && a.StoredProcedureName == spName) == -1) {
+                    if (selectedStoredProcedureParameters.findIndex(a => a.ConnectionId == activeConnectionId && a.StoredProcedureName == currentSpName) == -1) {
                         await $.ajax({
                             type: 'Post',
                             url: '/Home/GetStoredProcedureDetailByName',
                             data: {
-                                'spName': spName
+                                'spName': currentSpName
                             },
                             dataType: 'json',
                             beforeSend: function () {
                                 blockUserAction();
                             },
                             success: function (r) {
-                                selectedStoredProcedureParameters.push({ 'ConnectionId': activeConnectionId, 'StoredProcedureName': spName, 'Data': r });
+                                selectedStoredProcedureParameters.push({ 'ConnectionId': activeConnectionId, 'StoredProcedureName': currentSpName, 'Data': r });
 
                                 let options = '';
                                 $.each(r, (i, v) => {
 
                                     if (i == 0)
-                                        appendArea.find('.report-step-3-item input[name=FilterColumnType]').val(v.Item2);
+                                        appendArea.find('.report-step-3-item input[name=FilterColumnType]').val(v.ParameterType);
 
-                                    options += `<option value="${v.Item1}" data-col-type="${v.Item2}">${v.Item1}</option>`;
+                                    options += `<option value="${v.ParameterName}" data-col-type="${v.ParameterType}">${v.ParameterName}</option>`;
                                 });
                                 appendArea.find('.report-step-3-item select[name=FilterColumn]').html(options);
                             },
@@ -541,27 +539,42 @@ async function reportWizard(step) {
                         });
                     } else {
                         let options = '';
-                        $.each(selectedStoredProcedureParameters.find(a => a.ConnectionId == activeConnectionId && a.StoredProcedureName == spName).Data, (i, v) => {
+                        $.each(selectedStoredProcedureParameters.find(a => a.ConnectionId == activeConnectionId && a.StoredProcedureName == currentSpName).Data, (i, v) => {
 
                             if (i == 0)
-                                appendArea.find('.report-step-3-item input[name=FilterColumnType]').val(v.Item2);
+                                appendArea.find('.report-step-3-item input[name=FilterColumnType]').val(v.ParameterType);
 
-                            options += `<option value="${v.Item1}" data-col-type="${v.Item2}">${v.Item1}</option>`;
+                            options += `<option value="${v.ParameterName}" data-col-type="${v.ParameterType}">${v.ParameterName}</option>`;
                         });
                         appendArea.find('.report-step-3-item select[name=FilterColumn]').html(options);
                     }
-                //#endregion
+                    //#endregion
                 }
 
                 //#region => handling edit scenario
                 if (activeReportModalStr == '#edit-modal' && reportDataParamterList.length == 0) {
+
+                    let reportId = form.find('#Id').val(),
+                        ajaxUrl = '/Report/GetReportDataParamterList',
+                        ajaxData = {
+                            'reportId': reportId,
+                            'param': currentQueryDataId,
+                            'type': SystemReportDataType.Query
+                        };
+
+                    if (parseInt($(`${activeReportModalStr} #ReportDataType`).val()) == SystemReportDataType.StoredProcedures) {
+                        ajaxUrl = '/Report/GetReportDataParamterList';
+                        ajaxData = {
+                            'reportId': reportId,
+                            'param': currentSpName,
+                            'type': SystemReportDataType.StoredProcedures
+                        };
+                    }
+
                     await $.ajax({
                         type: 'Post',
-                        url: '/Report/GetReportDataParamterList',
-                        data: {
-                            'reportId': form.find('#Id').val(),
-                            'queryDataId': currentQueryDataId
-                        },
+                        url: ajaxUrl,
+                        data: ajaxData,
                         dataType: 'json',
                         beforeSend: function () {
                             blockUserAction();
@@ -585,14 +598,10 @@ async function reportWizard(step) {
 
                                 let options = '';
                                 try {
-                                    $.each(selectedQueryDataProperties.find(a => a.ConnectionId == activeConnectionId && a.QueryDataId == currentQueryDataId).Data, (i2, v2) => {
-                                        options += `<option value="${v2.Item1}" data-col-type="${v2.Item2}" ${v.FilterColumn == v2.Item1 ? 'selected="selected"' : ''}>${v2.Item1}</option>`;
-                                    });
+                                    options = makeFilterColumnOptions(reportDataType);
                                 } catch (e) {
                                     setTimeout(1000, () => {
-                                        $.each(selectedQueryDataProperties.find(a => a.ConnectionId == activeConnectionId && a.QueryDataId == currentQueryDataId).Data, (i2, v2) => {
-                                            options += `<option value="${v2.Item1}" data-col-type="${v2.Item2}" ${v.FilterColumn == v2.Item1 ? 'selected="selected"' : ''}>${v2.Item1}</option>`;
-                                        });
+                                        options = makeFilterColumnOptions(reportDataType);
                                     });
                                 }
                                 formTemplate.find('select[name=FilterColumn]').html(options);
@@ -602,10 +611,11 @@ async function reportWizard(step) {
 
                                 organizeFilterColumnsAndOptions(filterColumnOptions, filterOperatorOptions, v.SystemReportParameterTypeTitle);
 
+                                formTemplate.find(`select[name=FilterColumn] option[value=${v.FilterColumn}]`).attr('selected', 'selected');
+                                formTemplate.find('input[name=FilterColumnType]').val(v.FilterColumnType);
+
                                 formTemplate.find('#FilterOperator').attr('value', v.FilterOperator);
                                 formTemplate.find(`#FilterOperator option[value=${v.FilterOperator}]`).attr('selected', 'selected');
-
-                                formTemplate.find('input[name=FilterColumnType]').val(formTemplate.find(`#FilterColumn option:selected`).data('col-type'));
 
                                 let isSystemic = false;
                                 if (v.SystemicValueId != null)
@@ -687,11 +697,8 @@ ${(type != SystemReportParameterType.List && type != SystemReportParameterType.L
             <label>${translate('Default number value')}</label>
             <input class="form-control form-control-sm" id="DefaultValue" name="DefaultValue" type="number" value="${v.DefaultValue}" />
 ` : type == SystemReportParameterType.Datepicker ? `
-            <div class="position-relative">
                 <label>${translate('Default value')}</label>
                 <input class="form-control form-control-sm date-picker" id="DefaultValue" name="DefaultValue" type="text" value="${v.DefaultValue}" readonly />
-                <span class="fa fa-times position-absolute pointer" onclick="resetDefaultDatepickerValue(this)" style="${isRtl == 1 ? 'left: 5px' : 'right: 5px'}; top: 35px"></span>
-            <div>
 ` : type == SystemReportParameterType.Lookup ? `
             <label>${translate('Choose lookup')}</label>
             <div class="input-group">
@@ -753,8 +760,6 @@ ${type == SystemReportParameterType.Lookup ? `
                                 $('<hr />').insertBefore(paramAppendArea);
                                 $('<hr class="mt-0" />').insertAfter(paramAppendArea);
                             }
-
-                            
 
                         },
                         error: function (e) {
@@ -952,6 +957,20 @@ ${type == SystemReportParameterType.Lookup ? `
     }
 }
 
+function makeFilterColumnOptions(reportDataType) {
+    let options = '';
+    if (reportDataType == SystemReportDataType.Query) {
+        $.each(selectedQueryDataProperties.find(a => a.ConnectionId == activeConnectionId && a.QueryDataId == currentQueryDataId).Data, (i, v) => {
+            options += `<option value="${v.Item1}" data-col-type="${v.Item2}">${v.Item1}</option>`;
+        });
+    } else if (reportDataType == SystemReportDataType.StoredProcedures) {
+        $.each(selectedStoredProcedureParameters.find(a => a.ConnectionId == activeConnectionId && a.StoredProcedureName == currentSpName).Data, (i, v) => {
+            options += `<option value="${v.ParameterName}" data-col-type="${v.ParameterType}">${v.ParameterName}</option>`;
+        });
+    }
+    return options;
+}
+
 function createNavigationMapTreeForWizard(navigationMapList, typeId) {
     let treeTemplate = '';
 
@@ -1136,7 +1155,7 @@ function systemicValueChangeHandler(checkbox) {
                 template.insertAfter(appendArea.find('.filter-op'));
 
                 if (template.find('.date-picker').length > 0)
-                    initializeDateTimePicker(DateTimePickerType.date, '.date-picker', false);
+                    initializeDateTimePicker(DateTimePickerType.nullableDate, '.date-picker', false);
 
             },
             error: function (e) {
@@ -1240,7 +1259,7 @@ function editMinimizedParameter(btn) {
     modal.modal('show');
 
     if (activeReportModalStr == '#edit-modal' && modal.find('.date-picker').length > 0)
-        initializeDateTimePicker(DateTimePickerType.date, modal.find('.date-picker'), false);
+        initializeDateTimePicker(DateTimePickerType.nullableDate, modal.find('.date-picker'), false);
 }
 
 function saveEditMinimizedParameter(id) {
@@ -1630,7 +1649,7 @@ function systemReportParameterIdChangeHandler(reportParameterId, itemContainer) 
                 template.insertAfter(appendArea);
 
             if (template.find('.date-picker').length > 0)
-                initializeDateTimePicker(DateTimePickerType.date, '.date-picker', false);
+                initializeDateTimePicker(DateTimePickerType.nullableDate, '.date-picker', false);
 
             //filtering filter column select options based on selected parameter type
             let paramType = itemContainer.find('#parameter-type').val();
@@ -1833,10 +1852,6 @@ function filterColumnChangeHandler(select) {
     $(select).next().val(columnType);
 }
 
-function resetDefaultDatepickerValue(btn) {
-    $(btn).prev().val('');
-}
-
 $(document).on('change', '#edit-condition-modal input[name=SystemReportParameterId]', function () {
 
     let reportParameterId = $(this).val(),
@@ -1880,6 +1895,7 @@ $(document).on('change', '#SystemReportQueryDataId', function () {
 
         step3ParametersCache.push({
             'QueryDataId': currentQueryDataId,
+            'StoredProcdureName': '',
             'Modal': activeReportModalStr,
             'ParametersTemplate': $(`${activeReportModalStr} #parameters`).html(),
             'ParametersCount': $(`${activeReportModalStr} #parameters > div`).length
@@ -1907,7 +1923,56 @@ $(document).on('change', '#SystemReportQueryDataId', function () {
             activeReportParameterCount = currentData.ParametersCount;
         }
     }
-    
+
     currentQueryDataId = newQueryDataId;
+
+});
+
+$(document).on('change', '#StoredProcedureName', function () {
+    let newSpName = $(this).val();
+
+    //saving current parameters if exist
+    if (currentSpName != '' && $(`${activeReportModalStr} #parameters`).length > 0
+        && step3ParametersCache.findIndex(a => a.StoredProcdureName == currentSpName && a.Modal == activeReportModalStr) > -1) {
+
+        let currentData = step3ParametersCache.find(a => a.StoredProcdureName == currentSpName && a.Modal == activeReportModalStr);
+        currentData.ParametersTemplate = $(`${activeReportModalStr} #parameters`).html();
+        currentData.ParametersCount = $(`${activeReportModalStr} #parameters > div`).length;
+
+    } else if (currentSpName != '' && $(`${activeReportModalStr} #parameters`).length > 0
+        && step3ParametersCache.findIndex(a => a.StoredProcdureName == currentSpName && a.Modal == activeReportModalStr) == -1) {
+
+        step3ParametersCache.push({
+            'QueryDataId': -1,
+            'StoredProcdureName': currentSpName,
+            'Modal': activeReportModalStr,
+            'ParametersTemplate': $(`${activeReportModalStr} #parameters`).html(),
+            'ParametersCount': $(`${activeReportModalStr} #parameters > div`).length
+        });
+    }
+    //
+
+    if ($(`${activeReportModalStr} #parameters`).length > 0) {
+        $(`${activeReportModalStr} #parameters`).html('');
+
+        if ($(`${activeReportModalStr} #parameters`).prev('hr').length > 0) {
+            $(`${activeReportModalStr} #parameters`).prev().remove();
+            $(`${activeReportModalStr} #parameters`).next().remove();
+        }
+
+        if (step3ParametersCache.findIndex(a => a.StoredProcdureName == newSpName && a.Modal == activeReportModalStr) > -1) {
+            let currentData = step3ParametersCache.find(a => a.StoredProcdureName == newSpName && a.Modal == activeReportModalStr);
+            $(`${activeReportModalStr} #parameters`).html(currentData.ParametersTemplate);
+
+            if (currentData.ParametersCount > 1) {
+                $('<hr />').insertBefore($(`${activeReportModalStr} #parameters`));
+                $('<hr class="mt-0" />').insertAfter($(`${activeReportModalStr} #parameters`));
+            }
+
+            activeReportParameterCount = currentData.ParametersCount;
+        }
+    }
+
+    currentSpName = newSpName;
 
 });

@@ -445,7 +445,8 @@ namespace MES.Application.Library.WhereClauseBuilder
             if (status == 0)
                 condition += "!";
 
-            if (columnType.Equals("long") || columnType.Equals("int") || columnType.Equals("byte"))
+            List<string> numbers = new() { "Int32", "long", "int", "byte", "Int64", "Double", "Int16", "Decimal" };
+            if (numbers.Contains(columnType))
             {
                 condition += type switch
                 {

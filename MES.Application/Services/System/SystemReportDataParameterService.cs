@@ -50,8 +50,21 @@ namespace MES.Application.Services.System
             if (!await _systemReportRepository.Get().AnyAsync(a => a.Id.Equals(reportId) && a.SystemReportQueryDataId.Equals(queryDataId)))
                 return new List<SystemReportDataParameterDetailViewModel>();
 
+            return await ProcessReportDataParameterList(reportId);
+        }
+
+        public async Task<List<SystemReportDataParameterDetailViewModel>> GetReportDataParamterList(long reportId, string storedProcedureName)
+        {
+            if (!await _systemReportRepository.Get().AnyAsync(a => a.Id.Equals(reportId) && a.StoredProcedureName.Equals(storedProcedureName)))
+                return new List<SystemReportDataParameterDetailViewModel>();
+
+            return await ProcessReportDataParameterList(reportId);
+        }
+
+        private async Task<List<SystemReportDataParameterDetailViewModel>> ProcessReportDataParameterList(long reportId)
+        {
             var data = await _repository.Get().Include(a => a.SystemReportParameter).Where(a => a.SystemReportId.Equals(reportId))
-                .ProjectTo<SystemReportDataParameterDetailViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.Sequence).ToListAsync();
+                            .ProjectTo<SystemReportDataParameterDetailViewModel>(_autoMapper.ConfigurationProvider).OrderBy(a => a.Sequence).ToListAsync();
 
             //date conversion
             if (CultureInfo.CurrentCulture.Name == "fa-IR")

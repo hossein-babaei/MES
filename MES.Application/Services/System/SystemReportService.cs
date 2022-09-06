@@ -366,7 +366,7 @@ namespace MES.Application.Services.System
                 });
             }
 
-            return await _repository.ProcessViewerDatasheetPostRequest(data.SystemReportConnection.ConnectionString, data.SystemReportQueryData.QueryString, data.Title, filters, exprData);
+            return await _repository.ProcessViewerDatasheetPostRequest(data.SystemReportConnection.ConnectionString, data.SystemReportQueryData?.QueryString, data.Title, data.ReportDataType, data.StoredProcedureName, filters, exprData);
         }
 
         public async Task<List<PresentationNotifierModel>> SystemReportNavigationMap(string reportRowId, List<CreateSystemReportNavigationMapViewModel> input)

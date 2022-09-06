@@ -438,6 +438,7 @@ function initializeDateTimePicker(type, selector, minimumDateEnabled = true) {
             });
             break;
         case (DateTimePickerType.nullableTime):
+            makeDatePickerInputResetable(selector);
             $(selector).persianDatepicker({
                 calendarType: calType,
                 initialValue: false,
@@ -478,6 +479,7 @@ function initializeDateTimePicker(type, selector, minimumDateEnabled = true) {
             });
             break;
         case (DateTimePickerType.nullableDate):
+            makeDatePickerInputResetable(selector);
             $(selector).persianDatepicker({
                 calendarType: calType,
                 initialValue: false,
@@ -530,6 +532,7 @@ function initializeDateTimePicker(type, selector, minimumDateEnabled = true) {
             });
             break;
         case (DateTimePickerType.nullableDatetime):
+            makeDatePickerInputResetable(selector);
             $(selector).persianDatepicker({
                 calendarType: calType,
                 initialValue: false,
@@ -559,6 +562,18 @@ function initializeDateTimePicker(type, selector, minimumDateEnabled = true) {
         default:
             break;
     }
+}
+
+function makeDatePickerInputResetable(selector) {
+    $(selector).replaceWith(`
+<div class="position-relative">
+    ${$(selector).prop('outerHTML')}
+    <span class="fa fa-times position-absolute pointer" onclick="resetDefaultDatepickerValue(this)" style="${isRtl == 1 ? 'left: 5px' : 'right: 5px'}; top: 7px"></span>
+</div>`);
+}
+
+function resetDefaultDatepickerValue(btn) {
+    $(btn).prev().val('');
 }
 
 function getSystemHelpContent(key, type) {
@@ -782,7 +797,7 @@ $(document).ready(function () {
     //F5 key shortcut
     let f5Enabled = true;
     shortcut.add('f5', function () {
-        if (f5Enabled) 
+        if (f5Enabled)
             location.reload(true);
 
         f5Enabled = false;

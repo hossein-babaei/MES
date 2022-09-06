@@ -77,65 +77,65 @@
         </div>
         <div class="card-body">
             @*<div class="row text-center">
-                <div class="col">
-                    <p class="card-text text-primary">@Localizer["Title"]</p>
-                    <h5 class="card-title">@data.Title</h5>
-                </div>
-                <div class="col">
-                    <p class="card-text text-primary">@Localizer["Type"]</p>
-                    <h5 class="card-title">@reportType</h5>
-                </div>
-                <div class="col">
-                    <p class="card-text text-primary">@Localizer["Type"]</p>
-                    <h5 class="card-title">@reportDataType</h5>
-                </div>
-            </div>*@
+                    <div class="col">
+                        <p class="card-text text-primary">@Localizer["Title"]</p>
+                        <h5 class="card-title">@data.Title</h5>
+                    </div>
+                    <div class="col">
+                        <p class="card-text text-primary">@Localizer["Type"]</p>
+                        <h5 class="card-title">@reportType</h5>
+                    </div>
+                    <div class="col">
+                        <p class="card-text text-primary">@Localizer["Type"]</p>
+                        <h5 class="card-title">@reportDataType</h5>
+                    </div>
+                </div>*@
 
             @*<div class="row mt-4">
-                <div class="col">
-                    <div class="card text-center">
-                        <div class="card-body">
-                            <h4 class="card-title">@Localizer["Connection Detail"]</h4>
-                            <hr />
-                            <div class="row">
-                                <div class="col">
-                                    <p class="card-text text-primary">@Localizer["Title"]</p>
-                                    <h5 class="card-title">@data.SystemReportConnection.Title</h5>
-                                </div>
-                                <div class="col">
-                                    <p class="card-text text-primary">@Localizer["Database Type"]</p>
-                                    <h5 class="card-title">@databaseType</h5>
-                                </div>
-                                <div class="col">
-                                    <p class="card-text text-primary">@Localizer["Connection String"]</p>
-                                    <h5 class="card-title">@data.SystemReportConnection.ConnectionString</h5>
+                    <div class="col">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h4 class="card-title">@Localizer["Connection Detail"]</h4>
+                                <hr />
+                                <div class="row">
+                                    <div class="col">
+                                        <p class="card-text text-primary">@Localizer["Title"]</p>
+                                        <h5 class="card-title">@data.SystemReportConnection.Title</h5>
+                                    </div>
+                                    <div class="col">
+                                        <p class="card-text text-primary">@Localizer["Database Type"]</p>
+                                        <h5 class="card-title">@databaseType</h5>
+                                    </div>
+                                    <div class="col">
+                                        <p class="card-text text-primary">@Localizer["Connection String"]</p>
+                                        <h5 class="card-title">@data.SystemReportConnection.ConnectionString</h5>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="row">
-                <div class="col">
-                    <div class="card text-center">
-                        <div class="card-body">
-                            <h4 class="card-title">@Localizer["Query Detail"]</h4>
-                            <hr />
-                            <div class="row">
-                                <div class="col">
-                                    <p class="card-text text-primary">@Localizer["Title"]</p>
-                                    <h5 class="card-title">@data.SystemReportQueryData.Title</h5>
-                                </div>
-                                <div class="col">
-                                    <p class="card-text text-primary">@Localizer["Query String"]</p>
-                                    <h5 class="card-title">@data.SystemReportQueryData.QueryString</h5>
+                <div class="row">
+                    <div class="col">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h4 class="card-title">@Localizer["Query Detail"]</h4>
+                                <hr />
+                                <div class="row">
+                                    <div class="col">
+                                        <p class="card-text text-primary">@Localizer["Title"]</p>
+                                        <h5 class="card-title">@data.SystemReportQueryData.Title</h5>
+                                    </div>
+                                    <div class="col">
+                                        <p class="card-text text-primary">@Localizer["Query String"]</p>
+                                        <h5 class="card-title">@data.SystemReportQueryData.QueryString</h5>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>*@
+                </div>*@
 
             <div class="row mt-4">
                 <div class="col">
@@ -449,6 +449,21 @@
                                                     </div>
                                                     break;
                                                 case SystemReportParameterType.Lookup:
+                                                    string[] lookupSplited = item.LookupPlaceholder.Split("**");
+                                                    var lookupModelName = lookupSplited[0];
+
+                                                    <div class="form-group @colWidthClass">
+                                                        <div class="input-group">
+                                                            <div class="input-group-prepend">
+                                                                <div class="input-group-text">@item.FilterColumn (@filterOpSign)</div>
+                                                            </div>
+                                                            <input type="text" class="form-control" value="@item.DefaultValue" readonly>
+                                                            <div class="input-group-append" onclick="globalLookup('@lookupModelName', $(this).prev(), $(this).next())">
+                                                                <div class="input-group-text"><i class="fa fa-search"></i></div>
+                                                            </div>
+                                                            <input value="@item.DefaultValue" type="hidden" />
+                                                        </div>
+                                                    </div>
                                                     break;
                                                 case SystemReportParameterType.Textbox:
                                                     <div class="form-group @colWidthClass">

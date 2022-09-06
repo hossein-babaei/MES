@@ -89,28 +89,8 @@ namespace MES.Mvc.Controllers
         {
             var data = await _systemReportService.ProcessViewerDatasheetPostRequest(input);
 
-            //string cacheKey = $"Report-{_userManager.GetUserId(User)}-{input.Id}";
-            //if (_memoryCache.Get(cacheKey) != null)
-            //    _memoryCache.Remove(cacheKey);
-
-            //_memoryCache.Set(cacheKey, data.Data, new MemoryCacheEntryOptions { SlidingExpiration = TimeSpan.FromMinutes(15) });
-
             return Json(new { SheetData = data.SheetData, SheetBytes = data.SheetBytes });
         }
-
-        //public async Task<IActionResult> SaveReportDataSheet(ShowReportInputViewModel input)
-        //{
-        //    string cacheKey = $"Report-{_userManager.GetUserId(User)}-{input.Id}";
-        //    if (!_memoryCache.TryGetValue(cacheKey, out List<dynamic> data))
-        //    {
-        //        var freshData = await _systemReportService.ProcessViewerDatasheetPostRequest(input);
-        //        data = freshData.Data;
-
-        //        _memoryCache.Set(cacheKey, data, new MemoryCacheEntryOptions { SlidingExpiration = TimeSpan.FromMinutes(15) });
-        //    }
-
-
-        //}
         #endregion
 
         #region SystemReport
@@ -250,9 +230,12 @@ namespace MES.Mvc.Controllers
         [ActionType(SystemRouteTypes.Other)]
         [Display(Name = "Get Report Data Paramter List By Report Id")]
         [ActionFunction("System Report")]
-        public async Task<IActionResult> GetReportDataParamterList(long reportId, long queryDataId)
+        public async Task<IActionResult> GetReportDataParamterList(long reportId, string param, SystemReportDataType type)
         {
-            return Json(await _systemReportDataParameterService.GetReportDataParamterList(reportId, queryDataId));
+            if (type == SystemReportDataType.Query)
+                return Json(await _systemReportDataParameterService.GetReportDataParamterList(reportId, Convert.ToInt64(param)));
+            else
+                return Json(await _systemReportDataParameterService.GetReportDataParamterList(reportId, param));
         }
 
         [HttpPost]

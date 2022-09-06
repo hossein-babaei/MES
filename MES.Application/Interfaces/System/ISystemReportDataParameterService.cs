@@ -14,5 +14,6 @@ namespace MES.Application.Interfaces.System
         public Task<IPagedList<SystemReportDataParameterViewModel>> GetAll(PagedListRequestModel requestModel, string query);
 
         public Task<List<SystemReportDataParameterDetailViewModel>> GetReportDataParamterList(long reportId, long queryDataId);
+        public Task<List<SystemReportDataParameterDetailViewModel>> GetReportDataParamterList(long reportId, string storedProcedureName);
     }
 }

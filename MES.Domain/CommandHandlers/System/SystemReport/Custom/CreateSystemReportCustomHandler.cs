@@ -78,6 +78,7 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
                 Title = request.Title,
                 SystemReportConnectionId = request.SystemReportConnectionId,
                 SystemReportQueryDataId = request.SystemReportQueryDataId,
+                StoredProcedureName = request.StoredProcedureName,
                 MaximumParameterDisplayColumn = request.MaximumParameterDisplayColumn,
                 SystemReportDataParameters_SystemReportId = new List<Models.System.SystemReportDataParameter>()
             };
@@ -105,6 +106,7 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
                     LookupPlaceholder = parameter.LookupPlaceholder,
                     FilterColumn = parameter.FilterColumn,
                     FilterOperator = parameter.FilterOperator,
+                    FilterColumnType = parameter.FilterColumnType,
                     Sequence = parameter.Sequence,
                     SystemicValueId = parameter.SystemicValueId.HasValue ? parameter.SystemicValueId.Value : null,
                     SystemicValueVisibility = parameter.SystemicValueVisibility,

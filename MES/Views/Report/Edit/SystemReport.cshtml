@@ -35,7 +35,8 @@
                         <div class="form-group col-12">
                             <label asp-for="ReportType"></label>
                             <select asp-for="ReportType" class="form-control">
-                                <!option value="@((int)SystemReportType.DataSheet)">@Localizer["DataSheet"]</!option>
+                                <!option value="@((int)SystemReportType.DataSheet)"
+                                         @if (Model.ReportType.Equals(SystemReportType.DataSheet)) { <text>selected="selected"</text> }>@Localizer["DataSheet"]</!option>
                             </select>
                             <span asp-validation-for="ReportType" class="text-danger"></span>
                         </div>
@@ -43,9 +44,12 @@
                         <div class="form-group col-12">
                             <label asp-for="ReportDataType"></label>
                             <select asp-for="ReportDataType" class="form-control">
-                                <!option value="@((int)SystemReportDataType.Query)">@Localizer["Query"]</!option>
-                                <!option value="@((int)SystemReportDataType.Model)">@Localizer["Model"]</!option>
-                                <!option value="@((int)SystemReportDataType.StoredProcedures)">@Localizer["Stored procedures"]</!option>
+                                <!option value="@((int)SystemReportDataType.Query)" 
+                                         @if (Model.ReportDataType.Equals(SystemReportDataType.Query)) { <text>selected="selected"</text> }>@Localizer["Query"]</!option>
+                                <!option value="@((int)SystemReportDataType.Model)"
+                                         @if (Model.ReportDataType.Equals(SystemReportDataType.Model)) { <text>selected="selected"</text> }>@Localizer["Model"]</!option>
+                                <!option value="@((int)SystemReportDataType.StoredProcedures)"
+                                         @if (Model.ReportDataType.Equals(SystemReportDataType.StoredProcedures)) { <text>selected="selected"</text> }>@Localizer["Stored procedures"]</!option>
                             </select>
                             <span asp-validation-for="ReportDataType" class="text-danger"></span>
                         </div>
@@ -118,7 +122,7 @@
                                     <div class="input-group-prepend" onclick="globalLookup('StoredProcedureMasterSearchModel', $(this).next(), $(this).prev())">
                                         <div class="input-group-text"><i class="fa fa-search"></i></div>
                                     </div>
-                                    <input type="text" class="form-control" readonly>
+                                    <input type="text" value="@Model.StoredProcedureName" class="form-control" readonly>
                                 </div>
                                 <span asp-validation-for="StoredProcedureName" class="text-danger"></span>
                             }

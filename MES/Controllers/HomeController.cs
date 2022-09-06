@@ -239,14 +239,14 @@ namespace MES.Controllers
                 (ControllerContext, ViewData, "~/Views/Home/StoredProcedureMaster_Search.cshtml", new StoredProcedureMasterViewModel(), ViewEngineDataCacheLocation.None));
         }
 
-        //[HttpPost]
-        //[ActionType(SystemRouteTypes.Other)]
-        //[Display(Name = "Get Stored Procedure Detail By Name")]
-        //[ActionFunction("Stored Procedure Master")]
-        //public async Task<IActionResult> GetStoredProcedureDetailByName(string spName)
-        //{
-
-        //}
+        [HttpPost]
+        [ActionType(SystemRouteTypes.Other)]
+        [Display(Name = "Get Stored Procedure Detail By Name")]
+        [ActionFunction("Stored Procedure Master")]
+        public async Task<IActionResult> GetStoredProcedureDetailByName(string spName)
+        {
+            return Json(await _storedProcedureService.StoredProcedureDetails(spName));
+        }
 
         public IActionResult Sheet()
         {

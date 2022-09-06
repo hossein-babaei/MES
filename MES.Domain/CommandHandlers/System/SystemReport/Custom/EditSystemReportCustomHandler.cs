@@ -107,6 +107,7 @@ namespace MES.Domain.CommandHandlers.System.SystemReport.Custom
             item.ReportType = request.ReportType;
             item.SystemReportConnectionId = request.SystemReportConnectionId;
             item.SystemReportQueryDataId = request.SystemReportQueryDataId;
+            item.StoredProcedureName = request.StoredProcedureName;
             item.Title = request.Title;
             item.MaximumParameterDisplayColumn = request.MaximumParameterDisplayColumn;
 
